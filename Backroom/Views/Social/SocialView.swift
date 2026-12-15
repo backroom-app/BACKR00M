@@ -157,18 +157,36 @@ struct SocialSheetPush: ViewModifier {
 struct SocialProfileTap: ViewModifier {
     let person: SocialPerson
     var fromChat = false
-    @Environment(\.socialPush) private var push
+    var zoomsFromHere = true
+    @Environment(\.socialPush) private var pagePush
+    @Environment(\.socialZoom) private var zoom
+    @State private var anchor = "social-tap-" + UUID().uuidString
 
     func body(content: Content) -> some View {
-        content
+        anchored(content)
             .contentShape(Rectangle())
             .highPriorityGesture(TapGesture().onEnded { push(.person(person, fromChat: fromChat)) })
+    }
+
+    @ViewBuilder private func anchored(_ content: Content) -> some View {
+        if zoomsFromHere, let zoom {
+            content.albumZoomAnchor(id: anchor, in: zoom)
+        } else {
+            content
+        }
+    }
+
+    private var push: SocialPush {
+        guard zoomsFromHere, let zoom, zoom.canCover else { return pagePush }
+        return SocialPush { [anchor, person] page in
+            zoom.open(id: anchor, title: person.name, page: SocialPageHost(page: page))
+        }
     }
 }
 
 extension View {
-    func opensProfile(_ person: SocialPerson, fromChat: Bool = false) -> some View {
-        modifier(SocialProfileTap(person: person, fromChat: fromChat))
+    func opensProfile(_ person: SocialPerson, fromChat: Bool = false, zoomsFromHere: Bool = true) -> some View {
+        modifier(SocialProfileTap(person: person, fromChat: fromChat, zoomsFromHere: zoomsFromHere))
     }
 
     func pushesSocialPagesFromSheet() -> some View {
@@ -271,11 +289,6 @@ struct SocialNotesRow: View {
                         Button("Favorite", icon: FavoriteSymbol.action(false)) {
                             SongMenu.run(.lookup { await SocialPlay.item(for: note.song) }) { LibraryState.shared.apply(.favoriteToggled($0)) }
                         }
-                        Button("Go to Artist", icon: "music.microphone") {
-                            SongMenu.run(.lookup { await SocialPlay.item(for: note.song) }) { item in
-                                Task { LibraryJump.shared.open(await TrackDestination.artist(for: item)) }
-                            }
-                        }
                         Button("Add to Playlist", icon: "text.badge.plus") {
                             Task { if let item = await SocialPlay.item(for: note.song) { AddToPlaylist.present([item]) } }
                         }
@@ -303,7 +316,7 @@ struct SocialChatRow: View {
                 Text(chat.person.name)
                     .font(.body)
                     .foregroundStyle(.white)
-                    .opensProfile(chat.person)
+                    .opensProfile(chat.person, zoomsFromHere: false)
                 Text(chat.preview)
                     .font(.subheadline)
                     .foregroundStyle(Palette.secondaryText)

@@ -1,6 +1,7 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-social=Backroom/Views/Social
+app=$PWD/Backroom
+social=$app/Views/Social
 fail=0
 if grep -rqn 'Coming in a later build\|SocialSoon\|socialSoonSheet' $social; then
   print -r -- "FAIL Social menus do what they say: no 'Coming in a later build' sheet (owner, Dec 15: Report still said coming in a later build)"

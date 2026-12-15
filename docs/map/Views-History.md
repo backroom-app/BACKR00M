@@ -353,9 +353,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionFilters: `Views/History/SessionsHeader.swift:4`
 - SocialFriends.Listen: `Backend/Create/SocialFriends.swift:85`
 - SocialFriends.Song: `Backend/Create/SocialFriends.swift:6`
-- SocialListenersPage: `Views/Social/SocialProfile.swift:819`
-- SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:746`
-- SocialSong: `Views/Social/SocialSample.swift:20`
+- SocialListenersPage: `Views/Social/SocialProfile.swift:840`
+- SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:767`
+- SocialSong: `Views/Social/SocialSample.swift:39`
 - SongShown: `Core/SongState/SongState.swift:33`
 - TrackDestination: `Views/NowPlaying/TrackDestination.swift:44`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:126`
@@ -444,7 +444,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySongRow: `Views/History/HistoryPieces.swift:6`
 - OperationText: `Core/History/OperationText.swift:91`
 - PictureCardLook: `Views/Shared/PictureCardLooks.swift:10`
-- SocialSign: `Views/Social/SocialSample.swift:70`
+- SocialSign: `Views/Social/SocialSample.swift:89`
 - StatsRow: `Views/Shared/StatsLook.swift:64`
 
 ### dimmed (3 types)
@@ -464,6 +464,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - ProgressBarView: `Views/NowPlaying/NowPlayingProgressBars.swift:14`
 - ShowAllButton: `Views/History/HistoryPieces.swift:69`
 - SongComments: `Views/NowPlaying/SongComments.swift:85`
+
+### grouped (3 types)
+
+- InboxGroups: `Core/Models/InboxGroups.swift:29`
+- LibraryChangesView.ChangeDay: `Views/History/LibraryChangesView.swift:30`
+- SocialInbox: `Views/Social/SocialInbox.swift:30`
 
 ### icon (20 types)
 
@@ -506,7 +512,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
 - OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:524`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
-- SocialPlay: `Views/Social/SocialSample.swift:101`
+- SocialPlay: `Views/Social/SocialSample.swift:120`
 - SocialSentSongCard: `Views/Social/SongShareSheet.swift:257`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:41`, `Core/Create/SocialSongFind.swift:76`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:23`
@@ -643,7 +649,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### preview (2 types)
 
 - HistorySongSection: `Views/History/HistorySongSection.swift:33`
-- SocialChatSummary: `Views/Social/SocialSample.swift:34`
+- SocialChatSummary: `Views/Social/SocialSample.swift:53`
 
 ### range (2 types)
 
@@ -664,7 +670,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CleanCandidate: `Backend/Clean/CleanPipeline.swift:36`
 - HistorySessionPlays: `Views/History/HistorySessionPlays.swift:9`
-- SocialChartRow: `Views/Social/SocialProfile.swift:694`
+- SocialChartRow: `Views/Social/SocialProfile.swift:715`
 - SocialFriends.Settings: `Backend/Create/SocialFriends.swift:75`
 - SongPages: `Views/Shared/SongPages.swift:6`
 

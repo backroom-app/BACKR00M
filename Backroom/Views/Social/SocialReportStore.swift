@@ -29,23 +29,14 @@ final class SocialReportStore: ObservableObject {
 struct SocialReportMenu: View {
     let person: SocialPerson
     let subject: String
-    var inTopBar = false
 
     var body: some View {
         Menu {
             ForEach(SocialReport.Reason.allCases, id: \.self) { reason in
-                if inTopBar {
-                    Button(reason.title, menuIcon: icon(reason), role: .destructive) { report(reason) }
-                } else {
-                    Button(reason.title, icon: icon(reason), role: .destructive) { report(reason) }
-                }
+                Button(reason.title, menuIcon: icon(reason), role: .destructive) { report(reason) }
             }
         } label: {
-            if inTopBar {
-                Label("Report", menuIcon: "exclamationmark.bubble")
-            } else {
-                Label("Report", icon: "exclamationmark.bubble")
-            }
+            Label("Report", menuIcon: "exclamationmark.bubble")
         }
     }
 

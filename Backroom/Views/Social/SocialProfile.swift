@@ -344,8 +344,24 @@ enum SocialListening {
     private static func share(title: String, artist: String) async {
         if let unsentGhost { await send(unsentGhost) }
         let account = CreateService.shared
-        guard account.socialUserID != nil, !ghostOn, !title.isEmpty, !artist.isEmpty else { return }
+        guard ListeningShare.sends(sharing: sharingOn, ghost: ghostOn, signedIn: account.socialUserID != nil,
+                                   title: title, artist: artist) else { return }
         try? await account.shareListening(title: title, artist: artist)
+    }
+
+    static var sharingOn: Bool {
+        FileDefaults.shared.string(forKey: ListeningShare.key).map { $0 == "on" } ?? ListeningShare.onByDefault
+    }
+
+    static func sharingChanged(_ on: Bool) {
+        let account = CreateService.shared
+        guard account.socialUserID != nil else { return }
+        if on, let track = MusicBackend.shared.player.currentTrack {
+            let title = track.title, artist = track.artistName
+            Task { await share(title: title, artist: artist) }
+        } else if !on {
+            Task { try? await account.clearListening() }
+        }
     }
 
     private struct GhostChange {
@@ -484,7 +500,7 @@ struct SocialProfilePage: View {
             }
             ToolbarItem(placement: .topBarTrailing) {
                 TopBarMenu(systemName: "ellipsis", label: "More") {
-                    SocialReportMenu(person: profile.person, subject: "profile", inTopBar: true)
+                    SocialReportMenu(person: profile.person, subject: "profile")
                 }
             }
         }
@@ -856,7 +872,7 @@ struct SocialListenersPage: View {
             VStack(alignment: .leading, spacing: Design.Space.s) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(listener.person.name).font(.title3.weight(.bold)).foregroundStyle(.white)
-                        .opensProfile(listener.person)
+                        .opensProfile(listener.person, zoomsFromHere: false)
                     Spacer(minLength: 8)
                     Text("\(listener.plays) plays").font(.subheadline).foregroundStyle(Palette.secondaryText)
                 }
