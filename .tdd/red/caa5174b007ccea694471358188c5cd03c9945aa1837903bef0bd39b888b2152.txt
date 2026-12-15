@@ -1,0 +1,7 @@
+test: scripts/tests/clean-downloads-first.test.sh
+time: 2026-12-15T16:45:07Z
+tree: d2046ef825622b0e3ff650d5878b07acbebfa92e
+exit: 1
+failure:
+FAIL: Make Clean on a song not saved on the phone downloads it first, through the existing download path (owner, Dec 15: B):
+CleanPipeline does not download a song not on the phone through AlbumDownloads.file
