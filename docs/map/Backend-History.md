@@ -524,8 +524,8 @@ Names declared here that other types declare too. Check whether one of them alre
 ### isLoaded (4 types)
 
 - HistoryStore: `Backend/History/HistoryStore.swift:33`
-- LibraryFiles: `Backend/State/LibraryState.swift:778`
-- LibraryState: `Backend/State/LibraryState.swift:809`
+- LibraryFiles: `Backend/State/LibraryFiles.swift:11`
+- LibraryState: `Backend/State/LibraryState.swift:813`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:32`
 
 ### isSame (3 types)
@@ -592,7 +592,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - FirstScan: `Core/Library/FirstScan.swift:6`
 - HistoryStore: `Backend/History/HistoryStore.swift:158`
-- LibraryFiles: `Backend/State/LibraryState.swift:780`
+- LibraryFiles: `Backend/State/LibraryFiles.swift:13`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:47`
 
 ### matches (5 types)
@@ -748,7 +748,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### renamed (3 types)
 
-- LibraryState: `Backend/State/LibraryState.swift:272`
+- LibraryState: `Backend/State/LibraryState.swift:273`
 - SongComment: `Views/NowPlaying/SongComments.swift:23`
 - VersionComparison: `Backend/History/PlaylistDiff.swift:70`
 
@@ -780,10 +780,16 @@ Names declared here that other types declare too. Check whether one of them alre
 - Store: `Backend/Store/Cache.swift:147`
 - VersionComparison: `Backend/History/PlaylistDiff.swift:57`
 
-### revert (2 types)
+### revert (3 types)
 
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:258`, `Backend/SavedData/AppDataRegistry.swift:292`
+- LibraryEditOffer: `Backend/State/LibraryFiles.swift:6`
 - PlaylistMerge: `Backend/History/PlaylistMerge.swift:31`
+
+### reverting (2 types)
+
+- LibraryEditUndo: `Core/History/LibraryEditUndo.swift:11`
+- PlaylistMerge: `Backend/History/PlaylistMerge.swift:10`
 
 ### revision (3 types)
 
