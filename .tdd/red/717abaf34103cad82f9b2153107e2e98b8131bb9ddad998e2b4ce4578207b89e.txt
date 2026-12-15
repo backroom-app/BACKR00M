@@ -1,0 +1,22 @@
+test: Tests/BackroomCoreTests/SessionContinuedTextTests.swift
+time: 2026-12-15T12:16:42Z
+tree: bec15bfe680d062bdfe2009f8f3280cda62ab544
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-15 12:16:42.174
+Test Suite 'Selected tests' passed at 2026-12-15 12:16:42.175
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite SessionContinuedTextTests started.
+◇ Test continuedFromNamesTheDate() started.
+✘ Test continuedFromNamesTheDate() recorded an issue at SessionContinuedTextTests.swift:24:9: Expectation failed: (HistoryText.continued(child, parent: first) → "Resumed from 28 November") == (line → "Continued from 28 November.")
+↳ a continued session says the date it came from, like the owner's "Continued from November 28."
+✘ Test continuedFromNamesTheDate() recorded an issue at SessionContinuedTextTests.swift:27:9: Expectation failed: (HistoryText.continued(other, parent: first) → "Resumed from Blonde, 28 November") == (line → "Continued from 28 November.")
+↳ sessions are titled by date now, so an album name never shows in the line
+✘ Test continuedFromNamesTheDate() recorded an issue at SessionContinuedTextTests.swift:30:9: Expectation failed: (HistoryText.continued(orphan, parent: nil) → "Resumed from an earlier session") == "Continued from an earlier session."
+↳ a session whose start was erased still says it was continued
+✘ Test continuedFromNamesTheDate() failed after 0.004 seconds with 3 issues.
+✘ Suite SessionContinuedTextTests failed after 0.004 seconds with 3 issues.
+✘ Test run with 1 test in 1 suite failed after 0.005 seconds with 3 issues.
