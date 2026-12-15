@@ -221,6 +221,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:695`
 - QualityPopover: `Views/Album/AlbumDetailPieces.swift:169`
 
+### rowID (2 types)
+
+- Song: `Backend/Models/Models.swift:63`
+- TrackerSongs: `Views/Trackers/TrackerSongs.swift:26`
+
 ### rows (21 types)
 
 - AlbumQuality: `Backend/Albums/AlbumQuality.swift:11`

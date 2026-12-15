@@ -1,6 +1,6 @@
 # Views-Trackers
 
-Folder `Backroom/Views/Trackers`: 5 files, 14 types, 49 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Views/Trackers`: 5 files, 14 types, 50 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Shared (11), Views-Shared (10), Core-Tracker (6), Backend-Tracker (3), Backend-Work (3), Views-Album (3), App (2), Backend-Playback (2), Core-Models (2), Views-Artist (2), Backend-Downloads (1), Backend-Modules (1), Backend-Settings (1), Backend-State (1), Debug (1), Views-Library (1), Views-Settings (1).
 
@@ -20,7 +20,7 @@ Its types are used from: App (1), Backend-Library (1), Backend-Search (1), Backe
 
 Declared: `Views/Trackers/ArtistCatalogView.swift:12`
 
-Used by 3 files: `Views/Trackers/ArtistCatalogRegroup.swift` 15, `Views/Trackers/HomeExploreView.swift` 2, `Views/Trackers/TrackerSongs.swift` 2
+Used by 3 files: `Views/Trackers/ArtistCatalogRegroup.swift` 15, `Views/Trackers/HomeExploreView.swift` 2, `Views/Trackers/TrackerSongs.swift` 3
 
 Uses: AlbumDownloads, ArtistEraTitle, ArtistSectionHeader, ArtworkView, CatalogRegroup, CatalogRegroup.PlayableEraGroup, CatalogRegroupModel, Design, Design.Line, Design.Space, Design.TextSize, Design.Trackers, DownloadMenuSymbol, EraActionRow, ErrorNotice, LaunchProbe, LibraryState, MediaItem, ModSettings, NetworkPath, Palette, SelectionMark, StartPlayback, TopBarButton, TrackerLinks, TrackerRules, TrackerSongs, TrackerTakes, TrailingSwipeMarker.View, Work
 
@@ -158,14 +158,14 @@ Uses: AlbumZoomGrid, ArtistCatalogView, ArtistMenu, ArtworkView, BackendSettings
 
 ### SelectionMark (struct)
 
-Declared: `Views/Trackers/ArtistCatalogView.swift:773`
+Declared: `Views/Trackers/ArtistCatalogView.swift:774`
 
 Used by: no other file.
 
 Uses: AlbumDownloads, ArtistCatalogView, ArtistCatalogView.EraDownloadConfirm, ArtistCatalogView.VersionGroup, ArtistEraTitle, ArtistSectionHeader, ArtworkView, CatalogRegroup, CatalogRegroup.PlayableEraGroup, CatalogRegroupModel, Design, Design.Line, Design.Space, Design.TextSize, Design.Trackers, DownloadMenuSymbol, EraActionRow, ErrorNotice, LaunchProbe, LibraryState, MediaItem, ModSettings, NetworkPath, Palette, StartPlayback, TopBarButton, TrackerLinks, TrackerRules, TrackerSongs, TrackerTakes, TrailingSwipeMarker.View, Work
 
-- `let isOn: Bool` (Views/Trackers/ArtistCatalogView.swift:774)
-- `var body: some View` (Views/Trackers/ArtistCatalogView.swift:776)
+- `let isOn: Bool` (Views/Trackers/ArtistCatalogView.swift:775)
+- `var body: some View` (Views/Trackers/ArtistCatalogView.swift:777)
 
 ### TrackerArtistPhotos (enum)
 
@@ -181,7 +181,7 @@ Uses: TrackerArtistMatch
 
 Declared: `Views/Trackers/TrackerSongs.swift:5`
 
-Used by 2 files: `Views/Library/LibraryPins.swift` 1, `Views/Trackers/ArtistCatalogView.swift` 1
+Used by 2 files: `Views/Library/LibraryPins.swift` 1, `Views/Trackers/ArtistCatalogView.swift` 2
 
 Uses: ArtistCatalogView, CatalogRegroup, MediaItem, TrackerLinks, TrackerRules, TrackerTakes, Work
 
@@ -189,7 +189,8 @@ Uses: ArtistCatalogView, CatalogRegroup, MediaItem, TrackerLinks, TrackerRules, 
 - `static let triedWhenUnchecked` (Views/Trackers/TrackerSongs.swift:7)
 - `static let resolveConcurrency` (Views/Trackers/TrackerSongs.swift:8)
 - `static func item(_ row: ArtistCatalogView.CatalogRow, artist: Artist, url: URL) -> MediaItem` (Views/Trackers/TrackerSongs.swift:10)
-- `static func playable(for artist: Artist) async -> [MediaItem]` (Views/Trackers/TrackerSongs.swift:26)
+- `static func rowID(_ row: ArtistCatalogView.CatalogRow, artist: Artist) -> String` (Views/Trackers/TrackerSongs.swift:26)
+- `static func playable(for artist: Artist) async -> [MediaItem]` (Views/Trackers/TrackerSongs.swift:30)
 
 ## Same name in several places
 
@@ -221,7 +222,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:35`
 - MusicFolderWatchSwitch: `Core/Library/MusicFolderChange.swift:18`
 - ScreenPictures: `Debug/ScreenPictures.swift:18`
-- SelectionMark: `Views/Trackers/ArtistCatalogView.swift:774`
+- SelectionMark: `Views/Trackers/ArtistCatalogView.swift:775`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:5`
 
 ### item (21 types)
@@ -265,7 +266,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### playable (2 types)
 
 - CatalogRegroup.Output: `Views/Trackers/ArtistCatalogRegroup.swift:28`
-- TrackerSongs: `Views/Trackers/TrackerSongs.swift:26`
+- TrackerSongs: `Views/Trackers/TrackerSongs.swift:30`
 
 ### ready (5 types)
 
@@ -281,6 +282,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:9`
 - PrivateSymbol: `Backend/Support/PrivateSymbol.swift:20`
 - TrackerLinks.Saved: `Backend/Tracker/TrackerLinks.swift:6`
+
+### rowID (2 types)
+
+- Song: `Backend/Models/Models.swift:63`
+- TrackerSongs: `Views/Trackers/TrackerSongs.swift:26`
 
 ### rows (21 types)
 

@@ -350,7 +350,7 @@ Uses: BoundedFetch, DiskSpace, Locked, RangeTotal, RangedDownload, StreamAssetLo
 
 Declared: `Backend/Playback/StartPlayback.swift:59`
 
-Used by 5 files: `Backend/Playback/PlaybackCoordinator.swift` 6, `Backend/State/LibraryStateShown.swift` 1, `Views/Album/AlbumSongRow.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 2, `Views/Shared/LoadingRingView.swift` 3
+Used by 5 files: `Backend/Playback/PlaybackCoordinator.swift` 6, `Backend/State/LibraryStateShown.swift` 1, `Views/Album/AlbumSongRow.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 2, `Views/Shared/LoadingRingView.swift` 4
 
 Uses: CatalogMerge, LoadingSong, MediaItem, MusicBackend, PlaybackRules, SongVideoChoice, StartPlayback, Toast
 

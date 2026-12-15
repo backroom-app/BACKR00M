@@ -193,6 +193,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialFriends.People: `Backend/Create/SocialFriends.swift:26`
 - SongShown: `Core/SongState/SongState.swift:72`
 
+### loadingID (2 types)
+
+- ArtworkGridTile: `Views/Shared/StatsLook.swift:245`
+- SongShown.State: `Core/SongState/SongState.swift:27`
+
 ### make (6 types)
 
 - CleanPrint: `Backend/Clean/CleanAudio.swift:332`
