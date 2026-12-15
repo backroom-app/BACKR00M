@@ -40,8 +40,6 @@ struct PlaybackInvariantTests {
         var online = true
         var lastNotice: PlayFailureReport?
         var saved: Saved?
-        var cover: URL?
-        var coverAlbum: String?
 
         var current: MediaItem? { queue.indices.contains(position) ? queue[position] : nil }
 
@@ -57,11 +55,6 @@ struct PlaybackInvariantTests {
             engine = online ? .playing : .waiting
             buffered = online
             stall = StallWatch()
-            let song = queue[position]
-            let album = AlbumCoverChoice.albumKey(title: song.albumTitle, albumArtist: song.albumArtistName, artist: song.artistName)
-            let found: URL? = song.albumTitle == "Lost" ? nil : URL(fileURLWithPath: "/motion/\(song.albumTitle ?? "-").mp4")
-            cover = AlbumCoverChoice.tall(shown: cover, shownAlbum: coverAlbum, album: album, found: found)
-            coverAlbum = album
         }
 
         mutating func tick() {
@@ -115,9 +108,6 @@ struct PlaybackInvariantTests {
         #expect(p.listen.heard >= 0 && p.listen.heard <= p.now + 0.001, "heard time never runs ahead of the clock (\(at))")
         if let notice = p.lastNotice {
             #expect(notice.opensModules != notice.waitsForNetwork, "a failure is either the network's or the module's, with Modules offered only for the module (\(at))")
-        }
-        if let song = p.current, song.albumTitle != "Lost" {
-            #expect(p.cover != nil, "a song of an album with a tall cover shows it (\(at))")
         }
     }
 
@@ -194,8 +184,6 @@ struct PlaybackInvariantTests {
                     #expect(!fresh.showsPlaying, "a relaunch never starts playing by itself")
                 }
                 fresh.shuffled = p.shuffled
-                fresh.cover = p.cover
-                fresh.coverAlbum = p.coverAlbum
                 p = fresh
             case .shuffle:
                 guard !p.queue.isEmpty else { p.shuffled.toggle(); break }

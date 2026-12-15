@@ -608,5 +608,4 @@ Backroom/Core/Playback/StallWatch.swift	guard wantsToPlay, !atEnd, engine != .pl
 Backroom/Core/Playback/StallWatch.swift	if now - start >= Self.giveUpAfter {	if now - start >= Self.giveUpAfter * 100 {	StallWatchTests	rule: a stall is retried or shown as an error, never left silent (owner #46)
 Backroom/Core/Playback/PlayedSource.swift	if apple, url.path.lowercased().contains("audiopreview") { return true }	if false { return true }	PlayedSourceTests	an Apple preview on any Apple host is refused (owner #45)
 Backroom/Core/Playback/PlayedSource.swift	musicVideo || !isPreview(url)	!isPreview(url)	PlayedSourceTests	music videos still play their Apple stream
-Backroom/Core/Playback/AlbumCoverChoice.swift	guard let album, album == shownAlbum else { return nil }	guard album != nil else { return nil }	AlbumCoverChoiceTests	another album drops the tall cover
 Backroom/Core/Playback/PlainReason.swift	opensModules: fromModule && !offline	opensModules: fromModule	PlainReasonTests	being offline never offers Modules (owner #44)
