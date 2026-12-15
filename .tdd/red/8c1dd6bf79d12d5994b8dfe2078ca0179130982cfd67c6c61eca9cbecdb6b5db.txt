@@ -1,0 +1,6 @@
+test: scripts/tests/album-plus-says.test.sh
+time: 2026-12-15T12:29:01Z
+tree: 80a24525fa949ee79e25d6efc89e10aa1b4a0057
+exit: 1
+failure:
+FAIL tapping + on an album says nothing, so it is not clear what it did (owner: what does the plus in album view do?)

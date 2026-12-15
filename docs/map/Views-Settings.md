@@ -347,7 +347,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### artwork (8 types)
 
-- AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:509`
+- AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:508`
 - AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:165`
 - LibraryFirstScreen.Tile: `Backend/Library/LibraryFirstScreen.swift:10`
 - LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:24`
@@ -430,7 +430,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### subtitle (18 types)
 
-- AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:516`
+- AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:515`
 - ApplePageCard: `Core/Search/ArtistPage.swift:5`
 - AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:86`
 - ArtistGroupAlbumChoice: `Views/Library/LocalArtistCatalogView.swift:108`

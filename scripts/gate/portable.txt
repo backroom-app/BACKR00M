@@ -396,3 +396,10 @@ scripts/tests/screen-marks.test.sh
 scripts/tests/push-tdd-check.test.sh
 scripts/tests/mac-day.test.sh
 scripts/tests/album-dock-handoff.test.sh
+scripts/tests/album-dock-same-button.test.sh
+scripts/tests/playlist-page-cover.test.sh
+scripts/tests/album-menu-edit.test.sh
+scripts/tests/album-plus-says.test.sh
+scripts/tests/inbox-stays-open.test.sh
+scripts/tests/artist-about-link-accent.test.sh
+scripts/tests/import-sign-in-only.test.sh

@@ -47,7 +47,7 @@ struct AlbumDescription: View {
     /// to the plain string when the markdown cannot be parsed.
     private var attributed: AttributedString {
         (try? AttributedString(
-            markdown: text,
+            markdown: DescriptionText.shown(text) ?? text,
             options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
             ?? AttributedString(text)
     }

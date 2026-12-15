@@ -1,0 +1,6 @@
+test: scripts/tests/inbox-stays-open.test.sh
+time: 2026-12-15T12:31:00Z
+tree: 702058e7ef6768a1a13d6c7fd91b5bea8282455e
+exit: 1
+failure:
+FAIL Inbox closes on every Library page change and every time the page shows again, so a swipe does not return to Inbox (owner #10, #11)
