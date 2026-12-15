@@ -1435,6 +1435,7 @@ struct NowPlayingView: View {
             // Hidden queue state must never intercept: in landscape this
             // frame covers the whole screen and would eat every tap.
             .allowsHitTesting(showQueue)
+            .ignoresSafeArea(.container, edges: .top)
         }
         .onAppear {
             // Seed the mirrored text on first appearance (no animation).
