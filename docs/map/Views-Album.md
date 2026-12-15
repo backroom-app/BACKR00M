@@ -1426,7 +1426,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Toast.Item: `Views/Shared/Toast.swift:21`
 - TopBarButton: `Views/Shared/ToolbarChrome.swift:112`
 - TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:151`
-- TourStep: `Views/Onboarding/Tour.swift:46`
+- TourStep: `Views/Onboarding/Tour.swift:52`
 
 ### active (3 types)
 
@@ -1590,7 +1590,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumZoomGrid: `Views/Album/AlbumZoomPush.swift:184`
 - PlaySessions: `Core/History/PlaySessions.swift:108`
-- SocialReactionRow: `Views/Social/SocialInbox.swift:231`
+- SocialReactionRow: `Views/Social/SocialInbox.swift:236`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:218`
 - SongShown: `Core/SongState/SongState.swift:39`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:128`
@@ -2364,7 +2364,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialListening: `Views/Social/SocialProfile.swift:311`
 - StatsDay: `Core/Stats/PlayStats.swift:101`
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:12`
-- TourController: `Views/Onboarding/Tour.swift:113`
+- TourController: `Views/Onboarding/Tour.swift:119`
 
 ### status (7 types)
 
@@ -2396,7 +2396,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:59`
 - HomePage.TopButton: `Core/Library/HomePage.swift:30`
-- TourStep: `Views/Onboarding/Tour.swift:39`
+- TourStep: `Views/Onboarding/Tour.swift:45`
 
 ### tapped (3 types)
 

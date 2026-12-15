@@ -12,11 +12,11 @@ Writer: chrome, one of 7 writers in the fix round (plan: docs/owner-requests/PLA
 - Loading ring is real Liquid Glass; music-bar art lost its baked edge line (4000f38c).
 - #28 pictures follow Chroma (read from spoti.pw, nothing copied): no glass over the image, a soft shadow plate under covers of 200 pt or more (PictureShadow), glass only as the card under boxed pictures; guard and test updated, red proof committed (74375aba, replacing 23847b03).
 - For others: CreateService.rpc for backend; Design.Social sent-song sizes 36/24/200 for social (9f3f7064).
-- Recap push, app side: BackroomAppDelegate, PushDevices, PushRules + PushRulesTests, remove_push_device at sign-out, AppRouter.openRecap / recapRequests (5fbd2df0).
+- Recap push, app side: BackroomAppDelegate, PushDevices, PushRules + PushRulesTests, remove_push_device at sign-out, AppRouter.openRecap / recapPending (5fbd2df0); Social Inbox opens the recap from it and Settings opens CreateView(inSheet: true), both edited here with social's OK.
 
 ## Open
-- #31: social must change SettingsAccountCard's sheet to `CreateView(inSheet: true)` (asked).
-- Recap push: social must open the recap on `AppRouter.shared.recapRequests` (asked). No token arrives until the app is signed with an aps-environment entitlement (paid account).
+- #31: done here with social's OK.
+- Recap push: library must show the Social page when `AppRouter.shared.recapPending` turns true (asked). No token arrives until the app is signed with an aps-environment entitlement (paid account).
 - CI: the Gate's only failure is ci-last-green.test.sh, which also fails on base dc5c742e. The IPA compile of the newest head was still running at hand-off; check it with `gh api "repos/backroom-app/BACKR00M/actions/runs?branch=claude/fix-chrome"` and fix any compile errors, then send the manager "DONE chrome" with per-item status.
 - Phone risks: glass in the loading ring under its 3D transform; the shadow plate under big covers during the album zoom. Hand-off commits after 74375aba are local until the IPA run of 74375aba finishes (a push cancels it).
 

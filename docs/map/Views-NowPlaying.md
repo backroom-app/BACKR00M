@@ -1774,7 +1774,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Toast.Item: `Views/Shared/Toast.swift:21`
 - TopBarButton: `Views/Shared/ToolbarChrome.swift:112`
 - TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:151`
-- TourStep: `Views/Onboarding/Tour.swift:46`
+- TourStep: `Views/Onboarding/Tour.swift:52`
 
 ### animationController (2 types)
 
@@ -2021,7 +2021,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialGhost: `Views/Social/SocialProfile.swift:298`
 - StoreLoad: `Backend/Store/Cache.swift:45`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:46`
-- TourController: `Views/Onboarding/Tour.swift:102`
+- TourController: `Views/Onboarding/Tour.swift:108`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:142`
 
 ### currentTrack (3 types)
@@ -2135,7 +2135,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PageSlideDriver: `Views/Shared/SwipePager.swift:171`
 - ScanQueue: `Backend/Library/ScanQueue.swift:14`
 - SearchRepeat: `Core/Search/SearchRepeat.swift:22`
-- TourController: `Views/Onboarding/Tour.swift:133`
+- TourController: `Views/Onboarding/Tour.swift:139`
 
 ### follow (15 types)
 
@@ -2268,7 +2268,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### isRunning (3 types)
 
 - ScanQueue: `Backend/Library/ScanQueue.swift:2`
-- TourController: `Views/Onboarding/Tour.swift:92`
+- TourController: `Views/Onboarding/Tour.swift:98`
 - TransitionFrameCapture: `Views/NowPlaying/TransitionFrameCapture.swift:33`
 
 ### isShown (4 types)
