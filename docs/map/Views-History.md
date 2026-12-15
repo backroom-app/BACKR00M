@@ -323,7 +323,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Toast.Item: `Views/Shared/Toast.swift:21`
 - TopBarButton: `Views/Shared/ToolbarChrome.swift:112`
 - TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:151`
-- TourStep: `Views/Onboarding/Tour.swift:39`
+- TourStep: `Views/Onboarding/Tour.swift:46`
 
 ### added (4 types)
 
@@ -345,7 +345,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryFirstScreen.Tile: `Backend/Library/LibraryFirstScreen.swift:9`
 - OnlineArtistView: `Views/Artist/OnlineArtistView.swift:17`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:27`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:863`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:865`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:27`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:273`
 - ScrobbleItem: `Core/Models/MusicModels.swift:181`
@@ -417,7 +417,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialGhost: `Views/Social/SocialProfile.swift:298`
 - StoreLoad: `Backend/Store/Cache.swift:45`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:46`
-- TourController: `Views/Onboarding/Tour.swift:95`
+- TourController: `Views/Onboarding/Tour.swift:102`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:142`
 
 ### day (4 types)
@@ -587,7 +587,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumDrawClock: `Views/Album/AlbumDrawClock.swift:41`, `Views/Album/AlbumDrawClock.swift:77`
 - HistorySongSection: `Views/History/HistorySongSection.swift:35`
-- LaunchProbe: `App/BackroomApp.swift:378`, `App/BackroomApp.swift:385`
+- LaunchProbe: `App/BackroomApp.swift:379`, `App/BackroomApp.swift:386`
 - ToastPlacement: `Views/Shared/Toast.swift:164`, `Views/Shared/Toast.swift:168`
 
 ### moved (7 types)

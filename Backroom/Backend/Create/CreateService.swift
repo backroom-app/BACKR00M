@@ -95,6 +95,7 @@ final class CreateService: ObservableObject {
             sessionChanges += 1
             persistSession()
             if isMainAccount, oldValue == nil, session != nil { Task { await Lantern.refresh() } }
+            if oldValue == nil, session != nil { PushDevices.start() }
         }
     }
 
@@ -288,6 +289,7 @@ final class CreateService: ObservableObject {
         KeychainStore.rawDelete(account: key.linkRequest)
         if let ended = session {
             goodbyes = Array((goodbyes + [Goodbye(session: ended, everywhere: everywhere)]).suffix(Self.goodbyesKept))
+            if let token = PushDevices.token { Task { await self.removePushDevice(token, accessToken: ended.accessToken) } }
         }
         session = nil
         if isMainAccount { Lantern.forget() }
@@ -882,6 +884,13 @@ struct PastRecapRow: Decodable {
 }
 
 extension CreateService {
+    fileprivate func removePushDevice(_ token: String, accessToken: String) async {
+        guard var req = request("rest/v1/rpc/remove_push_device", method: "POST", bearer: accessToken) else { return }
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.httpBody = try? JSONSerialization.data(withJSONObject: ["p_token": token])
+        _ = try? await send(req)
+    }
+
     func rpc(_ name: String, body: [String: Any], signedIn: Bool = true) async throws -> Data {
         try await call("rest/v1/rpc/\(name)", body: body, auth: signedIn)
     }

@@ -605,3 +605,4 @@ Backroom/Core/Shared/HandIconSize.swift	size < plainFrom	size <= plainFrom	HandI
 Backroom/Core/Album/AlbumHeaderLayout.swift	hasTallCover && animatedCoversOn && !isPlaylist	hasTallCover && animatedCoversOn	AlbumHeaderLayoutTests	conversion plant: album-header-layout
 Backroom/Core/Search/DescriptionSource.swift	From [Wikipedia](\(link.absoluteString))	From [Wiki](\(link.absoluteString))	DescriptionSourceTests	conversion plant: description-source order
 Backroom/Core/Shared/HandIconSize.swift	!alwaysPlain.contains(name) && drawsHand(at: size)	drawsHand(at: size)	PlainTransportIconTests	review: play, back and forward are scribbled again
+Backroom/Core/Support/PushRules.swift	debug || receiptName == "sandboxReceipt"	debug	PushRulesTests	review: TestFlight registers with the production push server

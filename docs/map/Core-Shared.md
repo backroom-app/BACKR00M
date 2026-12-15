@@ -1498,7 +1498,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Toast.Item: `Views/Shared/Toast.swift:21`
 - TopBarButton: `Views/Shared/ToolbarChrome.swift:112`
 - TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:151`
-- TourStep: `Views/Onboarding/Tour.swift:39`
+- TourStep: `Views/Onboarding/Tour.swift:46`
 
 ### add (6 types)
 
@@ -1634,7 +1634,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PageSlideDriver: `Views/Shared/SwipePager.swift:171`
 - ScanQueue: `Backend/Library/ScanQueue.swift:14`
 - SearchRepeat: `Core/Search/SearchRepeat.swift:22`
-- TourController: `Views/Onboarding/Tour.swift:126`
+- TourController: `Views/Onboarding/Tour.swift:133`
 
 ### fits (2 types)
 
@@ -1713,9 +1713,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SheetFit: `Core/Shared/SheetFit.swift:56`
 - SheetFit.Fitter: `Core/Shared/SheetFit.swift:65`
 
-### hex (2 types)
+### hex (3 types)
 
 - ModuleOrigin: `Core/Modules/ModuleMoves.swift:50`
+- PushRules: `Core/Support/PushRules.swift:6`
 - Sequence: `Core/Shared/Hex.swift:4`
 
 ### hidden (5 types)
@@ -2022,7 +2023,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Design.Control: `Core/Shared/Design.swift:20`
 - Design.Corner: `Core/Shared/Design.swift:46`
 
-### start (24 types)
+### start (25 types)
 
 - AlbumDockPath: `Core/Album/AlbumDockPath.swift:4`
 - AlbumLandingMeter: `Views/Album/AlbumDrawClock.swift:105`
@@ -2041,13 +2042,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - NetworkPath: `Backend/Playback/NetworkPath.swift:51`
 - PageSlide: `Views/Shared/PageSwipeLanding.swift:6`
 - PlaySession: `Core/History/PlaySessions.swift:7`
+- PushDevices: `Backend/Support/PushDevices.swift:18`
 - ScreenLaunch: `Debug/ScreenLaunch.swift:54`
 - ScreenPictures: `Debug/ScreenPictures.swift:23`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:9`
 - SocialListening: `Views/Social/SocialProfile.swift:311`
 - StatsDay: `Core/Stats/PlayStats.swift:101`
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:12`
-- TourController: `Views/Onboarding/Tour.swift:106`
+- TourController: `Views/Onboarding/Tour.swift:113`
 
 ### state (8 types)
 

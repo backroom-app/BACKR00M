@@ -2,9 +2,9 @@
 
 Folder `Backroom/Backend/Create`: 4 files, 28 types, 168 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Playback (3), Core-Shared (3), Backend-Library (2), Backend-State (2), Backend-Support (2), Backend-Work (2), Core-Models (2), Backend-Artwork (1), Backend-Downloads (1), Backend-Search (1), Backend-Store (1), Core-Clean (1), Core-Create (1), Core-Import (1), Core-Stats (1).
+Uses types from: Backend-Playback (3), Backend-Support (3), Core-Shared (3), Backend-Library (2), Backend-State (2), Backend-Work (2), Core-Models (2), Backend-Artwork (1), Backend-Downloads (1), Backend-Search (1), Backend-Store (1), Core-Clean (1), Core-Create (1), Core-Import (1), Core-Stats (1).
 
-Its types are used from: Views-Social (19), Backend-Support (5), Views-Create (5), Views-Settings (5), Backend-Clean (2), Backend-Playback (2), App (1), Views-Shared (1).
+Its types are used from: Views-Social (19), Backend-Support (6), Views-Create (5), Views-Settings (5), Backend-Clean (2), Backend-Playback (2), App (1), Views-Shared (1).
 
 ## Files
 
@@ -17,23 +17,23 @@ Its types are used from: Views-Social (19), Backend-Support (5), Views-Create (5
 
 ### AccountStorage (struct)
 
-Declared: `Backend/Create/CreateService.swift:662`
+Declared: `Backend/Create/CreateService.swift:664`
 
 Used by 1 files: `Views/Settings/BackendSettingsView.swift` 1
 
-Uses: AlbumDownloads, CleanFade, CleanMapRow, CreateService, CreateService.APIError, CreateService.AuthAction, CreateService.Drop, CreateService.Drop.Count, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, PastRecap, PastRecapRow, PastRecapRow.Payload, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
+Uses: AlbumDownloads, CleanFade, CleanMapRow, CreateService, CreateService.APIError, CreateService.AuthAction, CreateService.Drop, CreateService.Drop.Count, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, PastRecap, PastRecapRow, PastRecapRow.Payload, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, PushDevices, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
 
-- `let usedBytes: Int64` (Backend/Create/CreateService.swift:663)
-- `let limitBytes: Int64` (Backend/Create/CreateService.swift:664)
-- `var text: String?` (Backend/Create/CreateService.swift:671)
+- `let usedBytes: Int64` (Backend/Create/CreateService.swift:665)
+- `let limitBytes: Int64` (Backend/Create/CreateService.swift:666)
+- `var text: String?` (Backend/Create/CreateService.swift:673)
 
 ### AccountStorage.CodingKeys (enum)
 
-Declared: `Backend/Create/CreateService.swift:666`
+Declared: `Backend/Create/CreateService.swift:668`
 
 Used by: not traced (another type has the same name).
 
-Uses: AlbumDownloads, CleanFade, CleanMapRow, CreateService, CreateService.APIError, CreateService.AuthAction, CreateService.Drop, CreateService.Drop.Count, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, PastRecap, PastRecapRow, PastRecapRow.Payload, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
+Uses: AlbumDownloads, CleanFade, CleanMapRow, CreateService, CreateService.APIError, CreateService.AuthAction, CreateService.Drop, CreateService.Drop.Count, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, PastRecap, PastRecapRow, PastRecapRow.Payload, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, PushDevices, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
 
 Cases: usedBytes, limitBytes
 
@@ -50,101 +50,101 @@ Uses: Covers, CreateService, OwnAvatar, Work
 
 ### CleanMapRow (struct)
 
-Declared: `Backend/Create/CreateService.swift:824`
+Declared: `Backend/Create/CreateService.swift:826`
 
 Used by 1 files: `Backend/Clean/CleanPipeline.swift` 2
 
-Uses: AccountStorage, AlbumDownloads, CleanFade, CreateService, CreateService.APIError, CreateService.AuthAction, CreateService.Drop, CreateService.Drop.Count, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, PastRecap, PastRecapRow, PastRecapRow.Payload, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
+Uses: AccountStorage, AlbumDownloads, CleanFade, CreateService, CreateService.APIError, CreateService.AuthAction, CreateService.Drop, CreateService.Drop.Count, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, PastRecap, PastRecapRow, PastRecapRow.Payload, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, PushDevices, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
 
-- `let id: String` (Backend/Create/CreateService.swift:825)
-- `let lengthMs: Int` (Backend/Create/CreateService.swift:826)
-- `let print: String` (Backend/Create/CreateService.swift:827)
-- `let fades: [CleanFade]` (Backend/Create/CreateService.swift:828)
-- `let wordCount: Int` (Backend/Create/CreateService.swift:829)
-- `let confirmations: Int` (Backend/Create/CreateService.swift:830)
-- `let listVersion: Int` (Backend/Create/CreateService.swift:831)
+- `let id: String` (Backend/Create/CreateService.swift:827)
+- `let lengthMs: Int` (Backend/Create/CreateService.swift:828)
+- `let print: String` (Backend/Create/CreateService.swift:829)
+- `let fades: [CleanFade]` (Backend/Create/CreateService.swift:830)
+- `let wordCount: Int` (Backend/Create/CreateService.swift:831)
+- `let confirmations: Int` (Backend/Create/CreateService.swift:832)
+- `let listVersion: Int` (Backend/Create/CreateService.swift:833)
 
 ### CleanMapRow.CodingKeys (enum)
 
-Declared: `Backend/Create/CreateService.swift:833`
+Declared: `Backend/Create/CreateService.swift:835`
 
 Used by: not traced (another type has the same name).
 
-Uses: AccountStorage, AlbumDownloads, CleanFade, CreateService, CreateService.APIError, CreateService.AuthAction, CreateService.Drop, CreateService.Drop.Count, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, PastRecap, PastRecapRow, PastRecapRow.Payload, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
+Uses: AccountStorage, AlbumDownloads, CleanFade, CreateService, CreateService.APIError, CreateService.AuthAction, CreateService.Drop, CreateService.Drop.Count, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, PastRecap, PastRecapRow, PastRecapRow.Payload, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, PushDevices, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
 
 Cases: id, print, fades, confirmations, lengthMs, wordCount, listVersion
 
 ### CreateService (class)
 
-Declared: `Backend/Create/CreateService.swift:6`; extended: `Backend/Create/CreateService.swift:682`, `Backend/Create/CreateService.swift:841`, `Backend/Create/CreateService.swift:884`
+Declared: `Backend/Create/CreateService.swift:6`; extended: `Backend/Create/CreateService.swift:684`, `Backend/Create/CreateService.swift:843`, `Backend/Create/CreateService.swift:886`
 
-Used by 18 files: `App/BackroomApp.swift` 1, `Backend/Clean/CleanPipeline.swift` 3, `Backend/Create/OwnAvatar.swift` 3, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 1, `Backend/Support/Lantern+Device.swift` 5, `Backend/Support/Lantern+Store.swift` 7, `Backend/Support/WeeklyRecapNotifier.swift` 1, `Views/Create/CreateView.swift` 23, `Views/Create/ReportSheet.swift` 2, `Views/Settings/BackendSettingsView.swift` 1, `Views/Shared/AvatarImage.swift` 1, `Views/Social/PastRecapSync.swift` 1, `Views/Social/SocialProfile.swift` 10, `Views/Social/SocialProfileCode.swift` 2, `Views/Social/SocialSettings.swift` 3, `Views/Social/SocialView.swift` 1, `Views/Social/SongShareSheet.swift` 1
+Used by 19 files: `App/BackroomApp.swift` 1, `Backend/Clean/CleanPipeline.swift` 3, `Backend/Create/OwnAvatar.swift` 3, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 1, `Backend/Support/Lantern+Device.swift` 5, `Backend/Support/Lantern+Store.swift` 7, `Backend/Support/PushDevices.swift` 3, `Backend/Support/WeeklyRecapNotifier.swift` 1, `Views/Create/CreateView.swift` 23, `Views/Create/ReportSheet.swift` 2, `Views/Settings/BackendSettingsView.swift` 1, `Views/Shared/AvatarImage.swift` 1, `Views/Social/PastRecapSync.swift` 1, `Views/Social/SocialProfile.swift` 10, `Views/Social/SocialProfileCode.swift` 2, `Views/Social/SocialSettings.swift` 3, `Views/Social/SocialView.swift` 1, `Views/Social/SongShareSheet.swift` 1
 
-Uses: AccountStorage, AlbumDownloads, CleanFade, CleanMapRow, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, PastRecap, PastRecapRow, PastRecapRow.Payload, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
+Uses: AccountStorage, AlbumDownloads, CleanFade, CleanMapRow, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, PastRecap, PastRecapRow, PastRecapRow.Payload, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, PushDevices, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
 
 - `static let shared` (Backend/Create/CreateService.swift:7)
 - `static func friendlyMessage(for error: Error, action: AuthAction) -> Notice?` (Backend/Create/CreateService.swift:74)
 - `private(set) var session: Session?` (Backend/Create/CreateService.swift:93)
-- `init(keychainPrefix: String = "create.", protocolClasses: [AnyClass] = [])` (Backend/Create/CreateService.swift:136)
-- `var isSignedIn: Bool` (Backend/Create/CreateService.swift:164)
-- `func sendCode(to email: String, create: Bool = true) async throws` (Backend/Create/CreateService.swift:166)
-- `static let callback` (Backend/Create/CreateService.swift:172)
-- `var callbackError: Notice?` (Backend/Create/CreateService.swift:173)
-- `private(set) var avatarsAvailable` (Backend/Create/CreateService.swift:174)
-- `func noteLinkRequested(for email: String, at time: Date = Date())` (Backend/Create/CreateService.swift:179)
-- `func handleCallback(_ url: URL) -> Task<Void, Never>?` (Backend/Create/CreateService.swift:193)
-- `func verify(email: String, code: String) async throws` (Backend/Create/CreateService.swift:243)
-- `func signIn(email: String, password: String) async throws` (Backend/Create/CreateService.swift:250)
-- `var savedEmail: String` (Backend/Create/CreateService.swift:257)
-- `var savedPassword: String` (Backend/Create/CreateService.swift:258)
-- `func remember(email: String, password: String? = nil)` (Backend/Create/CreateService.swift:266)
-- `func signUp(email: String, password: String) async throws` (Backend/Create/CreateService.swift:273)
-- `func sendPasswordReset(to email: String) async throws` (Backend/Create/CreateService.swift:283)
-- `func signOut(purge: Bool = true, everywhere: Bool = false)` (Backend/Create/CreateService.swift:287)
-- `func endServerSessions() async` (Backend/Create/CreateService.swift:333)
-- `func purgeLocalCreateData()` (Backend/Create/CreateService.swift:387)
-- `func deleteAccount() async throws` (Backend/Create/CreateService.swift:421)
-- `func store(tokenResponse data: Data, email: String?) throws` (Backend/Create/CreateService.swift:432)
-- `func drops() async throws -> [Drop]` (Backend/Create/CreateService.swift:473)
-- `func renameDrop(_ id: String, to title: String) async throws` (Backend/Create/CreateService.swift:478)
-- `func report(trackID: String, reason: String) async throws` (Backend/Create/CreateService.swift:482)
-- `nonisolated static let reportLimit` (Backend/Create/CreateService.swift:486)
-- `nonisolated static func reportReason(_ text: String) -> String` (Backend/Create/CreateService.swift:488)
-- `func createDrop(title: String) async throws -> Drop` (Backend/Create/CreateService.swift:499)
-- `func tracks(in dropID: String) async throws -> [Track]` (Backend/Create/CreateService.swift:508)
-- `static let mimeByExtension` (Backend/Create/CreateService.swift:513)
-- `func upload(fileAt url: URL, to dropID: String) async throws` (Backend/Create/CreateService.swift:517)
-- `static let lanternLimit: Duration` (Backend/Create/CreateService.swift:558)
-- `func lanternPass(device: String, nonce: String) async throws -> String?` (Backend/Create/CreateService.swift:560)
-- `func lanternClaim(jws: String, device: String, nonce: String) async throws -> String?` (Backend/Create/CreateService.swift:564)
-- `func playURL(trackID: String) async throws -> URL` (Backend/Create/CreateService.swift:585)
-- `func mediaItem(_ track: Track, dropTitle: String) -> MediaItem` (Backend/Create/CreateService.swift:591)
-- `func myStorage() async throws -> AccountStorage?` (Backend/Create/CreateService.swift:683)
-- `var socialUserID: String?` (Backend/Create/CreateService.swift:688)
-- `func findPeople(_ text: String) async throws -> [SocialFriends.Person]` (Backend/Create/CreateService.swift:692)
-- `func people(ids: [String]) async throws -> [SocialFriends.Person]` (Backend/Create/CreateService.swift:697)
-- `func socialProfile(_ id: String) async throws -> SocialFriends.Person?` (Backend/Create/CreateService.swift:701)
-- `func saveSocialProfile(favorites: [SocialFriends.Song]) async throws` (Backend/Create/CreateService.swift:719)
-- `func shareListening(title: String, artist: String) async throws` (Backend/Create/CreateService.swift:725)
-- `func pastRecaps() async throws -> [PastRecap]` (Backend/Create/CreateService.swift:732)
-- `func savePastRecaps(_ recaps: [PastRecap]) async throws` (Backend/Create/CreateService.swift:737)
-- `func clearListening() async throws` (Backend/Create/CreateService.swift:744)
-- `func saveGhost(until: String?) async throws` (Backend/Create/CreateService.swift:750)
-- `func socialSettings() async throws -> SocialFriends.Settings?` (Backend/Create/CreateService.swift:756)
-- `func saveSocialSettings(_ settings: SocialFriends.Settings) async throws` (Backend/Create/CreateService.swift:762)
-- `func friendsListening() async throws -> [SocialFriends.Listen]` (Backend/Create/CreateService.swift:767)
-- `func friendships() async throws -> [SocialFriends.Friendship]` (Backend/Create/CreateService.swift:773)
-- `func requestFriend(_ id: String) async throws` (Backend/Create/CreateService.swift:777)
-- `func acceptFriend(_ id: String) async throws` (Backend/Create/CreateService.swift:781)
-- `func endFriendship(_ id: String) async throws` (Backend/Create/CreateService.swift:788)
-- `func avatarURL(_ path: String) -> URL?` (Backend/Create/CreateService.swift:793)
-- `func uploadAvatar(_ jpeg: Data) async throws -> String` (Backend/Create/CreateService.swift:798)
-- `func deleteAvatar(_ path: String) async throws` (Backend/Create/CreateService.swift:807)
-- `func clearAvatarPath() async throws` (Backend/Create/CreateService.swift:812)
-- `var canShareCleanMaps: Bool` (Backend/Create/CreateService.swift:842)
-- `func findCleanMaps(isrc: String?, titleKey: String, lengthMs: Int) async throws -> [CleanMapRow]` (Backend/Create/CreateService.swift:844)
-- `func submitCleanMap(id: String?, isrc: String?, titleKey: String, lengthMs: Int, print: String, fades: [CleanFade], wordCount: Int, listVersion: Int) async throws` (Backend/Create/CreateService.swift:850)
-- `func rpc(_ name: String, body: [String: Any], signedIn: Bool = true) async throws -> Data` (Backend/Create/CreateService.swift:885)
+- `init(keychainPrefix: String = "create.", protocolClasses: [AnyClass] = [])` (Backend/Create/CreateService.swift:137)
+- `var isSignedIn: Bool` (Backend/Create/CreateService.swift:165)
+- `func sendCode(to email: String, create: Bool = true) async throws` (Backend/Create/CreateService.swift:167)
+- `static let callback` (Backend/Create/CreateService.swift:173)
+- `var callbackError: Notice?` (Backend/Create/CreateService.swift:174)
+- `private(set) var avatarsAvailable` (Backend/Create/CreateService.swift:175)
+- `func noteLinkRequested(for email: String, at time: Date = Date())` (Backend/Create/CreateService.swift:180)
+- `func handleCallback(_ url: URL) -> Task<Void, Never>?` (Backend/Create/CreateService.swift:194)
+- `func verify(email: String, code: String) async throws` (Backend/Create/CreateService.swift:244)
+- `func signIn(email: String, password: String) async throws` (Backend/Create/CreateService.swift:251)
+- `var savedEmail: String` (Backend/Create/CreateService.swift:258)
+- `var savedPassword: String` (Backend/Create/CreateService.swift:259)
+- `func remember(email: String, password: String? = nil)` (Backend/Create/CreateService.swift:267)
+- `func signUp(email: String, password: String) async throws` (Backend/Create/CreateService.swift:274)
+- `func sendPasswordReset(to email: String) async throws` (Backend/Create/CreateService.swift:284)
+- `func signOut(purge: Bool = true, everywhere: Bool = false)` (Backend/Create/CreateService.swift:288)
+- `func endServerSessions() async` (Backend/Create/CreateService.swift:335)
+- `func purgeLocalCreateData()` (Backend/Create/CreateService.swift:389)
+- `func deleteAccount() async throws` (Backend/Create/CreateService.swift:423)
+- `func store(tokenResponse data: Data, email: String?) throws` (Backend/Create/CreateService.swift:434)
+- `func drops() async throws -> [Drop]` (Backend/Create/CreateService.swift:475)
+- `func renameDrop(_ id: String, to title: String) async throws` (Backend/Create/CreateService.swift:480)
+- `func report(trackID: String, reason: String) async throws` (Backend/Create/CreateService.swift:484)
+- `nonisolated static let reportLimit` (Backend/Create/CreateService.swift:488)
+- `nonisolated static func reportReason(_ text: String) -> String` (Backend/Create/CreateService.swift:490)
+- `func createDrop(title: String) async throws -> Drop` (Backend/Create/CreateService.swift:501)
+- `func tracks(in dropID: String) async throws -> [Track]` (Backend/Create/CreateService.swift:510)
+- `static let mimeByExtension` (Backend/Create/CreateService.swift:515)
+- `func upload(fileAt url: URL, to dropID: String) async throws` (Backend/Create/CreateService.swift:519)
+- `static let lanternLimit: Duration` (Backend/Create/CreateService.swift:560)
+- `func lanternPass(device: String, nonce: String) async throws -> String?` (Backend/Create/CreateService.swift:562)
+- `func lanternClaim(jws: String, device: String, nonce: String) async throws -> String?` (Backend/Create/CreateService.swift:566)
+- `func playURL(trackID: String) async throws -> URL` (Backend/Create/CreateService.swift:587)
+- `func mediaItem(_ track: Track, dropTitle: String) -> MediaItem` (Backend/Create/CreateService.swift:593)
+- `func myStorage() async throws -> AccountStorage?` (Backend/Create/CreateService.swift:685)
+- `var socialUserID: String?` (Backend/Create/CreateService.swift:690)
+- `func findPeople(_ text: String) async throws -> [SocialFriends.Person]` (Backend/Create/CreateService.swift:694)
+- `func people(ids: [String]) async throws -> [SocialFriends.Person]` (Backend/Create/CreateService.swift:699)
+- `func socialProfile(_ id: String) async throws -> SocialFriends.Person?` (Backend/Create/CreateService.swift:703)
+- `func saveSocialProfile(favorites: [SocialFriends.Song]) async throws` (Backend/Create/CreateService.swift:721)
+- `func shareListening(title: String, artist: String) async throws` (Backend/Create/CreateService.swift:727)
+- `func pastRecaps() async throws -> [PastRecap]` (Backend/Create/CreateService.swift:734)
+- `func savePastRecaps(_ recaps: [PastRecap]) async throws` (Backend/Create/CreateService.swift:739)
+- `func clearListening() async throws` (Backend/Create/CreateService.swift:746)
+- `func saveGhost(until: String?) async throws` (Backend/Create/CreateService.swift:752)
+- `func socialSettings() async throws -> SocialFriends.Settings?` (Backend/Create/CreateService.swift:758)
+- `func saveSocialSettings(_ settings: SocialFriends.Settings) async throws` (Backend/Create/CreateService.swift:764)
+- `func friendsListening() async throws -> [SocialFriends.Listen]` (Backend/Create/CreateService.swift:769)
+- `func friendships() async throws -> [SocialFriends.Friendship]` (Backend/Create/CreateService.swift:775)
+- `func requestFriend(_ id: String) async throws` (Backend/Create/CreateService.swift:779)
+- `func acceptFriend(_ id: String) async throws` (Backend/Create/CreateService.swift:783)
+- `func endFriendship(_ id: String) async throws` (Backend/Create/CreateService.swift:790)
+- `func avatarURL(_ path: String) -> URL?` (Backend/Create/CreateService.swift:795)
+- `func uploadAvatar(_ jpeg: Data) async throws -> String` (Backend/Create/CreateService.swift:800)
+- `func deleteAvatar(_ path: String) async throws` (Backend/Create/CreateService.swift:809)
+- `func clearAvatarPath() async throws` (Backend/Create/CreateService.swift:814)
+- `var canShareCleanMaps: Bool` (Backend/Create/CreateService.swift:844)
+- `func findCleanMaps(isrc: String?, titleKey: String, lengthMs: Int) async throws -> [CleanMapRow]` (Backend/Create/CreateService.swift:846)
+- `func submitCleanMap(id: String?, isrc: String?, titleKey: String, lengthMs: Int, print: String, fades: [CleanFade], wordCount: Int, listVersion: Int) async throws` (Backend/Create/CreateService.swift:852)
+- `func rpc(_ name: String, body: [String: Any], signedIn: Bool = true) async throws -> Data` (Backend/Create/CreateService.swift:894)
 
 ### CreateService.APIError (struct)
 
@@ -152,7 +152,7 @@ Declared: `Backend/Create/CreateService.swift:37`
 
 Used by 2 files: `Backend/Support/Lantern+Device.swift` 1, `Backend/Support/Lantern+Store.swift` 4
 
-Uses: AccountStorage, AlbumDownloads, CleanFade, CleanMapRow, CreateService.AuthAction, CreateService.Drop, CreateService.Drop.Count, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, PastRecap, PastRecapRow, PastRecapRow.Payload, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
+Uses: AccountStorage, AlbumDownloads, CleanFade, CleanMapRow, CreateService.AuthAction, CreateService.Drop, CreateService.Drop.Count, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, PastRecap, PastRecapRow, PastRecapRow.Payload, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, PushDevices, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
 
 - `let message: String` (Backend/Create/CreateService.swift:38)
 - `var status: Int?` (Backend/Create/CreateService.swift:39)
@@ -170,7 +170,7 @@ Declared: `Backend/Create/CreateService.swift:72`
 
 Used by 1 files: `Views/Create/CreateView.swift` 2
 
-Uses: AccountStorage, AlbumDownloads, CleanFade, CleanMapRow, CreateService.APIError, CreateService.Drop, CreateService.Drop.Count, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, PastRecap, PastRecapRow, PastRecapRow.Payload, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
+Uses: AccountStorage, AlbumDownloads, CleanFade, CleanMapRow, CreateService.APIError, CreateService.Drop, CreateService.Drop.Count, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, PastRecap, PastRecapRow, PastRecapRow.Payload, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, PushDevices, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
 
 Cases: signIn, signUp, reset
 
@@ -180,7 +180,7 @@ Declared: `Backend/Create/CreateService.swift:19`
 
 Used by 1 files: `Views/Create/CreateView.swift` 7
 
-Uses: AccountStorage, AlbumDownloads, CleanFade, CleanMapRow, CreateService.APIError, CreateService.AuthAction, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, PastRecap, PastRecapRow, PastRecapRow.Payload, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
+Uses: AccountStorage, AlbumDownloads, CleanFade, CleanMapRow, CreateService.APIError, CreateService.AuthAction, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, PastRecap, PastRecapRow, PastRecapRow.Payload, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, PushDevices, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
 
 - `let id: String` (Backend/Create/CreateService.swift:20)
 - `var title: String` (Backend/Create/CreateService.swift:21)
@@ -193,7 +193,7 @@ Declared: `Backend/Create/CreateService.swift:23`
 
 Used by: no other file.
 
-Uses: AccountStorage, AlbumDownloads, CleanFade, CleanMapRow, CreateService.APIError, CreateService.AuthAction, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, PastRecap, PastRecapRow, PastRecapRow.Payload, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
+Uses: AccountStorage, AlbumDownloads, CleanFade, CleanMapRow, CreateService.APIError, CreateService.AuthAction, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, PastRecap, PastRecapRow, PastRecapRow.Payload, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, PushDevices, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
 
 - `let count: Int` (Backend/Create/CreateService.swift:23)
 
@@ -203,7 +203,7 @@ Declared: `Backend/Create/CreateService.swift:12`
 
 Used by: not traced (another type has the same name).
 
-Uses: AccountStorage, AlbumDownloads, CleanFade, CleanMapRow, CreateService.APIError, CreateService.AuthAction, CreateService.Drop, CreateService.Drop.Count, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, PastRecap, PastRecapRow, PastRecapRow.Payload, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
+Uses: AccountStorage, AlbumDownloads, CleanFade, CleanMapRow, CreateService.APIError, CreateService.AuthAction, CreateService.Drop, CreateService.Drop.Count, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, PastRecap, PastRecapRow, PastRecapRow.Payload, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, PushDevices, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
 
 - `var accessToken: String` (Backend/Create/CreateService.swift:13)
 - `var refreshToken: String` (Backend/Create/CreateService.swift:14)
@@ -216,7 +216,7 @@ Declared: `Backend/Create/CreateService.swift:27`
 
 Used by: not traced (another type has the same name).
 
-Uses: AccountStorage, AlbumDownloads, CleanFade, CleanMapRow, CreateService.APIError, CreateService.AuthAction, CreateService.Drop, CreateService.Drop.Count, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, PastRecap, PastRecapRow, PastRecapRow.Payload, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
+Uses: AccountStorage, AlbumDownloads, CleanFade, CleanMapRow, CreateService.APIError, CreateService.AuthAction, CreateService.Drop, CreateService.Drop.Count, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, PastRecap, PastRecapRow, PastRecapRow.Payload, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, PushDevices, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
 
 - `let id: String` (Backend/Create/CreateService.swift:28)
 - `let drop_id: String` (Backend/Create/CreateService.swift:29)
@@ -243,30 +243,30 @@ Uses: AvatarPhoto, Covers, CreateService, Work
 
 ### PastRecapRow (struct)
 
-Declared: `Backend/Create/CreateService.swift:860`
+Declared: `Backend/Create/CreateService.swift:862`
 
 Used by: no other file.
 
-Uses: AccountStorage, AlbumDownloads, CleanFade, CleanMapRow, CreateService, CreateService.APIError, CreateService.AuthAction, CreateService.Drop, CreateService.Drop.Count, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, PastRecap, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
+Uses: AccountStorage, AlbumDownloads, CleanFade, CleanMapRow, CreateService, CreateService.APIError, CreateService.AuthAction, CreateService.Drop, CreateService.Drop.Count, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, PastRecap, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, PushDevices, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
 
-- `let client_id: String?` (Backend/Create/CreateService.swift:868)
-- `let ready_at: String?` (Backend/Create/CreateService.swift:869)
-- `let payload: Payload?` (Backend/Create/CreateService.swift:870)
-- `var recap: PastRecap?` (Backend/Create/CreateService.swift:872)
-- `static func body(_ recap: PastRecap) -> [String: Any]` (Backend/Create/CreateService.swift:877)
+- `let client_id: String?` (Backend/Create/CreateService.swift:870)
+- `let ready_at: String?` (Backend/Create/CreateService.swift:871)
+- `let payload: Payload?` (Backend/Create/CreateService.swift:872)
+- `var recap: PastRecap?` (Backend/Create/CreateService.swift:874)
+- `static func body(_ recap: PastRecap) -> [String: Any]` (Backend/Create/CreateService.swift:879)
 
 ### PastRecapRow.Payload (struct)
 
-Declared: `Backend/Create/CreateService.swift:861`
+Declared: `Backend/Create/CreateService.swift:863`
 
 Used by: no other file.
 
-Uses: AccountStorage, AlbumDownloads, CleanFade, CleanMapRow, CreateService, CreateService.APIError, CreateService.AuthAction, CreateService.Drop, CreateService.Drop.Count, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, PastRecap, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
+Uses: AccountStorage, AlbumDownloads, CleanFade, CleanMapRow, CreateService, CreateService.APIError, CreateService.AuthAction, CreateService.Drop, CreateService.Drop.Count, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, PastRecap, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, PushDevices, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
 
-- `let album: String` (Backend/Create/CreateService.swift:862)
-- `let artist: String` (Backend/Create/CreateService.swift:863)
-- `let plays: Int` (Backend/Create/CreateService.swift:864)
-- `let time: String` (Backend/Create/CreateService.swift:865)
+- `let album: String` (Backend/Create/CreateService.swift:864)
+- `let artist: String` (Backend/Create/CreateService.swift:865)
+- `let plays: Int` (Backend/Create/CreateService.swift:866)
+- `let time: String` (Backend/Create/CreateService.swift:867)
 
 ### SocialFriends (enum)
 
@@ -464,7 +464,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryFirstScreen.Tile: `Backend/Library/LibraryFirstScreen.swift:9`
 - OnlineArtistView: `Views/Artist/OnlineArtistView.swift:17`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:27`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:863`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:865`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:27`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:273`
 - ScrobbleItem: `Core/Models/MusicModels.swift:181`
@@ -545,16 +545,17 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### fades (3 types)
 
-- CleanMapRow: `Backend/Create/CreateService.swift:828`
+- CleanMapRow: `Backend/Create/CreateService.swift:830`
 - CleanPlan: `Core/Clean/CleanPlan.swift:31`
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:6`
 
-### failed (6 types)
+### failed (7 types)
 
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:8`
 - CleanBook: `Core/Clean/CleanRun.swift:79`
 - LibraryImport: `Core/Library/LibraryArchive.swift:37`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:15`
+- PushDevices: `Backend/Support/PushDevices.swift:36`
 - SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:93`
 - TrackerLinks.Saved: `Backend/Tracker/TrackerLinks.swift:7`
 
@@ -581,7 +582,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### isSignedIn (2 types)
 
-- CreateService: `Backend/Create/CreateService.swift:164`
+- CreateService: `Backend/Create/CreateService.swift:165`
 - SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:23`
 
 ### item (20 types)
@@ -623,7 +624,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### listVersion (3 types)
 
-- CleanMapRow: `Backend/Create/CreateService.swift:831`
+- CleanMapRow: `Backend/Create/CreateService.swift:833`
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:9`
 - LibraryState: `Backend/State/LibraryState.swift:270`
 
@@ -648,7 +649,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialMessageRow: `Views/Social/SocialChatPage.swift:130`
 - StatsSwipeTip: `Views/Onboarding/Tips.swift:100`
 - TipCard: `Views/Onboarding/Tips.swift:183`
-- TourStep: `Views/Onboarding/Tour.swift:34`
+- TourStep: `Views/Onboarding/Tour.swift:41`
 - TrackSwipeTip: `Views/Onboarding/Tips.swift:86`
 
 ### path (9 types)
@@ -667,11 +668,11 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CoverPicture: `Backend/Artwork/Covers.swift:6`
 - ImageResult: `Backend/Artwork/ImageStore.swift:80`
-- PastRecapRow: `Backend/Create/CreateService.swift:870`
+- PastRecapRow: `Backend/Create/CreateService.swift:872`
 
 ### people (2 types)
 
-- CreateService: `Backend/Create/CreateService.swift:697`
+- CreateService: `Backend/Create/CreateService.swift:699`
 - SocialFaces: `Views/Social/SocialProfile.swift:613`
 
 ### plays (12 types)
@@ -679,7 +680,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:118`
 - ListeningSession: `Core/History/ListeningSession.swift:41`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:28`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:864`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:866`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:14`
 - PlaySession: `Core/History/PlaySessions.swift:6`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:23`
@@ -699,7 +700,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### recap (8 types)
 
-- PastRecapRow: `Backend/Create/CreateService.swift:872`
+- PastRecapRow: `Backend/Create/CreateService.swift:874`
 - PictureCardLook: `Views/Shared/PictureCardLooks.swift:37`
 - SocialRecapAlbum: `Views/Social/SocialRecapReveal.swift:77`
 - SocialRecapCard: `Views/Social/SocialInbox.swift:203`
@@ -721,7 +722,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### remember (6 types)
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:39`
-- CreateService: `Backend/Create/CreateService.swift:266`
+- CreateService: `Backend/Create/CreateService.swift:267`
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:128`
 - Lantern: `Backend/Support/Lantern+Device.swift:177`
 - LibraryWriter: `Backend/State/LibraryState.swift:74`
@@ -747,7 +748,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### report (3 types)
 
-- CreateService: `Backend/Create/CreateService.swift:482`
+- CreateService: `Backend/Create/CreateService.swift:484`
 - PlainReason: `Core/Playback/PlainReason.swift:11`
 - SavedFiles: `Backend/SavedData/SavedFile.swift:45`
 
@@ -773,7 +774,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### signOut (2 types)
 
-- CreateService: `Backend/Create/CreateService.swift:287`
+- CreateService: `Backend/Create/CreateService.swift:288`
 - LastFMClient: `Backend/LastFM/LastFMClient.swift:79`
 
 ### stamp (6 types)
@@ -815,7 +816,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### store (3 types)
 
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:67`
-- CreateService: `Backend/Create/CreateService.swift:432`
+- CreateService: `Backend/Create/CreateService.swift:434`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:86`
 
 ### time (20 types)
@@ -828,7 +829,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:29`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:865`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:867`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:35`
@@ -852,7 +853,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:653`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
-- CreateService: `Backend/Create/CreateService.swift:508`
+- CreateService: `Backend/Create/CreateService.swift:510`
 - CreateService.Drop: `Backend/Create/CreateService.swift:22`
 - DeezerProfile: `Core/Import/ImportBatch.swift:64`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:20`
@@ -904,6 +905,6 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### wordCount (3 types)
 
-- CleanMapRow: `Backend/Create/CreateService.swift:829`
+- CleanMapRow: `Backend/Create/CreateService.swift:831`
 - CleanPlan: `Core/Clean/CleanPlan.swift:32`
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:7`
