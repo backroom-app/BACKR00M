@@ -134,7 +134,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumZoomGrid: `Views/Album/AlbumZoomPush.swift:184`
 - DiscCover.Track: `Core/Artwork/DiscCover.swift:6`
 - PlaySessions: `Core/History/PlaySessions.swift:108`
-- SocialReactionRow: `Views/Social/SocialInbox.swift:252`
+- SocialReactionRow: `Views/Social/SocialInbox.swift:262`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:219`
 - SongShown: `Core/SongState/SongState.swift:39`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:128`
@@ -186,12 +186,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - PageTitleSwipe: `Views/Shared/SwipePager.swift:402`
 - SongShown.State: `Core/SongState/SongState.swift:22`
 
-### list (6 types)
+### list (7 types)
 
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:44`, `Views/Shared/ExplicitBadge.swift:48`
 - ListBoxFrame: `Views/Shared/UniversalButton.swift:101`
 - RecentSearches: `Backend/Search/RecentSearches.swift:9`
 - SheetFit.Fitter: `Core/Shared/SheetFit.swift:74`
+- SocialChats: `Views/Social/SocialChats.swift:15`
 - SocialFriends.People: `Backend/Create/SocialFriends.swift:26`
 - SongShown: `Core/SongState/SongState.swift:72`
 

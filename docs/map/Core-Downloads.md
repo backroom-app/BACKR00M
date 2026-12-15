@@ -233,12 +233,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:681`
 - TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:17`
 
-### kind (22 types)
+### kind (23 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
 - AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
 - AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:83`
 - ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:12`
+- ChatLine: `Core/Models/ChatThreads.swift:28`
 - CommentNotice: `Core/Comments/CommentNotice.swift:11`
 - DownloadJobSnapshot.Failure: `Core/Downloads/DownloadJobSnapshot.swift:19`
 - InboxEvent: `Core/Models/InboxGroups.swift:9`

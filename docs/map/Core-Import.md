@@ -481,7 +481,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PickListPopover: `Views/Shared/ArrowPopover.swift:43`
 - PlaylistState: `Core/History/HistoryModels.swift:9`
 - ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:79`
-- ShareKit: `Views/Shared/ShareKit.swift:55`
+- ShareKit: `Views/Shared/ShareKit.swift:59`
 - ShelfPager: `Views/Album/OnlineAlbumView.swift:291`
 - SongListPage: `Views/Library/SongListPage.swift:6`
 - SongPages: `Views/Shared/SongPages.swift:4`
@@ -696,7 +696,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:651`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
-- CreateService: `Backend/Create/CreateService.swift:518`
+- CreateService: `Backend/Create/CreateService.swift:519`
 - CreateService.Drop: `Backend/Create/CreateService.swift:22`
 - DeezerProfile: `Core/Import/ImportBatch.swift:64`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:20`

@@ -660,6 +660,11 @@ Backroom/Core/Models/InboxNotices.swift	guard let actor = row.actorID else { ret
 Backroom/Core/Models/InboxNotices.swift	let seen = row.seenAt != nil	let seen = false	InboxNoticesTests	review: rows already seen are marked seen again and look new
 Backroom/Core/Models/InboxNotices.swift	} else if now.timeIntervalSince(notice.at) < 7 * 86400 {	} else if now > notice.at {	InboxNoticesTests	review: a month-old friend request sits under This week
 Backroom/Core/Models/InboxNotices.swift	if seconds < 60 { return "now" }	if seconds.isNaN { return "now" }	InboxNoticesTests	review: a reaction half a minute old says 0m
+Backroom/Core/Models/ChatThreads.swift	if row.reaction != nil { return .reaction }	if row.reaction == nil { return .reaction }	ChatThreadsTests	review: chat rows show as reactions when they are not
+Backroom/Core/Models/ChatThreads.swift	if let before = previous, at.timeIntervalSince(before) < headerGap, calendar.isDate(before, inSameDayAs: at) {	if let before = previous, calendar.isDate(before, inSameDayAs: at) {	ChatThreadsTests	review: hours of silence in one day get no time header
+Backroom/Core/Models/ChatThreads.swift	id.allSatisfy(\.isNumber) {	id.allSatisfy(\.isNumber) || true {	ChatThreadsTests	review: a module song id goes out as an Apple catalog number and the server refuses the send
+Backroom/Core/Models/ChatThreads.swift	.sorted { $0.value.1 > $1.value.1 }	.sorted { $0.value.1 < $1.value.1 }	ChatThreadsTests	review: the chat list puts the oldest chat on top
+Backroom/Core/Models/ChatThreads.swift	for row in rows where same(other(row, me: me), person) && !same(row.sender, row.recipient) {	for row in rows where !same(row.sender, row.recipient) {	ChatThreadsTests	review: another friend's messages show in this chat
 Backroom/Core/History/LibraryEditUndo.swift	guard let old = before(id), old != new else { continue }	guard let old = before(id) else { continue }	LibraryEditUndoTests	undo: an unchanged song is left out of the undo
 Backroom/Core/History/LibraryEditUndo.swift	cleared ? .reset(songs: revert.count) : .tags(songs: revert.count)	.tags(songs: revert.count)	LibraryEditUndoTests	undo: Reset to File Tags is named as a reset
 Backroom/Core/History/LibraryEditUndo.swift	return songs.isSubset(of: album)	return !songs.isDisjoint(with: album)	LibraryEditUndoTests	undo: a cover undo covers only that album

@@ -556,9 +556,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialMoveLabel: `Views/Social/SocialProfile.swift:776`
 - SolidGlassButtonStyle: `Views/Shared/UniversalButton.swift:16`
 
-### message (22 types)
+### message (24 types)
 
 - ArtistMenuTip: `Views/Onboarding/Tips.swift:28`
+- ChatSend: `Core/Models/ChatThreads.swift:155`
 - CleanFailure: `Backend/Clean/CleanPipeline.swift:13`
 - CreateService.APIError: `Backend/Create/CreateService.swift:38`
 - EmptiedFolder: `Core/Library/LibraryArchive.swift:20`
@@ -575,7 +576,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - QualityTip: `Views/Onboarding/Tips.swift:93`
 - QueueSwipeTip: `Views/Onboarding/Tips.swift:35`
 - SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:155`
-- SocialMessageRow: `Views/Social/SocialChatPage.swift:130`
+- SocialChats: `Views/Social/SocialChats.swift:47`
+- SocialMessageRow: `Views/Social/SocialChatPage.swift:151`
 - StatsSwipeTip: `Views/Onboarding/Tips.swift:100`
 - TipCard: `Views/Onboarding/Tips.swift:183`
 - TourStep: `Views/Onboarding/Tour.swift:47`

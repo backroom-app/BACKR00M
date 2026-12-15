@@ -1967,24 +1967,24 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **SocialChatPage** (`Social/SocialChatPage.swift`)
 
-- constant 72: `Design.Social.chatTimesWidth` (line 51)
-- spacing 6: `Design.Space.s` (line 63)
-- padding 12: `Design.Space.l` (line 68)
-- padding 6: `Design.Space.s` (line 73)
-- padding 12: `Design.Space.l` (line 77)
+- constant 72: `Design.Social.chatTimesWidth` (line 53)
+- spacing 6: `Design.Space.s` (line 66)
+- padding 12: `Design.Space.l` (line 71)
+- padding 6: `Design.Space.s` (line 76)
+- padding 12: `Design.Space.l` (line 80)
 
 **SocialMessageRow** (`Social/SocialChatPage.swift`)
 
-- corner 19: `Design.Social.chatBubbleCorner` (line 135)
-- spacing 6: `Design.Space.s` (line 140)
-- spacing 6: `Design.Space.s` (line 146)
-- padding 4: `Design.Social.socialMessageRowTrailingPadding` (line 166)
-- padding 14: `Design.Social.chatBubbleSide` (line 174)
-- padding 9: `Design.Social.chatBubbleVertical` (line 175)
+- corner 19: `Design.Social.chatBubbleCorner` (line 156)
+- spacing 6: `Design.Space.s` (line 161)
+- spacing 6: `Design.Space.s` (line 167)
+- padding 4: `Design.Social.socialMessageRowTrailingPadding` (line 187)
+- padding 14: `Design.Social.chatBubbleSide` (line 195)
+- padding 9: `Design.Social.chatBubbleVertical` (line 196)
 
 **SocialPersonTitle** (`Social/SocialChatPage.swift`)
 
-- spacing 8: `Design.Space.m` (line 31)
+- spacing 8: `Design.Space.m` (line 32)
 
 **SocialInbox** (`Social/SocialInbox.swift`)
 
@@ -1995,14 +1995,14 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **SocialReactionRow** (`Social/SocialInbox.swift`)
 
-- constant 58: `Design.Social.reactionCover` (line 252)
-- spacing 12: `Design.Space.l` (line 255)
-- spacing 2: `Design.Space.xxs` (line 258)
-- padding 8: `Design.Space.m` (line 272)
+- constant 58: `Design.Social.reactionCover` (line 262)
+- spacing 12: `Design.Space.l` (line 265)
+- spacing 2: `Design.Space.xxs` (line 268)
+- padding 8: `Design.Space.m` (line 282)
 
 **SocialRecapCard** (`Social/SocialInbox.swift`)
 
-- padding 6: `Design.Space.s` (line 243)
+- padding 6: `Design.Space.s` (line 253)
 
 **SocialReplySheet** (`Social/SocialInbox.swift`)
 
@@ -2198,23 +2198,23 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **SocialChatRow** (`Social/SocialView.swift`)
 
-- spacing 12: `Design.Space.l` (line 334)
-- spacing 2: `Design.Space.xxs` (line 337)
-- padding 8: `Design.Space.m` (line 355)
+- spacing 12: `Design.Space.l` (line 341)
+- spacing 2: `Design.Space.xxs` (line 344)
+- padding 8: `Design.Space.m` (line 362)
 
 **SocialFeed** (`Social/SocialView.swift`)
 
-- padding 8: `Design.Space.m` (line 244)
+- padding 8: `Design.Space.m` (line 245)
 
 **SocialNotesRow** (`Social/SocialView.swift`)
 
-- constant 84: `Design.Social.noteSide` (line 285)
-- constant 32: `Design.Social.noteAvatar` (line 286)
-- constant 10: `Design.Social.noteHang` (line 287)
-- padding 2: `Design.Space.xxs` (line 298)
-- corner 2: `Design.Space.xxs` (line 299)
-- padding 4: `Design.Space.xs` (line 301)
-- padding 8: `Design.Space.m` (line 325)
+- constant 84: `Design.Social.noteSide` (line 292)
+- constant 32: `Design.Social.noteAvatar` (line 293)
+- constant 10: `Design.Social.noteHang` (line 294)
+- padding 2: `Design.Space.xxs` (line 305)
+- corner 2: `Design.Space.xxs` (line 306)
+- padding 4: `Design.Space.xs` (line 308)
+- padding 8: `Design.Space.m` (line 332)
 
 **BackroomShareTile** (`Social/SongShareSheet.swift`)
 
@@ -2225,9 +2225,9 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **SocialSentSongCard** (`Social/SongShareSheet.swift`)
 
-- size 24: `Design.Social.socialSentSongPlaySide` (line 274)
-- size 24: `Design.Social.socialSentSongPlaySide` (line 274)
-- size 200: `Design.Social.socialSentSongMaxWidth` (line 277)
+- size 24: `Design.Social.socialSentSongPlaySide` (line 277)
+- size 24: `Design.Social.socialSentSongPlaySide` (line 277)
+- size 200: `Design.Social.socialSentSongMaxWidth` (line 280)
 
 **SongSendFace** (`Social/SongShareSheet.swift`)
 

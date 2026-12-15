@@ -217,6 +217,7 @@ struct SocialFeed: View {
     @ObservedObject private var reports = SocialReportStore.shared
     @State private var live: [SocialNote] = []
     @State private var liveOwner: String?
+    @State private var liveChats: [SocialChatSummary]?
 
     private var notes: [SocialNote] {
         let me = account.socialUserID
@@ -236,7 +237,7 @@ struct SocialFeed: View {
                     SocialNotesRow(notes: notes, onTap: { replying = .note($0) })
                 }
                 LazyVStack(spacing: 0) {
-                    ForEach(SocialSample.chats.filter { !reports.hides($0.person) }) { chat in
+                    ForEach(chats) { chat in
                         Button { push(.chat(chat.person)) } label: { SocialChatRow(chat: chat) }
                             .buttonStyle(.plain)
                     }
@@ -248,6 +249,12 @@ struct SocialFeed: View {
         .socialReply($replying)
         .task(id: account.socialUserID) { await loadLive() }
         .task(id: account.socialUserID) { await SocialReportStore.shared.send() }
+        .task(id: account.socialUserID) { liveChats = await SocialChats.list() }
+    }
+
+    private var chats: [SocialChatSummary] {
+        guard account.socialUserID != nil, let liveChats else { return SocialSample.chats.filter { !reports.hides($0.person) } }
+        return liveChats.filter { !reports.hides($0.person) }
     }
 
     private func loadLive() async {

@@ -2,7 +2,7 @@
 
 Folder `Backroom/Core/Shared`: 29 files, 77 types, 771 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Its types are used from: Views-Album (74), Views-NowPlaying (63), Views-Shared (61), Views-Social (44), Views-Library (38), Views-Settings (33), Views-Artist (29), Views-Search (29), Views-History (21), Views-Onboarding (17), Views-Stats (14), Backend-Artwork (11), Views-Lyrics (11), Views-Trackers (11), Views-Create (9), Views-QueueTab (8), Backend-History (6), Core-Library (6), Backend-Library (5), Backend-Search (5), Backend-Store (4), Backend-Create (3), Core-NowPlaying (3), Backend-LastFM (2), Backend-Lyrics (2), Backend-Models (2), Backend-Modules (2), Backend-Playback (2), Core-Create (2), Core-History (2), Debug (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-SavedData (1), Backend-Support (1), Core-Album (1), Core-Artwork (1), Core-Downloads (1), Core-Models (1), Core-Playback (1), Core-Tracker (1), Views-MCUIHost (1), Vitrine (1).
+Its types are used from: Views-Album (74), Views-NowPlaying (63), Views-Shared (61), Views-Social (45), Views-Library (38), Views-Settings (33), Views-Artist (29), Views-Search (29), Views-History (21), Views-Onboarding (17), Views-Stats (14), Backend-Artwork (11), Views-Lyrics (11), Views-Trackers (11), Views-Create (9), Views-QueueTab (8), Backend-History (6), Core-Library (6), Backend-Library (5), Backend-Search (5), Backend-Store (4), Backend-Create (3), Core-NowPlaying (3), Backend-LastFM (2), Backend-Lyrics (2), Backend-Models (2), Backend-Modules (2), Backend-Playback (2), Core-Create (2), Core-History (2), Core-Models (2), Debug (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-SavedData (1), Backend-Support (1), Core-Album (1), Core-Artwork (1), Core-Downloads (1), Core-Playback (1), Core-Tracker (1), Views-MCUIHost (1), Vitrine (1).
 
 ## Files
 
@@ -1133,7 +1133,7 @@ Uses: Design
 
 Declared: `Core/Shared/Hashing.swift:8`
 
-Used by 11 files: `Backend/Albums/AlbumQuality.swift` 1, `Backend/Artwork/AnimatedArtworkService.swift` 1, `Backend/Artwork/ImageStore.swift` 1, `Backend/Create/CreateService.swift` 1, `Backend/History/HistoryHash.swift` 2, `Backend/History/SessionRecorder.swift` 1, `Backend/LastFM/LastFMClient.swift` 1, `Backend/Playback/PreloadStore.swift` 1, `Backend/SavedData/AppDataRegistry.swift` 1, `Backend/Store/Cache.swift` 1, `Core/Models/SocialReport.swift` 1
+Used by 12 files: `Backend/Albums/AlbumQuality.swift` 1, `Backend/Artwork/AnimatedArtworkService.swift` 1, `Backend/Artwork/ImageStore.swift` 1, `Backend/Create/CreateService.swift` 1, `Backend/History/HistoryHash.swift` 2, `Backend/History/SessionRecorder.swift` 1, `Backend/LastFM/LastFMClient.swift` 1, `Backend/Playback/PreloadStore.swift` 1, `Backend/SavedData/AppDataRegistry.swift` 1, `Backend/Store/Cache.swift` 1, `Core/Models/ChatThreads.swift` 1, `Core/Models/SocialReport.swift` 1
 
 Uses: ModuleHash
 
@@ -1288,7 +1288,7 @@ Cases: sha1, sha256, sha384, sha512, md5
 
 Declared: `Core/Shared/Notice.swift:3`
 
-Used by 23 files: `Backend/Create/CreateService.swift` 4, `Backend/History/HistoryStore.swift` 6, `Backend/History/PlaylistMerge.swift` 1, `Backend/History/SessionRecorder.swift` 1, `Backend/Library/MediaLibrary.swift` 1, `Backend/Search/SpotifyClient.swift` 2, `Core/Create/DropUpload.swift` 3, `Core/Downloads/DownloadPlan.swift` 4, `Core/History/LibraryEditUndoText.swift` 1, `Core/History/OperationText.swift` 1, `Core/Library/LibraryImportWords.swift` 1, `Core/Playback/PlainReason.swift` 4, `Views/Create/CreateView.swift` 9, `Views/Create/ReportSheet.swift` 2, `Views/History/HistorySessionPlays.swift` 1, `Views/History/SessionDetailView.swift` 1, `Views/Library/LibraryView.swift` 2, `Views/Lyrics/AttachLyricsSheet.swift` 1, `Views/Search/SearchView+Playback.swift` 3, `Views/Search/SearchView.swift` 1, `Views/Settings/ExportifyImportView.swift` 1, `Views/Shared/Toast.swift` 3, `Views/Stats/RadioView.swift` 2
+Used by 24 files: `Backend/Create/CreateService.swift` 4, `Backend/History/HistoryStore.swift` 6, `Backend/History/PlaylistMerge.swift` 1, `Backend/History/SessionRecorder.swift` 1, `Backend/Library/MediaLibrary.swift` 1, `Backend/Search/SpotifyClient.swift` 2, `Core/Create/DropUpload.swift` 3, `Core/Downloads/DownloadPlan.swift` 4, `Core/History/LibraryEditUndoText.swift` 1, `Core/History/OperationText.swift` 1, `Core/Library/LibraryImportWords.swift` 1, `Core/Playback/PlainReason.swift` 4, `Views/Create/CreateView.swift` 9, `Views/Create/ReportSheet.swift` 2, `Views/History/HistorySessionPlays.swift` 1, `Views/History/SessionDetailView.swift` 1, `Views/Library/LibraryView.swift` 2, `Views/Lyrics/AttachLyricsSheet.swift` 1, `Views/Search/SearchView+Playback.swift` 3, `Views/Search/SearchView.swift` 1, `Views/Settings/ExportifyImportView.swift` 1, `Views/Shared/Toast.swift` 3, `Views/Social/SocialChats.swift` 1, `Views/Stats/RadioView.swift` 2
 
 Uses: ErrorNotice
 
@@ -1542,8 +1542,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:64`
 - TrailStore: `Backend/History/TrailStore.swift:27`
 
-### at (17 types)
+### at (18 types)
 
+- ChatLine: `Core/Models/ChatThreads.swift:30`
 - HistoryStore.UndoOffer: `Backend/History/HistoryStore.swift:16`
 - InboxEvent: `Core/Models/InboxGroups.swift:12`
 - InboxNotice: `Core/Models/InboxNotices.swift:42`
@@ -1567,12 +1568,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - Design.List: `Core/Shared/Design.swift:15`
 - Picture: `Core/Shared/Picture.swift:51`
 
-### caption (4 types)
+### caption (6 types)
 
 - BackroomCodeCard: `Views/Social/SocialProfileCode.swift:33`
 - Design.TextSize: `Core/Shared/Design.swift:54`
 - PickListPopover: `Views/Shared/ArrowPopover.swift:45`
+- SocialMessage: `Views/Social/SocialChatPage.swift:12`
 - SocialProfileCodeCard: `Views/Social/SocialProfileCode.swift:74`
+- SocialRepliedCard: `Views/Social/SocialChatPage.swift:212`
 
 ### card (5 types)
 
@@ -1592,8 +1595,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - Design.Search: `Core/Shared/Design.swift:458`
 - Design.Stats: `Core/Shared/Design.swift:595`
 
-### clock (10 types)
+### clock (11 types)
 
+- ChatThreads: `Core/Models/ChatThreads.swift:135`
 - LyricsPane: `Views/Lyrics/LyricsPane.swift:33`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:51`
 - PlaybackBarRow: `Views/NowPlaying/NowPlayingProgressBars.swift:180`
@@ -1817,12 +1821,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - RecentSearches: `Backend/Search/RecentSearches.swift:7`
 - ScreenSettle: `Core/Support/NamedScreen.swift:133`
 
-### list (6 types)
+### list (7 types)
 
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:44`, `Views/Shared/ExplicitBadge.swift:48`
 - ListBoxFrame: `Views/Shared/UniversalButton.swift:101`
 - RecentSearches: `Backend/Search/RecentSearches.swift:9`
 - SheetFit.Fitter: `Core/Shared/SheetFit.swift:74`
+- SocialChats: `Views/Social/SocialChats.swift:15`
 - SocialFriends.People: `Backend/Create/SocialFriends.swift:26`
 - SongShown: `Core/SongState/SongState.swift:72`
 
@@ -1889,7 +1894,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AppleSearchSuggestions.AlbumFacts: `Backend/Search/AppleSearchSuggestions.swift:112`
 - ListeningRow: `Core/Shared/ListeningRow.swift:4`
-- SocialNotesRow: `Views/Social/SocialView.swift:283`
+- SocialNotesRow: `Views/Social/SocialView.swift:290`
 - SocialSample: `Views/Social/SocialSample.swift:254`
 
 ### of (17 types)

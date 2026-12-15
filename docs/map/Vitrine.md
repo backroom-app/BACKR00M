@@ -117,8 +117,9 @@ Used by 1 files: `Vitrine/VitrineFullscreenPlayer.swift` 2
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### clock (10 types)
+### clock (11 types)
 
+- ChatThreads: `Core/Models/ChatThreads.swift:135`
 - LyricsPane: `Views/Lyrics/LyricsPane.swift:33`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:51`
 - PlaybackBarRow: `Views/NowPlaying/NowPlayingProgressBars.swift:180`
@@ -135,7 +136,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumZoomGrid: `Views/Album/AlbumZoomPush.swift:184`
 - DiscCover.Track: `Core/Artwork/DiscCover.swift:6`
 - PlaySessions: `Core/History/PlaySessions.swift:108`
-- SocialReactionRow: `Views/Social/SocialInbox.swift:252`
+- SocialReactionRow: `Views/Social/SocialInbox.swift:262`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:219`
 - SongShown: `Core/SongState/SongState.swift:39`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:128`
@@ -155,8 +156,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - Store: `Backend/Store/Cache.swift:112`
 - VitrineMotionLoader: `Vitrine/VitrineFullscreenPlayer.swift:48`
 
-### lines (7 types)
+### lines (8 types)
 
+- ChatThreads: `Core/Models/ChatThreads.swift:62`
 - HistorySongSection: `Views/History/HistorySongSection.swift:32`
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:4`, `Backend/Lyrics/LyricFileRead.swift:18`
 - LyricIndexEntry: `Backend/Lyrics/LyricsService.swift:6`

@@ -45,9 +45,13 @@ enum ShareKit {
     }
 
     static func songLink(_ item: MediaItem) -> URL? {
+        catalogID(item).flatMap(BackroomLink.song)
+    }
+
+    static func catalogID(_ item: MediaItem) -> String? {
         guard case .catalogTrack(let provider, let trackID, _) = item.source,
               provider == SearchProviderID.itunes.rawValue else { return nil }
-        return BackroomLink.song(trackID)
+        return trackID
     }
 
     /// Share payload for a catalog row: the vendor's own URL when the

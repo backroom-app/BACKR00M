@@ -174,6 +174,7 @@ final class CreateService: ObservableObject {
     @Published var callbackError: Notice?
     @Published private(set) var avatarsAvailable = true
     private var inboxActorsAvailable = true
+    private var chatSongIDsAvailable = true
 
     private static let brokenLink: Notice = "That sign-in link didn't work. Send a new one."
     private static let linkRequestLife: TimeInterval = 3600
@@ -737,6 +738,40 @@ extension CreateService {
                            body: ["title": String(title.prefix(300)), "artist": String(artist.prefix(300)),
                                   "started_at": SocialFriends.stamp(Date())],
                            extraHeaders: ["Prefer": "resolution=merge-duplicates"])
+    }
+
+    func chatRows(with person: String? = nil) async throws -> [ChatRow] {
+        var path = "rest/v1/messages?order=created_at.desc&limit=200&select=id,sender,recipient,body,reaction,song_title,song_artist,created_at"
+        if let person {
+            guard let id = SocialFriends.checkedID(person) else { return [] }
+            path += "&or=(sender.eq.\(id),recipient.eq.\(id))"
+        }
+        if chatSongIDsAvailable {
+            do {
+                return try await get(path + ",song_id")
+            } catch let failure as APIError where failure.status == 400 {
+                chatSongIDsAvailable = false
+            }
+        }
+        return try await get(path)
+    }
+
+    func send(_ message: ChatOutgoing) async throws {
+        do {
+            if message.fields["client_key"] != nil {
+                _ = try await call("rest/v1/messages?on_conflict=sender,client_key", body: message.fields,
+                                   extraHeaders: ["Prefer": "resolution=ignore-duplicates"])
+            } else {
+                _ = try await call("rest/v1/messages", body: message.fields)
+            }
+        } catch let failure as APIError where failure.status == 409 && message.fields["reaction"] != nil {
+            return
+        } catch let failure as APIError where failure.status == 400 && message.fields["client_key"] != nil {
+            var older = message.fields
+            older["client_key"] = nil
+            older["song_id"] = nil
+            _ = try await call("rest/v1/messages", body: older)
+        }
     }
 
     func inboxNotices() async throws -> [InboxNotice] {
