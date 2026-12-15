@@ -50,7 +50,7 @@ final class SessionPlaceFinder: NSObject, CLLocationManagerDelegate {
     }
 
     private func located(latitude: Double, longitude: Double, at date: Date) {
-        let asked = steps.located(at: date)
+        let asked = steps.located(at: date, on: ModSettings.shared.sessionPlaces)
         guard !asked.isEmpty else { return }
         Task {
             let bundled = await Work.background(.utility) { PlaceNames.nearest(latitude: latitude, longitude: longitude) }
@@ -82,6 +82,9 @@ final class SessionPlaceFinder: NSObject, CLLocationManagerDelegate {
 
     nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         let status = manager.authorizationStatus
-        Work.onMain { self.perform(self.steps.answered(Self.access(status))) }
+        Work.onMain {
+            self.perform(self.steps.answered(Self.access(status), on: ModSettings.shared.sessionPlaces,
+                                             open: UIApplication.shared.applicationState == .active))
+        }
     }
 }

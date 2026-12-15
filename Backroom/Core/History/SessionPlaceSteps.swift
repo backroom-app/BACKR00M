@@ -72,7 +72,7 @@ struct SessionPlaceSteps: Equatable, Sendable {
         return access == .allowed ? locate() : ask(bySwitch: false)
     }
 
-    mutating func answered(_ access: Access) -> [Step] {
+    mutating func answered(_ access: Access, on: Bool, open: Bool) -> [Step] {
         guard asking, access != .unknown else { return [] }
         asking = false
         if access == .allowed { return waiting.isEmpty ? [] : locate() }
@@ -85,7 +85,7 @@ struct SessionPlaceSteps: Equatable, Sendable {
         return [.stop]
     }
 
-    mutating func located(at fix: Date) -> [Wait] {
+    mutating func located(at fix: Date, on: Bool) -> [Wait] {
         defer { forget() }
         return queue.filter { abs(fix.timeIntervalSince($0.since)) <= Self.fixWindow }.map(\.wait)
     }
