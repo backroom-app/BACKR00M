@@ -1,6 +1,6 @@
 # Views-Search
 
-Folder `Backroom/Views/Search`: 17 files, 12 types, 133 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Views/Search`: 17 files, 12 types, 135 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Shared (29), Views-Shared (29), Backend-Search (21), Debug (12), Backend-State (7), Core-Models (7), Core-Search (4), Views-Album (4), Backend-Modules (3), Backend-Work (3), Views-Library (3), Backend-Library (2), Core-Library (2), Core-Lyrics (2), Core-SongState (2), Views-Artist (2), Backend-Downloads (1), Backend-Import (1), Backend-Lyrics (1), Backend-Playback (1), Backend-Settings (1), Core-Support (1), Views-NowPlaying (1).
 
@@ -139,6 +139,7 @@ Uses: AddToPlaylist, AddressCheck, AlbumDownloads, AlbumPageDismiss, AlbumPresen
 - `func dumpRowsIfAsked()` (Views/Search/SearchView+DebugRows.swift:8)
 - `func reposeSnapshotRowsIfPosed()` (Views/Search/SearchView+DebugRows.swift:28)
 - `func albumRowSubtitle(_ album: OnlineAlbum) -> String` (Views/Search/SearchView+FeatureRow.swift:29)
+- `static func shownByID(_ songs: [MediaItem]) -> [String: SongShown]` (Views/Search/SearchView+FeatureRow.swift:33)
 - `func chevron() -> some View` (Views/Search/SearchView+FeatureRow.swift:37)
 - `func featureTexts(title: String, subtitle: String, isExplicit: Bool = false, shown: SongShown? = nil) -> some View` (Views/Search/SearchView+FeatureRow.swift:49)
 - `func featureRow<Trailing: View>(artworkURL: URL?, title: String, subtitle: String, isExplicit: Bool = false, songID: String? = nil, shown: SongShown? = nil, isArtist: Bool = false, zoomID: String? = nil, trailing: () -> Trailing) -> some View` (Views/Search/SearchView+FeatureRow.swift:68)
@@ -211,6 +212,7 @@ Uses: AddToPlaylist, AddressCheck, AlbumDownloads, AlbumPageDismiss, AlbumPresen
 - `var contentTop: Double` (Views/Search/SearchView.swift:74)
 - `var scopeDrag` (Views/Search/SearchView.swift:75)
 - `let fieldHeight` (Views/Search/SearchView.swift:76)
+- `static let rowInsets` (Views/Search/SearchView.swift:77)
 - `var keyboardTop: Double` (Views/Search/SearchView.swift:78)
 - `var lyricIndex: LyricIndex?` (Views/Search/SearchView.swift:79)
 - `var lyricHits: [LyricHit]` (Views/Search/SearchView.swift:81)
@@ -477,6 +479,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchProvider: `Backend/Search/SearchProvider.swift:156`
 - SearchService: `Backend/Search/SearchService.swift:126`
 - SearchView.LyricIndex: `Views/Search/SearchView+Lyrics.swift:14`
+
+### shownByID (2 types)
+
+- AlbumDetailView: `Views/Album/AlbumDetailView+Sections.swift:117`
+- SearchView: `Views/Search/SearchView+FeatureRow.swift:33`
 
 ### suggestionRowHeight (2 types)
 

@@ -1,6 +1,6 @@
 # Views-NowPlaying
 
-Folder `Backroom/Views/NowPlaying`: 61 files, 109 types, 967 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Views/NowPlaying`: 61 files, 109 types, 975 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Shared (63), Views-Shared (57), Backend-Playback (26), Core-Comments (13), Core-Models (10), Backend-State (9), Debug (8), Views-Onboarding (8), Backend-Work (7), Backend-Artwork (6), Core-NowPlaying (5), Views-Album (5), Backend-Clean (4), Backend-Search (4), Core-Clean (4), Views-Library (4), Backend-Library (3), Views-MCUIHost (3), Backend-Lyrics (2), Backend-Settings (2), Core-Library (2), Core-Playback (2), Core-SongState (2), Views-Artist (2), App (1), Backend-AudioFiles (1), Backend-Comments (1), Backend-History (1), Backend-Support (1), Views-Lyrics (1), Vitrine (1).
 
@@ -1030,6 +1030,7 @@ Uses: AddToPlaylist, AirPlayRoutePicker, AppRouter, ArtistMenuTip, ArtworkView, 
 - `var nativeArtSource: some View` (Views/NowPlaying/NowPlayingView+Art.swift:90)
 - `var nativeArtFollower: some View` (Views/NowPlaying/NowPlayingView+Art.swift:101)
 - `var artFlight: some View` (Views/NowPlaying/NowPlayingView+ArtFlight.swift:11)
+- `func bottomRow(compact: Bool = false) -> some View` (Views/NowPlaying/NowPlayingView+BottomRow.swift:106)
 - `var dragBar: some View` (Views/NowPlaying/NowPlayingView+DragBar.swift:19)
 - `var portraitStack: some View` (Views/NowPlaying/NowPlayingView+Layout.swift:9)
 - `var landscapeStack: some View` (Views/NowPlaying/NowPlayingView+Layout.swift:83)
@@ -1048,6 +1049,8 @@ Uses: AddToPlaylist, AirPlayRoutePicker, AppRouter, ArtistMenuTip, ArtworkView, 
 - `var incomingBar: some View` (Views/NowPlaying/NowPlayingView+SongSwap.swift:34)
 - `func dropCommitPose()` (Views/NowPlaying/NowPlayingView+SongSwap.swift:45)
 - `func performTextSwap()` (Views/NowPlaying/NowPlayingView+SongSwap.swift:54)
+- `static let textWindowWidth: CGFloat` (Views/NowPlaying/NowPlayingView+Title.swift:10)
+- `static let swipeTextGap: CGFloat` (Views/NowPlaying/NowPlayingView+Title.swift:14)
 - `func titleRow(compact: Bool = false) -> some View` (Views/NowPlaying/NowPlayingView+Title.swift:155)
 - `func artistMenuRows() -> [UIMenuElement]` (Views/NowPlaying/NowPlayingView+TitleActions.swift:9)
 - `func artistMenuRows(albumSymbol: String) -> [UIMenuElement]` (Views/NowPlaying/NowPlayingView+TitleActions.swift:12)
@@ -1098,6 +1101,11 @@ Uses: AddToPlaylist, AirPlayRoutePicker, AppRouter, ArtistMenuTip, ArtworkView, 
 - `var volumeDrag: CGFloat?` (Views/NowPlaying/NowPlayingView.swift:119)
 - `var volumePushedAt` (Views/NowPlaying/NowPlayingView.swift:120)
 - `var modSettings` (Views/NowPlaying/NowPlayingView.swift:121)
+- `static let commentsArtLift: CGFloat` (Views/NowPlaying/NowPlayingView.swift:122)
+- `static let commentsTitleLift: CGFloat` (Views/NowPlaying/NowPlayingView.swift:123)
+- `static let commentsBubbleRoom: CGFloat` (Views/NowPlaying/NowPlayingView.swift:124)
+- `static let commentsOpenDrop: CGFloat` (Views/NowPlaying/NowPlayingView.swift:125)
+- `static let space` (Views/NowPlaying/NowPlayingView.swift:126)
 - `var paneBottom: CGFloat` (Views/NowPlaying/NowPlayingView.swift:127)
 - `var artRest: CGRect` (Views/NowPlaying/NowPlayingView.swift:128)
 - `var queueTab: QueueTab` (Views/NowPlaying/NowPlayingView.swift:131)
@@ -2305,6 +2313,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongCommentSamples: `Views/NowPlaying/SongComments.swift:548`
 - SongComments: `Views/NowPlaying/SongComments.swift:88`
 
+### commentsOpenDrop (2 types)
+
+- Design.NowPlaying: `Core/Shared/Design.swift:305`
+- NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:125`
+
 ### commit (3 types)
 
 - BuildStamp: `App/BuildStamp.swift:4`
@@ -3342,6 +3355,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - MediaItem: `Backend/Search/SearchProvider.swift:323`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:52`
 
+### space (2 types)
+
+- AlbumLightLayout: `Views/Album/AlbumLight.swift:6`
+- NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:126`
+
 ### speed (4 types)
 
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:62`
@@ -3377,6 +3395,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - FrameDriver: `Views/Shared/SwipePager.swift:367`
 - MusicFolderWatch: `Backend/Library/MusicFolderWatch.swift:21`
 - PageSlideDriver: `Views/Shared/SwipePager.swift:164`
+
+### swipeTextGap (2 types)
+
+- Design.NowPlaying: `Core/Shared/Design.swift:373`
+- NowPlayingView: `Views/NowPlaying/NowPlayingView+Title.swift:14`
 
 ### tab (4 types)
 

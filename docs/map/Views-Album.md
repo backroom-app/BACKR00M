@@ -2441,6 +2441,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongRow: `Views/Album/AlbumSongRow.swift:23`
 - UpNextRow: `Views/NowPlaying/UpNextList.swift:229`
 
+### shownByID (2 types)
+
+- AlbumDetailView: `Views/Album/AlbumDetailView+Sections.swift:117`
+- SearchView: `Views/Search/SearchView+FeatureRow.swift:33`
+
 ### slots (3 types)
 
 - AlbumDockFlight: `Views/Album/AlbumRowDownloads.swift:150`
@@ -2487,6 +2492,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDetailView.SongDuplicate: `Views/Album/AlbumDetailView.swift:66`
 - Song: `Backend/Models/Models.swift:16`
 - VersionDuplicates.Copy: `Core/Albums/VersionDuplicates.swift:13`
+
+### space (2 types)
+
+- AlbumLightLayout: `Views/Album/AlbumLight.swift:6`
+- NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:126`
 
 ### span (3 types)
 

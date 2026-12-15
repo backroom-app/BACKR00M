@@ -1627,6 +1627,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - Design.NowPlaying: `Core/Shared/Design.swift:307`
 - PlaybackBarRow: `Views/NowPlaying/NowPlayingProgressBars.swift:216`
 
+### commentsOpenDrop (2 types)
+
+- Design.NowPlaying: `Core/Shared/Design.swift:305`
+- NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:125`
+
 ### container (2 types)
 
 - PictureNest: `Core/Shared/Picture.swift:16`
@@ -2142,6 +2147,11 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - Design.Search: `Core/Shared/Design.swift:474`
 - SearchGlassModel: `Views/Search/SearchGlassModel.swift:30`
+
+### swipeTextGap (2 types)
+
+- Design.NowPlaying: `Core/Shared/Design.swift:373`
+- NowPlayingView: `Views/NowPlaying/NowPlayingView+Title.swift:14`
 
 ### tap (4 types)
 
