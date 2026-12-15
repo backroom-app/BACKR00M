@@ -1,10 +1,10 @@
 # Core-History
 
-Folder `Backroom/Core/History`: 12 files, 49 types, 243 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/History`: 12 files, 49 types, 245 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Models (1), Core-Shared (1).
 
-Its types are used from: Backend-History (51), Views-History (26), Backend-Library (2), Backend-Settings (1), Backend-State (1), Core-Library (1), Views-Social (1).
+Its types are used from: Backend-History (51), Views-History (26), Backend-Library (2), Views-Social (2), Backend-Settings (1), Backend-State (1), Core-Library (1).
 
 ## Files
 
@@ -46,9 +46,9 @@ Uses: ItemDelta, ItemDelta.Insert, LibraryHeads, LibraryIndex, LibraryMonth, Lib
 
 Declared: `Core/History/HistoryText.swift:3`
 
-Used by 6 files: `Core/History/PlaySessions.swift` 2, `Core/History/PlaylistHistoryModel.swift` 4, `Views/History/HistorySessionPlays.swift` 2, `Views/History/LibraryChangesView.swift` 5, `Views/History/SessionDetailView.swift` 5, `Views/Social/SocialInbox.swift` 1
+Used by 7 files: `Core/History/PlaySessions.swift` 2, `Core/History/PlaylistHistoryModel.swift` 4, `Views/History/HistorySessionPlays.swift` 2, `Views/History/LibraryChangesView.swift` 5, `Views/History/SessionDetailView.swift` 9, `Views/Social/SocialInbox.swift` 2, `Views/Social/SocialRecapReveal.swift` 1
 
-Uses: ListeningSession, OperationText, SessionCalendar, SessionHeader
+Uses: ListeningSession, OperationText, SessionHeader
 
 - `static func day(_ date: Date, now: Date = Date(), calendar: Calendar = .current) -> String` (Core/History/HistoryText.swift:4)
 - `static func shortDay(_ date: Date, now: Date = Date(), calendar: Calendar = .current) -> String` (Core/History/HistoryText.swift:12)
@@ -60,7 +60,9 @@ Uses: ListeningSession, OperationText, SessionCalendar, SessionHeader
 - `static func span(_ start: Date, _ end: Date, now: Date = Date(), calendar: Calendar = .current) -> String` (Core/History/HistoryText.swift:43)
 - `static func sessionLine(start: Date, songs: Int, heard: TimeInterval, now: Date = Date(), calendar: Calendar = .current) -> String` (Core/History/HistoryText.swift:48)
 - `static func queueLeft(hasCurrent: Bool, upNext: Int) -> (title: String, note: String?)` (Core/History/HistoryText.swift:54)
-- `static func continued(_ header: SessionHeader, parent: SessionHeader?, places: Bool = false) -> String?` (Core/History/HistoryText.swift:58)
+- `static func continued(_ header: SessionHeader, parent: SessionHeader?) -> String?` (Core/History/HistoryText.swift:58)
+- `static func continuations(_ count: Int) -> String` (Core/History/HistoryText.swift:64)
+- `static let originalSession` (Core/History/HistoryText.swift:72)
 
 ### ItemDelta (struct)
 
@@ -491,7 +493,7 @@ Uses: ListenedPlay, SessionHeader
 
 Declared: `Core/History/ListeningSession.swift:214`
 
-Used by 5 files: `Backend/History/HistoryStore.swift` 1, `Backend/History/LibraryLedger.swift` 1, `Core/History/HistoryText.swift` 2, `Core/History/PlaySessions.swift` 1, `Views/History/SessionDetailView.swift` 4
+Used by 4 files: `Backend/History/HistoryStore.swift` 1, `Backend/History/LibraryLedger.swift` 1, `Core/History/PlaySessions.swift` 1, `Views/History/SessionDetailView.swift` 3
 
 Uses: HistorySchema, ListeningSession, PlayerSnapshot, SessionHeader, SessionIndex, SessionOrigin, SessionPlace, SessionPlay, SessionRepeat, SessionTracker
 
@@ -732,7 +734,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SettingsTopBarButton: `Views/Shared/ToolbarChrome.swift:100`
 - SocialFriendButton: `Views/Social/SocialProfile.swift:51`
 - SocialIconButton: `Views/Social/SocialProfile.swift:40`
-- SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:89`
+- SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:90`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:6`
 - Toast.Item: `Views/Shared/Toast.swift:21`
 - TopBarButton: `Views/Shared/ToolbarChrome.swift:112`
@@ -752,8 +754,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - OperationSummary: `Core/History/HistoryModels.swift:81`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:4`
 
-### after (2 types)
+### after (3 types)
 
+- LyricReload: `Core/Lyrics/LyricReload.swift:9`
 - PlaylistChangeInput: `Core/History/HistoryModels.swift:141`
 - PlaylistEdit: `Core/Library/PlaylistBook.swift:6`
 
@@ -762,59 +765,34 @@ Names declared here that other types declare too. Check whether one of them alre
 - FileTags: `Core/Library/FileTags.swift:24`
 - ItemDelta: `Core/History/HistoryModels.swift:41`
 
-### artist (25 types)
-
-- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:45`
-- AlbumSortKeys: `Core/Library/AlbumOrder.swift:115`
-- AppleCardsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:97`
-- AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:251`
-- ArtistCatalogView: `Views/Trackers/ArtistCatalogView.swift:13`
-- ArtworkGridTile: `Views/Shared/StatsLook.swift:241`
-- DescriptionLookup: `Backend/Search/DescriptionLookup.swift:26`
-- ImportedSong: `Core/Import/LibraryImportFile.swift:5`
-- LibraryFirstScreen.Tile: `Backend/Library/LibraryFirstScreen.swift:9`
-- OnlineArtistView: `Views/Artist/OnlineArtistView.swift:17`
-- PastRecap: `Core/Stats/WeeklyRecapNotice.swift:27`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:865`
-- PlaySessions.Key: `Core/History/PlaySessions.swift:27`
-- RecordingPick.Song: `Core/Search/CatalogIdentity.swift:273`
-- ScrobbleItem: `Core/Models/MusicModels.swift:181`
-- SearchLead.ShelfAlbum: `Core/Search/SearchLead.swift:7`
-- SessionFilters: `Views/History/SessionsHeader.swift:4`
-- SocialFriends.Listen: `Backend/Create/SocialFriends.swift:85`
-- SocialFriends.Song: `Backend/Create/SocialFriends.swift:6`
-- SocialListenersPage: `Views/Social/SocialProfile.swift:819`
-- SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:746`
-- SocialSong: `Views/Social/SocialSample.swift:20`
-- SongShown: `Core/SongState/SongState.swift:33`
-- TrackDestination: `Views/NowPlaying/TrackDestination.swift:44`
-- VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:126`
-
-### artists (14 types)
+### artists (16 types)
 
 - Album: `Backend/Models/Models.swift:79`
-- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1800`
+- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1809`
 - LibraryState: `Backend/State/LibraryStateLists.swift:44`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:215`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:14`
-- PlayHistory: `Backend/History/PlayHistory.swift:71`
+- PlayHistory: `Backend/History/PlayHistory.swift:77`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:45`
 - SessionArtists: `Core/History/SessionArtists.swift:16`
-- SocialRecap: `Views/Social/SocialSample.swift:79`
-- SocialSample: `Views/Social/SocialSample.swift:202`
+- SocialRecap: `Views/Social/SocialSample.swift:98`
+- SocialRecapPodium: `Views/Social/SocialRecapReveal.swift:162`
+- SocialSample: `Views/Social/SocialSample.swift:221`
 - Song: `Backend/Models/Models.swift:51`
 - StatsDay: `Core/Stats/PlayStats.swift:104`
 - SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:18`
 - UpNextRow: `Views/NowPlaying/UpNextList.swift:228`
+- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:30`
 
 ### artworkID (2 types)
 
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:97`
 - SessionHeader: `Core/History/ListeningSession.swift:61`
 
-### at (12 types)
+### at (14 types)
 
 - HistoryStore.UndoOffer: `Backend/History/HistoryStore.swift:16`
+- InboxEvent: `Core/Models/InboxGroups.swift:12`
 - ItemDelta.Insert: `Core/History/HistoryModels.swift:14`
 - Lantern.Mark: `Backend/Support/Lantern.swift:53`
 - LibraryOperation: `Core/History/HistoryModels.swift:94`
@@ -825,6 +803,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - RevisionHeader: `Core/History/HistoryModels.swift:65`
 - SessionPlace: `Core/History/ListeningSession.swift:25`
 - SessionPlay: `Core/History/ListeningSession.swift:17`
+- SocialReport: `Core/Models/SocialReport.swift:21`
 - UndoLink: `Core/History/HistoryModels.swift:122`
 
 ### before (2 types)
@@ -847,6 +826,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialInboxState: `Views/Social/SocialView.swift:24`
 - SongShareSheet: `Views/Social/SongShareSheet.swift:7`
 
+### continuations (2 types)
+
+- HistoryText: `Core/History/HistoryText.swift:64`
+- SessionCalendar: `Core/History/ListeningSession.swift:274`
+
 ### continued (2 types)
 
 - HistoryText: `Core/History/HistoryText.swift:58`
@@ -867,8 +851,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
 - SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
 - Shelf: `Backend/Store/Cache.swift:377`
-- ShowAllButton: `Views/History/HistoryPieces.swift:68`
-- SongComments: `Views/NowPlaying/SongComments.swift:94`
+- ShowAllButton: `Views/History/HistoryPieces.swift:71`
+- SongComments: `Views/NowPlaying/SongComments.swift:111`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:6`
 - StereoAudio: `Backend/Clean/CleanAudio.swift:11`
 - SwipePager: `Views/Shared/SwipePager.swift:19`
@@ -880,12 +864,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayCount: `Core/Library/PlayHistoryList.swift:17`
 - SearchGenres: `Views/Search/SearchGenres.swift:22`
 
-### cover (7 types)
+### cover (8 types)
 
 - AlbumZoomGrid: `Views/Album/AlbumZoomPush.swift:184`
+- DiscCover.Track: `Core/Artwork/DiscCover.swift:6`
 - PlaySessions: `Core/History/PlaySessions.swift:108`
-- SocialReactionRow: `Views/Social/SocialInbox.swift:236`
-- SongCodeCard: `Views/Social/SongShareSheet.swift:218`
+- SocialReactionRow: `Views/Social/SocialInbox.swift:256`
+- SongCodeCard: `Views/Social/SongShareSheet.swift:219`
 - SongShown: `Core/SongState/SongState.swift:39`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:128`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:15`
@@ -924,7 +909,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - RevisionItems: `Core/History/HistoryModels.swift:57`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:141`
 
-### detail (11 types)
+### detail (12 types)
 
 - ActivityItem: `Backend/Support/WorkActivity.swift:35`
 - ActivityRow: `Backend/Support/WorkActivity.swift:206`
@@ -935,8 +920,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySongRow: `Views/History/HistoryPieces.swift:6`
 - OperationText: `Core/History/OperationText.swift:91`
 - PictureCardLook: `Views/Shared/PictureCardLooks.swift:10`
-- SocialSign: `Views/Social/SocialSample.swift:70`
-- StatsRow: `Views/Shared/StatsLook.swift:64`
+- SocialSign: `Views/Social/SocialSample.swift:89`
+- StatsRow: `Views/Shared/StatsLook.swift:66`
+- WeeklyRecapData.Sign: `Core/Stats/WeeklyRecapData.swift:25`
 
 ### duration (13 types)
 
@@ -986,20 +972,21 @@ Names declared here that other types declare too. Check whether one of them alre
 - ListeningSession: `Core/History/ListeningSession.swift:32`
 - SessionHeader: `Core/History/ListeningSession.swift:56`
 
-### failed (7 types)
+### failed (8 types)
 
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:8`
 - CleanBook: `Core/Clean/CleanRun.swift:79`
 - LibraryImport: `Core/Library/LibraryArchive.swift:37`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:15`
 - PushDevices: `Backend/Support/PushDevices.swift:36`
+- SchoolFinder: `Views/Social/SocialSchoolSearch.swift:8`
 - SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:93`
 - TrackerLinks.Saved: `Backend/Tracker/TrackerLinks.swift:7`
 
 ### filter (2 types)
 
 - PlaySessions: `Core/History/PlaySessions.swift:91`
-- SongComments: `Views/NowPlaying/SongComments.swift:83`
+- SongComments: `Views/NowPlaying/SongComments.swift:91`
 
 ### find (3 types)
 
@@ -1050,8 +1037,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - ListenedPlay: `Core/History/SessionArtists.swift:6`
 - PlayHistoryEntry: `Backend/Library/PlayHistoryStore.swift:5`
 
-### isDeleted (3 types)
+### isDeleted (4 types)
 
+- CommentRow: `Core/Comments/CommentWire.swift:109`
 - PlaylistHistoryModel: `Core/History/PlaylistHistoryModel.swift:26`
 - RevisionHeader: `Core/History/HistoryModels.swift:74`
 - SongComment: `Views/NowPlaying/SongComments.swift:15`
@@ -1077,14 +1065,14 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### items (20 types)
 
-- AddToPlaylistSheet: `Views/Library/PlaylistsView.swift:331`
+- AddToPlaylistSheet: `Views/Library/PlaylistsView.swift:327`
 - AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:54`
 - ChangeCover: `Views/History/LibraryChangesView.swift:400`
 - DeezerProfile.Page: `Core/Import/ImportBatch.swift:32`
 - EraActionRow: `Views/Album/AlbumActionRow.swift:50`
 - HistoryStore: `Backend/History/HistoryStore.swift:370`
 - LibraryLedger.Recorded: `Backend/History/LibraryLedger.swift:9`
-- MosaicArtworkView: `Views/Library/PlaylistsView.swift:261`
+- MosaicArtworkView: `Views/Library/PlaylistsView.swift:257`
 - OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:537`
 - PickListPopover: `Views/Shared/ArrowPopover.swift:43`
 - PlaylistState: `Core/History/HistoryModels.swift:9`
@@ -1103,50 +1091,25 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionTracker: `Core/History/ListeningSession.swift:117`
 - TrackerRules: `Backend/Tracker/TrackerRules.swift:11`
 
-### kind (14 types)
+### kind (17 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
 - AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
 - AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:83`
 - ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:12`
 - DownloadJobSnapshot.Failure: `Core/Downloads/DownloadJobSnapshot.swift:19`
+- InboxEvent: `Core/Models/InboxGroups.swift:9`
+- InboxGroup: `Core/Models/InboxGroups.swift:16`
 - LibraryOperation: `Core/History/HistoryModels.swift:93`
 - LibraryPin: `Core/Library/LibraryPinList.swift:16`
 - ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:41`
+- PlayedSource: `Core/Playback/PlayedSource.swift:13`
 - PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:5`
 - PlaylistHistoryModel.VersionLine: `Core/History/PlaylistHistoryModel.swift:8`
 - SearchSwipeModel: `Core/Search/SearchSwipeModel.swift:10`
 - SessionOrigin: `Core/History/ListeningSession.swift:6`
 - StatsGraphView: `Views/Stats/StatsGraph.swift:9`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:74`
-
-### label (25 types)
-
-- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:654`
-- AlbumPageLink: `Views/Album/AlbumPageLink.swift:42`
-- AlbumQuality: `Backend/Albums/AlbumQuality.swift:10`
-- AlbumSort: `Core/Library/AlbumOrder.swift:11`
-- BackroomCodeCard: `Views/Social/SocialProfileCode.swift:34`
-- BackroomCodeSheetBody: `Views/Social/SocialProfileCode.swift:99`
-- DownloadBatchSnapshot: `Core/Downloads/DownloadBatchSnapshot.swift:5`
-- FriendSymbol: `Views/Social/SocialProfile.swift:14`
-- HomePage.TopButton: `Core/Library/HomePage.swift:20`
-- ImageSource: `Backend/Artwork/ImageStore.swift:14`
-- LibrarySongSort: `Core/Library/LibraryLists.swift:6`
-- LyricSidecar: `Core/Lyrics/LyricSidecar.swift:4`
-- ModuleSetting: `Backend/Modules/ModuleModels.swift:26`
-- ModuleSetting.Option: `Backend/Modules/ModuleModels.swift:21`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:536`
-- OperationSummary: `Core/History/HistoryModels.swift:84`
-- PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:8`
-- RevisionDetailView: `Views/History/PlaylistHistoryView.swift:175`
-- SocialIconButton: `Views/Social/SocialProfile.swift:39`
-- SocialLinkBar: `Views/Social/SocialProfileCode.swift:183`
-- SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:32`
-- StatNumber: `Views/Shared/StatsLook.swift:5`
-- TopBarButton: `Views/Shared/ToolbarChrome.swift:109`
-- TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:150`
-- TopBarMenu: `Views/Shared/ToolbarChrome.swift:140`
 
 ### lastLive (2 types)
 
@@ -1184,32 +1147,38 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenLaunch: `Debug/ScreenLaunch.swift:71`
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:65`
 
-### names (6 types)
+### names (7 types)
 
 - AlbumArtistsPopover: `Views/Album/AlbumArtistsPopover.swift:4`
 - ArtistCredit: `Core/Search/ArtistCredit.swift:4`
 - ArtistCredits: `Backend/Library/MediaLibrary.swift:58`, `Core/Library/ArtistCredits.swift:17`
 - ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:103`
+- InboxGroups: `Core/Models/InboxGroups.swift:45`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:119`
 - SessionArtists: `Core/History/SessionArtists.swift:32`
 
 ### numbers (2 types)
 
 - HistoryText: `Core/History/HistoryText.swift:39`
-- StatNumberRow: `Views/Shared/StatsLook.swift:24`
+- StatNumberRow: `Views/Shared/StatsLook.swift:25`
 
-### of (10 types)
+### of (15 types)
 
 - ArtistAlbumGroup: `Views/Library/LocalArtistCatalogView.swift:19`
 - BoxRowPlace: `Views/Shared/ArtworkView.swift:6`
+- CommentSource: `Core/Comments/CommentWire.swift:14`
 - CoverShade: `Core/Library/AlbumOrder.swift:73`
 - DownloadFailure: `Core/Downloads/DownloadJobSnapshot.swift:7`
 - InitialLetter: `Core/Shared/InitialLetter.swift:6`
+- PlayedSources: `Backend/Playback/PlayedSources.swift:17`
+- ProfileColor: `Core/Models/ProfileColor.swift:8`
 - SessionPlaceSteps.Failure: `Core/History/SessionPlaceSteps.swift:18`
 - SheetFit.Footer: `Core/Shared/SheetFit.swift:37`
 - SongCopies: `Backend/Duplicates/SongCopies.swift:9`
+- TallCoverKey: `Core/NowPlaying/TallCoverKey.swift:4`
 - TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:29`, `Core/Downloads/AlbumDownloadSummary.swift:34`
 - WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:13`
+- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:33`
 
 ### oldName (2 types)
 
@@ -1255,11 +1224,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - RevisionHeader: `Core/History/HistoryModels.swift:63`
 - SessionHeader: `Core/History/ListeningSession.swift:54`
 
-### place (10 types)
+### place (12 types)
 
 - ArtistMenu.From: `Views/Library/LibraryPins.swift:163`
 - HomeScrollFade: `Views/Library/LibraryView.swift:113`
 - PictureBoxRow: `Views/Shared/ArtworkView.swift:20`
+- SchoolPlace: `Core/Models/SchoolSearch.swift:5`
+- SchoolSearch: `Core/Models/SchoolSearch.swift:19`
 - SessionCalendar: `Core/History/ListeningSession.swift:231`
 - SessionRecorder: `Backend/History/SessionRecorder.swift:105`
 - SessionTracker: `Core/History/ListeningSession.swift:170`
@@ -1315,7 +1286,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - TidalLibrary: `Core/Import/WebSession/TidalLibrary.swift:71`
 - YouTubeMusicLibrary: `Core/Import/WebSession/YouTubeMusicLibrary.swift:18`
 
-### plays (12 types)
+### plays (15 types)
 
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:118`
 - ListeningSession: `Core/History/ListeningSession.swift:41`
@@ -1324,11 +1295,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:14`
 - PlaySession: `Core/History/PlaySessions.swift:6`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:23`
-- SocialChartSong: `Views/Social/SocialSample.swift:149`
-- SocialListener: `Views/Social/SocialSample.swift:155`
-- SocialRecap: `Views/Social/SocialSample.swift:76`
-- SocialRecapTrack: `Views/Social/SocialSample.swift:59`
+- SocialChartSong: `Views/Social/SocialSample.swift:168`
+- SocialListener: `Views/Social/SocialSample.swift:174`
+- SocialRecap: `Views/Social/SocialSample.swift:95`
+- SocialRecapTrack: `Views/Social/SocialSample.swift:78`
 - StatsRanked: `Core/Stats/PlayStats.swift:95`
+- WeeklyRecapData.Album: `Core/Stats/WeeklyRecapData.swift:8`
+- WeeklyRecapData.Artist: `Core/Stats/WeeklyRecapData.swift:19`
+- WeeklyRecapData.Track: `Core/Stats/WeeklyRecapData.swift:14`
 
 ### position (5 types)
 
@@ -1398,7 +1372,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### sessions (5 types)
 
 - HistoryStore: `Backend/History/HistoryStore.swift:32`
-- PlayHistory: `Backend/History/PlayHistory.swift:59`
+- PlayHistory: `Backend/History/PlayHistory.swift:65`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:24`
 - PlaySessions.Listing: `Core/History/PlaySessions.swift:33`
 - SessionIndex: `Core/History/ListeningSession.swift:84`
@@ -1411,7 +1385,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### size (23 types)
 
-- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1151`
+- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1153`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
 - ArtworkView: `Views/Shared/ArtworkView.swift:169`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`
@@ -1426,7 +1400,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:14`
 - LyricVideoRenderer: `Backend/Artwork/LyricVideoRenderer.swift:8`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:14`
-- MosaicArtworkView: `Views/Library/PlaylistsView.swift:262`
+- MosaicArtworkView: `Views/Library/PlaylistsView.swift:258`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:112`
 - RealFFT: `Backend/Clean/CleanAudio.swift:114`
 - ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:59`
@@ -1458,8 +1432,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryText: `Core/History/HistoryText.swift:20`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:45`
 - SocialFriends: `Backend/Create/SocialFriends.swift:111`
-- SocialReaction: `Views/Social/SocialSample.swift:46`
-- SocialStampView: `Views/Social/SocialSample.swift:301`
+- SocialReaction: `Views/Social/SocialSample.swift:65`
+- SocialStampView: `Views/Social/SocialSample.swift:320`
 
 ### start (25 types)
 
@@ -1526,15 +1500,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - PastRecapRow.Payload: `Backend/Create/CreateService.swift:867`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
-- SocialChatSummary: `Views/Social/SocialSample.swift:35`
-- SocialListener: `Views/Social/SocialSample.swift:156`
+- SocialChatSummary: `Views/Social/SocialSample.swift:54`
+- SocialListener: `Views/Social/SocialSample.swift:175`
 - SocialMessage: `Views/Social/SocialChatPage.swift:8`
-- SocialNote: `Views/Social/SocialSample.swift:28`
-- SocialReaction: `Views/Social/SocialSample.swift:47`
-- SocialRecap: `Views/Social/SocialSample.swift:77`
+- SocialNote: `Views/Social/SocialSample.swift:47`
+- SocialReaction: `Views/Social/SocialSample.swift:66`
+- SocialRecap: `Views/Social/SocialSample.swift:96`
 - SongComment: `Views/NowPlaying/SongComments.swift:12`
-- SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:87`
-- SongCommentMoment: `Views/NowPlaying/SongComments.swift:51`
+- SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:88`
+- SongCommentMoment: `Views/NowPlaying/SongComments.swift:59`
 
 ### titles (2 types)
 
@@ -1573,7 +1547,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistHistoryModel: `Core/History/PlaylistHistoryModel.swift:43`
 - ScanDiff.Row: `Core/Library/ScanDiff.swift:6`
 - SongComment: `Views/NowPlaying/SongComments.swift:11`
-- SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:356`
+- SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:358`
 - StorePolicy: `Backend/Store/Cache.swift:13`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:4`
 
@@ -1589,7 +1563,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:129`
 - MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:677`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:66`
-- SongComments: `Views/NowPlaying/SongComments.swift:77`
+- SongComments: `Views/NowPlaying/SongComments.swift:86`
 
 ### window (3 types)
 
