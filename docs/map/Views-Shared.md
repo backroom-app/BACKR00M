@@ -2228,7 +2228,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### letter (2 types)
 
-- CleanBadge: `Backend/Clean/CleanLibrary.swift:91`
+- CleanBadge: `Backend/Clean/CleanLibrary.swift:101`
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:14`
 
 ### library (4 types)

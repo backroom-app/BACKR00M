@@ -399,7 +399,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### archivedInfo (2 types)
 
 - LibraryFiles: `Backend/State/LibraryState.swift:790`
-- LibraryScanner: `Backend/Library/LibraryScanner.swift:507`
+- LibraryScanner: `Backend/Library/LibraryScanner.swift:508`
 
 ### artistName (13 types)
 
@@ -464,7 +464,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### emptyArchive (2 types)
 
 - LibraryFiles: `Backend/State/LibraryState.swift:793`
-- LibraryScanner: `Backend/Library/LibraryScanner.swift:515`
+- LibraryScanner: `Backend/Library/LibraryScanner.swift:516`
 
 ### favorite (2 types)
 

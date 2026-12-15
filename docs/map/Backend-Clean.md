@@ -1,10 +1,10 @@
 # Backend-Clean
 
-Folder `Backroom/Backend/Clean`: 5 files, 17 types, 66 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Clean`: 5 files, 17 types, 67 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Clean (20), Core-Models (3), Backend-Create (2), Backend-Work (2), Backend-Downloads (1), Backend-Duplicates (1), Backend-Library (1), Backend-Lyrics (1), Backend-Playback (1), Backend-SavedData (1), Backend-Settings (1), Backend-Support (1), Core-Albums (1), Core-Search (1), Core-Shared (1), Views-Shared (1).
+Uses types from: Core-Clean (21), Core-Models (3), Backend-Create (2), Backend-Downloads (2), Backend-Work (2), Backend-Duplicates (1), Backend-Library (1), Backend-Lyrics (1), Backend-Playback (1), Backend-SavedData (1), Backend-Settings (1), Backend-Support (1), Core-Albums (1), Core-Search (1), Core-Shared (1), Views-Shared (1).
 
-Its types are used from: Views-NowPlaying (4), Backend-Playback (2), Views-Settings (2), Backend-State (1), Views-QueueTab (1), Views-Shared (1).
+Its types are used from: Views-NowPlaying (4), Backend-Playback (2), Views-Settings (2), Backend-Library (1), Backend-State (1), Views-QueueTab (1), Views-Shared (1).
 
 ## Files
 
@@ -18,13 +18,13 @@ Its types are used from: Views-NowPlaying (4), Backend-Playback (2), Views-Setti
 
 ### CleanAccess (enum)
 
-Declared: `Backend/Clean/CleanLibrary.swift:96`
+Declared: `Backend/Clean/CleanLibrary.swift:106`
 
 Used by 1 files: `Backend/Clean/CleanJobs.swift` 2
 
-Uses: CleanBadge, CleanFade, CleanLibrary, CleanRecord, Lantern, SavedFile
+Uses: AlbumDownloads, CleanBadge, CleanFade, CleanLibrary, CleanPrune, CleanRecord, Lantern, SavedFile
 
-- `static var allowed: Bool` (Backend/Clean/CleanLibrary.swift:98)
+- `static var allowed: Bool` (Backend/Clean/CleanLibrary.swift:108)
 
 ### CleanAudio (enum)
 
@@ -50,13 +50,13 @@ Cases: unreadable, noModel, modelFailed
 
 ### CleanBadge (enum)
 
-Declared: `Backend/Clean/CleanLibrary.swift:89`
+Declared: `Backend/Clean/CleanLibrary.swift:99`
 
 Used by 1 files: `Views/Shared/ExplicitBadge.swift` 3
 
-Uses: CleanAccess, CleanFade, CleanLibrary, CleanRecord, Lantern, SavedFile
+Uses: AlbumDownloads, CleanAccess, CleanFade, CleanLibrary, CleanPrune, CleanRecord, Lantern, SavedFile
 
-- `static func letter(for id: String?) -> String` (Backend/Clean/CleanLibrary.swift:91)
+- `static func letter(for id: String?) -> String` (Backend/Clean/CleanLibrary.swift:101)
 
 ### CleanCandidate (struct)
 
@@ -116,9 +116,9 @@ Uses: AlbumDownloads, CacheMisses, CleanAccess, CleanBook, CleanFailure, CleanLi
 
 Declared: `Backend/Clean/CleanLibrary.swift:16`
 
-Used by 8 files: `Backend/Clean/CleanJobs.swift` 2, `Backend/Clean/CleanPipeline.swift` 4, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 2, `Backend/State/LibraryStateShown.swift` 1, `Views/NowPlaying/CleanSongSheet.swift` 1, `Views/NowPlaying/NowPlayingView+TitleActions.swift` 1, `Views/QueueTab/QueueTabView.swift` 1, `Views/Settings/BackendSettingsView.swift` 1
+Used by 9 files: `Backend/Clean/CleanJobs.swift` 2, `Backend/Clean/CleanPipeline.swift` 4, `Backend/Library/LibraryScanner.swift` 1, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 2, `Backend/State/LibraryStateShown.swift` 1, `Views/NowPlaying/CleanSongSheet.swift` 1, `Views/NowPlaying/NowPlayingView+TitleActions.swift` 1, `Views/QueueTab/QueueTabView.swift` 1, `Views/Settings/BackendSettingsView.swift` 1
 
-Uses: CleanAccess, CleanBadge, CleanFade, CleanRecord, Lantern, SavedFile
+Uses: AlbumDownloads, CleanAccess, CleanBadge, CleanFade, CleanPrune, CleanRecord, Lantern, SavedFile
 
 - `static let shared` (Backend/Clean/CleanLibrary.swift:17)
 - `nonisolated static var folder: URL` (Backend/Clean/CleanLibrary.swift:19)
@@ -132,7 +132,8 @@ Uses: CleanAccess, CleanBadge, CleanFade, CleanRecord, Lantern, SavedFile
 - `func cleanURL(for id: String) -> URL?` (Backend/Clean/CleanLibrary.swift:62)
 - `func store(_ record: CleanRecord, for id: String)` (Backend/Clean/CleanLibrary.swift:67)
 - `func setPlayClean(_ on: Bool, for id: String)` (Backend/Clean/CleanLibrary.swift:72)
-- `func removeAll()` (Backend/Clean/CleanLibrary.swift:82)
+- `func prune(libraryIDs: Set<String>)` (Backend/Clean/CleanLibrary.swift:82)
+- `func removeAll()` (Backend/Clean/CleanLibrary.swift:92)
 
 ### CleanListener (enum)
 
@@ -189,7 +190,7 @@ Declared: `Backend/Clean/CleanLibrary.swift:4`
 
 Used by 2 files: `Backend/Clean/CleanPipeline.swift` 2, `Views/NowPlaying/CleanSongSheet.swift` 1
 
-Uses: CleanAccess, CleanBadge, CleanFade, CleanLibrary, Lantern, SavedFile
+Uses: AlbumDownloads, CleanAccess, CleanBadge, CleanFade, CleanLibrary, CleanPrune, Lantern, SavedFile
 
 - `var file: String` (Backend/Clean/CleanLibrary.swift:5)
 - `var fades: [CleanFade]` (Backend/Clean/CleanLibrary.swift:6)
@@ -253,7 +254,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### allowed (2 types)
 
-- CleanAccess: `Backend/Clean/CleanLibrary.swift:98`
+- CleanAccess: `Backend/Clean/CleanLibrary.swift:108`
 - DownloadReuse: `Core/Downloads/DownloadReuse.swift:4`
 
 ### book (2 types)
@@ -364,7 +365,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### letter (2 types)
 
-- CleanBadge: `Backend/Clean/CleanLibrary.swift:91`
+- CleanBadge: `Backend/Clean/CleanLibrary.swift:101`
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:14`
 
 ### listVersion (3 types)
@@ -435,6 +436,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModSettings: `Backend/Settings/ModSettings.swift:38`
 - ModSettings.Key: `Backend/Settings/ModSettings.swift:21`
 
+### prune (3 types)
+
+- CleanLibrary: `Backend/Clean/CleanLibrary.swift:82`
+- PreloadStore: `Backend/Playback/PreloadStore.swift:46`
+- StoreDisk: `Backend/Store/StoreDisk.swift:45`
+
 ### read (16 types)
 
 - AudioFileFormat: `Backend/AudioFiles/AudioFileFormat.swift:54`
@@ -466,7 +473,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### removeAll (6 types)
 
-- CleanLibrary: `Backend/Clean/CleanLibrary.swift:82`
+- CleanLibrary: `Backend/Clean/CleanLibrary.swift:92`
 - LRUCache: `Core/Shared/LRUCache.swift:55`, `Core/Shared/LRUCache.swift:61`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:181`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:153`

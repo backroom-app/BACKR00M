@@ -266,8 +266,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - Store: `Backend/Store/Cache.swift:102`
 - VersionedMemo: `Core/Library/VersionedMemo.swift:19`
 
-### prune (2 types)
+### prune (3 types)
 
+- CleanLibrary: `Backend/Clean/CleanLibrary.swift:82`
 - PreloadStore: `Backend/Playback/PreloadStore.swift:46`
 - StoreDisk: `Backend/Store/StoreDisk.swift:45`
 
@@ -318,7 +319,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### removeAll (6 types)
 
-- CleanLibrary: `Backend/Clean/CleanLibrary.swift:82`
+- CleanLibrary: `Backend/Clean/CleanLibrary.swift:92`
 - LRUCache: `Core/Shared/LRUCache.swift:55`, `Core/Shared/LRUCache.swift:61`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:181`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:153`

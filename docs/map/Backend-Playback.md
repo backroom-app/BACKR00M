@@ -1017,8 +1017,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - PageSwipeHaptic: `Views/Shared/SwipePager.swift:325`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:42`
 
-### prune (2 types)
+### prune (3 types)
 
+- CleanLibrary: `Backend/Clean/CleanLibrary.swift:82`
 - PreloadStore: `Backend/Playback/PreloadStore.swift:46`
 - StoreDisk: `Backend/Store/StoreDisk.swift:45`
 
@@ -1276,7 +1277,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanSongSheet: `Views/NowPlaying/CleanSongSheet.swift:4`
 - DotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:65`
 - DotMenuButton.Coordinator: `Views/NowPlaying/PlaybackMenuContent.swift:115`
-- LibraryScanner: `Backend/Library/LibraryScanner.swift:348`
+- LibraryScanner: `Backend/Library/LibraryScanner.swift:349`
 - LyricIndexEntry: `Backend/Lyrics/LyricsService.swift:5`
 - LyricsPane: `Views/Lyrics/LyricsPane.swift:27`
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:51`, `Views/MCUIHost/MCUIFrame.swift:58`

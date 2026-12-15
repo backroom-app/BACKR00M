@@ -1,12 +1,12 @@
 # Core-Clean
 
-Folder `Backroom/Core/Clean`: 5 files, 18 types, 110 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Clean`: 5 files, 20 types, 116 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Its types are used from: Backend-Clean (20), Views-NowPlaying (4), Backend-Create (1).
+Its types are used from: Backend-Clean (21), Views-NowPlaying (4), Backend-Create (1).
 
 ## Files
 
-- `Core/Clean/CleanPlan.swift`: CleanFade, CleanMapJoin, CleanPlan, CleanPlanner, HeardWord, TimedLyricLine
+- `Core/Clean/CleanPlan.swift`: CleanFade, CleanMapJoin, CleanPlan, CleanPlanner, CleanPrune, CleanPrune.Plan, HeardWord, TimedLyricLine
 - `Core/Clean/CleanPrint.swift`: CleanPrint, CleanPrintCompare, CleanPrintMatch
 - `Core/Clean/CleanRun.swift`: CleanBook, CleanEvent, CleanRun, CleanStep, CleanStepState, CleanText
 - `Core/Clean/DemucsLayout.swift`: DemucsLayout
@@ -48,7 +48,7 @@ Declared: `Core/Clean/CleanPlan.swift:17`
 
 Used by 5 files: `Backend/Clean/CleanAudio.swift` 2, `Backend/Clean/CleanLibrary.swift` 1, `Backend/Clean/CleanListener.swift` 3, `Backend/Clean/CleanPipeline.swift` 1, `Backend/Create/CreateService.swift` 2
 
-Uses: CleanMapJoin, CleanPlan, CleanPlanner, HeardWord, TimedLyricLine, WorkSafeWords
+Uses: CleanMapJoin, CleanPlan, CleanPlanner, CleanPrune, HeardWord, TimedLyricLine, WorkSafeWords
 
 - `let start: Double` (Core/Clean/CleanPlan.swift:18)
 - `let end: Double` (Core/Clean/CleanPlan.swift:19)
@@ -61,7 +61,7 @@ Declared: `Core/Clean/CleanPlan.swift:36`
 
 Used by: no other file.
 
-Uses: CleanFade, CleanPlan, CleanPlanner, HeardWord, TimedLyricLine, WorkSafeWords
+Uses: CleanFade, CleanPlan, CleanPlanner, CleanPrune, HeardWord, TimedLyricLine, WorkSafeWords
 
 - `let plan: CleanPlan` (Core/Clean/CleanPlan.swift:37)
 - `let agrees: Bool` (Core/Clean/CleanPlan.swift:38)
@@ -72,7 +72,7 @@ Declared: `Core/Clean/CleanPlan.swift:30`
 
 Used by 1 files: `Backend/Clean/CleanPipeline.swift` 3
 
-Uses: CleanFade, CleanMapJoin, CleanPlanner, HeardWord, TimedLyricLine, WorkSafeWords
+Uses: CleanFade, CleanMapJoin, CleanPlanner, CleanPrune, HeardWord, TimedLyricLine, WorkSafeWords
 
 - `var fades: [CleanFade]` (Core/Clean/CleanPlan.swift:31)
 - `var wordCount: Int` (Core/Clean/CleanPlan.swift:32)
@@ -82,9 +82,9 @@ Uses: CleanFade, CleanMapJoin, CleanPlanner, HeardWord, TimedLyricLine, WorkSafe
 
 Declared: `Core/Clean/CleanPlan.swift:41`
 
-Used by 2 files: `Backend/Clean/CleanListener.swift` 1, `Backend/Clean/CleanPipeline.swift` 3
+Used by 2 files: `Backend/Clean/CleanListener.swift` 1, `Backend/Clean/CleanPipeline.swift` 4
 
-Uses: CleanFade, CleanMapJoin, CleanPlan, HeardWord, TimedLyricLine, WorkSafeWords
+Uses: CleanFade, CleanMapJoin, CleanPlan, CleanPrune, HeardWord, TimedLyricLine, WorkSafeWords
 
 - `static let clearConfidence` (Core/Clean/CleanPlan.swift:42)
 - `static let unclearConfidence` (Core/Clean/CleanPlan.swift:43)
@@ -97,6 +97,9 @@ Uses: CleanFade, CleanMapJoin, CleanPlan, HeardWord, TimedLyricLine, WorkSafeWor
 - `static func union(_ a: [CleanFade], _ b: [CleanFade]) -> [CleanFade]` (Core/Clean/CleanPlan.swift:103)
 - `static func confirmed(_ fades: [CleanFade], heard: [HeardWord], pad: Double = 0.25) -> Bool` (Core/Clean/CleanPlan.swift:107)
 - `static func joined(_ plan: CleanPlan, theirs: [CleanFade], theirWords: Int, heard: [HeardWord], pad: Double = 0.25) -> CleanMapJoin` (Core/Clean/CleanPlan.swift:111)
+- `static let longestSharedFade` (Core/Clean/CleanPlan.swift:119)
+- `static let mostSharedFades` (Core/Clean/CleanPlan.swift:120)
+- `static func shareable(_ fades: [CleanFade], offset: Double, lengthMs: Int) -> [CleanFade]` (Core/Clean/CleanPlan.swift:122)
 
 ### CleanPrint (struct)
 
@@ -150,6 +153,27 @@ Uses: CleanPrint, CleanPrintCompare
 - `let envelopeGap: Double` (Core/Clean/CleanPrint.swift:54)
 - `let bandGap: Double` (Core/Clean/CleanPrint.swift:55)
 - `let isSame: Bool` (Core/Clean/CleanPrint.swift:56)
+
+### CleanPrune (enum)
+
+Declared: `Core/Clean/CleanPlan.swift:145`
+
+Used by 1 files: `Backend/Clean/CleanLibrary.swift` 1
+
+Uses: CleanFade, CleanMapJoin, CleanPlan, CleanPlanner, HeardWord, TimedLyricLine, WorkSafeWords
+
+- `static func plan(files: [String: String], libraryIDs: Set<String>, saved: (String) -> Bool) -> Plan` (Core/Clean/CleanPlan.swift:151)
+
+### CleanPrune.Plan (struct)
+
+Declared: `Core/Clean/CleanPlan.swift:146`
+
+Used by: not traced (another type has the same name).
+
+Uses: CleanFade, CleanMapJoin, CleanPlan, CleanPlanner, HeardWord, TimedLyricLine, WorkSafeWords
+
+- `let droppedIDs: Set<String>` (Core/Clean/CleanPlan.swift:147)
+- `let droppedFiles: Set<String>` (Core/Clean/CleanPlan.swift:148)
 
 ### CleanRun (struct)
 
@@ -241,7 +265,7 @@ Declared: `Core/Clean/CleanPlan.swift:3`
 
 Used by 2 files: `Backend/Clean/CleanListener.swift` 7, `Backend/Clean/CleanPipeline.swift` 2
 
-Uses: CleanFade, CleanMapJoin, CleanPlan, CleanPlanner, TimedLyricLine, WorkSafeWords
+Uses: CleanFade, CleanMapJoin, CleanPlan, CleanPlanner, CleanPrune, TimedLyricLine, WorkSafeWords
 
 - `let text: String` (Core/Clean/CleanPlan.swift:4)
 - `let start: Double` (Core/Clean/CleanPlan.swift:5)
@@ -254,7 +278,7 @@ Declared: `Core/Clean/CleanPlan.swift:10`
 
 Used by 1 files: `Backend/Clean/CleanPipeline.swift` 2
 
-Uses: CleanFade, CleanMapJoin, CleanPlan, CleanPlanner, HeardWord, WorkSafeWords
+Uses: CleanFade, CleanMapJoin, CleanPlan, CleanPlanner, CleanPrune, HeardWord, WorkSafeWords
 
 - `let text: String` (Core/Clean/CleanPlan.swift:11)
 - `let start: Double` (Core/Clean/CleanPlan.swift:12)
@@ -573,10 +597,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanFade: `Core/Clean/CleanPlan.swift:21`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:63`
 
-### plan (5 types)
+### plan (6 types)
 
 - CleanMapJoin: `Core/Clean/CleanPlan.swift:37`
 - CleanPlanner: `Core/Clean/CleanPlan.swift:47`
+- CleanPrune: `Core/Clean/CleanPlan.swift:151`
 - DefaultModules: `Core/Modules/DefaultModules.swift:21`
 - ScanDiff: `Core/Library/ScanDiff.swift:15`
 - WeeklyRecapNotice: `Core/Stats/WeeklyRecapNotice.swift:16`

@@ -199,7 +199,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### allowed (2 types)
 
-- CleanAccess: `Backend/Clean/CleanLibrary.swift:98`
+- CleanAccess: `Backend/Clean/CleanLibrary.swift:108`
 - DownloadReuse: `Core/Downloads/DownloadReuse.swift:4`
 
 ### automatic (3 types)
