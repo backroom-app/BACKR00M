@@ -207,6 +207,7 @@ struct SessionPlaceStepsTests {
         var steps = SessionPlaceSteps()
         #expect(steps.find(end: false, for: first, at: now, access: .unknown, on: true, open: true) == [.ask])
         _ = steps.switched(on: false, access: .allowed)
+        #expect(steps == SessionPlaceSteps(), "turning the switch off closes the prompt it raised (review c, L5)")
         #expect(steps.answered(.refused, on: false, open: true).isEmpty, "the switch is already off: a no to the prompt it raised changes nothing (review c, L5)")
         #expect(steps.answered(.allowed, on: false, open: true).isEmpty, "the switch is off: a yes asks no location (review c, L5)")
     }

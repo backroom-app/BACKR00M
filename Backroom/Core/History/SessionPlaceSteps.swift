@@ -75,10 +75,7 @@ struct SessionPlaceSteps: Equatable, Sendable {
     mutating func answered(_ access: Access, on: Bool, open: Bool) -> [Step] {
         guard asking, access != .unknown else { return [] }
         asking = false
-        if !on {
-            forget()
-            return []
-        }
+        if !on { forget(); return [] }
         if access == .allowed { return waiting.isEmpty || !open ? [] : locate() }
         queue = []
         return askedBySwitch ? [.refuseLoudly] : [.turnOffQuietly]
