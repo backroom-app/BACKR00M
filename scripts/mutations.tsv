@@ -642,3 +642,17 @@ Backroom/Core/Comments/CommentVersions.swift	return version == playingName && pl
 Backroom/Core/Comments/CommentVersions.swift	return out.map { min($0, 1) }	return out	CommentVersionsTests	edge: a busy moment never draws past the bar
 Backroom/Core/Shared/BoundedIntake.swift	return !(now - began <= within)	return false	ArtworkDownloadTests	a cover host dripping a byte under every pause limit is cut at the total time
 Backroom/Core/Shared/BoundedIntake.swift	if ending == nil, !started, late(now) { ending = .refused }	if false { ending = .refused }	ArtworkDownloadTests	an answer whose head comes after the total time is not read
+Backroom/Core/History/TrailFilter.swift	guard !fix.simulated, fix.accuracy >= 0	guard fix.accuracy >= 0	TrailFilterTests	map: a fix made up by software is never drawn
+Backroom/Core/History/TrailFilter.swift	fix.accuracy <= Self.worstAccuracy,	true,	TrailFilterTests	map: a vague fix is never drawn
+Backroom/Core/History/TrailFilter.swift	} else if !Self.possible(from: last, to: point) {	} else if false {	TrailFilterTests	map: a jump no travel could make (a VPN-style place) waits for a second fix
+Backroom/Core/History/TrailFilter.swift	if TrailGeo.meters(held, point) <= Self.confirmWithin {	if false {	TrailFilterTests	map: a real move is confirmed by a second fix
+Backroom/Core/History/MapDays.swift	point.at.timeIntervalSince(previous.at) <= breakGap	true	MapDaysTests	map: gaps with no listening are never drawn across
+Backroom/Core/History/MapDays.swift	$0.isCounted && 	true && 	MapDaysTests	map: uncounted plays never color a path
+Backroom/Core/History/MapDays.swift	Dictionary(grouping: shown) { calendar.startOfDay(for: $0.at) }	Dictionary(grouping: shown) { _ in window.start }	MapDaysTests	map: each day is its own path
+Backroom/Core/History/MapSpan.swift	case .start: start = min(wanted, end - Self.smallest)	case .start: start = wanted	MapSpanTests	map: the bar's start never passes its end
+Backroom/Core/History/MapSpan.swift	return DateInterval(start: start, end: now)	return DateInterval(start: start, end: now.addingTimeInterval(1))	MapSpanTests	map: the bar ends right now
+Backroom/Core/History/TrailColor.swift	guard found.chroma >= grayBelow else { return rgb(named) }	guard true else { return rgb(named) }	TrailColorTests	map: a gray cover gets a steady color from its name
+Backroom/Core/History/TrailColor.swift	max(found.saturation, leastSaturation)	found.saturation	TrailColorTests	map: paths are never beige or gray
+Backroom/Core/History/MapBubble.swift	let wide = width >= height	let wide = true	MapBubbleTests	map: a tall path gets its art beside its vertical middle
+Backroom/Core/History/MapBubble.swift	guard opacity > 0 else { return nil }	guard true else { return nil }	MapBubbleTests	map: no art without room
+Backroom/Core/History/MapBubble.swift	guard !hit else { return nil }	guard true else { return nil }	MapBubbleTests	map: overlapping art keeps the first
