@@ -1,0 +1,10 @@
+test: scripts/tests/tracker-link-failure.test.sh
+time: 2026-12-15T15:58:40Z
+tree: 24d9210cb5e67327451e5b6446a21b6fe6f53922
+exit: 1
+failure:
+FAIL Backroom/Views/Trackers/ArtistCatalogView.swift asks TrackLinkResolver.resolve(track:), whose nil is both "no link" and "the lookup failed"; it must read TrackLinkResolver.answer(track:) so only a real no-link answer marks a song dead
+FAIL Backroom/Views/Trackers/ArtistCatalogView.swift does not mark a song dead only on a .none link answer
+FAIL Backroom/Views/Trackers/TrackerSongs.swift asks TrackLinkResolver.resolve(track:), whose nil is both "no link" and "the lookup failed"; it must read TrackLinkResolver.answer(track:) so only a real no-link answer marks a song dead
+FAIL Backroom/Views/Trackers/TrackerSongs.swift does not mark a song dead only on a .none link answer
+FAIL TrackerSongs.playable saves every song whose lookup gave no URL as dead forever, timeouts and errors included

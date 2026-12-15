@@ -35,8 +35,12 @@ enum TrackerSongs {
         var failed = saved.failedIDs
         if !rows.contains(where: { resolved[$0.track.stableID] != nil }) {
             let unchecked = rows.filter { !failed.contains($0.track.stableID) }.prefix(triedWhenUnchecked)
-            for (id, url) in await resolve(Array(unchecked)) {
-                if let url { resolved[id] = url } else { failed.insert(id) }
+            for (id, answer) in await resolve(Array(unchecked)) {
+                switch answer {
+                case .found(let url): resolved[id] = url
+                case .none: failed.insert(id)
+                case .failed: break
+                }
             }
             await TrackerLinks.keep(resolved: resolved, failed: failed, for: artist.id)
         }
@@ -50,21 +54,21 @@ enum TrackerSongs {
         return TrackerTakes.latestTrackerVersions(items)
     }
 
-    private static func resolve(_ rows: [ArtistCatalogView.CatalogRow]) async -> [String: URL?] {
-        var answers: [String: URL?] = [:]
+    private static func resolve(_ rows: [ArtistCatalogView.CatalogRow]) async -> [String: LinkAnswer] {
+        var answers: [String: LinkAnswer] = [:]
         var found = 0
-        await withTaskGroup(of: (String, URL?).self) { group in
+        await withTaskGroup(of: (String, LinkAnswer).self) { group in
             var upcoming = rows.makeIterator()
             for _ in 0..<resolveConcurrency {
                 guard let row = upcoming.next() else { break }
-                group.addTask { (row.track.stableID, await TrackLinkResolver.resolve(track: row.track)) }
+                group.addTask { (row.track.stableID, await TrackLinkResolver.answer(track: row.track)) }
             }
-            for await (id, url) in group {
-                answers[id] = url
-                if url != nil { found += 1 }
+            for await (id, answer) in group {
+                answers[id] = answer
+                if answer.url != nil { found += 1 }
                 guard found < wantedWhenUnchecked, !Task.isCancelled else { group.cancelAll(); break }
                 if let row = upcoming.next() {
-                    group.addTask { (row.track.stableID, await TrackLinkResolver.resolve(track: row.track)) }
+                    group.addTask { (row.track.stableID, await TrackLinkResolver.answer(track: row.track)) }
                 }
             }
         }

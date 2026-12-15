@@ -1,26 +1,37 @@
 import Foundation
 
+public enum LinkAnswer: Sendable, Equatable {
+    case found(URL)
+    case none
+    case failed
+
+    public var url: URL? {
+        if case .found(let url) = self { return url }
+        return nil
+    }
+}
+
 /// Resolves tracker `links[].url` values into playable / downloadable URLs.
 ///
 /// Resolution lives entirely in a tracker module (`linkResolver`); this type only forwards.
 public enum TrackLinkResolver {
 
-    /// Turns a track's links into a playable URL. Set by the app from a tracker module;
-    /// nil (no module) means nothing resolves.
-    @MainActor public static var linkResolver: (@Sendable ([String]) async -> URL?)?
+    @MainActor public static var linkResolver: (@Sendable ([String]) async -> LinkAnswer)?
 
-    /// Resolves a single link to a streamable/downloadable URL, or `nil` if it can't.
     public static func resolve(_ rawURL: String) async -> URL? {
-        await resolve(links: [rawURL])
+        await answer(links: [rawURL]).url
     }
 
-    /// The first usable link of a track (the module orders and races the hosts).
     public static func resolve(track: V3Track) async -> URL? {
-        await resolve(links: track.allLinks.map(\.url))
+        await answer(track: track).url
     }
 
-    private static func resolve(links: [String]) async -> URL? {
-        guard let resolver = await linkResolver else { return nil }
+    public static func answer(track: V3Track) async -> LinkAnswer {
+        await answer(links: track.allLinks.map(\.url))
+    }
+
+    static func answer(links: [String]) async -> LinkAnswer {
+        guard let resolver = await linkResolver else { return .failed }
         return await resolver(links)
     }
 }
