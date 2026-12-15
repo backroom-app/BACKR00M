@@ -64,9 +64,7 @@ extension AlbumDetailView {
                              center: edit, hidesSides: hide, hidesCenter: dockingEditSide)
         }
         return WheelCart(left: AnyView(CircleActionButton(icon: "photo", action: editCart.onArtwork).hiddenWhile(hide)),
-                         center: edit,
-                         right: AnyView(CircleActionButton(icon: "arrow.triangle.merge", action: editCart.onMerge).hiddenWhile(hide)),
-                         hidesSides: hide, hidesCenter: dockingEditSide)
+                         center: edit, hidesSides: hide, hidesCenter: dockingEditSide)
     }
 
     @ViewBuilder

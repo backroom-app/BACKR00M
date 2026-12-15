@@ -10,7 +10,6 @@ for f in Missing.swift Cover.swift Black.swift Hosted.swift Popover.swift DarkNe
 done
 out=$(scripts/sheet-heights.sh scripts/tests/sheet-fit/uikit 2>&1)
 [[ $out == *Grabber.swift* ]] || { print -r -- "a UIKit sheet that sets its own drag bar got through:"; print -r -- "$out"; fail=1 }
-grep -A8 'struct AlbumMergerSheet' $app/Views/Album/AlbumMergerView.swift | grep -q 'fitsSheet: true' || { print -r -- "Merge Albums picks half or full from what it shows (fitsSheet: true)"; fail=1 }
 awk '/struct NewArtistGroupSheet/ {on=1} on {print} on && /^}/ {exit}' $app/Views/Library/LocalArtistCatalogView.swift | grep -q 'fittedSheetHeights()' || { print -r -- "New Group picks half or full from what it shows"; fail=1 }
 grep -q 'CreateView(inSheet: true).preferredColorScheme(.dark).fittedSheetHeights()' $app/Views/Settings/BackendSettingsView.swift || { print -r -- "Settings' account sheet opens at its content's height"; fail=1 }
 rule=$(awk '/^private struct FittedSheetHeights/ {on=1} on {print} on && /^}/ {exit}' $app/Views/Shared/SheetHeights.swift)

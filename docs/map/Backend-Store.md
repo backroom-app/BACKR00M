@@ -215,7 +215,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryPins: `Views/Library/LibraryPins.swift:21`
 - ListeningSession: `Core/History/ListeningSession.swift:49`
 - Locked: `Backend/Work/Locked.swift:14`
-- ModuleMoves: `Core/Modules/ModuleMoves.swift:39`
+- ModuleMoves: `Core/Modules/ModuleMoves.swift:40`
 - NowPlayingHost: `Views/NowPlaying/NowPlayingHost.swift:19`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:25`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:97`
@@ -285,7 +285,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanAudio: `Backend/Clean/CleanAudio.swift:26`
 - CoverColors: `Backend/Library/CoverColors.swift:80`
 - DeezerSession: `Backend/Import/WebSessionImport/DeezerSession.swift:33`
-- DefaultModules.Record: `Core/Modules/DefaultModules.swift:23`
+- DefaultModules.Record: `Core/Modules/DefaultModules.swift:25`
 - FLACTags: `Core/AudioFiles/FLACTags.swift:53`
 - KeychainStore: `Backend/Support/KeychainStore.swift:114`
 - LaunchSwitch: `Views/NowPlaying/NowPlayingHost.swift:7`
@@ -305,7 +305,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryChunks: `Backend/History/HistoryChunks.swift:64`
 - ImageStore: `Backend/Artwork/ImageStore.swift:204`
 - LibraryState: `Backend/State/LibraryStateFiles.swift:17`
-- ModuleEngine: `Backend/Modules/ModuleEngine.swift:454`
+- ModuleEngine: `Backend/Modules/ModuleEngine.swift:455`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:49`
 - OwnCopies: `Backend/Downloads/OwnCopies.swift:26`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:54`
@@ -321,7 +321,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:82`
 - LRUCache: `Core/Shared/LRUCache.swift:55`, `Core/Shared/LRUCache.swift:61`
-- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:181`
+- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:182`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:153`
 - Shelf: `Backend/Store/Cache.swift:365`, `Backend/Store/Cache.swift:373`
 - StoreDisk: `Backend/Store/StoreDisk.swift:60`
@@ -394,6 +394,6 @@ Names declared here that other types declare too. Check whether one of them alre
 ### write (4 types)
 
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:230`, `Backend/SavedData/AppDataRegistry.swift:290`
-- DefaultModules.Record: `Core/Modules/DefaultModules.swift:24`
+- DefaultModules.Record: `Core/Modules/DefaultModules.swift:26`
 - StoreDisk: `Backend/Store/StoreDisk.swift:33`
 - Work.Lane: `Backend/Work/Work.swift:39`

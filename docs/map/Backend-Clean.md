@@ -271,7 +271,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CleanBook: `Core/Clean/CleanRun.swift:81`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:67`
-- PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:103`
+- PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:106`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:82`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:67`
 
@@ -299,7 +299,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### fades (3 types)
 
-- CleanMapRow: `Backend/Create/CreateService.swift:859`
+- CleanMapRow: `Backend/Create/CreateService.swift:865`
 - CleanPlan: `Core/Clean/CleanPlan.swift:31`
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:6`
 
@@ -369,7 +369,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### listVersion (3 types)
 
-- CleanMapRow: `Backend/Create/CreateService.swift:862`
+- CleanMapRow: `Backend/Create/CreateService.swift:868`
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:9`
 - LibraryState: `Backend/State/LibraryState.swift:271`
 
@@ -442,7 +442,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanAudio: `Backend/Clean/CleanAudio.swift:26`
 - CoverColors: `Backend/Library/CoverColors.swift:80`
 - DeezerSession: `Backend/Import/WebSessionImport/DeezerSession.swift:33`
-- DefaultModules.Record: `Core/Modules/DefaultModules.swift:23`
+- DefaultModules.Record: `Core/Modules/DefaultModules.swift:25`
 - FLACTags: `Core/AudioFiles/FLACTags.swift:53`
 - KeychainStore: `Backend/Support/KeychainStore.swift:114`
 - LaunchSwitch: `Views/NowPlaying/NowPlayingHost.swift:7`
@@ -462,7 +462,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FlightRecorder: `Debug/LaunchHooks.swift:528`
 - HistoryStore: `Backend/History/HistoryStore.swift:211`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:188`
-- PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:94`
+- PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:95`
 - PlayedSources: `Backend/Playback/PlayedSources.swift:13`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:89`
 
@@ -470,7 +470,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:82`
 - LRUCache: `Core/Shared/LRUCache.swift:55`, `Core/Shared/LRUCache.swift:61`
-- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:181`
+- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:182`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:153`
 - Shelf: `Backend/Store/Cache.swift:365`, `Backend/Store/Cache.swift:373`
 - StoreDisk: `Backend/Store/StoreDisk.swift:60`
@@ -492,12 +492,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanJobs: `Backend/Clean/CleanJobs.swift:17`
 - Picture: `Core/Shared/Picture.swift:40`
 
-### row (6 types)
+### row (7 types)
 
 - AlbumDetailView: `Views/Album/AlbumDetailView+Row.swift:9`
 - CleanCandidate: `Backend/Clean/CleanPipeline.swift:35`
 - HistorySessionPlays: `Views/History/HistorySessionPlays.swift:9`
-- SocialChartRow: `Views/Social/SocialProfile.swift:722`
+- PlayShare: `Core/Models/PlayShare.swift:15`
+- SocialChartRow: `Views/Social/SocialProfile.swift:734`
 - SocialFriends.Settings: `Backend/Create/SocialFriends.swift:75`
 - SongPages: `Views/Shared/SongPages.swift:6`
 
@@ -523,12 +524,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - SoundMatch: `Backend/Albums/SoundMatch.swift:6`
 - StereoAudio: `Backend/Clean/CleanAudio.swift:9`
 
-### seconds (12 types)
+### seconds (13 types)
 
 - AlbumStats: `Core/Stats/PlayStats.swift:73`
 - ArtistStats: `Core/Stats/PlayStats.swift:57`
 - BarWatch.Move: `Core/Shared/BarMotion.swift:44`
 - HomeScrollFade: `Views/Library/LibraryView.swift:115`
+- PlayShare.Row: `Core/Models/PlayShare.swift:7`
 - PlayedStats: `Core/Stats/PlayStats.swift:5`
 - SongStats: `Core/Stats/PlayStats.swift:64`
 - SoundMatch: `Backend/Albums/SoundMatch.swift:242`
@@ -579,7 +581,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### wordCount (3 types)
 
-- CleanMapRow: `Backend/Create/CreateService.swift:860`
+- CleanMapRow: `Backend/Create/CreateService.swift:866`
 - CleanPlan: `Core/Clean/CleanPlan.swift:32`
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:7`
 

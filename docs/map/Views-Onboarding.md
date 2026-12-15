@@ -448,7 +448,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryPins: `Views/Library/LibraryPins.swift:21`
 - ListeningSession: `Core/History/ListeningSession.swift:49`
 - Locked: `Backend/Work/Locked.swift:14`
-- ModuleMoves: `Core/Modules/ModuleMoves.swift:39`
+- ModuleMoves: `Core/Modules/ModuleMoves.swift:40`
 - NowPlayingHost: `Views/NowPlaying/NowPlayingHost.swift:19`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:25`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:97`
@@ -551,7 +551,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - GlassPillButtonStyle: `Views/Shared/UniversalButton.swift:45`
 - PlayCirclePressStyle: `Views/NowPlaying/PressStyles.swift:18`
 - PopoverStepButtonStyle: `Views/Shared/ArrowPopover.swift:27`
-- SocialMoveLabel: `Views/Social/SocialProfile.swift:764`
+- SocialMoveLabel: `Views/Social/SocialProfile.swift:776`
 - SolidGlassButtonStyle: `Views/Shared/UniversalButton.swift:16`
 
 ### message (22 types)
@@ -594,7 +594,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### onClose (4 types)
 
-- CoverEditButtons: `Views/Album/AlbumEditPieces.swift:32`
+- CoverEditButtons: `Views/Album/AlbumEditPieces.swift:31`
 - TipCard: `Views/Onboarding/Tips.swift:184`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:134`
 - VitrineNowPlayingHost: `Vitrine/VitrineNowPlayingAdapter.swift:78`

@@ -488,7 +488,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CleanMapJoin: `Core/Clean/CleanPlan.swift:37`
 - CleanPlanner: `Core/Clean/CleanPlan.swift:47`
-- DefaultModules: `Core/Modules/DefaultModules.swift:41`
+- DefaultModules: `Core/Modules/DefaultModules.swift:43`
 - ScanDiff: `Core/Library/ScanDiff.swift:15`
 - WeeklyRecapNotice: `Core/Stats/WeeklyRecapNotice.swift:16`
 
@@ -504,7 +504,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:118`
 - ListeningSession: `Core/History/ListeningSession.swift:41`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:28`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:895`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:901`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:14`
 - PlaySession: `Core/History/PlaySessions.swift:6`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:23`
@@ -528,12 +528,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:25`
 - WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:9`
 
-### seconds (12 types)
+### seconds (13 types)
 
 - AlbumStats: `Core/Stats/PlayStats.swift:73`
 - ArtistStats: `Core/Stats/PlayStats.swift:57`
 - BarWatch.Move: `Core/Shared/BarMotion.swift:44`
 - HomeScrollFade: `Views/Library/LibraryView.swift:115`
+- PlayShare.Row: `Core/Models/PlayShare.swift:7`
 - PlayedStats: `Core/Stats/PlayStats.swift:5`
 - SongStats: `Core/Stats/PlayStats.swift:64`
 - SoundMatch: `Backend/Albums/SoundMatch.swift:242`
@@ -550,9 +551,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialRecapPodium: `Views/Social/SocialRecapReveal.swift:163`
 - WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:31`
 
-### summary (5 types)
+### summary (4 types)
 
-- DescriptionSource: `Core/Search/DescriptionSource.swift:61`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:307`
 - LibraryOperation: `Core/History/HistoryModels.swift:97`
 - PlayStats: `Core/Stats/PlayStats.swift:114`
@@ -569,7 +569,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:29`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:896`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:902`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:54`
@@ -611,7 +611,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### tracks (21 types)
 
-- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:656`
+- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:651`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
 - CreateService: `Backend/Create/CreateService.swift:518`
@@ -622,7 +622,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel.Snapshot: `Views/Album/LocalAlbumView.swift:17`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:10`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:25`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:300`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:308`
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:249`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
 - SearchService: `Backend/Search/SearchService.swift:366`

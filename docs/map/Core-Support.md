@@ -211,7 +211,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### hex (3 types)
 
-- ModuleOrigin: `Core/Modules/ModuleMoves.swift:50`
+- ModuleOrigin: `Core/Modules/ModuleMoves.swift:51`
 - PushRules: `Core/Support/PushRules.swift:6`
 - Sequence: `Core/Shared/Hex.swift:4`
 

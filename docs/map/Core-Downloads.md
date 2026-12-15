@@ -325,9 +325,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - CoverShade: `Core/Library/AlbumOrder.swift:71`
 - DownloadJobRows: `Core/Downloads/DownloadJobSnapshot.swift:36`
 - SearchService: `Backend/Search/SearchService.swift:775`
-- SocialChartRow: `Views/Social/SocialProfile.swift:721`
-- SocialRank: `Views/Social/SocialProfile.swift:711`
-- SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:773`
+- SocialChartRow: `Views/Social/SocialProfile.swift:733`
+- SocialRank: `Views/Social/SocialProfile.swift:723`
+- SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:785`
 
 ### songCount (3 types)
 

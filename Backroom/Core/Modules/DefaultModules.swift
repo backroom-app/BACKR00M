@@ -14,6 +14,8 @@ enum DefaultModules {
     static let all = [
         Module(id: "youtube-music-direct", url: ModuleMoves.youtubeMusicDirect),
         Module(id: "web-catalog", url: ModuleMoves.webCatalog),
+        Module(id: "backroom-lyrics", url: ModuleMoves.lyrics),
+        Module(id: "trackers", url: ModuleMoves.trackers),
     ]
 
     static let offeredKey = "AMRDefaultModulesOffered.v1"

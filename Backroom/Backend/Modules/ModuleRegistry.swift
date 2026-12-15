@@ -280,6 +280,14 @@ final class ModuleRegistry: ObservableObject {
         await firstAnswer(catalogModules(with: "artistBio"), method: "getArtistBio", args: [["name": name]], Self.text)
     }
 
+    var describes: Bool { !catalogModules(with: "description").isEmpty }
+
+    func description(_ query: [String: Any]) async -> WikipediaText? {
+        await firstAnswer(catalogModules(with: "description"), method: "getDescription", args: [query]) {
+            DescriptionSource.moduleText($0 as? [String: Any])
+        }
+    }
+
     func meanings(_ query: [String: Any]) async -> [[String: Any]] {
         await firstAnswer(lyricsSources, method: "getMeanings", args: [query]) { reply in
             let rows = ModuleEngine.rows(reply)

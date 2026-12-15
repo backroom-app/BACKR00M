@@ -265,7 +265,6 @@ struct LocalAlbumView: View {
     @State private var editingCover = false
     @State private var pickingCover = false
     @State private var coverItem: PhotosPickerItem?
-    @State private var showMergeAlbumSheet = false
     @State private var editingTrack: MediaItem?
     @State private var infoTrack: MediaItem?
     /// Surfaced instead of the old silent `try?`: a saved stream album
@@ -391,7 +390,6 @@ struct LocalAlbumView: View {
             editCart: AlbumEditCart(
                 onEdit: { openEditPanel(currentAlbum) },
                 onArtwork: { editingCover.toggle() },
-                onMerge: { showMergeAlbumSheet = true },
                 editingCover: editingCover,
                 onChoosePhoto: { pickingCover = true },
                 onPasteCover: { pasteCover(into: currentAlbum) },
@@ -515,9 +513,6 @@ struct LocalAlbumView: View {
             guard let item else { return }
             coverItem = nil
             saveCover(into: currentAlbum) { try? await item.loadTransferable(type: Data.self) }
-        }
-        .sheet(isPresented: $showMergeAlbumSheet) {
-            AlbumMergerSheet(sourceAlbum: currentAlbum)
         }
         .popover(item: $editingTrack) { track in
             TagEditorPopoverView(mode: .track(track))
