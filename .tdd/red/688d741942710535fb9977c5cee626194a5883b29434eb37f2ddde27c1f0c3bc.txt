@@ -1,0 +1,8 @@
+test: scripts/tests/social-picture-zoom.test.sh
+time: 2026-12-15T12:35:50Z
+tree: d083fef4d3165230aad5207e727805c83123cc72
+exit: 1
+failure:
+FAIL pressing a person's picture anywhere in Social opens their profile with the Library-to-album zoom and slide-over (owner, Dec 15: any image press)
+FAIL a tap in a sheet (or on a name) keeps the sheet's own push, so nothing slides in under an open sheet
+FAIL the reply sheet's top bar opens the profile through the sheet's push

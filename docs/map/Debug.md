@@ -666,9 +666,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - FreezeEntry: `Debug/FreezeEntry.swift:8`
 - ShelfPager: `Views/Album/OnlineAlbumView.swift:302`
 
-### pages (2 types)
+### pages (3 types)
 
 - ScreenFacts: `Debug/ScreenFacts.swift:8`
+- SettingsSearch: `Views/Settings/BackendSettingsView.swift:508`
 - SongPages: `Views/Shared/SongPages.swift:8`
 
 ### present (7 types)
@@ -690,6 +691,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:94`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:89`
 
+### reports (2 types)
+
+- FreezeLog.Saved: `Debug/FreezeLog.swift:20`
+- SocialReportStore: `Views/Social/SocialReportStore.swift:8`
+
 ### saved (11 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:24`
@@ -700,7 +706,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:70`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:53`
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:5`
-- SocialFavoriteFourPage: `Views/Social/SocialSettings.swift:155`
+- SocialFavoriteFourPage: `Views/Social/SocialSettings.swift:165`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:59`
 - TrackerLinks: `Backend/Tracker/TrackerLinks.swift:21`
 
@@ -715,8 +721,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryText: `Core/History/HistoryText.swift:20`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:45`
 - SocialFriends: `Backend/Create/SocialFriends.swift:111`
-- SocialReaction: `Views/Social/SocialSample.swift:46`
-- SocialStampView: `Views/Social/SocialSample.swift:301`
+- SocialReaction: `Views/Social/SocialSample.swift:65`
+- SocialStampView: `Views/Social/SocialSample.swift:320`
 
 ### start (24 types)
 

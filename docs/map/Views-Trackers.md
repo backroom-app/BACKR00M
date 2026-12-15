@@ -216,9 +216,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionFilters: `Views/History/SessionsHeader.swift:4`
 - SocialFriends.Listen: `Backend/Create/SocialFriends.swift:85`
 - SocialFriends.Song: `Backend/Create/SocialFriends.swift:6`
-- SocialListenersPage: `Views/Social/SocialProfile.swift:819`
-- SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:746`
-- SocialSong: `Views/Social/SocialSample.swift:20`
+- SocialListenersPage: `Views/Social/SocialProfile.swift:840`
+- SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:767`
+- SocialSong: `Views/Social/SocialSample.swift:39`
 - SongShown: `Core/SongState/SongState.swift:33`
 - TrackDestination: `Views/NowPlaying/TrackDestination.swift:44`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:126`
@@ -233,12 +233,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistCatalogView.CatalogRow: `Views/Trackers/ArtistCatalogView.swift:71`
 - ArtistCatalogView.EraDownloadConfirm: `Views/Trackers/ArtistCatalogView.swift:81`
 
-### failed (6 types)
+### failed (7 types)
 
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:8`
 - CleanBook: `Core/Clean/CleanRun.swift:79`
 - LibraryImport: `Core/Library/LibraryArchive.swift:37`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:15`
+- SchoolFinder: `Views/Social/SocialSchoolSearch.swift:8`
 - SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:93`
 - TrackerLinks.Saved: `Backend/Tracker/TrackerLinks.swift:7`
 
@@ -262,7 +263,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
 - OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:524`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
-- SocialPlay: `Views/Social/SocialSample.swift:101`
+- SocialPlay: `Views/Social/SocialSample.swift:120`
 - SocialSentSongCard: `Views/Social/SongShareSheet.swift:257`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:41`, `Core/Create/SocialSongFind.swift:76`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:23`
@@ -273,9 +274,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - TrackerSongs: `Views/Trackers/TrackerSongs.swift:10`
 - UpNextRow: `Views/NowPlaying/UpNextList.swift:227`
 
-### latest (4 types)
+### latest (5 types)
 
 - ArtistCatalogView.VersionGroup: `Views/Trackers/ArtistCatalogView.swift:373`
+- InboxGroup: `Core/Models/InboxGroups.swift:20`
 - NewestAnswer: `Core/Work/Newest.swift:12`
 - NewestAnswerByKey: `Core/Work/Newest.swift:37`
 - SongCover: `Core/Artwork/SongCover.swift:82`
@@ -306,7 +308,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PrivateSymbol: `Backend/Support/PrivateSymbol.swift:20`
 - TrackerLinks.Saved: `Backend/Tracker/TrackerLinks.swift:6`
 
-### rows (19 types)
+### rows (21 types)
 
 - AlbumQuality: `Backend/Albums/AlbumQuality.swift:11`
 - AppleStoreLookup: `Backend/Search/AppleStoreLookup.swift:44`
@@ -323,6 +325,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryImportFile: `Core/Import/LibraryImportFile.swift:192`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:41`
+- SchoolFinder: `Views/Social/SocialSchoolSearch.swift:7`
+- SchoolSearch: `Core/Models/SchoolSearch.swift:23`
 - SearchService: `Backend/Search/SearchService.swift:28`
 - Song: `Backend/Models/Models.swift:66`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:41`

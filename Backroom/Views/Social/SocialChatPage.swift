@@ -143,26 +143,15 @@ struct SocialMessageRow: View {
                         .buttonStyle(.plain)
                         .songMenu(finding: { await SocialPlay.item(for: song) })
                 }
-                if let song = message.song {
-                    Button { SocialPlay.play(song) } label: { SocialSentSongCard(item: song) }
-                        .buttonStyle(.plain)
-                        .songMenu(song)
-                }
-                if !message.text.isEmpty {
-                    Text(message.text)
-                        .font(.body)
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, Design.Social.chatBubbleSide)
-                        .padding(.vertical, Design.Social.chatBubbleVertical)
-                        .background(message.fromMe ? ModSettings.accent : Color.clear, in: SocialMessageRow.bubble)
-                        .glassEffect(.regular, in: SocialMessageRow.bubble)
-                        .contentShape(.interaction, SocialMessageRow.bubble)
-                        .contentShape(.contextMenuPreview, SocialMessageRow.bubble)
-                        .onTapGesture(perform: onTap)
-                        .accessibilityAddTraits(.isButton)
-                        .contextMenu {
-                            Button("Copy", icon: "doc.on.doc") { UIPasteboard.general.string = message.text }
-                        }
+                HStack(alignment: .center, spacing: Design.Space.s) {
+                    if let song = message.song {
+                        Button { SocialPlay.play(song) } label: { SocialSentSongCard(item: song) }
+                            .buttonStyle(.plain)
+                            .songMenu(song)
+                    }
+                    if !message.text.isEmpty {
+                        textBubble
+                    }
                 }
             }
             if !message.fromMe { Spacer(minLength: 60) }
@@ -176,6 +165,23 @@ struct SocialMessageRow: View {
                 .opacity(reveal / SocialChatPage.timesWidth)
                 .padding(.trailing, reveal - SocialChatPage.timesWidth + Design.Social.socialMessageRowTrailingPadding)
         }
+    }
+
+    private var textBubble: some View {
+        Text(message.text)
+            .font(.body)
+            .foregroundStyle(.white)
+            .padding(.horizontal, Design.Social.chatBubbleSide)
+            .padding(.vertical, Design.Social.chatBubbleVertical)
+            .background(message.fromMe ? ModSettings.accent : Color.clear, in: SocialMessageRow.bubble)
+            .glassEffect(.regular, in: SocialMessageRow.bubble)
+            .contentShape(.interaction, SocialMessageRow.bubble)
+            .contentShape(.contextMenuPreview, SocialMessageRow.bubble)
+            .onTapGesture(perform: onTap)
+            .accessibilityAddTraits(.isButton)
+            .contextMenu {
+                Button("Copy", icon: "doc.on.doc") { UIPasteboard.general.string = message.text }
+            }
     }
 }
 

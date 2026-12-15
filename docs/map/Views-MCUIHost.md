@@ -506,7 +506,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MusicVideoPlayer: `Backend/Search/CatalogProviders.swift:181`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:314`
 - SavedMatches: `Backend/Search/SavedMatches.swift:18`
-- SocialPlay: `Views/Social/SocialSample.swift:89`, `Views/Social/SocialSample.swift:105`
+- SocialPlay: `Views/Social/SocialSample.swift:108`, `Views/Social/SocialSample.swift:124`
 
 ### player (16 types)
 
@@ -570,7 +570,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:298`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:19`
 
-### rows (19 types)
+### rows (21 types)
 
 - AlbumQuality: `Backend/Albums/AlbumQuality.swift:11`
 - AppleStoreLookup: `Backend/Search/AppleStoreLookup.swift:44`
@@ -587,6 +587,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryImportFile: `Core/Import/LibraryImportFile.swift:192`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:41`
+- SchoolFinder: `Views/Social/SocialSchoolSearch.swift:7`
+- SchoolSearch: `Core/Models/SchoolSearch.swift:23`
 - SearchService: `Backend/Search/SearchService.swift:28`
 - Song: `Backend/Models/Models.swift:66`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:41`
@@ -595,7 +597,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### sign (2 types)
 
 - MCUIMiniSwipe.Transition: `Views/MCUIHost/MCUIMount.swift:94`
-- SocialRecap: `Views/Social/SocialSample.swift:80`
+- SocialRecap: `Views/Social/SocialSample.swift:99`
 
 ### snapshot (4 types)
 
@@ -643,7 +645,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PictureCardLook: `Views/Shared/PictureCardLooks.swift:9`
 - SettingsArtRow: `Views/Settings/SettingRow.swift:54`
 - SettingsSongRow: `Views/Settings/SettingRow.swift:23`
-- SocialPageTitle: `Views/Social/SocialProfile.swift:658`
+- SocialPageTitle: `Views/Social/SocialProfile.swift:679`
 - TrackerRules: `Backend/Tracker/TrackerRules.swift:19`
 
 ### time (20 types)
@@ -659,12 +661,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - PastRecapRow.Payload: `Backend/Create/CreateService.swift:865`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
-- SocialChatSummary: `Views/Social/SocialSample.swift:35`
-- SocialListener: `Views/Social/SocialSample.swift:156`
+- SocialChatSummary: `Views/Social/SocialSample.swift:54`
+- SocialListener: `Views/Social/SocialSample.swift:175`
 - SocialMessage: `Views/Social/SocialChatPage.swift:8`
-- SocialNote: `Views/Social/SocialSample.swift:28`
-- SocialReaction: `Views/Social/SocialSample.swift:47`
-- SocialRecap: `Views/Social/SocialSample.swift:77`
+- SocialNote: `Views/Social/SocialSample.swift:47`
+- SocialReaction: `Views/Social/SocialSample.swift:66`
+- SocialRecap: `Views/Social/SocialSample.swift:96`
 - SongComment: `Views/NowPlaying/SongComments.swift:12`
 - SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:87`
 - SongCommentMoment: `Views/NowPlaying/SongComments.swift:51`

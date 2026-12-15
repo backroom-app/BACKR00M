@@ -1,7 +1,8 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-settings=Backroom/Views/Social/SocialSettings.swift
-search=Backroom/Views/Social/SocialSchoolSearch.swift
+app=$PWD/Backroom
+settings=$app/Views/Social/SocialSettings.swift
+search=$app/Views/Social/SocialSchoolSearch.swift
 fail=0
 for name in "Friend requests" "Messages from"; do
   block=$(awk -v n="Picker(\"$name\"" 'index($0, n) { on = 1 } on { print } on && /pickerStyle/ { exit }' $settings)

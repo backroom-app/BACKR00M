@@ -62,6 +62,7 @@ enum SocialSettingsSync {
 
 struct SocialSettingsSections: View {
     @ObservedObject private var account = CreateService.shared
+    @FileStorage(ListeningShare.key) private var sharing = ListeningShare.onByDefault ? "on" : "off"
     @FileStorage(SocialSettingsSync.rankingsKey) private var rankings = "on"
     @FileStorage("socialSchool") private var school = ""
     @FileStorage(SocialSettingsSync.requestsKey) private var requests = SocialFriendRequests.needOK.rawValue
@@ -74,6 +75,14 @@ struct SocialSettingsSections: View {
 
     var body: some View {
         Group {
+            Section {
+                Toggle("Share What I'm Playing", isOn: Binding(get: { sharing == "on" }) { on in
+                    sharing = on ? "on" : "off"
+                    SocialListening.sharingChanged(on)
+                })
+            } footer: {
+                Text("Off unless you turn it on. When on, friends see the song you're playing; ghost mode hides it for a while.")
+            }
             Section {
                 Toggle("Show me in school rankings", isOn: Binding(get: { rankings == "on" }) { on in
                     let before = rankings
@@ -95,7 +104,7 @@ struct SocialSettingsSections: View {
                     ForEach(SocialFriendRequests.allCases) { Text($0.title).tag($0.rawValue) }
                 }
                 .pickerStyle(.menu)
-                .plainMenuTint()
+                .tint(.white)
                 Picker("Messages from", selection: Binding(get: { messages }) { picked in
                     let before = messages
                     messages = picked
@@ -104,7 +113,7 @@ struct SocialSettingsSections: View {
                     ForEach(SocialMessagesFrom.allCases) { Text($0.title).tag($0.rawValue) }
                 }
                 .pickerStyle(.menu)
-                .plainMenuTint()
+                .tint(.white)
                 NavigationLink { SocialFavoriteFourPage(saved: Binding(get: { favorites }) { favorites = $0; saveProfile(favorites: $0) }) } label: {
                     LabeledContent("Favorite four", value: "Edit")
                 }

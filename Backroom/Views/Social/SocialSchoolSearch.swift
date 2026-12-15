@@ -14,6 +14,7 @@ final class SchoolFinder: NSObject, ObservableObject, MKLocalSearchCompleterDele
         completer.delegate = self
         completer.resultTypes = .pointOfInterest
         completer.pointOfInterestFilter = MKPointOfInterestFilter(including: [.school])
+        completer.region = MKCoordinateRegion(.world)
     }
 
     func search(_ text: String) {
@@ -75,6 +76,7 @@ struct SocialSchoolSearchPage: View {
                 }
             }
         }
+        .listBoxGap()
         .overlay { emptyState }
         .navigationTitle("School")
         .navigationBarTitleDisplayMode(.inline)
@@ -95,9 +97,9 @@ struct SocialSchoolSearchPage: View {
         Button { choose(name) } label: {
             HStack(spacing: Design.Space.l) {
                 VStack(alignment: .leading, spacing: Design.Space.xxs) {
-                    Text(name).foregroundStyle(.white)
+                    TileLabel(text: name, font: .body, color: .white)
                     if !place.isEmpty {
-                        Text(place).font(.subheadline).foregroundStyle(Palette.secondaryText).lineLimit(1)
+                        TileLabel(text: place, font: .subheadline, color: Palette.secondaryText)
                     }
                 }
                 Spacer(minLength: Design.Space.s)

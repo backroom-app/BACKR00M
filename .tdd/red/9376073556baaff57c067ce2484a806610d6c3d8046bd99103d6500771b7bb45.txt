@@ -1,0 +1,8 @@
+test: scripts/tests/social-private-listening.test.sh
+time: 2026-12-15T12:22:57Z
+tree: d083fef4d3165230aad5207e727805c83123cc72
+exit: 1
+failure:
+FAIL what you play reaches friends only after you turn on Share What I'm Playing (ListeningShare.sends; owner: do not automatically publish listening activity)
+FAIL Settings › Social has the Share What I'm Playing switch
+FAIL a song sent in chat sits left of its message, in one row (owner, Dec 8: smaller and left of the text)
