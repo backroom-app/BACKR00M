@@ -1019,7 +1019,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:15`
 - PushDevices: `Backend/Support/PushDevices.swift:36`
 - SchoolFinder: `Views/Social/SocialSchoolSearch.swift:8`
-- SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:98`
+- SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:95`
 - TrackerLinks.Saved: `Backend/Tracker/TrackerLinks.swift:7`
 
 ### favorites (7 types)
@@ -1406,7 +1406,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### plan (4 types)
 
 - CleanPlanner: `Core/Clean/CleanPlan.swift:42`
-- DefaultModules: `Core/Modules/DefaultModules.swift:21`
+- DefaultModules: `Core/Modules/DefaultModules.swift:41`
 - ScanDiff: `Core/Library/ScanDiff.swift:15`
 - WeeklyRecapNotice: `Core/Stats/WeeklyRecapNotice.swift:16`
 
@@ -1656,7 +1656,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel.Snapshot: `Views/Album/LocalAlbumView.swift:17`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:10`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:25`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:302`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:300`
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:249`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
 - SearchService: `Backend/Search/SearchService.swift:366`

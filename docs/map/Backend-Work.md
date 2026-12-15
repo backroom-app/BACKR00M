@@ -142,12 +142,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - StreamAssetLoader: `Backend/Playback/StreamAssetLoader.swift:25`
 - Work.Lane: `Backend/Work/Work.swift:27`
 
-### read (16 types)
+### read (17 types)
 
 - AudioFileFormat: `Backend/AudioFiles/AudioFileFormat.swift:54`
 - CleanAudio: `Backend/Clean/CleanAudio.swift:26`
 - CoverColors: `Backend/Library/CoverColors.swift:80`
 - DeezerSession: `Backend/Import/WebSessionImport/DeezerSession.swift:33`
+- DefaultModules.Record: `Core/Modules/DefaultModules.swift:23`
 - FLACTags: `Core/AudioFiles/FLACTags.swift:53`
 - KeychainStore: `Backend/Support/KeychainStore.swift:114`
 - LaunchSwitch: `Views/NowPlaying/NowPlayingHost.swift:7`
@@ -206,8 +207,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - CacheMisses: `Core/Shared/StoreLookup.swift:83`
 - Work.Latch: `Backend/Work/Work.swift:21`
 
-### write (3 types)
+### write (4 types)
 
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:230`, `Backend/SavedData/AppDataRegistry.swift:290`
+- DefaultModules.Record: `Core/Modules/DefaultModules.swift:24`
 - StoreDisk: `Backend/Store/StoreDisk.swift:33`
 - Work.Lane: `Backend/Work/Work.swift:39`

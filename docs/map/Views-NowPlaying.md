@@ -2176,8 +2176,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SpotifyLibrary: `Core/Import/WebSession/SpotifyLibrary.swift:15`
 - TidalLibrary: `Core/Import/WebSession/TidalLibrary.swift:15`
 
-### install (5 types)
+### install (6 types)
 
+- DefaultModules: `Core/Modules/DefaultModules.swift:35`
 - DefaultModules.Plan: `Core/Modules/DefaultModules.swift:10`
 - HangStack: `App/BackroomApp.swift:407`
 - MCUIMiniSwipe: `Views/MCUIHost/MCUIMount.swift:126`
@@ -2636,12 +2637,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActionWheel: `Views/Album/AlbumActionRow.swift:227`
 - GlassMorph: `Views/NowPlaying/GlassMorph.swift:39`, `Views/NowPlaying/GlassMorph.swift:44`
 
-### read (16 types)
+### read (17 types)
 
 - AudioFileFormat: `Backend/AudioFiles/AudioFileFormat.swift:54`
 - CleanAudio: `Backend/Clean/CleanAudio.swift:26`
 - CoverColors: `Backend/Library/CoverColors.swift:80`
 - DeezerSession: `Backend/Import/WebSessionImport/DeezerSession.swift:33`
+- DefaultModules.Record: `Core/Modules/DefaultModules.swift:23`
 - FLACTags: `Core/AudioFiles/FLACTags.swift:53`
 - KeychainStore: `Backend/Support/KeychainStore.swift:114`
 - LaunchSwitch: `Views/NowPlaying/NowPlayingHost.swift:7`

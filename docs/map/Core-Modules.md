@@ -1,12 +1,12 @@
 # Core-Modules
 
-Folder `Backroom/Core/Modules`: 3 files, 8 types, 49 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Modules`: 3 files, 9 types, 53 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Its types are used from: Backend-Modules (7), Backend-Lyrics (1), Backend-Search (1).
+Its types are used from: Backend-Modules (8), Backend-Lyrics (1), Backend-Search (1).
 
 ## Files
 
-- `Core/Modules/DefaultModules.swift`: DefaultModules, DefaultModules.Module, DefaultModules.Plan
+- `Core/Modules/DefaultModules.swift`: DefaultModules, DefaultModules.Module, DefaultModules.Plan, DefaultModules.Record
 - `Core/Modules/ModuleMoves.swift`: ModuleMoves, ModuleOrigin, ModuleStreamLinks, ModuleStreamLinks.Source
 - `Core/Modules/ModuleRank.swift`: ModuleRank
 
@@ -16,14 +16,16 @@ Its types are used from: Backend-Modules (7), Backend-Lyrics (1), Backend-Search
 
 Declared: `Core/Modules/DefaultModules.swift:3`
 
-Used by 1 files: `Backend/Modules/ModuleRegistry.swift` 4
+Used by 1 files: `Backend/Modules/ModuleRegistry.swift` 3
 
 Uses: ModuleMoves
 
 - `static let all` (Core/Modules/DefaultModules.swift:14)
 - `static let offeredKey` (Core/Modules/DefaultModules.swift:19)
-- `static func plan(installed: [String], hasModuleList: Bool, stored read: (String) -> [String]?, busy: Bool) -> Plan` (Core/Modules/DefaultModules.swift:21)
-- `static func offering(_ id: String, stored read: (String) -> [String]?) -> [String]` (Core/Modules/DefaultModules.swift:25)
+- `static func start(installed: [String], hasModuleList: Bool, busy: Bool, record: Record) -> [Module]` (Core/Modules/DefaultModules.swift:28)
+- `static func install(_ modules: [Module], record: Record, adding add: (Module) async -> Bool) async` (Core/Modules/DefaultModules.swift:35)
+- `static func plan(installed: [String], hasModuleList: Bool, stored read: (String) -> [String]?, busy: Bool) -> Plan` (Core/Modules/DefaultModules.swift:41)
+- `static func offering(_ id: String, stored read: (String) -> [String]?) -> [String]` (Core/Modules/DefaultModules.swift:45)
 
 ### DefaultModules.Module (struct)
 
@@ -31,7 +33,7 @@ Declared: `Core/Modules/DefaultModules.swift:4`
 
 Used by: no other file.
 
-Uses: ModuleMoves
+Uses: DefaultModules.Record, ModuleMoves
 
 - `let id: String` (Core/Modules/DefaultModules.swift:5)
 - `let url: String` (Core/Modules/DefaultModules.swift:6)
@@ -42,10 +44,21 @@ Declared: `Core/Modules/DefaultModules.swift:9`
 
 Used by: not traced (another type has the same name).
 
-Uses: DefaultModules.Module, ModuleMoves
+Uses: DefaultModules.Module, DefaultModules.Record, ModuleMoves
 
 - `let install: [Module]` (Core/Modules/DefaultModules.swift:10)
 - `let offered: [String]` (Core/Modules/DefaultModules.swift:11)
+
+### DefaultModules.Record (struct)
+
+Declared: `Core/Modules/DefaultModules.swift:22`
+
+Used by 1 files: `Backend/Modules/ModuleRegistry.swift` 1
+
+Uses: DefaultModules.Module, ModuleMoves
+
+- `let read: (String) -> [String]?` (Core/Modules/DefaultModules.swift:23)
+- `let write: ([String], String) -> Void` (Core/Modules/DefaultModules.swift:24)
 
 ### ModuleMoves (enum)
 
@@ -186,8 +199,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - PushRules: `Core/Support/PushRules.swift:6`
 - Sequence: `Core/Shared/Hex.swift:4`
 
-### install (5 types)
+### install (6 types)
 
+- DefaultModules: `Core/Modules/DefaultModules.swift:35`
 - DefaultModules.Plan: `Core/Modules/DefaultModules.swift:10`
 - HangStack: `App/BackroomApp.swift:407`
 - MCUIMiniSwipe: `Views/MCUIHost/MCUIMount.swift:126`
@@ -252,9 +266,29 @@ Names declared here that other types declare too. Check whether one of them alre
 ### plan (4 types)
 
 - CleanPlanner: `Core/Clean/CleanPlan.swift:42`
-- DefaultModules: `Core/Modules/DefaultModules.swift:21`
+- DefaultModules: `Core/Modules/DefaultModules.swift:41`
 - ScanDiff: `Core/Library/ScanDiff.swift:15`
 - WeeklyRecapNotice: `Core/Stats/WeeklyRecapNotice.swift:16`
+
+### read (17 types)
+
+- AudioFileFormat: `Backend/AudioFiles/AudioFileFormat.swift:54`
+- CleanAudio: `Backend/Clean/CleanAudio.swift:26`
+- CoverColors: `Backend/Library/CoverColors.swift:80`
+- DeezerSession: `Backend/Import/WebSessionImport/DeezerSession.swift:33`
+- DefaultModules.Record: `Core/Modules/DefaultModules.swift:23`
+- FLACTags: `Core/AudioFiles/FLACTags.swift:53`
+- KeychainStore: `Backend/Support/KeychainStore.swift:114`
+- LaunchSwitch: `Views/NowPlaying/NowPlayingHost.swift:7`
+- LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:9`
+- SavedFolder: `Backend/SavedData/SavedFolder.swift:45`
+- SoundCloudSession: `Backend/Import/WebSessionImport/SoundCloudSession.swift:57`
+- SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:42`
+- StoreDisk: `Backend/Store/StoreDisk.swift:20`
+- TidalSession: `Backend/Import/WebSessionImport/TidalSession.swift:38`
+- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:122`
+- Work.Lane: `Backend/Work/Work.swift:56`
+- YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:180`
 
 ### removeAll (6 types)
 
@@ -290,3 +324,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleStreamLinks.Source: `Core/Modules/ModuleMoves.swift:144`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:38`
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:7`
+
+### write (4 types)
+
+- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:230`, `Backend/SavedData/AppDataRegistry.swift:290`
+- DefaultModules.Record: `Core/Modules/DefaultModules.swift:24`
+- StoreDisk: `Backend/Store/StoreDisk.swift:33`
+- Work.Lane: `Backend/Work/Work.swift:39`

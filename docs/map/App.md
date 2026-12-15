@@ -116,8 +116,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryStore: `Backend/History/HistoryStore.swift:546`
 - ProgressBarView: `Views/NowPlaying/NowPlayingProgressBars.swift:20`
 
-### install (5 types)
+### install (6 types)
 
+- DefaultModules: `Core/Modules/DefaultModules.swift:35`
 - DefaultModules.Plan: `Core/Modules/DefaultModules.swift:10`
 - HangStack: `App/BackroomApp.swift:407`
 - MCUIMiniSwipe: `Views/MCUIHost/MCUIMount.swift:126`
