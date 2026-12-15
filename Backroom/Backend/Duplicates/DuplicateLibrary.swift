@@ -32,6 +32,11 @@ final class DuplicateLibrary: ObservableObject {
     var archiveCount: Int { DuplicateFinder.archiveCount(groups) }
     var archiveBytes: Int64 { groups.flatMap(\.archive).reduce(0) { $0 + (info[$1]?.bytes ?? 0) } }
 
+    func sweep() {
+        guard !looking else { return }
+        refresh()
+    }
+
     func refresh(offering: Bool = false) {
         running?.cancel()
         looking = true
