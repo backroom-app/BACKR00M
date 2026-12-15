@@ -1466,7 +1466,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **ImportStatusSections** (`Settings/ImportLibraryView.swift`)
 
-- spacing 2: `Design.Space.xxs` (line 222)
+- spacing 2: `Design.Space.xxs` (line 224)
 
 **LegalDocView** (`Settings/LegalView.swift`)
 
