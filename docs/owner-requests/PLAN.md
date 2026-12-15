@@ -34,3 +34,4 @@ plus PHONE lines in your area that describe a bug the owner reported.
 - Regenerate docs/CODE-MAP.md and docs/DESIGN-MAP.md after all merges.
 - After merging fix-backend + fix-library: LibraryScanner.swift, in `if changed || oldEntries.isEmpty {` after `ArtworkStore.removeUnreferencedArtwork()` add `if !commitUpserts.isEmpty { await DuplicateLibrary.shared.sweep() }`.
 - scripts/tests/create-drop-wheel.test.sh: keep both chrome (start side + Share) and library (plus icon) hunks.
+- CreateService.rpc extension exists on both fix-chrome (9f3f7064) and fix-backend: keep ONE copy.
