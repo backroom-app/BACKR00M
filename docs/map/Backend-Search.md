@@ -4,7 +4,7 @@ Folder `Backroom/Backend/Search`: 18 files, 49 types, 306 members (not private).
 
 Uses types from: Core-Search (33), Backend-Store (18), Backend-Modules (9), Backend-Work (8), Core-Models (8), Core-Support (7), Backend-Artwork (5), Core-Shared (5), Backend-Library (4), Backend-Support (3), Backend-SavedData (2), Backend-Settings (2), Core-Import (2), Core-Library (2), Backend-Playback (1), Backend-State (1), Core-Modules (1), Debug (1), Views-Trackers (1).
 
-Its types are used from: Views-Artist (18), Views-Album (17), Views-Settings (11), Views-Library (10), Views-Search (10), Debug (7), Backend-Artwork (4), Backend-Playback (4), Views-History (4), Views-NowPlaying (4), Views-Social (4), App (2), Backend-Import (2), Views-Create (2), Views-Shared (2), Backend-Create (1), Backend-Library (1), Views-Lyrics (1).
+Its types are used from: Views-Artist (18), Views-Album (17), Views-Settings (11), Views-Library (10), Views-Search (10), Debug (7), Backend-Playback (5), Backend-Artwork (4), Views-History (4), Views-NowPlaying (4), Views-Social (4), App (2), Backend-Import (2), Views-Create (2), Views-Shared (2), Backend-Create (1), Backend-Library (1), Views-Lyrics (1).
 
 ## Files
 
@@ -33,7 +33,7 @@ Its types are used from: Views-Artist (18), Views-Album (17), Views-Settings (11
 
 Declared: `Backend/Search/AlbumFactsStore.swift:5`
 
-Used by 7 files: `App/BackroomApp.swift` 1, `Backend/Artwork/ArtworkStore.swift` 1, `Backend/Library/PlaylistStore.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 4, `Views/Album/LocalAlbumView.swift` 2, `Views/Album/OnlineAlbumView.swift` 3, `Views/Library/LibraryHome.swift` 1
+Used by 8 files: `App/BackroomApp.swift` 1, `Backend/Artwork/ArtworkStore.swift` 1, `Backend/Library/PlaylistStore.swift` 1, `Backend/Playback/PlaybackCoordinator+QueueEdits.swift` 2, `Backend/Playback/PlaybackCoordinator.swift` 2, `Views/Album/LocalAlbumView.swift` 2, `Views/Album/OnlineAlbumView.swift` 3, `Views/Library/LibraryHome.swift` 1
 
 Uses: AddressCheck, AlbumFactsRules, AnimatedArtworkService, AppleSearchSuggestions, AppleSearchSuggestions.AlbumFacts, CacheMisses, Covers, DatabaseStore, DatabaseStore.TagOverride, FileDefaults, LibraryState, LocalAlbum, MediaItem, SavedFile, SavedMoveLog, Work
 
@@ -1316,7 +1316,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - BackroomController: `Views/MCUIHost/BackroomController.swift:77`
 - MusicVideoPlayer: `Backend/Search/CatalogProviders.swift:181`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:355`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:225`
 - SavedMatches: `Backend/Search/SavedMatches.swift:18`
 - SocialPlay: `Views/Social/SocialSample.swift:108`, `Views/Social/SocialSample.swift:124`
 

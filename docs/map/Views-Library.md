@@ -1009,10 +1009,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:74`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:56`
 
-### index (5 types)
+### index (6 types)
 
 - AlbumShelf: `Core/Album/AlbumShelf.swift:5`
 - ArtistTabBar: `Views/Library/LocalArtistCatalogView.swift:167`
+- PlaybackCoordinator.OverlapState: `Backend/Playback/PlaybackCoordinator.swift:70`
 - RecordingPick.Result: `Core/Search/CatalogIdentity.swift:279`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:7`
 - TourController: `Views/Onboarding/Tour.swift:97`

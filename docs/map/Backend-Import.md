@@ -294,7 +294,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumPageActivity: `Views/Album/AlbumPageHost.swift:13`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:56`
 - MusicFolderWatch: `Backend/Library/MusicFolderWatch.swift:10`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1263`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator+Session.swift:73`
 
 ### run (13 types)
 

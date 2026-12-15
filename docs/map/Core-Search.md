@@ -4,7 +4,7 @@ Folder `Backroom/Core/Search`: 12 files, 31 types, 161 members (not private). Wr
 
 Uses types from: Core-Support (1).
 
-Its types are used from: Backend-Search (33), Views-Album (6), Views-Artist (6), Backend-Library (4), Backend-Playback (4), Views-Search (3), Core-Import (2), Backend-Albums (1), Backend-Clean (1), Backend-Import (1), Backend-Modules (1), Backend-Tracker (1), Core-Artist (1), Core-Create (1), Core-NowPlaying (1), Views-Lyrics (1).
+Its types are used from: Backend-Search (33), Views-Album (6), Views-Artist (6), Backend-Playback (5), Backend-Library (4), Views-Search (3), Core-Import (2), Backend-Albums (1), Backend-Clean (1), Backend-Import (1), Backend-Modules (1), Backend-Tracker (1), Core-Artist (1), Core-Create (1), Core-NowPlaying (1), Views-Lyrics (1).
 
 ## Files
 
@@ -200,7 +200,7 @@ Uses: ArtistPhotoFind, ArtistPhotoKind
 
 Declared: `Core/Search/CatalogIdentity.swift:3`; extended: `Backend/Search/CatalogMerge.swift:3`
 
-Used by 20 files: `Backend/Import/LibraryImporter.swift` 3, `Backend/Library/MediaLibrary.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 2, `Backend/Playback/StartPlayback.swift` 1, `Backend/Search/AppleSearchRanking.swift` 3, `Backend/Search/ArtistAlbumIndex.swift` 2, `Backend/Search/ArtistPhotos.swift` 1, `Backend/Search/CatalogProviders.swift` 1, `Backend/Search/DescriptionLookup.swift` 2, `Backend/Search/SearchProvider.swift` 1, `Backend/Search/SearchService.swift` 12, `Backend/Search/SpotifyClient.swift` 1, `Backend/Tracker/TrackerArtistMatch.swift` 1, `Core/Artist/ArtistReleaseList.swift` 1, `Core/Create/SocialSongFind.swift` 2, `Core/Import/LibraryImportFile.swift` 2, `Core/NowPlaying/TallCoverKey.swift` 3, `Core/Search/SearchLead.swift` 1, `Views/Album/OnlineAlbumView.swift` 1, `Views/Artist/OnlineArtistView.swift` 1
+Used by 21 files: `Backend/Import/LibraryImporter.swift` 3, `Backend/Library/MediaLibrary.swift` 1, `Backend/Playback/PlaybackCoordinator+Engine.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 1, `Backend/Playback/StartPlayback.swift` 1, `Backend/Search/AppleSearchRanking.swift` 3, `Backend/Search/ArtistAlbumIndex.swift` 2, `Backend/Search/ArtistPhotos.swift` 1, `Backend/Search/CatalogProviders.swift` 1, `Backend/Search/DescriptionLookup.swift` 2, `Backend/Search/SearchProvider.swift` 1, `Backend/Search/SearchService.swift` 12, `Backend/Search/SpotifyClient.swift` 1, `Backend/Tracker/TrackerArtistMatch.swift` 1, `Core/Artist/ArtistReleaseList.swift` 1, `Core/Create/SocialSongFind.swift` 2, `Core/Import/LibraryImportFile.swift` 2, `Core/NowPlaying/TallCoverKey.swift` 3, `Core/Search/SearchLead.swift` 1, `Views/Album/OnlineAlbumView.swift` 1, `Views/Artist/OnlineArtistView.swift` 1
 
 Uses: AlbumArtistTarget, AlbumEditions, ArtistCredit, LibraryTwin, MediaItem, OnlineAlbum, RecordingPick, RecordingPick.Result, SongVideoPairs
 
@@ -664,10 +664,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:16`
 - SameRecordings: `Core/Albums/VersionDuplicates.swift:85`
 
-### index (5 types)
+### index (6 types)
 
 - AlbumShelf: `Core/Album/AlbumShelf.swift:5`
 - ArtistTabBar: `Views/Library/LocalArtistCatalogView.swift:167`
+- PlaybackCoordinator.OverlapState: `Backend/Playback/PlaybackCoordinator.swift:70`
 - RecordingPick.Result: `Core/Search/CatalogIdentity.swift:279`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:7`
 - TourController: `Views/Onboarding/Tour.swift:97`

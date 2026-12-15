@@ -4,7 +4,7 @@ Folder `Backroom/Backend/Modules`: 7 files, 15 types, 106 members (not private).
 
 Uses types from: Core-Modules (7), Backend-Playback (3), Backend-Settings (3), Backend-Work (3), Core-Support (3), Backend-Store (2), Core-Models (2), Core-Shared (2), Backend-Artwork (1), Backend-Lyrics (1), Backend-SavedData (1), Backend-Support (1), Core-Playback (1), Core-Search (1).
 
-Its types are used from: Backend-Search (9), Views-Settings (5), Backend-Artwork (4), Backend-Playback (3), Backend-Library (2), Views-Search (2), App (1), Backend-Lyrics (1), Views-Trackers (1).
+Its types are used from: Backend-Search (9), Views-Settings (5), Backend-Artwork (4), Backend-Playback (4), Backend-Library (2), Views-Search (2), App (1), Backend-Lyrics (1), Views-Trackers (1).
 
 ## Files
 
@@ -107,7 +107,7 @@ Uses: Design, Design.List, Design.Space, DestructiveButton, ErrorNotice, GlassFi
 
 Declared: `Backend/Modules/ModuleRegistry.swift:7`; extended: `Backend/Modules/ModuleSearchFanout.swift:11`
 
-Used by 17 files: `App/BackroomApp.swift` 1, `Backend/Artwork/AnimatedArtworkService.swift` 3, `Backend/Library/OfflineDownloadManager.swift` 1, `Backend/Lyrics/LyricsService.swift` 2, `Backend/Playback/MusicBackend.swift` 2, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 2, `Backend/Playback/PlaybackCoordinator.swift` 4, `Backend/Search/ApplePlaylist.swift` 1, `Backend/Search/AppleSearchRanking.swift` 1, `Backend/Search/AppleSearchSuggestions.swift` 3, `Backend/Search/CatalogProviders.swift` 2, `Backend/Search/PlaybackResolver.swift` 1, `Backend/Search/SearchProvider.swift` 1, `Backend/Search/SearchService.swift` 3, `Views/Search/SearchView.swift` 1, `Views/Settings/ModulesView.swift` 6, `Views/Trackers/HomeExploreView.swift` 2
+Used by 18 files: `App/BackroomApp.swift` 1, `Backend/Artwork/AnimatedArtworkService.swift` 3, `Backend/Library/OfflineDownloadManager.swift` 1, `Backend/Lyrics/LyricsService.swift` 2, `Backend/Playback/MusicBackend.swift` 2, `Backend/Playback/PlaybackCoordinator+Engine.swift` 2, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 2, `Backend/Playback/PlaybackCoordinator.swift` 2, `Backend/Search/ApplePlaylist.swift` 1, `Backend/Search/AppleSearchRanking.swift` 1, `Backend/Search/AppleSearchSuggestions.swift` 3, `Backend/Search/CatalogProviders.swift` 2, `Backend/Search/PlaybackResolver.swift` 1, `Backend/Search/SearchProvider.swift` 1, `Backend/Search/SearchService.swift` 3, `Views/Search/SearchView.swift` 1, `Views/Settings/ModulesView.swift` 6, `Views/Trackers/HomeExploreView.swift` 2
 
 Uses: Covers, DefaultModules, FileDefaults, LyricLookup, MediaItem, ModuleEngine, ModuleError, ModuleInfo, ModuleMoves, ModuleRank, ModuleRole, ModuleRoles, ModuleSearchSection, ModuleStreamLinks, ModuleTrack, PlaybackCoordinator, PlaybackCoordinator.PlaybackError, SafeLog, SavedFile, Store, StorePolicy, StreamAssetLoader, Work
 

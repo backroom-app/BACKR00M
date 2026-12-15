@@ -78,7 +78,7 @@ Cases: id, print, fades, confirmations, lengthMs, wordCount, listVersion
 
 Declared: `Backend/Create/CreateService.swift:6`; extended: `Backend/Create/CreateService.swift:684`, `Backend/Create/CreateService.swift:843`, `Backend/Create/CreateService.swift:886`
 
-Used by 20 files: `App/BackroomApp.swift` 1, `Backend/Clean/CleanPipeline.swift` 3, `Backend/Comments/CommentsService.swift` 9, `Backend/Create/OwnAvatar.swift` 3, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 1, `Backend/Support/Lantern+Device.swift` 5, `Backend/Support/Lantern+Store.swift` 7, `Backend/Support/PushDevices.swift` 3, `Backend/Support/WeeklyRecapNotifier.swift` 1, `Views/Create/CreateView.swift` 23, `Views/Create/ReportSheet.swift` 2, `Views/Settings/BackendSettingsView.swift` 1, `Views/Shared/AvatarImage.swift` 1, `Views/Social/PastRecapSync.swift` 1, `Views/Social/SocialProfile.swift` 11, `Views/Social/SocialProfileCode.swift` 2, `Views/Social/SocialSettings.swift` 3, `Views/Social/SocialView.swift` 1, `Views/Social/SongShareSheet.swift` 1
+Used by 20 files: `App/BackroomApp.swift` 1, `Backend/Clean/CleanPipeline.swift` 3, `Backend/Comments/CommentsService.swift` 9, `Backend/Create/OwnAvatar.swift` 3, `Backend/Playback/PlaybackCoordinator+Engine.swift` 1, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 1, `Backend/Support/Lantern+Device.swift` 5, `Backend/Support/Lantern+Store.swift` 7, `Backend/Support/PushDevices.swift` 3, `Backend/Support/WeeklyRecapNotifier.swift` 1, `Views/Create/CreateView.swift` 23, `Views/Create/ReportSheet.swift` 2, `Views/Settings/BackendSettingsView.swift` 1, `Views/Shared/AvatarImage.swift` 1, `Views/Social/PastRecapSync.swift` 1, `Views/Social/SocialProfile.swift` 11, `Views/Social/SocialProfileCode.swift` 2, `Views/Social/SocialSettings.swift` 3, `Views/Social/SocialView.swift` 1, `Views/Social/SongShareSheet.swift` 1
 
 Uses: AccountStorage, AlbumDownloads, CleanFade, CleanMapRow, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, PastRecap, PastRecapRow, PastRecapRow.Payload, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, PushDevices, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
 
@@ -671,7 +671,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - InboxGroup: `Core/Models/InboxGroups.swift:18`
 - SocialFaces: `Views/Social/SocialProfile.swift:634`
 
-### plays (15 types)
+### plays (16 types)
 
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:118`
 - ListeningSession: `Core/History/ListeningSession.swift:41`
@@ -680,6 +680,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:14`
 - PlaySession: `Core/History/PlaySessions.swift:6`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:23`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:60`
 - SocialChartSong: `Views/Social/SocialSample.swift:168`
 - SocialListener: `Views/Social/SocialSample.swift:174`
 - SocialRecap: `Views/Social/SocialSample.swift:95`

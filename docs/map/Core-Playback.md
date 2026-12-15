@@ -4,7 +4,7 @@ Folder `Backroom/Core/Playback`: 5 files, 15 types, 46 members (not private). Wr
 
 Uses types from: Core-Models (1), Core-Shared (1).
 
-Its types are used from: Backend-Playback (17), Views-NowPlaying (2), Backend-LastFM (1), Backend-Modules (1).
+Its types are used from: Backend-Playback (30), Views-NowPlaying (2), Backend-LastFM (1), Backend-Modules (1).
 
 ## Files
 
@@ -20,7 +20,7 @@ Its types are used from: Backend-Playback (17), Views-NowPlaying (2), Backend-La
 
 Declared: `Core/Playback/ListenClock.swift:3`
 
-Used by 1 files: `Backend/Playback/PlaybackCoordinator.swift` 6
+Used by 5 files: `Backend/Playback/PlaybackCoordinator+Crossfade.swift` 1, `Backend/Playback/PlaybackCoordinator+Engine.swift` 1, `Backend/Playback/PlaybackCoordinator+QueueEdits.swift` 2, `Backend/Playback/PlaybackCoordinator+Session.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 1
 
 - `private(set) var heard: TimeInterval` (Core/Playback/ListenClock.swift:4)
 - `init(at position: TimeInterval = 0)` (Core/Playback/ListenClock.swift:8)
@@ -40,7 +40,7 @@ Uses: Notice, PlainReason, PlayFailureReport
 
 Declared: `Core/Playback/PlaybackRules.swift:107`
 
-Used by 2 files: `Backend/Playback/PlaybackCoordinator.swift` 4, `Backend/Playback/StartPlayback.swift` 2
+Used by 3 files: `Backend/Playback/PlaybackCoordinator+Engine.swift` 3, `Backend/Playback/PlaybackCoordinator.swift` 1, `Backend/Playback/StartPlayback.swift` 2
 
 Uses: MediaItem, PlaybackRules, PlaybackRules.Engine, PlaybackRules.SleepEnding
 
@@ -76,7 +76,7 @@ Uses: ListenerFacingError, Notice, PlainReason
 
 Declared: `Core/Playback/PlaybackRules.swift:3`; extended: `Backend/Playback/PlaybackRules+RepeatMode.swift:3`
 
-Used by 8 files: `Backend/LastFM/ScrobbleService.swift` 1, `Backend/Playback/NetworkPath.swift` 1, `Backend/Playback/PlaybackCoordinator+QueueNeighbours.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 10, `Backend/Playback/StartPlayback.swift` 1, `Core/Playback/StallWatch.swift` 1, `Views/NowPlaying/QueueListView.swift` 1, `Views/NowPlaying/UpNextList.swift` 1
+Used by 13 files: `Backend/LastFM/ScrobbleService.swift` 1, `Backend/Playback/NetworkPath.swift` 1, `Backend/Playback/PlaybackCoordinator+Interruptions.swift` 1, `Backend/Playback/PlaybackCoordinator+Preload.swift` 1, `Backend/Playback/PlaybackCoordinator+QueueEdits.swift` 2, `Backend/Playback/PlaybackCoordinator+QueueNeighbours.swift` 1, `Backend/Playback/PlaybackCoordinator+RateAndSleep.swift` 1, `Backend/Playback/PlaybackCoordinator+Ticker.swift` 2, `Backend/Playback/PlaybackCoordinator.swift` 3, `Backend/Playback/StartPlayback.swift` 1, `Core/Playback/StallWatch.swift` 1, `Views/NowPlaying/QueueListView.swift` 1, `Views/NowPlaying/UpNextList.swift` 1
 
 Uses: LoadingSong, MediaItem, PlaybackCoordinator, PlaybackCoordinator.RepeatMode
 
@@ -100,7 +100,7 @@ Uses: LoadingSong, MediaItem, PlaybackCoordinator, PlaybackCoordinator.RepeatMod
 
 Declared: `Core/Playback/PlaybackRules.swift:88`
 
-Used by 2 files: `Backend/Playback/PlaybackCoordinator.swift` 2, `Core/Playback/StallWatch.swift` 1
+Used by 3 files: `Backend/Playback/PlaybackCoordinator+Interruptions.swift` 1, `Backend/Playback/PlaybackCoordinator+Ticker.swift` 1, `Core/Playback/StallWatch.swift` 1
 
 Uses: LoadingSong, MediaItem, PlaybackRules.SleepEnding
 
@@ -166,7 +166,7 @@ Uses: ListenerFacingError, PlayedSource, PreviewAudio
 
 Declared: `Core/Playback/StallWatch.swift:40`
 
-Used by 1 files: `Backend/Playback/PlaybackCoordinator.swift` 1
+Used by 1 files: `Backend/Playback/PlaybackCoordinator+Interruptions.swift` 1
 
 Uses: ListenerFacingError, PlaybackRules, PlaybackRules.Engine, StallWatch
 
@@ -176,7 +176,7 @@ Uses: ListenerFacingError, PlaybackRules, PlaybackRules.Engine, StallWatch
 
 Declared: `Core/Playback/StallWatch.swift:3`
 
-Used by 1 files: `Backend/Playback/PlaybackCoordinator.swift` 3
+Used by 3 files: `Backend/Playback/PlaybackCoordinator+Engine.swift` 1, `Backend/Playback/PlaybackCoordinator+Interruptions.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 1
 
 Uses: ListenerFacingError, PlaybackRules, PlaybackRules.Engine, StallError
 

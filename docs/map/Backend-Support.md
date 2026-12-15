@@ -807,6 +807,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - RecentSearches: `Backend/Search/RecentSearches.swift:7`
 - ScreenSettle: `Core/Support/NamedScreen.swift:133`
 
+### listen (2 types)
+
+- Lantern: `Backend/Support/Lantern+Store.swift:55`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:59`
+
 ### nonce (2 types)
 
 - Lantern.Ask: `Backend/Support/Lantern+Device.swift:25`

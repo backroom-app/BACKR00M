@@ -1438,7 +1438,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - TidalLibrary: `Core/Import/WebSession/TidalLibrary.swift:71`
 - YouTubeMusicLibrary: `Core/Import/WebSession/YouTubeMusicLibrary.swift:18`
 
-### plays (15 types)
+### plays (16 types)
 
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:118`
 - ListeningSession: `Core/History/ListeningSession.swift:41`
@@ -1447,6 +1447,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:14`
 - PlaySession: `Core/History/PlaySessions.swift:6`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:23`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:60`
 - SocialChartSong: `Views/Social/SocialSample.swift:168`
 - SocialListener: `Views/Social/SocialSample.swift:174`
 - SocialRecap: `Views/Social/SocialSample.swift:95`

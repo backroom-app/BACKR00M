@@ -614,7 +614,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### reset (2 types)
 
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:29`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:272`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:204`
 
 ### rows (21 types)
 

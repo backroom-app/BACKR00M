@@ -805,7 +805,7 @@ Uses: AddToPlaylist, AirPlayRoutePicker, AppRouter, ArtistMenuTip, ArtworkView, 
 
 Declared: `Views/NowPlaying/NativeBackdrop.swift:11`
 
-Used by 2 files: `Backend/Playback/PlaybackCoordinator.swift` 1, `Views/NowPlaying/AnimatedArtworkBackground.swift` 1
+Used by 2 files: `Backend/Playback/PlaybackCoordinator+Preload.swift` 1, `Views/NowPlaying/AnimatedArtworkBackground.swift` 1
 
 Uses: AppleBackdropView, AppleEffectOverlay, AppleEffectOverlay.V, BackdropDump, Design, LaunchHooks, NativeBackdropView, PrivateSymbol, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
 
@@ -3165,7 +3165,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - TipArea: `Views/Onboarding/Tips.swift:139`
 - Toast: `Views/Shared/Toast.swift:27`
 
-### track (15 types)
+### track (16 types)
 
 - ArtistCatalogView.CatalogRow: `Views/Trackers/ArtistCatalogView.swift:73`
 - AttachLyricsSheet: `Views/Lyrics/AttachLyricsSheet.swift:9`
@@ -3176,6 +3176,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricIndexEntry: `Backend/Lyrics/LyricsService.swift:5`
 - LyricsPane: `Views/Lyrics/LyricsPane.swift:27`
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:51`, `Views/MCUIHost/MCUIFrame.swift:58`
+- PlaybackCoordinator.OverlapState: `Backend/Playback/PlaybackCoordinator.swift:69`
 - PlayerDotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:201`
 - ReportSheet: `Views/Create/ReportSheet.swift:5`
 - SavedPlaybackSession: `Backend/Playback/PlaybackSessionStore.swift:4`

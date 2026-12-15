@@ -4,7 +4,7 @@ Folder `Backroom/Backend/History`: 11 files, 20 types, 145 members (not private)
 
 Uses types from: Core-History (51), Backend-SavedData (7), Core-Shared (6), Core-Stats (6), Backend-Library (4), Backend-Work (4), Core-Library (4), Backend-Store (3), Backend-Playback (2), Backend-Settings (2), Backend-State (2), Core-Models (2), Backend-Artwork (1), Views-Shared (1).
 
-Its types are used from: Views-History (14), Views-Social (2), Views-Stats (2), Backend-Library (1), Backend-Playback (1), Backend-State (1), Views-NowPlaying (1), Views-Settings (1).
+Its types are used from: Views-History (14), Backend-Playback (3), Views-Social (2), Views-Stats (2), Backend-Library (1), Backend-State (1), Views-NowPlaying (1), Views-Settings (1).
 
 ## Files
 
@@ -297,7 +297,7 @@ Uses: ModSettings, PlaceLookup, PlaceLookupStore, PlaceNames, SessionPlace, Sess
 
 Declared: `Backend/History/SessionRecorder.swift:4`
 
-Used by 4 files: `Backend/History/SessionPlaceFinder.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 3, `Views/History/HistorySessionPlays.swift` 1, `Views/History/SessionDetailView.swift` 1
+Used by 6 files: `Backend/History/SessionPlaceFinder.swift` 1, `Backend/Playback/PlaybackCoordinator+Session.swift` 1, `Backend/Playback/PlaybackCoordinator+Transport.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 1, `Views/History/HistorySessionPlays.swift` 1, `Views/History/SessionDetailView.swift` 1
 
 Uses: Hashing, HistoryStore, ListeningSession, MediaItem, Notice, OperationText, PlaybackCoordinator, PlaybackCoordinator.RepeatMode, PlayerSnapshot, PlaylistStore, SessionOrigin, SessionPlace, SessionPlaceFinder, SessionRepeat, SessionTracker, SongLength, Store, StoreKey, StorePolicy, UserPlaylist, Work
 

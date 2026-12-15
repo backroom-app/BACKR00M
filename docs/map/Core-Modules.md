@@ -217,10 +217,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongCodeCard: `Views/Social/SongShareSheet.swift:217`
 - WikipediaText: `Core/Search/DescriptionSource.swift:7`
 
-### listOrder (4 types)
+### listOrder (5 types)
 
 - ListeningSession: `Core/History/ListeningSession.swift:36`
 - ModuleRank: `Core/Modules/ModuleRank.swift:25`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:35`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:89`
 - SavedPlaybackSession: `Backend/Playback/PlaybackSessionStore.swift:10`
 

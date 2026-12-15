@@ -1,7 +1,10 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
+tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
+app=Backroom
 fail=0
-resume=$(awk '/    private func resumePlaying\(\) \{/,/^    }$/' Backroom/Backend/Playback/PlaybackCoordinator.swift)
+cat $app/Backend/Playback/PlaybackCoordinator*.swift > $tmpdir/PlaybackCoordinator-all.swift
+resume=$(awk '/    private func resumePlaying\(\) \{/,/^    }$/' $tmpdir/PlaybackCoordinator-all.swift)
 first_session=$(print -r -- "$resume" | grep -n 'try configureAudioSession()' | head -1 | cut -d: -f1)
 first_play=$(print -r -- "$resume" | grep -n 'playImmediately' | head -1 | cut -d: -f1)
 if [[ -z $first_session || -z $first_play || $first_session -gt $first_play ]]; then

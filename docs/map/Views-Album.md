@@ -2052,7 +2052,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### pause (2 types)
 
 - AlbumPageActivity: `Views/Album/AlbumPageHost.swift:9`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1012`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator+Transport.swift:41`
 
 ### pending (5 types)
 
@@ -2183,7 +2183,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumPageActivity: `Views/Album/AlbumPageHost.swift:13`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:56`
 - MusicFolderWatch: `Backend/Library/MusicFolderWatch.swift:10`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1263`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator+Session.swift:73`
 
 ### retire (2 types)
 

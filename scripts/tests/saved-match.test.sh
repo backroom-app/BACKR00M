@@ -1,5 +1,6 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
+app=Backroom
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 out=$tmpdir/saved-match-test
 swiftc -swift-version 6 -o "$out" \
@@ -11,6 +12,7 @@ fail=0
 "$out" "$tmpdir/cache" || fail=1
 grep -q 'matches\.play(' Backroom/Backend/Search/PlaybackResolver.swift || { echo "FAIL full songs play through the saved matches"; fail=1 }
 grep -q 'matches\.doubt(' Backroom/Backend/Search/PlaybackResolver.swift || { echo "FAIL a song whose audio died is checked next time"; fail=1 }
-grep -q 'streamGaveUp?(track)' Backroom/Backend/Playback/PlaybackCoordinator.swift || { echo "FAIL the player reports audio that died"; fail=1 }
+cat $app/Backend/Playback/PlaybackCoordinator*.swift > $tmpdir/PlaybackCoordinator-all.swift
+grep -q 'streamGaveUp?(track)' $tmpdir/PlaybackCoordinator-all.swift || { echo "FAIL the player reports audio that died"; fail=1 }
 grep -q 'streamGaveUp = ' Backroom/Backend/Playback/MusicBackend.swift || { echo "FAIL the report reaches the saved matches"; fail=1 }
 exit $fail

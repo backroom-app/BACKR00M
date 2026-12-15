@@ -96,7 +96,7 @@ Cases: noFile, unreadable, noModel, splitFailed, noListener, nothingHeard, stopp
 
 Declared: `Backend/Clean/CleanJobs.swift:7`
 
-Used by 3 files: `Backend/Playback/PlaybackCoordinator.swift` 1, `Views/NowPlaying/CleanSongSheet.swift` 1, `Views/Settings/BackendSettingsView.swift` 1
+Used by 3 files: `Backend/Playback/PlaybackCoordinator+Preload.swift` 1, `Views/NowPlaying/CleanSongSheet.swift` 1, `Views/Settings/BackendSettingsView.swift` 1
 
 Uses: AlbumDownloads, CacheMisses, CleanAccess, CleanBook, CleanFailure, CleanLibrary, CleanPipeline, CleanRun, CleanStep, Haptics, MediaItem, ModSettings, MusicBackend, VocalSplitter
 

@@ -203,10 +203,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsChromeState: `Views/Stats/RadioView.swift:11`
 - ToastTopBarHiding: `Views/Shared/Toast.swift:224`
 
-### index (5 types)
+### index (6 types)
 
 - AlbumShelf: `Core/Album/AlbumShelf.swift:5`
 - ArtistTabBar: `Views/Library/LocalArtistCatalogView.swift:167`
+- PlaybackCoordinator.OverlapState: `Backend/Playback/PlaybackCoordinator.swift:70`
 - RecordingPick.Result: `Core/Search/CatalogIdentity.swift:279`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:7`
 - TourController: `Views/Onboarding/Tour.swift:97`
@@ -252,8 +253,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SlidingTopBarButtons: `Views/Shared/SwipePager.swift:480`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:8`
 
-### window (3 types)
+### window (4 types)
 
 - DemucsLayout: `Core/Clean/DemucsLayout.swift:41`
+- PlaybackCoordinator.OverlapState: `Backend/Playback/PlaybackCoordinator.swift:72`
 - SessionArtists: `Core/History/SessionArtists.swift:12`
 - StatsGraphView: `Views/Stats/StatsGraph.swift:10`

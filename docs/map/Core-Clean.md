@@ -554,6 +554,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:44`
 - TidalLibrary.Page: `Core/Import/WebSession/TidalLibrary.swift:12`
 
+### overlaps (2 types)
+
+- CleanFade: `Core/Clean/CleanPlan.swift:21`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:63`
+
 ### plan (4 types)
 
 - CleanPlanner: `Core/Clean/CleanPlan.swift:42`
@@ -671,9 +676,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - FittedMarquee: `Views/Library/LibraryListsView.swift:298`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:15`
 
-### window (3 types)
+### window (4 types)
 
 - DemucsLayout: `Core/Clean/DemucsLayout.swift:41`
+- PlaybackCoordinator.OverlapState: `Backend/Playback/PlaybackCoordinator.swift:72`
 - SessionArtists: `Core/History/SessionArtists.swift:12`
 - StatsGraphView: `Views/Stats/StatsGraph.swift:10`
 
