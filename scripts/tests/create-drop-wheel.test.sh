@@ -7,9 +7,9 @@ create=$app/Views/Create/CreateView.swift
 album=$app/Views/Album/AlbumDetailView.swift
 pieces=$app/Views/Album/AlbumEditPieces.swift
 wheel=$app/Views/Album/AlbumActionRow.swift
-need $create 'editCart: \.drop\(onEdit: .*onUpload: pickFiles\)' "your own drop gets the button wheel, its edit side uploads into the drop"
-need $pieces 'static func drop\(.*\) -> AlbumEditCart' "one drop edit cart"
-need $pieces 'AlbumEditCart\(onEdit: onEdit, onArtwork: \{\}, onMerge: \{\}, startsOnEditSide: true, onUpload: onUpload\)' "a drop's wheel starts on the edit side"
+need $create 'editCart: AlbumEditCart\(onEdit: \{ editing = true \}, onArtwork: \{\}, onMerge: \{\}, onUpload: pickFiles\)' "your own drop gets the button wheel, its edit side uploads into the drop"
+grep -q 'startsOnEditSide' $create && { print -r -- "FAIL your own drop's wheel opens on its Play side (owner, Dec 15: it only showed Share and Edit)"; fail=1 }
+need $create 'onShareAlbum: share,' "your own drop's Share sits in the top bar and shares, it never opens Files (owner, Dec 15)"
 need $album 'else if let editCart, hasThirdButton \|\| editCart\.onUpload != nil \{' "a drop shows the wheel even with no third button"
 need $album 'if let upload = editCart\.onUpload \{' "a drop's edit side is Upload and Edit"
 need $album 'CircleActionButton\(icon: "square\.and\.arrow\.up", action: upload\)' "Upload sits on the drop's edit side"
