@@ -4,7 +4,7 @@ Folder `Backroom/Views/Shared`: 31 files, 118 types, 471 members (not private). 
 
 Uses types from: Core-Shared (62), Backend-Artwork (4), Backend-Work (4), Core-Library (4), Backend-Settings (3), Core-Models (3), Views-Album (3), Views-Onboarding (3), Backend-Playback (2), Backend-Search (2), Core-Artwork (2), Debug (2), Backend-Clean (1), Backend-Create (1), Core-Create (1), Core-SongState (1), Core-Support (1), Views-Artist (1), Views-Library (1), Views-NowPlaying (1), Views-Social (1), Views-Stats (1).
 
-Its types are used from: Views-Social (69), Views-Album (67), Views-Library (53), Views-NowPlaying (43), Views-Settings (34), Views-Stats (26), Views-History (25), Debug (18), Views-QueueTab (17), Views-Artist (16), Views-Search (15), Views-Trackers (10), Views-Lyrics (9), Views-MCUIHost (9), Views-Create (8), App (7), Views-Onboarding (4), Vitrine (4), Backend-Library (3), Backend-Playback (3), Backend-Artwork (1), Backend-Clean (1), Backend-History (1), Backend-Lyrics (1).
+Its types are used from: Views-Social (69), Views-Album (68), Views-Library (53), Views-NowPlaying (43), Views-Settings (34), Views-Stats (26), Views-History (25), Debug (18), Views-QueueTab (17), Views-Artist (16), Views-Search (15), Views-Trackers (10), Views-Lyrics (9), Views-MCUIHost (9), Views-Create (8), App (7), Views-Onboarding (4), Vitrine (4), Backend-Library (3), Backend-Playback (3), Backend-Artwork (1), Backend-Clean (1), Backend-History (1), Backend-Lyrics (1).
 
 ## Files
 
@@ -1334,7 +1334,7 @@ Uses: ArtistPhotoView, ArtworkGridTile, ArtworkView, Design, Design.Shared, Desi
 
 Declared: `Views/Shared/Toast.swift:5`
 
-Used by 7 files: `Backend/History/SessionPlaceFinder.swift` 1, `Backend/Library/OfflineDownloadManager.swift` 4, `Backend/Playback/PlaybackCoordinator.swift` 1, `Backend/Playback/StartPlayback.swift` 1, `Views/History/HistoryPieces.swift` 3, `Views/Settings/ExportifyImportView.swift` 3, `Views/Settings/ImportLibraryView.swift` 5
+Used by 8 files: `Backend/History/SessionPlaceFinder.swift` 1, `Backend/Library/OfflineDownloadManager.swift` 4, `Backend/Playback/PlaybackCoordinator.swift` 1, `Backend/Playback/StartPlayback.swift` 1, `Views/Album/AlbumDetailView.swift` 1, `Views/History/HistoryPieces.swift` 3, `Views/Settings/ExportifyImportView.swift` 3, `Views/Settings/ImportLibraryView.swift` 5
 
 Uses: AppRouter, Design, Design.Shared, Design.Space, Notice, ToastLayer, ToastPlacement, ToastTop, ToastTopBarHiding, ToastTopBarHiding.MarkView, ToastWindow, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, Work
 

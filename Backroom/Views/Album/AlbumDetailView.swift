@@ -376,6 +376,7 @@ struct AlbumDetailView: View {
     private func addAlbumToLibrary() {
         withAnimation(.snappy) { justAddedToLibrary = true }
         onAddAlbumToLibrary?()
+        Toast.show("Added \(name: album.title) to your Library", icon: "checkmark")
         Task {
             try? await Task.sleep(for: .seconds(1.2))
             withAnimation(.snappy) { justAddedToLibrary = false }
