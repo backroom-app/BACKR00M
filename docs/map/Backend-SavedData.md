@@ -4,7 +4,7 @@ Folder `Backroom/Backend/SavedData`: 4 files, 12 types, 58 members (not private)
 
 Uses types from: Backend-Work (5), Core-Store (3), Backend-Library (2), Backend-Support (2), Core-Library (1), Core-Shared (1), Debug (1).
 
-Its types are used from: Backend-Library (14), Backend-History (7), Backend-Support (6), Backend-Lyrics (3), Backend-Settings (3), Backend-Artwork (2), Backend-Playback (2), Backend-Search (2), Backend-State (2), Backend-Store (2), App (1), Backend-Clean (1), Backend-LastFM (1), Backend-Modules (1), Debug (1), Views-Library (1).
+Its types are used from: Backend-Library (14), Backend-History (7), Backend-Support (6), Backend-Lyrics (3), Backend-Settings (3), Backend-Artwork (2), Backend-Playback (2), Backend-Search (2), Backend-State (2), Backend-Store (2), App (1), Backend-Clean (1), Backend-LastFM (1), Backend-Modules (1), Debug (1), Views-Library (1), Views-Social (1).
 
 ## Files
 
@@ -93,7 +93,7 @@ Uses: SavedFileFormat, SavedFileUnreadable, StableJSON
 
 Declared: `Backend/SavedData/SavedFile.swift:53`; extended: `Backend/SavedData/SavedFile.swift:254`
 
-Used by 18 files: `Backend/Artwork/ArtworkStore.swift` 2, `Backend/Clean/CleanLibrary.swift` 1, `Backend/History/HistoryStore.swift` 8, `Backend/History/PlaceLookupStore.swift` 1, `Backend/LastFM/ScrobbleService.swift` 3, `Backend/Library/DatabaseStore.swift` 4, `Backend/Library/LibraryFirstScreen.swift` 2, `Backend/Library/OfflineDownloadManager.swift` 5, `Backend/Library/PlayHistoryStore.swift` 4, `Backend/Lyrics/LyricsService.swift` 2, `Backend/Modules/ModuleRegistry.swift` 1, `Backend/Playback/PlaybackSessionStore.swift` 3, `Backend/Search/AlbumFactsStore.swift` 2, `Backend/Settings/FileDefaults.swift` 3, `Backend/State/LibraryShelf.swift` 2, `Backend/Support/KeychainStore.swift` 2, `Backend/Support/WeeklyRecapNotifier.swift` 1, `Views/Library/LibraryPins.swift` 1
+Used by 19 files: `Backend/Artwork/ArtworkStore.swift` 2, `Backend/Clean/CleanLibrary.swift` 1, `Backend/History/HistoryStore.swift` 8, `Backend/History/PlaceLookupStore.swift` 1, `Backend/LastFM/ScrobbleService.swift` 3, `Backend/Library/DatabaseStore.swift` 4, `Backend/Library/LibraryFirstScreen.swift` 2, `Backend/Library/OfflineDownloadManager.swift` 5, `Backend/Library/PlayHistoryStore.swift` 4, `Backend/Lyrics/LyricsService.swift` 2, `Backend/Modules/ModuleRegistry.swift` 1, `Backend/Playback/PlaybackSessionStore.swift` 3, `Backend/Search/AlbumFactsStore.swift` 2, `Backend/Settings/FileDefaults.swift` 3, `Backend/State/LibraryShelf.swift` 2, `Backend/Support/KeychainStore.swift` 2, `Backend/Support/WeeklyRecapNotifier.swift` 1, `Views/Library/LibraryPins.swift` 1, `Views/Social/SocialReportStore.swift` 1
 
 Uses: Activity, AppDataFile, AppDataRegistry, DatabaseStore, Locked, SavedFileFormat, SavedFileUnreadable, SavedFiles, SavedFolder.Read, SavedMoveLog, StableJSON, TouchLog, Work
 
@@ -222,13 +222,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenPictures: `Debug/ScreenPictures.swift:7`
 - SealedPlace: `Core/Store/SealedPlace.swift:4`
 
-### kind (14 types)
+### kind (16 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
 - AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
 - AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:83`
 - ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:12`
 - DownloadJobSnapshot.Failure: `Core/Downloads/DownloadJobSnapshot.swift:19`
+- InboxEvent: `Core/Models/InboxGroups.swift:9`
+- InboxGroup: `Core/Models/InboxGroups.swift:16`
 - LibraryOperation: `Core/History/HistoryModels.swift:93`
 - LibraryPin: `Core/Library/LibraryPinList.swift:16`
 - ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:41`
@@ -243,7 +245,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:18`
 - SealedPlace: `Core/Store/SealedPlace.swift:6`
-- SocialPerson: `Views/Social/SocialSample.swift:12`
+- SocialPerson: `Views/Social/SocialSample.swift:31`
 
 ### load (17 types)
 
@@ -273,12 +275,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - SavedMoveLog: `Backend/SavedData/SavedFile.swift:34`
 - TouchLog: `Debug/TouchLog.swift:49`
 
-### names (6 types)
+### names (7 types)
 
 - AlbumArtistsPopover: `Views/Album/AlbumArtistsPopover.swift:4`
 - ArtistCredit: `Core/Search/ArtistCredit.swift:4`
 - ArtistCredits: `Backend/Library/MediaLibrary.swift:58`, `Core/Library/ArtistCredits.swift:17`
 - ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:103`
+- InboxGroups: `Core/Models/InboxGroups.swift:45`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:119`
 - SessionArtists: `Core/History/SessionArtists.swift:32`
 
@@ -339,11 +342,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - Shelf: `Backend/Store/Cache.swift:365`, `Backend/Store/Cache.swift:373`
 - StoreDisk: `Backend/Store/StoreDisk.swift:60`
 
-### report (3 types)
+### report (4 types)
 
 - CreateService: `Backend/Create/CreateService.swift:482`
 - PlainReason: `Core/Playback/PlainReason.swift:11`
 - SavedFiles: `Backend/SavedData/SavedFile.swift:45`
+- SocialReportStore: `Views/Social/SocialReportStore.swift:18`
 
 ### revert (2 types)
 

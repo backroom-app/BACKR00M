@@ -27,6 +27,16 @@ struct SocialInbox: View {
         pastRecaps = WeeklyRecapNotifier.past
     }
 
+    static func grouped(_ reactions: [SocialReaction]) -> [(reaction: SocialReaction, others: Int)] {
+        let events = reactions.enumerated().map { index, reaction in
+            InboxEvent(id: reaction.id, kind: .reaction, subject: reaction.song.id, person: reaction.person.id,
+                       at: Date(timeIntervalSince1970: -Double(index)))
+        }
+        return InboxGroups.grouped(events).compactMap { group in
+            reactions.first { $0.id == group.events.first }.map { ($0, group.others) }
+        }
+    }
+
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
@@ -67,8 +77,9 @@ struct SocialInbox: View {
                         .padding(.horizontal, TileGrid.inset)
                         .padding(.top, Design.Space.xl)
                         .padding(.bottom, Design.Space.xs)
-                    ForEach(day.reactions) { reaction in
-                        Button { opened = .reaction(reaction) } label: { SocialReactionRow(reaction: reaction) }
+                    ForEach(Self.grouped(day.reactions), id: \.reaction.id) { row in
+                        let reaction = row.reaction
+                        Button { opened = .reaction(reaction) } label: { SocialReactionRow(reaction: reaction, others: row.others) }
                             .buttonStyle(.plain)
                     }
                 }
@@ -177,7 +188,7 @@ private struct SocialReplySheet: View {
             .toolbar {
                 ToolbarItem(placement: .principal) {
                     SocialPersonTitle(person: person)
-                        .opensProfile(person)
+                        .opensProfile(person, zoomsFromHere: false)
                 }
             }
         }
@@ -228,6 +239,7 @@ struct SocialRecapCard: View {
 
 struct SocialReactionRow: View {
     let reaction: SocialReaction
+    var others = 0
     static let cover: CGFloat = Design.Social.reactionCover
 
     var body: some View {
@@ -235,7 +247,7 @@ struct SocialReactionRow: View {
             SocialAvatar(person: reaction.person, side: 44)
                 .opensProfile(reaction.person)
             VStack(alignment: .leading, spacing: Design.Space.xxs) {
-                (Text(reaction.person.firstName).bold() + Text(" reacted to your listen"))
+                (Text(InboxGroups.names(reaction.person.firstName, others: others)).bold() + Text(" reacted to your listen"))
                     .font(.body)
                     .foregroundStyle(.white)
                 Text("\(reaction.song.title) · \(reaction.time)")

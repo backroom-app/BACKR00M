@@ -133,7 +133,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySongRow: `Views/History/HistoryPieces.swift:6`
 - OperationText: `Core/History/OperationText.swift:91`
 - PictureCardLook: `Views/Shared/PictureCardLooks.swift:10`
-- SocialSign: `Views/Social/SocialSample.swift:70`
+- SocialSign: `Views/Social/SocialSample.swift:89`
 - StatsRow: `Views/Shared/StatsLook.swift:64`
 
 ### size (23 types)

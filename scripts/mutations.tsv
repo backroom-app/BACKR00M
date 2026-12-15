@@ -608,3 +608,6 @@ Backroom/Core/Models/SocialReport.swift	list.contains { $0.id == report.id } ? l
 Backroom/Core/Models/SocialReport.swift	keys.insert(key).inserted	keys.insert(key).inserted || true	SocialReportTests	owner: a send repeated with the same key goes out twice
 Backroom/Core/Models/SchoolSearch.swift	return seen.insert(fold(school.name) + "|" + fold(school.place)).inserted	return !school.name.isEmpty	SchoolSearchTests	owner: the same school shows twice in school search
 Backroom/Core/Models/ProfileColor.swift	static let picks: [ProfileColor] = allCases.filter { $0 != .gray }	static let picks: [ProfileColor] = allCases	ProfileColorTests	owner: people get gray profile pictures
+Backroom/Core/Models/ListeningShare.swift	sharing && !ghost && signedIn && !title.isEmpty && !artist.isEmpty	!ghost && signedIn && !title.isEmpty && !artist.isEmpty	ListeningShareTests	owner: listening is published without turning sharing on
+Backroom/Core/Models/InboxGroups.swift	if buckets[key] == nil { order.append(key) }	order.append(key)	InboxGroupsTests	owner: 200 reactions on one comment make 200 Inbox rows
+Backroom/Core/Models/InboxGroups.swift	alertAt.contains { before < $0 && after >= $0 }	alertAt.contains { after >= $0 }	InboxGroupsTests	owner: every reaction on a popular comment alerts
