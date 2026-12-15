@@ -90,7 +90,6 @@ enum ImportService: String, CaseIterable, Identifiable, Sendable {
                 "Tap Import from Spotify and sign in on its page. Backroom reads your playlists and Liked Songs by itself and starts the import.",
                 "Or tap Use Exportify, sign in on Exportify's page, and tap Export on a playlist (or Export All, which includes Liked Songs). Backroom catches the file and starts the import.",
                 "Or copy a playlist's link in Spotify (Share › Copy Link) and tap Paste Playlist Link. This needs your Spotify Client ID and Secret in Settings › Credentials, and works for public playlists.",
-                "Or ask Spotify for your data (spotify.com › Account › Privacy › Download your data) and choose YourLibrary.json and the Playlist files with Choose Export File. A CSV from Exportify or TuneMyMusic works too.",
             ]
         case .appleMusic:
             [
@@ -100,8 +99,6 @@ enum ImportService: String, CaseIterable, Identifiable, Sendable {
         case .youtubeMusic:
             [
                 "Tap Import from YouTube Music and sign in on its page. Backroom reads your playlists and Liked Music by itself and starts the import.",
-                "Or go to takeout.google.com, pick only YouTube and YouTube Music, and include music library songs.",
-                "Open the download in Files, then choose music library songs.csv with Choose Export File.",
             ]
         case .deezer:
             [
@@ -134,6 +131,7 @@ enum ImportService: String, CaseIterable, Identifiable, Sendable {
     }
     var fallbackSite: WebImportSite? { self == .spotify ? .exportify : nil }
     var readsLink: Bool { self == .spotify }
+    var readsExportFile: Bool { self != .spotify && self != .youtubeMusic }
     var readsDeezerProfile: Bool { self == .deezer }
     var readsPhone: Bool { self == .appleMusic }
 }

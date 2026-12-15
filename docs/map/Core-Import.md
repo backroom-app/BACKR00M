@@ -1,6 +1,6 @@
 # Core-Import
 
-Folder `Backroom/Core/Import`: 9 files, 28 types, 125 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Import`: 9 files, 28 types, 126 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Search (2), Core-Models (1).
 
@@ -118,13 +118,13 @@ Uses: ImportedList, LibraryImportFile
 
 ### ImportMatch (enum)
 
-Declared: `Core/Import/LibraryImportFile.swift:312`
+Declared: `Core/Import/LibraryImportFile.swift:310`
 
 Used by 2 files: `Backend/Import/LibraryImporter.swift` 1, `Core/Create/SocialSongFind.swift` 2
 
 Uses: ArtistCredit, CatalogMerge, ImportService, ImportedList, ImportedSong, LibraryImportFile, WebImportSite
 
-- `static func best(_ song: ImportedSong, among candidates: [(title: String, artist: String)]) -> Int?` (Core/Import/LibraryImportFile.swift:313)
+- `static func best(_ song: ImportedSong, among candidates: [(title: String, artist: String)]) -> Int?` (Core/Import/LibraryImportFile.swift:311)
 
 ### ImportPlaylist (struct)
 
@@ -154,11 +154,12 @@ Cases: spotify, appleMusic, youtubeMusic, tidal, deezer, soundcloud
 - `var appStoreID: String` (Core/Import/LibraryImportFile.swift:70)
 - `init?(appStoreID: String)` (Core/Import/LibraryImportFile.swift:81)
 - `var steps: [String]` (Core/Import/LibraryImportFile.swift:86)
-- `var webSite: WebImportSite?` (Core/Import/LibraryImportFile.swift:125)
-- `var fallbackSite: WebImportSite?` (Core/Import/LibraryImportFile.swift:135)
-- `var readsLink: Bool` (Core/Import/LibraryImportFile.swift:136)
-- `var readsDeezerProfile: Bool` (Core/Import/LibraryImportFile.swift:137)
-- `var readsPhone: Bool` (Core/Import/LibraryImportFile.swift:138)
+- `var webSite: WebImportSite?` (Core/Import/LibraryImportFile.swift:122)
+- `var fallbackSite: WebImportSite?` (Core/Import/LibraryImportFile.swift:132)
+- `var readsLink: Bool` (Core/Import/LibraryImportFile.swift:133)
+- `var readsExportFile: Bool` (Core/Import/LibraryImportFile.swift:134)
+- `var readsDeezerProfile: Bool` (Core/Import/LibraryImportFile.swift:135)
+- `var readsPhone: Bool` (Core/Import/LibraryImportFile.swift:136)
 
 ### ImportedList (struct)
 
@@ -186,17 +187,17 @@ Uses: ArtistCredit, CatalogMerge, ImportMatch, ImportService, ImportedList, Libr
 
 ### LibraryImportFile (enum)
 
-Declared: `Core/Import/LibraryImportFile.swift:141`
+Declared: `Core/Import/LibraryImportFile.swift:139`
 
 Used by 3 files: `Backend/Import/LibraryImporter.swift` 1, `Core/Import/ImportCapture.swift` 2, `Views/Settings/ImportLibraryView.swift` 2
 
 Uses: ArtistCredit, CatalogMerge, ImportMatch, ImportService, ImportedList, ImportedSong, WebImportSite
 
-- `static func lists(_ data: Data, fileName: String) -> [ImportedList]` (Core/Import/LibraryImportFile.swift:147)
-- `static func listName(_ fileName: String) -> String` (Core/Import/LibraryImportFile.swift:158)
-- `static func spotifyPlaylistID(_ link: String) -> String?` (Core/Import/LibraryImportFile.swift:164)
-- `static func rows(_ text: String) -> [[String]]` (Core/Import/LibraryImportFile.swift:184)
-- `static func clean(_ lists: [ImportedList]) -> [ImportedList]` (Core/Import/LibraryImportFile.swift:303)
+- `static func lists(_ data: Data, fileName: String) -> [ImportedList]` (Core/Import/LibraryImportFile.swift:145)
+- `static func listName(_ fileName: String) -> String` (Core/Import/LibraryImportFile.swift:156)
+- `static func spotifyPlaylistID(_ link: String) -> String?` (Core/Import/LibraryImportFile.swift:162)
+- `static func rows(_ text: String) -> [[String]]` (Core/Import/LibraryImportFile.swift:182)
+- `static func clean(_ lists: [ImportedList]) -> [ImportedList]` (Core/Import/LibraryImportFile.swift:301)
 
 ### SoundCloudLibrary (enum)
 
@@ -541,7 +542,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### lists (3 types)
 
 - ImportCapture: `Core/Import/ImportCapture.swift:20`
-- LibraryImportFile: `Core/Import/LibraryImportFile.swift:147`
+- LibraryImportFile: `Core/Import/LibraryImportFile.swift:145`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:9`
 
 ### merge (4 types)
@@ -650,7 +651,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:14`
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:6`
 - CatalogRegroup.PlayableEraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:22`
-- LibraryImportFile: `Core/Import/LibraryImportFile.swift:184`
+- LibraryImportFile: `Core/Import/LibraryImportFile.swift:182`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:41`
 - SearchService: `Backend/Search/SearchService.swift:28`
