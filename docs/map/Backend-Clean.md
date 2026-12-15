@@ -288,7 +288,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
 - SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
 - Shelf: `Backend/Store/Cache.swift:377`
-- ShowAllButton: `Views/History/HistoryPieces.swift:68`
+- ShowAllButton: `Views/History/HistoryPieces.swift:71`
 - SongComments: `Views/NowPlaying/SongComments.swift:94`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:6`
 - StereoAudio: `Backend/Clean/CleanAudio.swift:11`
@@ -512,7 +512,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SoundMatch: `Backend/Albums/SoundMatch.swift:6`
 - StereoAudio: `Backend/Clean/CleanAudio.swift:9`
 
-### seconds (11 types)
+### seconds (12 types)
 
 - AlbumStats: `Core/Stats/PlayStats.swift:73`
 - ArtistStats: `Core/Stats/PlayStats.swift:57`
@@ -525,6 +525,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsDay: `Core/Stats/PlayStats.swift:103`
 - StereoAudio: `Backend/Clean/CleanAudio.swift:12`
 - TrackerRules: `Core/Tracker/TrackerRules+Text.swift:20`
+- WeeklyRecapData.Album: `Core/Stats/WeeklyRecapData.swift:9`
 
 ### size (23 types)
 

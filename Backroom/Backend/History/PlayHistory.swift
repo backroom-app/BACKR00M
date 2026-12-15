@@ -56,6 +56,12 @@ final class PlayHistory {
         }
     }
 
+    func weeklyRecap(_ week: DateInterval) async -> WeeklyRecapData? {
+        await store.loaded()
+        let entries = store.statsEntries
+        return await Work.background(.userInitiated) { WeeklyRecapData.of(entries, week: week) }
+    }
+
     func sessions(_ key: PlaySessions.Key) async -> PlaySessions.Listing<PlayHistoryEntry> {
         let plays = store.plays
         let headers = history.sessions

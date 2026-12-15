@@ -116,34 +116,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchLead: `Core/Search/SearchLead.swift:52`
 - SongShown: `Core/SongState/SongState.swift:35`
 
-### artist (25 types)
-
-- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:45`
-- AlbumSortKeys: `Core/Library/AlbumOrder.swift:115`
-- AppleCardsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:97`
-- AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:251`
-- ArtistCatalogView: `Views/Trackers/ArtistCatalogView.swift:13`
-- ArtworkGridTile: `Views/Shared/StatsLook.swift:241`
-- DescriptionLookup: `Backend/Search/DescriptionLookup.swift:26`
-- ImportedSong: `Core/Import/LibraryImportFile.swift:5`
-- LibraryFirstScreen.Tile: `Backend/Library/LibraryFirstScreen.swift:9`
-- OnlineArtistView: `Views/Artist/OnlineArtistView.swift:17`
-- PastRecap: `Core/Stats/WeeklyRecapNotice.swift:27`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:863`
-- PlaySessions.Key: `Core/History/PlaySessions.swift:27`
-- RecordingPick.Song: `Core/Search/CatalogIdentity.swift:273`
-- ScrobbleItem: `Core/Models/MusicModels.swift:181`
-- SearchLead.ShelfAlbum: `Core/Search/SearchLead.swift:7`
-- SessionFilters: `Views/History/SessionsHeader.swift:4`
-- SocialFriends.Listen: `Backend/Create/SocialFriends.swift:85`
-- SocialFriends.Song: `Backend/Create/SocialFriends.swift:6`
-- SocialListenersPage: `Views/Social/SocialProfile.swift:819`
-- SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:746`
-- SocialSong: `Views/Social/SocialSample.swift:20`
-- SongShown: `Core/SongState/SongState.swift:33`
-- TrackDestination: `Views/NowPlaying/TrackDestination.swift:44`
-- VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:126`
-
 ### copies (4 types)
 
 - LibraryState: `Backend/State/LibraryState.swift:837`
@@ -162,7 +134,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumZoomGrid: `Views/Album/AlbumZoomPush.swift:184`
 - DiscCover.Track: `Core/Artwork/DiscCover.swift:6`
 - PlaySessions: `Core/History/PlaySessions.swift:108`
-- SocialReactionRow: `Views/Social/SocialInbox.swift:231`
+- SocialReactionRow: `Views/Social/SocialInbox.swift:234`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:218`
 - SongShown: `Core/SongState/SongState.swift:39`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:128`
@@ -232,11 +204,11 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### nowPlaying (10 types)
 
-- ArtworkGridTile: `Views/Shared/StatsLook.swift:242`
+- ArtworkGridTile: `Views/Shared/StatsLook.swift:244`
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:58`, `Views/Shared/ExplicitBadge.swift:62`
 - FrameVideoSource: `Views/Shared/AnimatedCover.swift:206`
 - FrameVideoView: `Views/Shared/AnimatedCover.swift:304`
-- GridTile: `Views/Shared/StatsLook.swift:158`
+- GridTile: `Views/Shared/StatsLook.swift:160`
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:414`
 - LibraryArtistTile: `Views/Library/LibraryHome.swift:474`
 - LibraryPlaylistTile: `Views/Library/LibraryHome.swift:441`

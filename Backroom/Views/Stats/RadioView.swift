@@ -32,8 +32,6 @@ private struct StatsTitleItem: View {
 private struct StatsToolbar: ToolbarContent {
     let title: String
     let hidden: Bool
-    let graphShown: Bool
-    let toggleGraph: () -> Void
     let openHistory: () -> Void
     let share: () -> Void
     let openSettings: () -> Void
@@ -44,8 +42,6 @@ private struct StatsToolbar: ToolbarContent {
         }
         .sharedBackgroundVisibility(.hidden)
         ToolbarItemGroup(placement: .topBarTrailing) {
-            TopBarButton(systemName: "chart.bar", label: graphShown ? "Hide Chart" : "Show Chart", action: toggleGraph)
-                .opacity(hidden ? 0 : 1)
             TopBarButton(systemName: "clock.arrow.circlepath", label: "Library Changes", action: openHistory)
                 .opacity(hidden ? 0 : 1)
             TopBarButton(systemName: "square.and.arrow.up", label: "Share History", action: share)
@@ -62,7 +58,6 @@ struct RadioView: View {
     @State private var askingPlaceLookup = false
     @State private var showSettings = false
     @State private var showHistory = false
-    @State private var graphShown = false
     private let history = PlayHistory.shared
     /// Swipeable pages: totals + recent first, then artists / albums / songs.
     private enum Page: String, CaseIterable, Hashable {
@@ -153,10 +148,9 @@ struct RadioView: View {
         }
     }
 
-    @ViewBuilder private func graphBlock(_ page: Page) -> some View {
-        if graphShown {
-            StatsGraphView(days: days, kind: graphKind(of: page), window: window)
-        }
+    private func graphBlock(_ page: Page) -> some View {
+        StatsGraphView(days: days, kind: graphKind(of: page), window: window,
+                       onHold: page == .overview ? { (day: StatsDay) in HistoryJump.shared.range = day.range } : nil)
     }
 
     private func graphKind(of page: Page) -> StatsGraphKind {
@@ -178,8 +172,7 @@ struct RadioView: View {
     }
 
     var body: some View {
-        // Ranked pages always order by scrobbles (most-played first).
-        return statsStack
+                return statsStack
             .onReceive(AppRouter.shared.$tab.removeDuplicates()) { tab in if tab == .radio, mod.statsOpened() { askingPlaceLookup = true } }
             .alert("Send your location to Apple for more accurate place names?", isPresented: $askingPlaceLookup) {
                 Button("Don't Allow", role: .cancel) { mod.answerPlaceLookup(false) }
@@ -200,12 +193,6 @@ struct RadioView: View {
                     let isCurrent = shown == page
                     let side = CGFloat((Page.allCases.firstIndex(of: shown) ?? 0) - pageIndex)
                     VStack(spacing: Design.Stats.historyRowGap) {
-                        if shown == .overview {
-                            if graphShown {
-                                StatsGraphView(days: days, kind: .overview, window: window,
-                                               onHold: { HistoryJump.shared.range = $0.range })
-                            }
-                        }
                         ScrollView(showsIndicators: false) {
                             StatsPageBody(key: pageKey(shown)) {
                                 currentPage(summary, shown)
@@ -239,8 +226,6 @@ struct RadioView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 StatsToolbar(title: title(of: page), hidden: chrome.hidden,
-                             graphShown: graphShown,
-                             toggleGraph: { withAnimation(.snappy) { graphShown.toggle() } },
                              openHistory: { showHistory = true },
                              share: { exportStatsCard(summary) },
                              openSettings: { showSettings = true })
@@ -424,6 +409,7 @@ struct RadioView: View {
     private func overviewPage(_ summary: StatsSummary) -> some View {
             VStack(alignment: .leading, spacing: Design.Stats.historyRowGap) {
                 overviewHeader(summary)
+                graphBlock(.overview)
                 if history.isEmpty {
                     emptyHint("Songs you play will show up here.")
                 } else {
@@ -446,8 +432,8 @@ struct RadioView: View {
     /// Page 1 totals in the ranked pages' compact header language — all
     /// four in one row.
     private func overviewHeader(_ summary: StatsSummary) -> some View {
-        StatNumberRow(numbers: [("\(summary.totalStreams)", "Scrobbles"), ("\(summary.uniqueArtists)", "Artists"),
-                                ("\(summary.uniqueAlbums)", "Albums"), ("\(summary.uniqueSongs)", "Tracks")])
+        StatNumberRow(numbers: [("\(summary.totalStreams)", "Listens"), ("\(summary.uniqueArtists)", "Artists"),
+                                ("\(summary.uniqueAlbums)", "Albums"), ("\(summary.uniqueSongs)", "Tracks")], big: true)
             .padding(.horizontal, Design.Page.side)
     }
 
@@ -478,7 +464,7 @@ struct RadioView: View {
             ForEach(Array(top.prefix(60))) { artist in
                 NavigationLink(value: artist.artistName) {
                     ArtworkGridTile(url: artist.artworkURL, title: artist.artistName,
-                                    subtitle: "\(artist.playCount) scrobbles", side: cell, artist: true)
+                                    subtitle: "\(artist.playCount) listens", side: cell, artist: true)
                 }
                 .buttonStyle(.plain)
             }
@@ -496,7 +482,7 @@ struct RadioView: View {
                                 .font(.system(size: Design.TextSize.subheadline))
                                 .foregroundStyle(.white)
                                 .lineLimit(1)
-                            Text("\(artist.playCount) scrobbles · \(artist.minutes) min")
+                            Text("\(artist.playCount) listens · \(artist.minutes) min")
                                 .font(.system(size: Design.Stats.keyRowSubtitle))
                                 .foregroundStyle(.secondary)
                                 .lineLimit(1)
@@ -551,7 +537,7 @@ struct RadioView: View {
     }
 
     private func albumGridTile(stat: AlbumStats, cell: CGFloat) -> some View {
-        ArtworkGridTile(url: stat.artworkURL, title: stat.albumTitle, subtitle: "\(stat.playCount) scrobbles", side: cell)
+        ArtworkGridTile(url: stat.artworkURL, title: stat.albumTitle, subtitle: "\(stat.playCount) listens", side: cell)
     }
 
     private func albumsList(top: [AlbumStats]) -> some View {
@@ -588,7 +574,7 @@ struct RadioView: View {
                     .lineLimit(1)
             }
             Spacer(minLength: 8)
-            Text("\(stat.playCount) scrobbles")
+            Text("\(stat.playCount) listens")
                 .font(.system(size: Design.TextSize.caption2))
                 .foregroundStyle(.secondary)
             if linked { statsChevron() }
@@ -666,7 +652,7 @@ struct RadioView: View {
                     playStatsSong(row.track, queue: queue)
                 } label: {
                     ArtworkGridTile(url: row.track.artworkURL, title: row.track.displayTitle,
-                                    subtitle: "\(row.playCount) scrobbles", side: cell)
+                                    subtitle: "\(row.playCount) listens", side: cell)
                 }
                 .buttonStyle(.plain)
             }
@@ -679,7 +665,9 @@ struct RadioView: View {
                 StartPlayback.song(entry.item)
             } label: {
                 HStack(spacing: Design.Space.l) {
-                    ArtworkView(url: entry.item.artworkURL, size: 56)
+                    ArtworkView(url: entry.item.artworkURL, size: Design.Stats.sessionArt)
+                        .animatedCover(album: mod.animatedCovers ? entry.item.albumTitle : nil, artist: entry.item.coverArtist,
+                                       side: Design.Stats.sessionArt)
                         .songLoading(entry.item.id)
                     VStack(alignment: .leading, spacing: Design.Space.xxs) {
                         Text(entry.item.displayTitle)
@@ -704,7 +692,7 @@ struct RadioView: View {
             .buttonStyle(.plain)
             trackDotsMenu(entry.item)
         }
-        .padding(.vertical, Design.Space.ml)
+        .padding(.vertical, Design.Space.s)
         .padding(.horizontal, Design.Page.side)
     }
 

@@ -55,11 +55,19 @@ enum HistoryText {
         ("Left in Queue", hasCurrent || upNext > 0 ? nil : "Nothing was left in the queue.")
     }
 
-    static func continued(_ header: SessionHeader, parent: SessionHeader?, places: Bool = false) -> String? {
+    static func continued(_ header: SessionHeader, parent: SessionHeader?) -> String? {
         guard header.parent != nil else { return nil }
-        guard let parent else { return "Resumed from an earlier session" }
-        let when = shortDay(parent.startedAt)
-        let title = SessionCalendar.title(parent, places: places)
-        return title == SessionCalendar.title(header, places: places) ? "Resumed from \(when)" : "Resumed from \(title), \(when)"
+        guard let parent else { return "Continued from an earlier session." }
+        return "Continued from \(shortDay(parent.startedAt))."
     }
+
+    static func continuations(_ count: Int) -> String {
+        switch count {
+        case ..<2: "Continued later."
+        case 2: "Continued twice."
+        default: "Continued \(count) times."
+        }
+    }
+
+    static let originalSession = "View original session."
 }
