@@ -1289,12 +1289,12 @@ struct NowPlayingView: View {
                 // Saved on disk: swap now, before the static cover gets a frame on screen.
                 let artist = track.coverArtist
                 if let cached = Covers.albumMotionNow(
-                    albumTitle: album, artist: artist, type: "tall"), cached != tallCoverURL {
+                    albumTitle: album, artist: artist, type: "tall", disc: track.coverDisc), cached != tallCoverURL {
                     withAnimation(Self.coverSwap) { tallExiting = false; tallCoverURL = cached }
                 }
                 found = await Covers.albumMotion(
                     albumTitle: album, artist: track.coverArtist, type: "tall",
-                    storeID: track.appleStoreID)
+                    storeID: track.appleStoreID, disc: track.coverDisc)
             }
             guard !Task.isCancelled else { return }
             guard found != tallCoverURL else {
