@@ -11,7 +11,6 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 - [ ] Send the phone logs: the touch log (Inbox/Social swipe lag, screen pictures, lyric-line tap, Search swipe lag) and `amr-freezes.log` from Files (Settings > Debug hang).
 - [ ] Apple developer account: needed before send-push can be deployed (APNS_KEY, APNS_KEY_ID, APNS_TEAM_ID, SEND_PUSH_SECRET, optional APNS_TOPIC as Supabase function secrets, never in the repo) and before TestFlight.
 - [ ] Optional: set the GitHub Actions repository variable `AMR_TDD_START` = `3da93ae3e48add4c1901c9c2975dc9c4bfb8bd48` (Settings > Secrets and variables > Actions > Variables). Until it is set, every Gate run times out on the test-first check, because the Dec 15 key removal gave every commit a new id. Optional: change the repo default branch from spike/lnpopup-native-morph to claude/build-dec14, so new branches can be pushed without the manager creating them first.
-- [ ] Change the Spotify, Snapchat and ClassLink passwords (captured traffic was in the public repo).
 - [ ] Install the next IPA on the phone and do the phone checks in docs/maintainability-map/mac-owed.md.
 - [ ] Search: say when the Search glass fails to grow after going back to a finished search.
 - [ ] Jev: get a SubQ key and store it as a server secret (never in the repo).
