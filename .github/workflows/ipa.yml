@@ -11,7 +11,7 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: ipa-${{ github.ref }}-${{ inputs.runner || 'macos-15-intel' }}
+  group: ipa-${{ github.ref }}-${{ github.sha }}-${{ inputs.runner || 'macos-15-intel' }}
   cancel-in-progress: false
 jobs:
   build:
