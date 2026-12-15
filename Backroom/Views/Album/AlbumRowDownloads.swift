@@ -214,6 +214,7 @@ struct RowDownloadAccessory: View {
     let song: Song
     let shown: SongShown?
     let tracked: Bool
+    var marksFavorite = true
 
     var body: some View {
         if !song.pending {
@@ -224,7 +225,9 @@ struct RowDownloadAccessory: View {
                         .monospacedDigit()
                         .seeThrough(Palette.trackNumber)
                 }
-                RowFavoriteMark(shown: shown)
+                if marksFavorite {
+                    RowFavoriteMark(shown: shown)
+                }
                 if tracked, let item = song.item {
                     RowDownloadLive(item: item)
                 } else if let shown {
