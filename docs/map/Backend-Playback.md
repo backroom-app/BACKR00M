@@ -4,7 +4,7 @@ Folder `Backroom/Backend/Playback`: 29 files, 27 types, 274 members (not private
 
 Uses types from: Core-Playback (30), Backend-Work (14), Core-Models (12), Core-Support (8), Backend-Settings (6), Backend-Search (5), Core-Search (5), Views-Shared (5), Backend-Artwork (4), Backend-Modules (4), Backend-Downloads (3), Backend-History (3), Backend-Library (3), Backend-State (3), Backend-Clean (2), Backend-Create (2), Backend-LastFM (2), Backend-Lyrics (2), Backend-SavedData (2), Backend-Store (2), Backend-Support (2), Core-Library (2), Core-Shared (2), Debug (2), App (1), Core-Artwork (1), Core-Downloads (1), Core-Tracker (1), Views-Album (1), Views-NowPlaying (1), Views-Settings (1).
 
-Its types are used from: Views-NowPlaying (26), Views-Album (13), Views-Library (11), Backend-Artwork (5), Backend-Library (5), Views-MCUIHost (5), Backend-Create (3), Backend-Modules (3), Backend-State (3), Views-History (3), Views-Social (3), App (2), Backend-AudioFiles (2), Backend-History (2), Backend-Lyrics (2), Views-Artist (2), Views-Create (2), Views-Settings (2), Views-Shared (2), Views-Trackers (2), Backend-Clean (1), Backend-Search (1), Debug (1), Views-Lyrics (1), Views-Onboarding (1), Views-Search (1), Views-Stats (1), Vitrine (1).
+Its types are used from: Views-NowPlaying (26), Views-Album (13), Views-Library (11), Backend-Artwork (5), Backend-Library (5), Views-MCUIHost (5), Backend-Create (3), Backend-Modules (3), Backend-State (3), Views-History (3), Views-Social (3), App (2), Backend-AudioFiles (2), Backend-History (2), Backend-Lyrics (2), Views-Artist (2), Views-Create (2), Views-Settings (2), Views-Shared (2), Backend-Clean (1), Backend-Search (1), Debug (1), Views-Lyrics (1), Views-Onboarding (1), Views-Search (1), Views-Stats (1), Views-Trackers (1), Vitrine (1).
 
 ## Files
 
@@ -59,8 +59,8 @@ Uses: Work
 - `var loudness: [Float]` (Backend/Playback/AudioEnvelope.swift:14)
 - `func powers(at t: Double) -> SIMD4<Float>` (Backend/Playback/AudioEnvelope.swift:16)
 - `static func load(url: URL) async -> AudioEnvelope?` (Backend/Playback/AudioEnvelope.swift:29)
-- `static func scrubberBars(from energy: [Float]) -> [Float]` (Backend/Playback/AudioEnvelope.swift:140)
-- `static func syntheticBars(seed: String) -> [Float]` (Backend/Playback/AudioEnvelope.swift:159)
+- `static func scrubberBars(from energy: [Float]) -> [Float]` (Backend/Playback/AudioEnvelope.swift:142)
+- `static func syntheticBars(seed: String) -> [Float]` (Backend/Playback/AudioEnvelope.swift:161)
 
 ### DeadLinkRecovery (class)
 
@@ -106,7 +106,7 @@ Uses: AutoLibraryDownloader, Covers, LibraryMirrors, LyricLockScreenService, Med
 
 Declared: `Backend/Playback/NetworkPath.swift:4`
 
-Used by 6 files: `Backend/Artwork/AnimatedArtworkService.swift` 2, `Backend/Library/OfflineDownloadManager.swift` 3, `Backend/Playback/PlaybackCoordinator+Interruptions.swift` 1, `Backend/Playback/PlaybackCoordinator+Preload.swift` 2, `Backend/Playback/PlaybackCoordinator.swift` 2, `Views/Trackers/ArtistCatalogView.swift` 1
+Used by 5 files: `Backend/Artwork/AnimatedArtworkService.swift` 2, `Backend/Library/OfflineDownloadManager.swift` 3, `Backend/Playback/PlaybackCoordinator+Interruptions.swift` 1, `Backend/Playback/PlaybackCoordinator+Preload.swift` 2, `Backend/Playback/PlaybackCoordinator.swift` 2
 
 Uses: Locked, PlaybackRules, Work
 
@@ -1134,7 +1134,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryFiles: `Backend/State/LibraryState.swift:798`
 - LibraryState: `Backend/State/LibraryState.swift:922`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:35`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:306`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:310`
 - MusicBackend: `Backend/Playback/MusicBackend.swift:9`
 - SchoolFinder: `Views/Social/SocialSchoolSearch.swift:20`
 - SearchProvider: `Backend/Search/SearchProvider.swift:156`
