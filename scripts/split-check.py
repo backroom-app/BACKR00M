@@ -193,17 +193,20 @@ def decompose(text, name):
     return found
 
 
-ACCESS = re.compile(r"\b(?:private|fileprivate)(?:\(set\))?\s+")
+DECL_ACCESS = re.compile(
+    r"^(\s*(?:@[A-Za-z_][\w.]*(?:\([^)]*\))?\s+)*(?:nonisolated(?:\(unsafe\))?\s+|static\s+|final\s+)*)"
+    r"(?:private|fileprivate)(?:\(set\))?\s+", re.M)
 
 
 def widened(before, after):
-    """True when after is before with one leading private/fileprivate dropped."""
-    for m in ACCESS.finditer(before):
-        if before[:m.start()] + before[m.end():] == after:
-            prefix = "\n".join(l for l in before[:m.start()].split("\n") if not l.strip().startswith("//"))
-            if "{" not in prefix and "=" not in prefix and "(" not in re.sub(r"@\w+(\([^)]*\))?|nonisolated\(unsafe\)", "", prefix):
-                return True
-    return False
+    """True when after is before with private/fileprivate/private(set) dropped
+    from some declarations (at a line's start, after attributes), nothing else."""
+    if before == after:
+        return False
+    strip = lambda t: DECL_ACCESS.sub(r"\1", t)
+    if strip(before) != strip(after):
+        return False
+    return len(DECL_ACCESS.findall(after)) < len(DECL_ACCESS.findall(before))
 
 
 def git(*args):
@@ -246,12 +249,6 @@ def main(argv):
     left -= common
     right -= common
 
-    for u in list(right):
-        kind, owner, text = u
-        if kind == "shell" and re.fullmatch(r"extension %s \{\n\}" % re.escape(owner), text) and owner in owners:
-            notes.append("new wrapper: extension %s (%s)" % (owner, ", ".join(sorted(set(where[u])))))
-            del right[u]
-
     for u in list(left):
         while left[u] > 0:
             match = next((v for v in right if right[v] > 0 and v[0] == u[0] and v[1] == u[1] and widened(u[2], v[2])), None)
@@ -266,6 +263,12 @@ def main(argv):
                 del right[match]
         if left[u] == 0:
             del left[u]
+
+    for u in list(right):
+        kind, owner, text = u
+        if kind == "shell" and re.fullmatch(r"extension %s \{\n\}" % re.escape(owner), text) and owner in owners:
+            notes.append("new wrapper: extension %s (%s)" % (owner, ", ".join(sorted(set(where[u])))))
+            del right[u]
 
     for (kind, owner, text), n in left.items():
         problems.append("missing after the split (%s%s, x%d):\n%s" % (kind, " of " + owner if owner else "", n, indent(text)))
