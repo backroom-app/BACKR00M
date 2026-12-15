@@ -241,18 +241,18 @@ Uses: AnimatedArtworkService, ArtworkDiary, DatabaseStore, LyricLine, LyricVideo
 
 ### CoverPicture (struct)
 
-Declared: `Backend/Artwork/Covers.swift:5`; extended: `Views/Shared/ArtworkView.swift:358`
+Declared: `Backend/Artwork/Covers.swift:5`; extended: `Views/Shared/ArtworkView.swift:378`
 
 Used by 2 files: `Views/Album/AlbumBackdrop.swift` 2, `Views/Artist/OnlineArtistView.swift` 1
 
-Uses: AnimatedArtworkService, ArtworkBlank, ArtworkCache, ArtworkDiary, ArtworkLimits, ArtworkLoader, ArtworkStore, ArtworkStore.AlbumArtworkOptions, ArtworkStore.DiscArtworkOptions, ArtworkView, BakeSelfTest, BoxRowPlace, CoverColors, CoverShade, Covers, Design, Design.List, Design.Shared, ImageKey, ImagePayload, ImageResult, ImageSource, ImageStore, LibraryState, LocalAlbum, LockScreenSlot, LyricVideoStore, MediaItem, NowPlayingArtworkStore, Palette, PictureAddress, PictureBoxRow, PictureCard, PictureCardBackground, PictureCardFill, PictureCardLook, PictureCardShape, PictureColumnCard, PictureColumnInset, PictureFit, SongCover, SongCover.Shown, TrailingSwipeMarker.View, Work
+Uses: AnimatedArtworkService, ArtworkBlank, ArtworkCache, ArtworkDiary, ArtworkLimits, ArtworkLoader, ArtworkStore, ArtworkStore.AlbumArtworkOptions, ArtworkStore.DiscArtworkOptions, ArtworkView, BakeSelfTest, BoxRowPlace, CoverColors, CoverShade, Covers, Design, Design.List, Design.Shared, GlassRim, GlassRimRing, ImageKey, ImagePayload, ImageResult, ImageSource, ImageStore, LibraryState, LocalAlbum, LockScreenSlot, LyricVideoStore, MediaItem, NowPlayingArtworkStore, Palette, PictureAddress, PictureBoxRow, PictureCard, PictureCardBackground, PictureCardFill, PictureCardLook, PictureCardShape, PictureColumnCard, PictureColumnInset, PictureFit, SongCover, SongCover.Shown, TrailingSwipeMarker.View, Work
 
 - `let payload: ImagePayload` (Backend/Artwork/Covers.swift:6)
 - `init?(_ payload: ImagePayload?)` (Backend/Artwork/Covers.swift:8)
 - `init(made object: AnyObject, cost: Int)` (Backend/Artwork/Covers.swift:13)
 - `var made: AnyObject` (Backend/Artwork/Covers.swift:17)
-- `var uiImage: UIImage?` (Views/Shared/ArtworkView.swift:359)
-- `init?(drawn image: UIImage?)` (Views/Shared/ArtworkView.swift:361)
+- `var uiImage: UIImage?` (Views/Shared/ArtworkView.swift:379)
+- `init?(drawn image: UIImage?)` (Views/Shared/ArtworkView.swift:381)
 
 ### Covers (enum)
 
@@ -662,7 +662,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialGhost: `Views/Social/SocialProfile.swift:298`
 - StoreLoad: `Backend/Store/Cache.swift:45`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:46`
-- TourController: `Views/Onboarding/Tour.swift:95`
+- TourController: `Views/Onboarding/Tour.swift:108`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:142`
 
 ### data (5 types)
@@ -750,7 +750,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### isMoving (2 types)
 
 - LyricVideoRenderer.Background: `Backend/Artwork/LyricVideoRenderer.swift:16`
-- TourController: `Views/Onboarding/Tour.swift:87`
+- TourController: `Views/Onboarding/Tour.swift:100`
 
 ### keep (8 types)
 
@@ -865,7 +865,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CoverPicture: `Backend/Artwork/Covers.swift:6`
 - ImageResult: `Backend/Artwork/ImageStore.swift:80`
-- PastRecapRow: `Backend/Create/CreateService.swift:870`
+- PastRecapRow: `Backend/Create/CreateService.swift:872`
 
 ### pixels (5 types)
 
@@ -903,7 +903,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### remember (6 types)
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:39`
-- CreateService: `Backend/Create/CreateService.swift:266`
+- CreateService: `Backend/Create/CreateService.swift:267`
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:128`
 - Lantern: `Backend/Support/Lantern+Device.swift:177`
 - LibraryWriter: `Backend/State/LibraryState.swift:74`
@@ -982,9 +982,9 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1151`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
-- ArtworkView: `Views/Shared/ArtworkView.swift:143`
+- ArtworkView: `Views/Shared/ArtworkView.swift:169`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`
-- BigIcon: `Views/Shared/HandIcons.swift:38`
+- BigIcon: `Views/Shared/HandIcons.swift:40`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:4`
 - FittedMarquee: `Views/Library/LibraryListsView.swift:297`
@@ -1012,7 +1012,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MediaItem: `Core/Models/MusicModels.swift:30`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:53`
 
-### start (24 types)
+### start (25 types)
 
 - AlbumDockPath: `Core/Album/AlbumDockPath.swift:4`
 - AlbumLandingMeter: `Views/Album/AlbumDrawClock.swift:105`
@@ -1031,13 +1031,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - NetworkPath: `Backend/Playback/NetworkPath.swift:51`
 - PageSlide: `Views/Shared/PageSwipeLanding.swift:6`
 - PlaySession: `Core/History/PlaySessions.swift:7`
+- PushDevices: `Backend/Support/PushDevices.swift:18`
 - ScreenLaunch: `Debug/ScreenLaunch.swift:54`
 - ScreenPictures: `Debug/ScreenPictures.swift:23`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:9`
 - SocialListening: `Views/Social/SocialProfile.swift:311`
 - StatsDay: `Core/Stats/PlayStats.swift:101`
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:12`
-- TourController: `Views/Onboarding/Tour.swift:106`
+- TourController: `Views/Onboarding/Tour.swift:119`
 
 ### subject (2 types)
 

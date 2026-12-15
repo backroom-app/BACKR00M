@@ -4,7 +4,7 @@ Folder `Backroom/Backend/Search`: 19 files, 50 types, 309 members (not private).
 
 Uses types from: Core-Search (29), Backend-Store (18), Backend-Modules (9), Backend-Work (8), Core-Models (8), Core-Support (7), Core-Shared (6), Backend-Artwork (5), Backend-Library (4), Backend-Support (3), Backend-SavedData (2), Backend-Settings (2), Core-Import (2), Core-Library (2), Backend-Playback (1), Backend-State (1), Core-Modules (1), Debug (1), Views-Trackers (1).
 
-Its types are used from: Views-Artist (18), Views-Album (17), Views-Settings (11), Views-Library (10), Views-Search (10), Debug (7), Backend-Artwork (4), Views-History (4), Views-NowPlaying (4), Backend-Playback (3), Views-Social (3), App (2), Backend-Import (2), Views-Shared (2), Backend-Create (1), Backend-Library (1), Views-Create (1), Views-Lyrics (1).
+Its types are used from: Views-Artist (18), Views-Album (17), Views-Settings (11), Views-Library (10), Views-Search (10), Debug (7), Backend-Artwork (4), Views-History (4), Views-NowPlaying (4), Backend-Playback (3), Views-Social (3), App (2), Backend-Import (2), Views-Create (2), Views-Shared (2), Backend-Create (1), Backend-Library (1), Views-Lyrics (1).
 
 ## Files
 
@@ -724,7 +724,7 @@ Uses: AlbumTrackList, AppleArtistPage, AppleArtistPageFetch, AppleSearchRanking,
 
 Declared: `Backend/Search/SearchService.swift:10`
 
-Used by 29 files: `Debug/CornersView.swift` 15, `Debug/FreezeLog.swift` 1, `Debug/ScreenPictureSections.swift` 1, `Views/Album/AlbumActionRow.swift` 1, `Views/Album/AlbumDetailView.swift` 8, `Views/Album/AlbumEditPanel.swift` 2, `Views/Album/AlbumMergerView.swift` 4, `Views/Album/TagEditorPopoverView.swift` 2, `Views/Create/ReportSheet.swift` 2, `Views/History/HistorySongSection.swift` 1, `Views/History/LibraryChangesView.swift` 4, `Views/History/PlaylistHistoryView.swift` 8, `Views/History/SessionDetailView.swift` 4, `Views/Library/LocalArtistCatalogView.swift` 2, `Views/Library/PlaylistsView.swift` 1, `Views/Lyrics/AttachLyricsSheet.swift` 3, `Views/NowPlaying/PlaybackMenuContent.swift` 1, `Views/NowPlaying/TrackInfoPopoverView.swift` 4, `Views/Search/SearchView.swift` 9, `Views/Settings/ArchiveView.swift` 1, `Views/Settings/ArtworkManagerView.swift` 1, `Views/Settings/BackendSettingsView.swift` 7, `Views/Settings/DirectoryListingView.swift` 3, `Views/Settings/ImportLibraryView.swift` 6, `Views/Settings/ModulesView.swift` 4, `Views/Settings/RoadmapView.swift` 2, `Views/Settings/TrimManagerView.swift` 3, `Views/Social/SocialProfile.swift` 4, `Views/Social/SocialSettings.swift` 3
+Used by 30 files: `Debug/CornersView.swift` 15, `Debug/FreezeLog.swift` 1, `Debug/ScreenPictureSections.swift` 1, `Views/Album/AlbumActionRow.swift` 1, `Views/Album/AlbumDetailView.swift` 8, `Views/Album/AlbumEditPanel.swift` 2, `Views/Album/AlbumMergerView.swift` 4, `Views/Album/TagEditorPopoverView.swift` 2, `Views/Create/CreateView.swift` 1, `Views/Create/ReportSheet.swift` 2, `Views/History/HistorySongSection.swift` 1, `Views/History/LibraryChangesView.swift` 4, `Views/History/PlaylistHistoryView.swift` 8, `Views/History/SessionDetailView.swift` 4, `Views/Library/LocalArtistCatalogView.swift` 2, `Views/Library/PlaylistsView.swift` 1, `Views/Lyrics/AttachLyricsSheet.swift` 3, `Views/NowPlaying/PlaybackMenuContent.swift` 1, `Views/NowPlaying/TrackInfoPopoverView.swift` 4, `Views/Search/SearchView.swift` 9, `Views/Settings/ArchiveView.swift` 1, `Views/Settings/ArtworkManagerView.swift` 1, `Views/Settings/BackendSettingsView.swift` 7, `Views/Settings/DirectoryListingView.swift` 3, `Views/Settings/ImportLibraryView.swift` 6, `Views/Settings/ModulesView.swift` 4, `Views/Settings/RoadmapView.swift` 2, `Views/Settings/TrimManagerView.swift` 3, `Views/Social/SocialProfile.swift` 4, `Views/Social/SocialSettings.swift` 3
 
 Uses: AlbumTrackList, AppleArtistPage, AppleArtistPageFetch, AppleSearchRanking, AppleSearchRanking.CatalogItem, AppleSearchSuggestions, AppleStoreLookup, ArtistPageLink, ArtistPhotoRules, CatalogMerge, Covers, ITunesProvider, MediaItem, ModuleRegistry, OnlineAlbum, OnlineArtist, OnlineVideo, ProviderHealth, RecordingPick.Result, SearchError, SearchLead, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, SearchRepeat, SearchService.ArtistContent, SearchService.SearchRow, SearchService.SearchSnapshot, SpotifyClient, SpotifySettings, Store, StoreLoad, StoreLookup, StorePolicy, Work, Work.DeadlinePassed
 
@@ -874,7 +874,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:12`
 - DefaultModules: `Core/Modules/DefaultModules.swift:14`
-- TourStep: `Views/Onboarding/Tour.swift:44`
+- TourStep: `Views/Onboarding/Tour.swift:57`
 
 ### alternates (2 types)
 
@@ -891,6 +891,34 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CatalogRow: `Core/Search/CatalogRow.swift:16`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:40`
+
+### artist (25 types)
+
+- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:45`
+- AlbumSortKeys: `Core/Library/AlbumOrder.swift:115`
+- AppleCardsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:97`
+- AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:251`
+- ArtistCatalogView: `Views/Trackers/ArtistCatalogView.swift:13`
+- ArtworkGridTile: `Views/Shared/StatsLook.swift:241`
+- DescriptionLookup: `Backend/Search/DescriptionLookup.swift:26`
+- ImportedSong: `Core/Import/LibraryImportFile.swift:5`
+- LibraryFirstScreen.Tile: `Backend/Library/LibraryFirstScreen.swift:9`
+- OnlineArtistView: `Views/Artist/OnlineArtistView.swift:17`
+- PastRecap: `Core/Stats/WeeklyRecapNotice.swift:27`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:865`
+- PlaySessions.Key: `Core/History/PlaySessions.swift:27`
+- RecordingPick.Song: `Core/Search/CatalogIdentity.swift:273`
+- ScrobbleItem: `Core/Models/MusicModels.swift:181`
+- SearchLead.ShelfAlbum: `Core/Search/SearchLead.swift:7`
+- SessionFilters: `Views/History/SessionsHeader.swift:4`
+- SocialFriends.Listen: `Backend/Create/SocialFriends.swift:85`
+- SocialFriends.Song: `Backend/Create/SocialFriends.swift:6`
+- SocialListenersPage: `Views/Social/SocialProfile.swift:819`
+- SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:746`
+- SocialSong: `Views/Social/SocialSample.swift:20`
+- SongShown: `Core/SongState/SongState.swift:33`
+- TrackDestination: `Views/NowPlaying/TrackDestination.swift:44`
+- VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:126`
 
 ### artistAlbums (2 types)
 
@@ -998,17 +1026,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - ApplePlaylist: `Backend/Search/ApplePlaylist.swift:18`
 - OnlinePlaylist: `Backend/Search/ApplePlaylist.swift:7`
 
-### displayName (4 types)
+### displayName (2 types)
 
-- CommentReplyRow: `Core/Comments/CommentWire.swift:117`
-- CommentRow: `Core/Comments/CommentWire.swift:79`
 - SearchProviderID: `Backend/Search/SearchProvider.swift:13`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:12`
 
 ### drawn (2 types)
 
 - ArtistAlbumIndex: `Backend/Search/ArtistAlbumIndex.swift:48`
-- HandIcons: `Views/Shared/HandIcons.swift:17`
+- HandIcons: `Views/Shared/HandIcons.swift:19`
 
 ### errorDescription (8 types)
 
@@ -1234,7 +1260,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:70`
 - SearchGenres: `Views/Search/SearchGenres.swift:16`
-- SongComments: `Views/NowPlaying/SongComments.swift:136`
+- SongComments: `Views/NowPlaying/SongComments.swift:119`
 - SoundMatch: `Backend/Albums/SoundMatch.swift:247`
 - VitrineMotionLoader: `Vitrine/VitrineFullscreenPlayer.swift:56`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:20`
@@ -1275,11 +1301,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaySessions.Key: `Core/History/PlaySessions.swift:26`
 - SessionFilters: `Views/History/SessionsHeader.swift:5`
 
-### page (13 types)
+### page (12 types)
 
 - AlbumLookup: `Core/Library/AlbumLookup.swift:25`
 - AlbumPageDestination: `Views/Album/AlbumPageLink.swift:56`
-- CommentsService: `Backend/Comments/CommentsService.swift:30`
 - LibraryJump: `Views/Library/LibraryJump.swift:6`
 - MeaningPages: `Views/Shared/PageSwipeLanding.swift:190`
 - MeaningSheet: `Views/Lyrics/LyricsPopovers.swift:6`
@@ -1439,7 +1464,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### score (2 types)
 
 - SearchRelevance: `Backend/Search/SearchProvider.swift:352`
-- SongComment: `Views/NowPlaying/SongComments.swift:28`
+- SongComment: `Views/NowPlaying/SongComments.swift:20`
 
 ### search (8 types)
 
@@ -1494,10 +1519,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:32`
 - MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:23`
 
-### song (22 types)
+### song (21 types)
 
 - BackroomLink: `Core/Create/BackroomLink.swift:23`
-- CommentsService: `Backend/Comments/CommentsService.swift:13`
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:35`, `Views/Shared/ExplicitBadge.swift:39`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:143`
 - LibrarySongRow: `Views/Library/LibraryHome.swift:483`
@@ -1567,7 +1591,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:653`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
-- CreateService: `Backend/Create/CreateService.swift:508`
+- CreateService: `Backend/Create/CreateService.swift:510`
 - CreateService.Drop: `Backend/Create/CreateService.swift:22`
 - DeezerProfile: `Core/Import/ImportBatch.swift:64`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:20`
@@ -1595,7 +1619,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:129`
 - MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:677`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:66`
-- SongComments: `Views/NowPlaying/SongComments.swift:86`
+- SongComments: `Views/NowPlaying/SongComments.swift:77`
 
 ### warm (4 types)
 

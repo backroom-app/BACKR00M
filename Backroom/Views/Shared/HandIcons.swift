@@ -3,12 +3,14 @@ import UIKit
 
 enum HandIcons {
     static func asset(_ name: String) -> String? {
+        guard HandIconSize.drawsHand(name) else { return nil }
         let full = "HandDrawnB/" + name
         return UIImage(named: full) != nil ? full : nil
     }
 
     static func asset(_ name: String, drawnAt size: CGFloat) -> String? {
         guard HandIconSize.drawsHand(at: size) else { return nil }
+        guard HandIconSize.drawsHand(name) else { return nil }
         guard size >= Design.Shared.calmIconFrom else { return asset(name) }
         let calm = "HandDrawnBig/" + name
         return UIImage(named: calm) != nil ? calm : asset(name)

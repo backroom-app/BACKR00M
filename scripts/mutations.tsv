@@ -628,3 +628,5 @@ Backroom/Core/Comments/CommentWire.swift	if let endMs, endMs < startMs { return 
 Backroom/Core/Comments/CommentWire.swift	return songs.count == 1 ? close.first : nil	return close.first	CommentWireTests	edge: two songs that fit the length ask the user instead of guessing
 Backroom/Core/Comments/CommentWire.swift	guard !pending.contains(where: { $0.clientKey == comment.clientKey }) else { return }	guard !pending.contains(where: { $0.clientKey == comment.clientKey && $0.tries > 0 }) else { return }	CommentWireTests	edge: a double tap queues one comment
 Backroom/Core/Comments/CommentWire.swift	case 401, 408, 429, 500...: return .keep	case 401, 408, 429: return .keep	CommentWireTests	edge: a refused comment is dropped, a busy server keeps it
+Backroom/Core/Shared/HandIconSize.swift	!alwaysPlain.contains(name) && drawsHand(at: size)	drawsHand(at: size)	PlainTransportIconTests	review: play, back and forward are scribbled again
+Backroom/Core/Support/PushRules.swift	debug || receiptName == "sandboxReceipt"	debug	PushRulesTests	review: TestFlight registers with the production push server

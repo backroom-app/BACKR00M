@@ -187,7 +187,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### signOut (2 types)
 
-- CreateService: `Backend/Create/CreateService.swift:287`
+- CreateService: `Backend/Create/CreateService.swift:288`
 - LastFMClient: `Backend/LastFM/LastFMClient.swift:79`
 
 ### status (8 types)

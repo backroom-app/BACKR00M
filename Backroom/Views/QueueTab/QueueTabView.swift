@@ -25,7 +25,7 @@ struct QueueTabView: View {
                 .padding(.bottom, Design.Page.barRoom)
             }
             .background(Color.black.ignoresSafeArea())
-            .navigationTitle("Queue")
+            .fadingTitleBar("Queue")
             .hidesToolbarBackground()
         }
         .tint(nil)
