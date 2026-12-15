@@ -1,0 +1,7 @@
+test: scripts/tests/audio-envelope-key.test.sh
+time: 2026-12-15T15:00:33Z
+tree: bc90d1e29f46effedc89e76ced31fb997c3171ef
+exit: 1
+failure:
+FAIL the waveform and loudness cache is keyed by the file's address alone, so a song re-downloaded or rewritten at the same path keeps the old audio's waveform until the app restarts
+FAIL AudioEnvelope.load does not key its cache on the file's modification date and size
