@@ -826,7 +826,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:61`
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:28`
 - CacheBook: `Backend/Support/WorkActivity.swift:228`
-- CommentOutbox: `Core/Comments/CommentWire.swift:256`
+- CommentOutbox: `Core/Comments/CommentWire.swift:253`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:50`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:64`
 
@@ -939,7 +939,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
 - Shelf: `Backend/Store/Cache.swift:377`
 - ShowAllButton: `Views/History/HistoryPieces.swift:71`
-- SongComments: `Views/NowPlaying/SongComments.swift:111`
+- SongComments: `Views/NowPlaying/SongComments.swift:119`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:6`
 - StereoAudio: `Backend/Clean/CleanAudio.swift:11`
 - SwipePager: `Views/Shared/SwipePager.swift:19`
@@ -961,8 +961,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistBook: `Core/Library/PlaylistBook.swift:20`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:40`
 
-### createdAt (4 types)
+### createdAt (5 types)
 
+- CommentNotice: `Core/Comments/CommentNotice.swift:20`
 - CommentReplyRow: `Core/Comments/CommentWire.swift:124`
 - CommentRow: `Core/Comments/CommentWire.swift:91`
 - DatabaseStore.MergeRecord: `Backend/Library/DatabaseStore.swift:51`
@@ -978,11 +979,11 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### delete (5 types)
 
-- CommentsService: `Backend/Comments/CommentsService.swift:75`
+- CommentsService: `Backend/Comments/CommentsService.swift:116`
 - KeychainStore: `Backend/Support/KeychainStore.swift:142`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:38`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:58`
-- SongComments: `Views/NowPlaying/SongComments.swift:291`
+- SongComments: `Views/NowPlaying/SongComments.swift:299`
 
 ### discNumber (4 types)
 
@@ -1183,12 +1184,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - LRUCache: `Core/Shared/LRUCache.swift:25`
 - SentKeys: `Core/Models/SocialReport.swift:60`
 
-### kind (17 types)
+### kind (18 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
 - AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
 - AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:83`
 - ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:12`
+- CommentNotice: `Core/Comments/CommentNotice.swift:11`
 - DownloadJobSnapshot.Failure: `Core/Downloads/DownloadJobSnapshot.swift:19`
 - InboxEvent: `Core/Models/InboxGroups.swift:9`
 - InboxGroup: `Core/Models/InboxGroups.swift:16`
@@ -1209,12 +1211,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - MiniBarFrame: `Views/Onboarding/Tips.swift:245`
 - PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:19`
 
-### limit (9 types)
+### limit (10 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:65`
 - ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:87`
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:4`
 - CacheMisses: `Core/Shared/StoreLookup.swift:30`
+- CommentMatchMemory: `Core/Comments/CommentMatch.swift:60`
 - FreezeLog: `Debug/FreezeLog.swift:8`
 - LibraryPinList: `Core/Library/LibraryPinList.swift:36`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:23`, `Core/Library/PlayHistoryList.swift:30`
@@ -1302,20 +1305,22 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleRank: `Core/Modules/ModuleRank.swift:45`
 - PageSlide: `Views/Shared/PageSwipeLanding.swift:19`
 
-### names (7 types)
+### names (8 types)
 
 - AlbumArtistsPopover: `Views/Album/AlbumArtistsPopover.swift:4`
 - ArtistCredit: `Core/Search/ArtistCredit.swift:4`
 - ArtistCredits: `Backend/Library/MediaLibrary.swift:58`, `Core/Library/ArtistCredits.swift:17`
 - ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:103`
+- CommentVersionShelf: `Core/Comments/CommentVersions.swift:57`
 - InboxGroups: `Core/Models/InboxGroups.swift:45`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:119`
 - SessionArtists: `Core/History/SessionArtists.swift:32`
 
-### of (15 types)
+### of (16 types)
 
 - ArtistAlbumGroup: `Views/Library/LocalArtistCatalogView.swift:19`
 - BoxRowPlace: `Views/Shared/ArtworkView.swift:6`
+- CommentMatch: `Core/Comments/CommentMatch.swift:28`
 - CommentSource: `Core/Comments/CommentWire.swift:14`
 - CoverShade: `Core/Library/AlbumOrder.swift:73`
 - DownloadFailure: `Core/Downloads/DownloadJobSnapshot.swift:7`
@@ -1330,11 +1335,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:13`
 - WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:33`
 
-### order (7 types)
+### order (8 types)
 
 - AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:48`
 - AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:53`
 - ArtistSectionStore: `Views/Artist/ArtistShelves.swift:6`
+- CommentMatchMemory: `Core/Comments/CommentMatch.swift:62`
 - FavoriteMove.Favorites: `Core/Library/FavoriteMove.swift:6`
 - PlaySessions: `Core/History/PlaySessions.swift:100`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:26`
@@ -1354,7 +1360,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumLookup: `Core/Library/AlbumLookup.swift:25`
 - AlbumPageDestination: `Views/Album/AlbumPageLink.swift:56`
-- CommentsService: `Backend/Comments/CommentsService.swift:30`
+- CommentsService: `Backend/Comments/CommentsService.swift:71`
 - LibraryJump: `Views/Library/LibraryJump.swift:6`
 - MeaningPages: `Views/Shared/PageSwipeLanding.swift:190`
 - MeaningSheet: `Views/Lyrics/LyricsPopovers.swift:6`
@@ -1565,7 +1571,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HomeChrome: `Core/Library/HomePage.swift:97`
 - LibraryChromeState: `Views/Library/LibraryView.swift:68`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:140`
-- SongComments: `Views/NowPlaying/SongComments.swift:223`
+- SongComments: `Views/NowPlaying/SongComments.swift:231`
 - Toast: `Views/Shared/Toast.swift:31`, `Views/Shared/Toast.swift:35`
 
 ### size (23 types)
@@ -1599,10 +1605,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:26`
 - LibraryLists: `Core/Library/LibraryLists.swift:27`
 
+### songTitle (2 types)
+
+- ArchiveTitle: `Core/Library/ArchiveTitle.swift:12`
+- CommentNotice: `Core/Comments/CommentNotice.swift:14`
+
 ### sort (2 types)
 
 - AlbumSortChoice: `Core/Library/AlbumOrder.swift:32`
-- SongComments: `Views/NowPlaying/SongComments.swift:92`
+- SongComments: `Views/NowPlaying/SongComments.swift:93`
 
 ### symbol (4 types)
 
@@ -1703,7 +1714,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistHistoryModel: `Core/History/PlaylistHistoryModel.swift:43`
 - ScanDiff.Row: `Core/Library/ScanDiff.swift:6`
 - SongComment: `Views/NowPlaying/SongComments.swift:11`
-- SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:358`
+- SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:478`
 - StorePolicy: `Backend/Store/Cache.swift:13`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:4`
 

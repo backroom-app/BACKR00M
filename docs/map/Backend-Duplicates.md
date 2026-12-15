@@ -152,10 +152,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SilenceScans: `Backend/AudioFiles/SilenceScans.swift:45`
 - TrackerLinks: `Backend/Tracker/TrackerLinks.swift:26`
 
-### of (15 types)
+### of (16 types)
 
 - ArtistAlbumGroup: `Views/Library/LocalArtistCatalogView.swift:19`
 - BoxRowPlace: `Views/Shared/ArtworkView.swift:6`
+- CommentMatch: `Core/Comments/CommentMatch.swift:28`
 - CommentSource: `Core/Comments/CommentWire.swift:14`
 - CoverShade: `Core/Library/AlbumOrder.swift:73`
 - DownloadFailure: `Core/Downloads/DownloadJobSnapshot.swift:7`
@@ -177,8 +178,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:695`
 - QualityPopover: `Views/Album/AlbumDetailPieces.swift:169`
 
-### recordings (3 types)
+### recordings (4 types)
 
+- CommentsService: `Backend/Comments/CommentsService.swift:58`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:68`
 - SongCopies: `Backend/Duplicates/SongCopies.swift:5`
 - VersionDuplicates: `Core/Albums/VersionDuplicates.swift:41`

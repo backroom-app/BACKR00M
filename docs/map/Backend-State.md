@@ -630,9 +630,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryWriter: `Backend/State/LibraryState.swift:90`
 - SavedFile: `Backend/SavedData/SavedFile.swift:114`
 
-### remember (6 types)
+### remember (7 types)
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:39`
+- CommentMatchMemory: `Core/Comments/CommentMatch.swift:66`
 - CreateService: `Backend/Create/CreateService.swift:267`
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:128`
 - Lantern: `Backend/Support/Lantern+Device.swift:177`
@@ -666,7 +667,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### renamed (3 types)
 
 - LibraryState: `Backend/State/LibraryState.swift:272`
-- SongComment: `Views/NowPlaying/SongComments.swift:22`
+- SongComment: `Views/NowPlaying/SongComments.swift:23`
 - VersionComparison: `Backend/History/PlaylistDiff.swift:70`
 
 ### replaceAudio (2 types)
@@ -724,10 +725,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryWriter: `Backend/State/LibraryState.swift:139`
 - PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:171`
 
-### song (22 types)
+### song (23 types)
 
 - BackroomLink: `Core/Create/BackroomLink.swift:23`
-- CommentsService: `Backend/Comments/CommentsService.swift:13`
+- CommentMatchOption: `Core/Comments/CommentMatch.swift:15`
+- CommentsService: `Backend/Comments/CommentsService.swift:50`
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:35`, `Views/Shared/ExplicitBadge.swift:39`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:143`
 - LibrarySongRow: `Views/Library/LibraryHome.swift:483`
@@ -811,14 +813,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistHistoryModel: `Core/History/PlaylistHistoryModel.swift:43`
 - ScanDiff.Row: `Core/Library/ScanDiff.swift:6`
 - SongComment: `Views/NowPlaying/SongComments.swift:11`
-- SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:358`
+- SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:478`
 - StorePolicy: `Backend/Store/Cache.swift:13`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:4`
 
-### versions (11 types)
+### versions (12 types)
 
 - AlbumVersions: `Backend/Albums/AlbumVersions.swift:14`
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:15`
+- CommentVersionShelf: `Core/Comments/CommentVersions.swift:32`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:42`
 - LibraryDuplicatePairs: `Backend/State/LibraryState.swift:804`
 - LibraryFiles: `Backend/State/LibraryState.swift:797`
@@ -827,7 +830,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:129`
 - MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:677`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:66`
-- SongComments: `Views/NowPlaying/SongComments.swift:86`
+- SongComments: `Views/NowPlaying/SongComments.swift:112`
 
 ### watch (8 types)
 

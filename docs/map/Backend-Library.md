@@ -733,7 +733,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:61`
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:28`
 - CacheBook: `Backend/Support/WorkActivity.swift:228`
-- CommentOutbox: `Core/Comments/CommentWire.swift:256`
+- CommentOutbox: `Core/Comments/CommentWire.swift:253`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:50`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:64`
 
@@ -860,8 +860,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistBook: `Core/Library/PlaylistBook.swift:20`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:40`
 
-### createdAt (4 types)
+### createdAt (5 types)
 
+- CommentNotice: `Core/Comments/CommentNotice.swift:20`
 - CommentReplyRow: `Core/Comments/CommentWire.swift:124`
 - CommentRow: `Core/Comments/CommentWire.swift:91`
 - DatabaseStore.MergeRecord: `Backend/Library/DatabaseStore.swift:51`
@@ -874,11 +875,11 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### delete (5 types)
 
-- CommentsService: `Backend/Comments/CommentsService.swift:75`
+- CommentsService: `Backend/Comments/CommentsService.swift:116`
 - KeychainStore: `Backend/Support/KeychainStore.swift:142`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:38`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:58`
-- SongComments: `Views/NowPlaying/SongComments.swift:291`
+- SongComments: `Views/NowPlaying/SongComments.swift:299`
 
 ### discNumber (4 types)
 
@@ -993,7 +994,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:39`
 - CleanRun: `Core/Clean/CleanRun.swift:135`
-- CommentOutbox: `Core/Comments/CommentWire.swift:261`
+- CommentOutbox: `Core/Comments/CommentWire.swift:258`
 - FrameDriver: `Views/Shared/SwipePager.swift:373`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:94`
 - NativeMorphDriver: `Views/NowPlaying/NativeMorphDriver.swift:587`
@@ -1183,12 +1184,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:84`
 - SocialChartSong: `Views/Social/SocialSample.swift:166`
 
-### names (7 types)
+### names (8 types)
 
 - AlbumArtistsPopover: `Views/Album/AlbumArtistsPopover.swift:4`
 - ArtistCredit: `Core/Search/ArtistCredit.swift:4`
 - ArtistCredits: `Backend/Library/MediaLibrary.swift:58`, `Core/Library/ArtistCredits.swift:17`
 - ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:103`
+- CommentVersionShelf: `Core/Comments/CommentVersions.swift:57`
 - InboxGroups: `Core/Models/InboxGroups.swift:45`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:119`
 - SessionArtists: `Core/History/SessionArtists.swift:32`
@@ -1314,8 +1316,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayedSources: `Backend/Playback/PlayedSources.swift:13`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:89`
 
-### recordings (3 types)
+### recordings (4 types)
 
+- CommentsService: `Backend/Comments/CommentsService.swift:58`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:68`
 - SongCopies: `Backend/Duplicates/SongCopies.swift:5`
 - VersionDuplicates: `Core/Albums/VersionDuplicates.swift:41`
@@ -1340,9 +1343,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - PageSwipeState: `Views/Shared/SwipePager.swift:216`
 - ZoomCoverHost: `Views/Album/ZoomCoverHost.swift:50`
 
-### remember (6 types)
+### remember (7 types)
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:39`
+- CommentMatchMemory: `Core/Comments/CommentMatch.swift:66`
 - CreateService: `Backend/Create/CreateService.swift:267`
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:128`
 - Lantern: `Backend/Support/Lantern+Device.swift:177`
@@ -1465,19 +1469,20 @@ Names declared here that other types declare too. Check whether one of them alre
 - CoverColors: `Backend/Library/CoverColors.swift:29`
 - PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:14`
 
-### shelf (4 types)
+### shelf (5 types)
 
 - AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:55`
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:27`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:6`
 - ShelfItem: `Views/Album/OnlineAlbumView.swift:279`
+- SongComments: `Views/NowPlaying/SongComments.swift:87`
 
 ### songIDs (2 types)
 
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:26`
 - LibraryLists: `Core/Library/LibraryLists.swift:27`
 
-### state (9 types)
+### state (10 types)
 
 - CleanRun: `Core/Clean/CleanRun.swift:116`
 - FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:2`
@@ -1488,6 +1493,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PageSwipeShift: `Views/Shared/SwipePager.swift:253`
 - SocialFriendButton: `Views/Social/SocialProfile.swift:50`
 - SocialFriends: `Backend/Create/SocialFriends.swift:211`
+- SongCommentVersionSwipe: `Views/NowPlaying/SongCommentsViews.swift:151`
 
 ### stop (8 types)
 
@@ -1597,14 +1603,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistHistoryModel: `Core/History/PlaylistHistoryModel.swift:43`
 - ScanDiff.Row: `Core/Library/ScanDiff.swift:6`
 - SongComment: `Views/NowPlaying/SongComments.swift:11`
-- SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:358`
+- SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:478`
 - StorePolicy: `Backend/Store/Cache.swift:13`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:4`
 
-### versions (11 types)
+### versions (12 types)
 
 - AlbumVersions: `Backend/Albums/AlbumVersions.swift:14`
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:15`
+- CommentVersionShelf: `Core/Comments/CommentVersions.swift:32`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:42`
 - LibraryDuplicatePairs: `Backend/State/LibraryState.swift:804`
 - LibraryFiles: `Backend/State/LibraryState.swift:797`
@@ -1613,7 +1620,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:129`
 - MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:677`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:66`
-- SongComments: `Views/NowPlaying/SongComments.swift:86`
+- SongComments: `Views/NowPlaying/SongComments.swift:112`
 
 ### warm (4 types)
 

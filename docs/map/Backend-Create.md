@@ -78,7 +78,7 @@ Cases: id, print, fades, confirmations, lengthMs, wordCount, listVersion
 
 Declared: `Backend/Create/CreateService.swift:6`; extended: `Backend/Create/CreateService.swift:684`, `Backend/Create/CreateService.swift:843`, `Backend/Create/CreateService.swift:886`
 
-Used by 20 files: `App/BackroomApp.swift` 1, `Backend/Clean/CleanPipeline.swift` 3, `Backend/Comments/CommentsService.swift` 9, `Backend/Create/OwnAvatar.swift` 3, `Backend/Playback/PlaybackCoordinator+Engine.swift` 1, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 1, `Backend/Support/Lantern+Device.swift` 5, `Backend/Support/Lantern+Store.swift` 7, `Backend/Support/PushDevices.swift` 3, `Backend/Support/WeeklyRecapNotifier.swift` 1, `Views/Create/CreateView.swift` 23, `Views/Create/ReportSheet.swift` 2, `Views/Settings/BackendSettingsView.swift` 1, `Views/Shared/AvatarImage.swift` 1, `Views/Social/PastRecapSync.swift` 1, `Views/Social/SocialProfile.swift` 11, `Views/Social/SocialProfileCode.swift` 2, `Views/Social/SocialSettings.swift` 3, `Views/Social/SocialView.swift` 1, `Views/Social/SongShareSheet.swift` 1
+Used by 20 files: `App/BackroomApp.swift` 1, `Backend/Clean/CleanPipeline.swift` 3, `Backend/Comments/CommentsService.swift` 10, `Backend/Create/OwnAvatar.swift` 3, `Backend/Playback/PlaybackCoordinator+Engine.swift` 1, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 1, `Backend/Support/Lantern+Device.swift` 5, `Backend/Support/Lantern+Store.swift` 7, `Backend/Support/PushDevices.swift` 3, `Backend/Support/WeeklyRecapNotifier.swift` 1, `Views/Create/CreateView.swift` 23, `Views/Create/ReportSheet.swift` 2, `Views/Settings/BackendSettingsView.swift` 1, `Views/Shared/AvatarImage.swift` 1, `Views/Social/PastRecapSync.swift` 1, `Views/Social/SocialProfile.swift` 11, `Views/Social/SocialProfileCode.swift` 2, `Views/Social/SocialSettings.swift` 3, `Views/Social/SocialView.swift` 1, `Views/Social/SongShareSheet.swift` 1
 
 Uses: AccountStorage, AlbumDownloads, CleanFade, CleanMapRow, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, PastRecap, PastRecapRow, PastRecapRow.Payload, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, PushDevices, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
 
@@ -456,10 +456,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:14`
 - SocialPerson: `Views/Social/SocialSample.swift:32`
 
-### choose (2 types)
+### choose (4 types)
 
 - AlbumHeaderLayout: `Core/Album/AlbumHeaderLayout.swift:7`
+- CommentVersionShelf: `Core/Comments/CommentVersions.swift:78`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:28`
+- SongComments: `Views/NowPlaying/SongComments.swift:402`
 
 ### code (3 types)
 
@@ -483,7 +485,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
 - Shelf: `Backend/Store/Cache.swift:377`
 - ShowAllButton: `Views/History/HistoryPieces.swift:71`
-- SongComments: `Views/NowPlaying/SongComments.swift:111`
+- SongComments: `Views/NowPlaying/SongComments.swift:119`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:6`
 - StereoAudio: `Backend/Clean/CleanAudio.swift:11`
 - SwipePager: `Views/Shared/SwipePager.swift:19`
@@ -491,7 +493,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### date (3 types)
 
-- CommentAge: `Core/Comments/CommentWire.swift:197`
+- CommentAge: `Core/Comments/CommentWire.swift:194`
 - FolderTrim.Entry: `Core/Artwork/FolderTrim.swift:7`
 - SocialFriends: `Backend/Create/SocialFriends.swift:98`
 
@@ -562,7 +564,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### isSignedIn (3 types)
 
-- CommentsService: `Backend/Comments/CommentsService.swift:11`
+- CommentsService: `Backend/Comments/CommentsService.swift:12`
 - CreateService: `Backend/Create/CreateService.swift:165`
 - SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:23`
 
@@ -595,10 +597,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - AvatarPhoto: `Backend/Create/OwnAvatar.swift:6`
 - SoundMatchLimits: `Core/Albums/SoundMatchLimits.swift:5`
 
-### lengthMs (3 types)
+### lengthMs (5 types)
 
 - CleanMapRow: `Backend/Create/CreateService.swift:828`
-- PendingComment.NewSong: `Core/Comments/CommentWire.swift:221`
+- CommentRecording: `Core/Comments/CommentVersions.swift:6`
+- CommentVersion: `Core/Comments/CommentVersions.swift:20`
+- PendingComment.NewSong: `Core/Comments/CommentWire.swift:218`
 - ResolvedSong: `Core/Comments/CommentWire.swift:146`
 
 ### list (6 types)
@@ -640,11 +644,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - TourStep: `Views/Onboarding/Tour.swift:47`
 - TrackSwipeTip: `Views/Onboarding/Tips.swift:86`
 
-### others (3 types)
+### others (4 types)
 
+- CommentNotice: `Core/Comments/CommentNotice.swift:19`
 - InboxGroup: `Core/Models/InboxGroups.swift:23`
 - SocialFriends: `Backend/Create/SocialFriends.swift:219`
-- SocialReactionRow: `Views/Social/SocialInbox.swift:255`
+- SocialReactionRow: `Views/Social/SocialInbox.swift:257`
 
 ### path (10 types)
 
@@ -702,7 +707,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - PastRecapRow: `Backend/Create/CreateService.swift:874`
 - PictureCardLook: `Views/Shared/PictureCardLooks.swift:37`
-- SocialRecapCard: `Views/Social/SocialInbox.swift:225`
+- SocialRecapCard: `Views/Social/SocialInbox.swift:227`
 - SocialRecapReveal: `Views/Social/SocialRecapReveal.swift:21`
 - SocialSample: `Views/Social/SocialSample.swift:274`
 
@@ -716,9 +721,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:298`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:19`
 
-### remember (6 types)
+### remember (7 types)
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:39`
+- CommentMatchMemory: `Core/Comments/CommentMatch.swift:66`
 - CreateService: `Backend/Create/CreateService.swift:267`
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:128`
 - Lantern: `Backend/Support/Lantern+Device.swift:177`
@@ -745,12 +751,12 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### report (6 types)
 
-- CommentsService: `Backend/Comments/CommentsService.swift:65`
+- CommentsService: `Backend/Comments/CommentsService.swift:106`
 - CreateService: `Backend/Create/CreateService.swift:484`
 - PlainReason: `Core/Playback/PlainReason.swift:12`
 - SavedFiles: `Backend/SavedData/SavedFile.swift:45`
 - SocialReportStore: `Views/Social/SocialReportStore.swift:18`
-- SongComments: `Views/NowPlaying/SongComments.swift:308`
+- SongComments: `Views/NowPlaying/SongComments.swift:316`
 
 ### row (6 types)
 
@@ -793,7 +799,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionHeader: `Core/History/ListeningSession.swift:55`
 - SocialFriends.Listen: `Backend/Create/SocialFriends.swift:86`
 
-### state (9 types)
+### state (10 types)
 
 - CleanRun: `Core/Clean/CleanRun.swift:116`
 - FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:2`
@@ -804,6 +810,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PageSwipeShift: `Views/Shared/SwipePager.swift:253`
 - SocialFriendButton: `Views/Social/SocialProfile.swift:50`
 - SocialFriends: `Backend/Create/SocialFriends.swift:211`
+- SongCommentVersionSwipe: `Views/NowPlaying/SongCommentsViews.swift:151`
 
 ### status (8 types)
 
@@ -844,7 +851,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialRecap: `Views/Social/SocialSample.swift:96`
 - SongComment: `Views/NowPlaying/SongComments.swift:12`
 - SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:88`
-- SongCommentMoment: `Views/NowPlaying/SongComments.swift:59`
+- SongCommentMoment: `Views/NowPlaying/SongComments.swift:60`
 
 ### trackCount (4 types)
 

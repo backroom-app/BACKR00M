@@ -424,11 +424,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - DeezerGateway: `Core/Import/WebSession/DeezerGateway.swift:45`
 - SoundCloudLibrary: `Core/Import/WebSession/SoundCloudLibrary.swift:75`
 
-### best (2 types)
-
-- ImportMatch: `Core/Import/LibraryImportFile.swift:311`
-- ResolvedSong: `Core/Comments/CommentWire.swift:158`
-
 ### clientID (3 types)
 
 - SoundCloudLibrary: `Core/Import/WebSession/SoundCloudLibrary.swift:31`, `Core/Import/WebSession/SoundCloudLibrary.swift:35`
@@ -516,7 +511,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - SongComment: `Views/NowPlaying/SongComments.swift:10`
 - SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:89`
-- SongComments: `Views/NowPlaying/SongComments.swift:179`
+- SongComments: `Views/NowPlaying/SongComments.swift:187`
 - SoundCloudLibrary: `Core/Import/WebSession/SoundCloudLibrary.swift:79`
 
 ### lists (3 types)
@@ -617,7 +612,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:29`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:204`
 
-### rows (21 types)
+### rows (22 types)
 
 - AlbumQuality: `Backend/Albums/AlbumQuality.swift:11`
 - AppleStoreLookup: `Backend/Search/AppleStoreLookup.swift:44`
@@ -631,6 +626,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:14`
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:6`
 - CatalogRegroup.PlayableEraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:22`
+- CommentNoticeSamples: `Views/Social/CommentNoticeRows.swift:71`
 - LibraryImportFile: `Core/Import/LibraryImportFile.swift:182`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:41`
@@ -727,7 +723,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DeezerGateway: `Core/Import/WebSession/DeezerGateway.swift:34`
 - Lantern.Pass: `Backend/Support/Lantern.swift:16`
 - SongComment: `Views/NowPlaying/SongComments.swift:5`
-- SongCommentReplyTarget: `Views/NowPlaying/SongComments.swift:66`
+- SongCommentReplyTarget: `Views/NowPlaying/SongComments.swift:67`
 
 ### userID (4 types)
 

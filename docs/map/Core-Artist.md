@@ -155,7 +155,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### sources (2 types)
 
 - ArtistMenuPlace: `Core/Artist/ArtistSongSource.swift:14`
-- PendingComment.NewSong: `Core/Comments/CommentWire.swift:222`
+- PendingComment.NewSong: `Core/Comments/CommentWire.swift:219`
 
 ### year (10 types)
 

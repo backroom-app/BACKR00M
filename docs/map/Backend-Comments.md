@@ -1,10 +1,10 @@
 # Backend-Comments
 
-Folder `Backroom/Backend/Comments`: 1 files, 1 types, 13 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Comments`: 1 files, 1 types, 18 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Comments (8), Backend-Create (2), Backend-SavedData (1), Core-Models (1).
+Uses types from: Core-Comments (12), Backend-Create (2), Backend-SavedData (1), Core-Models (1).
 
-Its types are used from: Views-NowPlaying (1).
+Its types are used from: Views-NowPlaying (1), Views-Social (1).
 
 ## Files
 
@@ -16,23 +16,28 @@ Its types are used from: Views-NowPlaying (1).
 
 Declared: `Backend/Comments/CommentsService.swift:4`
 
-Used by 1 files: `Views/NowPlaying/SongComments.swift` 1
+Used by 2 files: `Views/NowPlaying/SongComments.swift` 1, `Views/Social/CommentNoticeRows.swift` 1
 
-Uses: CommentMarkerRow, CommentOutbox, CommentReplyRow, CommentRow, CommentSort, CommentSource, CreateService, CreateService.APIError, MediaItem, PendingComment, ResolvedSong, SavedFile
+Uses: CommentMarkerRow, CommentMatch, CommentMatchMemory, CommentNotice, CommentOutbox, CommentRecording, CommentReplyRow, CommentRow, CommentSort, CommentSource, CreateService, CreateService.APIError, MediaItem, PendingComment, ResolvedSong, SavedFile
 
 - `static let shared` (Backend/Comments/CommentsService.swift:5)
-- `var isSignedIn: Bool` (Backend/Comments/CommentsService.swift:11)
-- `func song(for item: MediaItem, lengthMs: Int?) async throws -> ResolvedSong?` (Backend/Comments/CommentsService.swift:13)
-- `func page(song: String, sort: CommentSort, recording: String?, cursor: String?) async throws -> [CommentRow]` (Backend/Comments/CommentsService.swift:30)
-- `func replies(of comment: String) async throws -> [CommentReplyRow]` (Backend/Comments/CommentsService.swift:37)
-- `func markers(recording: String, fromMs: Int?, toMs: Int?) async throws -> [CommentMarkerRow]` (Backend/Comments/CommentsService.swift:41)
-- `func post(_ comment: PendingComment) async -> String?` (Backend/Comments/CommentsService.swift:47)
-- `func sendWaiting() async` (Backend/Comments/CommentsService.swift:52)
-- `func like(_ comment: String, on: Bool) async throws` (Backend/Comments/CommentsService.swift:61)
-- `func report(_ comment: String, reason: String) async throws` (Backend/Comments/CommentsService.swift:65)
-- `func edit(_ comment: String, text: String, startMs: Int?, endMs: Int?) async throws` (Backend/Comments/CommentsService.swift:69)
-- `func delete(_ comment: String) async throws` (Backend/Comments/CommentsService.swift:75)
-- `func forget(_ item: MediaItem)` (Backend/Comments/CommentsService.swift:79)
+- `var isSignedIn: Bool` (Backend/Comments/CommentsService.swift:12)
+- `func match(for item: MediaItem, lengthMs: Int?) async throws -> CommentMatch` (Backend/Comments/CommentsService.swift:14)
+- `func link(_ item: MediaItem, to song: ResolvedSong) async` (Backend/Comments/CommentsService.swift:34)
+- `func refuseMatches(for item: MediaItem)` (Backend/Comments/CommentsService.swift:45)
+- `func song(madeBy comment: String, for item: MediaItem) async -> ResolvedSong?` (Backend/Comments/CommentsService.swift:50)
+- `func recordings(song: String) async throws -> [CommentRecording]` (Backend/Comments/CommentsService.swift:58)
+- `func notices() async throws -> [CommentNotice]` (Backend/Comments/CommentsService.swift:62)
+- `func seen(_ notices: [Int]) async` (Backend/Comments/CommentsService.swift:66)
+- `func page(song: String, sort: CommentSort, recording: String?, cursor: String?) async throws -> [CommentRow]` (Backend/Comments/CommentsService.swift:71)
+- `func replies(of comment: String) async throws -> [CommentReplyRow]` (Backend/Comments/CommentsService.swift:78)
+- `func markers(recording: String, fromMs: Int?, toMs: Int?) async throws -> [CommentMarkerRow]` (Backend/Comments/CommentsService.swift:82)
+- `func post(_ comment: PendingComment) async -> String?` (Backend/Comments/CommentsService.swift:88)
+- `func sendWaiting() async` (Backend/Comments/CommentsService.swift:93)
+- `func like(_ comment: String, on: Bool) async throws` (Backend/Comments/CommentsService.swift:102)
+- `func report(_ comment: String, reason: String) async throws` (Backend/Comments/CommentsService.swift:106)
+- `func edit(_ comment: String, text: String, startMs: Int?, endMs: Int?) async throws` (Backend/Comments/CommentsService.swift:110)
+- `func delete(_ comment: String) async throws` (Backend/Comments/CommentsService.swift:116)
 
 ## Same name in several places
 
@@ -40,36 +45,42 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### delete (5 types)
 
-- CommentsService: `Backend/Comments/CommentsService.swift:75`
+- CommentsService: `Backend/Comments/CommentsService.swift:116`
 - KeychainStore: `Backend/Support/KeychainStore.swift:142`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:38`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:58`
-- SongComments: `Views/NowPlaying/SongComments.swift:291`
-
-### forget (10 types)
-
-- AlbumDownloads: `Backend/Downloads/Downloads.swift:157`
-- AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:292`
-- CommentsService: `Backend/Comments/CommentsService.swift:79`
-- Lantern: `Backend/Support/Lantern+Device.swift:157`
-- LibraryLedger: `Backend/History/LibraryLedger.swift:342`
-- ModuleRoles: `Backend/Modules/ModuleRoles.swift:73`
-- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:176`
-- NewestAnswerByKey: `Core/Work/Newest.swift:53`
-- SilenceScans: `Backend/AudioFiles/SilenceScans.swift:53`
-- TrackerLinks: `Backend/Tracker/TrackerLinks.swift:31`
+- SongComments: `Views/NowPlaying/SongComments.swift:299`
 
 ### isSignedIn (3 types)
 
-- CommentsService: `Backend/Comments/CommentsService.swift:11`
+- CommentsService: `Backend/Comments/CommentsService.swift:12`
 - CreateService: `Backend/Create/CreateService.swift:165`
 - SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:23`
+
+### link (11 types)
+
+- BackroomCodeCard: `Views/Social/SocialProfileCode.swift:31`
+- BackroomCodeSheetBody: `Views/Social/SocialProfileCode.swift:98`
+- CommentsService: `Backend/Comments/CommentsService.swift:34`
+- LegalDoc: `Views/Settings/LegalView.swift:18`
+- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:150`
+- SheetSpike: `Debug/LaunchHooks.swift:400`
+- SocialLinkBar: `Views/Social/SocialProfileCode.swift:182`
+- SocialProfileCodeCard: `Views/Social/SocialProfileCode.swift:71`
+- SongCodeCard: `Views/Social/SongShareSheet.swift:217`
+- SongComments: `Views/NowPlaying/SongComments.swift:378`
+- WikipediaText: `Core/Search/DescriptionSource.swift:7`
+
+### markers (2 types)
+
+- CommentsService: `Backend/Comments/CommentsService.swift:82`
+- SongComments: `Views/NowPlaying/SongComments.swift:92`
 
 ### page (14 types)
 
 - AlbumLookup: `Core/Library/AlbumLookup.swift:25`
 - AlbumPageDestination: `Views/Album/AlbumPageLink.swift:56`
-- CommentsService: `Backend/Comments/CommentsService.swift:30`
+- CommentsService: `Backend/Comments/CommentsService.swift:71`
 - LibraryJump: `Views/Library/LibraryJump.swift:6`
 - MeaningPages: `Views/Shared/PageSwipeLanding.swift:190`
 - MeaningSheet: `Views/Lyrics/LyricsPopovers.swift:6`
@@ -84,27 +95,45 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### post (2 types)
 
-- CommentsService: `Backend/Comments/CommentsService.swift:47`
-- SongComments: `Views/NowPlaying/SongComments.swift:237`
+- CommentsService: `Backend/Comments/CommentsService.swift:88`
+- SongComments: `Views/NowPlaying/SongComments.swift:244`
+
+### recordings (4 types)
+
+- CommentsService: `Backend/Comments/CommentsService.swift:58`
+- LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:68`
+- SongCopies: `Backend/Duplicates/SongCopies.swift:5`
+- VersionDuplicates: `Core/Albums/VersionDuplicates.swift:41`
+
+### refuseMatches (2 types)
+
+- CommentsService: `Backend/Comments/CommentsService.swift:45`
+- SongComments: `Views/NowPlaying/SongComments.swift:393`
 
 ### replies (2 types)
 
-- CommentsService: `Backend/Comments/CommentsService.swift:37`
+- CommentsService: `Backend/Comments/CommentsService.swift:78`
 - SongComment: `Views/NowPlaying/SongComments.swift:14`
 
 ### report (6 types)
 
-- CommentsService: `Backend/Comments/CommentsService.swift:65`
+- CommentsService: `Backend/Comments/CommentsService.swift:106`
 - CreateService: `Backend/Create/CreateService.swift:484`
 - PlainReason: `Core/Playback/PlainReason.swift:12`
 - SavedFiles: `Backend/SavedData/SavedFile.swift:45`
 - SocialReportStore: `Views/Social/SocialReportStore.swift:18`
-- SongComments: `Views/NowPlaying/SongComments.swift:308`
+- SongComments: `Views/NowPlaying/SongComments.swift:316`
 
-### song (22 types)
+### seen (2 types)
+
+- CommentNotice: `Core/Comments/CommentNotice.swift:21`
+- CommentsService: `Backend/Comments/CommentsService.swift:66`
+
+### song (23 types)
 
 - BackroomLink: `Core/Create/BackroomLink.swift:23`
-- CommentsService: `Backend/Comments/CommentsService.swift:13`
+- CommentMatchOption: `Core/Comments/CommentMatch.swift:15`
+- CommentsService: `Backend/Comments/CommentsService.swift:50`
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:35`, `Views/Shared/ExplicitBadge.swift:39`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:143`
 - LibrarySongRow: `Views/Library/LibraryHome.swift:483`

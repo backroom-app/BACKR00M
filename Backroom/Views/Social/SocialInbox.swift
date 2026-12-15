@@ -76,6 +76,8 @@ struct SocialInbox: View {
                         .opacity(focusingRecap ? 0.25 : 1)
                     }
                 }
+                CommentNoticeRows()
+                    .opacity(focusingRecap ? 0.25 : 1)
                 ForEach(SocialSample.reactionDays) { day in
                     Text(day.title)
                         .font(.subheadline.weight(.semibold))
