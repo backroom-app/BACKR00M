@@ -201,7 +201,7 @@ def widened(before, after):
     for m in ACCESS.finditer(before):
         if before[:m.start()] + before[m.end():] == after:
             prefix = "\n".join(l for l in before[:m.start()].split("\n") if not l.strip().startswith("//"))
-            if "{" not in prefix and "=" not in prefix and "(" not in re.sub(r"@\w+(\([^)]*\))?", "", prefix):
+            if "{" not in prefix and "=" not in prefix and "(" not in re.sub(r"@\w+(\([^)]*\))?|nonisolated\(unsafe\)", "", prefix):
                 return True
     return False
 
