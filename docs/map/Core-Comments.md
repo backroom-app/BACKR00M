@@ -615,7 +615,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryEditUndo: `Core/History/LibraryEditUndo.swift:20`
 - LibraryOperation: `Core/History/HistoryModels.swift:93`
 - LibraryPin: `Core/Library/LibraryPinList.swift:16`
-- ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:57`
+- ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:68`
 - PlayedSource: `Core/Playback/PlayedSource.swift:13`
 - PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:5`
 - PlaylistHistoryModel.VersionLine: `Core/History/PlaylistHistoryModel.swift:8`
@@ -665,7 +665,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentNotice: `Core/Comments/CommentNotice.swift:36`
 - CommentNoticeText: `Core/Comments/CommentNotice.swift:48`
 - ImportPace: `Core/Import/ImportPace.swift:84`
-- NetworkLedger: `Core/History/NetworkLedger.swift:43`
+- NetworkLedger: `Core/History/NetworkLedger.swift:51`
 - PlaylistHistoryModel.VersionLine: `Core/History/PlaylistHistoryModel.swift:6`
 - SearchView.LyricHit: `Views/Search/SearchView+Lyrics.swift:8`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:140`
@@ -700,7 +700,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CoverShade: `Core/Library/AlbumOrder.swift:73`
 - DownloadFailure: `Core/Downloads/DownloadJobSnapshot.swift:7`
 - InitialLetter: `Core/Shared/InitialLetter.swift:6`
-- ModuleReview: `Core/Modules/ModuleReview.swift:16`
+- ModuleReview: `Core/Modules/ModuleReview.swift:15`
 - PlayedSources: `Backend/Playback/PlayedSources.swift:17`
 - ProfileColor: `Core/Models/ProfileColor.swift:8`
 - SessionPlaceSteps.Failure: `Core/History/SessionPlaceSteps.swift:18`

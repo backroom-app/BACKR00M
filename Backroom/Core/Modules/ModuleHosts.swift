@@ -1,41 +1,80 @@
 import Foundation
 
-enum ModuleHosts: Hashable, Sendable {
-    case loading
-    case any
-    case only(Set<String>)
-
-    static func declared(_ entries: [String]?) -> ModuleHosts {
-        guard let entries else { return .any }
-        return .only(Set(entries.compactMap(entry)))
+enum ModuleHosts {
+    enum Listed: Equatable, Sendable {
+        case hosts([String])
+        case missing
+        case notAServer(String)
     }
 
-    func allows(_ url: URL) -> Bool {
-        guard let scheme = url.scheme?.lowercased(), scheme == "https" || scheme == "http",
-              let host = url.host.map(Self.plain), !host.isEmpty else { return false }
-        switch self {
-        case .loading: return false
-        case .any: return true
-        case .only(let listed):
-            if listed.contains(host) { return true }
-            return listed.contains { $0.hasPrefix("*.") && (host == $0.dropFirst(2) || host.hasSuffix($0.dropFirst(1))) }
+    static let missingList = "It doesn't list the servers it talks to. Its maker needs to add them (hosts in the module)."
+
+    static func listed(_ raw: Any?) -> Listed {
+        guard let raw else { return .missing }
+        guard let entries = raw as? [Any] else { return .notAServer(String(describing: raw)) }
+        var hosts: [String] = []
+        for entry in entries {
+            guard let text = entry as? String, let host = name(text) else { return .notAServer(String(describing: entry)) }
+            if !hosts.contains(host) { hosts.append(host) }
+        }
+        return .hosts(hosts)
+    }
+
+    static func loadProblem(_ listed: Listed) -> String? {
+        switch listed {
+        case .hosts: nil
+        case .missing: missingList
+        case .notAServer(let entry): "Its server list has \"\(entry)\", which isn't a server name like api.example.com."
         }
     }
 
-    func passes(_ address: URL) -> URL? {
-        allows(address) ? address : nil
+    static func name(_ text: String) -> String? {
+        var host = text.lowercased()
+        if host.hasSuffix(".") { host.removeLast() }
+        guard !host.isEmpty, host.count <= 253 else { return nil }
+        let labels = host.split(separator: ".", omittingEmptySubsequences: false)
+        guard labels.count >= 2 else { return nil }
+        for label in labels {
+            guard (1...63).contains(label.count), label.first != "-", label.last != "-",
+                  label.unicodeScalars.allSatisfy({ allowed.contains($0) }) else { return nil }
+        }
+        guard let last = labels.last, last.unicodeScalars.contains(where: { letters.contains($0) }) else { return nil }
+        return host
     }
 
-    func scrubbed(_ value: Any?) -> Any? {
+    static func allows(_ url: URL, hosts: [String]) -> Bool {
+        guard let parts = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              let scheme = parts.scheme?.lowercased(), let usual = usualPort[scheme],
+              parts.user == nil, parts.password == nil,
+              let raw = parts.percentEncodedHost, !raw.contains("%"),
+              let host = name(raw) else { return false }
+        if let port = parts.port, port != usual { return false }
+        return hosts.compactMap(name).contains(host)
+    }
+
+    static func allowsRedirect(from: URL, to: URL, hosts: [String]) -> Bool {
+        if from.scheme?.lowercased() == "https", to.scheme?.lowercased() != "https" { return false }
+        return allows(to, hosts: hosts)
+    }
+
+    static func talksTo(_ hosts: [String]) -> String {
+        hosts.isEmpty ? "No servers" : hosts.sorted().joined(separator: ", ")
+    }
+
+    static func passes(_ address: URL, hosts: [String]) -> URL? {
+        allows(address, hosts: hosts) ? address : nil
+    }
+
+    static func scrubbed(_ value: Any?, hosts: [String]) -> Any? {
         switch value {
         case let text as String:
-            guard Self.looksLikeAddress(text) else { return text }
-            guard let url = URL(string: text.trimmingCharacters(in: .whitespacesAndNewlines)), allows(url) else { return "" }
+            guard looksLikeAddress(text) else { return text }
+            guard let url = URL(string: text.trimmingCharacters(in: .whitespacesAndNewlines)), allows(url, hosts: hosts) else { return "" }
             return text
         case let list as [Any]:
-            return list.map { scrubbed($0) ?? NSNull() }
+            return list.map { scrubbed($0, hosts: hosts) ?? NSNull() }
         case let fields as [String: Any]:
-            return fields.mapValues { scrubbed($0) ?? NSNull() }
+            return fields.mapValues { scrubbed($0, hosts: hosts) ?? NSNull() }
         default:
             return value
         }
@@ -46,38 +85,35 @@ enum ModuleHosts: Hashable, Sendable {
         return start.hasPrefix("http://") || start.hasPrefix("https://") || start.hasPrefix("//")
     }
 
-    var isOpen: Bool { self == .any }
-
-    var shown: [String] {
-        guard case .only(let listed) = self else { return [] }
-        return listed.sorted()
+    static func refusal(_ url: URL) -> String {
+        "fetch: \(url.host ?? url.absoluteString) isn't one of this module's servers"
     }
 
-    var talksTo: String {
-        switch self {
-        case .loading: "Not loaded yet"
-        case .any: "Any server"
-        case .only(let listed): listed.isEmpty ? "No servers" : shown.joined(separator: ", ")
-        }
+    private static let usualPort = ["https": 443, "http": 80]
+    private static let letters = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyz")
+    private static let allowed = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyz0123456789-")
+}
+
+enum ModuleHostConsent {
+    static let prefix = "AMRModuleHostsAllowed.v1."
+    static let ourAddress = "https://raw.githubusercontent.com/backroom-app/"
+
+    static func key(for address: String) -> String {
+        prefix + address
     }
 
-    var installNote: String? {
-        isOpen ? "It didn't list the servers it uses, so it can reach any server." : nil
+    static func verified(_ address: String) -> Bool {
+        address.hasPrefix(ourAddress)
     }
 
-    private static func plain(_ host: String) -> String {
-        var name = host.lowercased()
-        while name.hasSuffix(".") { name.removeLast() }
-        return name
+    static func asks(declared: [String], allowed: [String]?, verified: Bool, automatic: Bool) -> [String] {
+        if verified, automatic, allowed == nil { return [] }
+        let known = allowed ?? []
+        return declared.filter { !known.contains($0) }
     }
 
-    private static func entry(_ raw: String) -> String? {
-        let name = plain(raw.trimmingCharacters(in: .whitespaces))
-        let domain = name.hasPrefix("*.") ? String(name.dropFirst(2)) : name
-        let labels = domain.split(separator: ".", omittingEmptySubsequences: false)
-        guard labels.count >= 2,
-              labels.allSatisfy({ !$0.isEmpty && $0.unicodeScalars.allSatisfy { $0.isASCII && (CharacterSet.alphanumerics.contains($0) || $0 == "-") } })
-        else { return nil }
-        return name
+    static func reachable(declared: [String], allowed: [String]?) -> [String] {
+        let known = allowed ?? []
+        return declared.filter { known.contains($0) }
     }
 }

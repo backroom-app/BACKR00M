@@ -296,7 +296,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### adding (3 types)
 
-- NetworkLedger: `Core/History/NetworkLedger.swift:23`
+- NetworkLedger: `Core/History/NetworkLedger.swift:31`
 - PastRecaps: `Core/Stats/WeeklyRecapNotice.swift:33`
 - SocialReports: `Core/Models/SocialReport.swift:50`
 
@@ -481,7 +481,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CoverShade: `Core/Library/AlbumOrder.swift:73`
 - DownloadFailure: `Core/Downloads/DownloadJobSnapshot.swift:7`
 - InitialLetter: `Core/Shared/InitialLetter.swift:6`
-- ModuleReview: `Core/Modules/ModuleReview.swift:16`
+- ModuleReview: `Core/Modules/ModuleReview.swift:15`
 - PlayedSources: `Backend/Playback/PlayedSources.swift:17`
 - ProfileColor: `Core/Models/ProfileColor.swift:8`
 - SessionPlaceSteps.Failure: `Core/History/SessionPlaceSteps.swift:18`
@@ -528,6 +528,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - WeeklyRecapData.Album: `Core/Stats/WeeklyRecapData.swift:8`
 - WeeklyRecapData.Artist: `Core/Stats/WeeklyRecapData.swift:19`
 - WeeklyRecapData.Track: `Core/Stats/WeeklyRecapData.swift:14`
+
+### prefix (2 types)
+
+- ModuleHostConsent: `Core/Modules/ModuleHosts.swift:98`
+- WeeklyRecapNotice: `Core/Stats/WeeklyRecapNotice.swift:4`
 
 ### range (3 types)
 
@@ -637,7 +642,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel.Snapshot: `Views/Album/LocalAlbumView.swift:17`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:10`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:25`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:353`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:390`
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:249`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
 - SearchService: `Backend/Search/SearchService.swift:366`

@@ -110,6 +110,7 @@ scripts/no-secret-in-settings.sh
 scripts/tests/no-secret-in-settings.test.sh
 scripts/create-own-session.sh
 scripts/tests/create-own-session.test.sh
+scripts/tests/module-server-lock.test.sh
 scripts/tests/module-secret-field.test.sh
 scripts/tests/lantern.test.sh
 scripts/lantern-one-path.sh

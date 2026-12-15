@@ -165,10 +165,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SealedPlace: `Core/Store/SealedPlace.swift:18`
 - Store: `Backend/Store/Cache.swift:204`
 
-### answer (3 types)
+### answer (4 types)
 
 - ArtistPhotos: `Backend/Search/ArtistPhotos.swift:130`
 - BoundedFetch: `Backend/Support/BoundedFetch.swift:14`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:19`
 - Store: `Backend/Store/Cache.swift:123`
 
 ### cached (10 types)
@@ -306,7 +307,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryChunks: `Backend/History/HistoryChunks.swift:64`
 - ImageStore: `Backend/Artwork/ImageStore.swift:204`
 - LibraryState: `Backend/State/LibraryStateFiles.swift:17`
-- ModuleEngine: `Backend/Modules/ModuleEngine.swift:480`
+- ModuleEngine: `Backend/Modules/ModuleEngine.swift:486`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:49`
 - OwnCopies: `Backend/Downloads/OwnCopies.swift:26`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:54`

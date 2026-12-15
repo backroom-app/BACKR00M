@@ -303,7 +303,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:115`
 - LibraryChangesView.ChangeDay: `Views/History/LibraryChangesView.swift:28`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:107`, `Backend/History/LibraryLedger.swift:111`
-- ModuleReview: `Core/Modules/ModuleReview.swift:14`
+- ModuleReview: `Core/Modules/ModuleReview.swift:13`
 
 ### chosen (2 types)
 
@@ -424,8 +424,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - Covers: `Backend/Artwork/Covers.swift:35`
 - SongCover: `Core/Artwork/SongCover.swift:92`
 
-### listed (2 types)
+### listed (3 types)
 
+- ModuleHosts: `Core/Modules/ModuleHosts.swift:12`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:54`
 - RegistryPrune: `Core/Artwork/RegistryPrune.swift:9`
 
@@ -526,7 +527,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricVideoRenderer: `Backend/Artwork/LyricVideoRenderer.swift:8`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:14`
 - MosaicArtworkView: `Views/Library/PlaylistsView.swift:219`
-- NetworkLedger: `Core/History/NetworkLedger.swift:63`
+- NetworkLedger: `Core/History/NetworkLedger.swift:72`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:112`
 - RealFFT: `Backend/Clean/CleanAudio.swift:114`
 - ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:59`

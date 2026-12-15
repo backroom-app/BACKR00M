@@ -2209,11 +2209,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackdropTuning: `Views/NowPlaying/BackdropTuning.swift:103`
 - BackdropUniforms: `Views/NowPlaying/BackdropEngine.swift:19`
 
-### bytes (8 types)
+### bytes (9 types)
 
 - BackdropBlurMask: `Views/NowPlaying/BackdropBlurMask.swift:40`
 - DuplicateFinder.Copy: `Core/Duplicates/DuplicateFinder.swift:8`
 - DuplicateLibrary.Info: `Backend/Duplicates/DuplicateLibrary.swift:10`
+- ModuleFetchReply: `Backend/Modules/ModuleHostScripts.swift:6`
 - NetworkHost: `Core/History/NetworkLedger.swift:16`
 - NetworkVisit: `Core/History/NetworkLedger.swift:7`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:110`
@@ -2589,11 +2590,11 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - DefaultModules: `Core/Modules/DefaultModules.swift:37`
 - DefaultModules.Plan: `Core/Modules/DefaultModules.swift:10`
-- HangStack: `App/BackroomApp.swift:404`
+- HangStack: `App/BackroomApp.swift:405`
 - MCUIMiniSwipe: `Views/MCUIHost/MCUIMount.swift:126`
 - MiniBarLoading: `Views/NowPlaying/PopupBar.swift:68`
 - MiniBarMenu: `Views/NowPlaying/PlaybackMenuContent.swift:270`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:180`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:212`
 
 ### isActive (5 types)
 
@@ -2653,10 +2654,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SelectionMark: `Views/Trackers/ArtistCatalogView.swift:778`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:5`
 
-### isOpen (5 types)
+### isOpen (4 types)
 
 - ChoreographedBackdrop: `Views/NowPlaying/ChoreographedBackdrop.swift:17`
-- ModuleHosts: `Core/Modules/ModuleHosts.swift:49`
 - NowPlayingScreen: `Views/NowPlaying/NativeNowPlaying.swift:125`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:64`
 - SessionFolds: `Core/History/PlaySessions.swift:168`
@@ -3048,7 +3048,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:157`
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:127`
 - FlightVideoPrewarm: `Views/NowPlaying/FlightVideo.swift:15`
-- ModuleEngine: `Backend/Modules/ModuleEngine.swift:362`
+- ModuleEngine: `Backend/Modules/ModuleEngine.swift:371`
 - NowPlayingArtworkStore: `Backend/Artwork/NowPlayingArtwork.swift:104`
 - PageSwipeHaptic: `Views/Shared/SwipePager.swift:325`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:42`
@@ -3187,7 +3187,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### run (13 types)
 
-- AMRFileListDump: `App/BackroomApp.swift:305`
+- AMRFileListDump: `App/BackroomApp.swift:306`
 - BackdropDump: `Views/NowPlaying/NativeBackdrop.swift:127`
 - BackroomShareTile: `Views/Social/SongShareSheet.swift:195`
 - CleanBook: `Core/Clean/CleanRun.swift:42`
@@ -3286,7 +3286,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricVideoRenderer: `Backend/Artwork/LyricVideoRenderer.swift:8`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:14`
 - MosaicArtworkView: `Views/Library/PlaylistsView.swift:219`
-- NetworkLedger: `Core/History/NetworkLedger.swift:63`
+- NetworkLedger: `Core/History/NetworkLedger.swift:72`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:112`
 - RealFFT: `Backend/Clean/CleanAudio.swift:114`
 - ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:59`

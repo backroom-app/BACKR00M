@@ -221,6 +221,7 @@ struct BackroomApp: App {
                     .preferredColorScheme(.dark)
                     .emptiedFolderAlert()
                     .duplicateOffer()
+                    .moduleServersAsk()
                     .fullScreenCover(isPresented: $showOnboarding, onDismiss: {
                         guard tourAfterFirstLaunch else { return }
                         TourController.shared.start()

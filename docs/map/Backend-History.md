@@ -4,7 +4,7 @@ Folder `Backroom/Backend/History`: 14 files, 25 types, 177 members (not private)
 
 Uses types from: Core-History (69), Backend-SavedData (10), Backend-Library (6), Backend-Work (6), Core-Shared (6), Core-Stats (6), Core-Library (4), Backend-Playback (3), Backend-Settings (3), Backend-Store (3), Backend-State (2), Core-Models (2), Backend-Artwork (1), Core-Search (1), Views-Shared (1).
 
-Its types are used from: Views-History (21), Backend-Playback (3), Views-Settings (3), Views-Social (2), Views-Stats (2), Backend-Library (1), Backend-State (1), Views-NowPlaying (1).
+Its types are used from: Views-History (21), Backend-Playback (3), Views-Settings (3), Views-Social (2), Views-Stats (2), Backend-Library (1), Backend-Modules (1), Backend-State (1), Views-NowPlaying (1).
 
 ## Files
 
@@ -214,7 +214,7 @@ Cases: complete, needs, broken
 
 Declared: `Backend/History/RoadPacks.swift:6`
 
-Used by 4 files: `Backend/History/PlaceLookupStore.swift` 1, `Views/History/HistoryMapPieces.swift` 1, `Views/History/HistoryMapView.swift` 1, `Views/Settings/BackendSettingsView.swift` 1
+Used by 5 files: `Backend/History/PlaceLookupStore.swift` 1, `Backend/Modules/ModuleEngine.swift` 2, `Views/History/HistoryMapPieces.swift` 1, `Views/History/HistoryMapView.swift` 1, `Views/Settings/BackendSettingsView.swift` 1
 
 Uses: DatabaseStore, HistoryStore, NetworkLedger, NetworkPath, NetworkVisit, OverpassRoads, PlaceNames, RecordingPick.Result, RoadLimits, RoadPacks, RoadPacks.Problem, RoadSegment, RoadTile, SavedFile, SavedFolder, Work
 
@@ -534,7 +534,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:115`
 - LibraryChangesView.ChangeDay: `Views/History/LibraryChangesView.swift:28`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:107`, `Backend/History/LibraryLedger.swift:111`
-- ModuleReview: `Core/Modules/ModuleReview.swift:14`
+- ModuleReview: `Core/Modules/ModuleReview.swift:13`
 
 ### chunk (4 types)
 
@@ -807,7 +807,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### month (2 types)
 
 - LibraryLedger: `Backend/History/LibraryLedger.swift:76`
-- NetworkLedger: `Core/History/NetworkLedger.swift:49`
+- NetworkLedger: `Core/History/NetworkLedger.swift:57`
 
 ### moved (7 types)
 
@@ -923,7 +923,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryChunks: `Backend/History/HistoryChunks.swift:64`
 - ImageStore: `Backend/Artwork/ImageStore.swift:204`
 - LibraryState: `Backend/State/LibraryStateFiles.swift:17`
-- ModuleEngine: `Backend/Modules/ModuleEngine.swift:480`
+- ModuleEngine: `Backend/Modules/ModuleEngine.swift:486`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:49`
 - OwnCopies: `Backend/Downloads/OwnCopies.swift:26`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:54`

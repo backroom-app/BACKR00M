@@ -17,14 +17,15 @@ final class ModuleEngine {
         var nextTimerID = 1
         var isStopped = false
         var lastException: String?
-        let hosts: Locked<ModuleHosts>
+        var name = ""
+        var hosts: [String] = [] {
+            didSet { redirects.hosts.set(hosts) }
+        }
+        let redirects = ModuleRedirects()
         let session: URLSession
 
         init() {
-            let hosts = Locked<ModuleHosts>(.loading)
-            self.hosts = hosts
-            session = URLSession(configuration: ModuleEngine.moduleFetchConfiguration,
-                                 delegate: ModuleRedirectGuard(hosts: hosts), delegateQueue: nil)
+            session = URLSession(configuration: ModuleEngine.moduleFetchConfiguration, delegate: redirects, delegateQueue: nil)
         }
 
         func stop() {
@@ -103,19 +104,20 @@ final class ModuleEngine {
                 }
                 return
             }
-            guard namespace?.hosts.current.allows(url) == true else {
-                Work.onMain {
-                    callbackBox.value.call(withArguments: [
-                        "fetch: this module didn't list that server" as NSString, NSNull(),
-                    ])
-                }
-                return
-            }
-            guard namespace?.isStopped == false else {
+            guard let namespace, !namespace.isStopped else {
                 Work.onMain {
                     callbackBox.value.call(withArguments: [
                         "fetch: the module was removed" as NSString, NSNull(),
                     ])
+                }
+                return
+            }
+            let name = namespace.name
+            let host = url.host?.lowercased() ?? urlString
+            guard ModuleHosts.allows(url, hosts: namespace.hosts) else {
+                Work.onMain {
+                    if !name.isEmpty { NetworkActivity.shared.record(host: host, purpose: NetworkLedger.refused(name)) }
+                    callbackBox.value.call(withArguments: [ModuleHosts.refusal(url) as NSString, NSNull()])
                 }
                 return
             }
@@ -124,6 +126,9 @@ final class ModuleEngine {
                 Work.onMain {
                     switch answer {
                     case .success(let reply):
+                        if !name.isEmpty {
+                            NetworkActivity.shared.record(host: host, purpose: NetworkLedger.module(name), bytes: reply.bytes)
+                        }
                         callbackBox.value.call(withArguments: [NSNull(), reply.meta as NSString, reply.body as NSString])
                     case .failure(let error):
                         callbackBox.value.call(withArguments: ["fetch failed: \(error.localizedDescription)" as NSString, NSNull()])
@@ -346,6 +351,10 @@ final class ModuleEngine {
         }
         module.runtime.prefix = prefix
         module.runtime.settingNamespace = Self.settingNamespace(of: module.info)
+        module.runtime.name = module.info.name
+        module.runtime.hosts = ModuleHostConsent.reachable(
+            declared: module.info.hosts,
+            allowed: FileDefaults.shared.stringArray(forKey: ModuleHostConsent.key(for: module.info.sourceURL.absoluteString)))
         moduleObjects[moduleID] = module.object
         runtimes.updateValue(module.runtime, forKey: moduleID)?.stop()
         return module.info
@@ -416,6 +425,11 @@ final class ModuleEngine {
         }
         let name = result.text("name") ?? moduleID
         let type = result.text("type")
+        let listed = ModuleHosts.listed(result.property("hosts")?.toArray())
+        if let problem = ModuleHosts.loadProblem(listed) {
+            throw ModuleError.loadFailed(problem)
+        }
+        guard case .hosts(let hosts) = listed else { throw ModuleError.loadFailed(ModuleHosts.missingList) }
         let capabilities = Self.capabilities(of: result)
 
         if type == "MODULE", !capabilities.contains("search") {
@@ -434,8 +448,6 @@ final class ModuleEngine {
             throw ModuleError.loadFailed("\(name): an artwork module must export `getAnimatedArtwork` or `getAnimatedArtistArtwork`.")
         }
 
-        let hosts = ModuleHosts.declared(Self.declaredHosts(result.objectForKeyedSubscript("hosts")))
-        namespace.hosts.set(hosts)
         let info = ModuleInfo(
             moduleID: moduleID,
             name: name,
@@ -448,12 +460,6 @@ final class ModuleEngine {
             hosts: hosts
         )
         return Prepared(info: info, object: result, runtime: namespace)
-    }
-
-    private static func declaredHosts(_ value: JSValue?) -> [String]? {
-        guard let value, !value.isUndefined, !value.isNull else { return nil }
-        guard value.isArray else { return [] }
-        return (value.toArray() ?? []).compactMap { $0 as? String }
     }
 
     private static func capabilities(of object: JSValue) -> [String] {
@@ -503,6 +509,10 @@ final class ModuleEngine {
 
     func isInstalled(_ moduleID: String) -> Bool {
         moduleObjects[moduleID] != nil
+    }
+
+    func reachableHosts(_ moduleID: String) -> [String] {
+        runtimes[moduleID]?.hosts ?? []
     }
 
     static func unwrapModuleScript(_ script: String) -> String {
@@ -581,14 +591,14 @@ final class ModuleEngine {
 
     func searchTracks(moduleID: String, query: String, limit: Int = 25) async throws -> [ModuleTrack] {
         let result = try await call("searchTracks", moduleID: moduleID, args: [query, limit])
-        return Self.rows(hosts(moduleID).scrubbed(result.property("tracks")?.toArray())).compactMap { Self.decodeTrack($0) }
+        return Self.rows(result.property("tracks")?.toArray()).compactMap { Self.decodeTrack($0) }
     }
 
     func streamURL(moduleID: String, trackID: String) async throws -> ModuleStreamResult {
         let object = try moduleObject(moduleID)
         let requested = quality(moduleID, object)
         let result = try await call("getTrackStreamUrl", moduleID: moduleID, args: [trackID, requested])
-        guard let url = result.text("streamUrl").flatMap(Self.webURL).flatMap(hosts(moduleID).passes) else {
+        guard let url = result.text("streamUrl").flatMap(Self.webURL) else {
             throw ModuleError.noStream("Module returned no usable stream URL.")
         }
         let echoed = result.objectForKeyedSubscript("track")
@@ -611,7 +621,7 @@ final class ModuleEngine {
         let requested = quality(moduleID, object)
         let result = try await call("getTrackDownloadUrl", moduleID: moduleID, args: [trackID, requested])
         for key in ["downloadUrl", "streamUrl"] {
-            if let url = result.text(key).flatMap(Self.webURL).flatMap(hosts(moduleID).passes) {
+            if let url = result.text(key).flatMap(Self.webURL) {
                 return url
             }
         }
@@ -619,11 +629,7 @@ final class ModuleEngine {
     }
 
     func callAny(moduleID: String, method name: String, args: [Any]) async throws -> Any? {
-        hosts(moduleID).scrubbed(Self.plainValue(try await call(name, moduleID: moduleID, args: args)))
-    }
-
-    private func hosts(_ moduleID: String) -> ModuleHosts {
-        runtimes[moduleID]?.hosts.current ?? .loading
+        Self.plainValue(try await call(name, moduleID: moduleID, args: args))
     }
 
     private static func plainValue(_ value: JSValue) -> Any? {
@@ -712,7 +718,7 @@ final class ModuleEngine {
 
     func text(moduleID: String, key: String) -> String? {
         guard let value = moduleObjects[moduleID]?.objectForKeyedSubscript(key), value.isString else { return nil }
-        return hosts(moduleID).scrubbed(value.toString()) as? String
+        return value.toString()
     }
 
     private func moduleObject(_ moduleID: String) throws -> JSValue {
@@ -792,6 +798,17 @@ final class ModuleEngine {
     }
 }
 
+final class ModuleRedirects: NSObject, URLSessionTaskDelegate, Sendable {
+    let hosts = Locked<[String]>([])
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest) async -> URLRequest? {
+        guard let from = task.currentRequest?.url ?? response.url, let to = request.url,
+              ModuleHosts.allowsRedirect(from: from, to: to, hosts: hosts.current) else { return nil }
+        return request
+    }
+}
+
 enum ModuleError: LocalizedError, ListenerFacingError {
     case notInstalled(String)
     case loadFailed(String)
@@ -807,24 +824,5 @@ enum ModuleError: LocalizedError, ListenerFacingError {
         case .methodMissing(let name): "Module doesn't implement \(name)."
         case .noStream(let message): message
         }
-    }
-}
-
-private final class ModuleRedirectGuard: NSObject, URLSessionTaskDelegate, Sendable {
-    let hosts: Locked<ModuleHosts>
-
-    init(hosts: Locked<ModuleHosts>) {
-        self.hosts = hosts
-    }
-
-    func urlSession(_ session: URLSession, task: URLSessionTask,
-                    willPerformHTTPRedirection response: HTTPURLResponse,
-                    newRequest request: URLRequest,
-                    completionHandler: @escaping @Sendable (URLRequest?) -> Void) {
-        guard let url = request.url, hosts.current.allows(url) else {
-            completionHandler(nil)
-            return
-        }
-        completionHandler(request)
     }
 }

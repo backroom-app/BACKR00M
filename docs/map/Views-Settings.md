@@ -1,8 +1,8 @@
 # Views-Settings
 
-Folder `Backroom/Views/Settings`: 12 files, 26 types, 76 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Views/Settings`: 13 files, 26 types, 76 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (36), Core-Shared (35), Backend-Search (12), Core-Import (10), Backend-Import (8), Backend-Modules (8), Views-Album (6), Backend-Create (5), Backend-Settings (5), Backend-State (5), Backend-AudioFiles (3), Backend-History (3), Backend-Library (3), Backend-Work (3), Core-Models (3), Debug (3), Backend-Artwork (2), Backend-Clean (2), Backend-LastFM (2), Backend-Playback (2), Core-History (2), App (1), Core-Library (1), Views-Create (1), Views-History (1), Views-Social (1).
+Uses types from: Views-Shared (37), Core-Shared (35), Backend-Search (12), Core-Import (10), Backend-Modules (9), Backend-Import (8), Views-Album (6), Backend-Create (5), Backend-Settings (5), Backend-State (5), Backend-AudioFiles (3), Backend-History (3), Backend-Library (3), Backend-Work (3), Core-Models (3), Debug (3), Backend-Artwork (2), Backend-Clean (2), Backend-LastFM (2), Backend-Playback (2), Core-History (2), App (1), Core-Library (1), Core-Modules (1), Views-Create (1), Views-History (1), Views-Social (1).
 
 Its types are used from: Views-QueueTab (4), Views-Library (3), Debug (2), Views-Album (2), Views-Onboarding (2), Backend-Library (1), Backend-Playback (1), Views-Create (1), Views-Stats (1), Views-Trackers (1).
 
@@ -16,6 +16,7 @@ Its types are used from: Views-QueueTab (4), Views-Library (3), Debug (2), Views
 - `Views/Settings/ImportLibraryView.swift`: ImportLibrarySheet, ImportLibraryView
 - `Views/Settings/LegalView.swift`: LegalDoc, LegalDocView, LegalLine, LegalListView
 - `Views/Settings/ModuleReviewSheet.swift`: ModuleReviewSheet
+- `Views/Settings/ModuleServersAsk.swift`: View (extension)
 - `Views/Settings/ModulesView.swift`: ModuleInfo (extension), ModuleRole (extension), ModulesScreen, ModulesView
 - `Views/Settings/RoadmapView.swift`: RoadmapView
 - `Views/Settings/SettingRow.swift`: RowChevron, SettingRow, SettingsArtRow, SettingsArtRow (extension), SettingsSongRow, SettingsSongRow (extension)
@@ -209,7 +210,7 @@ Uses: Design, Design.List, Design.Space, LegalDoc, LegalDocView, LegalLine, Trai
 
 Declared: `Views/Settings/ModuleReviewSheet.swift:3`
 
-Used by 1 files: `Views/Settings/ModulesView.swift` 1
+Used by 2 files: `Views/Settings/ModuleServersAsk.swift` 1, `Views/Settings/ModulesView.swift` 1
 
 Uses: Design, Design.Space, ModuleRegistry, ModuleRegistry.PendingModule, SheetBottomStack, TrailingSwipeMarker.View
 
@@ -223,7 +224,7 @@ Declared: `Views/Settings/ModulesView.swift:13`
 
 Used by 1 files: `Views/Settings/BackendSettingsView.swift` 1
 
-Uses: Design, Design.List, Design.Space, DestructiveButton, ErrorNotice, GlassField, GlassFieldBox, ListActionSection, ModSettings, ModuleEngine, ModuleInfo, ModuleRegistry, ModuleRegistry.CatalogEntry, ModuleRegistry.PendingModule, ModuleReviewSheet, ModuleRole, ModuleRoles, ModuleSetting, ModulesView, SearchService.Section, TopBarButton, TrailingSwipeMarker.View
+Uses: Design, Design.List, Design.Space, DestructiveButton, ErrorNotice, GlassField, GlassFieldBox, ListActionSection, ModSettings, ModuleEngine, ModuleHosts, ModuleInfo, ModuleRegistry, ModuleRegistry.CatalogEntry, ModuleRegistry.PendingModule, ModuleReviewSheet, ModuleRole, ModuleRoles, ModuleSetting, ModulesView, SearchService.Section, TopBarButton, TrailingSwipeMarker.View
 
 - `init(onContentHeight: ((Double) -> Void)? = nil, focusRequest: Int = 0)` (Views/Settings/ModulesView.swift:28)
 - `var body: some View` (Views/Settings/ModulesView.swift:41)
@@ -234,7 +235,7 @@ Declared: `Views/Settings/ModulesView.swift:3`
 
 Used by 2 files: `Backend/Library/OfflineDownloadManager.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 1
 
-Uses: Design, Design.List, Design.Space, DestructiveButton, ErrorNotice, GlassField, GlassFieldBox, ListActionSection, ModSettings, ModuleEngine, ModuleInfo, ModuleRegistry, ModuleRegistry.CatalogEntry, ModuleRegistry.PendingModule, ModuleReviewSheet, ModuleRole, ModuleRoles, ModuleSetting, ModulesScreen, SearchService.Section, TopBarButton, TrailingSwipeMarker.View
+Uses: Design, Design.List, Design.Space, DestructiveButton, ErrorNotice, GlassField, GlassFieldBox, ListActionSection, ModSettings, ModuleEngine, ModuleHosts, ModuleInfo, ModuleRegistry, ModuleRegistry.CatalogEntry, ModuleRegistry.PendingModule, ModuleReviewSheet, ModuleRole, ModuleRoles, ModuleSetting, ModulesScreen, SearchService.Section, TopBarButton, TrailingSwipeMarker.View
 
 - `var body: some View` (Views/Settings/ModulesView.swift:4)
 
@@ -353,8 +354,9 @@ Extended in: `Views/Settings/ModulesView.swift:242`
 
 ### View (a system type)
 
-Extended in: `Views/Settings/TrimManagerView.swift:369`
+Extended in: `Views/Settings/ModuleServersAsk.swift:3`, `Views/Settings/TrimManagerView.swift:369`
 
+- `func moduleServersAsk() -> some View` (Views/Settings/ModuleServersAsk.swift:4)
 
 ## Same name in several places
 
@@ -441,9 +443,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricSearchIndex: `Core/Lyrics/LyricMatch.swift:31`
 - SettingsSearch: `Views/Settings/BackendSettingsView.swift:540`
 
-### module (2 types)
+### module (3 types)
 
 - ModuleReviewSheet: `Views/Settings/ModuleReviewSheet.swift:4`
+- NetworkLedger: `Core/History/NetworkLedger.swift:23`
 - SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:88`
 
 ### onFile (2 types)
@@ -481,7 +484,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### roles (2 types)
 
 - ModuleInfo: `Views/Settings/ModulesView.swift:255`
-- ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:58`
+- ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:69`
 
 ### scope (2 types)
 

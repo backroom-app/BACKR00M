@@ -212,7 +212,7 @@ struct ModulesScreen: View {
         do {
             let info = try registry.install(module)
             if customURL.trimmingCharacters(in: .whitespacesAndNewlines) == module.url.absoluteString { customURL = "" }
-            message = ["Installed \(info.name).", info.hosts.installNote].compactMap { $0 }.joined(separator: " ")
+            message = "Installed \(info.name)."
         } catch {
             message = ErrorNotice.text(error)
         }
@@ -273,7 +273,7 @@ private struct ModuleSettingsView: View {
                 if let author = module.author, !author.isEmpty {
                     LabeledContent("Author", value: author)
                 }
-                LabeledContent("Talks To", value: module.hosts.talksTo)
+                LabeledContent("Talks To", value: ModuleHosts.talksTo(module.hosts))
                 if webPage(for: module.sourceURL) == nil {
                     LabeledContent("Source", value: "Built in")
                 }

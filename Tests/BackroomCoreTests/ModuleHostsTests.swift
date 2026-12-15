@@ -3,52 +3,139 @@ import Testing
 @testable import BackroomCore
 
 struct ModuleHostsTests {
-    private func url(_ text: String) -> URL { URL(string: text)! }
+    private static let apple = ["music.apple.com", "amp-api.music.apple.com"]
 
-    @Test func listedHostsOnly() {
-        let hosts = ModuleHosts.declared(["ws.audioscrobbler.com", "API.ListenBrainz.org."])
-        #expect(hosts.allows(url("https://ws.audioscrobbler.com/2.0/")), "a listed host is reached")
-        #expect(hosts.allows(url("https://api.listenbrainz.org/1/submit-listens")), "case and a trailing dot don't matter")
-        #expect(!hosts.allows(url("https://evil.example/collect?x=1")), "a host not on the list is refused")
-        #expect(!hosts.allows(url("https://ws.audioscrobbler.com.evil.example/")), "a name that only starts like a listed host is refused")
-        #expect(!hosts.allows(url("https://sub.ws.audioscrobbler.com/")), "a subdomain needs its own entry")
-        #expect(!hosts.allows(url("ftp://ws.audioscrobbler.com/")), "only web addresses")
+    private func allowed(_ text: String, _ hosts: [String] = apple) -> Bool {
+        guard let url = URL(string: text) else { return false }
+        return ModuleHosts.allows(url, hosts: hosts)
     }
 
-    @Test func subdomainEntries() {
-        let hosts = ModuleHosts.declared(["*.googlevideo.com"])
-        #expect(hosts.allows(url("https://rr3---sn-a.googlevideo.com/videoplayback")), "*. covers subdomains")
-        #expect(hosts.allows(url("https://googlevideo.com/")), "*. covers the domain itself")
-        #expect(!hosts.allows(url("https://notgooglevideo.com/")), "*. never matches a longer name")
+    @Test func aListIsReadAsServerNames() {
+        #expect(ModuleHosts.listed(["music.apple.com", "AMP-API.Music.Apple.com."]) == .hosts(Self.apple),
+                "names are kept lowercase, without the trailing dot")
+        #expect(ModuleHosts.listed([String]()) == .hosts([]), "a module may talk to no server")
+        #expect(ModuleHosts.listed(nil) == .missing, "no list at all is not an empty list")
+        #expect(ModuleHosts.loadProblem(.missing) == ModuleHosts.missingList, "a module without a list does not load")
+        #expect(ModuleHosts.loadProblem(.hosts(Self.apple)) == nil)
     }
 
-    @Test func badEntriesAllowNothing() {
-        let hosts = ModuleHosts.declared(["*", "*.com", "", "https://a.example/path", "a.example:8080", "user@a.example"])
-        #expect(hosts == .only([]), "wildcards, schemes, paths, ports and logins are not hosts")
-        #expect(!hosts.allows(url("https://a.example/")), "a list of only bad entries reaches nothing")
+    @Test func onlyExactServerNamesMayBeListed() {
+        for entry in ["*.apple.com", "1.2.3.4", "127.0.0.1", "::1", "[::1]", "localhost", "https://music.apple.com",
+                      "music.apple.com:8443", "music.apple.com/path", "music apple.com", "-bad.example.com", "", "2130706433", "0x7f000001"] {
+            #expect(ModuleHosts.listed([entry]) == .notAServer(entry), "\(entry) is not a server name")
+            #expect(ModuleHosts.name(entry) == nil, "\(entry) is not a server name")
+        }
+        #expect(ModuleHosts.listed(["music.apple.com", 42]) == .notAServer("42"), "one bad entry refuses the list")
+        #expect(ModuleHosts.loadProblem(.notAServer("*.apple.com"))?.contains("*.apple.com") == true,
+                "the problem names the entry")
     }
 
-    @Test func undeclaredAndLoading() {
-        #expect(ModuleHosts.declared(nil) == .any, "a module that lists no hosts is shown as reaching any server")
-        #expect(ModuleHosts.declared(nil).allows(url("https://anything.example/")), "until every module lists its hosts, an unlisted module keeps working")
-        #expect(!ModuleHosts.loading.allows(url("https://a.example/")), "nothing is fetched while a module is still loading")
-        #expect(!ModuleHosts.declared(nil).allows(url("file:///etc/passwd")), "even an unlisted module reaches only web addresses")
+    @Test func onlyTheListedServersAreReached() {
+        #expect(allowed("https://music.apple.com/us/album/1"))
+        #expect(allowed("http://music.apple.com/"))
+        #expect(allowed("https://amp-api.music.apple.com/v1/catalog/us/songs/1"))
+        #expect(!allowed("https://evil.example.net/steal"), "an unlisted server is refused")
+        #expect(!allowed("https://music.apple.com/", []), "an empty list reaches nothing")
     }
 
-    @Test func plainWords() {
-        #expect(ModuleHosts.declared(["b.example", "a.example"]).shown == ["a.example", "b.example"], "Talks to lists the hosts in order")
-        #expect(ModuleHosts.declared(nil).shown.isEmpty, "an unlisted module shows no hosts")
-        #expect(ModuleHosts.declared(nil).isOpen, "an unlisted module is flagged as reaching any server")
-        #expect(!ModuleHosts.declared(["a.example"]).isOpen, "a listed module is not flagged")
-        #expect(ModuleHosts.declared(["b.example", "a.example"]).talksTo == "a.example, b.example", "Talks To names each host")
-        #expect(ModuleHosts.declared(nil).talksTo == "Any server", "an unlisted module says it reaches any server")
-        #expect(ModuleHosts.declared([]).talksTo == "No servers", "an empty list says so")
-        #expect(ModuleHosts.declared(nil).installNote != nil, "installing an unlisted module says what that means")
-        #expect(ModuleHosts.declared(["a.example"]).installNote == nil, "a listed module installs without the note")
+    @Test func aSubdomainOrParentIsAnotherServer() {
+        #expect(!allowed("https://beta.music.apple.com/"), "a subdomain of a listed server is not listed")
+        #expect(!allowed("https://apple.com/"), "the parent of a listed server is not listed")
+        #expect(!allowed("https://music.apple.com.evil.net/"), "a listed name inside another server")
+        #expect(!allowed("https://evilmusic.apple.com/"))
+        #expect(!allowed("https://xmusic.apple.com/"))
+    }
+
+    @Test func caseAndTheTrailingDotDoNotMatter() {
+        #expect(allowed("https://MUSIC.Apple.com/"))
+        #expect(allowed("https://music.apple.com./"))
+    }
+
+    @Test func addressesByNumberAreRefused() {
+        let numbers = ["127.0.0.1", "10.0.0.1", "::1", "[::1]", "2130706433", "0x7f000001", "127.1"]
+        for text in ["https://127.0.0.1/", "http://10.0.0.1/", "http://[::1]/", "http://2130706433/",
+                     "http://0x7f000001/", "http://127.1/", "http://[::ffff:127.0.0.1]/"] {
+            #expect(!allowed(text, Self.apple + numbers), "\(text) is an address, never a listed server")
+        }
+    }
+
+    @Test func onlyTheSchemesUsualPortIsReached() {
+        #expect(allowed("https://music.apple.com:443/"))
+        #expect(allowed("http://music.apple.com:80/"))
+        #expect(!allowed("https://music.apple.com:8443/"), "another port is another service")
+        #expect(!allowed("http://music.apple.com:443/"))
+        #expect(!allowed("https://music.apple.com:0/"))
+    }
+
+    @Test func otherSchemesAndHiddenNamesAreRefused() {
+        #expect(!allowed("ftp://music.apple.com/"))
+        #expect(!allowed("file:///etc/passwd"))
+        #expect(!allowed("ws://music.apple.com/"))
+        #expect(!allowed("https://music.apple.com@evil.net/"), "the server is evil.net, not music.apple.com")
+        #expect(!allowed("https://user:pass@music.apple.com/"), "no sign-in names inside an address")
+        #expect(!allowed("https://music%2Eapple.com/"), "an encoded name is refused")
+        #expect(!allowed("https:///music.apple.com"))
+    }
+
+    @Test func redirectsStayOnListedServers() {
+        let from = URL(string: "https://music.apple.com/a")!
+        func to(_ text: String) -> Bool { ModuleHosts.allowsRedirect(from: from, to: URL(string: text)!, hosts: Self.apple) }
+        #expect(to("https://music.apple.com/b"))
+        #expect(to("https://amp-api.music.apple.com/b"), "to another listed server")
+        #expect(!to("https://evil.example.net/"), "a redirect to an unlisted server is refused")
+        #expect(!to("https://cdn.music.apple.com/"), "a redirect to a subdomain is refused")
+        #expect(!to("https://127.0.0.1/"), "a redirect to an address is refused")
+        #expect(!to("http://music.apple.com/b"), "https never drops to http on a redirect")
+        let plain = URL(string: "http://music.apple.com/a")!
+        #expect(ModuleHosts.allowsRedirect(from: plain, to: URL(string: "https://music.apple.com/a")!, hosts: Self.apple))
+    }
+
+    @Test func settingsShowWhichServersAModuleTalksTo() {
+        #expect(ModuleHosts.talksTo(["music.apple.com", "amp-api.music.apple.com"]) == "amp-api.music.apple.com, music.apple.com")
+        #expect(ModuleHosts.talksTo([]) == "No servers")
+    }
+
+    @Test func aRefusalNamesTheServer() {
+        #expect(ModuleHosts.refusal(URL(string: "https://evil.example.net/x")!).contains("evil.example.net"))
+    }
+
+    @Test func newServersAreAskedAbout() {
+        let both = ["a.example.com", "b.example.com"]
+        #expect(ModuleHostConsent.asks(declared: both, allowed: nil, verified: false, automatic: false) == both,
+                "a new module asks about every server")
+        #expect(ModuleHostConsent.asks(declared: both, allowed: ["a.example.com"], verified: false, automatic: false)
+                == ["b.example.com"], "an update asks about the server it adds")
+        #expect(ModuleHostConsent.asks(declared: both, allowed: both, verified: false, automatic: true) == [],
+                "nothing new, nothing asked")
+        #expect(ModuleHostConsent.asks(declared: ["a.example.com"], allowed: both, verified: false, automatic: false) == [],
+                "dropping a server asks nothing")
+        #expect(ModuleHostConsent.asks(declared: both, allowed: nil, verified: false, automatic: true) == both,
+                "an unverified module asks even when added by itself")
+        #expect(ModuleHostConsent.asks(declared: both, allowed: nil, verified: true, automatic: false) == both,
+                "a verified module the user adds still asks")
+        #expect(ModuleHostConsent.asks(declared: both, allowed: nil, verified: true, automatic: true) == [],
+                "a verified default added on its own asks nothing the first time")
+        #expect(ModuleHostConsent.asks(declared: both, allowed: ["a.example.com"], verified: true, automatic: true)
+                == ["b.example.com"], "a verified update that adds a server asks")
+    }
+
+    @Test func onlyAllowedServersAreReachable() {
+        #expect(ModuleHostConsent.reachable(declared: ["a.example.com", "b.example.com"], allowed: ["a.example.com"])
+                == ["a.example.com"])
+        #expect(ModuleHostConsent.reachable(declared: ["a.example.com"], allowed: nil) == [], "nothing allowed, nothing reached")
+        #expect(ModuleHostConsent.reachable(declared: ["a.example.com"], allowed: ["a.example.com", "c.example.com"])
+                == ["a.example.com"], "an allowed server the module no longer lists is not reached")
+    }
+
+    @Test func theDefaultsAreVerified() {
+        #expect(ModuleHostConsent.verified(ModuleMoves.lyrics))
+        #expect(ModuleHostConsent.verified(ModuleMoves.webCatalog))
+        #expect(!ModuleHostConsent.verified("https://example.com/modules/web.js"))
+        #expect(ModuleHostConsent.key(for: ModuleMoves.lyrics) != ModuleHostConsent.key(for: ModuleMoves.webCatalog))
     }
 
     @Test func handedBackAddresses() {
-        let hosts = ModuleHosts.declared(["*.googlevideo.com", "i.ytimg.com"])
+        let hosts = ["rr1.googlevideo.com", "i.ytimg.com"]
         let reply: [String: Any] = [
             "streamUrl": "https://rr1.googlevideo.com/videoplayback?id=1",
             "artwork": "https://evil.example/pixel.png?who=me",
@@ -57,7 +144,7 @@ struct ModuleHostsTests {
             "plain": "Song Title",
             "count": 3,
         ]
-        let clean = hosts.scrubbed(reply) as? [String: Any]
+        let clean = ModuleHosts.scrubbed(reply, hosts: hosts) as? [String: Any]
         #expect(clean?["streamUrl"] as? String == "https://rr1.googlevideo.com/videoplayback?id=1", "a listed server's address is kept")
         #expect(clean?["artwork"] as? String == "", "an address on another server is blanked")
         #expect(clean?["title"] as? String == "", "text that starts like an address but doesn't parse is blanked")
@@ -66,8 +153,7 @@ struct ModuleHostsTests {
         #expect(tracks?.last?["albumCover"] as? String == "", "an address with no scheme is blanked")
         #expect(clean?["plain"] as? String == "Song Title", "plain text stays")
         #expect(clean?["count"] as? Int == 3, "numbers stay")
-        #expect(ModuleHosts.declared(nil).scrubbed("https://anything.example/") as? String == "https://anything.example/", "a module with no list is not changed yet")
-        #expect(hosts.passes(URL(string: "https://evil.example/")!) == nil, "a handed-back stream on another server is refused")
-        #expect(hosts.passes(URL(string: "https://i.ytimg.com/a.jpg")!) != nil, "and one on a listed server passes")
+        #expect(ModuleHosts.passes(URL(string: "https://evil.example/")!, hosts: hosts) == nil, "a handed-back stream on another server is refused")
+        #expect(ModuleHosts.passes(URL(string: "https://i.ytimg.com/a.jpg")!, hosts: hosts) != nil, "and one on a listed server passes")
     }
 }

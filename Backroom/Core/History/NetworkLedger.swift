@@ -20,6 +20,14 @@ enum NetworkLedger {
     static let kept = 200
     static let placeNames = "Place names for your sessions"
 
+    static func module(_ name: String) -> String {
+        name + " module"
+    }
+
+    static func refused(_ name: String) -> String {
+        module(name) + ", refused"
+    }
+
     static func adding(_ visit: NetworkVisit, to visits: [NetworkVisit], calendar: Calendar = .current) -> [NetworkVisit] {
         var all = visits
         if visit.title == nil, let index = all.firstIndex(where: {
@@ -49,11 +57,12 @@ enum NetworkLedger {
     static func month(_ visits: [NetworkVisit], now: Date, calendar: Calendar) -> [NetworkHost] {
         var hosts: [String: NetworkHost] = [:]
         for visit in visits where calendar.isDate(visit.at, equalTo: now, toGranularity: .month) {
-            let found = hosts[visit.host] ?? NetworkHost(host: visit.host, purpose: visit.purpose, requests: 0, bytes: 0)
-            hosts[visit.host] = NetworkHost(host: found.host, purpose: found.purpose,
+            let line = visit.host + "\n" + visit.purpose
+            let found = hosts[line] ?? NetworkHost(host: visit.host, purpose: visit.purpose, requests: 0, bytes: 0)
+            hosts[line] = NetworkHost(host: found.host, purpose: found.purpose,
                                             requests: found.requests + visit.requests, bytes: found.bytes + visit.bytes)
         }
-        return hosts.values.sorted { $0.requests != $1.requests ? $0.requests > $1.requests : $0.host < $1.host }
+        return hosts.values.sorted { $0.requests != $1.requests ? $0.requests > $1.requests : ($0.host, $0.purpose) < ($1.host, $1.purpose) }
     }
 
     static func total(_ visits: [NetworkVisit], now: Date, calendar: Calendar) -> Int {

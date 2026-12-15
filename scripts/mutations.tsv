@@ -705,8 +705,21 @@ Backroom/Core/History/TrailFilter.swift	speed: fix.speed >= 0 && fix.speed.isFin
 Backroom/Core/History/NetworkLedger.swift	if visit.title == nil, let index = all.firstIndex(where: {	if false, let index = all.firstIndex(where: {	NetworkLedgerTests	map: one day's place lookups are one line
 Backroom/Core/History/NetworkLedger.swift	$0.title == nil && $0.host == visit.host && $0.purpose == visit.purpose && calendar.isDate($0.at, inSameDayAs: visit.at)	$0.title == nil && $0.host == visit.host && $0.purpose == visit.purpose	NetworkLedgerTests	map: another day starts a new line
 Backroom/Core/History/NetworkLedger.swift	return visit.requests == 1 ? "Looked up 1 place name" : "Looked up \(visit.requests) place names"	return "Looked up \(visit.requests) place names"	NetworkLedgerTests	map: one place name said once
-Backroom/Core/Modules/ModuleHosts.swift	            if listed.contains(host) { return true }	            if true { return true }	ModuleHostsTests	module server lock: unlisted host reached
-Backroom/Core/Modules/ModuleHosts.swift	        case .loading: return false	        case .loading: return true	ModuleHostsTests	module server lock: fetch while loading
+Backroom/Core/Modules/ModuleHosts.swift	guard labels.count >= 2 else { return nil }	guard !labels.isEmpty else { return nil }	ModuleHostsTests	module servers: a one-word name like localhost is not a server
+Backroom/Core/Modules/ModuleHosts.swift	guard let last = labels.last, last.unicodeScalars.contains(where: { letters.contains($0) }) else { return nil }	guard labels.last != nil else { return nil }	ModuleHostsTests	module servers: an address by number is never a listed server
+Backroom/Core/Modules/ModuleHosts.swift	parts.user == nil, parts.password == nil,	true,	ModuleHostsTests	module servers: a name before @ does not hide the real server
+Backroom/Core/Modules/ModuleHosts.swift	let raw = parts.percentEncodedHost, !raw.contains("%"),	let raw = parts.host,	ModuleHostsTests	module servers: an encoded server name is refused
+Backroom/Core/Modules/ModuleHosts.swift	if let port = parts.port, port != usual { return false }	if let port = parts.port, port < 0 { return false }	ModuleHostsTests	module servers: only the usual port is reached
+Backroom/Core/Modules/ModuleHosts.swift	return hosts.compactMap(name).contains(host)	return hosts.compactMap(name).contains { host.hasSuffix($0) }	ModuleHostsTests	module servers: a subdomain is another server
+Backroom/Core/Modules/ModuleHosts.swift	if from.scheme?.lowercased() == "https", to.scheme?.lowercased() != "https" { return false }	if from.scheme == "never" { return false }	ModuleHostsTests	module servers: a redirect never drops https
+Backroom/Core/Modules/ModuleHosts.swift	return allows(to, hosts: hosts)	return to.scheme != nil	ModuleHostsTests	module servers: a redirect to an unlisted server is refused
+Backroom/Core/Modules/ModuleHosts.swift	guard let raw else { return .missing }	guard let raw else { return .hosts([]) }	ModuleHostsTests	module servers: no list is not an empty list
+Backroom/Core/Modules/ModuleHosts.swift	guard let text = entry as? String, let host = name(text) else { return .notAServer(String(describing: entry)) }	guard let text = entry as? String, let host = name(text) ?? Optional(text) else { return .notAServer(String(describing: entry)) }	ModuleHostsTests	module servers: a list entry that is not a server name refuses the module
+Backroom/Core/Modules/ModuleHosts.swift	if verified, automatic, allowed == nil { return [] }	if verified, allowed == nil { return [] }	ModuleHostsTests	module servers: a verified module the user adds still asks
+Backroom/Core/Modules/ModuleHosts.swift	return declared.filter { !known.contains($0) }	return allowed == nil ? declared : []	ModuleHostsTests	module servers: an update asks about the server it adds
+Backroom/Core/Modules/ModuleHosts.swift	return declared.filter { known.contains($0) }	return declared	ModuleHostsTests	module servers: only servers the user allowed are reached
+Backroom/Core/History/NetworkLedger.swift	let line = visit.host + "\n" + visit.purpose	let line = visit.host	NetworkLedgerTests	module servers: Network Activity has one line per module and server
+Backroom/Core/History/NetworkLedger.swift	module(name) + ", refused"	module(name)	NetworkLedgerTests	module servers: refused module requests are their own line
 Backroom/Core/Import/ImportPace.swift	heldUntil = now.addingTimeInterval(retryAfter.map { max($0, 0) } ?? backoff)	heldUntil = now.addingTimeInterval(backoff)	ImportPaceTests	import: Apple's Retry-After is ignored
 Backroom/Core/Import/ImportPace.swift	let backoff = min(Self.window * pow(2, Double(refusals - 1)), Self.longestBackoff)	let backoff = Self.window * pow(2, Double(refusals - 1))	ImportPaceTests	import: the backoff grows past ten minutes
 Backroom/Core/Import/ImportPace.swift	if tokens >= 1 {	if tokens >= 1 || perMinute > 0 {	ImportPaceTests	import: more than the given rate a minute
@@ -722,14 +735,11 @@ Backroom/Core/Import/ImportModuleTurn.swift	order.contains { !out.contains($0) }
 Backroom/Core/Import/ImportPace.swift	refusals >= Self.refusalsInARow	refusals > Self.refusalsInARow	ImportPaceTests	import: a module is asked a sixth time before the next one
 Backroom/Core/Import/ImportPace.swift	guard let perMinute else { return 0 }	let perMinute = perMinute ?? 20	ImportPaceTests	import: a module is slowed by a rate it never named
 Backroom/Core/Import/ImportPace.swift	case "m", "min", "mins", "minute", "minutes": return number * 60	case "m", "min", "mins", "minute", "minutes": return number	ImportPaceTests	import: a module's wait in minutes is read as seconds
-Backroom/Core/Modules/ModuleHosts.swift	        guard labels.count >= 2,	        guard labels.count >= 2 || labels.count == 1,	ModuleHostsTests	module server lock: *.com taken as a host
-Backroom/Core/Modules/ModuleHosts.swift	host.hasSuffix($0.dropFirst(1))	host.contains($0.dropFirst(2))	ModuleHostsTests	module server lock: *. matches a longer name
-Backroom/Core/Modules/ModuleReview.swift	        let verified = sourceURL.hasPrefix(ourAddress)	        let verified = sourceURL.contains("backroom-app")	ModuleReviewTests	module review: a look-alike address counts as ours
-Backroom/Core/Modules/ModuleReview.swift	            let added = now.subtracting(before).sorted()	            let added = [String]()	ModuleReviewTests	module review: new servers on update not named
-Backroom/Core/Modules/ModuleReview.swift	        case (.only, .any):	        case (.any, .only):	ModuleReviewTests	module review: dropping the server list not called out
 Backroom/Core/Modules/ModuleReview.swift	        if previous.url != sourceURL {	        if previous.url != sourceURL && false {	ModuleReviewTests	module review: a replaced copy from another address not called out
-Backroom/Core/Modules/ModuleHosts.swift	allows(url) else { return "" }	true else { return "" }	ModuleHostsTests	module server lock: a handed-back address on another server kept
-Backroom/Core/Modules/ModuleHosts.swift	            return list.map { scrubbed($0) ?? NSNull() }	            return list	ModuleHostsTests	module server lock: addresses inside lists not checked
-Backroom/Core/Modules/ModuleHosts.swift	            return fields.mapValues { scrubbed($0) ?? NSNull() }	            return fields	ModuleHostsTests	module server lock: addresses inside replies not checked
 Backroom/Core/Modules/ModuleHosts.swift	 || start.hasPrefix("//")	 || false	ModuleHostsTests	module server lock: an address with no scheme kept
-Backroom/Core/Modules/ModuleHosts.swift	        allows(address) ? address : nil	        address	ModuleHostsTests	module server lock: a handed-back stream on another server played
+Backroom/Core/Modules/ModuleReview.swift	let added = hosts.filter { !before.contains($0) }.sorted()	let added = [String]()	ModuleReviewTests	module review: new servers on update not named
+Backroom/Core/Modules/ModuleHosts.swift	allows(url, hosts: hosts) else { return "" }	true else { return "" }	ModuleHostsTests	module servers: a handed-back address on another server kept
+Backroom/Core/Modules/ModuleHosts.swift	return list.map { scrubbed($0, hosts: hosts) ?? NSNull() }	return list	ModuleHostsTests	module servers: addresses inside lists not checked
+Backroom/Core/Modules/ModuleHosts.swift	return fields.mapValues { scrubbed($0, hosts: hosts) ?? NSNull() }	return fields	ModuleHostsTests	module servers: addresses inside replies not checked
+Backroom/Core/Modules/ModuleHosts.swift	allows(address, hosts: hosts) ? address : nil	address	ModuleHostsTests	module servers: a handed-back stream on another server played
+Backroom/Core/Modules/ModuleHosts.swift	address.hasPrefix(ourAddress)	address.contains("backroom-app")	ModuleReviewTests	module review: a look-alike address counts as made by Backroom
