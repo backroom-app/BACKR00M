@@ -17,7 +17,15 @@ final class ModuleEngine {
         var nextTimerID = 1
         var isStopped = false
         var lastException: String?
-        let session = URLSession(configuration: ModuleEngine.moduleFetchConfiguration)
+        let hosts: Locked<ModuleHosts>
+        let session: URLSession
+
+        init() {
+            let hosts = Locked<ModuleHosts>(.loading)
+            self.hosts = hosts
+            session = URLSession(configuration: ModuleEngine.moduleFetchConfiguration,
+                                 delegate: ModuleRedirectGuard(hosts: hosts), delegateQueue: nil)
+        }
 
         func stop() {
             isStopped = true
@@ -91,6 +99,14 @@ final class ModuleEngine {
                 Work.onMain {
                     callbackBox.value.call(withArguments: [
                         "fetch: only http(s) URLs are allowed" as NSString, NSNull(),
+                    ])
+                }
+                return
+            }
+            guard namespace?.hosts.current.allows(url) == true else {
+                Work.onMain {
+                    callbackBox.value.call(withArguments: [
+                        "fetch: this module didn't list that server" as NSString, NSNull(),
                     ])
                 }
                 return
@@ -418,6 +434,8 @@ final class ModuleEngine {
             throw ModuleError.loadFailed("\(name): an artwork module must export `getAnimatedArtwork` or `getAnimatedArtistArtwork`.")
         }
 
+        let hosts = ModuleHosts.declared(Self.declaredHosts(result.objectForKeyedSubscript("hosts")))
+        namespace.hosts.set(hosts)
         let info = ModuleInfo(
             moduleID: moduleID,
             name: name,
@@ -426,9 +444,16 @@ final class ModuleEngine {
             description: result.text("description"),
             capabilities: capabilities,
             sourceURL: sourceURL,
-            settings: Self.settings(from: result.objectForKeyedSubscript("settings"))
+            settings: Self.settings(from: result.objectForKeyedSubscript("settings")),
+            hosts: hosts
         )
         return Prepared(info: info, object: result, runtime: namespace)
+    }
+
+    private static func declaredHosts(_ value: JSValue?) -> [String]? {
+        guard let value, !value.isUndefined, !value.isNull else { return nil }
+        guard value.isArray else { return [] }
+        return (value.toArray() ?? []).compactMap { $0 as? String }
     }
 
     private static func capabilities(of object: JSValue) -> [String] {
@@ -778,5 +803,24 @@ enum ModuleError: LocalizedError, ListenerFacingError {
         case .methodMissing(let name): "Module doesn't implement \(name)."
         case .noStream(let message): message
         }
+    }
+}
+
+private final class ModuleRedirectGuard: NSObject, URLSessionTaskDelegate, Sendable {
+    let hosts: Locked<ModuleHosts>
+
+    init(hosts: Locked<ModuleHosts>) {
+        self.hosts = hosts
+    }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask,
+                    willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest,
+                    completionHandler: @escaping @Sendable (URLRequest?) -> Void) {
+        guard let url = request.url, hosts.current.allows(url) else {
+            completionHandler(nil)
+            return
+        }
+        completionHandler(request)
     }
 }

@@ -190,7 +190,7 @@ struct ModulesScreen: View {
             do {
                 let info = try await registry.installModule(from: url)
                 installingURL = nil
-                message = "Installed \(info.name)."
+                message = ["Installed \(info.name).", info.hosts.installNote].compactMap { $0 }.joined(separator: " ")
             } catch {
                 installingURL = nil
                 message = ErrorNotice.text(error)
@@ -206,7 +206,7 @@ struct ModulesScreen: View {
             do {
                 let info = try await registry.addModule(urlString: text)
                 customURL = ""
-                message = "Installed \(info.name)."
+                message = ["Installed \(info.name).", info.hosts.installNote].compactMap { $0 }.joined(separator: " ")
             } catch {
                 message = ErrorNotice.text(error)
             }
@@ -248,6 +248,7 @@ private struct ModuleSettingsView: View {
                 if let author = module.author, !author.isEmpty {
                     LabeledContent("Author", value: author)
                 }
+                LabeledContent("Talks To", value: module.hosts.talksTo)
                 if webPage(for: module.sourceURL) == nil {
                     LabeledContent("Source", value: "Built in")
                 }

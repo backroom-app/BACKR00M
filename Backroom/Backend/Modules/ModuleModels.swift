@@ -40,6 +40,7 @@ struct ModuleInfo: Identifiable, Hashable, Sendable {
     let capabilities: [String]
     let sourceURL: URL
     let settings: [ModuleSetting]
+    var hosts: ModuleHosts = .any
 
     func hasCapability(_ capability: String) -> Bool {
         capabilities.contains(capability)

@@ -1775,7 +1775,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### info (3 types)
 
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:21`
-- ModuleEngine.Prepared: `Backend/Modules/ModuleEngine.swift:318`
+- ModuleEngine.Prepared: `Backend/Modules/ModuleEngine.swift:334`
 - SocialProfileHeader: `Views/Social/SocialProfile.swift:60`
 
 ### isFriend (3 types)
@@ -2111,7 +2111,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentNoticeSamples: `Views/Social/CommentNoticeRows.swift:71`
 - LibraryImportFile: `Core/Import/LibraryImportFile.swift:182`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
-- ModuleEngine: `Backend/Modules/ModuleEngine.swift:41`
+- ModuleEngine: `Backend/Modules/ModuleEngine.swift:49`
 - SchoolFinder: `Views/Social/SocialSchoolSearch.swift:7`
 - SchoolSearch: `Core/Models/SchoolSearch.swift:23`
 - SearchService: `Backend/Search/SearchService.swift:28`
@@ -2200,7 +2200,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### settings (4 types)
 
-- ModuleEngine: `Backend/Modules/ModuleEngine.swift:746`
+- ModuleEngine: `Backend/Modules/ModuleEngine.swift:771`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:42`
 - ModuleOrigin: `Core/Modules/ModuleMoves.swift:86`
 - SocialSettingsSync: `Views/Social/SocialSettings.swift:23`

@@ -484,9 +484,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:64`
 - TrailStore: `Backend/History/TrailStore.swift:27`
 
-### allows (2 types)
+### allows (3 types)
 
 - Lantern: `Backend/Support/Lantern+Device.swift:49`
+- ModuleHosts: `Core/Modules/ModuleHosts.swift:13`
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:67`
 
 ### answer (3 types)
@@ -955,7 +956,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentNoticeSamples: `Views/Social/CommentNoticeRows.swift:71`
 - LibraryImportFile: `Core/Import/LibraryImportFile.swift:182`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
-- ModuleEngine: `Backend/Modules/ModuleEngine.swift:41`
+- ModuleEngine: `Backend/Modules/ModuleEngine.swift:49`
 - SchoolFinder: `Views/Social/SocialSchoolSearch.swift:7`
 - SchoolSearch: `Core/Models/SchoolSearch.swift:23`
 - SearchService: `Backend/Search/SearchService.swift:28`

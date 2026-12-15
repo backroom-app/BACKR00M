@@ -377,6 +377,14 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 - [ ] (?) Metadata layout: option a or b?
 - [ ] (?) Changelog: delete, or just clean up?
 
+## Module security (owner, Dec 15; Stats scrobble mockup https://claude.ai/artifact/8x6BFD8qXSRgQhYm2XCR9P)
+- Plan the owner approved: each scrobble or import service is its own module; Modules gets Import Library and Import History buttons (one list of our and third-party modules each); imported plays count everywhere in Stats, marked with where they came from. Code modules (JS: search, lyrics, catalog, streaming) never get a sign-in, a key or user data. Anything that needs a login is a recipe module (declares sign-in, addresses and fields, runs no code; Backroom's own code makes every request and keeps keys sealed) or first-party. Website or cookie logins are first-party only. Users are told the risks plainly: what a module gets, which servers it talks to, Unverified on third-party ones, asked again when an update adds a server or permission, module requests in Network Activity.
+- [x] Server lock (Dec 15): a module may list `hosts` (exact names, or `*.domain` for its subdomains); its fetches and every redirect go only there (`ModuleHosts`, ModuleEngine's fetch and `ModuleRedirectGuard`); nothing is fetched while a module loads; module settings show Talks To; installing a module that lists none says it can reach any server (`ModuleHostsTests`, 4 mutation rows). Written on Linux; the IPA job compiles the engine and view.
+- [ ] Modules that list no `hosts` still reach any server: add `hosts` to our modules (streaming, web-catalog, lyrics, trackers), then refuse modules without a list.
+- [ ] Addresses a module hands back (stream, artwork, lyric and tracker links) are not checked against its list yet: a module could pass data out in a returned link.
+- [ ] Show what a module gets and Talks To before install (today the install happens first), Unverified mark, ask again when an update adds hosts, module requests in Network Activity.
+- [ ] Recipe modules (sign-in, Import Library, Import History, scrobbling) and the two Import buttons; then each service as its own module (Last.fm, Libre.fm, ListenBrainz, stats.fm). (?) Remove the built-in Last.fm then (owner not answered).
+
 ## Modules and repos
 - [ ] Move built-in sources into 4 modules; users add trackers by link (waiting on your go).
 - [ ] (?) Which "geo"/"body" modules to remove; delete leftover Audius file?

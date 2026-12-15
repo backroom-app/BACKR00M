@@ -133,7 +133,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### info (3 types)
 
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:21`
-- ModuleEngine.Prepared: `Backend/Modules/ModuleEngine.swift:318`
+- ModuleEngine.Prepared: `Backend/Modules/ModuleEngine.swift:334`
 - SocialProfileHeader: `Views/Social/SocialProfile.swift:60`
 
 ### isLossless (4 types)
@@ -178,7 +178,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - Album: `Backend/Models/Models.swift:93`
 - DuplicateLibrary.Info: `Backend/Duplicates/DuplicateLibrary.swift:9`
-- ModuleEngine: `Backend/Modules/ModuleEngine.swift:696`
+- ModuleEngine: `Backend/Modules/ModuleEngine.swift:721`
 - QualityPopover: `Views/Album/AlbumDetailPieces.swift:169`
 
 ### recordings (4 types)

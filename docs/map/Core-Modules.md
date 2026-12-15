@@ -1,12 +1,13 @@
 # Core-Modules
 
-Folder `Backroom/Core/Modules`: 3 files, 9 types, 55 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Modules`: 4 files, 10 types, 61 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Its types are used from: Backend-Modules (8), Backend-Lyrics (1), Backend-Search (1).
+Its types are used from: Backend-Modules (10), Backend-Lyrics (1), Backend-Search (1).
 
 ## Files
 
 - `Core/Modules/DefaultModules.swift`: DefaultModules, DefaultModules.Module, DefaultModules.Plan, DefaultModules.Record
+- `Core/Modules/ModuleHosts.swift`: ModuleHosts
 - `Core/Modules/ModuleMoves.swift`: ModuleMoves, ModuleOrigin, ModuleStreamLinks, ModuleStreamLinks.Source
 - `Core/Modules/ModuleRank.swift`: ModuleRank
 
@@ -59,6 +60,21 @@ Uses: DefaultModules.Module, ModuleMoves
 
 - `let read: (String) -> [String]?` (Core/Modules/DefaultModules.swift:25)
 - `let write: ([String], String) -> Void` (Core/Modules/DefaultModules.swift:26)
+
+### ModuleHosts (enum)
+
+Declared: `Core/Modules/ModuleHosts.swift:3`
+
+Used by 2 files: `Backend/Modules/ModuleEngine.swift` 5, `Backend/Modules/ModuleModels.swift` 1
+
+Cases: loading, any, only
+
+- `static func declared(_ entries: [String]?) -> ModuleHosts` (Core/Modules/ModuleHosts.swift:8)
+- `func allows(_ url: URL) -> Bool` (Core/Modules/ModuleHosts.swift:13)
+- `var isOpen: Bool` (Core/Modules/ModuleHosts.swift:25)
+- `var shown: [String]` (Core/Modules/ModuleHosts.swift:27)
+- `var talksTo: String` (Core/Modules/ModuleHosts.swift:32)
+- `var installNote: String?` (Core/Modules/ModuleHosts.swift:40)
 
 ### ModuleMoves (enum)
 
@@ -157,6 +173,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - TourStep: `Views/Onboarding/Tour.swift:57`
 - TrailStore: `Backend/History/TrailStore.swift:35`
 
+### allows (3 types)
+
+- Lantern: `Backend/Support/Lantern+Device.swift:49`
+- ModuleHosts: `Core/Modules/ModuleHosts.swift:13`
+- SearchTapGuard: `Core/Search/SearchSwipeModel.swift:67`
+
 ### current (18 types)
 
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:117`
@@ -209,6 +231,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIMiniSwipe: `Views/MCUIHost/MCUIMount.swift:126`
 - MiniBarLoading: `Views/NowPlaying/PopupBar.swift:68`
 - MiniBarMenu: `Views/NowPlaying/PlaybackMenuContent.swift:270`
+
+### isOpen (5 types)
+
+- ChoreographedBackdrop: `Views/NowPlaying/ChoreographedBackdrop.swift:17`
+- ModuleHosts: `Core/Modules/ModuleHosts.swift:25`
+- NowPlayingScreen: `Views/NowPlaying/NativeNowPlaying.swift:125`
+- NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:64`
+- SessionFolds: `Core/History/PlaySessions.swift:168`
 
 ### keep (8 types)
 
@@ -320,7 +350,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### settings (4 types)
 
-- ModuleEngine: `Backend/Modules/ModuleEngine.swift:746`
+- ModuleEngine: `Backend/Modules/ModuleEngine.swift:771`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:42`
 - ModuleOrigin: `Core/Modules/ModuleMoves.swift:86`
 - SocialSettingsSync: `Views/Social/SocialSettings.swift:23`

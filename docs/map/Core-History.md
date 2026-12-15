@@ -1535,9 +1535,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - RevisionHeader: `Core/History/HistoryModels.swift:74`
 - SongComment: `Views/NowPlaying/SongComments.swift:15`
 
-### isOpen (4 types)
+### isOpen (5 types)
 
 - ChoreographedBackdrop: `Views/NowPlaying/ChoreographedBackdrop.swift:17`
+- ModuleHosts: `Core/Modules/ModuleHosts.swift:25`
 - NowPlayingScreen: `Views/NowPlaying/NativeNowPlaying.swift:125`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:64`
 - SessionFolds: `Core/History/PlaySessions.swift:168`
