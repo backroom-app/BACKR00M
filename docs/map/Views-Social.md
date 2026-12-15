@@ -1454,9 +1454,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialLinkBar: `Views/Social/SocialProfileCode.swift:184`
 - SongShown: `Core/SongState/SongState.swift:46`
 
-### cover (7 types)
+### cover (8 types)
 
 - AlbumZoomGrid: `Views/Album/AlbumZoomPush.swift:184`
+- DiscCover.Track: `Core/Artwork/DiscCover.swift:6`
 - PlaySessions: `Core/History/PlaySessions.swift:108`
 - SocialReactionRow: `Views/Social/SocialInbox.swift:231`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:218`
