@@ -304,13 +304,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanText: `Core/Clean/CleanRun.swift:174`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:17`
 
-### clear (5 types)
+### clear (6 types)
 
 - CleanBook: `Core/Clean/CleanRun.swift:84`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:59`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:103`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:82`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:67`
+- TrailStore: `Backend/History/TrailStore.swift:51`
 
 ### collapsed (2 types)
 
@@ -365,13 +366,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - TourController: `Views/Onboarding/Tour.swift:108`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:142`
 
-### end (12 types)
+### end (13 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:124`
 - CleanFade: `Core/Clean/CleanPlan.swift:19`
 - DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:254`
 - HeardWord: `Core/Clean/CleanPlan.swift:6`
 - LyricWord: `Core/Models/MusicModels.swift:157`
+- MapScrub: `Core/History/MapSpan.swift:35`
 - PlaySession: `Core/History/PlaySessions.swift:8`
 - SearchSwipeModel: `Core/Search/SearchSwipeModel.swift:20`
 - SessionPlaceSteps.Wait: `Core/History/SessionPlaceSteps.swift:25`
@@ -386,9 +388,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanPrint: `Core/Clean/CleanPrint.swift:10`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:37`
 
-### fade (2 types)
+### fade (3 types)
 
 - CleanPlanner: `Core/Clean/CleanPlan.swift:63`
+- MapBubble: `Core/History/MapBubble.swift:30`
 - PageTitleSwipe: `Views/Shared/SwipePager.swift:408`
 
 ### fades (3 types)
@@ -590,45 +593,23 @@ Names declared here that other types declare too. Check whether one of them alre
 - Toast.Action: `Views/Shared/Toast.swift:14`
 - WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:109`
 
+### runs (3 types)
+
+- CleanBook: `Core/Clean/CleanRun.swift:36`
+- MapDay: `Core/History/MapDays.swift:15`
+- MapDays: `Core/History/MapDays.swift:22`
+
 ### segment (2 types)
 
 - DemucsLayout: `Core/Clean/DemucsLayout.swift:8`
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:31`
-
-### start (25 types)
-
-- AlbumDockPath: `Core/Album/AlbumDockPath.swift:4`
-- AlbumLandingMeter: `Views/Album/AlbumDrawClock.swift:105`
-- AutoLibraryDownloader: `Backend/Downloads/AutoLibraryDownloader.swift:20`
-- BoundedIntake: `Core/Shared/BoundedIntake.swift:25`
-- CleanFade: `Core/Clean/CleanPlan.swift:18`
-- CleanJobs: `Backend/Clean/CleanJobs.swift:22`
-- CleanRun: `Core/Clean/CleanRun.swift:130`
-- FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
-- HeardWord: `Core/Clean/CleanPlan.swift:5`
-- ImageStore: `Backend/Artwork/ImageStore.swift:221`
-- Lantern: `Backend/Support/Lantern+Device.swift:68`
-- LibraryImporter: `Backend/Import/LibraryImporter.swift:40`
-- LibraryMirrors: `Backend/State/LibraryMirrors.swift:8`
-- LyricWord: `Core/Models/MusicModels.swift:156`
-- NetworkPath: `Backend/Playback/NetworkPath.swift:51`
-- PageSlide: `Views/Shared/PageSwipeLanding.swift:6`
-- PlaySession: `Core/History/PlaySessions.swift:7`
-- PushDevices: `Backend/Support/PushDevices.swift:18`
-- ScreenLaunch: `Debug/ScreenLaunch.swift:54`
-- ScreenPictures: `Debug/ScreenPictures.swift:23`
-- ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:9`
-- SocialListening: `Views/Social/SocialProfile.swift:311`
-- StatsDay: `Core/Stats/PlayStats.swift:101`
-- TimedLyricLine: `Core/Clean/CleanPlan.swift:12`
-- TourController: `Views/Onboarding/Tour.swift:119`
 
 ### started (4 types)
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:58`
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:74`
 - CleanRun: `Core/Clean/CleanRun.swift:112`
-- SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:155`
+- SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:156`
 
 ### state (10 types)
 
@@ -643,11 +624,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialFriends: `Backend/Create/SocialFriends.swift:211`
 - SongCommentVersionSwipe: `Views/NowPlaying/SongCommentsViews.swift:151`
 
-### steps (3 types)
+### steps (4 types)
 
 - CleanRun: `Core/Clean/CleanRun.swift:102`
 - ImportService: `Core/Import/LibraryImportFile.swift:86`
 - TourController: `Views/Onboarding/Tour.swift:96`
+- TrailFilter: `Core/History/TrailFilter.swift:35`
 
 ### unclear (4 types)
 
@@ -656,7 +638,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanRun: `Core/Clean/CleanRun.swift:105`
 - CleanText: `Core/Clean/CleanRun.swift:178`
 
-### version (15 types)
+### version (16 types)
 
 - CoverColors: `Backend/Library/CoverColors.swift:14`
 - DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:59`
@@ -672,6 +654,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongComment: `Views/NowPlaying/SongComments.swift:11`
 - SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:478`
 - StorePolicy: `Backend/Store/Cache.swift:13`
+- TrailStore: `Backend/History/TrailStore.swift:10`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:4`
 
 ### weight (3 types)

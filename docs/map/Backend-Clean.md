@@ -262,16 +262,17 @@ Names declared here that other types declare too. Check whether one of them alre
 ### cleanAhead (3 types)
 
 - CleanJobs: `Backend/Clean/CleanJobs.swift:45`
-- ModSettings: `Backend/Settings/ModSettings.swift:35`
+- ModSettings: `Backend/Settings/ModSettings.swift:37`
 - ModSettings.Key: `Backend/Settings/ModSettings.swift:20`
 
-### clear (5 types)
+### clear (6 types)
 
 - CleanBook: `Core/Clean/CleanRun.swift:84`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:59`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:103`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:82`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:67`
+- TrailStore: `Backend/History/TrailStore.swift:51`
 
 ### count (19 types)
 
@@ -410,7 +411,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - NowPlayingSwipeTip: `Views/Onboarding/Tips.swift:21`
 - QualityTip: `Views/Onboarding/Tips.swift:93`
 - QueueSwipeTip: `Views/Onboarding/Tips.swift:35`
-- SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:154`
+- SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:155`
 - SocialMessageRow: `Views/Social/SocialChatPage.swift:130`
 - StatsSwipeTip: `Views/Onboarding/Tips.swift:100`
 - TipCard: `Views/Onboarding/Tips.swift:183`
@@ -430,7 +431,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### playClean (3 types)
 
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:10`
-- ModSettings: `Backend/Settings/ModSettings.swift:38`
+- ModSettings: `Backend/Settings/ModSettings.swift:40`
 - ModSettings.Key: `Backend/Settings/ModSettings.swift:21`
 
 ### read (16 types)
@@ -519,12 +520,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - SoundMatch: `Backend/Albums/SoundMatch.swift:6`
 - StereoAudio: `Backend/Clean/CleanAudio.swift:9`
 
-### seconds (12 types)
+### seconds (13 types)
 
 - AlbumStats: `Core/Stats/PlayStats.swift:73`
 - ArtistStats: `Core/Stats/PlayStats.swift:57`
 - BarWatch.Move: `Core/Shared/BarMotion.swift:44`
 - HomeScrollFade: `Views/Library/LibraryView.swift:115`
+- MapTop: `Core/History/MapDays.swift:10`
 - PlayedStats: `Core/Stats/PlayStats.swift:5`
 - SongStats: `Core/Stats/PlayStats.swift:64`
 - SoundMatch: `Backend/Albums/SoundMatch.swift:242`
@@ -559,34 +561,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:37`
 - StorageBreakdown.Row: `Backend/Support/StorageBreakdown.swift:29`
 - ZIPDirectory.Entry: `Core/Library/ZIPDirectory.swift:8`
-
-### start (25 types)
-
-- AlbumDockPath: `Core/Album/AlbumDockPath.swift:4`
-- AlbumLandingMeter: `Views/Album/AlbumDrawClock.swift:105`
-- AutoLibraryDownloader: `Backend/Downloads/AutoLibraryDownloader.swift:20`
-- BoundedIntake: `Core/Shared/BoundedIntake.swift:25`
-- CleanFade: `Core/Clean/CleanPlan.swift:18`
-- CleanJobs: `Backend/Clean/CleanJobs.swift:22`
-- CleanRun: `Core/Clean/CleanRun.swift:130`
-- FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
-- HeardWord: `Core/Clean/CleanPlan.swift:5`
-- ImageStore: `Backend/Artwork/ImageStore.swift:221`
-- Lantern: `Backend/Support/Lantern+Device.swift:68`
-- LibraryImporter: `Backend/Import/LibraryImporter.swift:40`
-- LibraryMirrors: `Backend/State/LibraryMirrors.swift:8`
-- LyricWord: `Core/Models/MusicModels.swift:156`
-- NetworkPath: `Backend/Playback/NetworkPath.swift:51`
-- PageSlide: `Views/Shared/PageSwipeLanding.swift:6`
-- PlaySession: `Core/History/PlaySessions.swift:7`
-- PushDevices: `Backend/Support/PushDevices.swift:18`
-- ScreenLaunch: `Debug/ScreenLaunch.swift:54`
-- ScreenPictures: `Debug/ScreenPictures.swift:23`
-- ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:9`
-- SocialListening: `Views/Social/SocialProfile.swift:311`
-- StatsDay: `Core/Stats/PlayStats.swift:101`
-- TimedLyricLine: `Core/Clean/CleanPlan.swift:12`
-- TourController: `Views/Onboarding/Tour.swift:119`
 
 ### store (3 types)
 

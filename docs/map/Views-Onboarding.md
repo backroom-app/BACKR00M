@@ -418,11 +418,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:151`
 - TourStep: `Views/Onboarding/Tour.swift:52`
 
-### all (3 types)
+### all (4 types)
 
 - AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:12`
 - DefaultModules: `Core/Modules/DefaultModules.swift:14`
 - TourStep: `Views/Onboarding/Tour.swift:57`
+- TrailStore: `Backend/History/TrailStore.swift:35`
 
 ### back (2 types)
 
@@ -489,9 +490,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchRepeat: `Core/Search/SearchRepeat.swift:22`
 - TourController: `Views/Onboarding/Tour.swift:139`
 
-### frame (2 types)
+### frame (3 types)
 
 - FrameVideoSource: `Views/Shared/AnimatedCover.swift:280`
+- MapBubblePlace: `Core/History/MapBubble.swift:19`
 - MiniBarFrame: `Views/Onboarding/Tips.swift:241`
 
 ### image (20 types)
@@ -571,7 +573,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - NowPlayingSwipeTip: `Views/Onboarding/Tips.swift:21`
 - QualityTip: `Views/Onboarding/Tips.swift:93`
 - QueueSwipeTip: `Views/Onboarding/Tips.swift:35`
-- SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:154`
+- SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:155`
 - SocialMessageRow: `Views/Social/SocialChatPage.swift:130`
 - StatsSwipeTip: `Views/Onboarding/Tips.swift:100`
 - TipCard: `Views/Onboarding/Tips.swift:183`
@@ -635,39 +637,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - TourController: `Views/Onboarding/Tour.swift:101`
 - TourStep: `Views/Onboarding/Tour.swift:49`
 
-### start (25 types)
-
-- AlbumDockPath: `Core/Album/AlbumDockPath.swift:4`
-- AlbumLandingMeter: `Views/Album/AlbumDrawClock.swift:105`
-- AutoLibraryDownloader: `Backend/Downloads/AutoLibraryDownloader.swift:20`
-- BoundedIntake: `Core/Shared/BoundedIntake.swift:25`
-- CleanFade: `Core/Clean/CleanPlan.swift:18`
-- CleanJobs: `Backend/Clean/CleanJobs.swift:22`
-- CleanRun: `Core/Clean/CleanRun.swift:130`
-- FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
-- HeardWord: `Core/Clean/CleanPlan.swift:5`
-- ImageStore: `Backend/Artwork/ImageStore.swift:221`
-- Lantern: `Backend/Support/Lantern+Device.swift:68`
-- LibraryImporter: `Backend/Import/LibraryImporter.swift:40`
-- LibraryMirrors: `Backend/State/LibraryMirrors.swift:8`
-- LyricWord: `Core/Models/MusicModels.swift:156`
-- NetworkPath: `Backend/Playback/NetworkPath.swift:51`
-- PageSlide: `Views/Shared/PageSwipeLanding.swift:6`
-- PlaySession: `Core/History/PlaySessions.swift:7`
-- PushDevices: `Backend/Support/PushDevices.swift:18`
-- ScreenLaunch: `Debug/ScreenLaunch.swift:54`
-- ScreenPictures: `Debug/ScreenPictures.swift:23`
-- ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:9`
-- SocialListening: `Views/Social/SocialProfile.swift:311`
-- StatsDay: `Core/Stats/PlayStats.swift:101`
-- TimedLyricLine: `Core/Clean/CleanPlan.swift:12`
-- TourController: `Views/Onboarding/Tour.swift:119`
-
-### steps (3 types)
+### steps (4 types)
 
 - CleanRun: `Core/Clean/CleanRun.swift:102`
 - ImportService: `Core/Import/LibraryImportFile.swift:86`
 - TourController: `Views/Onboarding/Tour.swift:96`
+- TrailFilter: `Core/History/TrailFilter.swift:35`
 
 ### symbol (4 types)
 
@@ -688,9 +663,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - MiniBarFrame: `Views/Onboarding/Tips.swift:243`
 - TabBarStripBlockerView: `Views/Shared/TabBarStripBlocker.swift:49`
 
-### top (5 types)
+### top (7 types)
 
 - AlbumLightLayout: `Views/Album/AlbumLight.swift:15`
+- MapDay: `Core/History/MapDays.swift:16`
+- MapDays: `Core/History/MapDays.swift:47`
 - ScreenFacts: `Debug/ScreenFacts.swift:9`
 - SongCommentBubbleLane: `Views/NowPlaying/SongCommentsViews.swift:42`
 - TipArea: `Views/Onboarding/Tips.swift:139`

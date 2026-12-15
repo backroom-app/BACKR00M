@@ -236,6 +236,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongLength: `Core/Shared/SongLength.swift:4`
 - TagText: `Core/Support/TagText.swift:4`
 
+### marks (3 types)
+
+- HistoryMapBar: `Views/History/HistoryMapPieces.swift:107`
+- MapDays: `Core/History/MapDays.swift:70`
+- ScreenSettle.Tick: `Core/Support/NamedScreen.swift:107`
+
 ### next (10 types)
 
 - DeezerProfile.Page: `Core/Import/ImportBatch.swift:33`

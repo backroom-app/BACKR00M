@@ -781,9 +781,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SilenceScans: `Backend/AudioFiles/SilenceScans.swift:45`
 - TrackerLinks: `Backend/Tracker/TrackerLinks.swift:26`
 
-### largest (2 types)
+### largest (3 types)
 
 - ImageStore: `Backend/Artwork/ImageStore.swift:150`
+- MapBubble: `Core/History/MapBubble.swift:28`
 - SizePick: `Core/Artwork/SizePick.swift:7`
 
 ### letGo (2 types)
@@ -868,7 +869,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ListeningSession: `Core/History/ListeningSession.swift:34`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:95`
 - SessionHeader: `Core/History/ListeningSession.swift:58`
-- SessionRecorder: `Backend/History/SessionRecorder.swift:140`
+- SessionRecorder: `Backend/History/SessionRecorder.swift:141`
 
 ### outcome (5 types)
 
@@ -1040,34 +1041,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - MediaItem: `Core/Models/MusicModels.swift:30`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:53`
 
-### start (25 types)
-
-- AlbumDockPath: `Core/Album/AlbumDockPath.swift:4`
-- AlbumLandingMeter: `Views/Album/AlbumDrawClock.swift:105`
-- AutoLibraryDownloader: `Backend/Downloads/AutoLibraryDownloader.swift:20`
-- BoundedIntake: `Core/Shared/BoundedIntake.swift:25`
-- CleanFade: `Core/Clean/CleanPlan.swift:18`
-- CleanJobs: `Backend/Clean/CleanJobs.swift:22`
-- CleanRun: `Core/Clean/CleanRun.swift:130`
-- FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
-- HeardWord: `Core/Clean/CleanPlan.swift:5`
-- ImageStore: `Backend/Artwork/ImageStore.swift:221`
-- Lantern: `Backend/Support/Lantern+Device.swift:68`
-- LibraryImporter: `Backend/Import/LibraryImporter.swift:40`
-- LibraryMirrors: `Backend/State/LibraryMirrors.swift:8`
-- LyricWord: `Core/Models/MusicModels.swift:156`
-- NetworkPath: `Backend/Playback/NetworkPath.swift:51`
-- PageSlide: `Views/Shared/PageSwipeLanding.swift:6`
-- PlaySession: `Core/History/PlaySessions.swift:7`
-- PushDevices: `Backend/Support/PushDevices.swift:18`
-- ScreenLaunch: `Debug/ScreenLaunch.swift:54`
-- ScreenPictures: `Debug/ScreenPictures.swift:23`
-- ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:9`
-- SocialListening: `Views/Social/SocialProfile.swift:311`
-- StatsDay: `Core/Stats/PlayStats.swift:101`
-- TimedLyricLine: `Core/Clean/CleanPlan.swift:12`
-- TourController: `Views/Onboarding/Tour.swift:119`
-
 ### subject (6 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:31`
@@ -1082,7 +1055,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:394`
 - Covers: `Backend/Artwork/Covers.swift:174`
 
-### version (15 types)
+### version (16 types)
 
 - CoverColors: `Backend/Library/CoverColors.swift:14`
 - DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:59`
@@ -1098,4 +1071,5 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongComment: `Views/NowPlaying/SongComments.swift:11`
 - SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:478`
 - StorePolicy: `Backend/Store/Cache.swift:13`
+- TrailStore: `Backend/History/TrailStore.swift:10`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:4`

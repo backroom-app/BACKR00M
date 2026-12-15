@@ -33,6 +33,7 @@ private struct StatsToolbar: ToolbarContent {
     let title: String
     let hidden: Bool
     let openHistory: () -> Void
+    let openMap: () -> Void
     let share: () -> Void
     let openSettings: () -> Void
 
@@ -42,6 +43,8 @@ private struct StatsToolbar: ToolbarContent {
         }
         .sharedBackgroundVisibility(.hidden)
         ToolbarItemGroup(placement: .topBarTrailing) {
+            TopBarButton(systemName: "location.fill", label: "Map", action: openMap)
+                .opacity(hidden ? 0 : 1)
             TopBarButton(systemName: "clock.arrow.circlepath", label: "Library Changes", action: openHistory)
                 .opacity(hidden ? 0 : 1)
             TopBarButton(systemName: "square.and.arrow.up", label: "Share History", action: share)
@@ -58,6 +61,7 @@ struct RadioView: View {
     @State private var askingPlaceLookup = false
     @State private var showSettings = false
     @State private var showHistory = false
+    @State private var showMap = false
     private let history = PlayHistory.shared
     /// Swipeable pages: totals + recent first, then artists / albums / songs.
     private enum Page: String, CaseIterable, Hashable {
@@ -227,6 +231,7 @@ struct RadioView: View {
             .toolbar {
                 StatsToolbar(title: title(of: page), hidden: chrome.hidden,
                              openHistory: { showHistory = true },
+                             openMap: { showMap = true },
                              share: { exportStatsCard(summary) },
                              openSettings: { showSettings = true })
             }
@@ -234,6 +239,9 @@ struct RadioView: View {
             .hidesToolbarBackground()
             .navigationDestination(isPresented: $showHistory) {
                 LibraryChangesView()
+            }
+            .navigationDestination(isPresented: $showMap) {
+                HistoryMapView()
             }
             .navigationDestination(isPresented: $showGoToAlbum) {
                 if let album = goToAlbum {

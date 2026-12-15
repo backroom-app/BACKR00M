@@ -346,9 +346,10 @@ Uses: AccessoryCircle, AddToPlaylist, BackroomAnchor, BackroomAnchorView, Backro
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### anchor (2 types)
+### anchor (3 types)
 
 - BackroomAnchorView: `Views/MCUIHost/BackroomAccessories.swift:160`
+- MapBubblePlace: `Core/History/MapBubble.swift:13`
 - SocialZoom: `Views/Social/SocialZoom.swift:9`
 
 ### animator (2 types)

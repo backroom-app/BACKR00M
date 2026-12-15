@@ -6,6 +6,10 @@ enum Palette {
     static let removed = Color.red
     static let destructive = Color.red
     static let queueSwipe = Color.orange
+    static func trail(_ rgb: TrailRGB) -> Color {
+        func byte(_ part: Double) -> UInt { UInt((min(max(part, 0), 1) * 255).rounded()) }
+        return Color(hex: byte(rgb.red) << 16 | byte(rgb.green) << 8 | byte(rgb.blue))
+    }
     /// The user's accent (Settings > Accent Color; blue by default).
     static var pillIcon: Color { ModSettings.accent }
     static let controlBackground = Color(hex: 0x1C1C1E)

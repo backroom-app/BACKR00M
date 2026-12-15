@@ -250,6 +250,17 @@ enum Design {
         static let popoverScrollEnd: CGFloat = 12
     }
 
+    enum Map {
+        static let barCorner: CGFloat = 26
+        static let barHandle: CGFloat = 28
+        static let barHandleGrip: CGFloat = 14
+        static let barMarkHeight: CGFloat = 6
+        static let barTrackHeight: CGFloat = 4
+        static let bubbleArt: CGFloat = 56
+        static let bubbleArrow: CGFloat = 8
+        static let lineWidth: CGFloat = 5
+    }
+
     enum NowPlaying {
         static let airplayFont: CGFloat = 20.3
         static let artistRowHeight: CGFloat = 22.377

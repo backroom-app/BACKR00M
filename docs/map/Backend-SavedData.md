@@ -4,7 +4,7 @@ Folder `Backroom/Backend/SavedData`: 4 files, 12 types, 58 members (not private)
 
 Uses types from: Backend-Work (5), Core-Store (3), Backend-Library (2), Backend-Support (2), Core-Library (1), Core-Shared (1), Debug (1).
 
-Its types are used from: Backend-Library (14), Backend-History (7), Backend-Support (6), Backend-Lyrics (3), Backend-Settings (3), Backend-Artwork (2), Backend-Playback (2), Backend-Search (2), Backend-State (2), Backend-Store (2), App (1), Backend-Clean (1), Backend-Comments (1), Backend-LastFM (1), Backend-Modules (1), Debug (1), Views-Library (1), Views-Social (1).
+Its types are used from: Backend-Library (14), Backend-History (8), Backend-Support (6), Backend-Lyrics (3), Backend-Settings (3), Backend-Artwork (2), Backend-Playback (2), Backend-Search (2), Backend-State (2), Backend-Store (2), App (1), Backend-Clean (1), Backend-Comments (1), Backend-LastFM (1), Backend-Modules (1), Debug (1), Views-Library (1), Views-Social (1).
 
 ## Files
 
@@ -144,7 +144,7 @@ Uses: Activity, AppDataFile, AppDataRegistry, DatabaseStore, Locked, SavedFile, 
 
 Declared: `Backend/SavedData/SavedFolder.swift:3`
 
-Used by 4 files: `Backend/History/HistoryChunks.swift` 3, `Backend/History/HistoryStore.swift` 3, `Backend/Library/LibraryScanner.swift` 1, `Backend/Lyrics/LyricsService.swift` 1
+Used by 5 files: `Backend/History/HistoryChunks.swift` 3, `Backend/History/HistoryStore.swift` 3, `Backend/History/TrailStore.swift` 2, `Backend/Library/LibraryScanner.swift` 1, `Backend/Lyrics/LyricsService.swift` 1
 
 Uses: Activity, Locked, SavedFileFormat, SavedFiles, Work
 

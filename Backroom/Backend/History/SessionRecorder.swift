@@ -55,6 +55,7 @@ final class SessionRecorder {
                                       isPlaying: player.isPlaying,
                                       origin: origin(of: player.isShuffled ? player.unshuffledOrder : items))
         enqueue(PlayerSnapshotAt(snapshot: snapshot, at: Date(), items: items + player.unshuffledOrder, replaced: false))
+        TrailRecorder.shared.heard(playing: player.isPlaying)
     }
 
     func queueReplaced() {

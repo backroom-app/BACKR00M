@@ -68,6 +68,14 @@ final class PlayHistory {
         return await Work.background(.userInitiated) { PlaySessions.listing(plays, headers: headers, key: key) }
     }
 
+    func mapDays(_ points: [TrailPoint], in window: DateInterval, by colorBy: MapColorBy) async -> [MapDay] {
+        await store.loaded()
+        let entries = store.statsEntries
+        return await Work.background(.userInitiated) {
+            MapDays.days(points, plays: entries, in: window, by: colorBy, calendar: .current)
+        }
+    }
+
     func artistNames() async -> [String] {
         await store.loaded()
         let entries = store.statsEntries

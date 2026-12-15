@@ -188,6 +188,19 @@ struct BackendSettingsView: View {
                 Toggle("Look Up Place Names with Apple", isOn: $mod.placeLookup)
                 settingDescription("Sends the place where a session started to Apple to get a more exact town name. Off, names come only from the list kept in the app and your location never leaves your iPhone.")
             }
+            SettingRow {
+                Toggle("Keep a Listening Map", isOn: $mod.mapTrail)
+                settingDescription("While music plays, keeps a rough path of where you listened (about 100 m) for the map in Stats. It stays on this iPhone and stops when the music stops.")
+            }
+            .onChange(of: mod.mapTrail) { _, _ in TrailRecorder.shared.settingChanged() }
+            SettingRow(title: "Map Colors") {
+                Picker("Map Colors", selection: $mod.mapColorBy) {
+                    Text("Artist").tag(MapColorBy.artist)
+                    Text("Album").tag(MapColorBy.album)
+                }
+                .pickerStyle(.segmented)
+                settingDescription("Each day's path on the map takes the color of its most-listened artist or album.")
+            }
             #if DEBUG
             SettingRow {
                 Toggle("Play Clean Versions", isOn: Binding(get: { mod.playClean }) { on in
