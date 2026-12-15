@@ -472,6 +472,10 @@ enum Design {
     }
 
     enum Shared {
+        static let pictureShadowFrom: CGFloat = 200
+        static let pictureShadowOpacity: CGFloat = 0.45
+        static let pictureShadowRadius: CGFloat = 16
+        static let pictureShadowY: CGFloat = 12
         static let watermarkTracking: CGFloat = 1.5
         static let albumHeaderArtSide: CGFloat = 254
         static let artworkBarPixels: CGFloat = 90

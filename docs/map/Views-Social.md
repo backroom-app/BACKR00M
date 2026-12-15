@@ -1530,10 +1530,10 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### fit (6 types)
 
-- ArtworkView: `Views/Shared/ArtworkView.swift:156`
+- ArtworkView: `Views/Shared/ArtworkView.swift:160`
 - AvatarImage: `Views/Shared/AvatarImage.swift:6`
 - InitialPicture: `Views/Shared/AvatarImage.swift:33`
-- PictureGlass: `Views/Shared/ArtworkView.swift:134`
+- PictureShadow: `Views/Shared/ArtworkView.swift:134`
 - SocialAvatar: `Views/Social/SocialSample.swift:278`
 - SocialCover: `Views/Social/SocialSample.swift:290`
 
