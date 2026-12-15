@@ -10,7 +10,7 @@ Writer: chrome, one of 7 writers in the fix round (plan: docs/owner-requests/PLA
 - #13 Trackers artists and Create drops open and close with AlbumZoomGrid (92e40ca7).
 - Play, pause, back, forward plain SF Symbols everywhere: HandIconSize.alwaysPlain, PlainTransportIconTests (f9273b45).
 - Loading ring is real Liquid Glass; music-bar art lost its baked edge line (4000f38c).
-- #28 every picture has one clear Liquid Glass layer over the image (PictureGlass in `.picture(...)`), no edge line; guard and test updated, red proof committed (23847b03).
+- #28 pictures follow Chroma (read from spoti.pw, nothing copied): no glass over the image, a soft shadow plate under covers of 200 pt or more (PictureShadow), glass only as the card under boxed pictures; guard and test updated, red proof committed (74375aba, replacing 23847b03).
 - For others: CreateService.rpc for backend; Design.Social sent-song sizes 36/24/200 for social (9f3f7064).
 - Recap push, app side: BackroomAppDelegate, PushDevices, PushRules + PushRulesTests, remove_push_device at sign-out, AppRouter.openRecap / recapRequests (5fbd2df0).
 
