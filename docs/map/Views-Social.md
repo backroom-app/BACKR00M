@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Social`: 12 files, 102 types, 348 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (70), Core-Shared (34), Backend-Create (19), Backend-Settings (6), Core-Stats (6), Views-Library (5), Backend-Playback (3), Backend-Search (3), Core-Library (3), Core-Models (3), Backend-History (2), Backend-Support (2), Core-History (2), Core-Support (2), Views-Album (2), Views-Artist (2), Backend-Artwork (1), Core-Artwork (1), Core-Create (1), Core-Import (1), Views-Onboarding (1).
+Uses types from: Views-Shared (71), Core-Shared (34), Backend-Create (19), Backend-Settings (6), Core-Stats (6), Views-Library (5), Backend-Playback (3), Backend-Search (3), Core-Library (3), Core-Models (3), Backend-History (2), Backend-Support (2), Core-History (2), Core-Support (2), Views-Album (2), Views-Artist (2), Backend-Artwork (1), Core-Artwork (1), Core-Create (1), Core-Import (1), Views-Onboarding (1).
 
 Its types are used from: Debug (16), Views-Library (5), App (4), Views-Settings (1), Views-Shared (1).
 
@@ -499,7 +499,7 @@ Declared: `Views/Social/SocialRecapReveal.swift:4`
 
 Used by 1 files: `Views/Social/SocialProfile.swift` 1
 
-Uses: AlbumBackdrop, ArtistPhotoView, ArtworkView, Design, Design.Social, Design.Space, Haptics, HistoryText, Palette, PlayHistory, ShareText, SocialRecap, SocialRecapAlbum, SocialRecapPage, SocialRecapPodium, SocialRecapReveal, SocialRecapTracks, StartPlayback, SwipePager, TileGrid, TrailingSwipeMarker.View, WeeklyRecapCard, WeeklyRecapData, WeeklyRecapData.Sign
+Uses: AlbumBackdrop, ArtistPhotoView, ArtworkView, Design, Design.Social, Design.Space, Haptics, HistoryText, Palette, PlayHistory, ShareText, SocialRecap, SocialRecapAlbum, SocialRecapPage, SocialRecapPodium, SocialRecapReveal, SocialRecapTracks, StartPlayback, SwipePager, TileGrid, TileLabel, TrailingSwipeMarker.View, WeeklyRecapCard, WeeklyRecapData, WeeklyRecapData.Sign
 
 - `static let colors: [Color]` (Views/Social/SocialRecapReveal.swift:5)
 - `static let stage` (Views/Social/SocialRecapReveal.swift:6)
@@ -836,7 +836,7 @@ Declared: `Views/Social/SocialSample.swift:73`; extended: `Views/Social/SocialRe
 
 Used by 1 files: `Views/Social/SocialInbox.swift` 1
 
-Uses: AlbumBackdrop, ArtistPhotoView, ArtworkView, AvatarImage, Design, Design.Social, Design.Space, Haptics, HistoryText, ImportedSong, InitialPicture, MediaItem, Palette, PictureFit, PlayHistory, ShareText, SocialAvatar, SocialChartSong, SocialChatSummary, SocialCover, SocialFriends, SocialFriends.Person, SocialListener, SocialMedal, SocialNote, SocialPerson, SocialPlay, SocialProfile, SocialReaction, SocialReactionDay, SocialRecapAlbum, SocialRecapArtist, SocialRecapPage, SocialRecapPodium, SocialRecapReveal, SocialRecapTrack, SocialRecapTracks, SocialReference, SocialSample, SocialSchoolArtist, SocialSign, SocialSong, SocialSongFinder, SocialStamp, SocialStampView, StartPlayback, SwipePager, TileGrid, TrailingSwipeMarker.View, WeeklyRecapCard, WeeklyRecapData, WeeklyRecapData.Sign
+Uses: AlbumBackdrop, ArtistPhotoView, ArtworkView, AvatarImage, Design, Design.Social, Design.Space, Haptics, HistoryText, ImportedSong, InitialPicture, MediaItem, Palette, PictureFit, PlayHistory, ShareText, SocialAvatar, SocialChartSong, SocialChatSummary, SocialCover, SocialFriends, SocialFriends.Person, SocialListener, SocialMedal, SocialNote, SocialPerson, SocialPlay, SocialProfile, SocialReaction, SocialReactionDay, SocialRecapAlbum, SocialRecapArtist, SocialRecapPage, SocialRecapPodium, SocialRecapReveal, SocialRecapTrack, SocialRecapTracks, SocialReference, SocialSample, SocialSchoolArtist, SocialSign, SocialSong, SocialSongFinder, SocialStamp, SocialStampView, StartPlayback, SwipePager, TileGrid, TileLabel, TrailingSwipeMarker.View, WeeklyRecapCard, WeeklyRecapData, WeeklyRecapData.Sign
 
 - `var week: DateInterval` (Views/Social/SocialRecapReveal.swift:10)
 - `let days: String` (Views/Social/SocialSample.swift:74)
@@ -855,7 +855,7 @@ Declared: `Views/Social/SocialRecapReveal.swift:86`
 
 Used by: no other file.
 
-Uses: AlbumBackdrop, ArtistPhotoView, ArtworkView, Design, Design.Social, Design.Space, Haptics, HistoryText, Palette, PlayHistory, ShareText, SocialMedal, SocialRecap, SocialRecapPage, SocialRecapPodium, SocialRecapReveal, SocialRecapTracks, StartPlayback, SwipePager, TileGrid, TrailingSwipeMarker.View, WeeklyRecapCard, WeeklyRecapData, WeeklyRecapData.Sign
+Uses: AlbumBackdrop, ArtistPhotoView, ArtworkView, Design, Design.Social, Design.Space, Haptics, HistoryText, Palette, PlayHistory, ShareText, SocialMedal, SocialRecap, SocialRecapPage, SocialRecapPodium, SocialRecapReveal, SocialRecapTracks, StartPlayback, SwipePager, TileGrid, TileLabel, TrailingSwipeMarker.View, WeeklyRecapCard, WeeklyRecapData, WeeklyRecapData.Sign
 
 - `let album: WeeklyRecapData.Album` (Views/Social/SocialRecapReveal.swift:87)
 - `let landed: Bool` (Views/Social/SocialRecapReveal.swift:88)
@@ -889,23 +889,23 @@ Declared: `Views/Social/SocialRecapReveal.swift:16`
 
 Used by: no other file.
 
-Uses: AlbumBackdrop, ArtistPhotoView, ArtworkView, Design, Design.Social, Design.Space, Haptics, HistoryText, Palette, PlayHistory, ShareText, SocialMedal, SocialRecap, SocialRecapAlbum, SocialRecapPodium, SocialRecapReveal, SocialRecapTracks, StartPlayback, SwipePager, TileGrid, TrailingSwipeMarker.View, WeeklyRecapCard, WeeklyRecapData, WeeklyRecapData.Sign
+Uses: AlbumBackdrop, ArtistPhotoView, ArtworkView, Design, Design.Social, Design.Space, Haptics, HistoryText, Palette, PlayHistory, ShareText, SocialMedal, SocialRecap, SocialRecapAlbum, SocialRecapPodium, SocialRecapReveal, SocialRecapTracks, StartPlayback, SwipePager, TileGrid, TileLabel, TrailingSwipeMarker.View, WeeklyRecapCard, WeeklyRecapData, WeeklyRecapData.Sign
 
 Cases: album, tracks, artists
 
 ### SocialRecapPodium (struct)
 
-Declared: `Views/Social/SocialRecapReveal.swift:160`
+Declared: `Views/Social/SocialRecapReveal.swift:161`
 
 Used by 1 files: `Debug/CornersView.swift` 1
 
-Uses: AlbumBackdrop, ArtistPhotoView, ArtworkView, Design, Design.Social, Design.Space, Haptics, HistoryText, Palette, PlayHistory, ShareText, SocialMedal, SocialRecap, SocialRecapAlbum, SocialRecapPage, SocialRecapReveal, SocialRecapTracks, StartPlayback, SwipePager, TileGrid, TrailingSwipeMarker.View, WeeklyRecapCard, WeeklyRecapData, WeeklyRecapData.Sign
+Uses: AlbumBackdrop, ArtistPhotoView, ArtworkView, Design, Design.Social, Design.Space, Haptics, HistoryText, Palette, PlayHistory, ShareText, SocialMedal, SocialRecap, SocialRecapAlbum, SocialRecapPage, SocialRecapReveal, SocialRecapTracks, StartPlayback, SwipePager, TileGrid, TileLabel, TrailingSwipeMarker.View, WeeklyRecapCard, WeeklyRecapData, WeeklyRecapData.Sign
 
-- `let artists: [(name: String, plays: Int)]` (Views/Social/SocialRecapReveal.swift:161)
-- `let sign: WeeklyRecapData.Sign?` (Views/Social/SocialRecapReveal.swift:162)
-- `init(artists: [(name: String, plays: Int)], sign: WeeklyRecapData.Sign?)` (Views/Social/SocialRecapReveal.swift:164)
-- `init(recap: SocialRecap)` (Views/Social/SocialRecapReveal.swift:169)
-- `var body: some View` (Views/Social/SocialRecapReveal.swift:174)
+- `let artists: [(name: String, plays: Int)]` (Views/Social/SocialRecapReveal.swift:162)
+- `let sign: WeeklyRecapData.Sign?` (Views/Social/SocialRecapReveal.swift:163)
+- `init(artists: [(name: String, plays: Int)], sign: WeeklyRecapData.Sign?)` (Views/Social/SocialRecapReveal.swift:165)
+- `init(recap: SocialRecap)` (Views/Social/SocialRecapReveal.swift:170)
+- `var body: some View` (Views/Social/SocialRecapReveal.swift:175)
 
 ### SocialRecapReveal (struct)
 
@@ -913,7 +913,7 @@ Declared: `Views/Social/SocialRecapReveal.swift:20`
 
 Used by 1 files: `Views/Social/SocialInbox.swift` 2
 
-Uses: AlbumBackdrop, ArtistPhotoView, ArtworkView, Design, Design.Social, Design.Space, Haptics, HistoryText, Palette, PlayHistory, ShareText, SocialMedal, SocialRecap, SocialRecapAlbum, SocialRecapPage, SocialRecapPodium, SocialRecapTracks, StartPlayback, SwipePager, TileGrid, TrailingSwipeMarker.View, WeeklyRecapCard, WeeklyRecapData, WeeklyRecapData.Sign
+Uses: AlbumBackdrop, ArtistPhotoView, ArtworkView, Design, Design.Social, Design.Space, Haptics, HistoryText, Palette, PlayHistory, ShareText, SocialMedal, SocialRecap, SocialRecapAlbum, SocialRecapPage, SocialRecapPodium, SocialRecapTracks, StartPlayback, SwipePager, TileGrid, TileLabel, TrailingSwipeMarker.View, WeeklyRecapCard, WeeklyRecapData, WeeklyRecapData.Sign
 
 - `let recap: SocialRecap` (Views/Social/SocialRecapReveal.swift:21)
 - `var body: some View` (Views/Social/SocialRecapReveal.swift:27)
@@ -935,7 +935,7 @@ Declared: `Views/Social/SocialRecapReveal.swift:135`
 
 Used by: no other file.
 
-Uses: AlbumBackdrop, ArtistPhotoView, ArtworkView, Design, Design.Social, Design.Space, Haptics, HistoryText, Palette, PlayHistory, ShareText, SocialMedal, SocialRecap, SocialRecapAlbum, SocialRecapPage, SocialRecapPodium, SocialRecapReveal, StartPlayback, SwipePager, TileGrid, TrailingSwipeMarker.View, WeeklyRecapCard, WeeklyRecapData, WeeklyRecapData.Sign
+Uses: AlbumBackdrop, ArtistPhotoView, ArtworkView, Design, Design.Social, Design.Space, Haptics, HistoryText, Palette, PlayHistory, ShareText, SocialMedal, SocialRecap, SocialRecapAlbum, SocialRecapPage, SocialRecapPodium, SocialRecapReveal, StartPlayback, SwipePager, TileGrid, TileLabel, TrailingSwipeMarker.View, WeeklyRecapCard, WeeklyRecapData, WeeklyRecapData.Sign
 
 - `let tracks: [WeeklyRecapData.Track]` (Views/Social/SocialRecapReveal.swift:136)
 - `var body: some View` (Views/Social/SocialRecapReveal.swift:138)
@@ -1369,7 +1369,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:45`
 - SessionArtists: `Core/History/SessionArtists.swift:16`
 - SocialRecap: `Views/Social/SocialSample.swift:79`
-- SocialRecapPodium: `Views/Social/SocialRecapReveal.swift:161`
+- SocialRecapPodium: `Views/Social/SocialRecapReveal.swift:162`
 - SocialSample: `Views/Social/SocialSample.swift:202`
 - Song: `Backend/Models/Models.swift:51`
 - StatsDay: `Core/Stats/PlayStats.swift:104`
@@ -1946,7 +1946,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - MCUIMiniSwipe.Transition: `Views/MCUIHost/MCUIMount.swift:94`
 - SocialRecap: `Views/Social/SocialSample.swift:80`
-- SocialRecapPodium: `Views/Social/SocialRecapReveal.swift:162`
+- SocialRecapPodium: `Views/Social/SocialRecapReveal.swift:163`
 - WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:31`
 
 ### sizeThatFits (3 types)

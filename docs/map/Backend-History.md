@@ -392,7 +392,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:45`
 - SessionArtists: `Core/History/SessionArtists.swift:16`
 - SocialRecap: `Views/Social/SocialSample.swift:79`
-- SocialRecapPodium: `Views/Social/SocialRecapReveal.swift:161`
+- SocialRecapPodium: `Views/Social/SocialRecapReveal.swift:162`
 - SocialSample: `Views/Social/SocialSample.swift:202`
 - Song: `Backend/Models/Models.swift:51`
 - StatsDay: `Core/Stats/PlayStats.swift:104`
