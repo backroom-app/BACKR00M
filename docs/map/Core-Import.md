@@ -660,7 +660,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SpotifyImportProblem: `Core/Import/SpotifyImportProblem.swift:29`
 - WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:7`
 
-### of (18 types)
+### of (19 types)
 
 - ArtistAlbumGroup: `Views/Library/LocalArtistCatalogView.swift:19`
 - BoxRowPlace: `Views/Shared/ArtworkView.swift:6`
@@ -669,6 +669,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CoverShade: `Core/Library/AlbumOrder.swift:73`
 - DownloadFailure: `Core/Downloads/DownloadJobSnapshot.swift:7`
 - InitialLetter: `Core/Shared/InitialLetter.swift:6`
+- ModuleReview: `Core/Modules/ModuleReview.swift:15`
 - PlayedSources: `Backend/Playback/PlayedSources.swift:17`
 - ProfileColor: `Core/Models/ProfileColor.swift:8`
 - SessionPlaceSteps.Failure: `Core/History/SessionPlaceSteps.swift:18`
@@ -864,7 +865,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel.Snapshot: `Views/Album/LocalAlbumView.swift:17`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:10`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:25`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:361`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:390`
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:249`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
 - SearchService: `Backend/Search/SearchService.swift:366`

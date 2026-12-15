@@ -867,7 +867,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtistPhotos: `Backend/Search/ArtistPhotos.swift:130`
 - BoundedFetch: `Backend/Support/BoundedFetch.swift:14`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:25`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:19`
 - Store: `Backend/Store/Cache.swift:123`
 
 ### appIcon (2 types)
@@ -947,7 +947,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### catalog (3 types)
 
 - MediaItem: `Backend/Search/SearchProvider.swift:257`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:71`, `Backend/Modules/ModuleRegistry.swift:82`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:75`, `Backend/Modules/ModuleRegistry.swift:86`
 - SearchView: `Views/Search/SearchView.swift:52`
 
 ### clientID (3 types)
@@ -1185,7 +1185,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryEditUndo: `Core/History/LibraryEditUndo.swift:20`
 - LibraryOperation: `Core/History/HistoryModels.swift:93`
 - LibraryPin: `Core/Library/LibraryPinList.swift:16`
-- ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:64`
+- ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:68`
 - PlayedSource: `Core/Playback/PlayedSource.swift:13`
 - PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:5`
 - PlaylistHistoryModel.VersionLine: `Core/History/PlaylistHistoryModel.swift:8`
@@ -1259,8 +1259,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:70`
 - SearchProviderID: `Backend/Search/SearchProvider.swift:21`
 
-### module (2 types)
+### module (3 types)
 
+- ModuleReviewSheet: `Views/Settings/ModuleReviewSheet.swift:4`
 - NetworkLedger: `Core/History/NetworkLedger.swift:23`
 - SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:88`
 
@@ -1463,7 +1464,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryFiles: `Backend/State/LibraryFiles.swift:31`
 - LibraryState: `Backend/State/LibraryState.swift:890`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:35`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:365`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:394`
 - MusicBackend: `Backend/Playback/MusicBackend.swift:9`
 - SchoolFinder: `Views/Social/SocialSchoolSearch.swift:20`
 - SearchProvider: `Backend/Search/SearchProvider.swift:156`
@@ -1598,7 +1599,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel.Snapshot: `Views/Album/LocalAlbumView.swift:17`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:10`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:25`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:361`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:390`
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:249`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
 - SearchService: `Backend/Search/SearchService.swift:366`

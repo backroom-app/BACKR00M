@@ -1621,7 +1621,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryMapBubbles: `Views/History/HistoryMapPieces.swift:7`
 - HistoryMapSpeedTicks: `Views/History/HistoryMapPieces.swift:307`
 
-### cancel (9 types)
+### cancel (10 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:49`
 - AlbumDrawClock: `Views/Album/AlbumDrawClock.swift:30`
@@ -1631,6 +1631,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:76`
 - LyricVideoRenderer.CancellationHandle: `Backend/Artwork/LyricVideoRenderer.swift:700`
 - LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:468`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:208`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:630`
 
 ### center (4 types)
@@ -2611,7 +2612,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel.Snapshot: `Views/Album/LocalAlbumView.swift:17`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:10`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:25`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:361`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:390`
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:249`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
 - SearchService: `Backend/Search/SearchService.swift:366`

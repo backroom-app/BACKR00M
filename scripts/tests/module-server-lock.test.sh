@@ -14,8 +14,10 @@ check() {
   grep -qF 'NetworkLedger.refused(name)' $e || { print -r -- "refused module requests are not in Network Activity"; bad=1 }
   grep -qF 'NetworkLedger.module(name)' $e || { print -r -- "module requests are not in Network Activity"; bad=1 }
   [[ $(grep -c 'URLSession\.shared\|URLSession(configuration' $e) == 1 ]] || { print -r -- "the module engine has another session"; bad=1 }
-  grep -qF 'let asks = ModuleHostConsent.asks(declared: info.hosts' $r || { print -r -- "installing a module does not ask about new servers"; bad=1 }
-  grep -qF 'askHosts(name: info.name, hosts: info.hosts, verified: verified)' $r || { print -r -- "the ask does not show the servers"; bad=1 }
+  grep -qF 'let asks = ModuleHostConsent.asks(declared: module.info.hosts, allowed: allowedHosts(module.url),' $r || { print -r -- "installing a module does not ask about new servers"; bad=1 }
+  grep -qF 'if !asks.isEmpty, !(await askHosts(module)) {' $r || { print -r -- "a module installs without the ask its new servers need"; bad=1 }
+  grep -qF 'FileDefaults.shared.set(info.hosts, forKey: ModuleHostConsent.key(for: url.absoluteString))' $r || { print -r -- "installing does not record the servers allowed"; bad=1 }
+  grep -qF 'review: .of(sourceURL: url.absoluteString, hosts: info.hosts, previous: previous))' $r || { print -r -- "the review does not show the module's servers"; bad=1 }
   grep -qF '.flatMap { ModuleHosts.allows($0, hosts: hosts) ? $0 : nil }' $r || { print -r -- "tracker addresses are not checked against the module's servers"; bad=1 }
   grep -qF '.moduleServersAsk()' $a || { print -r -- "the server ask is shown nowhere"; bad=1 }
   return $bad
@@ -34,4 +36,7 @@ check $tmpdir/engine.swift $registry $app >/dev/null && { print -r -- "FAIL a mo
 cp $registry $tmpdir/registry.swift
 sed -i 's/\.flatMap { ModuleHosts.allows(\$0, hosts: hosts) ? \$0 : nil }//' $tmpdir/registry.swift
 check $engine $tmpdir/registry.swift $app >/dev/null && { print -r -- "FAIL unchecked tracker addresses passed"; fail=1 }
+cp $registry $tmpdir/registry.swift
+sed -i 's/if !asks.isEmpty, !(await askHosts(module)) {/if false {/' $tmpdir/registry.swift
+check $engine $tmpdir/registry.swift $app >/dev/null && { print -r -- "FAIL an install that skips the server ask passed"; fail=1 }
 exit $fail

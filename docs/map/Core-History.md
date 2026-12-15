@@ -1210,7 +1210,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### asks (2 types)
 
-- ModuleHostConsent: `Core/Modules/ModuleHosts.swift:84`
+- ModuleHostConsent: `Core/Modules/ModuleHosts.swift:109`
 - PlaceLookup: `Core/History/PlaceLookup.swift:6`
 
 ### at (21 types)
@@ -1650,7 +1650,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryEditUndo: `Core/History/LibraryEditUndo.swift:20`
 - LibraryOperation: `Core/History/HistoryModels.swift:93`
 - LibraryPin: `Core/Library/LibraryPinList.swift:16`
-- ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:64`
+- ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:68`
 - PlayedSource: `Core/Playback/PlayedSource.swift:13`
 - PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:5`
 - PlaylistHistoryModel.VersionLine: `Core/History/PlaylistHistoryModel.swift:8`
@@ -1733,8 +1733,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryText: `Core/History/HistoryText.swift:30`
 - PlayedStats: `Core/Stats/PlayStats.swift:9`
 
-### module (2 types)
+### module (3 types)
 
+- ModuleReviewSheet: `Views/Settings/ModuleReviewSheet.swift:4`
 - NetworkLedger: `Core/History/NetworkLedger.swift:23`
 - SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:88`
 
@@ -1769,7 +1770,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryText: `Core/History/HistoryText.swift:39`
 - StatNumberRow: `Views/Shared/StatsLook.swift:25`
 
-### of (18 types)
+### of (19 types)
 
 - ArtistAlbumGroup: `Views/Library/LocalArtistCatalogView.swift:19`
 - BoxRowPlace: `Views/Shared/ArtworkView.swift:6`
@@ -1778,6 +1779,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CoverShade: `Core/Library/AlbumOrder.swift:73`
 - DownloadFailure: `Core/Downloads/DownloadJobSnapshot.swift:7`
 - InitialLetter: `Core/Shared/InitialLetter.swift:6`
+- ModuleReview: `Core/Modules/ModuleReview.swift:15`
 - PlayedSources: `Backend/Playback/PlayedSources.swift:17`
 - ProfileColor: `Core/Models/ProfileColor.swift:8`
 - SessionPlaceSteps.Failure: `Core/History/SessionPlaceSteps.swift:18`

@@ -620,7 +620,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkLimits: `Core/Artwork/ArtworkLimits.swift:14`
 - ImageStore: `Backend/Artwork/ImageStore.swift:332`
 
-### cancel (9 types)
+### cancel (10 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:49`
 - AlbumDrawClock: `Views/Album/AlbumDrawClock.swift:30`
@@ -630,6 +630,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:76`
 - LyricVideoRenderer.CancellationHandle: `Backend/Artwork/LyricVideoRenderer.swift:700`
 - LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:468`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:208`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:630`
 
 ### candidates (3 types)

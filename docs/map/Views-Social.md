@@ -1772,10 +1772,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - TipCard: `Views/Onboarding/Tips.swift:181`
 - TrackSwipeTip: `Views/Onboarding/Tips.swift:87`
 
-### info (3 types)
+### info (4 types)
 
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:21`
 - ModuleEngine.Prepared: `Backend/Modules/ModuleEngine.swift:339`
+- ModuleRegistry.PendingModule: `Backend/Modules/ModuleRegistry.swift:60`
 - SocialProfileHeader: `Views/Social/SocialProfile.swift:60`
 
 ### isFriend (3 types)
@@ -2161,7 +2162,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryFiles: `Backend/State/LibraryFiles.swift:31`
 - LibraryState: `Backend/State/LibraryState.swift:890`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:35`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:365`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:394`
 - MusicBackend: `Backend/Playback/MusicBackend.swift:9`
 - SchoolFinder: `Views/Social/SocialSchoolSearch.swift:20`
 - SearchProvider: `Backend/Search/SearchProvider.swift:156`
@@ -2366,7 +2367,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel.Snapshot: `Views/Album/LocalAlbumView.swift:17`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:10`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:25`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:361`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:390`
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:249`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
 - SearchService: `Backend/Search/SearchService.swift:366`

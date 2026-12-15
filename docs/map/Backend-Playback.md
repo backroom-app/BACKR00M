@@ -935,7 +935,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:9`
 - SoundMatch.Audio: `Backend/Albums/SoundMatch.swift:9`
 
-### of (18 types)
+### of (19 types)
 
 - ArtistAlbumGroup: `Views/Library/LocalArtistCatalogView.swift:19`
 - BoxRowPlace: `Views/Shared/ArtworkView.swift:6`
@@ -944,6 +944,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CoverShade: `Core/Library/AlbumOrder.swift:73`
 - DownloadFailure: `Core/Downloads/DownloadJobSnapshot.swift:7`
 - InitialLetter: `Core/Shared/InitialLetter.swift:6`
+- ModuleReview: `Core/Modules/ModuleReview.swift:15`
 - PlayedSources: `Backend/Playback/PlayedSources.swift:17`
 - ProfileColor: `Core/Models/ProfileColor.swift:8`
 - SessionPlaceSteps.Failure: `Core/History/SessionPlaceSteps.swift:18`
@@ -1064,7 +1065,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### reason (4 types)
 
-- ModuleRegistry.FailedModule: `Backend/Modules/ModuleRegistry.swift:42`
+- ModuleRegistry.FailedModule: `Backend/Modules/ModuleRegistry.swift:37`
 - PlaybackCoordinator.PlaybackError: `Backend/Playback/PlaybackCoordinator.swift:16`
 - SocialReport: `Core/Models/SocialReport.swift:20`
 - SocialReportCall: `Core/Models/SocialReport.swift:40`
@@ -1150,7 +1151,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryFiles: `Backend/State/LibraryFiles.swift:31`
 - LibraryState: `Backend/State/LibraryState.swift:890`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:35`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:365`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:394`
 - MusicBackend: `Backend/Playback/MusicBackend.swift:9`
 - SchoolFinder: `Views/Social/SocialSchoolSearch.swift:20`
 - SearchProvider: `Backend/Search/SearchProvider.swift:156`
@@ -1308,7 +1309,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### warmUp (2 types)
 
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:87`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:91`
 - MusicBackend: `Backend/Playback/MusicBackend.swift:69`
 
 ### window (5 types)

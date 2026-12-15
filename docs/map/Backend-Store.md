@@ -169,7 +169,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtistPhotos: `Backend/Search/ArtistPhotos.swift:130`
 - BoundedFetch: `Backend/Support/BoundedFetch.swift:14`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:25`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:19`
 - Store: `Backend/Store/Cache.swift:123`
 
 ### cached (10 types)

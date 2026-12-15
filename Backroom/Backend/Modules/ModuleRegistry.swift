@@ -12,26 +12,21 @@ final class ModuleRegistry: ObservableObject {
     var isBusy: Bool { installsRunning > 0 }
     @Published private(set) var failedToLoad: [FailedModule] = []
 
-    struct HostAsk: Identifiable, Sendable {
-        let id = UUID()
-        let name: String
-        let hosts: [String]
-        let verified: Bool
-    }
-
-    @Published private(set) var hostAsks: [HostAsk] = []
+    @Published private(set) var asking: PendingModule?
+    private var waitingAsks: [PendingModule] = []
     private var hostAnswers: [UUID: CheckedContinuation<Bool, Never>] = [:]
 
-    func answer(_ ask: HostAsk, allowed: Bool) {
-        hostAsks.removeAll { $0.id == ask.id }
-        hostAnswers.removeValue(forKey: ask.id)?.resume(returning: allowed)
+    func answer(_ module: PendingModule, allowed: Bool) {
+        waitingAsks.removeAll { $0.id == module.id }
+        if asking?.id == module.id { asking = waitingAsks.first }
+        hostAnswers.removeValue(forKey: module.id)?.resume(returning: allowed)
     }
 
-    private func askHosts(name: String, hosts: [String], verified: Bool) async -> Bool {
-        let ask = HostAsk(name: name, hosts: hosts, verified: verified)
-        return await withCheckedContinuation { continuation in
-            hostAnswers[ask.id] = continuation
-            hostAsks.append(ask)
+    private func askHosts(_ module: PendingModule) async -> Bool {
+        await withCheckedContinuation { continuation in
+            hostAnswers[module.id] = continuation
+            waitingAsks.append(module)
+            if asking == nil { asking = module }
         }
     }
 
@@ -54,6 +49,15 @@ final class ModuleRegistry: ObservableObject {
     private struct StoredRecord: Codable, Sendable {
         let url: String
         let moduleID: String
+    }
+
+    struct PendingModule: Identifiable {
+        let id = UUID()
+        let url: URL
+        let script: String
+        let prepared: ModuleEngine.Prepared
+        let review: ModuleReview
+        var info: ModuleInfo { prepared.info }
     }
 
     private init() {}
@@ -161,6 +165,21 @@ final class ModuleRegistry: ObservableObject {
     }
 
     func installModule(from given: URL, automatic: Bool = false) async throws -> ModuleInfo {
+        let module = try await review(from: given)
+        let asks = ModuleHostConsent.asks(declared: module.info.hosts, allowed: allowedHosts(module.url),
+                                          verified: module.review.verified, automatic: automatic)
+        if !asks.isEmpty, !(await askHosts(module)) {
+            cancel(module)
+            throw ModuleError.loadFailed("\(module.info.name) wasn't added: its servers weren't allowed.")
+        }
+        return try install(module)
+    }
+
+    private func allowedHosts(_ url: URL) -> [String]? {
+        FileDefaults.shared.stringArray(forKey: ModuleHostConsent.key(for: url.absoluteString))
+    }
+
+    func review(from given: URL) async throws -> PendingModule {
         guard let url = ModuleMoves.admit(given.absoluteString) else {
             throw ModuleError.loadFailed("Enter a valid https module URL.")
         }
@@ -180,22 +199,25 @@ final class ModuleRegistry: ObservableObject {
             engine.discard(prepared)
             throw ModuleError.loadFailed("This module isn't available in Backroom.")
         }
-        let consent = ModuleHostConsent.key(for: url.absoluteString)
-        let verified = ModuleHostConsent.verified(url.absoluteString)
-        let asks = ModuleHostConsent.asks(declared: info.hosts, allowed: FileDefaults.shared.stringArray(forKey: consent),
-                                          verified: verified, automatic: automatic)
-        let refused = asks.isEmpty ? false : !(await askHosts(name: info.name, hosts: info.hosts, verified: verified))
-        if refused {
-            engine.discard(prepared)
-            throw ModuleError.loadFailed("\(info.name) wasn't added: its servers weren't allowed.")
-        }
-        FileDefaults.shared.set(info.hosts, forKey: consent)
+        let previous = Self.recordsFile.value?.first { $0.moduleID == info.moduleID }
+            .map { ModuleReview.Previous(url: $0.url, hosts: URL(string: $0.url).flatMap(allowedHosts)) }
+        return PendingModule(url: url, script: script, prepared: prepared,
+                             review: .of(sourceURL: url.absoluteString, hosts: info.hosts, previous: previous))
+    }
+
+    func cancel(_ pending: PendingModule) {
+        engine.discard(pending.prepared)
+    }
+
+    func install(_ pending: PendingModule) throws -> ModuleInfo {
+        let (url, script, prepared, info) = (pending.url, pending.script, pending.prepared, pending.info)
         do {
             try saveScript(info.moduleID, script)
         } catch {
             engine.discard(prepared)
             throw ModuleError.loadFailed("The module couldn't be saved on this phone: \(error.localizedDescription)")
         }
+        FileDefaults.shared.set(info.hosts, forKey: ModuleHostConsent.key(for: url.absoluteString))
         if let previous = Self.recordsFile.value?.first(where: { $0.moduleID == info.moduleID }),
            previous.url != url.absoluteString {
             streamLinks.forget(moduleID: info.moduleID)
@@ -239,6 +261,13 @@ final class ModuleRegistry: ObservableObject {
             throw ModuleError.loadFailed("Enter a valid https module URL.")
         }
         return try await installModule(from: url, automatic: automatic)
+    }
+
+    func reviewModule(urlString: String) async throws -> PendingModule {
+        guard let url = URL(string: urlString.trimmingCharacters(in: .whitespacesAndNewlines)) else {
+            throw ModuleError.loadFailed("Enter a valid https module URL.")
+        }
+        return try await review(from: url)
     }
 
     private var lyricsSources: [ModuleInfo] { ModuleRoles.active(.lyrics, in: installed) }

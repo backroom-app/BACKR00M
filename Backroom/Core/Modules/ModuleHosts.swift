@@ -61,6 +61,30 @@ enum ModuleHosts {
         hosts.isEmpty ? "No servers" : hosts.sorted().joined(separator: ", ")
     }
 
+    static func passes(_ address: URL, hosts: [String]) -> URL? {
+        allows(address, hosts: hosts) ? address : nil
+    }
+
+    static func scrubbed(_ value: Any?, hosts: [String]) -> Any? {
+        switch value {
+        case let text as String:
+            guard looksLikeAddress(text) else { return text }
+            guard let url = URL(string: text.trimmingCharacters(in: .whitespacesAndNewlines)), allows(url, hosts: hosts) else { return "" }
+            return text
+        case let list as [Any]:
+            return list.map { scrubbed($0, hosts: hosts) ?? NSNull() }
+        case let fields as [String: Any]:
+            return fields.mapValues { scrubbed($0, hosts: hosts) ?? NSNull() }
+        default:
+            return value
+        }
+    }
+
+    private static func looksLikeAddress(_ text: String) -> Bool {
+        let start = text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(8).lowercased()
+        return start.hasPrefix("http://") || start.hasPrefix("https://") || start.hasPrefix("//")
+    }
+
     static func refusal(_ url: URL) -> String {
         "fetch: \(url.host ?? url.absoluteString) isn't one of this module's servers"
     }
@@ -72,13 +96,14 @@ enum ModuleHosts {
 
 enum ModuleHostConsent {
     static let prefix = "AMRModuleHostsAllowed.v1."
+    static let ourAddress = "https://raw.githubusercontent.com/backroom-app/"
 
     static func key(for address: String) -> String {
         prefix + address
     }
 
     static func verified(_ address: String) -> Bool {
-        DefaultModules.all.contains { $0.url == address }
+        address.hasPrefix(ourAddress)
     }
 
     static func asks(declared: [String], allowed: [String]?, verified: Bool, automatic: Bool) -> [String] {

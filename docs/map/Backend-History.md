@@ -528,12 +528,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - ClipRelease: `Core/Shared/ClipRelease.swift:19`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:135`
 
-### changes (4 types)
+### changes (5 types)
 
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:211`, `Backend/SavedData/AppDataRegistry.swift:288`
 - ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:115`
 - LibraryChangesView.ChangeDay: `Views/History/LibraryChangesView.swift:28`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:107`, `Backend/History/LibraryLedger.swift:111`
+- ModuleReview: `Core/Modules/ModuleReview.swift:13`
 
 ### chunk (4 types)
 

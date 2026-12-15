@@ -133,4 +133,27 @@ struct ModuleHostsTests {
         #expect(!ModuleHostConsent.verified("https://example.com/modules/web.js"))
         #expect(ModuleHostConsent.key(for: ModuleMoves.lyrics) != ModuleHostConsent.key(for: ModuleMoves.webCatalog))
     }
+
+    @Test func handedBackAddresses() {
+        let hosts = ["rr1.googlevideo.com", "i.ytimg.com"]
+        let reply: [String: Any] = [
+            "streamUrl": "https://rr1.googlevideo.com/videoplayback?id=1",
+            "artwork": "https://evil.example/pixel.png?who=me",
+            "title": "https://looks like a title",
+            "tracks": [["albumCover": "https://i.ytimg.com/vi/a/hq.jpg"], ["albumCover": "//evil.example/x"]],
+            "plain": "Song Title",
+            "count": 3,
+        ]
+        let clean = ModuleHosts.scrubbed(reply, hosts: hosts) as? [String: Any]
+        #expect(clean?["streamUrl"] as? String == "https://rr1.googlevideo.com/videoplayback?id=1", "a listed server's address is kept")
+        #expect(clean?["artwork"] as? String == "", "an address on another server is blanked")
+        #expect(clean?["title"] as? String == "", "text that starts like an address but doesn't parse is blanked")
+        let tracks = clean?["tracks"] as? [[String: Any]]
+        #expect(tracks?.first?["albumCover"] as? String == "https://i.ytimg.com/vi/a/hq.jpg", "lists inside replies are checked")
+        #expect(tracks?.last?["albumCover"] as? String == "", "an address with no scheme is blanked")
+        #expect(clean?["plain"] as? String == "Song Title", "plain text stays")
+        #expect(clean?["count"] as? Int == 3, "numbers stay")
+        #expect(ModuleHosts.passes(URL(string: "https://evil.example/")!, hosts: hosts) == nil, "a handed-back stream on another server is refused")
+        #expect(ModuleHosts.passes(URL(string: "https://i.ytimg.com/a.jpg")!, hosts: hosts) != nil, "and one on a listed server passes")
+    }
 }

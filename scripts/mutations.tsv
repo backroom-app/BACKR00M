@@ -735,3 +735,11 @@ Backroom/Core/Import/ImportModuleTurn.swift	order.contains { !out.contains($0) }
 Backroom/Core/Import/ImportPace.swift	refusals >= Self.refusalsInARow	refusals > Self.refusalsInARow	ImportPaceTests	import: a module is asked a sixth time before the next one
 Backroom/Core/Import/ImportPace.swift	guard let perMinute else { return 0 }	let perMinute = perMinute ?? 20	ImportPaceTests	import: a module is slowed by a rate it never named
 Backroom/Core/Import/ImportPace.swift	case "m", "min", "mins", "minute", "minutes": return number * 60	case "m", "min", "mins", "minute", "minutes": return number	ImportPaceTests	import: a module's wait in minutes is read as seconds
+Backroom/Core/Modules/ModuleReview.swift	        if previous.url != sourceURL {	        if previous.url != sourceURL && false {	ModuleReviewTests	module review: a replaced copy from another address not called out
+Backroom/Core/Modules/ModuleHosts.swift	 || start.hasPrefix("//")	 || false	ModuleHostsTests	module server lock: an address with no scheme kept
+Backroom/Core/Modules/ModuleReview.swift	let added = hosts.filter { !before.contains($0) }.sorted()	let added = [String]()	ModuleReviewTests	module review: new servers on update not named
+Backroom/Core/Modules/ModuleHosts.swift	allows(url, hosts: hosts) else { return "" }	true else { return "" }	ModuleHostsTests	module servers: a handed-back address on another server kept
+Backroom/Core/Modules/ModuleHosts.swift	return list.map { scrubbed($0, hosts: hosts) ?? NSNull() }	return list	ModuleHostsTests	module servers: addresses inside lists not checked
+Backroom/Core/Modules/ModuleHosts.swift	return fields.mapValues { scrubbed($0, hosts: hosts) ?? NSNull() }	return fields	ModuleHostsTests	module servers: addresses inside replies not checked
+Backroom/Core/Modules/ModuleHosts.swift	allows(address, hosts: hosts) ? address : nil	address	ModuleHostsTests	module servers: a handed-back stream on another server played
+Backroom/Core/Modules/ModuleHosts.swift	address.hasPrefix(ourAddress)	address.contains("backroom-app")	ModuleReviewTests	module review: a look-alike address counts as made by Backroom

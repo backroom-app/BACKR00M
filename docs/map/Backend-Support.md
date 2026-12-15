@@ -494,7 +494,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtistPhotos: `Backend/Search/ArtistPhotos.swift:130`
 - BoundedFetch: `Backend/Support/BoundedFetch.swift:14`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:25`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:19`
 - Store: `Backend/Store/Cache.swift:123`
 
 ### at (21 types)
@@ -816,7 +816,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryEditUndo: `Core/History/LibraryEditUndo.swift:20`
 - LibraryOperation: `Core/History/HistoryModels.swift:93`
 - LibraryPin: `Core/Library/LibraryPinList.swift:16`
-- ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:64`
+- ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:68`
 - PlayedSource: `Core/Playback/PlayedSource.swift:13`
 - PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:5`
 - PlaylistHistoryModel.VersionLine: `Core/History/PlaylistHistoryModel.swift:8`
@@ -1137,8 +1137,8 @@ Names declared here that other types declare too. Check whether one of them alre
 ### verified (3 types)
 
 - Lantern: `Backend/Support/Lantern.swift:90`
-- ModuleHostConsent: `Core/Modules/ModuleHosts.swift:80`
-- ModuleRegistry.HostAsk: `Backend/Modules/ModuleRegistry.swift:19`
+- ModuleHostConsent: `Core/Modules/ModuleHosts.swift:105`
+- ModuleReview: `Core/Modules/ModuleReview.swift:11`
 
 ### watch (8 types)
 
