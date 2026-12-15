@@ -44,9 +44,12 @@ struct SocialInbox: View {
                     .overlay {
                         Color.clear
                             .contentShape(Rectangle())
-                            .onTapGesture(perform: openRecap)
+                            .onTapGesture { if SocialSample.recap.card.isReady { openRecap() } }
                     }
-                    .accessibilityAddTraits(.isButton)
+                    .scaleEffect(focusingRecap ? 1.03 : 1)
+                    .shadow(color: .black.opacity(focusingRecap ? 0.6 : 0), radius: 20)
+                    .animation(.easeOut(duration: 0.6), value: focusingRecap)
+                    .accessibilityAddTraits(SocialSample.recap.card.isReady ? .isButton : [])
                 if !pastRecaps.isEmpty {
                     Text("Past Recaps")
                         .font(.subheadline.weight(.semibold))
@@ -221,14 +224,16 @@ struct SocialRecapCard: View {
                 Text(recap.card.title)
                     .font(PictureCardLook.recap.title)
                     .foregroundStyle(.white)
-                Text("See your album of the week")
+                Text(recap.card.isReady ? "See your album of the week" : "Come back when it's ready")
                     .font(PictureCardLook.recap.subtitle)
                     .foregroundStyle(.white.opacity(0.75))
             }
             Spacer(minLength: 8)
-            Image(icon: "chevron.right")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(.white.opacity(0.75))
+            if recap.card.isReady {
+                Image(icon: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.white.opacity(0.75))
+            }
         }
         .padding(.horizontal, TileGrid.inset)
         .padding(.top, Design.Space.s)
