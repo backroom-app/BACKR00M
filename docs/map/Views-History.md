@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/History`: 7 files, 21 types, 81 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-History (26), Views-Shared (25), Core-Shared (15), Backend-History (14), Core-Models (5), Backend-Search (4), Backend-Playback (3), Backend-Settings (3), Backend-Work (3), Views-Album (3), Core-Library (2), Backend-Library (1), Backend-State (1), Views-Artist (1), Views-Library (1).
+Uses types from: Core-History (27), Views-Shared (25), Core-Shared (15), Backend-History (14), Core-Models (5), Backend-Search (4), Backend-Playback (3), Backend-Settings (3), Backend-Work (3), Views-Album (3), Backend-State (2), Core-Library (2), Backend-Library (1), Views-Artist (1), Views-Library (1).
 
 Its types are used from: Views-Stats (3), Debug (1), Views-Library (1).
 
@@ -59,13 +59,13 @@ Uses: ArtworkView, Design, Design.Control, Design.Space, Design.Stats, HistorySe
 
 ### HistoryOutcomeAlert (enum)
 
-Declared: `Views/History/HistoryPieces.swift:80`
+Declared: `Views/History/HistoryPieces.swift:89`
 
 Used by 2 files: `Views/History/LibraryChangesView.swift` 1, `Views/History/PlaylistHistoryView.swift` 1
 
-Uses: ArtworkView, HistorySongRow, HistoryStore, MediaItem, ModSettings, PictureCardLook, ShowAllButton, SongLength, Toast, Toast.Action, TrailingSwipeMarker.View, UndoToasts
+Uses: ArtworkView, HistorySongRow, HistoryStore, LibraryEditUndo, LibraryState, MediaItem, ModSettings, PictureCardLook, ShowAllButton, SongLength, Toast, Toast.Action, TrailingSwipeMarker.View, UndoToasts
 
-- `static func title(_ outcome: HistoryStore.Outcome) -> String` (Views/History/HistoryPieces.swift:81)
+- `static func title(_ outcome: HistoryStore.Outcome) -> String` (Views/History/HistoryPieces.swift:90)
 
 ### HistorySessionPlays (struct)
 
@@ -123,7 +123,7 @@ Declared: `Views/History/HistoryPieces.swift:3`
 
 Used by 2 files: `Debug/CornersView.swift` 2, `Views/History/HistorySongSection.swift` 1
 
-Uses: ArtworkView, HistoryOutcomeAlert, HistoryStore, MediaItem, ModSettings, PictureCardLook, ShowAllButton, SongLength, Toast, Toast.Action, TrailingSwipeMarker.View, UndoToasts
+Uses: ArtworkView, HistoryOutcomeAlert, HistoryStore, LibraryEditUndo, LibraryState, MediaItem, ModSettings, PictureCardLook, ShowAllButton, SongLength, Toast, Toast.Action, TrailingSwipeMarker.View, UndoToasts
 
 - `let item: MediaItem?` (Views/History/HistoryPieces.swift:4)
 - `let fallbackTitle: String` (Views/History/HistoryPieces.swift:5)
@@ -251,15 +251,15 @@ Uses: ArtistPhotoView, Design, Design.Space, FilterPill, Palette, PickList, Pick
 
 ### ShowAllButton (struct)
 
-Declared: `Views/History/HistoryPieces.swift:70`
+Declared: `Views/History/HistoryPieces.swift:79`
 
 Used by 1 files: `Views/History/HistorySongSection.swift` 1
 
-Uses: ArtworkView, HistoryOutcomeAlert, HistorySongRow, HistoryStore, MediaItem, ModSettings, PictureCardLook, SongLength, Toast, Toast.Action, TrailingSwipeMarker.View, UndoToasts
+Uses: ArtworkView, HistoryOutcomeAlert, HistorySongRow, HistoryStore, LibraryEditUndo, LibraryState, MediaItem, ModSettings, PictureCardLook, SongLength, Toast, Toast.Action, TrailingSwipeMarker.View, UndoToasts
 
-- `let count: Int` (Views/History/HistoryPieces.swift:71)
-- `var expanded: Bool` (Views/History/HistoryPieces.swift:72)
-- `var body: some View` (Views/History/HistoryPieces.swift:74)
+- `let count: Int` (Views/History/HistoryPieces.swift:80)
+- `var expanded: Bool` (Views/History/HistoryPieces.swift:81)
+- `var body: some View` (Views/History/HistoryPieces.swift:83)
 
 ### UndoToasts (struct)
 
@@ -267,9 +267,9 @@ Declared: `Views/History/HistoryPieces.swift:47`
 
 Used by: no other file.
 
-Uses: ArtworkView, HistoryOutcomeAlert, HistorySongRow, HistoryStore, MediaItem, ModSettings, PictureCardLook, ShowAllButton, SongLength, Toast, Toast.Action, TrailingSwipeMarker.View
+Uses: ArtworkView, HistoryOutcomeAlert, HistorySongRow, HistoryStore, LibraryEditUndo, LibraryState, MediaItem, ModSettings, PictureCardLook, ShowAllButton, SongLength, Toast, Toast.Action, TrailingSwipeMarker.View
 
-- `func body(content: Content) -> some View` (Views/History/HistoryPieces.swift:50)
+- `func body(content: Content) -> some View` (Views/History/HistoryPieces.swift:51)
 
 ### VersionRow (struct)
 
@@ -292,9 +292,9 @@ Uses: Design.List, HistoryOutcomeAlert, HistorySongAction, HistorySongLine, Hist
 
 ### View (a system type)
 
-Extended in: `Views/History/HistoryPieces.swift:64`
+Extended in: `Views/History/HistoryPieces.swift:73`
 
-- `func undoToasts() -> some View` (Views/History/HistoryPieces.swift:65)
+- `func undoToasts() -> some View` (Views/History/HistoryPieces.swift:74)
 
 ## Same name in several places
 
@@ -364,7 +364,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
 - SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
 - Shelf: `Backend/Store/Cache.swift:377`
-- ShowAllButton: `Views/History/HistoryPieces.swift:71`
+- ShowAllButton: `Views/History/HistoryPieces.swift:80`
 - SongComments: `Views/NowPlaying/SongComments.swift:119`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:6`
 - StereoAudio: `Backend/Clean/CleanAudio.swift:11`
@@ -437,7 +437,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - HistorySongSection: `Views/History/HistorySongSection.swift:34`
 - ProgressBarView: `Views/NowPlaying/NowPlayingProgressBars.swift:14`
-- ShowAllButton: `Views/History/HistoryPieces.swift:72`
+- ShowAllButton: `Views/History/HistoryPieces.swift:81`
 - SongComments: `Views/NowPlaying/SongComments.swift:96`
 
 ### grouped (3 types)

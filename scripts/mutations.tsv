@@ -657,3 +657,6 @@ Backroom/Core/Models/ChatThreads.swift	if let before = previous, at.timeInterval
 Backroom/Core/Models/ChatThreads.swift	id.allSatisfy(\.isNumber) {	id.allSatisfy(\.isNumber) || true {	ChatThreadsTests	review: a module song id goes out as an Apple catalog number and the server refuses the send
 Backroom/Core/Models/ChatThreads.swift	.sorted { $0.value.1 > $1.value.1 }	.sorted { $0.value.1 < $1.value.1 }	ChatThreadsTests	review: the chat list puts the oldest chat on top
 Backroom/Core/Models/ChatThreads.swift	for row in rows where same(other(row, me: me), person) && !same(row.sender, row.recipient) {	for row in rows where !same(row.sender, row.recipient) {	ChatThreadsTests	review: another friend's messages show in this chat
+Backroom/Core/History/LibraryEditUndo.swift	guard let old = before(id), old != new else { continue }	guard let old = before(id) else { continue }	LibraryEditUndoTests	undo: an unchanged song is left out of the undo
+Backroom/Core/History/LibraryEditUndo.swift	cleared ? .reset(songs: revert.count) : .tags(songs: revert.count)	.tags(songs: revert.count)	LibraryEditUndoTests	undo: Reset to File Tags is named as a reset
+Backroom/Core/History/LibraryEditUndo.swift	return songs.isSubset(of: album)	return !songs.isDisjoint(with: album)	LibraryEditUndoTests	undo: a cover undo covers only that album

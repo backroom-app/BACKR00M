@@ -460,6 +460,7 @@ final class Reloads: @unchecked Sendable {
     expect(reloads.count == 3 && state.mergeRecords.map(\.id) == ["m2", "m3"],
            "an unmerge reloads the library, then the merge list is read again from disk: \(reloads.count) \(state.mergeRecords.map(\.id))")
     DatabaseStore.mergeTable = []
+    DatabaseStore.fileTagsTable = [:]
 }
 
 final class FileCalls: @unchecked Sendable {
@@ -809,6 +810,85 @@ final class ArchiveCalls: @unchecked Sendable {
     expect(calls.rescans == 2, "an import ends with one rescan, already done when it returns: \(calls.rescans)")
 }
 
+final class EditDisk: @unchecked Sendable {
+    var overrides: [String: DatabaseStore.TagOverride] = [:]
+    var tagWrites: [[String: DatabaseStore.TagOverride?]] = []
+    var unmerged: [String] = []
+}
+
+@MainActor func runEditUndo() async {
+    let disk = EditDisk()
+    let writer = LibraryWriter(tags: { keyed in disk.tagWrites.append(keyed) }, downloadTags: { _, _ in },
+                               merge: { _, _, _ in Work.io.write { DatabaseStore.mergeTable.append(.init(id: "made")) } },
+                               favorite: { _, _ in }, remember: { _ in },
+                               unmerge: { id in disk.unmerged.append(id) }, removePlaylistItem: { _, _ in }, playlistArtwork: { _, _ in },
+                               renamePlaylist: { _, _ in }, deletePlaylist: { _ in }, reorderPlaylist: { _, _ in },
+                               createPlaylist: { _, _ in }, addToPlaylist: { _, _ in }, moveBetweenPlaylists: { _, _, _ in },
+                               playlistHistory: { _ in true }, restoreRows: { _ in }, deleteRows: { _ in }, missingSongs: { [] },
+                               override: { disk.overrides[$0.id] }, reload: {}, moveFavorites: { _, _ in }, files: .unused)
+    let state = LibraryState(writer: writer)
+    func item(_ id: String, album: String) -> MediaItem {
+        MediaItem(id: id, title: "Old \(id)", artistName: "Artist", albumTitle: album, albumArtistName: nil, duration: nil,
+                  artworkURL: nil, source: .moduleTrack(moduleID: "m", trackID: id), trackNumber: 1)
+    }
+    func holder(_ songID: String) -> LocalAlbum? {
+        state.albumIDs.compactMap { state.album($0) }.first { $0.tracks.contains { $0.id == songID } }
+    }
+    state.apply(.albums([LocalAlbum(id: "album.first", title: "First", artistName: "Artist", artworkURL: nil,
+                                    tracks: [item("u1", album: "First"), item("u2", album: "First")]),
+                         LocalAlbum(id: "album.second", title: "Second", artistName: "Artist", artworkURL: nil,
+                                    tracks: [item("u3", album: "Second")])]))
+    expect(state.editUndo == nil, "nothing is offered for undo before an edit")
+    DatabaseStore.fileTagsTable = ["u1": FileTags(item("u1", album: "First")), "u2": FileTags(item("u2", album: "First"))]
+
+    disk.overrides["u1"] = DatabaseStore.TagOverride(title: "Was")
+    state.apply(.tags(["u1": DatabaseStore.TagOverride(title: "Now"), "u2": DatabaseStore.TagOverride(title: "Also"),
+                       "unknown": DatabaseStore.TagOverride(title: "X")]))
+    let edit = state.editUndo
+    expect(edit?.kind == .tags(songs: 2), "a tag edit of two known songs offers an undo for two songs: \(String(describing: edit?.kind))")
+    expect(state.song("u1")?.title == "Now", "the edit shows before any undo")
+    disk.tagWrites = []
+    let undone = await state.undoEdit(edit?.id ?? UUID())
+    expect(undone && state.editUndo == nil, "Undo takes the offer back and says it worked")
+    let wrote = disk.tagWrites.first ?? [:]
+    expect(disk.tagWrites.count == 1 && wrote["key.u1"] == .some(DatabaseStore.TagOverride(title: "Was")) && wrote["key.u2"] == .some(nil)
+           && wrote["unknown"] == nil,
+           "Undo writes back each song's own earlier override, none where there was none, and leaves unknown songs alone: \(disk.tagWrites)")
+    expect(state.song("u1")?.title == "Was" && state.song("u2")?.title == "Old u2", "the songs show what they had before at once")
+    expect(state.editUndo == nil, "an undo offers no undo of its own")
+    let again = await state.undoEdit(edit?.id ?? UUID())
+    expect(!again && disk.tagWrites.count == 1, "the same undo twice writes nothing the second time")
+
+    disk.overrides = ["u1": DatabaseStore.TagOverride(title: "Was")]
+    state.apply(.tags(["u1": DatabaseStore.TagOverride(title: "Was")]))
+    expect(state.editUndo == nil, "an edit that changes nothing offers no undo")
+    state.apply(.tags(["u1": Optional<DatabaseStore.TagOverride>.none]))
+    expect(state.editUndo?.kind == .reset(songs: 1), "Reset to File Tags offers its own undo: \(String(describing: state.editUndo?.kind))")
+    let first = state.editUndo?.id
+    disk.overrides = [:]
+    state.apply(.tags(["u3": DatabaseStore.TagOverride(title: "Newer")]))
+    let stale = await state.undoEdit(first ?? UUID())
+    expect(!stale && state.editUndo?.kind == .tags(songs: 1), "a newer edit replaces the offer, and the older undo does nothing")
+
+    let cover = URL(fileURLWithPath: "/tmp/new-cover.jpg")
+    let album = holder("u1")?.id ?? "none"
+    state.apply(.tags(["u1": DatabaseStore.TagOverride(title: "Cover 1"), "u2": DatabaseStore.TagOverride(title: "Cover 2")]))
+    state.apply(.cover(albumID: album, cover))
+    expect(state.editUndo?.kind == .cover, "a new album cover offers Undo as a cover change: \(String(describing: state.editUndo?.kind))")
+
+    DatabaseStore.mergeTable = [.init(id: "older")]
+    disk.unmerged = []
+    state.apply(.merge(albumIDs: [holder("u1")?.id ?? "none", holder("u3")?.id ?? "none"], title: "Joined", artist: nil))
+    let merge = state.editUndo
+    expect(merge?.kind == .merge(albums: 2, title: "Joined"), "a merge of two albums offers its undo under the merged title: \(String(describing: merge?.kind))")
+    let unmerged = await state.undoEdit(merge?.id ?? UUID())
+    await LibraryWriter.settled()
+    expect(unmerged && disk.unmerged == ["made"], "Undo unmerges only the merge record this merge made, never an older one: \(disk.unmerged)")
+    expect(state.editUndo == nil, "an unmerge from Undo offers nothing")
+    DatabaseStore.mergeTable = []
+    DatabaseStore.fileTagsTable = [:]
+}
+
 runObservation()
 runState()
 await runMissing()
@@ -818,4 +898,5 @@ await runReload()
 await runHistory()
 await runDisk()
 await runFiles()
+await runEditUndo()
 exit(failures == 0 ? 0 : 1)
