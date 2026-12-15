@@ -16,6 +16,12 @@ for sha in $(printf '%s\n' $shas | sort -u); do
   printf '%s' "$sha" | grep -qxE '[0-9a-f]{40}' || continue
   git cat-file -e "$sha^{commit}" 2>/dev/null && green="$green $sha"
 done
+if [ -f .tdd/green-extra ]; then
+  for sha in $(sed 's/#.*//' .tdd/green-extra); do
+    printf '%s' "$sha" | grep -qxE '[0-9a-f]{40}' || continue
+    git cat-file -e "$sha^{commit}" 2>/dev/null && green="$green $sha"
+  done
+fi
 if [ -n "$green" ]; then
   echo "AMR_TDD_GREEN=${green# }"
   exit 0
