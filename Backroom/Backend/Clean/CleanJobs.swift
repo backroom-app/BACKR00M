@@ -52,16 +52,8 @@ final class CleanJobs {
     private static func wantsAhead(_ track: MediaItem) -> Bool {
         guard CleanAccess.allowed, ModSettings.shared.cleanAhead, track.isExplicit, VocalSplitter.isAvailable,
               CleanLibrary.shared.record(for: track.id) == nil else { return false }
-        return hasAudio(track)
-    }
-
-    static func hasAudio(_ track: MediaItem) -> Bool {
-        audioFile(for: track) != nil
-    }
-
-    static func audioFile(for track: MediaItem) -> URL? {
-        if let local = track.localFileURL, FileManager.default.fileExists(atPath: local.path) { return local }
-        return AlbumDownloads.savedFile(for: track)
+        if let local = track.localFileURL { return FileManager.default.fileExists(atPath: local.path) }
+        return AlbumDownloads.isSaved(track)
     }
 
     func clear(_ id: String) {

@@ -6,21 +6,21 @@ Owner rules for this round (via the manager): never download the whole song for 
 
 ## Done (each with a test; local gate green)
 
-- 3d0aa35b: Make Clean never downloads a song. Only songs saved on the phone (library file or finished download) can be cleaned; the sheet says why for others and has no Clean Song button. `CleanJobs.hasAudio` / `audioFile(for:)`, `CleanText.notSaved`; test `scripts/tests/clean-no-download.test.sh` (red proof in .tdd/red).
+- Make Clean downloads a song not on the phone first, through the existing download path, then cleans it (owner's answer B, Dec 15). The earlier no-download change (3d0aa35b) is undone; test `scripts/tests/clean-downloads-first.test.sh`.
 - e203c52b: a shared map's fades join a clean only on a word this phone heard (or the synced lyrics placed) as explicit, or where nothing was heard clearly; a map with any junk fade gets no confirmation vote and the phone shares its own map. `CleanPlanner.joined`.
 - 990c118d: migration 20261215220100 raises `clean_maps.print` to 625,000 characters (prints of songs over ~9.6 min were refused). `supabase/tests/clean_maps.sql`, `CleanPrintTests`.
 - 976c97ee: fades sent to the server are cut to what `submit_clean_map` accepts (10 s pieces, start at 0, end by length + 10 s, at most 2000); before, such maps were refused whole and silently. `CleanPlanner.shareable`.
 - f687e97c: clean copies of songs gone from the library are dropped after a scan that removes files (records and files no kept song plays; an empty library removes nothing). `CleanPrune`, `CleanLibrary.prune`, called from LibraryScanner.
 - Core tests in `CleanWordsTests`, each new function proven by two mutation rows in scripts/mutations.tsv.
 
-## Not confirmed by the owner
+## Confirmed by the owner
 
-- Reading of "never download": the manager was asked (A: no download, only saved songs, built; B: clean streams live from a trusted map with whole-mix dips; C: only "no audio shared"). No answer yet.
+- Make Clean: B, download then clean (Dec 15). Migration 20261215220100 is applied live (manager, Dec 15).
 
 ## Next
 
-- Apply migrations 20261208120000 and 20261215220100 live, only with the owner's OK (no agent has live access).
+- Check that 20261208120000 (clean_maps) is live too; 20261215220100 is.
 - Phone checks: docs/maintainability-map/mac-owed.md (Round 4 Clean songs lines).
 - Tune `CleanPrintCompare` on real songs (same file matches; remaster or radio edit does not).
-- If the owner picks B, or the phone is slow: clean in pieces ahead of playback.
+- If the phone is slow: clean in pieces ahead of playback.
 - Pushing a new branch: the push hook falls back to the repo default branch (unrelated history), so a new branch must first exist on the remote (the manager created this one).
