@@ -1515,14 +1515,14 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumRowRule: `Views/Album/AlbumLight.swift:90`
 - FittedMarquee: `Views/Library/LibraryListsView.swift:299`
-- HistoryMapView.Stroke: `Views/History/HistoryMapView.swift:36`
+- HistoryMapView.Stroke: `Views/History/HistoryMapView.swift:37`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:16`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:30`
 - ProfileColor: `Views/Social/SocialSample.swift:10`
 - SocialPerson: `Views/Social/SocialSample.swift:30`
 - SongCommentAvatar: `Views/NowPlaying/SongCommentsViews.swift:142`
 - TileLabel: `Views/Shared/StatsLook.swift:205`
-- TrailPaint: `Views/History/HistoryMapView.swift:197`
+- TrailPaint: `Views/History/HistoryMapView.swift:215`
 
 ### colors (3 types)
 

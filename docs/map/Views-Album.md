@@ -1627,10 +1627,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumPageDismissAction: `Views/Album/AlbumPageLink.swift:29`
 - SocialPush: `Views/Social/SocialView.swift:103`
 
-### camera (2 types)
+### camera (3 types)
 
 - ActionWheel: `Views/Album/AlbumActionRow.swift:229`
 - HistoryMapBubbles: `Views/History/HistoryMapPieces.swift:7`
+- HistoryMapSpeedTicks: `Views/History/HistoryMapPieces.swift:307`
 
 ### cancel (8 types)
 
@@ -1663,14 +1664,14 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumRowRule: `Views/Album/AlbumLight.swift:90`
 - FittedMarquee: `Views/Library/LibraryListsView.swift:299`
-- HistoryMapView.Stroke: `Views/History/HistoryMapView.swift:36`
+- HistoryMapView.Stroke: `Views/History/HistoryMapView.swift:37`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:16`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:30`
 - ProfileColor: `Views/Social/SocialSample.swift:10`
 - SocialPerson: `Views/Social/SocialSample.swift:30`
 - SongCommentAvatar: `Views/NowPlaying/SongCommentsViews.swift:142`
 - TileLabel: `Views/Shared/StatsLook.swift:205`
-- TrailPaint: `Views/History/HistoryMapView.swift:197`
+- TrailPaint: `Views/History/HistoryMapView.swift:215`
 
 ### content (10 types)
 
@@ -2000,12 +2001,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:256`
 - PlaylistMenu: `Views/Library/LibraryPins.swift:138`
 
-### mark (5 types)
+### mark (6 types)
 
 - AlbumDrawClock: `Views/Album/AlbumDrawClock.swift:41`, `Views/Album/AlbumDrawClock.swift:77`
-- HistoryMapSpeedingCallout: `Views/History/HistoryMapPieces.swift:215`
+- HistoryMapSpeedingCallout: `Views/History/HistoryMapPieces.swift:216`
 - HistorySongSection: `Views/History/HistorySongSection.swift:35`
 - LaunchProbe: `App/BackroomApp.swift:379`, `App/BackroomApp.swift:386`
+- SpeedTick: `Views/History/HistoryMapPieces.swift:299`
 - ToastPlacement: `Views/Shared/Toast.swift:164`, `Views/Shared/Toast.swift:168`
 
 ### marksFavorites (2 types)
@@ -2558,6 +2560,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDockFlight: `Views/Album/AlbumRowDownloads.swift:152`
 - PageSwipeLanding: `Views/Shared/PageSwipeLanding.swift:31`
 - ScreenRoute: `Core/Support/NamedScreen.swift:93`
+
+### ticks (2 types)
+
+- ActionWheel: `Views/Album/AlbumActionRow.swift:234`
+- HistoryMapSpeedTicks: `Views/History/HistoryMapPieces.swift:305`
 
 ### to (2 types)
 

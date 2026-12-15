@@ -458,7 +458,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackdropBlurMask: `Views/NowPlaying/BackdropBlurMask.swift:40`
 - DuplicateFinder.Copy: `Core/Duplicates/DuplicateFinder.swift:8`
 - DuplicateLibrary.Info: `Backend/Duplicates/DuplicateLibrary.swift:10`
-- NetworkHost: `Core/History/NetworkLedger.swift:15`
+- NetworkHost: `Core/History/NetworkLedger.swift:16`
 - NetworkVisit: `Core/History/NetworkLedger.swift:7`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:110`
 - ScreenPictureBook.Limits: `Debug/ScreenPictureBook.swift:15`
@@ -763,7 +763,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### tick (4 types)
 
-- MapCameraClock: `Views/History/HistoryMapView.swift:192`
+- MapCameraClock: `Views/History/HistoryMapView.swift:210`
 - PageSwipeHaptic: `Views/Shared/SwipePager.swift:335`
 - PopupTransitionProgress: `Views/NowPlaying/PopupTransition+Tick.swift:25`
 - SheetSpike: `Debug/LaunchHooks.swift:499`

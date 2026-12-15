@@ -16,7 +16,8 @@ struct HistoryMapView: View {
     @State private var marks: [ClosedRange<Double>] = []
     @State private var speeding = true
     @State private var speedings: [SpeedingMark] = []
-    @State private var fast: [Stroke] = []
+    @State private var ticks: [SpeedTick] = []
+    @State private var picked: SpeedingMark?
     @State private var shownArea: MKCoordinateRegion?
     @State private var showActivity = false
     @State private var loaded = false
@@ -61,12 +62,7 @@ struct HistoryMapView: View {
                         .stroke(stroke.color, style: StrokeStyle(lineWidth: Design.Map.lineWidth, lineCap: .round, lineJoin: .round))
                 }
                 if speeding {
-                    ForEach(fast) { stroke in
-                        MapPolyline(coordinates: stroke.coordinates)
-                            .stroke(stroke.color, style: StrokeStyle(lineWidth: Design.Map.speedingWidth, lineCap: .butt,
-                                                                     dash: [Design.Map.speedingDash, Design.Map.speedingDash]))
-                    }
-                    if let worst = Speeding.worst(speedings) {
+                    if let worst = picked ?? Speeding.worst(speedings) {
                         Annotation("", coordinate: CLLocationCoordinate2D(latitude: worst.latitude, longitude: worst.longitude),
                                    anchor: .bottom) {
                             HistoryMapSpeedingCallout(mark: worst, miles: Self.miles)
@@ -77,9 +73,15 @@ struct HistoryMapView: View {
             .mapStyle(.standard(elevation: .flat, pointsOfInterest: .excludingAll))
             .onMapCameraChange(frequency: .continuous) { camera.tick &+= 1 }
             .onMapCameraChange(frequency: .onEnd) { context in shownArea = context.region }
+            .onTapGesture { location in pick(near: location, proxy: proxy) }
             .overlay {
-                HistoryMapBubbles(days: days, proxy: proxy, camera: camera)
-                    .allowsHitTesting(false)
+                ZStack {
+                    if speeding {
+                        HistoryMapSpeedTicks(ticks: ticks, proxy: proxy, camera: camera)
+                    }
+                    HistoryMapBubbles(days: days, proxy: proxy, camera: camera)
+                }
+                .allowsHitTesting(false)
             }
         }
         .ignoresSafeArea()
@@ -109,7 +111,12 @@ struct HistoryMapView: View {
                         Label("Download Speed Limits Here", menuIcon: DownloadMenuSymbol.name)
                     }
                     Button { showActivity = true } label: {
-                        Label("Network Activity", menuIcon: "arrow.up.arrow.down")
+                        Label {
+                            Text("Network Activity")
+                            Text("\(NetworkLedger.total(NetworkActivity.shared.visits, now: Date(), calendar: .current)) requests this month")
+                        } icon: {
+                            Image(menuIcon: "arrow.up.arrow.down")
+                        }
                     }
                 }
             }
@@ -128,7 +135,9 @@ struct HistoryMapView: View {
             points = await TrailStore.shared.all()
             loaded = true
             let month = MapSpan.month.interval(now: Date(), earliest: nil, calendar: .current)
-            await packs.download(RoadTile.covering(points.filter { month.contains($0.at) }), onCellular: false)
+            let recent = points.filter { month.contains($0.at) }
+            let packs = packs
+            Task { await packs.download(RoadTile.covering(recent), onCellular: false) }
         }
         .task(id: Redraw(span: span, scrub: scrub, colorBy: mod.mapColorBy, count: points.count, roads: packs.version)) {
             await redraw()
@@ -158,7 +167,8 @@ struct HistoryMapView: View {
         let found = await PlayHistory.shared.speeding(shown, limits: limits)
         guard !Task.isCancelled else { return }
         speedings = found
-        fast = Self.stretches(found)
+        picked = nil
+        ticks = Self.ticks(found, along: shown)
         for top in Set(drawn.compactMap { $0.top?.name }) where paints[top] == nil {
             guard let day = drawn.first(where: { $0.top?.name == top }), let found = day.top else { continue }
             let color = await TrailPaint.color(for: found)
@@ -168,21 +178,29 @@ struct HistoryMapView: View {
         }
     }
 
-    private static func stretches(_ marks: [SpeedingMark]) -> [Stroke] {
-        var runs: [[SpeedingMark]] = []
-        for mark in marks.sorted(by: { $0.at < $1.at }) {
-            if let previous = runs.last?.last, mark.at.timeIntervalSince(previous.at) <= Speeding.joined {
-                runs[runs.count - 1].append(mark)
-            } else {
-                runs.append([mark])
-            }
+    private static func ticks(_ marks: [SpeedingMark], along points: [TrailPoint]) -> [SpeedTick] {
+        let ordered = points.sorted { $0.at < $1.at }
+        return marks.compactMap { mark in
+            guard let index = ordered.firstIndex(where: { $0.at >= mark.at }) else { return nil }
+            let next = index + 1 < ordered.count ? ordered[index + 1] : (index > 0 ? ordered[index - 1] : nil)
+            guard let next else { return nil }
+            return SpeedTick(mark: mark, at: CLLocationCoordinate2D(latitude: mark.latitude, longitude: mark.longitude),
+                             toward: next.coordinate)
         }
-        return runs.compactMap { run -> Stroke? in
-            guard let first = run.first, run.count > 1 else { return nil }
-            return Stroke(id: "fast-\(first.at.timeIntervalSince1970)",
-                          coordinates: run.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) },
-                          color: Palette.destructive)
-        }
+    }
+
+    private func pick(near location: CGPoint, proxy: MapProxy) {
+        guard speeding else { return }
+        let reach = Design.Map.tapReach * Design.Map.tapReach
+        let near = ticks.compactMap { tick -> (SpeedTick, CGFloat)? in
+            guard let point = proxy.convert(tick.at, to: .local) else { return nil }
+            let dx = point.x - location.x
+            let dy = point.y - location.y
+            return dx * dx + dy * dy <= reach ? (tick, dx * dx + dy * dy) : nil
+        }.min { $0.1 < $1.1 }
+        guard let tick = near?.0 else { return }
+        let stretch = speedings.filter { abs($0.at.timeIntervalSince(tick.mark.at)) <= Speeding.joined * 5 }
+        picked = Speeding.worst(stretch) ?? tick.mark
     }
 }
 

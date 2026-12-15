@@ -259,10 +259,11 @@ enum Design {
         static let bubbleArt: CGFloat = 56
         static let bubbleArrow: CGFloat = 8
         static let lineWidth: CGFloat = 5
-        static let speedingDash: CGFloat = 3
+        static let speedingTickGap: CGFloat = 6
         static let speedingTickHeight: CGFloat = 8
+        static let speedingTickLength: CGFloat = 12
         static let speedingTickWidth: CGFloat = 3
-        static let speedingWidth: CGFloat = 11
+        static let tapReach: CGFloat = 44
     }
 
     enum NowPlaying {
