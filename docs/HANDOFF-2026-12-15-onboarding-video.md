@@ -1,6 +1,6 @@
 # Handoff: onboarding video (Dec 15)
 
-## Read this first
+## Where the video is
 
 The onboarding video already exists as work in progress in the owner's render repo **`gliddd4/icon-render`**, not in this repo. A Dec 15 chat missed it and built a cruder scene from scratch (`brand/onboarding/stills/`, branch `claude/r4-onboarding`). That scene is not the video and must not replace it.
 
