@@ -168,13 +168,14 @@ protocol SearchProvider: Sendable {
 
 enum SearchError: LocalizedError {
     case badStatus(Int)
+    case limited(retryAfter: String?)
     case malformed(String)
     case timedOut
     case unavailable(String)
 
     var errorDescription: String? {
         switch self {
-        case .badStatus: return "The music service sent back an error. Try again later."
+        case .badStatus, .limited: return "The music service sent back an error. Try again later."
         case .malformed: return "The music service sent an answer the app couldn't read."
         case .timedOut: return "The music service took too long to answer."
         case .unavailable(let what): return "\(what) isn't available right now."
@@ -184,6 +185,7 @@ enum SearchError: LocalizedError {
     var logDetail: String {
         switch self {
         case .badStatus(let code): return "HTTP \(code)"
+        case .limited: return "HTTP 429"
         case .malformed(let what): return "unexpected response (\(what))"
         case .timedOut: return "timed out"
         case .unavailable(let what): return "\(what) unavailable"
@@ -215,6 +217,7 @@ enum SearchHTTP {
         request.timeoutInterval = 8
         let (data, response) = try await session.data(for: request)
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
+            if http.statusCode == 429 { throw SearchError.limited(retryAfter: http.value(forHTTPHeaderField: "Retry-After")) }
             throw SearchError.badStatus(http.statusCode)
         }
         do {

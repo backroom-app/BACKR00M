@@ -244,6 +244,9 @@ scripts/lnpopup-no-new-uses.sh
 scripts/tests/home-page-by-name.test.sh
 scripts/tests/settings-push.test.sh
 scripts/tests/library-import.test.sh
+scripts/tests/import-waits-for-apple.test.sh
+scripts/tests/spotify-import-reasons.test.sh
+scripts/tests/import-through-modules.test.sh
 scripts/tests/tab-bar-follows-page.test.sh
 scripts/tests/np-fits-screen.test.sh
 scripts/tests/mini-bar-menu.test.sh

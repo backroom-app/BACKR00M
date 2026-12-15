@@ -1,8 +1,8 @@
 # Core-Modules
 
-Folder `Backroom/Core/Modules`: 4 files, 12 types, 67 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Modules`: 4 files, 12 types, 68 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Its types are used from: Backend-Modules (12), Backend-Lyrics (1), Backend-Search (1).
+Its types are used from: Backend-Modules (12), Backend-Lyrics (1), Backend-Search (1), Views-Settings (1).
 
 ## Files
 
@@ -63,23 +63,23 @@ Uses: DefaultModules.Module, ModuleMoves
 
 ### ModuleHostConsent (enum)
 
-Declared: `Core/Modules/ModuleHosts.swift:69`
+Declared: `Core/Modules/ModuleHosts.swift:73`
 
 Used by 2 files: `Backend/Modules/ModuleEngine.swift` 2, `Backend/Modules/ModuleRegistry.swift` 4
 
 Uses: DefaultModules, ModuleHosts, ModuleHosts.Listed
 
-- `static let prefix` (Core/Modules/ModuleHosts.swift:70)
-- `static func key(for address: String) -> String` (Core/Modules/ModuleHosts.swift:72)
-- `static func verified(_ address: String) -> Bool` (Core/Modules/ModuleHosts.swift:76)
-- `static func asks(declared: [String], allowed: [String]?, verified: Bool, automatic: Bool) -> [String]` (Core/Modules/ModuleHosts.swift:80)
-- `static func reachable(declared: [String], allowed: [String]?) -> [String]` (Core/Modules/ModuleHosts.swift:86)
+- `static let prefix` (Core/Modules/ModuleHosts.swift:74)
+- `static func key(for address: String) -> String` (Core/Modules/ModuleHosts.swift:76)
+- `static func verified(_ address: String) -> Bool` (Core/Modules/ModuleHosts.swift:80)
+- `static func asks(declared: [String], allowed: [String]?, verified: Bool, automatic: Bool) -> [String]` (Core/Modules/ModuleHosts.swift:84)
+- `static func reachable(declared: [String], allowed: [String]?) -> [String]` (Core/Modules/ModuleHosts.swift:90)
 
 ### ModuleHosts (enum)
 
 Declared: `Core/Modules/ModuleHosts.swift:3`
 
-Used by 2 files: `Backend/Modules/ModuleEngine.swift` 6, `Backend/Modules/ModuleRegistry.swift` 2
+Used by 3 files: `Backend/Modules/ModuleEngine.swift` 6, `Backend/Modules/ModuleRegistry.swift` 2, `Views/Settings/ModulesView.swift` 1
 
 Uses: DefaultModules, ModuleHostConsent
 
@@ -89,7 +89,8 @@ Uses: DefaultModules, ModuleHostConsent
 - `static func name(_ text: String) -> String?` (Core/Modules/ModuleHosts.swift:31)
 - `static func allows(_ url: URL, hosts: [String]) -> Bool` (Core/Modules/ModuleHosts.swift:45)
 - `static func allowsRedirect(from: URL, to: URL, hosts: [String]) -> Bool` (Core/Modules/ModuleHosts.swift:55)
-- `static func refusal(_ url: URL) -> String` (Core/Modules/ModuleHosts.swift:60)
+- `static func talksTo(_ hosts: [String]) -> String` (Core/Modules/ModuleHosts.swift:60)
+- `static func refusal(_ url: URL) -> String` (Core/Modules/ModuleHosts.swift:64)
 
 ### ModuleHosts.Listed (enum)
 
@@ -206,7 +207,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### asks (2 types)
 
-- ModuleHostConsent: `Core/Modules/ModuleHosts.swift:80`
+- ModuleHostConsent: `Core/Modules/ModuleHosts.swift:84`
 - PlaceLookup: `Core/History/PlaceLookup.swift:6`
 
 ### current (18 types)
@@ -344,7 +345,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### prefix (2 types)
 
-- ModuleHostConsent: `Core/Modules/ModuleHosts.swift:70`
+- ModuleHostConsent: `Core/Modules/ModuleHosts.swift:74`
 - WeeklyRecapNotice: `Core/Stats/WeeklyRecapNotice.swift:4`
 
 ### read (17 types)
@@ -360,7 +361,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:9`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:45`
 - SoundCloudSession: `Backend/Import/WebSessionImport/SoundCloudSession.swift:57`
-- SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:42`
+- SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:69`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
 - TidalSession: `Backend/Import/WebSessionImport/TidalSession.swift:38`
 - WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:122`
@@ -370,7 +371,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### refusal (2 types)
 
 - DownloadPlan: `Core/Downloads/DownloadPlan.swift:25`
-- ModuleHosts: `Core/Modules/ModuleHosts.swift:60`
+- ModuleHosts: `Core/Modules/ModuleHosts.swift:64`
 
 ### removeAll (6 types)
 
@@ -410,7 +411,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### verified (3 types)
 
 - Lantern: `Backend/Support/Lantern.swift:90`
-- ModuleHostConsent: `Core/Modules/ModuleHosts.swift:76`
+- ModuleHostConsent: `Core/Modules/ModuleHosts.swift:80`
 - ModuleRegistry.HostAsk: `Backend/Modules/ModuleRegistry.swift:19`
 
 ### write (4 types)

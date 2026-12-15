@@ -1,0 +1,15 @@
+test: scripts/tests/spotify-import-reasons.test.sh
+time: 2026-12-15T18:59:29Z
+tree: c13582b9f0f074abd12cdd8e6b3f0423d9553f1c
+exit: 1
+failure:
+FAIL there is no SpotifyImportProblem in Core/Import: why a Spotify import failed, and what to do instead, is decided in Core
+FAIL a failed sign-in read tells every service to try the export file, but Spotify and YouTube Music have no Choose Export File (owner, Dec 14-15)
+FAIL a failed sign-in read does not say what this service offers instead (WebImportSite.readFailed)
+FAIL Spotify's sign-in read skips playlists silently when Spotify says to slow down (429): it waits Spotify's Retry-After or says why it stopped
+FAIL Spotify's sign-in read does not wait out a 429 through Work.pause
+FAIL Paste Playlist Link without a Spotify app key says only "Add a Spotify Client ID and Secret in Settings": it should say the link needs one and name the ways that don't
+FAIL a pasted short spotify.link or an album or song link only says "Copy a Spotify playlist link first"
+FAIL SpotifyClient.playlist keeps the last error of an earlier Spotify call, so a failed link can show an old, unrelated reason
+FAIL a playlist Spotify refuses (404 for its own mixes or a private playlist) says only "Spotify returned HTTP 404"
+FAIL a second Spotify token that arrives while the first is checked starts a second read of the whole library at once

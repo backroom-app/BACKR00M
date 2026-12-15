@@ -888,7 +888,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:9`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:45`
 - SoundCloudSession: `Backend/Import/WebSessionImport/SoundCloudSession.swift:57`
-- SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:42`
+- SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:69`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
 - TidalSession: `Backend/Import/WebSessionImport/TidalSession.swift:38`
 - WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:122`
@@ -1122,7 +1122,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:57`
 - LibraryImport: `Core/Library/LibraryArchive.swift:35`
-- LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:11`
+- LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:12`
 - NetworkLedger: `Core/History/NetworkLedger.swift:68`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:34`
 - TidalLibrary.Page: `Core/Import/WebSession/TidalLibrary.swift:11`
@@ -1137,7 +1137,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### verified (3 types)
 
 - Lantern: `Backend/Support/Lantern.swift:90`
-- ModuleHostConsent: `Core/Modules/ModuleHosts.swift:76`
+- ModuleHostConsent: `Core/Modules/ModuleHosts.swift:80`
 - ModuleRegistry.HostAsk: `Backend/Modules/ModuleRegistry.swift:19`
 
 ### watch (8 types)

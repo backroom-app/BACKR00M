@@ -4,7 +4,7 @@ Folder `Backroom/Backend/Modules`: 7 files, 17 types, 119 members (not private).
 
 Uses types from: Core-Modules (12), Backend-Playback (3), Backend-Settings (3), Backend-Work (3), Core-Search (3), Core-Support (3), Backend-Store (2), Core-Models (2), Core-Shared (2), Backend-Artwork (1), Backend-History (1), Backend-Lyrics (1), Backend-SavedData (1), Backend-Support (1), Core-History (1), Core-Playback (1).
 
-Its types are used from: Backend-Search (10), Views-Settings (6), Backend-Artwork (4), Backend-Playback (4), Views-Search (3), Backend-Library (2), App (1), Backend-Lyrics (1), Views-Trackers (1).
+Its types are used from: Backend-Search (10), Views-Settings (6), Backend-Artwork (4), Backend-Playback (4), Views-Search (3), Backend-Import (2), Backend-Library (2), App (1), Backend-Lyrics (1), Views-Trackers (1).
 
 ## Files
 
@@ -89,9 +89,9 @@ Uses: ModuleEngine
 
 Declared: `Backend/Modules/ModuleModels.swift:33`; extended: `Views/Settings/ModulesView.swift:228`
 
-Used by 6 files: `Backend/Artwork/AnimatedArtworkService.swift` 3, `Backend/Modules/ModuleEngine.swift` 7, `Backend/Modules/ModuleRegistry.swift` 12, `Backend/Modules/ModuleRoles.swift` 8, `Backend/Modules/ModuleSearchFanout.swift` 1, `Backend/Search/PlaybackResolver.swift` 4
+Used by 7 files: `Backend/Artwork/AnimatedArtworkService.swift` 3, `Backend/Import/LibraryImporter.swift` 1, `Backend/Modules/ModuleEngine.swift` 7, `Backend/Modules/ModuleRegistry.swift` 12, `Backend/Modules/ModuleRoles.swift` 8, `Backend/Modules/ModuleSearchFanout.swift` 1, `Backend/Search/PlaybackResolver.swift` 4
 
-Uses: Design, Design.List, Design.Space, DestructiveButton, ErrorNotice, GlassField, GlassFieldBox, ListActionSection, ModSettings, ModuleEngine, ModuleRegistry, ModuleRegistry.CatalogEntry, ModuleRole, ModuleRoles, ModuleSetting, ModuleSetting.Option, ModuleStreamResult, ModuleTrack, ModulesScreen, ModulesView, SearchService.Section, TopBarButton, TrailingSwipeMarker.View
+Uses: Design, Design.List, Design.Space, DestructiveButton, ErrorNotice, GlassField, GlassFieldBox, ListActionSection, ModSettings, ModuleEngine, ModuleHosts, ModuleRegistry, ModuleRegistry.CatalogEntry, ModuleRole, ModuleRoles, ModuleSetting, ModuleSetting.Option, ModuleStreamResult, ModuleTrack, ModulesScreen, ModulesView, SearchService.Section, TopBarButton, TrailingSwipeMarker.View
 
 - `var id: String` (Backend/Modules/ModuleModels.swift:34)
 - `let moduleID: String` (Backend/Modules/ModuleModels.swift:35)
@@ -121,7 +121,7 @@ Uses: FileDefaults, KeychainStore, ListenerFacingError, Locked, ModuleEngine, Mo
 
 Declared: `Backend/Modules/ModuleRegistry.swift:7`; extended: `Backend/Modules/ModuleSearchFanout.swift:11`
 
-Used by 20 files: `App/BackroomApp.swift` 1, `Backend/Artwork/AnimatedArtworkService.swift` 3, `Backend/Library/OfflineDownloadManager.swift` 1, `Backend/Lyrics/LyricsService.swift` 2, `Backend/Playback/MusicBackend.swift` 2, `Backend/Playback/PlaybackCoordinator+Engine.swift` 2, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 2, `Backend/Playback/PlaybackCoordinator.swift` 2, `Backend/Search/ApplePlaylist.swift` 1, `Backend/Search/AppleSearchRanking.swift` 1, `Backend/Search/AppleSearchSuggestions.swift` 3, `Backend/Search/CatalogProviders.swift` 2, `Backend/Search/DescriptionLookup.swift` 4, `Backend/Search/PlaybackResolver.swift` 1, `Backend/Search/SearchProvider.swift` 1, `Backend/Search/SearchService.swift` 3, `Views/Search/SearchView.swift` 1, `Views/Settings/ModuleServersAsk.swift` 1, `Views/Settings/ModulesView.swift` 6, `Views/Trackers/HomeExploreView.swift` 2
+Used by 21 files: `App/BackroomApp.swift` 1, `Backend/Artwork/AnimatedArtworkService.swift` 3, `Backend/Import/LibraryImporter.swift` 2, `Backend/Library/OfflineDownloadManager.swift` 1, `Backend/Lyrics/LyricsService.swift` 2, `Backend/Playback/MusicBackend.swift` 2, `Backend/Playback/PlaybackCoordinator+Engine.swift` 2, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 2, `Backend/Playback/PlaybackCoordinator.swift` 2, `Backend/Search/ApplePlaylist.swift` 1, `Backend/Search/AppleSearchRanking.swift` 1, `Backend/Search/AppleSearchSuggestions.swift` 3, `Backend/Search/CatalogProviders.swift` 2, `Backend/Search/DescriptionLookup.swift` 4, `Backend/Search/PlaybackResolver.swift` 1, `Backend/Search/SearchProvider.swift` 1, `Backend/Search/SearchService.swift` 3, `Views/Search/SearchView.swift` 1, `Views/Settings/ModuleServersAsk.swift` 1, `Views/Settings/ModulesView.swift` 6, `Views/Trackers/HomeExploreView.swift` 2
 
 Uses: Covers, DefaultModules, DefaultModules.Record, DescriptionSource, FileDefaults, LyricLookup, MediaItem, ModuleEngine, ModuleError, ModuleHostConsent, ModuleHosts, ModuleInfo, ModuleMoves, ModuleRank, ModuleRole, ModuleRoles, ModuleSearchSection, ModuleStreamLinks, ModuleTrack, PlaybackCoordinator, PlaybackCoordinator.PlaybackError, SafeLog, SavedFile, Store, StorePolicy, StreamAssetLoader, WikipediaText, Work
 
@@ -203,7 +203,7 @@ Declared: `Backend/Modules/ModuleRoles.swift:3`; extended: `Views/Settings/Modul
 
 Used by 1 files: `Backend/Modules/ModuleRegistry.swift` 1
 
-Uses: Design, Design.List, Design.Space, DestructiveButton, ErrorNotice, FileDefaults, GlassField, GlassFieldBox, ListActionSection, ModSettings, ModuleEngine, ModuleInfo, ModuleRank, ModuleRegistry, ModuleRegistry.CatalogEntry, ModuleRoles, ModuleSetting, ModulesScreen, ModulesView, SearchService.Section, TopBarButton, TrailingSwipeMarker.View
+Uses: Design, Design.List, Design.Space, DestructiveButton, ErrorNotice, FileDefaults, GlassField, GlassFieldBox, ListActionSection, ModSettings, ModuleEngine, ModuleHosts, ModuleInfo, ModuleRank, ModuleRegistry, ModuleRegistry.CatalogEntry, ModuleRoles, ModuleSetting, ModulesScreen, ModulesView, SearchService.Section, TopBarButton, TrailingSwipeMarker.View
 
 Cases: catalog, streaming, lyrics, trackers
 
@@ -385,7 +385,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### catalog (3 types)
 
-- MediaItem: `Backend/Search/SearchProvider.swift:254`
+- MediaItem: `Backend/Search/SearchProvider.swift:257`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:71`, `Backend/Modules/ModuleRegistry.swift:82`
 - SearchView: `Views/Search/SearchView.swift:52`
 
@@ -419,7 +419,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackCoordinator.PlaybackError: `Backend/Playback/PlaybackCoordinator.swift:17`
 - PlaybackResolver.ResolveError: `Backend/Search/PlaybackResolver.swift:44`
 - PreviewRefused: `Core/Playback/PlayedSource.swift:51`
-- SearchError: `Backend/Search/SearchProvider.swift:175`
+- SearchError: `Backend/Search/SearchProvider.swift:176`
 - SilenceTrimmer.TrimError: `Backend/AudioFiles/SilenceTrimmer.swift:240`
 - StallError: `Core/Playback/StallWatch.swift:41`
 
@@ -696,7 +696,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### verified (3 types)
 
 - Lantern: `Backend/Support/Lantern.swift:90`
-- ModuleHostConsent: `Core/Modules/ModuleHosts.swift:76`
+- ModuleHostConsent: `Core/Modules/ModuleHosts.swift:80`
 - ModuleRegistry.HostAsk: `Backend/Modules/ModuleRegistry.swift:19`
 
 ### version (17 types)

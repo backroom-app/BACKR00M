@@ -90,6 +90,11 @@ struct ModuleHostsTests {
         #expect(ModuleHosts.allowsRedirect(from: plain, to: URL(string: "https://music.apple.com/a")!, hosts: Self.apple))
     }
 
+    @Test func settingsShowWhichServersAModuleTalksTo() {
+        #expect(ModuleHosts.talksTo(["music.apple.com", "amp-api.music.apple.com"]) == "amp-api.music.apple.com, music.apple.com")
+        #expect(ModuleHosts.talksTo([]) == "No servers")
+    }
+
     @Test func aRefusalNamesTheServer() {
         #expect(ModuleHosts.refusal(URL(string: "https://evil.example.net/x")!).contains("evil.example.net"))
     }

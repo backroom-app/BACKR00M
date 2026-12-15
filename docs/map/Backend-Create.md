@@ -519,7 +519,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackCoordinator.PlaybackError: `Backend/Playback/PlaybackCoordinator.swift:17`
 - PlaybackResolver.ResolveError: `Backend/Search/PlaybackResolver.swift:44`
 - PreviewRefused: `Core/Playback/PlayedSource.swift:51`
-- SearchError: `Backend/Search/SearchProvider.swift:175`
+- SearchError: `Backend/Search/SearchProvider.swift:176`
 - SilenceTrimmer.TrimError: `Backend/AudioFiles/SilenceTrimmer.swift:240`
 - StallError: `Core/Playback/StallWatch.swift:41`
 
@@ -566,14 +566,14 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CommentReplyRow: `Core/Comments/CommentWire.swift:116`
 - CommentRow: `Core/Comments/CommentWire.swift:78`
-- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:123`
+- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:139`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:11`
 
 ### isSignedIn (3 types)
 
 - CommentsService: `Backend/Comments/CommentsService.swift:12`
 - CreateService: `Backend/Create/CreateService.swift:165`
-- SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:23`
+- SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:29`
 
 ### item (22 types)
 
@@ -785,7 +785,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### searchLimit (2 types)
 
 - SocialFriends: `Backend/Create/SocialFriends.swift:123`
-- SpotifyClient: `Backend/Search/SpotifyClient.swift:49`
+- SpotifyClient: `Backend/Search/SpotifyClient.swift:50`
 
 ### send (8 types)
 
@@ -802,7 +802,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CreateService: `Backend/Create/CreateService.swift:93`
 - HistoryStore: `Backend/History/HistoryStore.swift:563`
-- SearchHTTP: `Backend/Search/SearchProvider.swift:205`
+- SearchHTTP: `Backend/Search/SearchProvider.swift:207`
 - TidalLibrary: `Core/Import/WebSession/TidalLibrary.swift:20`
 
 ### sharePlay (2 types)

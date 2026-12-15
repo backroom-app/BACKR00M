@@ -28,7 +28,7 @@ struct ImportLibraryView: View {
                     }
                 }
             } footer: {
-                Text("Your playlists and saved songs come over as Backroom playlists. Each song is matched with Apple's catalog; songs already on your phone use your copy.")
+                Text("Your playlists and saved songs come over as Backroom playlists. Each song is matched through your streaming modules, top one first (Settings › Modules); songs already on your phone use your copy.")
             }
         }
         .listBoxGap()
@@ -148,8 +148,13 @@ private struct ImportServiceView: View {
     }
 
     private func importLink() {
-        guard let id = UIPasteboard.general.string.flatMap(LibraryImportFile.spotifyPlaylistID) else {
-            Toast.show("Copy a Spotify playlist link first (Share › Copy Link).")
+        guard SpotifySettings.shared.basicAuthorization() != nil else {
+            Toast.show(SpotifyImportProblem.noAppKey.notice)
+            return
+        }
+        let pasted = UIPasteboard.general.string
+        guard let id = pasted.flatMap(LibraryImportFile.spotifyPlaylistID) else {
+            Toast.show(LibraryImportFile.spotifyLinkProblem(pasted))
             return
         }
         reading = true
@@ -193,12 +198,20 @@ private struct ImportStatusSections: View {
         switch importer.phase {
         case .idle:
             EmptyView()
-        case .working(let done, let total):
+        case .working(let done, let total, let name, let until):
             Section {
-                Text("Importing… \(done) of \(total) songs")
-                    .foregroundStyle(.white)
+                TimelineView(.periodic(from: .now, by: 1)) { moment in
+                    Text(ImportPace.line(done: done, total: total, waitingFor: name, until: until, now: moment.date))
+                        .foregroundStyle(.white)
+                }
             } footer: {
-                Text("You can leave this page; the import keeps going while Backroom is open.")
+                Text(until == nil
+                     ? "You can leave this page; the import keeps going while Backroom is open."
+                     : "The module asked Backroom to slow down. The import goes on by itself when the wait ends.")
+            }
+            ListActionSection {
+                Button("Cancel Import") { importer.cancel() }
+                    .buttonStyle(.universal)
             }
         case .stopped(let left, let reason):
             Section {
@@ -216,7 +229,7 @@ private struct ImportStatusSections: View {
                 Text("\(summary.lists == 1 ? "1 playlist" : "\(summary.lists) playlists") made · \(summary.found) of \(summary.total) songs found")
                     .foregroundStyle(.white)
             } footer: {
-                if !summary.missed.isEmpty { Text("Not found in Apple's catalog:") }
+                if !summary.missed.isEmpty { Text("Not found by your modules:") }
             }
             if !summary.missed.isEmpty {
                 Section {

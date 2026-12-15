@@ -57,6 +57,10 @@ enum ModuleHosts {
         return allows(to, hosts: hosts)
     }
 
+    static func talksTo(_ hosts: [String]) -> String {
+        hosts.isEmpty ? "No servers" : hosts.sorted().joined(separator: ", ")
+    }
+
     static func refusal(_ url: URL) -> String {
         "fetch: \(url.host ?? url.absoluteString) isn't one of this module's servers"
     }

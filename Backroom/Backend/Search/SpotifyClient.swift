@@ -45,6 +45,7 @@ final class SpotifyClient: ObservableObject {
     }
 
     private var pausedUntil: Date?
+    private var lastAnswer: (status: Int, retryAfter: String?)?
 
     nonisolated static func searchLimit(_ wanted: Int) -> Int {
         min(max(wanted, 1), maxSearchResults)
@@ -107,8 +108,10 @@ final class SpotifyClient: ObservableObject {
     private static let playlistPageCap = 100
 
     func playlist(_ id: String) async -> ImportedList? {
+        lastError = nil
+        lastAnswer = nil
         guard let head = await request(path: "v1/playlists/\(id)", query: [URLQueryItem(name: "fields", value: "name")]),
-              let name = (try? JSONDecoder().decode(PlaylistHead.self, from: head))?.name else { return nil }
+              let name = (try? JSONDecoder().decode(PlaylistHead.self, from: head))?.name else { return playlistFailed() }
         var songs: [ImportedSong] = []
         var offset = 0
         for _ in 0..<Self.playlistPageCap {
@@ -116,7 +119,7 @@ final class SpotifyClient: ObservableObject {
                 URLQueryItem(name: "fields", value: "items(track(name,artists(name),album(name))),next"),
                 URLQueryItem(name: "limit", value: String(Self.playlistPage)),
                 URLQueryItem(name: "offset", value: String(offset)),
-            ]), let page = try? JSONDecoder().decode(PlaylistPage.self, from: data) else { return nil }
+            ]), let page = try? JSONDecoder().decode(PlaylistPage.self, from: data) else { return playlistFailed() }
             for entry in page.items ?? [] {
                 guard let track = entry.track, let title = track.name, !title.isEmpty else { continue }
                 let artist = (track.artists ?? []).compactMap(\.name).joined(separator: ", ")
@@ -128,6 +131,16 @@ final class SpotifyClient: ObservableObject {
         }
         lastError = nil
         return ImportedList(name: name, songs: songs)
+    }
+
+    private func playlistFailed() -> ImportedList? {
+        if let pausedUntil, pausedUntil > Date() {
+            record(SpotifyImportProblem.limited(seconds: ImportPace.secondsLeft(until: pausedUntil, now: Date())).notice)
+        } else if let lastAnswer, let problem = SpotifyImportProblem.of(
+            status: lastAnswer.status, retryAfter: ImportPace.retryAfter(lastAnswer.retryAfter, now: Date())) {
+            record(problem.notice)
+        }
+        return nil
     }
 
     private func invalidateToken() {
@@ -145,6 +158,7 @@ final class SpotifyClient: ObservableObject {
         var request = URLRequest(url: url)
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         guard let (data, status, retryAfter) = await send(request) else { return nil }
+        if !(200...299).contains(status), status != 401 { lastAnswer = (status, retryAfter) }
         switch status {
         case 200...299:
             return data
