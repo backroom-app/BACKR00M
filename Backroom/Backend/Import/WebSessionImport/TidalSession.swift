@@ -1,5 +1,6 @@
 import Foundation
 
+@MainActor
 enum TidalSession {
     private static let pageCap = 100
     private static let playlistCap = 300
