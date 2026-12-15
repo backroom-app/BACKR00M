@@ -641,3 +641,5 @@ Backroom/Core/Comments/CommentVersions.swift	if filter != nil { filter = index }
 Backroom/Core/Comments/CommentVersions.swift	return version == playingName && playing != nil ? .seek(time) : .otherVersion(version)	return .seek(time)	CommentVersionsTests	edge: a time on another recording never seeks the playing one
 Backroom/Core/Comments/CommentVersions.swift	return out.map { min($0, 1) }	return out	CommentVersionsTests	edge: a busy moment never draws past the bar
 Backroom/Core/Shared/ListeningRow.swift	return samplesForSignedIn ? samples : []	return samples	ListeningRowTests	signed-in users see sample friends outside Debug
+Backroom/Core/Models/PlayShare.swift	guard sharing, !ghost, signedIn, counted == true else { return nil }	guard !ghost, signedIn, counted == true else { return nil }	PlayShareTests	plays are sent with Share What I'm Playing off
+Backroom/Core/Models/PlayShare.swift	localHour: calendar.component(.hour, from: playedAt))	localHour: Calendar(identifier: .gregorian).component(.hour, from: playedAt))	PlayShareTests	the local hour ignores the phone's time zone

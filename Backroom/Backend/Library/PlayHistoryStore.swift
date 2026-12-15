@@ -18,6 +18,7 @@ final class PlayHistoryStore: ObservableObject {
     private var list = PlayHistoryList()
     private var loading: Task<Void, Never>?
     let landing = Landing()
+    let recorded = PassthroughSubject<PlayHistoryEntry, Never>()
 
     @Published private(set) var statsRevision = 0
 
@@ -96,8 +97,10 @@ final class PlayHistoryStore: ObservableObject {
                 secondsListened: TimeInterval? = nil,
                 completed: Bool? = nil,
                 counted: Bool? = nil) {
-        apply(.record(PlayHistoryEntry(id: UUID(), item: item, playedAt: date,
-                                       secondsListened: secondsListened, completed: completed, counted: counted)))
+        let entry = PlayHistoryEntry(id: UUID(), item: item, playedAt: date,
+                                     secondsListened: secondsListened, completed: completed, counted: counted)
+        apply(.record(entry))
+        recorded.send(entry)
     }
 
     func clear() {

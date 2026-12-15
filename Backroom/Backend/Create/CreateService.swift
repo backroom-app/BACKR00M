@@ -731,6 +731,12 @@ extension CreateService {
                            extraHeaders: ["Prefer": "resolution=merge-duplicates"])
     }
 
+    func sharePlay(_ play: PlayShare.Row) async throws {
+        _ = try await call("rest/v1/plays",
+                           body: ["title": play.title, "artist": play.artist, "seconds": play.seconds,
+                                  "played_at": SocialFriends.stamp(play.playedAt), "local_hour": play.localHour])
+    }
+
     func pastRecaps() async throws -> [PastRecap] {
         let rows: [PastRecapRow] = try await get("rest/v1/notifications?select=client_id,ready_at,payload&kind=eq.past_recap&order=ready_at.desc&limit=200")
         return rows.compactMap(\.recap)

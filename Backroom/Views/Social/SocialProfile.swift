@@ -307,6 +307,7 @@ enum SocialGhost: String, CaseIterable, Identifiable {
 enum SocialListening {
     private static var watch: AnyCancellable?
     private static var accountWatch: AnyCancellable?
+    private static var playWatch: AnyCancellable?
 
     static func start() {
         guard watch == nil else { return }
@@ -317,6 +318,8 @@ enum SocialListening {
                 let title = track.title, artist = track.artistName
                 Task { await share(title: title, artist: artist) }
             }
+        playWatch = PlayHistoryStore.shared.recorded
+            .sink { sharePlay($0) }
         accountWatch = CreateService.shared.$session
             .map { $0.flatMap { SocialFriends.userID(fromAccessToken: $0.accessToken) } }
             .removeDuplicates()
@@ -347,6 +350,15 @@ enum SocialListening {
         guard ListeningShare.sends(sharing: sharingOn, ghost: ghostOn, signedIn: account.socialUserID != nil,
                                    title: title, artist: artist) else { return }
         try? await account.shareListening(title: title, artist: artist)
+    }
+
+    static func sharePlay(_ entry: PlayHistoryEntry) {
+        let account = CreateService.shared
+        guard let row = PlayShare.row(sharing: sharingOn, ghost: ghostOn, signedIn: account.socialUserID != nil,
+                                      title: entry.item.title, artist: entry.item.artistName,
+                                      secondsListened: entry.secondsListened, counted: entry.counted,
+                                      playedAt: entry.playedAt, calendar: .current) else { return }
+        Task { try? await account.sharePlay(row) }
     }
 
     static var sharingOn: Bool {
