@@ -162,7 +162,7 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 - [ ] (?) Privacy policy, session places (review C, Dec 12): docs/legal/PRIVACY.md and website/privacy.html now say the feature is on by default and asks the first time you listen, that your exact location is never stored or sent, that the town's name is saved with each session in the History folder (seen in the Files app, kept in device backups), and credit GeoNames (CC BY 4.0). The website page's date is now December 12, 2026 (it said November 23 though its text changed). Owner to confirm the wording and the date.
 - [ ] Debug builds only, not for the policy: the session page's title (with the town) is written into the screen-picture index (amr-screens/index.txt) and the freeze log, which Settings › Debug can share.
 - [ ] Module scripts run on the main thread (`@MainActor ModuleEngine`): a slow module freezes the app. The Debug freeze log (Settings › Debug) shows it if so.
-- [ ] Now Playing tips in NowPlayingView and UpNextList should move to `.anchoredTip` (in `scripts/tip-anchor-one-path.baseline`).
+- [ ] Now Playing tips in NowPlayingView should move to `.anchoredTip` (in `scripts/tip-anchor-one-path.baseline`); waits for the NowPlayingView split. UpNextList's swipe tip moved (Dec 15, claude/r3-bugs, `tip-anchor-one-path.test.sh`).
 
 ## Bug list round 2 (Dec 11, same branch; docs/BUGS-2026-12-11-round2.md)
 - [ ] 70 owner reports after build 4401a180, fixed by ten helpers (Pictures, Icons, Sheets, Home, Playback, Now Playing, Artist, Album, History, Social); 32 (Spotify import) is an idea only, not built.
