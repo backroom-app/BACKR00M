@@ -953,6 +953,7 @@ struct OnlineArtistView: View {
                         Text(shownBioText)
                             .font(.system(size: Design.TextSize.footnote))
                             .foregroundStyle(.secondary)
+                            .tint(ModSettings.accent)
                             .lineLimit(showFullBio ? nil : 3)
                             .padding(.horizontal, Design.Page.side)
                     } else {
