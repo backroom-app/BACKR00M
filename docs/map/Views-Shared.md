@@ -84,7 +84,7 @@ Uses: ArtistPhotoView, ArtworkView, Design, Design.Shared, Design.Space, Equaliz
 
 Declared: `Views/Shared/ArtworkView.swift:288`
 
-Used by 6 files: `App/ContentView.swift` 4, `Backend/Artwork/AnimatedArtworkService.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 1, `Views/NowPlaying/AppleBackdropView.swift` 2, `Views/NowPlaying/PopupTransition.swift` 1, `Vitrine/VitrineNowPlayingAdapter.swift` 1
+Used by 6 files: `App/ContentView.swift` 4, `Backend/Artwork/AnimatedArtworkService.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 1, `Views/NowPlaying/AppleBackdropView.swift` 2, `Views/NowPlaying/PopupTransition+Morph.swift` 1, `Vitrine/VitrineNowPlayingAdapter.swift` 1
 
 Uses: ArtworkBlank, ArtworkView, BoxRowPlace, CoverPicture, Covers, Design, Design.List, Design.Shared, GlassRim, GlassRimRing, ImagePayload, Palette, PictureAddress, PictureBoxRow, PictureCard, PictureCardBackground, PictureCardFill, PictureCardLook, PictureCardShape, PictureColumnCard, PictureColumnInset, PictureFit, SongCover.Shown, TrailingSwipeMarker.View, Work
 
@@ -2848,9 +2848,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - PageSwipeLanding: `Views/Shared/PageSwipeLanding.swift:31`
 - ScreenRoute: `Core/Support/NamedScreen.swift:93`
 
-### tick (2 types)
+### tick (3 types)
 
 - PageSwipeHaptic: `Views/Shared/SwipePager.swift:335`
+- PopupTransitionProgress: `Views/NowPlaying/PopupTransition+Tick.swift:25`
 - SheetSpike: `Debug/LaunchHooks.swift:499`
 
 ### tint (2 types)

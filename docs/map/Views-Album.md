@@ -1502,7 +1502,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:168`
 - BottomChromeTop: `Views/Album/AlbumEditPanel.swift:328`
 - MCUISession: `Views/MCUIHost/MCUIMount.swift:14`
-- PopupTransitionProgress: `Views/NowPlaying/PopupTransition.swift:733`
+- PopupTransitionProgress: `Views/NowPlaying/PopupTransition+ContentView.swift:12`
 
 ### build (2 types)
 

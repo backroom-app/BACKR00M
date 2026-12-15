@@ -1,6 +1,6 @@
 # Views-NowPlaying
 
-Folder `Backroom/Views/NowPlaying`: 37 files, 104 types, 722 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Views/NowPlaying`: 42 files, 104 types, 761 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Shared (49), Views-Shared (44), Backend-Playback (25), Core-Models (8), Backend-State (7), Backend-Work (7), Core-Comments (7), Debug (7), Backend-Artwork (6), Views-Onboarding (6), Views-Album (5), Backend-Clean (4), Backend-Search (4), Core-Clean (4), Core-NowPlaying (4), Views-Library (4), Backend-Library (3), Views-MCUIHost (3), Backend-Settings (2), Core-Library (2), Core-Playback (2), Core-SongState (2), Views-Artist (2), App (1), Backend-AudioFiles (1), Backend-Comments (1), Backend-History (1), Backend-Lyrics (1), Backend-Support (1), Views-Lyrics (1), Vitrine (1).
 
@@ -34,6 +34,11 @@ Its types are used from: App (14), Views-MCUIHost (7), Views-Library (6), Debug 
 - `Views/NowPlaying/PanacheDirect.swift`: PanacheDirect, PanacheField, PanacheUniformBuffer
 - `Views/NowPlaying/PlaybackMenuContent.swift`: AccessoryCircle, DotMenuButton, DotMenuButton.Coordinator, MenuSlidersView, MiniBarMenu, PlayerDotMenuButton, SliderMenuBuilder, SpeedPitchMenuContent, TapMenuButton, TapMenuButton.Coordinator, TrackInfoPresenter
 - `Views/NowPlaying/PopupBar.swift`: MiniBarLoading, PopupBarMinimizationWatch, PopupBarProgressSink, PopupBarTransport
+- `Views/NowPlaying/PopupTransition+ContentView.swift`: PopupTransitionProgress (extension)
+- `Views/NowPlaying/PopupTransition+EarlyAnnounce.swift`: PopupTransitionProgress (extension)
+- `Views/NowPlaying/PopupTransition+FlightLog.swift`: PopupTransitionProgress (extension)
+- `Views/NowPlaying/PopupTransition+Morph.swift`: PopupTransitionProgress (extension)
+- `Views/NowPlaying/PopupTransition+Tick.swift`: PopupTransitionProgress (extension)
 - `Views/NowPlaying/PopupTransition.swift`: PopupTransitionProgress
 - `Views/NowPlaying/PressStyles.swift`: DimPressStyle, PlayCirclePressStyle, PlayerGlass, View (extension)
 - `Views/NowPlaying/QueueListView.swift`: LibraryState (extension), QueueHeaderOverlay, QueueHeaderOverlay (extension), QueueTab
@@ -181,7 +186,7 @@ Uses: AppleBackdropView, BackdropDump, Design, LaunchHooks, NativeBackdrop, Nati
 
 Declared: `Views/NowPlaying/ArtMorphController.swift:9`
 
-Used by 3 files: `Views/NowPlaying/NativeMorphDriver.swift` 2, `Views/NowPlaying/PopupTransition.swift` 19, `Views/NowPlaying/SharedGlassController.swift` 1
+Used by 6 files: `Views/NowPlaying/NativeMorphDriver.swift` 2, `Views/NowPlaying/PopupTransition+EarlyAnnounce.swift` 3, `Views/NowPlaying/PopupTransition+Morph.swift` 3, `Views/NowPlaying/PopupTransition+Tick.swift` 7, `Views/NowPlaying/PopupTransition.swift` 6, `Views/NowPlaying/SharedGlassController.swift` 1
 
 Uses: GlassMorph, PopupTransitionProgress
 
@@ -369,7 +374,7 @@ Cases: noImage, invalidImageSize, impossibleAverageLuminance
 
 Declared: `Views/NowPlaying/ChoreographedBackdrop.swift:12`
 
-Used by 2 files: `Views/NowPlaying/NowPlayingView.swift` 1, `Views/NowPlaying/PopupTransition.swift` 1
+Used by 2 files: `Views/NowPlaying/NowPlayingView.swift` 1, `Views/NowPlaying/PopupTransition+Tick.swift` 1
 
 Uses: AnimatedArtworkBackground, PopupTransitionProgress, TrailingSwipeMarker.View
 
@@ -736,7 +741,7 @@ Uses: AlbumPresentation, ContentView, Design, Design.Control, Design.Space, Desi
 
 Declared: `Views/NowPlaying/NativeMorphDriver.swift:34`
 
-Used by 2 files: `Views/NowPlaying/PopupTransition.swift` 9, `Views/NowPlaying/SharedGlassController.swift` 1
+Used by 4 files: `Views/NowPlaying/PopupTransition+EarlyAnnounce.swift` 1, `Views/NowPlaying/PopupTransition+Morph.swift` 4, `Views/NowPlaying/PopupTransition+Tick.swift` 4, `Views/NowPlaying/SharedGlassController.swift` 1
 
 Uses: ArtMorphController, Covers, Design, Design.Shared, FlightVideoView, GlassMorph, LaunchHooks, MusicBackend, PopupTransitionProgress, SharedGlassController
 
@@ -1132,53 +1137,92 @@ Uses: AppRouter, LNPopupSkipGate, SkipAnchorView, SkipDragRecognizer, SkipSwipeA
 
 ### PopupTransitionProgress (class)
 
-Declared: `Views/NowPlaying/PopupTransition.swift:55`
+Declared: `Views/NowPlaying/PopupTransition.swift:55`; extended: `Views/NowPlaying/PopupTransition+ContentView.swift:8`, `Views/NowPlaying/PopupTransition+EarlyAnnounce.swift:8`, `Views/NowPlaying/PopupTransition+FlightLog.swift:7`, `Views/NowPlaying/PopupTransition+Morph.swift:8`, `Views/NowPlaying/PopupTransition+Tick.swift:8`
 
 Used by 10 files: `App/ContentView.swift` 6, `Views/NowPlaying/ArtMorphController.swift` 5, `Views/NowPlaying/ChoreographedBackdrop.swift` 1, `Views/NowPlaying/FlightVideo.swift` 1, `Views/NowPlaying/NativeMorphDriver.swift` 13, `Views/NowPlaying/NowPlayingView.swift` 3, `Views/NowPlaying/SharedGlassController.swift` 29, `Views/NowPlaying/TransitionFrameCapture.swift` 5, `Views/NowPlaying/TransitionVisibility.swift` 2, `Views/Stats/StatsPageDots.swift` 1
 
 Uses: ArtMorphController, ArtworkLoader, ChoreographedBackdrop, Design, Design.Shared, LaunchHooks, MusicBackend, NativeMorphDriver, SharedGlassController, TransitionFrameCapture
 
+- `nonisolated func attach(contentView: UIView)` (Views/NowPlaying/PopupTransition+ContentView.swift:12)
+- `func normalizeContentViewBackground()` (Views/NowPlaying/PopupTransition+ContentView.swift:77)
+- `func wireEarlyAnnounce()` (Views/NowPlaying/PopupTransition+EarlyAnnounce.swift:16)
+- `func hideBarChromeForFlight()` (Views/NowPlaying/PopupTransition+EarlyAnnounce.swift:226)
+- `static func flog(_ line: String)` (Views/NowPlaying/PopupTransition+FlightLog.swift:8)
+- `nonisolated static func flogFurniture(_ text: String)` (Views/NowPlaying/PopupTransition+FlightLog.swift:29)
+- `func dumpFlightFurniture(_ tag: String)` (Views/NowPlaying/PopupTransition+FlightLog.swift:53)
+- `func prepareCancelOpen()` (Views/NowPlaying/PopupTransition+Morph.swift:13)
+- `func loadFullArt(from url: URL?)` (Views/NowPlaying/PopupTransition+Morph.swift:64)
+- `func beginMorph(opening: Bool, startP: CGFloat, startFrameOverride: CGRect? = nil)` (Views/NowPlaying/PopupTransition+Morph.swift:80)
+- `func currentP() -> CGFloat` (Views/NowPlaying/PopupTransition+Tick.swift:9)
+- `func wakeTick()` (Views/NowPlaying/PopupTransition+Tick.swift:19)
+- `func tick()` (Views/NowPlaying/PopupTransition+Tick.swift:25)
 - `static let shared` (Views/NowPlaying/PopupTransition.swift:56)
-- `private(set) var progress: CGFloat` (Views/NowPlaying/PopupTransition.swift:59)
-- `private(set) var transitioning` (Views/NowPlaying/PopupTransition.swift:63)
-- `private(set) var isDismissing` (Views/NowPlaying/PopupTransition.swift:67)
+- `var progress: CGFloat` (Views/NowPlaying/PopupTransition.swift:59)
+- `var transitioning` (Views/NowPlaying/PopupTransition.swift:63)
+- `var isDismissing` (Views/NowPlaying/PopupTransition.swift:67)
 - `private(set) var coverAnimated` (Views/NowPlaying/PopupTransition.swift:72)
 - `func setCoverAnimated(_ on: Bool)` (Views/NowPlaying/PopupTransition.swift:73)
-- `private(set) var interactiveDragActive` (Views/NowPlaying/PopupTransition.swift:83)
-- `private(set) var artInFlight` (Views/NowPlaying/PopupTransition.swift:106)
-- `private(set) var dismissHoldingArt` (Views/NowPlaying/PopupTransition.swift:116)
+- `var interactiveDragActive` (Views/NowPlaying/PopupTransition.swift:83)
+- `var freezeDismissingDrag` (Views/NowPlaying/PopupTransition.swift:91)
+- `var announcedAt: CFTimeInterval` (Views/NowPlaying/PopupTransition.swift:97)
+- `var artInFlight` (Views/NowPlaying/PopupTransition.swift:106)
+- `var dismissHoldingArt` (Views/NowPlaying/PopupTransition.swift:116)
 - `var barFadeStartP: CGFloat` (Views/NowPlaying/PopupTransition.swift:121)
 - `var cancelOpenFlight` (Views/NowPlaying/PopupTransition.swift:127)
 - `var cancelPrepared` (Views/NowPlaying/PopupTransition.swift:132)
 - `var shapeDismissing: Bool` (Views/NowPlaying/PopupTransition.swift:137)
-- `func prepareCancelOpen()` (Views/NowPlaying/PopupTransition.swift:143)
-- `var morphImage: UIImage?` (Views/NowPlaying/PopupTransition.swift:193)
-- `private(set) var lastBarArtFrame: CGRect` (Views/NowPlaying/PopupTransition.swift:196)
-- `var barArtProvider: (() -> (frame: CGRect, image: UIImage?)?)?` (Views/NowPlaying/PopupTransition.swift:201)
-- `private(set) var isAtRest` (Views/NowPlaying/PopupTransition.swift:216)
-- `var npArtSide: CGFloat?` (Views/NowPlaying/PopupTransition.swift:230)
-- `var npArtFrame: CGRect` (Views/NowPlaying/PopupTransition.swift:232)
-- `var debugLogging` (Views/NowPlaying/PopupTransition.swift:305)
-- `var captureFrames` (Views/NowPlaying/PopupTransition.swift:318)
-- `nonisolated static let logFileURL` (Views/NowPlaying/PopupTransition.swift:324)
-- `static func flog(_ line: String)` (Views/NowPlaying/PopupTransition.swift:327)
-- `nonisolated static let furnitureFileURL` (Views/NowPlaying/PopupTransition.swift:350)
-- `nonisolated static func flogFurniture(_ text: String)` (Views/NowPlaying/PopupTransition.swift:355)
-- `var barViewProvider: (() -> LNPopupBar?)?` (Views/NowPlaying/PopupTransition.swift:373)
-- `private(set) var lastDockBarFrame: CGRect?` (Views/NowPlaying/PopupTransition.swift:378)
-- `weak var contentView: UIView?` (Views/NowPlaying/PopupTransition.swift:381)
-- `var liveContentView: UIView?` (Views/NowPlaying/PopupTransition.swift:393)
-- `private(set) var dragCornersRounded` (Views/NowPlaying/PopupTransition.swift:398)
-- `var cachedBarArtForNative: (frame: CGRect, image: UIImage?)?` (Views/NowPlaying/PopupTransition.swift:407)
-- `var liveArtSlotFrame: CGRect` (Views/NowPlaying/PopupTransition.swift:413)
-- `var closedArtSlotFrame: CGRect` (Views/NowPlaying/PopupTransition.swift:421)
-- `var midFlightArtFrame: CGRect?` (Views/NowPlaying/PopupTransition.swift:429)
-- `func handArtToNativeDriver()` (Views/NowPlaying/PopupTransition.swift:447)
-- `func takeNativeArtHandoff() -> CGRect?` (Views/NowPlaying/PopupTransition.swift:453)
-- `var currentTickArtFrame: CGRect?` (Views/NowPlaying/PopupTransition.swift:458)
-- `var fullArtForNative: UIImage?` (Views/NowPlaying/PopupTransition.swift:469)
-- `nonisolated func attach(contentView: UIView)` (Views/NowPlaying/PopupTransition.swift:733)
-- `func loadFullArt(from url: URL?)` (Views/NowPlaying/PopupTransition.swift:1563)
+- `var morphImage: UIImage?` (Views/NowPlaying/PopupTransition.swift:140)
+- `var lastBarArtFrame: CGRect` (Views/NowPlaying/PopupTransition.swift:143)
+- `var barArtProvider: (() -> (frame: CGRect, image: UIImage?)?)?` (Views/NowPlaying/PopupTransition.swift:148)
+- `var _npArtFrame: CGRect` (Views/NowPlaying/PopupTransition.swift:159)
+- `var isAtRest` (Views/NowPlaying/PopupTransition.swift:163)
+- `var pendingNPArtFrame: CGRect?` (Views/NowPlaying/PopupTransition.swift:164)
+- `var npArtSettleTask: Task<Void, Never>?` (Views/NowPlaying/PopupTransition.swift:165)
+- `var latestNPArtPush: CGRect?` (Views/NowPlaying/PopupTransition.swift:171)
+- `var npArtSide: CGFloat?` (Views/NowPlaying/PopupTransition.swift:177)
+- `var npArtFrame: CGRect` (Views/NowPlaying/PopupTransition.swift:179)
+- `var debugLogging` (Views/NowPlaying/PopupTransition.swift:252)
+- `var loggedSheetW: CGFloat` (Views/NowPlaying/PopupTransition.swift:255)
+- `var loggedSheetX: CGFloat` (Views/NowPlaying/PopupTransition.swift:256)
+- `var loggedBoxH: CGFloat` (Views/NowPlaying/PopupTransition.swift:259)
+- `var loggedBoxBottom: CGFloat` (Views/NowPlaying/PopupTransition.swift:260)
+- `var captureFrames` (Views/NowPlaying/PopupTransition.swift:265)
+- `var captureConfigured` (Views/NowPlaying/PopupTransition.swift:266)
+- `nonisolated static let logFileURL` (Views/NowPlaying/PopupTransition.swift:271)
+- `nonisolated static let furnitureFileURL` (Views/NowPlaying/PopupTransition.swift:278)
+- `var barViewProvider: (() -> LNPopupBar?)?` (Views/NowPlaying/PopupTransition.swift:286)
+- `var lastDockBarFrame: CGRect?` (Views/NowPlaying/PopupTransition.swift:291)
+- `var displayLink: CADisplayLink?` (Views/NowPlaying/PopupTransition.swift:293)
+- `weak var contentView: UIView?` (Views/NowPlaying/PopupTransition.swift:294)
+- `var heldContentView: UIView?` (Views/NowPlaying/PopupTransition.swift:302)
+- `var liveContentView: UIView?` (Views/NowPlaying/PopupTransition.swift:306)
+- `var previousP: CGFloat` (Views/NowPlaying/PopupTransition.swift:307)
+- `var dragCornersRounded` (Views/NowPlaying/PopupTransition.swift:311)
+- `var lastBlurDismissing` (Views/NowPlaying/PopupTransition.swift:314)
+- `var lastZReorderAt: CFTimeInterval` (Views/NowPlaying/PopupTransition.swift:316)
+- `var cachedBarArt: (frame: CGRect, image: UIImage?)?` (Views/NowPlaying/PopupTransition.swift:317)
+- `var cachedBarArtForNative: (frame: CGRect, image: UIImage?)?` (Views/NowPlaying/PopupTransition.swift:320)
+- `var liveArtSlotFrame: CGRect` (Views/NowPlaying/PopupTransition.swift:326)
+- `var closedArtSlotFrame: CGRect` (Views/NowPlaying/PopupTransition.swift:334)
+- `var midFlightArtFrame: CGRect?` (Views/NowPlaying/PopupTransition.swift:342)
+- `func handArtToNativeDriver()` (Views/NowPlaying/PopupTransition.swift:360)
+- `var nativeArtHandoff: CGRect?` (Views/NowPlaying/PopupTransition.swift:365)
+- `func takeNativeArtHandoff() -> CGRect?` (Views/NowPlaying/PopupTransition.swift:366)
+- `var currentTickArtFrame: CGRect?` (Views/NowPlaying/PopupTransition.swift:371)
+- `var lastLoggedP: CGFloat` (Views/NowPlaying/PopupTransition.swift:374)
+- `var fullArt: UIImage?` (Views/NowPlaying/PopupTransition.swift:380)
+- `var fullArtForNative: UIImage?` (Views/NowPlaying/PopupTransition.swift:382)
+- `var fullArtURL: URL?` (Views/NowPlaying/PopupTransition.swift:383)
+- `var fullArtTask: Task<Void, Never>?` (Views/NowPlaying/PopupTransition.swift:384)
+- `var announceObserver: NSObjectProtocol?` (Views/NowPlaying/PopupTransition.swift:386)
+- `weak var backingEffectView: UIVisualEffectView?` (Views/NowPlaying/PopupTransition.swift:414)
+- `var didDumpSubviewTree` (Views/NowPlaying/PopupTransition.swift:415)
+- `var lastChromeVisible: Bool?` (Views/NowPlaying/PopupTransition.swift:416)
+- `var lastCapsuleVisible: Bool?` (Views/NowPlaying/PopupTransition.swift:417)
+- `weak var lastChromeBar: LNPopupBar?` (Views/NowPlaying/PopupTransition.swift:418)
+- `var closedMinY: CGFloat` (Views/NowPlaying/PopupTransition.swift:421)
+- `var openMinY: CGFloat` (Views/NowPlaying/PopupTransition.swift:422)
+- `var calibrated` (Views/NowPlaying/PopupTransition.swift:423)
 
 ### ProgressBarView (struct)
 
@@ -1240,7 +1284,7 @@ Cases: queue, history, lyrics, comments
 
 Declared: `Views/NowPlaying/SharedGlassController.swift:14`
 
-Used by 3 files: `Views/NowPlaying/NativeMorphDriver.swift` 4, `Views/NowPlaying/PopupTransition.swift` 15, `Views/NowPlaying/TransitionFrameCapture.swift` 2
+Used by 6 files: `Views/NowPlaying/NativeMorphDriver.swift` 4, `Views/NowPlaying/PopupTransition+EarlyAnnounce.swift` 2, `Views/NowPlaying/PopupTransition+FlightLog.swift` 2, `Views/NowPlaying/PopupTransition+Morph.swift` 1, `Views/NowPlaying/PopupTransition+Tick.swift` 10, `Views/NowPlaying/TransitionFrameCapture.swift` 2
 
 Uses: ArtMorphController, GlassMorph, NativeMorphDriver, PopupTransitionProgress
 
@@ -1677,7 +1721,7 @@ Uses: AccessoryCircle, AddToPlaylist, Design, Design.Control, Design.TextSize, D
 
 Declared: `Views/NowPlaying/TransitionFrameCapture.swift:15`
 
-Used by 2 files: `App/ContentView.swift` 3, `Views/NowPlaying/PopupTransition.swift` 11
+Used by 4 files: `App/ContentView.swift` 3, `Views/NowPlaying/PopupTransition+ContentView.swift` 1, `Views/NowPlaying/PopupTransition+EarlyAnnounce.swift` 1, `Views/NowPlaying/PopupTransition+Tick.swift` 9
 
 Uses: MusicBackend, PopupTransitionProgress, SharedGlassController, Work
 
@@ -1827,7 +1871,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:168`
 - BottomChromeTop: `Views/Album/AlbumEditPanel.swift:328`
 - MCUISession: `Views/MCUIHost/MCUIMount.swift:14`
-- PopupTransitionProgress: `Views/NowPlaying/PopupTransition.swift:733`
+- PopupTransitionProgress: `Views/NowPlaying/PopupTransition+ContentView.swift:12`
 
 ### audioFileURL (5 types)
 
@@ -2587,7 +2631,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### prepareCancelOpen (2 types)
 
 - NativeMorphDriver: `Views/NowPlaying/NativeMorphDriver.swift:303`
-- PopupTransitionProgress: `Views/NowPlaying/PopupTransition.swift:143`
+- PopupTransitionProgress: `Views/NowPlaying/PopupTransition+Morph.swift:13`
 
 ### present (7 types)
 
@@ -2859,6 +2903,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - LaunchHooks: `Debug/LaunchHooks.swift:77`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:63`
 - ScreenFacts: `Debug/ScreenFacts.swift:5`
+
+### tick (3 types)
+
+- PageSwipeHaptic: `Views/Shared/SwipePager.swift:335`
+- PopupTransitionProgress: `Views/NowPlaying/PopupTransition+Tick.swift:25`
+- SheetSpike: `Debug/LaunchHooks.swift:499`
 
 ### time (20 types)
 

@@ -3,6 +3,10 @@ Backroom/Views/Album/AlbumEditPanel.swift
 Backroom/Views/NowPlaying/LNPopupSkipInstaller.swift
 Backroom/Views/NowPlaying/NowPlayingView.swift
 Backroom/Views/NowPlaying/PopupBar.swift
+Backroom/Views/NowPlaying/PopupTransition+ContentView.swift
+Backroom/Views/NowPlaying/PopupTransition+EarlyAnnounce.swift
+Backroom/Views/NowPlaying/PopupTransition+Morph.swift
+Backroom/Views/NowPlaying/PopupTransition+Tick.swift
 Backroom/Views/NowPlaying/PopupTransition.swift
 Backroom/Views/NowPlaying/SharedGlassController.swift
 Backroom/Views/Search/SearchView.swift

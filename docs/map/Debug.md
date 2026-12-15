@@ -155,7 +155,7 @@ Uses: BuildStamp, Locked, TouchLog, TouchLogProbe, TouchlessRepresentable, Touch
 
 Declared: `Debug/LaunchHooks.swift:15`
 
-Used by 12 files: `App/BackroomApp.swift` 3, `App/ContentView.swift` 1, `Debug/ScreenLaunch.swift` 1, `Views/Library/LibraryView.swift` 2, `Views/NowPlaying/BackdropEngine.swift` 3, `Views/NowPlaying/BackdropTuning.swift` 1, `Views/NowPlaying/NativeBackdrop.swift` 16, `Views/NowPlaying/NativeMorphDriver.swift` 1, `Views/NowPlaying/PopupTransition.swift` 3, `Views/Onboarding/OnboardingView.swift` 1, `Views/Onboarding/Tips.swift` 1, `Views/Onboarding/Tour.swift` 1
+Used by 12 files: `App/BackroomApp.swift` 3, `App/ContentView.swift` 1, `Debug/ScreenLaunch.swift` 1, `Views/Library/LibraryView.swift` 2, `Views/NowPlaying/BackdropEngine.swift` 3, `Views/NowPlaying/BackdropTuning.swift` 1, `Views/NowPlaying/NativeBackdrop.swift` 16, `Views/NowPlaying/NativeMorphDriver.swift` 1, `Views/NowPlaying/PopupTransition+ContentView.swift` 3, `Views/Onboarding/OnboardingView.swift` 1, `Views/Onboarding/Tips.swift` 1, `Views/Onboarding/Tour.swift` 1
 
 Uses: AlbumPresentation, AlbumQualityScanner, AppTab, AppleSearchSuggestions, DebugSnapshot, FlightRecorder, ITunesProvider, LNPopupSkipGate, LaunchProbe, LibraryState, LocalAlbum, MediaItem, NamedScreen, NativeNowPlayingPresenter, OnlineArtist, PlaybackCoordinator, SearchService, SheetSpike, Work
 
@@ -775,9 +775,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumSortChoice: `Core/Library/AlbumOrder.swift:54`
 - SheetSpike: `Debug/LaunchHooks.swift:489`
 
-### tick (2 types)
+### tick (3 types)
 
 - PageSwipeHaptic: `Views/Shared/SwipePager.swift:335`
+- PopupTransitionProgress: `Views/NowPlaying/PopupTransition+Tick.swift:25`
 - SheetSpike: `Debug/LaunchHooks.swift:499`
 
 ### top (5 types)

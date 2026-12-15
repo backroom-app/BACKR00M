@@ -1051,9 +1051,9 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - size 44: `Design.Control.tap` (line 53)
 - padding 2: `Design.Space.xxs` (line 60)
 
-**PopupTransitionProgress** (`NowPlaying/PopupTransition.swift`)
+**PopupTransitionProgress** (`NowPlaying/PopupTransition+Morph.swift`)
 
-- constant 0.0459: `Design.Shared.pictureCornerShare` (line 1615)
+- constant 0.0459: `Design.Shared.pictureCornerShare` (line 116)
 
 **PlayCirclePressStyle** (`NowPlaying/PressStyles.swift`)
 
