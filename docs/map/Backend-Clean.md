@@ -322,7 +322,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### fileURL (4 types)
 
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:95`
-- ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:384`
+- ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:374`
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:40`
 - PreloadStore: `Backend/Playback/PreloadStore.swift:26`
 

@@ -879,7 +879,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### current (18 types)
 
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:117`
-- ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:551`
+- ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:541`
 - CleanRun: `Core/Clean/CleanRun.swift:113`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:86`
 - LibraryPins: `Views/Library/LibraryPins.swift:21`
@@ -1576,8 +1576,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:15`
 - CommentVersionShelf: `Core/Comments/CommentVersions.swift:32`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:42`
-- LibraryDuplicatePairs: `Backend/State/LibraryState.swift:804`
-- LibraryFiles: `Backend/State/LibraryState.swift:797`
+- LibraryDuplicatePairs: `Backend/State/LibraryState.swift:806`
+- LibraryFiles: `Backend/State/LibraryState.swift:799`
 - LibraryMonth: `Core/History/HistoryModels.swift:135`
 - LibraryState: `Backend/State/LibraryState.swift:269`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:129`

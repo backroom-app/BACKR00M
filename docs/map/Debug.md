@@ -498,7 +498,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### current (18 types)
 
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:117`
-- ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:551`
+- ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:541`
 - CleanRun: `Core/Clean/CleanRun.swift:113`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:86`
 - LibraryPins: `Views/Library/LibraryPins.swift:21`
@@ -552,7 +552,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### files (3 types)
 
-- AlbumRemoval: `Backend/State/LibraryState.swift:982`
+- AlbumRemoval: `Backend/State/LibraryState.swift:992`
 - FreezeLog.Saved: `Debug/FreezeLog.swift:22`
 - LibraryWriter: `Backend/State/LibraryState.swift:91`
 

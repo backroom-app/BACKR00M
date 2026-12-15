@@ -194,10 +194,7 @@ private struct AlbumArtworkEditor: View {
 
     private func apply(contentID: String?, disc: Int) {
         Task { @MainActor in
-            let key = albumKey
-            await Work.background(.userInitiated) {
-                Covers.chooseDiscCover(album: key, disc: disc, contentID: contentID)
-            }
+            await LibraryState.shared.chooseDiscCover(album: albumKey, disc: disc, contentID: contentID)
             await library.refresh()
             await reload()
             onChanged()

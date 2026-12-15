@@ -152,10 +152,9 @@ struct QueueFileRows: View {
     }
 
     private func regenerate() {
-        DatabaseStore.regenerateDatabase()
         reloadCleared = true
         Task {
-            await LibraryState.shared.rescan()
+            await LibraryState.shared.reloadLibrary()
             reloadCleared = false
             let count = libraryAlbums.count
             let trackCount = songCount

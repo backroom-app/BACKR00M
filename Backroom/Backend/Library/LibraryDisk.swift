@@ -9,6 +9,21 @@ extension LibraryFiles {
         sameRecordings: { MediaLibrary.shared.duplicateRecordings() },
         soundVerdicts: { SameRecording.heard },
         dropFileRows: { DatabaseStore.regenerateDatabase() },
+        discCover: { album, disc, contentID in
+            await Work.background(.userInitiated) {
+                ArtworkStore.saveDiscChoice(albumKey: album, disc: disc, contentID: contentID)
+                guard !DatabaseStore.loadEntries().isEmpty else { return }
+                DatabaseStore.mutate { _ = ArtworkStore.reconcileArtwork(&$0) }
+                ArtworkStore.removeUnreferencedArtwork()
+            }
+        },
+        downloadRows: { repairs, retiredIDs, reapplyingTagEdits in
+            DatabaseStore.mutate { entries in
+                entries = OfflineDownloadManager.applyingBatchWrites(to: entries, repairs: repairs, retiredIDs: retiredIDs,
+                                                                     overrides: reapplyingTagEdits ? DatabaseStore.loadTagOverrides() : nil,
+                                                                     isCancelled: OfflineDownloadManager.isRemovedFromLibrary)
+            }
+        },
         duplicatePairs: {
             let library = MediaLibrary.shared
             await library.refresh()

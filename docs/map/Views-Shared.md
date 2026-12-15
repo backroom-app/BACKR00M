@@ -2422,7 +2422,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### options (3 types)
 
-- ArtworkStore.DiscArtworkOptions: `Backend/Artwork/ArtworkStore.swift:394`
+- ArtworkStore.DiscArtworkOptions: `Backend/Artwork/ArtworkStore.swift:384`
 - GlassSwitcher: `Views/Shared/ToolbarChrome.swift:261`
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:29`
 

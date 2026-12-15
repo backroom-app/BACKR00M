@@ -9,6 +9,7 @@ enum AlbumDownloads {
 
 enum OfflineDownloadManager {
     struct JobProgress: Equatable, Sendable { var progress: Double }
+    enum DownloadBatchWrites { struct PendingRepair: Sendable {} }
 }
 
 @MainActor
