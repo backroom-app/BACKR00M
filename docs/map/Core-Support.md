@@ -1,10 +1,10 @@
 # Core-Support
 
-Folder `Backroom/Core/Support`: 5 files, 12 types, 36 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Support`: 6 files, 13 types, 37 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Library (1).
 
-Its types are used from: Backend-Search (7), Debug (6), Backend-Artwork (5), Backend-Modules (3), Backend-Playback (3), Backend-Support (2), Views-Artist (2), Views-Social (2), App (1), Backend-Downloads (1), Backend-Tracker (1), Core-Search (1), Core-Tracker (1), Views-Search (1), Views-Shared (1), Views-Stats (1).
+Its types are used from: Backend-Search (7), Debug (6), Backend-Artwork (5), Backend-Modules (3), Backend-Playback (3), Views-Social (3), Backend-Support (2), Views-Artist (2), App (1), Backend-Downloads (1), Backend-Tracker (1), Core-Search (1), Core-Tracker (1), Views-Search (1), Views-Shared (1), Views-Stats (1).
 
 ## Files
 
@@ -12,6 +12,7 @@ Its types are used from: Backend-Search (7), Debug (6), Backend-Artwork (5), Bac
 - `Core/Support/NamedScreen.swift`: NamedScreen, ScreenAction, ScreenCondition, ScreenMark, ScreenRoute, ScreenSettle, ScreenSettle.Answer, ScreenSettle.Tick
 - `Core/Support/PushRules.swift`: PushRules
 - `Core/Support/SafeLog.swift`: SafeLog
+- `Core/Support/SwipeMeasure.swift`: SwipeMeasure
 - `Core/Support/TagText.swift`: MediaItem (extension), TagText
 
 ## Types
@@ -151,6 +152,16 @@ Uses: HomePage, NamedScreen, ScreenAction, ScreenCondition, ScreenMark, ScreenRo
 - `var changed: String?` (Core/Support/NamedScreen.swift:112)
 - `init(marks: Set<ScreenMark>, conditionMet: Bool = true, animating: String? = nil, covered: String? = nil, fingerprint: Int = 0, changed: String? = nil)` (Core/Support/NamedScreen.swift:114)
 
+### SwipeMeasure (enum)
+
+Declared: `Core/Support/SwipeMeasure.swift:3`
+
+Used by 1 files: `Views/Social/SocialView.swift` 1
+
+Cases: start, finish, none
+
+- `static func step(was: Int?, now: Int?) -> SwipeMeasure` (Core/Support/SwipeMeasure.swift:6)
+
 ### TagText (enum)
 
 Declared: `Core/Support/TagText.swift:3`
@@ -245,7 +256,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenSettle: `Core/Support/NamedScreen.swift:155`
 - SoundCloudLibrary.Page: `Core/Import/WebSession/SoundCloudLibrary.swift:11`
 - SpotifyLibrary.Page: `Core/Import/WebSession/SpotifyLibrary.swift:11`
-- TourController: `Views/Onboarding/Tour.swift:129`
+- TourController: `Views/Onboarding/Tour.swift:135`
 - YouTubeMusicLibrary.Page: `Core/Import/WebSession/YouTubeMusicLibrary.swift:11`
 
 ### route (2 types)
@@ -257,6 +268,12 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - PushDevices: `Backend/Support/PushDevices.swift:9`
 - PushRules: `Core/Support/PushRules.swift:19`
+
+### step (3 types)
+
+- LoudnessBars: `Backend/Playback/SongLoudness.swift:5`
+- StallWatch: `Core/Playback/StallWatch.swift:20`
+- SwipeMeasure: `Core/Support/SwipeMeasure.swift:6`
 
 ### target (3 types)
 

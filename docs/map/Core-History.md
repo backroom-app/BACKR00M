@@ -609,9 +609,9 @@ Used by 1 files: `Backend/History/SessionPlaceFinder.swift` 3
 - `var waiting: [Wait]` (Core/History/SessionPlaceSteps.swift:49)
 - `mutating func switched(on: Bool, access: Access) -> [Step]` (Core/History/SessionPlaceSteps.swift:51)
 - `mutating func find(end: Bool, for id: UUID, at now: Date, access: Access, on: Bool, open: Bool) -> [Step]` (Core/History/SessionPlaceSteps.swift:65)
-- `mutating func answered(_ access: Access) -> [Step]` (Core/History/SessionPlaceSteps.swift:75)
-- `mutating func located(at fix: Date) -> [Wait]` (Core/History/SessionPlaceSteps.swift:88)
-- `mutating func failed(domain: String, code: Int, on: Bool, open: Bool) -> [Step]` (Core/History/SessionPlaceSteps.swift:93)
+- `mutating func answered(_ access: Access, on: Bool, open: Bool) -> [Step]` (Core/History/SessionPlaceSteps.swift:75)
+- `mutating func located(at fix: Date, on: Bool) -> [Wait]` (Core/History/SessionPlaceSteps.swift:92)
+- `mutating func failed(domain: String, code: Int, on: Bool, open: Bool) -> [Step]` (Core/History/SessionPlaceSteps.swift:98)
 
 ### SessionPlaceSteps.Access (enum)
 
@@ -893,7 +893,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialGhost: `Views/Social/SocialProfile.swift:298`
 - StoreLoad: `Backend/Store/Cache.swift:45`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:46`
-- TourController: `Views/Onboarding/Tour.swift:108`
+- TourController: `Views/Onboarding/Tour.swift:114`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:142`
 
 ### day (4 types)
@@ -980,7 +980,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:15`
 - PushDevices: `Backend/Support/PushDevices.swift:36`
 - SchoolFinder: `Views/Social/SocialSchoolSearch.swift:8`
-- SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:93`
+- SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:98`
 - TrackerLinks.Saved: `Backend/Tracker/TrackerLinks.swift:7`
 
 ### filter (2 types)
@@ -1463,7 +1463,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialListening: `Views/Social/SocialProfile.swift:311`
 - StatsDay: `Core/Stats/PlayStats.swift:101`
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:12`
-- TourController: `Views/Onboarding/Tour.swift:119`
+- TourController: `Views/Onboarding/Tour.swift:125`
 
 ### startPlace (2 types)
 

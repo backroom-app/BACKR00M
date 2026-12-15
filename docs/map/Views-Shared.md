@@ -1999,7 +1999,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PageSlideDriver: `Views/Shared/SwipePager.swift:171`
 - ScanQueue: `Backend/Library/ScanQueue.swift:14`
 - SearchRepeat: `Core/Search/SearchRepeat.swift:22`
-- TourController: `Views/Onboarding/Tour.swift:139`
+- TourController: `Views/Onboarding/Tour.swift:145`
 
 ### fit (5 types)
 
@@ -2401,8 +2401,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - PagerGate: `Views/Shared/SwipePager.swift:15`
 - SocialInboxState: `Views/Social/SocialView.swift:7`
 - SocialLinkOpener: `Views/Social/SocialProfileCode.swift:219`
-- SocialPush: `Views/Social/SocialView.swift:101`
-- SocialRoute: `Views/Social/SocialView.swift:121`
+- SocialPush: `Views/Social/SocialView.swift:117`
+- SocialRoute: `Views/Social/SocialView.swift:137`
 
 ### options (3 types)
 
@@ -2426,9 +2426,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - MeaningSheet: `Views/Lyrics/LyricsPopovers.swift:6`
 - SearchService.ArtistContent: `Backend/Search/SearchService.swift:402`
 - SlidingTopBarButtons: `Views/Shared/SwipePager.swift:481`
-- SocialPage: `Views/Social/SocialView.swift:68`
-- SocialPageHost: `Views/Social/SocialView.swift:135`
-- SocialRoute: `Views/Social/SocialView.swift:119`
+- SocialPage: `Views/Social/SocialView.swift:84`
+- SocialPageHost: `Views/Social/SocialView.swift:151`
+- SocialRoute: `Views/Social/SocialView.swift:135`
 - SwipePager: `Views/Shared/SwipePager.swift:20`
 - TrackDestination: `Views/NowPlaying/TrackDestination.swift:23`
 
@@ -2782,7 +2782,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialListening: `Views/Social/SocialProfile.swift:311`
 - StatsDay: `Core/Stats/PlayStats.swift:101`
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:12`
-- TourController: `Views/Onboarding/Tour.swift:119`
+- TourController: `Views/Onboarding/Tour.swift:125`
 
 ### state (8 types)
 

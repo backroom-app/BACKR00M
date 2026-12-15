@@ -541,7 +541,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenSettle: `Core/Support/NamedScreen.swift:155`
 - SoundCloudLibrary.Page: `Core/Import/WebSession/SoundCloudLibrary.swift:11`
 - SpotifyLibrary.Page: `Core/Import/WebSession/SpotifyLibrary.swift:11`
-- TourController: `Views/Onboarding/Tour.swift:129`
+- TourController: `Views/Onboarding/Tour.swift:135`
 - YouTubeMusicLibrary.Page: `Core/Import/WebSession/YouTubeMusicLibrary.swift:11`
 
 ### note (8 types)
@@ -575,8 +575,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - PagerGate: `Views/Shared/SwipePager.swift:15`
 - SocialInboxState: `Views/Social/SocialView.swift:7`
 - SocialLinkOpener: `Views/Social/SocialProfileCode.swift:219`
-- SocialPush: `Views/Social/SocialView.swift:101`
-- SocialRoute: `Views/Social/SocialView.swift:121`
+- SocialPush: `Views/Social/SocialView.swift:117`
+- SocialRoute: `Views/Social/SocialView.swift:137`
 
 ### playlist (7 types)
 
@@ -670,7 +670,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CleanRun: `Core/Clean/CleanRun.swift:102`
 - ImportService: `Core/Import/LibraryImportFile.swift:86`
-- TourController: `Views/Onboarding/Tour.swift:96`
+- TourController: `Views/Onboarding/Tour.swift:102`
 
 ### storeID (3 types)
 

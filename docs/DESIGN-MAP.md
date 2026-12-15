@@ -1317,26 +1317,26 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **PressRipple** (`Onboarding/Tour.swift`)
 
-- size 44: `Design.Onboarding.pressRippleSize` (line 317)
-- size 44: `Design.Onboarding.pressRippleSize` (line 317)
-- size 18: `Design.Onboarding.pressDotSize` (line 319)
-- size 18: `Design.Onboarding.pressDotSize` (line 319)
+- size 44: `Design.Onboarding.pressRippleSize` (line 323)
+- size 44: `Design.Onboarding.pressRippleSize` (line 323)
+- size 18: `Design.Onboarding.pressDotSize` (line 325)
+- size 18: `Design.Onboarding.pressDotSize` (line 325)
 
 **TourOverlay** (`Onboarding/Tour.swift`)
 
-- corner 22: `Design.Onboarding.spotlightCorner` (line 245)
-- spacing 14: `Design.Onboarding.tourCardStack` (line 260)
-- font 26: `Design.Onboarding.tourIconSize` (line 262)
-- size 56: `Design.Onboarding.tourIconTile` (line 263)
-- size 56: `Design.Onboarding.tourIconTile` (line 263)
-- spacing 6: `Design.Space.s` (line 265)
-- spacing 6: `Design.Space.s` (line 273)
-- padding 24: `Design.Space.xxxl` (line 282)
-- size 340: `Design.Onboarding.tourCardMaxWidth` (line 283)
-- padding 120: `Design.Onboarding.tourEdgeRoom` (line 290)
-- padding 20: `Design.Page.side` (line 291)
-- padding 62: `Design.Onboarding.tourTopRoom` (line 305)
-- padding 20: `Design.Page.side` (line 306)
+- corner 22: `Design.Onboarding.spotlightCorner` (line 251)
+- spacing 14: `Design.Onboarding.tourCardStack` (line 266)
+- font 26: `Design.Onboarding.tourIconSize` (line 268)
+- size 56: `Design.Onboarding.tourIconTile` (line 269)
+- size 56: `Design.Onboarding.tourIconTile` (line 269)
+- spacing 6: `Design.Space.s` (line 271)
+- spacing 6: `Design.Space.s` (line 279)
+- padding 24: `Design.Space.xxxl` (line 288)
+- size 340: `Design.Onboarding.tourCardMaxWidth` (line 289)
+- padding 120: `Design.Onboarding.tourEdgeRoom` (line 296)
+- padding 20: `Design.Page.side` (line 297)
+- padding 62: `Design.Onboarding.tourTopRoom` (line 311)
+- padding 20: `Design.Page.side` (line 312)
 
 ### QueueTab
 
@@ -2042,23 +2042,23 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **SocialChatRow** (`Social/SocialView.swift`)
 
-- spacing 12: `Design.Space.l` (line 312)
-- spacing 2: `Design.Space.xxs` (line 315)
-- padding 8: `Design.Space.m` (line 333)
+- spacing 12: `Design.Space.l` (line 328)
+- spacing 2: `Design.Space.xxs` (line 331)
+- padding 8: `Design.Space.m` (line 349)
 
 **SocialFeed** (`Social/SocialView.swift`)
 
-- padding 8: `Design.Space.m` (line 224)
+- padding 8: `Design.Space.m` (line 240)
 
 **SocialNotesRow** (`Social/SocialView.swift`)
 
-- constant 84: `Design.Social.noteSide` (line 264)
-- constant 32: `Design.Social.noteAvatar` (line 265)
-- constant 10: `Design.Social.noteHang` (line 266)
-- padding 2: `Design.Space.xxs` (line 277)
-- corner 2: `Design.Space.xxs` (line 278)
-- padding 4: `Design.Space.xs` (line 280)
-- padding 8: `Design.Space.m` (line 303)
+- constant 84: `Design.Social.noteSide` (line 280)
+- constant 32: `Design.Social.noteAvatar` (line 281)
+- constant 10: `Design.Social.noteHang` (line 282)
+- padding 2: `Design.Space.xxs` (line 293)
+- corner 2: `Design.Space.xxs` (line 294)
+- padding 4: `Design.Space.xs` (line 296)
+- padding 8: `Design.Space.m` (line 319)
 
 **BackroomShareTile** (`Social/SongShareSheet.swift`)
 

@@ -901,7 +901,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialGhost: `Views/Social/SocialProfile.swift:298`
 - StoreLoad: `Backend/Store/Cache.swift:45`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:46`
-- TourController: `Views/Onboarding/Tour.swift:108`
+- TourController: `Views/Onboarding/Tour.swift:114`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:142`
 
 ### deletable (2 types)
@@ -1015,7 +1015,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistTabBar: `Views/Library/LocalArtistCatalogView.swift:167`
 - RecordingPick.Result: `Core/Search/CatalogIdentity.swift:279`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:7`
-- TourController: `Views/Onboarding/Tour.swift:97`
+- TourController: `Views/Onboarding/Tour.swift:103`
 
 ### item (21 types)
 
@@ -1170,8 +1170,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - PagerGate: `Views/Shared/SwipePager.swift:15`
 - SocialInboxState: `Views/Social/SocialView.swift:7`
 - SocialLinkOpener: `Views/Social/SocialProfileCode.swift:219`
-- SocialPush: `Views/Social/SocialView.swift:101`
-- SocialRoute: `Views/Social/SocialView.swift:121`
+- SocialPush: `Views/Social/SocialView.swift:117`
+- SocialRoute: `Views/Social/SocialView.swift:137`
 
 ### page (13 types)
 
@@ -1183,9 +1183,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - MeaningSheet: `Views/Lyrics/LyricsPopovers.swift:6`
 - SearchService.ArtistContent: `Backend/Search/SearchService.swift:402`
 - SlidingTopBarButtons: `Views/Shared/SwipePager.swift:481`
-- SocialPage: `Views/Social/SocialView.swift:68`
-- SocialPageHost: `Views/Social/SocialView.swift:135`
-- SocialRoute: `Views/Social/SocialView.swift:119`
+- SocialPage: `Views/Social/SocialView.swift:84`
+- SocialPageHost: `Views/Social/SocialView.swift:151`
+- SocialRoute: `Views/Social/SocialView.swift:135`
 - SwipePager: `Views/Shared/SwipePager.swift:20`
 - TrackDestination: `Views/NowPlaying/TrackDestination.swift:23`
 

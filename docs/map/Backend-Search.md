@@ -1261,7 +1261,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### notes (3 types)
 
 - AppleSearchSuggestions.AlbumFacts: `Backend/Search/AppleSearchSuggestions.swift:112`
-- SocialNotesRow: `Views/Social/SocialView.swift:262`
+- SocialNotesRow: `Views/Social/SocialView.swift:278`
 - SocialSample: `Views/Social/SocialSample.swift:254`
 
 ### order (7 types)
@@ -1284,9 +1284,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - MeaningSheet: `Views/Lyrics/LyricsPopovers.swift:6`
 - SearchService.ArtistContent: `Backend/Search/SearchService.swift:402`
 - SlidingTopBarButtons: `Views/Shared/SwipePager.swift:481`
-- SocialPage: `Views/Social/SocialView.swift:68`
-- SocialPageHost: `Views/Social/SocialView.swift:135`
-- SocialRoute: `Views/Social/SocialView.swift:119`
+- SocialPage: `Views/Social/SocialView.swift:84`
+- SocialPageHost: `Views/Social/SocialView.swift:151`
+- SocialRoute: `Views/Social/SocialView.swift:135`
 - SwipePager: `Views/Shared/SwipePager.swift:20`
 - TrackDestination: `Views/NowPlaying/TrackDestination.swift:23`
 

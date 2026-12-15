@@ -104,7 +104,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### back (2 types)
 
 - PagerArrows: `Core/Album/AlbumShelf.swift:21`
-- TourController: `Views/Onboarding/Tour.swift:134`
+- TourController: `Views/Onboarding/Tour.swift:140`
 
 ### choose (2 types)
 
@@ -139,7 +139,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistTabBar: `Views/Library/LocalArtistCatalogView.swift:167`
 - RecordingPick.Result: `Core/Search/CatalogIdentity.swift:279`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:7`
-- TourController: `Views/Onboarding/Tour.swift:97`
+- TourController: `Views/Onboarding/Tour.swift:103`
 
 ### none (4 types)
 
@@ -185,4 +185,4 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialListening: `Views/Social/SocialProfile.swift:311`
 - StatsDay: `Core/Stats/PlayStats.swift:101`
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:12`
-- TourController: `Views/Onboarding/Tour.swift:119`
+- TourController: `Views/Onboarding/Tour.swift:125`

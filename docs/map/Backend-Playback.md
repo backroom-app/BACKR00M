@@ -565,7 +565,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialGhost: `Views/Social/SocialProfile.swift:298`
 - StoreLoad: `Backend/Store/Cache.swift:45`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:46`
-- TourController: `Views/Onboarding/Tour.swift:108`
+- TourController: `Views/Onboarding/Tour.swift:114`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:142`
 
 ### currentTrack (3 types)
@@ -1054,12 +1054,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialListening: `Views/Social/SocialProfile.swift:311`
 - StatsDay: `Core/Stats/PlayStats.swift:101`
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:12`
-- TourController: `Views/Onboarding/Tour.swift:119`
+- TourController: `Views/Onboarding/Tour.swift:125`
 
-### step (2 types)
+### step (3 types)
 
 - LoudnessBars: `Backend/Playback/SongLoudness.swift:5`
 - StallWatch: `Core/Playback/StallWatch.swift:20`
+- SwipeMeasure: `Core/Support/SwipeMeasure.swift:6`
 
 ### stop (8 types)
 

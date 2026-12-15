@@ -534,7 +534,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:15`
 - PushDevices: `Backend/Support/PushDevices.swift:36`
 - SchoolFinder: `Views/Social/SocialSchoolSearch.swift:8`
-- SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:93`
+- SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:98`
 - TrackerLinks.Saved: `Backend/Tracker/TrackerLinks.swift:7`
 
 ### favorites (7 types)

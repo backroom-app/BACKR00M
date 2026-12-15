@@ -604,7 +604,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialProfile: `Views/Social/SocialSample.swift:134`
 - SocialProfileCodeCard: `Views/Social/SocialProfileCode.swift:72`
 - SocialProfileHeader: `Views/Social/SocialProfile.swift:59`
-- SocialProfileTap: `Views/Social/SocialView.swift:158`
+- SocialProfileTap: `Views/Social/SocialView.swift:174`
 - SocialReaction: `Views/Social/SocialSample.swift:63`
 - SocialRepliedCard: `Views/Social/SocialChatPage.swift:190`
 - SocialReport: `Core/Models/SocialReport.swift:18`
@@ -714,7 +714,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialListening: `Views/Social/SocialProfile.swift:311`
 - StatsDay: `Core/Stats/PlayStats.swift:101`
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:12`
-- TourController: `Views/Onboarding/Tour.swift:119`
+- TourController: `Views/Onboarding/Tour.swift:125`
 
 ### subject (6 types)
 

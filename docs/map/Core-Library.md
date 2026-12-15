@@ -4,7 +4,7 @@ Folder `Backroom/Core/Library`: 27 files, 59 types, 242 members (not private). W
 
 Uses types from: Core-Models (10), Core-Shared (6), Core-History (1).
 
-Its types are used from: Backend-Library (33), Views-Library (24), Backend-State (23), Views-Album (6), Backend-History (4), Views-Shared (4), Views-Social (3), Backend-Albums (2), Backend-Artwork (2), Backend-Playback (2), Backend-Search (2), Core-Stats (2), Debug (2), Views-History (2), Views-NowPlaying (2), Views-Search (2), Views-Stats (2), App (1), Backend-Downloads (1), Backend-SavedData (1), Core-SongState (1), Core-Support (1), Views-QueueTab (1), Views-Settings (1).
+Its types are used from: Backend-Library (33), Views-Library (24), Backend-State (23), Views-Album (6), Backend-History (4), Views-Shared (4), Views-Social (3), Backend-Albums (2), Backend-Artwork (2), Backend-Playback (2), Backend-Search (2), Core-Stats (2), Debug (2), Views-History (2), Views-NowPlaying (2), Views-Search (2), Views-Stats (2), App (1), Backend-Downloads (1), Backend-SavedData (1), Core-SongState (1), Core-Support (1), Views-Onboarding (1), Views-QueueTab (1), Views-Settings (1).
 
 ## Files
 
@@ -316,7 +316,7 @@ Uses: FavoriteSymbol, HomePage, HomePage.TabTapAgain, HomePage.TopButton, HomeSc
 
 Declared: `Core/Library/HomePage.swift:1`
 
-Used by 6 files: `App/ContentView.swift` 1, `Core/Support/NamedScreen.swift` 1, `Views/Library/LibraryView.swift` 23, `Views/Shared/ToolbarChrome.swift` 2, `Views/Social/SocialProfile.swift` 1, `Views/Social/SocialView.swift` 1
+Used by 7 files: `App/ContentView.swift` 1, `Core/Support/NamedScreen.swift` 1, `Views/Library/LibraryView.swift` 23, `Views/Onboarding/Tour.swift` 1, `Views/Shared/ToolbarChrome.swift` 2, `Views/Social/SocialProfile.swift` 1, `Views/Social/SocialView.swift` 1
 
 Uses: FavoriteSymbol, HomeChrome, HomeScroll
 
@@ -1019,7 +1019,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:15`
 - PushDevices: `Backend/Support/PushDevices.swift:36`
 - SchoolFinder: `Views/Social/SocialSchoolSearch.swift:8`
-- SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:93`
+- SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:98`
 - TrackerLinks.Saved: `Backend/Tracker/TrackerLinks.swift:7`
 
 ### favorites (7 types)
@@ -1360,9 +1360,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - MeaningSheet: `Views/Lyrics/LyricsPopovers.swift:6`
 - SearchService.ArtistContent: `Backend/Search/SearchService.swift:402`
 - SlidingTopBarButtons: `Views/Shared/SwipePager.swift:481`
-- SocialPage: `Views/Social/SocialView.swift:68`
-- SocialPageHost: `Views/Social/SocialView.swift:135`
-- SocialRoute: `Views/Social/SocialView.swift:119`
+- SocialPage: `Views/Social/SocialView.swift:84`
+- SocialPageHost: `Views/Social/SocialView.swift:151`
+- SocialRoute: `Views/Social/SocialView.swift:135`
 - SwipePager: `Views/Shared/SwipePager.swift:20`
 - TrackDestination: `Views/NowPlaying/TrackDestination.swift:23`
 

@@ -998,7 +998,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PageSlideDriver: `Views/Shared/SwipePager.swift:171`
 - ScanQueue: `Backend/Library/ScanQueue.swift:14`
 - SearchRepeat: `Core/Search/SearchRepeat.swift:22`
-- TourController: `Views/Onboarding/Tour.swift:139`
+- TourController: `Views/Onboarding/Tour.swift:145`
 
 ### folder (8 types)
 
@@ -1065,7 +1065,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### isRunning (3 types)
 
 - ScanQueue: `Backend/Library/ScanQueue.swift:2`
-- TourController: `Views/Onboarding/Tour.swift:98`
+- TourController: `Views/Onboarding/Tour.swift:104`
 - TransitionFrameCapture: `Views/NowPlaying/TransitionFrameCapture.swift:33`
 
 ### isScanning (3 types)

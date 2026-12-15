@@ -294,10 +294,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackRules: `Core/Playback/PlaybackRules.swift:90`
 - SongShown.NowPlaying: `Core/SongState/SongState.swift:18`
 
-### step (2 types)
+### step (3 types)
 
 - LoudnessBars: `Backend/Playback/SongLoudness.swift:5`
 - StallWatch: `Core/Playback/StallWatch.swift:20`
+- SwipeMeasure: `Core/Support/SwipeMeasure.swift:6`
 
 ### take (3 types)
 
