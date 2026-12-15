@@ -2192,7 +2192,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### landed (2 types)
 
 - PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:164`
-- SocialRecapAlbum: `Views/Social/SocialRecapReveal.swift:86`
+- SocialRecapAlbum: `Views/Social/SocialRecapReveal.swift:88`
 
 ### length (4 types)
 
@@ -2523,8 +2523,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - PastRecapRow: `Backend/Create/CreateService.swift:872`
 - PictureCardLook: `Views/Shared/PictureCardLooks.swift:37`
-- SocialRecapCard: `Views/Social/SocialInbox.swift:203`
-- SocialRecapReveal: `Views/Social/SocialRecapReveal.swift:14`
+- SocialRecapCard: `Views/Social/SocialInbox.swift:206`
+- SocialRecapReveal: `Views/Social/SocialRecapReveal.swift:21`
 - SocialSample: `Views/Social/SocialSample.swift:255`
 
 ### release (7 types)

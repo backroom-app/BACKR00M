@@ -700,7 +700,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchService: `Backend/Search/SearchService.swift:366`
 - SocialRecap: `Views/Social/SocialSample.swift:78`
 - SocialRecapArtist: `Views/Social/SocialSample.swift:64`
-- SocialRecapTracks: `Views/Social/SocialRecapReveal.swift:134`
+- SocialRecapTracks: `Views/Social/SocialRecapReveal.swift:136`
 - SpotifyLibrary: `Core/Import/WebSession/SpotifyLibrary.swift:41`
 - WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:29`
 
