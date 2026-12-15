@@ -607,6 +607,6 @@ Backroom/Core/Search/DescriptionSource.swift	[From Wikipedia](\(link.absoluteStr
 Backroom/Core/Search/DescriptionText.swift	hasTags(text) ? markdown(fromHTML: text)	false ? markdown(fromHTML: text)	DescriptionTextTests	owner #41: Apple descriptions never show raw <i> tags
 Backroom/Core/Search/DescriptionText.swift	[shown(apple), shown(wikipedia)]	[shown(wikipedia), shown(apple)]	DescriptionTextTests	owner #40: About shows Apple text first, Wikipedia below
 Backroom/Core/Album/AlbumHeaderLayout.swift	max(width, titleBlockHeight)	width * 1.25 + titleBlockHeight	AlbumHeaderLayoutTests	owner #38: the tall album header is about square
-Backroom/Core/Import/LibraryImportFile.swift	case soundcloud = "SoundCloud"	case soundcloud = "Amazon Music"	ImportServiceListTests	owner Dec 15: Import Library has no Amazon Music
+Backroom/Core/Import/LibraryImportFile.swift	case soundcloud = "SoundCloud"	case soundcloud = "Amazon Music"	ImportServiceListTests	rule: Import Library brings playlists from other services (owner Dec 15: no Amazon Music)
 Backroom/Core/Import/LibraryImportFile.swift	var readsExportFile: Bool { self != .spotify && self != .youtubeMusic }	var readsExportFile: Bool { self != .spotify }	ImportSignInOnlyTests	owner Dec 15: YouTube Music imports without Google Takeout
 Backroom/Core/Artwork/DiscCover.swift	return mine != first.cover	return false	DiscCoverTests	owner #43: a disc with a different cover shows that disc's cover
