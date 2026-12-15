@@ -1277,7 +1277,8 @@ struct NowPlayingView: View {
         .tipViewStyle(CenteredIconTipStyle())
         .tipBackground(Color.clear)
         .animation(.easeInOut(duration: 0.45), value: fullBleedActive)
-        .task(id: "\(currentTrack?.albumTitle ?? "")|\(currentTrack?.coverArtist ?? "")|\(modSettings.animatedCovers)") {
+        .task(id: TallCoverKey.of(album: currentTrack?.albumTitle, artist: currentTrack?.coverArtist ?? "",
+                                  animated: modSettings.animatedCovers)) {
             // The old cover stays until the next is known, then they crossfade (like the backdrop).
             var found: URL?
             if modSettings.animatedCovers, let track = currentTrack, let album = track.albumTitle, !album.isEmpty {
