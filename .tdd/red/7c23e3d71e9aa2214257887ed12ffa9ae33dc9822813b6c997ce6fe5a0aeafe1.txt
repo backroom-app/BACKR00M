@@ -1,0 +1,7 @@
+test: scripts/tests/description-search-failure.test.sh
+time: 2026-12-15T15:00:09Z
+tree: 91e573341b65aa34759726d74e844aa19f56fc91
+exit: 1
+failure:
+FAIL a failed Wikidata album search returns nil, which DescriptionLookup saves as no description for a week; it must throw WikipediaMiss so nothing is saved
+FAIL no performer (a real miss) and a failed search (no answer) share one guard, so the failure is kept as a miss

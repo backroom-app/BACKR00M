@@ -174,6 +174,7 @@ scripts/web-session-one-path.sh
 scripts/tests/web-session-one-path.test.sh
 scripts/description-one-path.sh
 scripts/tests/description-one-path.test.sh
+scripts/tests/description-search-failure.test.sh
 scripts/song-pages-one-path.sh
 scripts/tests/song-pages.test.sh
 scripts/tests/folder-watch-rescan.test.sh
