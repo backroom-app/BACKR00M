@@ -79,6 +79,12 @@ struct LibraryArtistLookup: Sendable {
         })
     }
 
+    func songs(creditedTo artist: String, index: ArtistSongIndex) -> [(song: MediaItem, album: LocalAlbum)] {
+        index.songs(by: artist, primary: ArtistCredits.primary(artist)).map {
+            (song: songs[$0], album: albums[albumOfSong[$0]])
+        }
+    }
+
     func songs(named artist: String) -> [MediaItem] {
         (named[artist] ?? []).map { songs[$0] }
     }
