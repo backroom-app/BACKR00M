@@ -1,0 +1,48 @@
+# Part A: items from the last readers not yet checked
+- [2026-12-12] Album | album quality not updating while downloading: owner says not a bug (Apple Music preview) | relayed 03:51Z
+- [2026-12-12] Other | favorite star same size as download circle; video icon only on video rows (owner check: fixed) | relayed 03:51Z
+- [2026-12-12] Import | Import Library bottom sheet smoothness: owner still checking | relayed 03:51Z
+- [2026-12-12] Inbox | Inbox/Social and artist-page album lag: unanswered by owner | relayed 03:51Z
+- [2026-12-12] Search | close swipe on Search (owner's new list) | relayed 03:43Z
+- [2026-12-12] Modules | YouTube Music and tracker modules on by default (owner's new list) | relayed 03:43Z
+- [2026-12-12] Artwork | glass look of the picture edge in ArtworkView (owner's new list) | relayed 03:43Z
+- [2026-12-12] Settings | account card sheet height (owner's new list) | relayed 03:43Z
+- [2026-12-12] Import | floating Import row / BottomStack (owner's new list) | relayed 03:43Z
+- [2026-12-12] Debug | owner's original screen-capture quote also appears in a hook message at 20:34Z and 22:27Z (REPEAT of the 19:45 row) | REPEAT
+# Part B: owner's bug list #1-46 from Dec 14-15 (reported on the current IPA)
+1 | Favorites shows animated covers
+2 | History shows animated covers
+3 | History has gaps
+4 | History padding wrong
+5 | Stats graph pinned at top, its show/hide toggle removed
+6 | "Scrobbles" renamed to "Listens" everywhere
+7 | Watermark: IBM Plex Mono font, below the Dynamic Island, only in screenshots
+8 | Inbox arrow position
+9 | Gradients use Apple system colors
+10 | Your Week page
+11 | Swipe returns to Inbox
+12 | Report works (not "coming later")
+13 | Zoom open/close animation everywhere
+14-18 | Recap items
+19-20 | Create / drops items (own drop page)
+21-24 | Lyrics items
+25-27 | Now Playing and Queue spacing
+28 | Liquid glass restored
+29 | Stats numbers (listens, artists, albums, tracks) bigger
+30 | All 5 main tabs (incl. Queue, Trackers, Create) use the custom big title toolbar that fades on scroll
+31 | Create opened from account button: compact popover, height fits content, Import Audio at the bottom, scroll area shrinks when title collapses, no overlap
+32 | Toolbar expand/collapse never breaks layout
+33 | Song title not pushed right while a song loads
+34 | Create's profile button on the right like everywhere else
+35 | Social settings (messages from, friend requests, favorite, forward) with under 5 options show as a context menu; Favorite 4 stays a page
+36 | High School: real school search, not placeholders
+37 | Now Playing status bar/toolbar readable over white animated cover (battery visible)
+38 | Album header not too tall (about square), title/buttons over faded bottom like Apple Music
+39 | Album buttons always animate up into the toolbar
+40 | Artist About: one section; Apple text first then Wikipedia below; only one source shows alone; "From Wikipedia" both words a link in accent color; no credit for Apple/Backroom text
+41 | Apple descriptions don't show raw <i> tags
+42 | Progress bar slides along when swiping songs
+43 | Same album: every song shows the same cover style (tall animated), no square flash
+44 | "Music source isn't working" error names the module and cause; tapping opens Modules
+45 | Never plays Apple preview audio except music videos (YouTube instead); Track Info shows the real source
+46 | No seek stall / wrong length: length from the real audio, stalls retried or shown as error
