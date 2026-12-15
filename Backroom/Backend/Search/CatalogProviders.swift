@@ -201,7 +201,7 @@ enum AppleArtistPageFetch {
         async let web = timed("artist apple web") { await Self.html(artistID: artistID) }
         async let facts = timed("artist facts") { await AppleSearchSuggestions.shared.artistFacts(artistID: artistID) }
         let moduleBio: @Sendable () async -> String? = {
-            await timed("artist module bio") { await ModuleRegistry.shared.artistBio(artistName) }
+            await timed("artist module bio") { DescriptionText.shown(await ModuleRegistry.shared.artistBio(artistName)) }
         }
         var page = AppleArtistPage()
         guard let html = await web else {
@@ -308,8 +308,7 @@ enum AppleArtistPageFetch {
         guard let raw = jsonValue(after: "bio", in: html) as? String else { return nil }
         let clean = raw.replacingOccurrences(of: "\\n", with: "\n")
             .replacingOccurrences(of: "<br>", with: "\n\n")
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        return clean.isEmpty ? nil : clean
+        return DescriptionText.shown(clean)
     }
 
     static func parseGenres(_ html: String) -> [String] {
