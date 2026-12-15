@@ -227,7 +227,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentSource: `Core/Comments/CommentWire.swift:7`
 - SavedFileFormat: `Backend/SavedData/SavedFile.swift:10`, `Backend/SavedData/SavedFile.swift:17`
 
-### kind (18 types)
+### kind (20 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
 - AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
@@ -237,6 +237,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - DownloadJobSnapshot.Failure: `Core/Downloads/DownloadJobSnapshot.swift:19`
 - InboxEvent: `Core/Models/InboxGroups.swift:9`
 - InboxGroup: `Core/Models/InboxGroups.swift:16`
+- LibraryEditOffer: `Backend/State/LibraryState.swift:65`
+- LibraryEditUndo: `Core/History/LibraryEditUndo.swift:20`
 - LibraryOperation: `Core/History/HistoryModels.swift:93`
 - LibraryPin: `Core/Library/LibraryPinList.swift:16`
 - ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:41`
@@ -315,7 +317,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### reload (3 types)
 
 - FileDefaults: `Backend/Settings/FileDefaults.swift:57`
-- LibraryWriter: `Backend/State/LibraryState.swift:90`
+- LibraryWriter: `Backend/State/LibraryState.swift:97`
 - SavedFile: `Backend/SavedData/SavedFile.swift:114`
 
 ### reloadFromDisk (2 types)
@@ -422,7 +424,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:66`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:27`, `Backend/State/LibraryState.swift:50`, `Backend/State/LibraryState.swift:56`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:30`, `Backend/State/LibraryShelf.swift:38`
-- LibraryState: `Backend/State/LibraryState.swift:491`
+- LibraryState: `Backend/State/LibraryState.swift:512`
 - PopupBarMinimizationWatch: `Views/NowPlaying/PopupBar.swift:99`
 - PopupCloseProbe: `Views/NowPlaying/LNPopupSkipInstaller.swift:235`
 

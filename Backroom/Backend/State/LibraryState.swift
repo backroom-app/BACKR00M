@@ -60,6 +60,13 @@ extension LibraryMirrors {
     }
 }
 
+struct LibraryEditOffer: Equatable {
+    let id = UUID()
+    let kind: LibraryEditUndo.Kind
+    fileprivate let revert: [String: DatabaseStore.TagOverride?]
+    fileprivate let mergesBefore: Set<String>?
+}
+
 struct LibraryWrite: ~Copyable, Sendable {
     private let sealed: Bool
 
@@ -234,6 +241,7 @@ fileprivate final class LibraryFields {
     var downloadLine: String?
     var queue: [String] = []
     var mergeRecords: [DatabaseStore.MergeRecord]?
+    var editUndo: LibraryEditOffer?
     var queuePosition: Int = 0
     var refreshes: Int = 0
     var downloadBatches: Int = 0
@@ -284,6 +292,7 @@ final class LibraryState {
     var albumIndexes: Int { fields.albumIndexes }
     var missingSongs: [MediaItem] { fields.missingSongs }
     var mergeRecords: [DatabaseStore.MergeRecord] { fields.mergeRecords ?? DatabaseStore.loadMergeRecords() }
+    var editUndo: LibraryEditOffer? { fields.editUndo }
 
     @ObservationIgnored private let fields = LibraryFields()
     @ObservationIgnored private var albumOfSong: [String: String] = [:]
@@ -291,6 +300,7 @@ final class LibraryState {
     @ObservationIgnored private var songPlace: [String: Int] = [:]
     @ObservationIgnored private let writer: LibraryWriter
     @ObservationIgnored private var missingCheck = 0
+    @ObservationIgnored private var undoing = false
     @ObservationIgnored private let recordingsMemo = VersionedMemo<SameRecordings>()
     @ObservationIgnored private var lastRecordings = SameRecordings.none
     #if DEBUG
@@ -374,11 +384,18 @@ final class LibraryState {
         case .albums(let next):
             replaceAll(with: next)
         case .tags(let edits):
+            let offer = undoing ? nil : tagsOffer(edits)
             if applyTags(edits) { reloadAfterEdit() }
+            if let offer { fields.editUndo = offer }
         case .downloadTagged(let file, let override):
             writer.downloadTags(file, override)
         case .merge(let ids, let title, let artist):
-            if applyMerge(ids, title: title, artist: artist) { reloadAfterEdit() }
+            let before = Set(mergeRecords.map(\.id))
+            let count = Set(ids.compactMap { album($0)?.id }).count
+            guard applyMerge(ids, title: title, artist: artist) else { break }
+            reloadAfterEdit()
+            let merged = DatabaseStore.mergeFields(title: title, artist: artist)?.albumTitle ?? title
+            if !undoing { fields.editUndo = LibraryEditOffer(kind: .merge(albums: count, title: merged), revert: [:], mergesBefore: before) }
         case .unmerge(let recordID):
             applyUnmerge(recordID)
             reloadAfterEdit()
@@ -400,6 +417,10 @@ final class LibraryState {
             writer.deletePlaylist(id)
         case .cover(let id, let url):
             applyCover(resolve(id), url)
+            if let offer = fields.editUndo, let album = album(id),
+               LibraryEditUndo.isCover(offer.kind, songs: Set(offer.revert.keys), album: Set(album.tracks.map(\.id))) {
+                fields.editUndo = LibraryEditOffer(kind: .cover, revert: offer.revert, mergesBefore: nil)
+            }
         case .favorite(let item, let on):
             setFavorite(item, on)
         case .favoriteToggled(let item):
@@ -579,6 +600,27 @@ final class LibraryState {
         if playlists[id] != ids { fields.playlists[id] = ids }
         if playlistNames[id] != playlist.name { fields.playlistNames[id] = playlist.name }
         if !playlistIDs.contains(id) { fields.playlistIDs.append(id) }
+    }
+
+    func undoEdit(_ id: UUID) async -> Bool {
+        guard let offer = fields.editUndo, offer.id == id else { return false }
+        fields.editUndo = nil
+        undoing = true
+        if !offer.revert.isEmpty { apply(.tags(offer.revert), reported: false) }
+        undoing = false
+        guard let before = offer.mergesBefore else { return true }
+        await LibraryWriter.settled()
+        let made = DatabaseStore.loadMergeRecords().filter { !before.contains($0.id) }
+        undoing = true
+        for record in made { apply(.unmerge(recordID: record.id), reported: false) }
+        undoing = false
+        return !made.isEmpty
+    }
+
+    private func tagsOffer(_ edits: [String: DatabaseStore.TagOverride?]) -> LibraryEditOffer? {
+        let revert = LibraryEditUndo.reverting(edits) { id in song(id).map { writer.override($0) } }
+        guard let kind = LibraryEditUndo.kind(of: edits, reverting: revert) else { return nil }
+        return LibraryEditOffer(kind: kind, revert: revert, mergesBefore: nil)
     }
 
     private func applyTags(_ edits: [String: DatabaseStore.TagOverride?]) -> Bool {

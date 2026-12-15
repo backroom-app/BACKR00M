@@ -642,3 +642,6 @@ Backroom/Core/Comments/CommentVersions.swift	return version == playingName && pl
 Backroom/Core/Comments/CommentVersions.swift	return out.map { min($0, 1) }	return out	CommentVersionsTests	edge: a busy moment never draws past the bar
 Backroom/Core/Shared/BoundedIntake.swift	return !(now - began <= within)	return false	ArtworkDownloadTests	a cover host dripping a byte under every pause limit is cut at the total time
 Backroom/Core/Shared/BoundedIntake.swift	if ending == nil, !started, late(now) { ending = .refused }	if false { ending = .refused }	ArtworkDownloadTests	an answer whose head comes after the total time is not read
+Backroom/Core/History/LibraryEditUndo.swift	guard let old = before(id), old != new else { continue }	guard let old = before(id) else { continue }	LibraryEditUndoTests	undo: an unchanged song is left out of the undo
+Backroom/Core/History/LibraryEditUndo.swift	cleared ? .reset(songs: revert.count) : .tags(songs: revert.count)	.tags(songs: revert.count)	LibraryEditUndoTests	undo: Reset to File Tags is named as a reset
+Backroom/Core/History/LibraryEditUndo.swift	return songs.isSubset(of: album)	return !songs.isDisjoint(with: album)	LibraryEditUndoTests	undo: a cover undo covers only that album

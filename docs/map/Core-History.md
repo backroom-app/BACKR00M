@@ -1,16 +1,18 @@
 # Core-History
 
-Folder `Backroom/Core/History`: 12 files, 49 types, 245 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/History`: 14 files, 51 types, 249 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Models (1), Core-Shared (1).
+Uses types from: Core-Shared (2), Core-Models (1).
 
-Its types are used from: Backend-History (51), Views-History (26), Backend-Library (2), Views-Social (2), Backend-Settings (1), Backend-State (1), Core-Library (1).
+Its types are used from: Backend-History (51), Views-History (27), Backend-Library (2), Backend-State (2), Views-Social (2), Backend-Settings (1), Core-Library (1).
 
 ## Files
 
 - `Core/History/HistoryModels.swift`: HistorySchema, ItemDelta, ItemDelta.Insert, LibraryHeads, LibraryIndex, LibraryMonth, LibraryOperation, LibraryOperation.Kind, NamedSnapshot, OperationSummary, PlaylistChangeInput, PlaylistState, RevisionHeader, RevisionItems, UndoLink
 - `Core/History/HistoryPreview.swift`: HistoryPreview
 - `Core/History/HistoryText.swift`: HistoryText
+- `Core/History/LibraryEditUndo.swift`: LibraryEditUndo, LibraryEditUndo.Kind
+- `Core/History/LibraryEditUndoText.swift`: LibraryEditUndo (extension)
 - `Core/History/ListeningSession.swift`: ListeningSession, PlayerSnapshot, SessionCalendar, SessionCalendar.Period, SessionHeader, SessionIndex, SessionOrigin, SessionOrigin.Kind, SessionPlace, SessionPlay, SessionRepeat, SessionTracker
 - `Core/History/OperationText.swift`: OperationText
 - `Core/History/PlaceLookup.swift`: PlaceLookup
@@ -89,6 +91,27 @@ Uses: HistorySchema, LibraryHeads, LibraryIndex, LibraryMonth, LibraryOperation,
 
 - `let at: Int` (Core/History/HistoryModels.swift:14)
 - `let id: String` (Core/History/HistoryModels.swift:15)
+
+### LibraryEditUndo (enum)
+
+Declared: `Core/History/LibraryEditUndo.swift:3`; extended: `Core/History/LibraryEditUndoText.swift:3`
+
+Used by 2 files: `Backend/State/LibraryState.swift` 4, `Views/History/HistoryPieces.swift` 1
+
+Uses: Notice
+
+- `static func reverting<Value: Equatable>(_ edits: [String: Value?], before: (String) -> Value??) -> [String: Value?]` (Core/History/LibraryEditUndo.swift:11)
+- `static func kind<Value>(of edits: [String: Value?], reverting revert: [String: Value?]) -> Kind?` (Core/History/LibraryEditUndo.swift:20)
+- `static func isCover(_ kind: Kind, songs: Set<String>, album: Set<String>) -> Bool` (Core/History/LibraryEditUndo.swift:26)
+- `static func text(_ kind: Kind) -> Notice` (Core/History/LibraryEditUndoText.swift:4)
+
+### LibraryEditUndo.Kind (enum)
+
+Declared: `Core/History/LibraryEditUndo.swift:4`
+
+Used by: not traced (another type has the same name).
+
+Cases: tags, reset, cover, merge
 
 ### LibraryHeads (struct)
 
@@ -852,7 +875,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
 - SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
 - Shelf: `Backend/Store/Cache.swift:377`
-- ShowAllButton: `Views/History/HistoryPieces.swift:71`
+- ShowAllButton: `Views/History/HistoryPieces.swift:80`
 - SongComments: `Views/NowPlaying/SongComments.swift:119`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:6`
 - StereoAudio: `Backend/Clean/CleanAudio.swift:11`
@@ -1098,7 +1121,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionTracker: `Core/History/ListeningSession.swift:117`
 - TrackerRules: `Backend/Tracker/TrackerRules.swift:11`
 
-### kind (18 types)
+### kind (20 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
 - AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
@@ -1108,6 +1131,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - DownloadJobSnapshot.Failure: `Core/Downloads/DownloadJobSnapshot.swift:19`
 - InboxEvent: `Core/Models/InboxGroups.swift:9`
 - InboxGroup: `Core/Models/InboxGroups.swift:16`
+- LibraryEditOffer: `Backend/State/LibraryState.swift:65`
+- LibraryEditUndo: `Core/History/LibraryEditUndo.swift:20`
 - LibraryOperation: `Core/History/HistoryModels.swift:93`
 - LibraryPin: `Core/Library/LibraryPinList.swift:16`
 - ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:41`
@@ -1295,7 +1320,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DeezerProfile: `Core/Import/ImportBatch.swift:54`
 - LibraryHomeShelves: `Core/Library/LibraryPinList.swift:134`
 - LibraryOperation: `Core/History/HistoryModels.swift:96`
-- LibraryState: `Backend/State/LibraryState.swift:277`
+- LibraryState: `Backend/State/LibraryState.swift:285`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:10`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:15`
 - SpotifyLibrary: `Core/Import/WebSession/SpotifyLibrary.swift:31`
@@ -1334,7 +1359,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackdropRenderer: `Views/NowPlaying/BackdropEngine.swift:54`
 - BackroomItem: `Views/MCUIHost/BackroomAccessories.swift:30`
 - BackroomToggles: `Views/MCUIHost/BackroomAccessories.swift:39`
-- LibraryState: `Backend/State/LibraryState.swift:280`
+- LibraryState: `Backend/State/LibraryState.swift:288`
 - ListeningSession: `Core/History/ListeningSession.swift:35`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:97`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:88`
@@ -1365,6 +1390,11 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - LibraryOperation: `Core/History/HistoryModels.swift:100`
 - PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:7`
+
+### reverting (2 types)
+
+- LibraryEditUndo: `Core/History/LibraryEditUndo.swift:11`
+- PlaylistMerge: `Backend/History/PlaylistMerge.swift:10`
 
 ### revision (3 types)
 
@@ -1559,7 +1589,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySchema: `Core/History/HistoryModels.swift:4`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:4`
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:14`
-- LibraryState: `Backend/State/LibraryState.swift:320`
+- LibraryState: `Backend/State/LibraryState.swift:330`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:24`
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:15`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:37`
@@ -1576,10 +1606,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:15`
 - CommentVersionShelf: `Core/Comments/CommentVersions.swift:32`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:42`
-- LibraryDuplicatePairs: `Backend/State/LibraryState.swift:804`
-- LibraryFiles: `Backend/State/LibraryState.swift:797`
+- LibraryDuplicatePairs: `Backend/State/LibraryState.swift:846`
+- LibraryFiles: `Backend/State/LibraryState.swift:839`
 - LibraryMonth: `Core/History/HistoryModels.swift:135`
-- LibraryState: `Backend/State/LibraryState.swift:269`
+- LibraryState: `Backend/State/LibraryState.swift:277`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:129`
 - MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:677`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:66`
