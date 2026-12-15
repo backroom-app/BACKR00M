@@ -1412,14 +1412,14 @@ Names declared here that other types declare too. Check whether one of them alre
 ### caption (4 types)
 
 - BackroomCodeCard: `Views/Social/SocialProfileCode.swift:33`
-- Design.TextSize: `Core/Shared/Design.swift:56`
+- Design.TextSize: `Core/Shared/Design.swift:54`
 - PickListPopover: `Views/Shared/ArrowPopover.swift:45`
 - SocialProfileCodeCard: `Views/Social/SocialProfileCode.swift:74`
 
 ### card (5 types)
 
 - BackroomCodeSheetBody: `Views/Social/SocialProfileCode.swift:100`
-- Design.Corner: `Core/Shared/Design.swift:51`
+- Design.Corner: `Core/Shared/Design.swift:49`
 - Picture: `Core/Shared/Picture.swift:44`
 - ShareText: `Core/Shared/ShareText.swift:4`
 - SocialRecap: `Views/Social/SocialSample.swift:84`
@@ -1432,10 +1432,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialInboxState: `Views/Social/SocialView.swift:24`
 - SongShareSheet: `Views/Social/SongShareSheet.swift:7`
 
-### color (8 types)
+### color (7 types)
 
 - AlbumRowRule: `Views/Album/AlbumLight.swift:90`
-- CoverTint: `Views/Shared/PictureCardLooks.swift:60`
 - FittedMarquee: `Views/Library/LibraryListsView.swift:299`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:16`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:30`
@@ -1529,12 +1528,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongShown.State: `Core/SongState/SongState.swift:23`
 - TidalLibrary: `Core/Import/WebSession/TidalLibrary.swift:57`
 
-### fit (6 types)
+### fit (5 types)
 
-- ArtworkView: `Views/Shared/ArtworkView.swift:160`
+- ArtworkView: `Views/Shared/ArtworkView.swift:170`
 - AvatarImage: `Views/Shared/AvatarImage.swift:6`
 - InitialPicture: `Views/Shared/AvatarImage.swift:33`
-- PictureShadow: `Views/Shared/ArtworkView.swift:134`
 - SocialAvatar: `Views/Social/SocialSample.swift:278`
 - SocialCover: `Views/Social/SocialSample.swift:290`
 
@@ -1872,7 +1870,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### recap (8 types)
 
 - PastRecapRow: `Backend/Create/CreateService.swift:874`
-- PictureCardLook: `Views/Shared/PictureCardLooks.swift:40`
+- PictureCardLook: `Views/Shared/PictureCardLooks.swift:37`
 - SocialRecapAlbum: `Views/Social/SocialRecapReveal.swift:77`
 - SocialRecapCard: `Views/Social/SocialInbox.swift:208`
 - SocialRecapPodium: `Views/Social/SocialRecapReveal.swift:135`
@@ -2143,11 +2141,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialPlay: `Views/Social/SocialSample.swift:97`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:27`
 
-### width (7 types)
+### width (8 types)
 
 - BackdropBlurMask: `Views/NowPlaying/BackdropBlurMask.swift:35`
 - BackroomCodeCard: `Views/Social/SocialProfileCode.swift:37`
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:6`
+- GlassRimRing: `Views/Shared/ArtworkView.swift:145`
 - LibraryAlbumCell: `Views/Library/LibraryListsView.swift:250`
 - ProgressBarView: `Views/NowPlaying/NowPlayingProgressBars.swift:15`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:10`

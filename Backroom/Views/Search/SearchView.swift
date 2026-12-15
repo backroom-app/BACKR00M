@@ -1493,10 +1493,8 @@ private struct GenreCardGlass: ViewModifier {
     let colors: [Color]
 
     func body(content: Content) -> some View {
-        let shape = RoundedRectangle(cornerRadius: Design.Corner.card, style: .continuous)
-        let color = colors.last ?? .clear
         content
-            .glassEffect(.clear.tint(color.opacity(Design.Search.genreGlassTint)).interactive(), in: shape)
-            .background(LinearGradient(colors: colors.reversed(), startPoint: .topLeading, endPoint: .bottomTrailing), in: shape)
+            .background(colors.last ?? .clear, in: RoundedRectangle(cornerRadius: Design.Corner.card, style: .continuous))
+            .overlay { GlassRim(corner: Design.Corner.card) }
     }
 }

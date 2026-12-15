@@ -16,9 +16,6 @@ extension PictureCardLook {
     static let chips = PictureCardLook(name: "Song chips", side: Design.Card.chipArt,
                                        spacing: Design.Space.s,
                                        title: .footnote.weight(.medium))
-    static let libraryTile = PictureCardLook(name: "Library tile, cover on a surface tinted toward it", side: Design.Card.libraryTileArt,
-                                             spacing: Design.Space.m,
-                                             title: .footnote.weight(.semibold))
     static let replied = PictureCardLook(name: "Chat card, replied", side: Design.Social.repliedArt,
                                          spacing: Design.Space.ml, textGap: Design.Social.repliedCardGap,
                                          title: .subheadline.weight(.semibold), subtitle: .caption)
@@ -50,22 +47,3 @@ extension PictureCardLook {
                                            title: .title2.weight(.semibold), subtitle: .subheadline, detail: .footnote)
 }
 
-@MainActor
-enum CoverTint {
-    static func fill(for url: URL?) -> PictureCardFill {
-        guard let color = color(CoverColors.shared.shadeWarming(url)) else { return .glass }
-        return .tintedGlass(color.opacity(Design.Card.libraryTileTint))
-    }
-
-    static func color(_ shade: CoverShade?) -> Color? {
-        switch shade?.group {
-        case .red: .red
-        case .orange: .orange
-        case .yellow: .yellow
-        case .green: .green
-        case .blue: .blue
-        case .purple: .purple
-        case .black, .gray, .white, nil: nil
-        }
-    }
-}
