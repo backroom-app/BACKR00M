@@ -106,4 +106,36 @@ struct DefaultModulesTests {
         #expect(asked == [DefaultModules.offeredKey], "the record is read under its own name (review N7)")
         #expect(DefaultModules.offeredKey == "AMRDefaultModulesOffered.v1", "the record keeps its name, so phones keep what they were offered")
     }
+
+    @MainActor
+    final class Saved {
+        var values: [String: [String]] = [:]
+        var writes = 0
+        var record: DefaultModules.Record {
+            DefaultModules.Record(read: { self.values[$0] }, write: { self.values[$1] = $0; self.writes += 1 })
+        }
+    }
+
+    @MainActor @Test func startSavesWhatThePlanOffered() {
+        let saved = Saved()
+        let install = DefaultModules.start(installed: [youTube], hasModuleList: true, busy: false, record: saved.record)
+        #expect(install.map(\.id) == [], "a phone with modules and no record gets none (review N3)")
+        #expect(saved.values[DefaultModules.offeredKey] == [youTube, web], "and both are saved as offered under the record's own key")
+        let fresh = Saved()
+        #expect(DefaultModules.start(installed: [], hasModuleList: false, busy: false, record: fresh.record).map(\.id) == [youTube, web])
+        #expect(fresh.values[DefaultModules.offeredKey] == [], "a fresh install saves an empty record at once, so an offline first launch still counts")
+    }
+
+    @MainActor @Test func onlyAnInstallThatWorkedIsRecorded() async {
+        let saved = Saved()
+        let install = DefaultModules.start(installed: [], hasModuleList: false, busy: false, record: saved.record)
+        var tried: [String] = []
+        await DefaultModules.install(install, record: saved.record) { module in
+            tried.append(module.id)
+            return module.id == web
+        }
+        #expect(tried == [youTube, web], "every planned default is tried, one at a time, in order")
+        #expect(saved.values[DefaultModules.offeredKey] == [web], "only the default that installed is recorded, so a failed one is tried again (review N3)")
+        #expect(saved.writes == 2, "the start save and one record")
+    }
 }

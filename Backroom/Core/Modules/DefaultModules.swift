@@ -18,6 +18,26 @@ enum DefaultModules {
 
     static let offeredKey = "AMRDefaultModulesOffered.v1"
 
+    @MainActor
+    struct Record {
+        let read: (String) -> [String]?
+        let write: ([String], String) -> Void
+    }
+
+    @MainActor
+    static func start(installed: [String], hasModuleList: Bool, busy: Bool, record: Record) -> [Module] {
+        let plan = plan(installed: installed, hasModuleList: hasModuleList, stored: record.read, busy: busy)
+        record.write(plan.offered, offeredKey)
+        return plan.install
+    }
+
+    @MainActor
+    static func install(_ modules: [Module], record: Record, adding add: (Module) async -> Bool) async {
+        for module in modules where await add(module) {
+            record.write(offering(module.id, stored: record.read), offeredKey)
+        }
+    }
+
     static func plan(installed: [String], hasModuleList: Bool, stored read: (String) -> [String]?, busy: Bool) -> Plan {
         plan(installed: installed, hasModuleList: hasModuleList, offered: read(offeredKey), busy: busy)
     }

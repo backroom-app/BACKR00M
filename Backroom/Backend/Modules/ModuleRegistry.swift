@@ -114,17 +114,15 @@ final class ModuleRegistry: ObservableObject {
     private var installingDefaults = false
 
     private func installDefaults(installed: [String], hasModuleList: Bool) {
-        let plan = DefaultModules.plan(installed: installed, hasModuleList: hasModuleList,
-                                       stored: FileDefaults.shared.stringArray(forKey:), busy: installingDefaults)
-        FileDefaults.shared.set(plan.offered, forKey: DefaultModules.offeredKey)
-        guard !plan.install.isEmpty else { return }
+        let record = DefaultModules.Record(read: FileDefaults.shared.stringArray(forKey:),
+                                           write: { FileDefaults.shared.set($0, forKey: $1) })
+        let install = DefaultModules.start(installed: installed, hasModuleList: hasModuleList,
+                                           busy: installingDefaults, record: record)
+        guard !install.isEmpty else { return }
         installingDefaults = true
         Task {
             defer { installingDefaults = false }
-            for module in plan.install where (try? await addModule(urlString: module.url)) != nil {
-                FileDefaults.shared.set(DefaultModules.offering(module.id, stored: FileDefaults.shared.stringArray(forKey:)),
-                                        forKey: DefaultModules.offeredKey)
-            }
+            await DefaultModules.install(install, record: record) { (try? await self.addModule(urlString: $0.url)) != nil }
         }
     }
 
