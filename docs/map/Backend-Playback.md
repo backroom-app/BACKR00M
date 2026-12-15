@@ -546,7 +546,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialGhost: `Views/Social/SocialProfile.swift:298`
 - StoreLoad: `Backend/Store/Cache.swift:45`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:46`
-- TourController: `Views/Onboarding/Tour.swift:95`
+- TourController: `Views/Onboarding/Tour.swift:102`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:142`
 
 ### currentTrack (3 types)
@@ -974,7 +974,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:16`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:8`
 
-### start (24 types)
+### start (25 types)
 
 - AlbumDockPath: `Core/Album/AlbumDockPath.swift:4`
 - AlbumLandingMeter: `Views/Album/AlbumDrawClock.swift:105`
@@ -993,13 +993,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - NetworkPath: `Backend/Playback/NetworkPath.swift:51`
 - PageSlide: `Views/Shared/PageSwipeLanding.swift:6`
 - PlaySession: `Core/History/PlaySessions.swift:7`
+- PushDevices: `Backend/Support/PushDevices.swift:18`
 - ScreenLaunch: `Debug/ScreenLaunch.swift:54`
 - ScreenPictures: `Debug/ScreenPictures.swift:23`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:9`
 - SocialListening: `Views/Social/SocialProfile.swift:311`
 - StatsDay: `Core/Stats/PlayStats.swift:101`
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:12`
-- TourController: `Views/Onboarding/Tour.swift:106`
+- TourController: `Views/Onboarding/Tour.swift:113`
 
 ### stop (8 types)
 
@@ -1022,7 +1023,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:29`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:865`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:867`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:35`

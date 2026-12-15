@@ -362,7 +362,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialGhost: `Views/Social/SocialProfile.swift:298`
 - StoreLoad: `Backend/Store/Cache.swift:45`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:46`
-- TourController: `Views/Onboarding/Tour.swift:95`
+- TourController: `Views/Onboarding/Tour.swift:102`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:142`
 
 ### end (12 types)
@@ -392,16 +392,17 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### fades (3 types)
 
-- CleanMapRow: `Backend/Create/CreateService.swift:828`
+- CleanMapRow: `Backend/Create/CreateService.swift:830`
 - CleanPlan: `Core/Clean/CleanPlan.swift:31`
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:6`
 
-### failed (6 types)
+### failed (7 types)
 
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:8`
 - CleanBook: `Core/Clean/CleanRun.swift:79`
 - LibraryImport: `Core/Library/LibraryArchive.swift:37`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:15`
+- PushDevices: `Backend/Support/PushDevices.swift:36`
 - SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:93`
 - TrackerLinks.Saved: `Backend/Tracker/TrackerLinks.swift:7`
 
@@ -423,7 +424,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PageSlideDriver: `Views/Shared/SwipePager.swift:171`
 - ScanQueue: `Backend/Library/ScanQueue.swift:14`
 - SearchRepeat: `Core/Search/SearchRepeat.swift:22`
-- TourController: `Views/Onboarding/Tour.swift:126`
+- TourController: `Views/Onboarding/Tour.swift:133`
 
 ### finished (4 types)
 
@@ -562,7 +563,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### run (13 types)
 
-- AMRFileListDump: `App/BackroomApp.swift:307`
+- AMRFileListDump: `App/BackroomApp.swift:308`
 - BackdropDump: `Views/NowPlaying/NativeBackdrop.swift:127`
 - BackroomShareTile: `Views/Social/SongShareSheet.swift:194`
 - CleanBook: `Core/Clean/CleanRun.swift:42`
@@ -581,7 +582,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DemucsLayout: `Core/Clean/DemucsLayout.swift:8`
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:31`
 
-### start (24 types)
+### start (25 types)
 
 - AlbumDockPath: `Core/Album/AlbumDockPath.swift:4`
 - AlbumLandingMeter: `Views/Album/AlbumDrawClock.swift:105`
@@ -600,13 +601,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - NetworkPath: `Backend/Playback/NetworkPath.swift:51`
 - PageSlide: `Views/Shared/PageSwipeLanding.swift:6`
 - PlaySession: `Core/History/PlaySessions.swift:7`
+- PushDevices: `Backend/Support/PushDevices.swift:18`
 - ScreenLaunch: `Debug/ScreenLaunch.swift:54`
 - ScreenPictures: `Debug/ScreenPictures.swift:23`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:9`
 - SocialListening: `Views/Social/SocialProfile.swift:311`
 - StatsDay: `Core/Stats/PlayStats.swift:101`
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:12`
-- TourController: `Views/Onboarding/Tour.swift:106`
+- TourController: `Views/Onboarding/Tour.swift:113`
 
 ### started (4 types)
 
@@ -630,7 +632,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CleanRun: `Core/Clean/CleanRun.swift:102`
 - ImportService: `Core/Import/LibraryImportFile.swift:88`
-- TourController: `Views/Onboarding/Tour.swift:83`
+- TourController: `Views/Onboarding/Tour.swift:90`
 
 ### unclear (4 types)
 
@@ -671,7 +673,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### wordCount (3 types)
 
-- CleanMapRow: `Backend/Create/CreateService.swift:829`
+- CleanMapRow: `Backend/Create/CreateService.swift:831`
 - CleanPlan: `Core/Clean/CleanPlan.swift:32`
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:7`
 

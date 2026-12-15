@@ -121,12 +121,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenSettle: `Core/Support/NamedScreen.swift:155`
 - SoundCloudLibrary.Page: `Core/Import/WebSession/SoundCloudLibrary.swift:11`
 - SpotifyLibrary.Page: `Core/Import/WebSession/SpotifyLibrary.swift:11`
-- TourController: `Views/Onboarding/Tour.swift:116`
+- TourController: `Views/Onboarding/Tour.swift:123`
 - YouTubeMusicLibrary.Page: `Core/Import/WebSession/YouTubeMusicLibrary.swift:11`
 
 ### run (13 types)
 
-- AMRFileListDump: `App/BackroomApp.swift:307`
+- AMRFileListDump: `App/BackroomApp.swift:308`
 - BackdropDump: `Views/NowPlaying/NativeBackdrop.swift:127`
 - BackroomShareTile: `Views/Social/SongShareSheet.swift:194`
 - CleanBook: `Core/Clean/CleanRun.swift:42`

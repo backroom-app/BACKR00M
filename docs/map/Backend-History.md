@@ -613,7 +613,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialMessageRow: `Views/Social/SocialChatPage.swift:130`
 - StatsSwipeTip: `Views/Onboarding/Tips.swift:100`
 - TipCard: `Views/Onboarding/Tips.swift:183`
-- TourStep: `Views/Onboarding/Tour.swift:34`
+- TourStep: `Views/Onboarding/Tour.swift:41`
 - TrackSwipeTip: `Views/Onboarding/Tips.swift:86`
 
 ### moved (7 types)

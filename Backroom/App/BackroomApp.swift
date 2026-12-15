@@ -3,6 +3,7 @@ import SwiftUI
 
 @main
 struct BackroomApp: App {
+    @UIApplicationDelegateAdaptor(BackroomAppDelegate.self) private var appDelegate
     @State private var showOnboarding = FirstLaunchView.shouldShow
     @State private var tourAfterFirstLaunch = OnboardingView.shouldShow
     // Checked before ContentView exists, so no store has loaded a changed file yet.

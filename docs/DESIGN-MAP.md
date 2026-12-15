@@ -1306,26 +1306,26 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **PressRipple** (`Onboarding/Tour.swift`)
 
-- size 44: `Design.Onboarding.pressRippleSize` (line 304)
-- size 44: `Design.Onboarding.pressRippleSize` (line 304)
-- size 18: `Design.Onboarding.pressDotSize` (line 306)
-- size 18: `Design.Onboarding.pressDotSize` (line 306)
+- size 44: `Design.Onboarding.pressRippleSize` (line 311)
+- size 44: `Design.Onboarding.pressRippleSize` (line 311)
+- size 18: `Design.Onboarding.pressDotSize` (line 313)
+- size 18: `Design.Onboarding.pressDotSize` (line 313)
 
 **TourOverlay** (`Onboarding/Tour.swift`)
 
-- corner 22: `Design.Onboarding.spotlightCorner` (line 232)
-- spacing 14: `Design.Onboarding.tourCardStack` (line 247)
-- font 26: `Design.Onboarding.tourIconSize` (line 249)
-- size 56: `Design.Onboarding.tourIconTile` (line 250)
-- size 56: `Design.Onboarding.tourIconTile` (line 250)
-- spacing 6: `Design.Space.s` (line 252)
-- spacing 6: `Design.Space.s` (line 260)
-- padding 24: `Design.Space.xxxl` (line 269)
-- size 340: `Design.Onboarding.tourCardMaxWidth` (line 270)
-- padding 120: `Design.Onboarding.tourEdgeRoom` (line 277)
-- padding 20: `Design.Page.side` (line 278)
-- padding 62: `Design.Onboarding.tourTopRoom` (line 292)
-- padding 20: `Design.Page.side` (line 293)
+- corner 22: `Design.Onboarding.spotlightCorner` (line 239)
+- spacing 14: `Design.Onboarding.tourCardStack` (line 254)
+- font 26: `Design.Onboarding.tourIconSize` (line 256)
+- size 56: `Design.Onboarding.tourIconTile` (line 257)
+- size 56: `Design.Onboarding.tourIconTile` (line 257)
+- spacing 6: `Design.Space.s` (line 259)
+- spacing 6: `Design.Space.s` (line 267)
+- padding 24: `Design.Space.xxxl` (line 276)
+- size 340: `Design.Onboarding.tourCardMaxWidth` (line 277)
+- padding 120: `Design.Onboarding.tourEdgeRoom` (line 284)
+- padding 20: `Design.Page.side` (line 285)
+- padding 62: `Design.Onboarding.tourTopRoom` (line 299)
+- padding 20: `Design.Page.side` (line 300)
 
 ### QueueTab
 
