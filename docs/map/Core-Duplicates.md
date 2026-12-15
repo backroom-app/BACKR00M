@@ -78,8 +78,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:43`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:181`
-- LibraryFiles: `Backend/State/LibraryState.swift:786`
-- LibraryState: `Backend/State/LibraryState.swift:859`
+- LibraryFiles: `Backend/State/LibraryState.swift:788`
+- LibraryState: `Backend/State/LibraryState.swift:869`
 
 ### archiveCount (2 types)
 
@@ -89,7 +89,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### archived (2 types)
 
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:80`
-- LibraryFiles: `Backend/State/LibraryState.swift:789`
+- LibraryFiles: `Backend/State/LibraryState.swift:791`
 
 ### automatic (3 types)
 
@@ -129,7 +129,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### current (18 types)
 
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:117`
-- ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:551`
+- ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:541`
 - CleanRun: `Core/Clean/CleanRun.swift:113`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:86`
 - LibraryPins: `Views/Library/LibraryPins.swift:21`

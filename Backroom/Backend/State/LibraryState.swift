@@ -782,6 +782,8 @@ struct LibraryFiles: Sendable {
     let sameRecordings: @MainActor @Sendable () -> SameRecordings?
     let soundVerdicts: @MainActor @Sendable () -> Int
     let dropFileRows: @MainActor @Sendable () -> Void
+    let discCover: @Sendable (String, Int, String?) async -> Void
+    let downloadRows: @MainActor @Sendable ([OfflineDownloadManager.DownloadBatchWrites.PendingRepair], Set<String>, Bool) -> Void
     let duplicatePairs: @MainActor @Sendable () async -> LibraryDuplicatePairs
     let archive: @MainActor @Sendable ([MediaItem]) -> LibraryArchive
     let replaceAudio: @MainActor @Sendable (URL, URL) throws -> Void
@@ -823,6 +825,14 @@ extension LibraryState {
     func reloadLibrary() async {
         writer.files.dropFileRows()
         await rescan()
+    }
+
+    func chooseDiscCover(album: String, disc: Int, contentID: String?) async {
+        await writer.files.discCover(album, disc, contentID)
+    }
+
+    func writeDownloadRows(_ repairs: [OfflineDownloadManager.DownloadBatchWrites.PendingRepair], retiring retiredIDs: Set<String>, reapplyingTagEdits: Bool) {
+        writer.files.downloadRows(repairs, retiredIDs, reapplyingTagEdits)
     }
 
     func songsOnceLoaded() async -> [MediaItem] {

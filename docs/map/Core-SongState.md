@@ -118,7 +118,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### copies (4 types)
 
-- LibraryState: `Backend/State/LibraryState.swift:837`
+- LibraryState: `Backend/State/LibraryState.swift:847`
 - SameRecordings: `Core/Albums/VersionDuplicates.swift:86`
 - SongShown.State: `Core/SongState/SongState.swift:25`
 - VersionDuplicates: `Core/Albums/VersionDuplicates.swift:24`
@@ -143,7 +143,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### disc (5 types)
 
 - ArtworkStore.ArtworkDiscRecord: `Backend/Artwork/ArtworkStore.swift:24`
-- ArtworkStore.DiscArtworkOptions: `Backend/Artwork/ArtworkStore.swift:391`
+- ArtworkStore.DiscArtworkOptions: `Backend/Artwork/ArtworkStore.swift:381`
 - DiscBackdropLayer: `Views/Album/AlbumBackdrop.swift:10`
 - DiscCover.Track: `Core/Artwork/DiscCover.swift:5`
 - SongShown: `Core/SongState/SongState.swift:38`

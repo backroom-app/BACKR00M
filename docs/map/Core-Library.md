@@ -1109,7 +1109,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - HistoryStore: `Backend/History/HistoryStore.swift:33`
 - LibraryFiles: `Backend/State/LibraryState.swift:778`
-- LibraryState: `Backend/State/LibraryState.swift:809`
+- LibraryState: `Backend/State/LibraryState.swift:811`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:32`
 
 ### isOn (5 types)
