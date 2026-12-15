@@ -1,0 +1,10 @@
+test: scripts/tests/clean-no-download.test.sh
+time: 2026-12-15T15:59:07Z
+tree: 734e960252b939a1a4cb4a4afb300165af86abc2
+exit: 1
+failure:
+FAIL: cleaning a song starts a download (owner: never download the whole song for a clean version):
+/tmp/amr-probe.3a14yq/Backroom/Backend/Clean/CleanPipeline.swift:170:        send(.prepend(.download))
+/tmp/amr-probe.3a14yq/Backroom/Backend/Clean/CleanPipeline.swift:172:        let manager = OfflineDownloadManager.shared
+/tmp/amr-probe.3a14yq/Backroom/Backend/Clean/CleanPipeline.swift:179:        guard let url = await AlbumDownloads.file(for: track) else { throw CleanFailure.noFile }
+/tmp/amr-probe.3a14yq/Backroom/Core/Clean/CleanRun.swift:4:    case download, mapFound, match, split, listen, check, find, fade, save

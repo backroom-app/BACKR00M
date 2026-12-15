@@ -2105,7 +2105,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### apply (7 types)
 
 - ArtMorphController: `Views/NowPlaying/ArtMorphController.swift:104`
-- CleanBook: `Core/Clean/CleanRun.swift:58`
+- CleanBook: `Core/Clean/CleanRun.swift:56`
 - LibraryState: `Backend/State/LibraryState.swift:362`
 - LyricsService.GeniusMeanings: `Backend/Lyrics/LyricsService.swift:575`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:143`
@@ -2188,7 +2188,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - Activity: `Backend/Support/WorkActivity.swift:113`
 - ArtMorphController: `Views/NowPlaying/ArtMorphController.swift:53`
-- CleanBook: `Core/Clean/CleanRun.swift:46`
+- CleanBook: `Core/Clean/CleanRun.swift:44`
 - DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:249`
 - NativeMorphDriver: `Views/NowPlaying/NativeMorphDriver.swift:329`
 - SearchRepeat: `Core/Search/SearchRepeat.swift:16`
@@ -2337,7 +2337,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:117`
 - ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:576`
-- CleanRun: `Core/Clean/CleanRun.swift:113`
+- CleanRun: `Core/Clean/CleanRun.swift:110`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:86`
 - LibraryPins: `Views/Library/LibraryPins.swift:21`
 - ListeningSession: `Core/History/ListeningSession.swift:49`
@@ -2493,7 +2493,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### finish (10 types)
 
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:54`
-- CleanRun: `Core/Clean/CleanRun.swift:135`
+- CleanRun: `Core/Clean/CleanRun.swift:127`
 - CommentOutbox: `Core/Comments/CommentWire.swift:258`
 - FrameDriver: `Views/Shared/SwipePager.swift:373`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:94`
@@ -2509,7 +2509,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumPageDismissAction: `Views/Album/AlbumPageLink.swift:35`
 - AlbumPageRetirement: `Views/Album/AlbumPageHost.swift:33`
 - BottomStack: `Core/Shared/BottomStack.swift:94`
-- CleanRun: `Core/Clean/CleanRun.swift:118`
+- CleanRun: `Core/Clean/CleanRun.swift:115`
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:9`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:84`
 - LyricLockScreenService: `Backend/Lyrics/LyricLockScreenService.swift:20`
@@ -2825,7 +2825,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### offset (7 types)
 
-- CleanCandidate: `Backend/Clean/CleanPipeline.swift:37`
+- CleanCandidate: `Backend/Clean/CleanPipeline.swift:36`
 - CleanPrintCompare: `Core/Clean/CleanPrint.swift:67`
 - CleanPrintMatch: `Core/Clean/CleanPrint.swift:53`
 - LyricOffsetPopoverView: `Views/Lyrics/LyricsPopovers.swift:104`
@@ -3162,9 +3162,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - AMRFileListDump: `App/BackroomApp.swift:308`
 - BackdropDump: `Views/NowPlaying/NativeBackdrop.swift:127`
 - BackroomShareTile: `Views/Social/SongShareSheet.swift:195`
-- CleanBook: `Core/Clean/CleanRun.swift:42`
+- CleanBook: `Core/Clean/CleanRun.swift:40`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:15`
-- CleanPipeline: `Backend/Clean/CleanPipeline.swift:48`
+- CleanPipeline: `Backend/Clean/CleanPipeline.swift:47`
 - FrameDriver: `Views/Shared/SwipePager.swift:352`
 - PageSlideDriver: `Views/Shared/SwipePager.swift:155`
 - PausingClock: `Core/Create/PausingClock.swift:11`
@@ -3331,7 +3331,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### state (10 types)
 
-- CleanRun: `Core/Clean/CleanRun.swift:116`
+- CleanRun: `Core/Clean/CleanRun.swift:113`
 - FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:2`
 - HistoryStore: `Backend/History/HistoryStore.swift:198`
 - NativeMorph: `Views/NowPlaying/NativeNowPlaying.swift:26`

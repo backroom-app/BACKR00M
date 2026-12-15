@@ -604,7 +604,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### message (21 types)
 
 - ArtistMenuTip: `Views/Onboarding/Tips.swift:28`
-- CleanFailure: `Backend/Clean/CleanPipeline.swift:13`
+- CleanFailure: `Backend/Clean/CleanPipeline.swift:12`
 - CreateService.APIError: `Backend/Create/CreateService.swift:38`
 - EmptiedFolder: `Core/Library/LibraryArchive.swift:20`
 - HistoryStore.Outcome: `Backend/History/HistoryStore.swift:24`
@@ -834,12 +834,12 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:58`
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:74`
-- CleanRun: `Core/Clean/CleanRun.swift:112`
+- CleanRun: `Core/Clean/CleanRun.swift:109`
 - SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:155`
 
 ### state (10 types)
 
-- CleanRun: `Core/Clean/CleanRun.swift:116`
+- CleanRun: `Core/Clean/CleanRun.swift:113`
 - FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:2`
 - HistoryStore: `Backend/History/HistoryStore.swift:198`
 - NativeMorph: `Views/NowPlaying/NativeNowPlaying.swift:26`

@@ -115,7 +115,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### offset (7 types)
 
-- CleanCandidate: `Backend/Clean/CleanPipeline.swift:37`
+- CleanCandidate: `Backend/Clean/CleanPipeline.swift:36`
 - CleanPrintCompare: `Core/Clean/CleanPrint.swift:67`
 - CleanPrintMatch: `Core/Clean/CleanPrint.swift:53`
 - LyricOffsetPopoverView: `Views/Lyrics/LyricsPopovers.swift:104`

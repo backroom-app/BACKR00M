@@ -1,4 +1,3 @@
-import Combine
 import Foundation
 
 enum CleanFailure: Error {
@@ -12,7 +11,7 @@ enum CleanFailure: Error {
 
     var message: String {
         switch self {
-        case .noFile: "Couldn't get this song's audio. Download it and try again."
+        case .noFile: CleanText.notSaved
         case .unreadable: "Couldn't read this song's audio."
         case .noModel: "The vocal splitter isn't in this build."
         case .splitFailed(let error): "Couldn't split the vocals." + Self.code(error)
@@ -46,7 +45,7 @@ enum CleanPipeline {
     }
 
     static func run(_ track: MediaItem, send: @escaping @MainActor (CleanEvent) -> Void) async throws -> CleanRecord {
-        let source = try await sourceFile(for: track, send: send)
+        let source = try sourceFile(for: track)
         let sharing = CreateService.shared.canShareCleanMaps
         send(.follow(sharing ? CleanStep.fromMap : CleanStep.full))
         send(.start(sharing ? .mapFound : .split))
@@ -81,6 +80,7 @@ enum CleanPipeline {
         let voice = await Work.background { vocals.mono }
 
         var plan: CleanPlan?
+        var agreed = candidate
         if let trusted {
             let fades = trusted.row.fades.map { $0.shifted(by: trusted.offset) }
             send(.start(.check))
@@ -108,8 +108,10 @@ enum CleanPipeline {
             var found = await Work.background { CleanPlanner.plan(heard: heard, lyrics: lyrics, songLength: audio.seconds) }
             if let candidate {
                 let theirs = candidate.row.fades.map { $0.shifted(by: candidate.offset) }
-                found.fades = CleanPlanner.union(found.fades, theirs)
-                found.wordCount = max(found.wordCount, candidate.row.wordCount)
+                let placed = heard + lyrics.flatMap(\.words)
+                let joined = CleanPlanner.joined(found, theirs: theirs, theirWords: candidate.row.wordCount, heard: placed)
+                found = joined.plan
+                if !joined.agrees { agreed = nil }
             }
             plan = found
             send(.unclear(found.unclear))
@@ -137,7 +139,7 @@ enum CleanPipeline {
         send(.finish(.save, words: nil))
 
         if sharing, trusted == nil, !plan.fades.isEmpty {
-            share(track, plan: plan, print: print, lengthMs: lengthMs, candidate: candidate)
+            share(track, plan: plan, print: print, lengthMs: lengthMs, candidate: agreed)
         }
         return record
     }
@@ -164,20 +166,8 @@ enum CleanPipeline {
         }
     }
 
-    private static func sourceFile(for track: MediaItem, send: @escaping @MainActor (CleanEvent) -> Void) async throws -> URL {
-        if let local = track.localFileURL, FileManager.default.fileExists(atPath: local.path) { return local }
-        if let saved = AlbumDownloads.savedFile(for: track) { return saved }
-        send(.prepend(.download))
-        send(.start(.download))
-        let manager = OfflineDownloadManager.shared
-        let watch = manager.$jobs
-            .compactMap { $0[track.id]?.progress }
-            .removeDuplicates()
-            .receive(on: RunLoop.main)
-            .sink { value in MainActor.assumeIsolated { send(.progress(.download, value)) } }
-        defer { watch.cancel() }
-        guard let url = await AlbumDownloads.file(for: track) else { throw CleanFailure.noFile }
-        send(.finish(.download, words: nil))
+    private static func sourceFile(for track: MediaItem) throws -> URL {
+        guard let url = CleanJobs.audioFile(for: track) else { throw CleanFailure.noFile }
         return url
     }
 

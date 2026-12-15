@@ -863,7 +863,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### apply (7 types)
 
 - ArtMorphController: `Views/NowPlaying/ArtMorphController.swift:104`
-- CleanBook: `Core/Clean/CleanRun.swift:58`
+- CleanBook: `Core/Clean/CleanRun.swift:56`
 - LibraryState: `Backend/State/LibraryState.swift:362`
 - LyricsService.GeniusMeanings: `Backend/Lyrics/LyricsService.swift:575`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:143`
@@ -1015,7 +1015,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### failed (8 types)
 
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:8`
-- CleanBook: `Core/Clean/CleanRun.swift:79`
+- CleanBook: `Core/Clean/CleanRun.swift:76`
 - LibraryImport: `Core/Library/LibraryArchive.swift:37`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:15`
 - PushDevices: `Backend/Support/PushDevices.swift:36`
@@ -1247,7 +1247,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### message (21 types)
 
 - ArtistMenuTip: `Views/Onboarding/Tips.swift:28`
-- CleanFailure: `Backend/Clean/CleanPipeline.swift:13`
+- CleanFailure: `Backend/Clean/CleanPipeline.swift:12`
 - CreateService.APIError: `Backend/Create/CreateService.swift:38`
 - EmptiedFolder: `Core/Library/LibraryArchive.swift:20`
 - HistoryStore.Outcome: `Backend/History/HistoryStore.swift:24`
@@ -1411,9 +1411,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - Design.Create: `Core/Shared/Design.swift:190`
 - PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:5`
 
-### plan (4 types)
+### plan (5 types)
 
-- CleanPlanner: `Core/Clean/CleanPlan.swift:42`
+- CleanMapJoin: `Core/Clean/CleanPlan.swift:37`
+- CleanPlanner: `Core/Clean/CleanPlan.swift:47`
 - DefaultModules: `Core/Modules/DefaultModules.swift:21`
 - ScanDiff: `Core/Library/ScanDiff.swift:15`
 - WeeklyRecapNotice: `Core/Stats/WeeklyRecapNotice.swift:16`

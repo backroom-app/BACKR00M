@@ -1645,7 +1645,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### finish (10 types)
 
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:54`
-- CleanRun: `Core/Clean/CleanRun.swift:135`
+- CleanRun: `Core/Clean/CleanRun.swift:127`
 - CommentOutbox: `Core/Comments/CommentWire.swift:258`
 - FrameDriver: `Views/Shared/SwipePager.swift:373`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:94`
@@ -1666,7 +1666,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumPageDismissAction: `Views/Album/AlbumPageLink.swift:35`
 - AlbumPageRetirement: `Views/Album/AlbumPageHost.swift:33`
 - BottomStack: `Core/Shared/BottomStack.swift:94`
-- CleanRun: `Core/Clean/CleanRun.swift:118`
+- CleanRun: `Core/Clean/CleanRun.swift:115`
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:9`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:84`
 - LyricLockScreenService: `Backend/Lyrics/LyricLockScreenService.swift:20`
@@ -1688,7 +1688,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### found (7 types)
 
 - CacheMisses: `Core/Shared/StoreLookup.swift:75`
-- CleanText: `Core/Clean/CleanRun.swift:166`
+- CleanText: `Core/Clean/CleanRun.swift:157`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:31`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:10`
 - StartPlayback: `Backend/Playback/StartPlayback.swift:26`
@@ -1802,7 +1802,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### longest (4 types)
 
-- CleanFadeCheck: `Backend/Clean/CleanPipeline.swift:220`
+- CleanFadeCheck: `Backend/Clean/CleanPipeline.swift:210`
 - EmailCode: `Core/Create/EmailCode.swift:5`
 - SongLength: `Core/Shared/SongLength.swift:4`
 - TagText: `Core/Support/TagText.swift:4`
@@ -1961,7 +1961,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### ring (3 types)
 
-- CleanBook: `Core/Clean/CleanRun.swift:44`
+- CleanBook: `Core/Clean/CleanRun.swift:42`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:17`
 - Picture: `Core/Shared/Picture.swift:40`
 
@@ -2068,7 +2068,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:25`
 - CleanFade: `Core/Clean/CleanPlan.swift:18`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:22`
-- CleanRun: `Core/Clean/CleanRun.swift:130`
+- CleanRun: `Core/Clean/CleanRun.swift:122`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
 - HeardWord: `Core/Clean/CleanPlan.swift:5`
 - ImageStore: `Backend/Artwork/ImageStore.swift:221`
@@ -2090,7 +2090,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### state (10 types)
 
-- CleanRun: `Core/Clean/CleanRun.swift:116`
+- CleanRun: `Core/Clean/CleanRun.swift:113`
 - FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:2`
 - HistoryStore: `Backend/History/HistoryStore.swift:198`
 - NativeMorph: `Views/NowPlaying/NativeNowPlaying.swift:26`
