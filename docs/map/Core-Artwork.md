@@ -163,7 +163,7 @@ Used by 1 files: `Backend/Artwork/ImageStore.swift` 3
 
 Declared: `Core/Artwork/SongCover.swift:3`
 
-Used by 4 files: `Backend/Artwork/ArtworkStore.swift` 1, `Backend/Artwork/Covers.swift` 5, `Backend/Artwork/LyricVideoStore.swift` 1, `Backend/Artwork/NowPlayingArtwork.swift` 1
+Used by 4 files: `Backend/Artwork/ArtworkStore.swift` 1, `Backend/Artwork/Covers.swift` 5, `Backend/Artwork/LyricVideoStore.swift` 1, `Backend/Artwork/NowPlayingArtwork.swift` 2
 
 Uses: MediaItem, PictureAddress
 
@@ -203,7 +203,7 @@ Uses: MediaItem, PictureAddress, SongCover.Art, SongCover.Shown
 
 Declared: `Core/Artwork/SongCover.swift:10`
 
-Used by 7 files: `Backend/Artwork/Covers.swift` 3, `Backend/Artwork/NowPlayingArtwork.swift` 1, `Backend/Playback/PlaybackCoordinator+MissingTracks.swift` 1, `Backend/State/LibraryState.swift` 4, `Views/MCUIHost/BackroomController.swift` 1, `Views/Shared/ArtworkView.swift` 1, `Views/Social/SocialPictureOpen.swift` 4
+Used by 7 files: `Backend/Artwork/Covers.swift` 4, `Backend/Artwork/NowPlayingArtwork.swift` 2, `Backend/Playback/PlaybackCoordinator+MissingTracks.swift` 1, `Backend/State/LibraryState.swift` 4, `Views/MCUIHost/BackroomController.swift` 1, `Views/Shared/ArtworkView.swift` 1, `Views/Social/SocialPictureOpen.swift` 4
 
 Uses: MediaItem, PictureAddress, SongCover.Art, SongCover.Facts
 

@@ -89,8 +89,7 @@ final class NowPlayingArtworkStore {
         return ImageKey(source: source, pixels: NowPlayingArtwork.maxPixel, variant: .lockScreen)
     }
 
-    func artwork(for track: MediaItem) -> MPMediaItemArtwork? {
-        let cover = MusicBackend.shared.player.displayCover(for: track)
+    func artwork(for track: MediaItem, cover: SongCover.Shown) -> MPMediaItemArtwork? {
         guard let key = Self.key(cover) else { return nil }
         if let cached = ImageStore.shared.cached(key)?.object as? MPMediaItemArtwork {
             return cached

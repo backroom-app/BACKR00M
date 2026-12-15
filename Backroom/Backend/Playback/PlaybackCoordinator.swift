@@ -1442,7 +1442,7 @@ final class PlaybackCoordinator: ObservableObject {
         ]
         if let album = track.albumTitle { info[MPMediaItemPropertyAlbumTitle] = album }
         let syncedLyrics = LyricLockScreenService.shared.syncedLyrics(for: track)
-        if let artwork = Covers.lockScreenStill(for: track, lyrics: syncedLyrics, at: currentTime) {
+        if let artwork = Covers.lockScreenStill(for: track, cover: displayCover(for: track), lyrics: syncedLyrics, at: currentTime) {
             info[MPMediaItemPropertyArtwork] = artwork
         }
         // iOS 26 animated artwork: the key is written on EVERY push with the
