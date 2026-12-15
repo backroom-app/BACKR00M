@@ -180,10 +180,11 @@ extension ArtistPhotos {
 
     static func wikipediaText(album title: String, artist name: String) async throws -> WikipediaText? {
         let performers = try await artistItems(name)
-        guard !performers.isEmpty, let search = await answer(wikidata, [
+        guard !performers.isEmpty else { return nil }
+        guard let search = await answer(wikidata, [
             "action": "wbsearchentities", "search": title, "language": "en", "uselang": "en",
             "type": "item", "limit": "10", "format": "json",
-        ]) else { return nil }
+        ]) else { throw WikipediaMiss() }
         for id in DescriptionSource.albumCandidates(inSearch: search, title: title).prefix(3) {
             let data = try await entity(id)
             guard performers.contains(where: { DescriptionSource.isAlbum(inEntity: data, id: id, performer: $0) }),
