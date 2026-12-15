@@ -1501,19 +1501,19 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **ModuleSettingsView** (`Settings/ModulesView.swift`)
 
-- spacing 6: `Design.Space.s` (line 269)
+- spacing 6: `Design.Space.s` (line 257)
 
 **ModulesScreen** (`Settings/ModulesView.swift`)
 
-- spacing 2: `Design.Space.xxs` (line 71)
-- spacing 6: `Design.Space.s` (line 101)
-- spacing 10: `Design.Space.ml` (line 116)
-- spacing 10: `Design.Space.ml` (line 118)
-- size 18: `Design.Settings.moduleRankWidth` (line 122)
-- spacing 2: `Design.Space.xxs` (line 123)
-- spacing 12: `Design.Space.l` (line 149)
-- spacing 2: `Design.Space.xxs` (line 150)
-- spacing 6: `Design.Space.s` (line 190)
+- spacing 2: `Design.Space.xxs` (line 64)
+- spacing 6: `Design.Space.s` (line 94)
+- spacing 10: `Design.Space.ml` (line 109)
+- spacing 10: `Design.Space.ml` (line 111)
+- size 18: `Design.Settings.moduleRankWidth` (line 115)
+- spacing 2: `Design.Space.xxs` (line 116)
+- spacing 12: `Design.Space.l` (line 142)
+- spacing 2: `Design.Space.xxs` (line 143)
+- spacing 6: `Design.Space.s` (line 178)
 
 **RoadmapView** (`Settings/RoadmapView.swift`)
 
