@@ -3,7 +3,7 @@ cd "${0:A:h}/../.."
 app=Backroom
 np=$app/Views/NowPlaying
 failed=0
-body=$(cat $np/NowPlayingView.swift)
+body=$(cat $np/NowPlayingView*.swift)
 if print -r -- "$body" | grep -q 'paneBottom = NowPlayingPlacement.paneBottom(barRowTop:' \
   && print -r -- "$body" | grep -q 'frame(maxHeight: paneBottom, alignment: .top)'; then
   print "ok   the queue, lyrics and comments overlay ends where the measured scrubber leaves room"
@@ -11,7 +11,7 @@ else
   print "FAIL the queue overlay's bottom is a fixed number while the waveform moves with the comments layout: measure the scrubber row (paneBottom = NowPlayingPlacement.paneBottom(barRowTop:)) and end the overlay there (frame(maxHeight: paneBottom, alignment: .top))"
   failed=1
 fi
-if grep -q 'queueCut' $np/NowPlayingView.swift Backroom/Core/Shared/Design.swift; then
+if grep -q 'queueCut' $np/NowPlayingView*.swift Backroom/Core/Shared/Design.swift; then
   print "FAIL the fixed queue cut (queueCut) is gone: the overlay ends at the measured scrubber"
   failed=1
 fi
