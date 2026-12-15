@@ -227,20 +227,3 @@ struct AlbumMergerView: View {
         return "Merge \(group.count) albums into \"\(group[0].title)\" by \(group[0].artistName)? This rewrites their album tags."
     }
 }
-
-/// Sheet wrapper for the album screen's "Merge Into Another Album…" menu:
-/// NavigationStack + Cancel around the shared merger view.
-struct AlbumMergerSheet: View {
-    let sourceAlbum: LocalAlbum?
-
-    var body: some View {
-        NavigationStack {
-            AlbumMergerView(sourceAlbum: sourceAlbum,
-                             showsCancelButton: true,
-                             dismissAfterMerge: true,
-                             fitsSheet: true)
-        }
-        .tint(nil)
-        .preferredColorScheme(.dark)
-    }
-}

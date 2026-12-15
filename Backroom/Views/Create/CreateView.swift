@@ -550,7 +550,7 @@ private struct CreateDropView: View {
             activeSourceID: player.currentTrack?.id,
             activeIsPlaying: player.isPlaying,
             onShareAlbum: share,
-            editCart: AlbumEditCart(onEdit: { editing = true }, onArtwork: {}, onMerge: {}, onUpload: pickFiles)
+            editCart: AlbumEditCart(onEdit: { editing = true }, onArtwork: {}, onUpload: pickFiles)
         )
         .safeAreaInset(edge: .top) {
             if uploading > 0 {

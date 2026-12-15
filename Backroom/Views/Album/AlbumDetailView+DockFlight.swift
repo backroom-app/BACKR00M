@@ -16,10 +16,10 @@ extension AlbumDetailView {
 
     var dockingEditSide: Bool { flightLive && dockOnEditSide }
 
-    private var dockHasRight: Bool { dockOnEditSide ? editCart?.onUpload == nil : hasThirdButton }
+    private var dockHasRight: Bool { !dockOnEditSide && hasThirdButton }
 
     private var flightSlots: [Int] {
-        if dockOnEditSide { return dockHasRight ? [0, 1, 2] : [0, 1] }
+        if dockOnEditSide { return [0, 1] }
         return [0] + (dockHasThird ? [2] : [])
     }
 
@@ -39,13 +39,6 @@ extension AlbumDetailView {
                 docked(1, TopBarButton(systemName: "pencil", label: "Edit", action: editCart.onEdit))
             }
             .sharedBackgroundVisibility(dockLanded ? .visible : .hidden)
-            if editCart.onUpload == nil {
-                ToolbarSpacer(.fixed, placement: .topBarTrailing)
-                ToolbarItem(placement: .topBarTrailing) {
-                    docked(2, TopBarButton(systemName: "arrow.triangle.merge", label: "Merge", action: editCart.onMerge))
-                }
-                .sharedBackgroundVisibility(dockLanded ? .visible : .hidden)
-            }
         }
         if !dockOnEditSide {
             ToolbarItem(placement: .topBarTrailing) {
@@ -105,8 +98,7 @@ extension AlbumDetailView {
         if dockOnEditSide {
             switch slot {
             case 0: Image(icon: editCart?.onUpload == nil ? "photo" : "plus")
-            case 1: Image(icon: "pencil")
-            default: Image(icon: "arrow.triangle.merge")
+            default: Image(icon: "pencil")
             }
         } else {
             playFlyerGlyph(slot)
