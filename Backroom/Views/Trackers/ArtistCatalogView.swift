@@ -225,9 +225,9 @@ struct ArtistCatalogView: View {
         }
         checkedCount = 0
         checkingTotal = pending.count
-        let (stream, continuation) = AsyncStream.makeStream(of: (String, String, URL?).self)
+        let (stream, continuation) = AsyncStream.makeStream(of: (String, String, LinkAnswer).self)
         let producer = Task {
-            await withTaskGroup(of: (String, String, URL?).self) { group in
+            await withTaskGroup(of: (String, String, LinkAnswer).self) { group in
                 var inFlight = 0
                 var queues = Dictionary(grouping: pending, by: \.eraName)
                 var cursor = 0
@@ -238,16 +238,16 @@ struct ArtistCatalogView: View {
                         let row = queues[name]!.removeFirst()
                         inFlight += 1
                         group.addTask {
-                            let url = await TrackLinkResolver.resolve(track: row.track)
-                            return (name, row.track.stableID, url)
+                            let answer = await TrackLinkResolver.answer(track: row.track)
+                            return (name, row.track.stableID, answer)
                         }
                     }
                 }
                 pump()
-                for await (name, stableID, url) in group {
+                for await (name, stableID, answer) in group {
                     if Task.isCancelled { group.cancelAll(); break }
                     inFlight -= 1
-                    continuation.yield((name, stableID, url))
+                    continuation.yield((name, stableID, answer))
                     if Task.isCancelled { group.cancelAll(); break }
                     while cursor < names.count, queues[names[cursor]]?.isEmpty ?? true { cursor += 1 }
                     pump()
@@ -261,13 +261,16 @@ struct ArtistCatalogView: View {
         let eraSizes = Dictionary(grouping: pending, by: \.eraName).mapValues(\.count)
         for name in names where eraSizes[name] == nil { resolvedEraNames.insert(name) }
         var completed = 0
-        func apply(_ results: [(String, String, URL?)]) {
-            for (name, stableID, url) in results {
-                if let url {
+        func apply(_ results: [(String, String, LinkAnswer)]) {
+            for (name, stableID, answer) in results {
+                switch answer {
+                case .found(let url):
                     resolvedURLs[stableID] = url
                     failedTrackIDs.remove(stableID)
-                } else if resolvedURLs[stableID] == nil, NetworkPath.isOnline != false {
-                    failedTrackIDs.insert(stableID)
+                case .none:
+                    if resolvedURLs[stableID] == nil { failedTrackIDs.insert(stableID) }
+                case .failed:
+                    break
                 }
                 completed += 1
                 completedEraCounts[name, default: 0] += 1
@@ -278,7 +281,7 @@ struct ArtistCatalogView: View {
             checkedCount = completed
             regroup()
         }
-        var batch: [(String, String, URL?)] = []
+        var batch: [(String, String, LinkAnswer)] = []
         for await item in stream {
             if Task.isCancelled { break }
             batch.append(item)

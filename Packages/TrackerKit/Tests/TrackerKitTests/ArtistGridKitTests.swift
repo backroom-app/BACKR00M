@@ -122,9 +122,23 @@ final class TrackerKitTests: XCTestCase {
         let none = await TrackLinkResolver.resolve("https://pixeldrain.com/u/AbC123")
         XCTAssertNil(none, "no tracker module: nothing resolves")
 
-        TrackLinkResolver.linkResolver = { urls in URL(string: "https://example.com/\(urls.count)") }
+        TrackLinkResolver.linkResolver = { urls in .found(URL(string: "https://example.com/\(urls.count)")!) }
         let one = await TrackLinkResolver.resolve("https://pixeldrain.com/u/AbC123")
         XCTAssertEqual(one?.absoluteString, "https://example.com/1")
+        TrackLinkResolver.linkResolver = nil
+    }
+
+    @MainActor func testAFailedLookupIsNotANoLinkAnswer() async {
+        TrackLinkResolver.linkResolver = nil
+        let noModule = await TrackLinkResolver.answer(links: ["https://pixeldrain.com/u/AbC123"])
+        XCTAssertEqual(noModule, .failed, "no tracker module is not proof the song has no link")
+        TrackLinkResolver.linkResolver = { _ in .failed }
+        let failed = await TrackLinkResolver.answer(links: ["https://pixeldrain.com/u/AbC123"])
+        XCTAssertEqual(failed, .failed, "a module error or timeout stays a failure")
+        XCTAssertNil(failed.url)
+        TrackLinkResolver.linkResolver = { _ in .none }
+        let dead = await TrackLinkResolver.answer(links: ["https://pixeldrain.com/u/AbC123"])
+        XCTAssertEqual(dead, .none, "only the module's own no-link answer is a dead song")
         TrackLinkResolver.linkResolver = nil
     }
 
