@@ -33,3 +33,4 @@ plus PHONE lines in your area that describe a bug the owner reported.
 - Commit 86b8a1b9 (playback) "Reopens-bug: lock screen play/pause" trailer is wrong; it fixes it.
 - Regenerate docs/CODE-MAP.md and docs/DESIGN-MAP.md after all merges.
 - After merging fix-backend + fix-library: LibraryScanner.swift, in `if changed || oldEntries.isEmpty {` after `ArtworkStore.removeUnreferencedArtwork()` add `if !commitUpserts.isEmpty { await DuplicateLibrary.shared.sweep() }`.
+- scripts/tests/create-drop-wheel.test.sh: keep both chrome (start side + Share) and library (plus icon) hunks.
