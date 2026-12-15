@@ -1,0 +1,12 @@
+test: scripts/tests/artwork-download-one-path.test.sh
+time: 2026-12-15T15:08:11Z
+tree: c273dec6909902136126f0e85dd21505cbc87d15
+exit: 1
+failure:
+FAIL the guard missed a session call split after .data( below a bare regex literal holding /*
+FAIL the guard missed a session call split after .data( below a bare regex literal in parentheses holding /*
+FAIL the guard missed a session call split after .data( below a line of plain division
+FAIL the guard missed AVURLAsset( with url: on the next line opening an unchecked address
+FAIL the guard missed AVAsset.init( with url: on the next line opening an unchecked address
+FAIL the guard missed AVFragmentedAsset(url:) opening an unchecked address
+FAIL the guard missed AVFragmentedAsset( with a comment line before url: opening an unchecked address
