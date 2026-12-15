@@ -79,6 +79,16 @@ final class CleanLibrary {
         saved.save(records)
     }
 
+    func prune(libraryIDs: Set<String>) {
+        let plan = CleanPrune.plan(files: records.mapValues(\.file), libraryIDs: libraryIDs, saved: AlbumDownloads.saved)
+        guard !plan.droppedIDs.isEmpty else { return }
+        for id in plan.droppedIDs { records[id] = nil }
+        saved.save(records)
+        for file in plan.droppedFiles {
+            try? FileManager.default.removeItem(at: Self.folder.appendingPathComponent(file))
+        }
+    }
+
     func removeAll() {
         records = [:]
         saved.save(records)

@@ -646,3 +646,5 @@ Backroom/Core/Clean/CleanPlan.swift	let kept = theirs.filter { keeps($0, heard: 
 Backroom/Core/Clean/CleanPlan.swift	let agrees = kept.count == theirs.count	let agrees = true	CleanWordsTests	a shared map with a junk fade still gets a confirmation vote
 Backroom/Core/Clean/CleanPlan.swift	let piece = min(end, start + longestSharedFade)	let piece = end	CleanWordsTests	a merged fade over 10 s is refused by the server with the whole map
 Backroom/Core/Clean/CleanPlan.swift	var start = max(fade.start, 0)	var start = fade.start	CleanWordsTests	a fade shifted below 0 s is refused by the server with the whole map
+Backroom/Core/Clean/CleanPlan.swift	guard !libraryIDs.isEmpty else { return Plan(droppedIDs: [], droppedFiles: []) }	guard libraryIDs.count >= 0 else { return Plan(droppedIDs: [], droppedFiles: []) }	CleanWordsTests	a library not loaded yet deletes every clean copy
+Backroom/Core/Clean/CleanPlan.swift	let gone = Set(files.filter { dropped.contains($0.key) }.values).subtracting(kept)	let gone = Set(files.filter { dropped.contains($0.key) }.values)	CleanWordsTests	a clean file still played by a kept copy is deleted

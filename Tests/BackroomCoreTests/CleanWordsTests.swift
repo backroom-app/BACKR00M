@@ -114,4 +114,13 @@ struct CleanWordsTests {
         let many = (0..<2500).map { CleanFade(start: Double($0) * 0.1, end: Double($0) * 0.1 + 0.05) }
         #expect(CleanPlanner.shareable(many, offset: 0, lengthMs: 300_000).count == 2000, "at most 2000 fades are sent")
     }
+
+    @Test func cleanCopiesOfDeletedSongsGo() {
+        let files = ["a": "1.m4a", "a2": "1.m4a", "gone": "2.m4a", "stream": "3.m4a", "goneCopy": "1.m4a"]
+        let plan = CleanPrune.plan(files: files, libraryIDs: ["a", "a2", "other"], saved: { $0 == "stream" })
+        #expect(plan.droppedIDs == ["gone", "goneCopy"], "a song neither in the library nor saved as a download loses its clean record")
+        #expect(plan.droppedFiles == ["2.m4a"], "a clean file is deleted only when no kept song still plays it")
+        let empty = CleanPrune.plan(files: files, libraryIDs: [], saved: { _ in false })
+        #expect(empty.droppedIDs.isEmpty && empty.droppedFiles.isEmpty, "an empty library (not loaded yet) removes nothing")
+    }
 }
