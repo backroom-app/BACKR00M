@@ -136,6 +136,11 @@ each_device_steps() {
   steps owner refused-other refused-owner
   steps taken refused-taken
   steps unchecked unchecked-first unchecked-again
+  steps zero zero-boot-id
+  steps onesided one-sided-boot-id
+  steps backoff restart-paid offline-backoff
+  steps gap clock-in-gap
+  steps savedid restart-paid saved-id-launch
 }
 
 print -r -- 'import CryptoKit' > $tmpdir/probe.swift

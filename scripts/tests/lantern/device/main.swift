@@ -180,7 +180,7 @@ final class Phone {
         let boot = Lantern.sinceBoot(), started = TestClock.boot
         KeychainStore.rawSave("\(Int64(now)) \(boot - 7200) \(started)", account: "lantern.b")
         expect(!allowed, "a clock that stood still while the phone kept running for 2 hours is refused")
-        KeychainStore.rawSave("\(Int64(now)) \(boot - 120) \(started)", account: "lantern.b")
+        KeychainStore.rawSave("\(Int64(now)) \(boot - 120) \(started)\(idText(TestClock.bootID))", account: "lantern.b")
         expect(allowed, "2 minutes of running time, inside the 5-minute slack, is accepted")
         KeychainStore.rawSave("\(Int64(now)) \(boot + 86400) \(started)", account: "lantern.b")
         expect(!allowed, "after a restart a held pass waits for the server")
@@ -460,6 +460,7 @@ final class Phone {
             let tries = CreateService.shared.passAsked
             expect(minutes == 0 && tries <= 11, "offline, the extras stay off until online, with at most one try per check 30 s apart (\(tries) tries)")
             online()
+            networkBack()
             TestClock.pass(60)
             expect(!allowed, "back online, a check still answers at once (off) and starts one ask")
             await settle()
@@ -879,6 +880,97 @@ final class Phone {
         await launch()
         expect(claims.count == 1, "a purchase the server could not check is sent again at the next launch")
     }
+
+    func idText(_ id: String?) -> String { id.map { " \($0)" } ?? "" }
+
+    func zeroBootID() {
+        fresh(as: user)
+        let zero = "00000000-0000-0000-0000-000000000000"
+        expect(Lantern.bootID(zero) == nil && Lantern.bootID("0000") == nil && Lantern.bootID("-0-") == nil,
+               "an all-zero boot id counts as none")
+        expect(Lantern.bootID(kernel: zero.utf8CString.map { $0 }) == nil, "an all-zero boot id from the kernel counts as none")
+        expect(Lantern.bootID("0F00D000-0000-4000-8000-000000000001") != nil, "a boot id with zeros in it is still read")
+        let boot = Lantern.sinceBoot(), started = TestClock.boot
+        expect(Lantern.Mark(saved: "\(Int64(now)) \(boot) \(started) \(zero)") == nil,
+               "a saved last time seen carrying an all-zero boot id is not read")
+    }
+
+    func oneSidedBootID() {
+        fresh(as: user)
+        served(iat: now - 3600)
+        expect(allowed, "a fresh pass allows the extras")
+        let boot = Lantern.sinceBoot(), started = TestClock.boot
+        let other = TestClock.bootID == nil ? " 0F00D000-0000-4000-8000-00000000BEEF" : ""
+        KeychainStore.rawSave("\(Int64(now)) \(boot - 120) \(started)\(other)", account: "lantern.b")
+        expect(!allowed, TestClock.bootID == nil
+               ? "a last time seen saved with a boot id, at a launch that cannot read one, counts as a restart"
+               : "a last time seen saved without a boot id, at a launch that reads one, counts as a restart")
+    }
+
+    func networkBack() {
+        NotificationCenter.default.post(name: .AMRNetworkPathChanged, object: nil)
+    }
+
+    func offlineBackoff() async {
+        CreateService.shared.socialUserID = user
+        offline()
+        TestClock.restart(wall: realPass + 7200, uptime: 60)
+        Lantern.start()
+        await settle()
+        expect(CreateService.shared.passAsked == 1 && !allowed, "a restart with no network: the launch asks once and the extras wait")
+        let minutes = await onFor(minutes: 60)
+        let tries = CreateService.shared.passAsked - 1
+        expect(minutes == 0 && tries <= 10,
+               "an hour offline with a screen checking every minute: the asks back off (\(tries) tries, at most 10)")
+        online()
+        networkBack()
+        await settle()
+        expect(CreateService.shared.passAsked == tries + 2 && allowed,
+               "the network coming back asks at once, and its fresh pass brings the extras back")
+        TestClock.pass(60)
+        _ = allowed
+        await settle()
+        expect(CreateService.shared.passAsked == tries + 2, "once the server has answered, checks start no more asks")
+    }
+
+    func clockInGap() async {
+        fresh(as: user)
+        TestClock.set(wall: realPass, uptime: longRun)
+        online()
+        Lantern.start()
+        await Lantern.refresh(force: true)
+        expect(CreateService.shared.passAsked == 1 && allowed, "a paying phone online has the extras")
+        TestClock.set(wall: realPass - 600 + 10, uptime: longRun + 10)
+        NotificationCenter.default.post(name: .NSSystemClockDidChange, object: nil)
+        await settle()
+        expect(CreateService.shared.passAsked == 1, "a clock change 10 s after an ask waits out the 30 s between asks")
+        expect(!allowed, "with the clock set back 10 minutes the held pass is refused")
+        TestClock.pass(60)
+        _ = allowed
+        await settle()
+        expect(CreateService.shared.passAsked == 2 && allowed,
+               "a clock change that came within 30 s of the last ask is asked about at the next check after the gap, and its fresh pass heals it")
+        #if DEBUG
+        let logged = TouchLog.lines.filter { $0.hasPrefix("boot check ") }
+        let match = TestClock.bootID == nil ? "no boot id saved" : "saved boot id same"
+        expect(logged.count == 2 && logged[1].contains(", \(match), "),
+               "Debug builds say whether the boot id matched the saved one (\(match)): \(logged)")
+        #endif
+    }
+
+    func savedIDLaunch() async {
+        CreateService.shared.socialUserID = user
+        offline()
+        TestClock.restart(wall: realPass + 7200, uptime: 60)
+        Lantern.start()
+        await settle()
+        #if DEBUG
+        let match = TestClock.bootID == nil ? "no boot id saved" : "saved boot id differs"
+        let logged = TouchLog.lines.filter { $0.hasPrefix("boot check launch: ") }
+        expect(logged.count == 1 && logged[0].contains(", \(match), ") && !logged[0].contains(TestClock.bootIDAt),
+               "after a restart Debug builds say the boot id differs from the saved one, never the id (\(match)): \(logged)")
+        #endif
+    }
 }
 
 guard CommandLine.arguments.count >= 3,
@@ -995,6 +1087,16 @@ case "unchecked-first":
     await phone.uncheckedFirst()
 case "unchecked-again":
     await phone.uncheckedAgain()
+case "zero-boot-id":
+    phone.zeroBootID()
+case "one-sided-boot-id":
+    phone.oneSidedBootID()
+case "offline-backoff":
+    await phone.offlineBackoff()
+case "clock-in-gap":
+    await phone.clockInGap()
+case "saved-id-launch":
+    await phone.savedIDLaunch()
 default:
     print("FAIL unknown Lantern device step \(CommandLine.arguments[2])")
     exit(1)

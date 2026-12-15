@@ -6,6 +6,10 @@ extension Notification.Name {
 }
 #endif
 
+extension Notification.Name {
+    static let AMRNetworkPathChanged = Notification.Name("AMRNetworkPathChanged")
+}
+
 enum TestClock {
     nonisolated(unsafe) static var wallAt: TimeInterval?
     nonisolated(unsafe) static var uptimeAt: TimeInterval?
