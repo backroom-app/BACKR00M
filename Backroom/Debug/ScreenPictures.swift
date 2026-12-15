@@ -49,8 +49,10 @@ enum ScreenPictures {
     }
 
     private static func take() {
+        let started = CACurrentMediaTime()
         guard let image = DebugSnapshot.image(scale: scale, afterScreenUpdates: false) else { return }
         let facts = ScreenFacts.current()
+        TouchLog.log(String(format: "screen picture held the main thread %.1f ms", (CACurrentMediaTime() - started) * 1000))
         let touch = lastTouch
         let now = Date()
         Work.io.write { saveIfChanged(image, facts: facts, touch: touch, at: now) }
