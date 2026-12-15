@@ -1150,7 +1150,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:117`
 - ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:576`
-- CleanRun: `Core/Clean/CleanRun.swift:110`
+- CleanRun: `Core/Clean/CleanRun.swift:113`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:86`
 - LibraryPins: `Views/Library/LibraryPins.swift:21`
 - ListeningSession: `Core/History/ListeningSession.swift:49`
@@ -1276,7 +1276,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### failed (8 types)
 
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:8`
-- CleanBook: `Core/Clean/CleanRun.swift:76`
+- CleanBook: `Core/Clean/CleanRun.swift:79`
 - LibraryImport: `Core/Library/LibraryArchive.swift:37`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:15`
 - PushDevices: `Backend/Support/PushDevices.swift:36`
@@ -1764,7 +1764,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### runs (3 types)
 
-- CleanBook: `Core/Clean/CleanRun.swift:34`
+- CleanBook: `Core/Clean/CleanRun.swift:36`
 - MapDay: `Core/History/MapDays.swift:15`
 - MapDays: `Core/History/MapDays.swift:22`
 
@@ -1894,7 +1894,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### steps (4 types)
 
-- CleanRun: `Core/Clean/CleanRun.swift:99`
+- CleanRun: `Core/Clean/CleanRun.swift:102`
 - ImportService: `Core/Import/LibraryImportFile.swift:86`
 - TourController: `Views/Onboarding/Tour.swift:102`
 - TrailFilter: `Core/History/TrailFilter.swift:35`

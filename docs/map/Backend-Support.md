@@ -519,7 +519,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - Activity: `Backend/Support/WorkActivity.swift:113`
 - ArtMorphController: `Views/NowPlaying/ArtMorphController.swift:53`
-- CleanBook: `Core/Clean/CleanRun.swift:44`
+- CleanBook: `Core/Clean/CleanRun.swift:46`
 - DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:249`
 - NativeMorphDriver: `Views/NowPlaying/NativeMorphDriver.swift:329`
 - SearchRepeat: `Core/Search/SearchRepeat.swift:16`
@@ -581,7 +581,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:117`
 - ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:576`
-- CleanRun: `Core/Clean/CleanRun.swift:110`
+- CleanRun: `Core/Clean/CleanRun.swift:113`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:86`
 - LibraryPins: `Views/Library/LibraryPins.swift:21`
 - ListeningSession: `Core/History/ListeningSession.swift:49`
@@ -670,7 +670,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### failed (8 types)
 
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:8`
-- CleanBook: `Core/Clean/CleanRun.swift:76`
+- CleanBook: `Core/Clean/CleanRun.swift:79`
 - LibraryImport: `Core/Library/LibraryArchive.swift:37`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:15`
 - PushDevices: `Backend/Support/PushDevices.swift:36`
@@ -1047,7 +1047,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:58`
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:74`
-- CleanRun: `Core/Clean/CleanRun.swift:109`
+- CleanRun: `Core/Clean/CleanRun.swift:112`
 - SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:156`
 
 ### status (8 types)

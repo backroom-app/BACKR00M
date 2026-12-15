@@ -49,7 +49,7 @@ scripts/tests/download-ring-only.test.sh
 scripts/tests/one-explicit-badge.test.sh
 scripts/download-status-one-path.sh
 scripts/tests/download-status-one-path.test.sh
-scripts/tests/clean-no-download.test.sh
+scripts/tests/clean-downloads-first.test.sh
 scripts/tests/see-through-one-path.test.sh
 scripts/sheet-heights.sh
 scripts/tests/sheet-heights.test.sh

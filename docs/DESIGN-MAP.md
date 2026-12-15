@@ -941,12 +941,12 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - padding 28: `Design.NowPlaying.cleanSheetTop` (line 27)
 - spacing 4: `Design.Space.xs` (line 49)
 - padding 6: `Design.Space.s` (line 60)
-- spacing 8: `Design.Space.m` (line 95)
-- spacing 8: `Design.Space.m` (line 100)
-- spacing 14: `Design.NowPlaying.cleanStepGap` (line 127)
-- size 2: `Design.NowPlaying.cleanStepLineWidth` (line 133)
-- size 16: `Design.NowPlaying.cleanStepLineHeight` (line 133)
-- spacing 6: `Design.Space.s` (line 136)
+- spacing 8: `Design.Space.m` (line 92)
+- spacing 8: `Design.Space.m` (line 97)
+- spacing 14: `Design.NowPlaying.cleanStepGap` (line 124)
+- size 2: `Design.NowPlaying.cleanStepLineWidth` (line 130)
+- size 16: `Design.NowPlaying.cleanStepLineHeight` (line 130)
+- spacing 6: `Design.Space.s` (line 133)
 
 **GlassMorph** (`NowPlaying/GlassMorph.swift`)
 

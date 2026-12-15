@@ -203,6 +203,7 @@ enum LibraryScanner {
             await DatabaseStore.commitScanResults(removed: plan.removedPaths, upserted: commitUpserts)
             ArtworkStore.removeUnreferencedArtwork()
             if !commitUpserts.isEmpty { await DuplicateLibrary.shared.sweep() }
+            if !plan.removedPaths.isEmpty { await CleanLibrary.shared.prune(libraryIDs: Set(byPath.values.map(\.item.id))) }
         }
         return byPath.values.map(\.item)
     }

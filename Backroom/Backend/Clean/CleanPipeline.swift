@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 
 enum CleanFailure: Error {
@@ -11,7 +12,7 @@ enum CleanFailure: Error {
 
     var message: String {
         switch self {
-        case .noFile: CleanText.notSaved
+        case .noFile: "Couldn't get this song's audio. Download it and try again."
         case .unreadable: "Couldn't read this song's audio."
         case .noModel: "The vocal splitter isn't in this build."
         case .splitFailed(let error): "Couldn't split the vocals." + Self.code(error)
@@ -45,7 +46,7 @@ enum CleanPipeline {
     }
 
     static func run(_ track: MediaItem, send: @escaping @MainActor (CleanEvent) -> Void) async throws -> CleanRecord {
-        let source = try sourceFile(for: track)
+        let source = try await sourceFile(for: track, send: send)
         let sharing = CreateService.shared.canShareCleanMaps
         send(.follow(sharing ? CleanStep.fromMap : CleanStep.full))
         send(.start(sharing ? .mapFound : .split))
@@ -154,20 +155,32 @@ enum CleanPipeline {
     }
 
     private static func share(_ track: MediaItem, plan: CleanPlan, print: CleanPrint, lengthMs: Int, candidate: CleanCandidate?) {
-        let fades = plan.fades.map { $0.shifted(by: -(candidate?.offset ?? 0)) }
         let key = titleKey(for: track)
         let encoded = print.encoded
         let sentLength = candidate?.row.lengthMs ?? lengthMs
         let sentPrint = candidate?.row.print ?? encoded
+        let fades = CleanPlanner.shareable(plan.fades, offset: candidate?.offset ?? 0, lengthMs: sentLength)
         Task {
             try? await CreateService.shared.submitCleanMap(
                 id: candidate?.row.id, isrc: track.isrc, titleKey: key, lengthMs: sentLength, print: sentPrint,
-                fades: fades.filter { $0.end > 0 }, wordCount: plan.wordCount, listVersion: WorkSafeWords.version)
+                fades: fades, wordCount: plan.wordCount, listVersion: WorkSafeWords.version)
         }
     }
 
-    private static func sourceFile(for track: MediaItem) throws -> URL {
-        guard let url = CleanJobs.audioFile(for: track) else { throw CleanFailure.noFile }
+    private static func sourceFile(for track: MediaItem, send: @escaping @MainActor (CleanEvent) -> Void) async throws -> URL {
+        if let local = track.localFileURL, FileManager.default.fileExists(atPath: local.path) { return local }
+        if let saved = AlbumDownloads.savedFile(for: track) { return saved }
+        send(.prepend(.download))
+        send(.start(.download))
+        let manager = OfflineDownloadManager.shared
+        let watch = manager.$jobs
+            .compactMap { $0[track.id]?.progress }
+            .removeDuplicates()
+            .receive(on: RunLoop.main)
+            .sink { value in MainActor.assumeIsolated { send(.progress(.download, value)) } }
+        defer { watch.cancel() }
+        guard let url = await AlbumDownloads.file(for: track) else { throw CleanFailure.noFile }
+        send(.finish(.download, words: nil))
         return url
     }
 

@@ -161,7 +161,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:117`
 - ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:576`
-- CleanRun: `Core/Clean/CleanRun.swift:110`
+- CleanRun: `Core/Clean/CleanRun.swift:113`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:86`
 - LibraryPins: `Views/Library/LibraryPins.swift:21`
 - ListeningSession: `Core/History/ListeningSession.swift:49`
@@ -275,10 +275,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryLists: `Core/Library/LibraryLists.swift:45`
 - ModuleRank: `Core/Modules/ModuleRank.swift:11`
 
-### plan (5 types)
+### plan (6 types)
 
 - CleanMapJoin: `Core/Clean/CleanPlan.swift:37`
 - CleanPlanner: `Core/Clean/CleanPlan.swift:47`
+- CleanPrune: `Core/Clean/CleanPlan.swift:151`
 - DefaultModules: `Core/Modules/DefaultModules.swift:43`
 - ScanDiff: `Core/Library/ScanDiff.swift:15`
 - WeeklyRecapNotice: `Core/Stats/WeeklyRecapNotice.swift:16`
@@ -305,7 +306,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### removeAll (6 types)
 
-- CleanLibrary: `Backend/Clean/CleanLibrary.swift:82`
+- CleanLibrary: `Backend/Clean/CleanLibrary.swift:92`
 - LRUCache: `Core/Shared/LRUCache.swift:55`, `Core/Shared/LRUCache.swift:61`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:182`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:153`

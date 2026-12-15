@@ -426,7 +426,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### isBusy (3 types)
 
-- CleanBook: `Core/Clean/CleanRun.swift:38`
+- CleanBook: `Core/Clean/CleanRun.swift:40`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:19`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:12`
 

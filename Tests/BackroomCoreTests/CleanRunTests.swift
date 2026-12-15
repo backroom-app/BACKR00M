@@ -33,10 +33,12 @@ struct CleanRunTests {
 
     @Test func mapSteps() {
         var mapped = CleanRun(steps: CleanStep.fromMap)
-        #expect(mapped.current == .mapFound, "a clean from a map starts by looking for it")
+        mapped.prepend(.download)
+        #expect(mapped.current == .download, "a streaming song downloads first")
+        mapped.start(.download); mapped.finish(.download)
         mapped.start(.mapFound)
         mapped.follow(CleanStep.full)
-        #expect(mapped.steps == [.split, .listen, .find, .fade, .save], "no map: the full path follows")
+        #expect(mapped.steps == [.download, .split, .listen, .find, .fade, .save], "no map: done steps stay, the full path follows")
         #expect(mapped.state(of: .mapFound) == .waiting, "the dropped map step is not shown")
         var checked = CleanRun(steps: CleanStep.fromMap)
         for step in [CleanStep.mapFound, .match, .split] { checked.start(step); checked.finish(step) }
@@ -100,7 +102,7 @@ struct CleanRunTests {
 
     @Test func stepEdges() {
         var run = CleanRun()
-        run.start(.check)
+        run.start(.download)
         #expect(run.started == false, "starting a step that is not in this run does nothing")
         run.start(.split); run.finish(.split)
         run.follow(CleanStep.full)
@@ -111,6 +113,5 @@ struct CleanRunTests {
         #expect(CleanText.checked(2) == "2 words checked", "two checked words")
         #expect(CleanText.found(2) == "Found 2 explicit words", "two found words")
         #expect(CleanText.unclear(1) == "Couldn't hear 1 part clearly", "one unclear part is singular")
-        #expect(CleanText.notSaved.contains("never downloads"), "a song not on the phone is refused, never downloaded")
     }
 }

@@ -348,7 +348,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### removeAll (6 types)
 
-- CleanLibrary: `Backend/Clean/CleanLibrary.swift:82`
+- CleanLibrary: `Backend/Clean/CleanLibrary.swift:92`
 - LRUCache: `Core/Shared/LRUCache.swift:55`, `Core/Shared/LRUCache.swift:61`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:182`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:153`

@@ -202,7 +202,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### found (7 types)
 
 - CacheMisses: `Core/Shared/StoreLookup.swift:75`
-- CleanText: `Core/Clean/CleanRun.swift:157`
+- CleanText: `Core/Clean/CleanRun.swift:166`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:31`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:10`
 - StartPlayback: `Backend/Playback/StartPlayback.swift:26`
@@ -302,9 +302,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - AMRFileListDump: `App/BackroomApp.swift:305`
 - BackdropDump: `Views/NowPlaying/NativeBackdrop.swift:127`
 - BackroomShareTile: `Views/Social/SongShareSheet.swift:195`
-- CleanBook: `Core/Clean/CleanRun.swift:40`
+- CleanBook: `Core/Clean/CleanRun.swift:42`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:15`
-- CleanPipeline: `Backend/Clean/CleanPipeline.swift:47`
+- CleanPipeline: `Backend/Clean/CleanPipeline.swift:48`
 - FrameDriver: `Views/Shared/SwipePager.swift:352`
 - PageSlideDriver: `Views/Shared/SwipePager.swift:155`
 - PausingClock: `Core/Create/PausingClock.swift:11`

@@ -199,7 +199,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### allowed (2 types)
 
-- CleanAccess: `Backend/Clean/CleanLibrary.swift:98`
+- CleanAccess: `Backend/Clean/CleanLibrary.swift:108`
 - DownloadReuse: `Core/Downloads/DownloadReuse.swift:4`
 
 ### automatic (3 types)
@@ -212,7 +212,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:78`
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:41`
-- CleanRun: `Core/Clean/CleanRun.swift:103`
+- CleanRun: `Core/Clean/CleanRun.swift:106`
 - DownloadJobSnapshot: `Core/Downloads/DownloadJobSnapshot.swift:25`
 - OfflineDownloadManager.JobProgress: `Backend/Library/OfflineDownloadManager.swift:32`
 
@@ -340,7 +340,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:58`
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:74`
-- CleanRun: `Core/Clean/CleanRun.swift:109`
+- CleanRun: `Core/Clean/CleanRun.swift:112`
 - SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:156`
 
 ### tap (4 types)

@@ -116,10 +116,43 @@ enum CleanPlanner {
         return CleanMapJoin(plan: CleanPlan(fades: fades, wordCount: words, unclear: plan.unclear), agrees: agrees)
     }
 
+    static let longestSharedFade = 10.0
+    static let mostSharedFades = 2000
+
+    static func shareable(_ fades: [CleanFade], offset: Double, lengthMs: Int) -> [CleanFade] {
+        let last = Double(lengthMs) / 1000 + longestSharedFade
+        var out: [CleanFade] = []
+        for fade in fades.map({ $0.shifted(by: -offset) }) {
+            var start = max(fade.start, 0)
+            let end = min(fade.end, last)
+            while end - start > 0.001 {
+                let piece = min(end, start + longestSharedFade)
+                out.append(CleanFade(start: start, end: piece))
+                start = piece
+            }
+        }
+        return Array(out.prefix(mostSharedFades))
+    }
+
     private static func keeps(_ fade: CleanFade, heard: [HeardWord], pad: Double) -> Bool {
         let near = heard.filter { $0.end >= fade.start - pad && $0.start <= fade.end + pad }
         if near.contains(where: { WorkSafeWords.isExplicit($0.text) }) { return true }
         let clear = near.filter { ($0.confidence ?? 1) >= clearConfidence }
         return clear.isEmpty
+    }
+}
+
+enum CleanPrune {
+    struct Plan: Equatable, Sendable {
+        let droppedIDs: Set<String>
+        let droppedFiles: Set<String>
+    }
+
+    static func plan(files: [String: String], libraryIDs: Set<String>, saved: (String) -> Bool) -> Plan {
+        guard !libraryIDs.isEmpty else { return Plan(droppedIDs: [], droppedFiles: []) }
+        let dropped = Set(files.keys.filter { !libraryIDs.contains($0) && !saved($0) })
+        let kept = Set(files.filter { !dropped.contains($0.key) }.values)
+        let gone = Set(files.filter { dropped.contains($0.key) }.values).subtracting(kept)
+        return Plan(droppedIDs: dropped, droppedFiles: gone)
     }
 }

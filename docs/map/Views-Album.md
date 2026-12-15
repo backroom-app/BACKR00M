@@ -1757,7 +1757,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### finished (4 types)
 
 - AlbumOpenClock: `Views/Album/AlbumZoomPush.swift:42`
-- CleanRun: `Core/Clean/CleanRun.swift:111`
+- CleanRun: `Core/Clean/CleanRun.swift:114`
 - SearchRepeat: `Core/Search/SearchRepeat.swift:12`
 - SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:87`
 
@@ -1767,7 +1767,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumPageDismissAction: `Views/Album/AlbumPageLink.swift:35`
 - AlbumPageRetirement: `Views/Album/AlbumPageHost.swift:33`
 - BottomStack: `Core/Shared/BottomStack.swift:94`
-- CleanRun: `Core/Clean/CleanRun.swift:115`
+- CleanRun: `Core/Clean/CleanRun.swift:118`
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:9`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:84`
 - LyricLockScreenService: `Backend/Lyrics/LyricLockScreenService.swift:20`
@@ -2334,7 +2334,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### row (7 types)
 
 - AlbumDetailView: `Views/Album/AlbumDetailView+Row.swift:9`
-- CleanCandidate: `Backend/Clean/CleanPipeline.swift:35`
+- CleanCandidate: `Backend/Clean/CleanPipeline.swift:36`
 - HistorySessionPlays: `Views/History/HistorySessionPlays.swift:9`
 - PlayShare: `Core/Models/PlayShare.swift:15`
 - SocialChartRow: `Views/Social/SocialProfile.swift:734`
