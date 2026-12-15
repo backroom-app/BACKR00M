@@ -104,7 +104,7 @@ Uses: ArtistPhotoView, PickList, PickListPopover, TrailingSwipeMarker.View
 
 Declared: `Views/Album/AlbumBackdrop.swift:38`; extended: `Views/Album/AlbumBackdrop.swift:73`
 
-Used by 4 files: `Views/Album/AlbumDetailView.swift` 1, `Views/Album/LocalAlbumView.swift` 1, `Views/Album/OnlineAlbumView.swift` 1, `Views/Social/SocialRecapReveal.swift` 2
+Used by 4 files: `Views/Album/AlbumDetailView.swift` 1, `Views/Album/LocalAlbumView.swift` 1, `Views/Album/OnlineAlbumView.swift` 1, `Views/Social/SocialRecapReveal.swift` 1
 
 Uses: AlbumBackdropBlur, CoverPicture, Covers, Design, DiscBackdropLayer, DiscBackdropTops, Palette, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
 
@@ -1463,50 +1463,24 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumShelf: `Core/Album/AlbumShelf.swift:17`
 - ShelfPager: `Views/Album/OnlineAlbumView.swift:292`
 
-### artist (25 types)
-
-- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:45`
-- AlbumSortKeys: `Core/Library/AlbumOrder.swift:115`
-- AppleCardsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:97`
-- AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:251`
-- ArtistCatalogView: `Views/Trackers/ArtistCatalogView.swift:13`
-- ArtworkGridTile: `Views/Shared/StatsLook.swift:241`
-- DescriptionLookup: `Backend/Search/DescriptionLookup.swift:26`
-- ImportedSong: `Core/Import/LibraryImportFile.swift:5`
-- LibraryFirstScreen.Tile: `Backend/Library/LibraryFirstScreen.swift:9`
-- OnlineArtistView: `Views/Artist/OnlineArtistView.swift:17`
-- PastRecap: `Core/Stats/WeeklyRecapNotice.swift:27`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:863`
-- PlaySessions.Key: `Core/History/PlaySessions.swift:27`
-- RecordingPick.Song: `Core/Search/CatalogIdentity.swift:273`
-- ScrobbleItem: `Core/Models/MusicModels.swift:181`
-- SearchLead.ShelfAlbum: `Core/Search/SearchLead.swift:7`
-- SessionFilters: `Views/History/SessionsHeader.swift:4`
-- SocialFriends.Listen: `Backend/Create/SocialFriends.swift:85`
-- SocialFriends.Song: `Backend/Create/SocialFriends.swift:6`
-- SocialListenersPage: `Views/Social/SocialProfile.swift:819`
-- SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:746`
-- SocialSong: `Views/Social/SocialSample.swift:20`
-- SongShown: `Core/SongState/SongState.swift:33`
-- TrackDestination: `Views/NowPlaying/TrackDestination.swift:44`
-- VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:126`
-
-### artists (14 types)
+### artists (16 types)
 
 - Album: `Backend/Models/Models.swift:79`
 - AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1800`
 - LibraryState: `Backend/State/LibraryStateLists.swift:44`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:215`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:14`
-- PlayHistory: `Backend/History/PlayHistory.swift:71`
+- PlayHistory: `Backend/History/PlayHistory.swift:77`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:45`
 - SessionArtists: `Core/History/SessionArtists.swift:16`
 - SocialRecap: `Views/Social/SocialSample.swift:79`
+- SocialRecapPodium: `Views/Social/SocialRecapReveal.swift:159`
 - SocialSample: `Views/Social/SocialSample.swift:202`
 - Song: `Backend/Models/Models.swift:51`
 - StatsDay: `Core/Stats/PlayStats.swift:104`
 - SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:18`
 - UpNextRow: `Views/NowPlaying/UpNextList.swift:228`
+- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:30`
 
 ### attach (4 types)
 
@@ -1571,7 +1545,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:30`
 - SocialPerson: `Views/Social/SocialSample.swift:11`
 - SongCommentAvatar: `Views/NowPlaying/SongCommentsViews.swift:141`
-- TileLabel: `Views/Shared/StatsLook.swift:203`
+- TileLabel: `Views/Shared/StatsLook.swift:205`
 
 ### content (10 types)
 
@@ -1583,7 +1557,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SettingRow: `Views/Settings/SettingRow.swift:6`
 - SheetBottomStack: `Views/Shared/SheetHeights.swift:72`
 - SwipePager: `Views/Shared/SwipePager.swift:28`
-- TileGridView: `Views/Shared/StatsLook.swift:145`
+- TileGridView: `Views/Shared/StatsLook.swift:147`
 - TopBarMenu: `Views/Shared/ToolbarChrome.swift:141`
 
 ### cover (7 types)
@@ -1755,7 +1729,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialIcon: `Views/Social/SocialProfile.swift:25`
 - SocialIconButton: `Views/Social/SocialProfile.swift:38`
 - SongSwipeAdd: `Views/Shared/ToolbarChrome.swift:56`
-- StatsRow: `Views/Shared/StatsLook.swift:62`
+- StatsRow: `Views/Shared/StatsLook.swift:64`
 - StorageCategory: `Backend/Support/StorageBreakdown.swift:12`
 - Toast.Item: `Views/Shared/Toast.swift:20`
 - UIImage: `Views/Shared/HandIcons.swift:94`, `Views/Shared/HandIcons.swift:99`
@@ -1788,7 +1762,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppleBackdropView: `Views/NowPlaying/AppleBackdropView.swift:40`
 - ScreenMark: `Core/Support/NamedScreen.swift:80`
 
-### item (20 types)
+### item (21 types)
 
 - AlbumPageDestination: `Views/Album/AlbumPageLink.swift:55`
 - ArtistReleaseList.Entry: `Core/Artist/ArtistReleaseList.swift:7`
@@ -1810,6 +1784,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Toast: `Views/Shared/Toast.swift:26`
 - TrackerSongs: `Views/Trackers/TrackerSongs.swift:10`
 - UpNextRow: `Views/NowPlaying/UpNextList.swift:227`
+- WeeklyRecapData.Track: `Core/Stats/WeeklyRecapData.swift:13`
 
 ### items (20 types)
 
@@ -2261,7 +2236,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumBackdrop: `Views/Album/AlbumBackdrop.swift:76`
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:119`
-- BackroomWatermark: `Views/Shared/BackroomWatermark.swift:4`
+- BackroomWatermark: `Views/Shared/BackroomWatermark.swift:6`
 - CoverColors: `Backend/Library/CoverColors.swift:29`
 - PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:14`
 
@@ -2439,7 +2414,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:8`, `Backend/SavedData/AppDataRegistry.swift:75`
 - RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:215`
 
-### tracks (18 types)
+### tracks (20 types)
 
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:653`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
@@ -2458,7 +2433,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchService: `Backend/Search/SearchService.swift:366`
 - SocialRecap: `Views/Social/SocialSample.swift:78`
 - SocialRecapArtist: `Views/Social/SocialSample.swift:64`
+- SocialRecapTracks: `Views/Social/SocialRecapReveal.swift:134`
 - SpotifyLibrary: `Core/Import/WebSession/SpotifyLibrary.swift:41`
+- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:29`
 
 ### transform (2 types)
 

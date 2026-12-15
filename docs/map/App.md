@@ -139,9 +139,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:86`
 - ArtistGroupAlbumChoice: `Views/Library/LocalArtistCatalogView.swift:108`
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:16`
-- ArtworkGridTile: `Views/Shared/StatsLook.swift:239`
+- ArtworkGridTile: `Views/Shared/StatsLook.swift:241`
 - ContentView: `App/ContentView.swift:555`
-- GridTile: `Views/Shared/StatsLook.swift:155`
+- GridTile: `Views/Shared/StatsLook.swift:157`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:8`
 - MCUIFrame.Track: `Views/MCUIHost/MCUIFrame.swift:8`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:72`

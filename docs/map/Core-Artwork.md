@@ -254,7 +254,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### art (4 types)
 
-- GridTile: `Views/Shared/StatsLook.swift:159`
+- GridTile: `Views/Shared/StatsLook.swift:161`
 - PictureCard: `Views/Shared/ArtworkView.swift:71`
 - SettingsArtRow: `Views/Settings/SettingRow.swift:56`
 - SongCover.Shown: `Core/Artwork/SongCover.swift:11`
