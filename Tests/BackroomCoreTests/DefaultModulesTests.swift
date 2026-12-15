@@ -135,9 +135,9 @@ struct DefaultModulesTests {
         let saved = Saved()
         let install = DefaultModules.start(installed: [youTube], hasModuleList: true, busy: false, record: saved.record)
         #expect(install.map(\.id) == [], "a phone with modules and no record gets none (review N3)")
-        #expect(saved.values[DefaultModules.offeredKey] == [youTube, web], "and both are saved as offered under the record's own key")
+        #expect(saved.values[DefaultModules.offeredKey] == all, "and every default is saved as offered under the record's own key")
         let fresh = Saved()
-        #expect(DefaultModules.start(installed: [], hasModuleList: false, busy: false, record: fresh.record).map(\.id) == [youTube, web])
+        #expect(DefaultModules.start(installed: [], hasModuleList: false, busy: false, record: fresh.record).map(\.id) == all)
         #expect(fresh.values[DefaultModules.offeredKey] == [], "a fresh install saves an empty record at once, so an offline first launch still counts")
     }
 
@@ -149,7 +149,7 @@ struct DefaultModulesTests {
             tried.append(module.id)
             return module.id == web
         }
-        #expect(tried == [youTube, web], "every planned default is tried, one at a time, in order")
+        #expect(tried == all, "every planned default is tried, one at a time, in order")
         #expect(saved.values[DefaultModules.offeredKey] == [web], "only the default that installed is recorded, so a failed one is tried again (review N3)")
         #expect(saved.writes == 2, "the start save and one record")
     }
