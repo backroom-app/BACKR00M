@@ -119,7 +119,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### copies (4 types)
 
 - LibraryState: `Backend/State/LibraryState.swift:847`
-- SameRecordings: `Core/Albums/VersionDuplicates.swift:86`
+- SameRecordings: `Core/Albums/VersionDuplicates.swift:88`
 - SongShown.State: `Core/SongState/SongState.swift:25`
 - VersionDuplicates: `Core/Albums/VersionDuplicates.swift:24`
 

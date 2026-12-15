@@ -632,7 +632,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtworkStore.ArtworkDiscRecord: `Backend/Artwork/ArtworkStore.swift:25`
 - LyricsService: `Backend/Lyrics/LyricsService.swift:154`
-- VersionDuplicates: `Core/Albums/VersionDuplicates.swift:67`
+- VersionDuplicates: `Core/Albums/VersionDuplicates.swift:69`
 
 ### colors (3 types)
 
