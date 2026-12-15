@@ -11,16 +11,16 @@ Branch `claude/r3-library`, rebased onto `claude/build-dec14` e947ea5d2 (after t
 - Base fixes the gate needed: `module-song-length` follows Favorites into SongListPage; `song-list-page` / `module-reorder` read through `$app`.
 - TODO: five stale items closed against existing tests (recap X, profile half sheet, Settings swipes, bottom-right circle).
 
-## Not pushed yet: blocked
-The push hook (`scripts/hooks/push-tdd-check.py`) refuses every push, even build-dec14's own head, because after the rewrite it finds no green commit on the new history (it does not read an `AMR_TDD_GREEN` prefix). Asked the manager how the other writers pushed. Do not use `--no-verify`.
+## Where it is pushed
+The push hook refuses pushes to `claude/r3-library` after the history rewrite (no green commit on the new history). The manager made `claude/r3-library-v2` at e947ea5d2; push there with `git push origin HEAD:claude/r3-library-v2`. Leave the old branch alone.
 
 ## Needs the owner
-- Genius meanings: genius.com answers 403 to the module. Needs a Genius API access token, then switch the lyrics module to api.genius.com.
-- Merge the module branches to publish: web-catalog `claude/apple-music-only` and `claude/wikipedia-description` (they touch the same final `return`; merge apple-music-only first, then keep `strip(wikipedia)` when merging the other), lyrics `claude/own-lyrics-module`. Where the Wikipedia part lives once Web Catalog is Apple Music only is the owner's call (asked the manager).
+- Genius meanings: done in the module (lyrics branch `claude/own-lyrics-module` 6c20ab2): a "Genius access token" module setting (secret, sealed on the phone, hint to genius.com/api-clients); with it the module uses api.genius.com, without it nothing is asked and no meanings show. The owner enters a token after the branch is merged.
+- Merge the module branches to publish: web-catalog `claude/apple-music-only` and `claude/wikipedia-description` (they touch the same final `return`; merge apple-music-only first, then keep `strip(wikipedia)` when merging the other), lyrics `claude/own-lyrics-module` (6c20ab2). Where the Wikipedia part lives once Web Catalog is Apple Music only is the owner's call (asked the manager).
 - The privacy policy says nothing about Social or plays sent to the server; add it before Social leaves Debug.
 
 ## Left in my sections (phone checks or owner answers only)
 Lyric-line tap (needs the phone touch log; debug logging is in the build), the owner-pick items (Recent line on starring, disc title, metadata layout, changelog, popovers, Create button style) and the many "owner to check on phone" rows.
 
 ## Next
-Push once the hook question is answered (gate first: `AMR_TDD_GREEN=$(git rev-parse origin/claude/build-dec14) ./gate.sh`), then send the manager the final BEFORE/NOW report.
+After the push to `claude/r3-library-v2`, the manager merges. Gate locally with `AMR_TDD_GREEN=$(git rev-parse origin/claude/build-dec14) ./gate.sh`.
