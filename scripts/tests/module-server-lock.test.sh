@@ -2,9 +2,6 @@
 cd "${0:A:h}/../.."
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 fail=0
-engine=Backroom/Backend/Modules/ModuleEngine.swift
-registry=Backroom/Backend/Modules/ModuleRegistry.swift
-app=Backroom/App/BackroomApp.swift
 
 check() {
   local e=$1 r=$2 a=$3 bad=0
@@ -24,6 +21,8 @@ check() {
   return $bad
 }
 
+set -- Backroom/Backend/Modules/ModuleEngine.swift Backroom/Backend/Modules/ModuleRegistry.swift Backroom/App/BackroomApp.swift
+engine=$1 registry=$2 app=$3
 out=$(check $engine $registry $app) || { print -r -- "FAIL the module server lock is not wired:"; print -r -- "$out"; fail=1 }
 
 cp $engine $tmpdir/engine.swift
