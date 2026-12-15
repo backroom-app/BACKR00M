@@ -1216,6 +1216,10 @@ struct NowPlayingView: View {
 
     /// The tall cover: behind the UI, above the backdrop. Full-screen it fades into the backdrop at
     /// its bottom edge; with the queue/lyrics open it shrinks onto the (invisible) square slot's frame.
+    private static var statusBand: CGFloat {
+        (UIApplication.shared.appKeyWindow?.safeAreaInsets.top ?? 0) + Design.Space.xxxl
+    }
+
     @ViewBuilder private var tallCoverLayer: some View {
         if fullBleedActive, let tallCoverURL {
             GeometryReader { geo in
@@ -1227,6 +1231,11 @@ struct NowPlayingView: View {
                                nowPlaying: true)
                     .frame(width: r.width, height: r.height)
                     .clipped()
+                    .overlay(alignment: .top) {
+                        LinearGradient(colors: [.black.opacity(0.45), .clear], startPoint: .top, endPoint: .bottom)
+                            .frame(height: Self.statusBand)
+                            .opacity(showQueue ? 0 : 1)
+                    }
                     // The fade dissolves as it shrinks (a solid layer's opacity animates, stops don't).
                     .mask {
                         ZStack {
