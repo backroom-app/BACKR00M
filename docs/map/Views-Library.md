@@ -817,10 +817,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryPinList: `Core/Library/LibraryPinList.swift:45`
 - LibraryPins: `Views/Library/LibraryPins.swift:19`
 
-### color (8 types)
+### color (7 types)
 
 - AlbumRowRule: `Views/Album/AlbumLight.swift:90`
-- CoverTint: `Views/Shared/PictureCardLooks.swift:60`
 - FittedMarquee: `Views/Library/LibraryListsView.swift:299`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:16`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:30`
@@ -1253,7 +1252,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1151`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
-- ArtworkView: `Views/Shared/ArtworkView.swift:159`
+- ArtworkView: `Views/Shared/ArtworkView.swift:169`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`
 - BigIcon: `Views/Shared/HandIcons.swift:40`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`
@@ -1360,11 +1359,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - FittedMarquee: `Views/Library/LibraryListsView.swift:298`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:15`
 
-### width (7 types)
+### width (8 types)
 
 - BackdropBlurMask: `Views/NowPlaying/BackdropBlurMask.swift:35`
 - BackroomCodeCard: `Views/Social/SocialProfileCode.swift:37`
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:6`
+- GlassRimRing: `Views/Shared/ArtworkView.swift:145`
 - LibraryAlbumCell: `Views/Library/LibraryListsView.swift:250`
 - ProgressBarView: `Views/NowPlaying/NowPlayingProgressBars.swift:15`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:10`

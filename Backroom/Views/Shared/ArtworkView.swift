@@ -125,22 +125,32 @@ extension View {
         let side = max(width, height)
         return frame(width: width, height: height)
             .clipShape(RoundedRectangle(cornerRadius: Picture.corner(side, fit), style: .continuous))
-            .background { PictureShadow(side: side, fit: fit) }
+            .overlay { GlassRim(corner: Picture.corner(side, fit)) }
     }
 }
 
-struct PictureShadow: View {
-    let side: CGFloat
-    let fit: PictureFit
+struct GlassRim: View {
+    let corner: CGFloat
 
     var body: some View {
-        if side >= Design.Shared.pictureShadowFrom {
-            RoundedRectangle(cornerRadius: Picture.corner(side, fit), style: .continuous)
-                .fill(.black)
-                .shadow(color: .black.opacity(Design.Shared.pictureShadowOpacity),
-                        radius: Design.Shared.pictureShadowRadius, y: Design.Shared.pictureShadowY)
-                .allowsHitTesting(false)
+        Color.clear
+            .glassEffect(.clear, in: RoundedRectangle(cornerRadius: corner, style: .continuous))
+            .mask { GlassRimRing(corner: corner, width: Design.Shared.pictureGlassRim).fill(style: FillStyle(eoFill: true)) }
+            .allowsHitTesting(false)
+    }
+}
+
+struct GlassRimRing: Shape {
+    let corner: CGFloat
+    let width: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        var path = RoundedRectangle(cornerRadius: corner, style: .continuous).path(in: rect)
+        let inner = rect.insetBy(dx: width, dy: width)
+        if inner.width > 0, inner.height > 0 {
+            path.addPath(RoundedRectangle(cornerRadius: max(0, corner - width), style: .continuous).path(in: inner))
         }
+        return path
     }
 }
 

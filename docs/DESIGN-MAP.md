@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Core/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-564 values, 1467 uses.
+558 values, 1461 uses.
 
 ## Shared values
 
@@ -44,7 +44,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 | `Design.Space.xxs` | 2 | 65 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, QueueTab, Search, Settings, Shared, Social, Stats |
 | `Design.Space.xs` | 4 | 45 | Album, Artist, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats |
 | `Design.Space.s` | 6 | 63 | Album, Artist, Create, Library, NowPlaying, Onboarding, Settings, Shared, Social, Stats, Trackers |
-| `Design.Space.m` | 8 | 82 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
+| `Design.Space.m` | 8 | 81 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.ml` | 10 | 40 | Album, Artist, Create, History, Library, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.l` | 12 | 101 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.xl` | 16 | 27 | Album, Create, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Settings, Shared, Social |
@@ -58,7 +58,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 | `Design.Corner.small` | 6 | 0 | unused |
 | `Design.Corner.medium` | 8 | 0 | unused |
 | `Design.Corner.large` | 10 | 1 | NowPlaying |
-| `Design.Corner.card` | 12 | 7 | Create, Library, NowPlaying, Search |
+| `Design.Corner.card` | 12 | 8 | Create, Library, NowPlaying, Search |
 
 ### TextSize
 
@@ -678,20 +678,20 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **LibraryView** (`Library/LibraryView.swift`)
 
-- spacing 6: `Design.Space.s` (line 394)
-- font 44: `Design.Library.emptyAlbumsIcon` (line 396)
-- padding 8: `Design.Space.m` (line 398)
-- spacing 14: `Design.Library.importButtonGap` (line 406)
-- spacing 14: `Design.Library.importButtonGap` (line 407)
-- size 146: `Design.Library.emptyButtonWidth` (line 410)
-- size 21: `Design.Library.emptyButtonHeight` (line 410)
-- size 146: `Design.Library.emptyButtonWidth` (line 415)
-- size 21: `Design.Library.emptyButtonHeight` (line 415)
-- size 21: `Design.Library.emptyButtonHeight` (line 421)
-- other 21: `Design.Library.emptyButtonHeight` (line 422)
-- padding 18: `Design.Library.emptyButtonsTop` (line 427)
-- padding 120: `Design.Library.emptyStateTop` (line 430)
-- padding 32: `Design.Page.messageSide` (line 431)
+- spacing 6: `Design.Space.s` (line 397)
+- font 44: `Design.Library.emptyAlbumsIcon` (line 399)
+- padding 8: `Design.Space.m` (line 401)
+- spacing 14: `Design.Library.importButtonGap` (line 409)
+- spacing 14: `Design.Library.importButtonGap` (line 410)
+- size 146: `Design.Library.emptyButtonWidth` (line 413)
+- size 21: `Design.Library.emptyButtonHeight` (line 413)
+- size 146: `Design.Library.emptyButtonWidth` (line 418)
+- size 21: `Design.Library.emptyButtonHeight` (line 418)
+- size 21: `Design.Library.emptyButtonHeight` (line 424)
+- other 21: `Design.Library.emptyButtonHeight` (line 425)
+- padding 18: `Design.Library.emptyButtonsTop` (line 430)
+- padding 120: `Design.Library.emptyStateTop` (line 433)
+- padding 32: `Design.Page.messageSide` (line 434)
 
 **ArtistTabBar** (`Library/LocalArtistCatalogView.swift`)
 
@@ -1381,12 +1381,12 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 ### Search
 
-13 values of its own (`Design.Search`).
+12 values of its own (`Design.Search`).
 
 **GenreCardGlass** (`Search/SearchView.swift`)
 
-- corner 12: `Design.Corner.card` (line 1496)
-- other 0.35: `Design.Search.genreGlassTint` (line 1499)
+- corner 12: `Design.Corner.card` (line 1497)
+- other 12: `Design.Corner.card` (line 1498)
 
 **SearchView** (`Search/SearchView.swift`)
 
@@ -1525,7 +1525,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 ### Shared
 
-43 values of its own (`Design.Shared`).
+40 values of its own (`Design.Shared`).
 
 **PickList** (`Shared/ArrowPopover.swift`)
 
@@ -1550,23 +1550,20 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **ArtworkLoader** (`Shared/ArtworkView.swift`)
 
-- constant 90: `Design.Shared.artworkBarPixels` (line 305)
-- other 0.4: `Design.Shared.goneCoverOpacity` (line 306)
-- constant 90: `Design.Shared.artworkBarPixels` (line 342)
+- constant 90: `Design.Shared.artworkBarPixels` (line 315)
+- other 0.4: `Design.Shared.goneCoverOpacity` (line 316)
+- constant 90: `Design.Shared.artworkBarPixels` (line 352)
 
 **ArtworkView** (`Shared/ArtworkView.swift`)
 
-- constant 254: `Design.Shared.albumHeaderArtSide` (line 173)
-- other 0.4: `Design.Shared.goneCoverOpacity` (line 188)
-- font 0.3: `Design.Shared.placeholderNoteShare` (line 263)
-- font 0.3: `Design.Shared.placeholderNoteShare` (line 268)
+- constant 254: `Design.Shared.albumHeaderArtSide` (line 183)
+- other 0.4: `Design.Shared.goneCoverOpacity` (line 198)
+- font 0.3: `Design.Shared.placeholderNoteShare` (line 273)
+- font 0.3: `Design.Shared.placeholderNoteShare` (line 278)
 
-**PictureShadow** (`Shared/ArtworkView.swift`)
+**GlassRim** (`Shared/ArtworkView.swift`)
 
-- other 200: `Design.Shared.pictureShadowFrom` (line 137)
-- other 0.45: `Design.Shared.pictureShadowOpacity` (line 140)
-- other 16: `Design.Shared.pictureShadowRadius` (line 141)
-- other 12: `Design.Shared.pictureShadowY` (line 141)
+- other 2: `Design.Shared.pictureGlassRim` (line 138)
 
 **View** (`Shared/ArtworkView.swift`)
 
@@ -1642,43 +1639,37 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - other 8: `Design.Shared.picturePadding` (line 60)
 - other 44: `Design.Shared.picturePaddingSide` (line 60)
 
-**CoverTint** (`Shared/PictureCardLooks.swift`)
-
-- other 0.3: `Design.Card.libraryTileTint` (line 57)
-
 **PictureCardLook** (`Shared/PictureCardLooks.swift`)
 
 - other 22: `Design.Card.chipArt` (line 16)
 - spacing 6: `Design.Space.s` (line 17)
-- other 48: `Design.Card.libraryTileArt` (line 19)
-- spacing 8: `Design.Space.m` (line 20)
-- other 40: `Design.Social.repliedArt` (line 22)
+- other 40: `Design.Social.repliedArt` (line 19)
+- spacing 10: `Design.Space.ml` (line 20)
+- spacing 1: `Design.Social.repliedCardGap` (line 20)
+- other 36: `Design.Social.sentSongArt` (line 22)
 - spacing 10: `Design.Space.ml` (line 23)
-- spacing 1: `Design.Social.repliedCardGap` (line 23)
-- other 36: `Design.Social.sentSongArt` (line 25)
-- spacing 10: `Design.Space.ml` (line 26)
-- spacing 1: `Design.Social.socialSentSongTextGap` (line 26)
+- spacing 1: `Design.Social.socialSentSongTextGap` (line 23)
+- other 44: `Design.Card.rowArt` (line 25)
+- spacing 2: `Design.Space.xxs` (line 26)
+- spacing 12: `Design.Space.l` (line 26)
 - other 44: `Design.Card.rowArt` (line 28)
 - spacing 2: `Design.Space.xxs` (line 29)
 - spacing 12: `Design.Space.l` (line 29)
 - other 44: `Design.Card.rowArt` (line 31)
 - spacing 2: `Design.Space.xxs` (line 32)
 - spacing 12: `Design.Space.l` (line 32)
-- other 44: `Design.Card.rowArt` (line 34)
+- other 60: `Design.Settings.accountAvatarSize` (line 34)
 - spacing 2: `Design.Space.xxs` (line 35)
-- spacing 12: `Design.Space.l` (line 35)
-- other 60: `Design.Settings.accountAvatarSize` (line 37)
+- spacing 14: `Design.Settings.accountGap` (line 35)
+- other 64: `Design.Card.recapArt` (line 37)
 - spacing 2: `Design.Space.xxs` (line 38)
-- spacing 14: `Design.Settings.accountGap` (line 38)
-- other 64: `Design.Card.recapArt` (line 40)
-- spacing 2: `Design.Space.xxs` (line 41)
-- spacing 14: `Design.Social.coverTextGap` (line 41)
-- other 22: `Design.Stats.graphCardCoverSize` (line 43)
-- spacing 7: `Design.Stats.cardRowGap` (line 44)
-- other 58: `Design.Social.songCodeCardCoverSide` (line 46)
-- other 58: `Design.Social.codeFaceSide` (line 47)
-- spacing 6: `Design.Space.s` (line 49)
-- spacing 6: `Design.Space.s` (line 49)
+- spacing 14: `Design.Social.coverTextGap` (line 38)
+- other 22: `Design.Stats.graphCardCoverSize` (line 40)
+- spacing 7: `Design.Stats.cardRowGap` (line 41)
+- other 58: `Design.Social.songCodeCardCoverSide` (line 43)
+- other 58: `Design.Social.codeFaceSide` (line 44)
+- spacing 6: `Design.Space.s` (line 46)
+- spacing 6: `Design.Space.s` (line 46)
 
 **SheetBottomStack** (`Shared/SheetHeights.swift`)
 
