@@ -10,7 +10,7 @@ need Backroom/Backend/Search/ArtistPhotos.swift 'version: 2' "the photo store mo
 need Backroom/Backend/Search/ArtistPhotos.swift 'if let tracker = await TrackerArtistPhotos.photo(name)' "the tracker's photo comes after Commons and before album art"
 need Backroom/Backend/Artwork/ImageStore.swift 'static func colors(of data: Data, side: Int)' "the flat check decodes through ImageStore"
 need Backroom/Views/Artist/ArtistPhotoView.swift 'ArtistPhotoRules.albumCover(' "the album-art stand-in is the first of the artist's songs that has a cover"
-need Backroom/Views/Artist/OnlineArtistView.swift 'factRow(label: "Photo", value: photoCredit)' "the artist page About credits the Commons photo"
+need Backroom/Views/Artist/OnlineArtistView+About.swift 'factRow(label: "Photo", value: photoCredit)' "the artist page About credits the Commons photo"
 mkdir -p $tmpdir/App/Views
 print -r -- 'let u = URL(string: "https://upload.wikimedia.org/x.jpg")' > $tmpdir/App/Views/Other.swift
 if AMR_GUARD_ROOT=$tmpdir scripts/artist-photo-one-path.sh App >/dev/null 2>&1; then
