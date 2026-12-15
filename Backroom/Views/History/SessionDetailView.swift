@@ -106,6 +106,11 @@ struct SessionDetailView: View {
                 Text(HistoryText.span(session.startedAt, session.endedAt))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+                if mod.sessionPlaces, let place = SessionCalendar.place(header) {
+                    Label(place, icon: "location.fill")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
                 StatNumberRow(numbers: HistoryText.numbers(session, artists: artists.count))
             }
             .listRowBackground(Color.clear)
