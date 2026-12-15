@@ -230,11 +230,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:129`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:16`
 
-### lyrics (3 types)
+### lyrics (4 types)
 
 - BackroomItem: `Views/MCUIHost/BackroomAccessories.swift:29`
 - BackroomToggles: `Views/MCUIHost/BackroomAccessories.swift:36`
 - LyricsService: `Backend/Lyrics/LyricsService.swift:36`
+- ModuleMoves: `Core/Modules/ModuleMoves.swift:6`
 
 ### meaning (3 types)
 

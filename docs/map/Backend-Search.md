@@ -1,8 +1,8 @@
 # Backend-Search
 
-Folder `Backroom/Backend/Search`: 18 files, 49 types, 306 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Search`: 18 files, 48 types, 304 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Search (33), Backend-Store (18), Backend-Modules (9), Backend-Work (8), Core-Models (8), Core-Support (7), Backend-Artwork (5), Core-Shared (5), Backend-Library (4), Backend-Support (3), Backend-SavedData (2), Backend-Settings (2), Core-Import (2), Core-Library (2), Backend-Playback (1), Backend-State (1), Core-Modules (1), Debug (1), Views-Trackers (1).
+Uses types from: Core-Search (31), Backend-Store (18), Backend-Modules (10), Backend-Work (8), Core-Models (8), Core-Support (7), Backend-Artwork (5), Core-Shared (5), Backend-Library (4), Backend-Support (3), Backend-SavedData (2), Backend-Settings (2), Core-Import (2), Core-Library (2), Backend-Playback (1), Backend-State (1), Core-Modules (1), Debug (1), Views-Trackers (1).
 
 Its types are used from: Views-Artist (22), Views-Search (21), Views-Album (19), Views-Settings (11), Views-Library (10), Debug (7), Backend-Playback (5), Backend-Artwork (4), Views-History (4), Views-NowPlaying (4), Views-Social (4), App (2), Backend-Import (2), Views-Create (2), Views-Shared (2), Backend-Create (1), Backend-Library (1), Views-Lyrics (1).
 
@@ -15,7 +15,7 @@ Its types are used from: Views-Artist (22), Views-Search (21), Views-Album (19),
 - `Backend/Search/AppleStoreLookup.swift`: AppleStoreLookup
 - `Backend/Search/AppleStorefront.swift`: AppleStorefront
 - `Backend/Search/ArtistAlbumIndex.swift`: ArtistAlbumIndex
-- `Backend/Search/ArtistPhotos.swift`: ArtistPhotos, ArtistPhotos (extension), WikipediaMiss
+- `Backend/Search/ArtistPhotos.swift`: ArtistPhotos
 - `Backend/Search/CatalogMerge.swift`: CatalogMerge (extension), CatalogMerge.Merged
 - `Backend/Search/CatalogProviders.swift`: AppleArtistPageFetch, Dictionary (extension), ITunesProvider, ITunesProvider.Endpoint, MusicVideoPlayer
 - `Backend/Search/DescriptionLookup.swift`: DescriptionLookup, WikipediaFind
@@ -309,11 +309,11 @@ Uses: AlbumTrackList, AppleArtistPage, AppleArtistPageFetch, AppleSearchRanking,
 
 ### ArtistPhotos (enum)
 
-Declared: `Backend/Search/ArtistPhotos.swift:4`; extended: `Backend/Search/ArtistPhotos.swift:141`
+Declared: `Backend/Search/ArtistPhotos.swift:4`
 
-Used by 3 files: `Backend/Search/DescriptionLookup.swift` 2, `Views/Artist/ArtistPhotoView.swift` 3, `Views/Artist/OnlineArtistView+About.swift` 2
+Used by 2 files: `Views/Artist/ArtistPhotoView.swift` 3, `Views/Artist/OnlineArtistView+About.swift` 2
 
-Uses: AppleArtistPageFetch, AppleSearchRanking, AppleSearchSuggestions, ArtistPageLink, ArtistPhotoFind, ArtistPhotoRules, BoundedFetch, CatalogMerge, Covers, DescriptionSource, HTMLText, SearchHTTP, Store, StorePolicy, TrackerArtistPhotos, WikipediaMiss, WikipediaText, Work
+Uses: AppleArtistPageFetch, AppleSearchRanking, AppleSearchSuggestions, ArtistPageLink, ArtistPhotoFind, ArtistPhotoRules, BoundedFetch, CatalogMerge, Covers, HTMLText, SearchHTTP, Store, StorePolicy, TrackerArtistPhotos, Work
 
 - `static let answerBytes` (Backend/Search/ArtistPhotos.swift:8)
 - `static let answerSeconds: TimeInterval` (Backend/Search/ArtistPhotos.swift:9)
@@ -322,8 +322,6 @@ Uses: AppleArtistPageFetch, AppleSearchRanking, AppleSearchSuggestions, ArtistPa
 - `static func photo(_ name: String) async -> URL?` (Backend/Search/ArtistPhotos.swift:30)
 - `static func finds(of name: String) -> AsyncStream<URL>` (Backend/Search/ArtistPhotos.swift:42)
 - `static func answer(_ address: String, _ query: [String: String]) async -> Data?` (Backend/Search/ArtistPhotos.swift:130)
-- `static func wikipediaText(artist name: String) async throws -> WikipediaText?` (Backend/Search/ArtistPhotos.swift:172)
-- `static func wikipediaText(album title: String, artist name: String) async throws -> WikipediaText?` (Backend/Search/ArtistPhotos.swift:181)
 
 ### AudioQuality (enum)
 
@@ -354,10 +352,10 @@ Declared: `Backend/Search/DescriptionLookup.swift:8`
 
 Used by 2 files: `Views/Album/AlbumDetailView+SongList.swift` 1, `Views/Artist/OnlineArtistView+About.swift` 1
 
-Uses: ArtistPhotos, CatalogMerge, DescriptionSource, Store, StorePolicy, WikipediaFind, WikipediaText
+Uses: CatalogMerge, DescriptionSource, ModuleRegistry, Store, StorePolicy, WikipediaFind, WikipediaText
 
 - `static func album(title: String, artist: String) async -> String?` (Backend/Search/DescriptionLookup.swift:18)
-- `static func artist(_ name: String) async -> String?` (Backend/Search/DescriptionLookup.swift:26)
+- `static func artist(_ name: String) async -> String?` (Backend/Search/DescriptionLookup.swift:27)
 
 ### ITunesProvider (struct)
 
@@ -772,17 +770,9 @@ Declared: `Backend/Search/DescriptionLookup.swift:3`
 
 Used by: no other file.
 
-Uses: ArtistPhotos, CatalogMerge, DescriptionLookup, DescriptionSource, Store, StorePolicy, WikipediaText
+Uses: CatalogMerge, DescriptionLookup, DescriptionSource, ModuleRegistry, Store, StorePolicy, WikipediaText
 
 - `var text: WikipediaText?` (Backend/Search/DescriptionLookup.swift:4)
-
-### WikipediaMiss (struct)
-
-Declared: `Backend/Search/ArtistPhotos.swift:197`
-
-Used by: no other file.
-
-Uses: AppleArtistPageFetch, AppleSearchRanking, AppleSearchSuggestions, ArtistPageLink, ArtistPhotoFind, ArtistPhotoRules, ArtistPhotos, BoundedFetch, CatalogMerge, Covers, DescriptionSource, HTMLText, SearchHTTP, Store, StorePolicy, TrackerArtistPhotos, WikipediaText, Work
 
 ## Extensions here of types from elsewhere
 
@@ -1009,7 +999,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CreateService.APIError: `Backend/Create/CreateService.swift:42`
 - FramedAudioCut.Unreadable: `Core/AudioFiles/FramedAudioCut.swift:6`
 - LastFMClient.LastFMError: `Backend/LastFM/LastFMClient.swift:18`
-- ModuleError: `Backend/Modules/ModuleEngine.swift:772`
+- ModuleError: `Backend/Modules/ModuleEngine.swift:773`
 - PlaybackCoordinator.PlaybackError: `Backend/Playback/PlaybackCoordinator.swift:17`
 - PlaybackResolver.ResolveError: `Backend/Search/PlaybackResolver.swift:44`
 - PreviewRefused: `Core/Playback/PlayedSource.swift:51`
@@ -1267,10 +1257,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - Covers: `Backend/Artwork/Covers.swift:139`
 - Toast: `Views/Shared/Toast.swift:10`
 
-### notes (3 types)
+### notes (4 types)
 
 - AppleSearchSuggestions.AlbumFacts: `Backend/Search/AppleSearchSuggestions.swift:112`
-- SocialNotesRow: `Views/Social/SocialView.swift:263`
+- ListeningRow: `Core/Shared/ListeningRow.swift:4`
+- SocialNotesRow: `Views/Social/SocialView.swift:267`
 - SocialSample: `Views/Social/SocialSample.swift:254`
 
 ### order (8 types)
@@ -1366,9 +1357,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - CoverShade: `Core/Library/AlbumOrder.swift:71`
 - DownloadJobRows: `Core/Downloads/DownloadJobSnapshot.swift:36`
 - SearchService: `Backend/Search/SearchService.swift:775`
-- SocialChartRow: `Views/Social/SocialProfile.swift:721`
-- SocialRank: `Views/Social/SocialProfile.swift:711`
-- SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:773`
+- SocialChartRow: `Views/Social/SocialProfile.swift:733`
+- SocialRank: `Views/Social/SocialProfile.swift:723`
+- SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:785`
 
 ### ranked (3 types)
 
@@ -1455,7 +1446,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryFiles: `Backend/State/LibraryFiles.swift:29`
 - LibraryState: `Backend/State/LibraryState.swift:916`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:35`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:306`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:314`
 - MusicBackend: `Backend/Playback/MusicBackend.swift:9`
 - SchoolFinder: `Views/Social/SocialSchoolSearch.swift:20`
 - SearchProvider: `Backend/Search/SearchProvider.swift:156`
@@ -1560,7 +1551,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PictureCardLook: `Views/Shared/PictureCardLooks.swift:9`
 - SettingsArtRow: `Views/Settings/SettingRow.swift:54`
 - SettingsSongRow: `Views/Settings/SettingRow.swift:23`
-- SocialPageTitle: `Views/Social/SocialProfile.swift:679`
+- SocialPageTitle: `Views/Social/SocialProfile.swift:691`
 - TrackerRules: `Backend/Tracker/TrackerRules.swift:19`
 
 ### suggestions (2 types)
@@ -1577,7 +1568,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### tracks (21 types)
 
-- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:656`
+- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:651`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
 - CreateService: `Backend/Create/CreateService.swift:518`
@@ -1588,7 +1579,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel.Snapshot: `Views/Album/LocalAlbumView.swift:17`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:10`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:25`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:302`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:310`
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:249`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
 - SearchService: `Backend/Search/SearchService.swift:366`

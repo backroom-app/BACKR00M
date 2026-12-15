@@ -267,7 +267,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - BackroomLink: `Core/Create/BackroomLink.swift:11`
 - DeezerClient: `Backend/Import/DeezerClient.swift:7`
-- SocialProfilePage: `Views/Social/SocialProfile.swift:458`
+- SocialProfilePage: `Views/Social/SocialProfile.swift:470`
 - SocialSample: `Views/Social/SocialSample.swift:202`
 
 ### read (16 types)
@@ -335,7 +335,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenLaunch: `Debug/ScreenLaunch.swift:54`
 - ScreenPictures: `Debug/ScreenPictures.swift:23`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:9`
-- SocialListening: `Views/Social/SocialProfile.swift:311`
+- SocialListening: `Views/Social/SocialProfile.swift:312`
 - StatsDay: `Core/Stats/PlayStats.swift:101`
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:12`
 - TourController: `Views/Onboarding/Tour.swift:119`

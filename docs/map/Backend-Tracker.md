@@ -85,7 +85,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Lantern: `Backend/Support/Lantern+Device.swift:189`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:342`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:73`
-- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:176`
+- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:177`
 - NewestAnswerByKey: `Core/Work/Newest.swift:53`
 - SilenceScans: `Backend/AudioFiles/SilenceScans.swift:53`
 - TrackerLinks: `Backend/Tracker/TrackerLinks.swift:31`
@@ -97,7 +97,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:167`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
 - Lantern: `Backend/Support/Lantern+Device.swift:161`
-- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:163`
+- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:164`
 - SilenceScans: `Backend/AudioFiles/SilenceScans.swift:45`
 - TrackerLinks: `Backend/Tracker/TrackerLinks.swift:26`
 
@@ -153,5 +153,5 @@ Names declared here that other types declare too. Check whether one of them alre
 - PictureCardLook: `Views/Shared/PictureCardLooks.swift:9`
 - SettingsArtRow: `Views/Settings/SettingRow.swift:54`
 - SettingsSongRow: `Views/Settings/SettingRow.swift:23`
-- SocialPageTitle: `Views/Social/SocialProfile.swift:679`
+- SocialPageTitle: `Views/Social/SocialProfile.swift:691`
 - TrackerRules: `Backend/Tracker/TrackerRules.swift:19`

@@ -910,7 +910,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryPins: `Views/Library/LibraryPins.swift:21`
 - ListeningSession: `Core/History/ListeningSession.swift:49`
 - Locked: `Backend/Work/Locked.swift:14`
-- ModuleMoves: `Core/Modules/ModuleMoves.swift:39`
+- ModuleMoves: `Core/Modules/ModuleMoves.swift:40`
 - NowPlayingHost: `Views/NowPlaying/NowPlayingHost.swift:19`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:25`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:97`
@@ -1294,10 +1294,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - ListenClock: `Core/Playback/ListenClock.swift:12`
 - SessionHeader: `Core/History/ListeningSession.swift:60`
 
-### playedAt (2 types)
+### playedAt (3 types)
 
 - ListenedPlay: `Core/History/SessionArtists.swift:5`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:6`
+- PlayShare.Row: `Core/Models/PlayShare.swift:8`
 
 ### playlist (7 types)
 
@@ -1336,7 +1337,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:118`
 - ListeningSession: `Core/History/ListeningSession.swift:41`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:28`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:895`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:901`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:14`
 - PlaySession: `Core/History/PlaySessions.swift:6`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:23`
@@ -1511,7 +1512,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenLaunch: `Debug/ScreenLaunch.swift:54`
 - ScreenPictures: `Debug/ScreenPictures.swift:23`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:9`
-- SocialListening: `Views/Social/SocialProfile.swift:311`
+- SocialListening: `Views/Social/SocialProfile.swift:312`
 - StatsDay: `Core/Stats/PlayStats.swift:101`
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:12`
 - TourController: `Views/Onboarding/Tour.swift:119`
@@ -1527,9 +1528,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionHeader: `Core/History/ListeningSession.swift:55`
 - SocialFriends.Listen: `Backend/Create/SocialFriends.swift:86`
 
-### summary (5 types)
+### summary (4 types)
 
-- DescriptionSource: `Core/Search/DescriptionSource.swift:61`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:307`
 - LibraryOperation: `Core/History/HistoryModels.swift:97`
 - PlayStats: `Core/Stats/PlayStats.swift:114`
@@ -1551,7 +1551,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:29`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:896`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:902`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:54`

@@ -1,10 +1,10 @@
 # Core-Models
 
-Folder `Backroom/Core/Models`: 7 files, 28 types, 162 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Models`: 8 files, 30 types, 170 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Comments (1), Core-Shared (1).
 
-Its types are used from: Views-Social (20), Backend-Playback (12), Core-Library (10), Views-NowPlaying (10), Views-Album (9), Backend-Library (8), Backend-Search (8), Backend-Artwork (7), Backend-State (7), Views-Library (7), Views-Search (7), Backend-Create (6), Backend-Lyrics (6), Views-History (5), Views-Artist (4), Views-MCUIHost (4), Backend-Clean (3), Backend-LastFM (3), Debug (3), Views-Lyrics (3), Views-Settings (3), Views-Shared (3), App (2), Backend-Albums (2), Backend-AudioFiles (2), Backend-Downloads (2), Backend-History (2), Backend-Modules (2), Core-Comments (2), Core-Downloads (2), Core-Stats (2), Views-Trackers (2), Vitrine (2), Backend-Comments (1), Backend-Duplicates (1), Backend-Import (1), Backend-Models (1), Backend-Settings (1), Core-Artwork (1), Core-Create (1), Core-History (1), Core-Import (1), Core-Lyrics (1), Core-Playback (1), Core-SongState (1), Core-Tracker (1), Views-Create (1), Views-QueueTab (1), Views-Stats (1).
+Its types are used from: Views-Social (21), Backend-Playback (12), Core-Library (10), Views-NowPlaying (10), Views-Album (9), Backend-Library (8), Backend-Search (8), Backend-Artwork (7), Backend-Create (7), Backend-State (7), Views-Library (7), Views-Search (7), Backend-Lyrics (6), Views-History (5), Views-Artist (4), Views-MCUIHost (4), Backend-Clean (3), Backend-LastFM (3), Debug (3), Views-Lyrics (3), Views-Settings (3), Views-Shared (3), App (2), Backend-Albums (2), Backend-AudioFiles (2), Backend-Downloads (2), Backend-History (2), Backend-Modules (2), Core-Comments (2), Core-Downloads (2), Core-Stats (2), Views-Trackers (2), Vitrine (2), Backend-Comments (1), Backend-Duplicates (1), Backend-Import (1), Backend-Models (1), Backend-Settings (1), Core-Artwork (1), Core-Create (1), Core-History (1), Core-Import (1), Core-Lyrics (1), Core-Playback (1), Core-SongState (1), Core-Tracker (1), Views-Create (1), Views-QueueTab (1), Views-Stats (1).
 
 ## Files
 
@@ -12,6 +12,7 @@ Its types are used from: Views-Social (20), Backend-Playback (12), Core-Library 
 - `Core/Models/InboxNotices.swift`: InboxNotice, InboxNotice.Kind, InboxNoticeDay, InboxNoticeRow, InboxNoticeRow.CodingKeys, InboxNoticeRow.Message, InboxNoticeRow.Message.CodingKeys, InboxNotices
 - `Core/Models/ListeningShare.swift`: ListeningShare
 - `Core/Models/MusicModels.swift`: DefaultFalse, KeyedDecodingContainer (extension), LyricLine, LyricWord, Lyrics, MediaItem, MediaItem (extension), ScrobbleItem, TrackSource
+- `Core/Models/PlayShare.swift`: PlayShare, PlayShare.Row
 - `Core/Models/ProfileColor.swift`: ProfileColor
 - `Core/Models/SchoolSearch.swift`: SchoolPlace, SchoolSearch
 - `Core/Models/SocialReport.swift`: SentKeys, SocialReport, SocialReport.Reason, SocialReportCall, SocialReports
@@ -296,6 +297,28 @@ Uses: Activity, AddressCheck, AlbumDownloads, AlbumEditionKey, AlbumEditions, Al
 - `var remoteIDs: [String]` (Core/Models/MusicModels.swift:147)
 - `func withArtwork(_ url: URL?) -> MediaItem` (Core/Models/MusicModels.swift:190)
 - `func withCappedTags() -> MediaItem` (Core/Support/TagText.swift:20)
+
+### PlayShare (enum)
+
+Declared: `Core/Models/PlayShare.swift:3`
+
+Used by 2 files: `Backend/Create/CreateService.swift` 1, `Views/Social/SocialProfile.swift` 1
+
+- `static let longestText` (Core/Models/PlayShare.swift:12)
+- `static let longestSeconds` (Core/Models/PlayShare.swift:13)
+- `static func row(sharing: Bool, ghost: Bool, signedIn: Bool, title: String, artist: String, secondsListened: TimeInterval?, counted: Bool?, playedAt: Date, calendar: Calendar) -> Row?` (Core/Models/PlayShare.swift:15)
+
+### PlayShare.Row (struct)
+
+Declared: `Core/Models/PlayShare.swift:4`
+
+Used by: not traced (another type has the same name).
+
+- `let title: String` (Core/Models/PlayShare.swift:5)
+- `let artist: String` (Core/Models/PlayShare.swift:6)
+- `let seconds: Int` (Core/Models/PlayShare.swift:7)
+- `let playedAt: Date` (Core/Models/PlayShare.swift:8)
+- `let localHour: Int` (Core/Models/PlayShare.swift:9)
 
 ### ProfileColor (enum)
 
@@ -688,6 +711,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - MediaItem: `Core/Models/MusicModels.swift:136`
 - TrackSource: `Core/Models/MusicModels.swift:56`
 
+### longestSeconds (2 types)
+
+- PlayShare: `Core/Models/PlayShare.swift:13`
+- SoundMatchLimits: `Core/Albums/SoundMatchLimits.swift:4`
+
 ### meaning (3 types)
 
 - LyricLine: `Core/Models/MusicModels.swift:167`
@@ -772,7 +800,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CreateService: `Backend/Create/CreateService.swift:707`
 - InboxGroup: `Core/Models/InboxGroups.swift:18`
 - InboxNotices: `Core/Models/InboxNotices.swift:79`
-- SocialFaces: `Views/Social/SocialProfile.swift:634`
+- SocialFaces: `Views/Social/SocialProfile.swift:646`
 
 ### person (24 types)
 
@@ -783,9 +811,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialChatPage: `Views/Social/SocialChatPage.swift:44`
 - SocialChatSummary: `Views/Social/SocialSample.swift:52`
 - SocialListener: `Views/Social/SocialSample.swift:173`
-- SocialLiveFriendButton: `Views/Social/SocialProfile.swift:585`
-- SocialLiveProfile: `Views/Social/SocialProfile.swift:561`
-- SocialMessageButton: `Views/Social/SocialProfile.swift:571`
+- SocialLiveFriendButton: `Views/Social/SocialProfile.swift:597`
+- SocialLiveProfile: `Views/Social/SocialProfile.swift:573`
+- SocialMessageButton: `Views/Social/SocialProfile.swift:583`
 - SocialMessageRow: `Views/Social/SocialChatPage.swift:131`
 - SocialNote: `Views/Social/SocialSample.swift:45`
 - SocialPersonTitle: `Views/Social/SocialChatPage.swift:27`
@@ -821,6 +849,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongShown: `Core/SongState/SongState.swift:42`
 - Toast: `Views/Shared/Toast.swift:63`
 
+### playedAt (3 types)
+
+- ListenedPlay: `Core/History/SessionArtists.swift:5`
+- PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:6`
+- PlayShare.Row: `Core/Models/PlayShare.swift:8`
+
 ### query (4 types)
 
 - SchoolSearch: `Core/Models/SchoolSearch.swift:14`
@@ -844,6 +878,16 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - MediaItem: `Core/Models/MusicModels.swift:147`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:176`
+
+### row (7 types)
+
+- AlbumDetailView: `Views/Album/AlbumDetailView+Row.swift:9`
+- CleanCandidate: `Backend/Clean/CleanPipeline.swift:35`
+- HistorySessionPlays: `Views/History/HistorySessionPlays.swift:9`
+- PlayShare: `Core/Models/PlayShare.swift:15`
+- SocialChartRow: `Views/Social/SocialProfile.swift:734`
+- SocialFriends.Settings: `Backend/Create/SocialFriends.swift:75`
+- SongPages: `Views/Shared/SongPages.swift:6`
 
 ### rows (22 types)
 
@@ -869,6 +913,22 @@ Names declared here that other types declare too. Check whether one of them alre
 - Song: `Backend/Models/Models.swift:66`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:41`
 - TrackNavMenuRows: `Views/MCUIHost/BackroomAccessories.swift:5`
+
+### seconds (13 types)
+
+- AlbumStats: `Core/Stats/PlayStats.swift:73`
+- ArtistStats: `Core/Stats/PlayStats.swift:57`
+- BarWatch.Move: `Core/Shared/BarMotion.swift:44`
+- HomeScrollFade: `Views/Library/LibraryView.swift:115`
+- PlayShare.Row: `Core/Models/PlayShare.swift:7`
+- PlayedStats: `Core/Stats/PlayStats.swift:5`
+- SongStats: `Core/Stats/PlayStats.swift:64`
+- SoundMatch: `Backend/Albums/SoundMatch.swift:242`
+- SoundMatch.Audio: `Backend/Albums/SoundMatch.swift:11`
+- StatsDay: `Core/Stats/PlayStats.swift:103`
+- StereoAudio: `Backend/Clean/CleanAudio.swift:12`
+- TrackerRules: `Core/Tracker/TrackerRules+Text.swift:20`
+- WeeklyRecapData.Album: `Core/Stats/WeeklyRecapData.swift:9`
 
 ### seen (3 types)
 
@@ -937,7 +997,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenLaunch: `Debug/ScreenLaunch.swift:54`
 - ScreenPictures: `Debug/ScreenPictures.swift:23`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:9`
-- SocialListening: `Views/Social/SocialProfile.swift:311`
+- SocialListening: `Views/Social/SocialProfile.swift:312`
 - StatsDay: `Core/Stats/PlayStats.swift:101`
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:12`
 - TourController: `Views/Onboarding/Tour.swift:119`
@@ -962,7 +1022,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:29`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:896`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:902`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:54`

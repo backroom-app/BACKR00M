@@ -3,7 +3,6 @@ import SwiftUI
 struct AlbumEditCart {
     let onEdit: () -> Void
     let onArtwork: () -> Void
-    let onMerge: () -> Void
     var editingCover = false
     var onChoosePhoto: () -> Void = {}
     var onPasteCover: () -> Void = {}
@@ -17,7 +16,7 @@ struct AlbumEditCart {
     var onUpload: (() -> Void)? = nil
 
     static func drop(onEdit: @escaping () -> Void, onUpload: @escaping () -> Void) -> AlbumEditCart {
-        AlbumEditCart(onEdit: onEdit, onArtwork: {}, onMerge: {}, startsOnEditSide: true, onUpload: onUpload)
+        AlbumEditCart(onEdit: onEdit, onArtwork: {}, startsOnEditSide: true, onUpload: onUpload)
     }
 }
 

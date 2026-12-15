@@ -7,7 +7,7 @@ create=$app/Views/Create/CreateView.swift
 album=$app/Views/Album/AlbumDetailView+Wheel.swift
 pieces=$app/Views/Album/AlbumEditPieces.swift
 wheel=$app/Views/Album/AlbumActionRow.swift
-need $create 'editCart: AlbumEditCart\(onEdit: \{ editing = true \}, onArtwork: \{\}, onMerge: \{\}, onUpload: pickFiles\)' "your own drop gets the button wheel, its edit side uploads into the drop"
+need $create 'editCart: AlbumEditCart\(onEdit: \{ editing = true \}, onArtwork: \{\}, onUpload: pickFiles\)' "your own drop gets the button wheel, its edit side uploads into the drop"
 grep -q 'startsOnEditSide' $create && { print -r -- "FAIL your own drop's wheel opens on its Play side (owner, Dec 15: it only showed Share and Edit)"; fail=1 }
 need $create 'onShareAlbum: share,' "your own drop's Share sits in the top bar and shares, it never opens Files (owner, Dec 15)"
 need $album 'else if let editCart, hasThirdButton \|\| editCart\.onUpload != nil \{' "a drop shows the wheel even with no third button"

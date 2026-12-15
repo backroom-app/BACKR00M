@@ -898,7 +898,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryPins: `Views/Library/LibraryPins.swift:21`
 - ListeningSession: `Core/History/ListeningSession.swift:49`
 - Locked: `Backend/Work/Locked.swift:14`
-- ModuleMoves: `Core/Modules/ModuleMoves.swift:39`
+- ModuleMoves: `Core/Modules/ModuleMoves.swift:40`
 - NowPlayingHost: `Views/NowPlaying/NowPlayingHost.swift:19`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:25`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:97`
@@ -917,7 +917,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### drop (2 types)
 
-- AlbumEditCart: `Views/Album/AlbumEditPieces.swift:19`
+- AlbumEditCart: `Views/Album/AlbumEditPieces.swift:18`
 - LibraryPins: `Views/Library/LibraryPins.swift:62`
 
 ### earlier (2 types)
@@ -1150,19 +1150,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:255`
 - PinnedTile: `Views/Library/LibraryHome.swift:328`
 
-### onMerge (2 types)
-
-- AlbumEditCart: `Views/Album/AlbumEditPieces.swift:6`
-- ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:83`
-
 ### onMoveSong (2 types)
 
-- AlbumEditCart: `Views/Album/AlbumEditPieces.swift:16`
+- AlbumEditCart: `Views/Album/AlbumEditPieces.swift:15`
 - SongListPage: `Views/Library/SongListPage.swift:9`
 
 ### onReorder (3 types)
 
-- AlbumEditCart: `Views/Album/AlbumEditPieces.swift:14`
+- AlbumEditCart: `Views/Album/AlbumEditPieces.swift:13`
 - ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:82`
 - SongListPage: `Views/Library/SongListPage.swift:11`
 
@@ -1269,7 +1264,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryChunks: `Backend/History/HistoryChunks.swift:64`
 - ImageStore: `Backend/Artwork/ImageStore.swift:204`
 - LibraryState: `Backend/State/LibraryStateFiles.swift:17`
-- ModuleEngine: `Backend/Modules/ModuleEngine.swift:454`
+- ModuleEngine: `Backend/Modules/ModuleEngine.swift:455`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:49`
 - OwnCopies: `Backend/Downloads/OwnCopies.swift:26`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:54`
@@ -1293,12 +1288,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - DragEdgeScroller.Probe: `Views/Library/LibraryAlbumOrdering.swift:297`
 - DragEdgeScroller.ProbeView: `Views/Library/LibraryAlbumOrdering.swift:309`
 
-### seconds (12 types)
+### seconds (13 types)
 
 - AlbumStats: `Core/Stats/PlayStats.swift:73`
 - ArtistStats: `Core/Stats/PlayStats.swift:57`
 - BarWatch.Move: `Core/Shared/BarMotion.swift:44`
 - HomeScrollFade: `Views/Library/LibraryView.swift:115`
+- PlayShare.Row: `Core/Models/PlayShare.swift:7`
 - PlayedStats: `Core/Stats/PlayStats.swift:5`
 - SongStats: `Core/Stats/PlayStats.swift:64`
 - SoundMatch: `Backend/Albums/SoundMatch.swift:242`
@@ -1383,7 +1379,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - PictureCardLook: `Views/Shared/PictureCardLooks.swift:6`
 - ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:81`
-- SocialFlow: `Views/Social/SocialProfile.swift:913`
+- SocialFlow: `Views/Social/SocialProfile.swift:925`
 
 ### stop (8 types)
 
@@ -1414,7 +1410,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PictureCardLook: `Views/Shared/PictureCardLooks.swift:9`
 - SettingsArtRow: `Views/Settings/SettingRow.swift:54`
 - SettingsSongRow: `Views/Settings/SettingRow.swift:23`
-- SocialPageTitle: `Views/Social/SocialProfile.swift:679`
+- SocialPageTitle: `Views/Social/SocialProfile.swift:691`
 - TrackerRules: `Backend/Tracker/TrackerRules.swift:19`
 
 ### titleOnly (3 types)

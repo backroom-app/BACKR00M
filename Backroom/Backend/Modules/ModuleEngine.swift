@@ -448,6 +448,7 @@ final class ModuleEngine {
         if has("applePage") || has("ampGet") { capabilities.append("web") }
         if has("resolveLinks") { capabilities.append("tracker") }
         if has("getArtistBio") { capabilities.append("artistBio") }
+        if has("getDescription") { capabilities.append("description") }
         return capabilities
     }
 

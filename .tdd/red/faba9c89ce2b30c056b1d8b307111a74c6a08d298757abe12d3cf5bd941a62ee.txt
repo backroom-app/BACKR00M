@@ -1,0 +1,13 @@
+test: scripts/tests/album-edit-no-merge.test.sh
+time: 2026-12-15T15:33:45Z
+tree: 9316452a5c47f39d43224aeb1d4769ed02dc5398
+exit: 1
+failure:
+the album page offers no Merge (owner, Dec 15: merging moved to Library):
+/home/user/BACKR00M/Backroom/Views/Album/AlbumDetailView+DockFlight.swift:45:                    docked(2, TopBarButton(systemName: "arrow.triangle.merge", label: "Merge", action: editCart.onMerge))
+/home/user/BACKR00M/Backroom/Views/Album/AlbumDetailView+DockFlight.swift:109:            default: Image(icon: "arrow.triangle.merge")
+/home/user/BACKR00M/Backroom/Views/Album/AlbumDetailView+Wheel.swift:68:                         right: AnyView(CircleActionButton(icon: "arrow.triangle.merge", action: editCart.onMerge).hiddenWhile(hide)),
+/home/user/BACKR00M/Backroom/Views/Album/AlbumEditPieces.swift:6:    let onMerge: () -> Void
+/home/user/BACKR00M/Backroom/Views/Album/AlbumEditPieces.swift:20:        AlbumEditCart(onEdit: onEdit, onArtwork: {}, onMerge: {}, startsOnEditSide: true, onUpload: onUpload)
+/home/user/BACKR00M/Backroom/Views/Album/LocalAlbumView.swift:394:                onMerge: { showMergeAlbumSheet = true },
+/home/user/BACKR00M/Backroom/Views/Album/LocalAlbumView.swift:520:            AlbumMergerSheet(sourceAlbum: currentAlbum)
