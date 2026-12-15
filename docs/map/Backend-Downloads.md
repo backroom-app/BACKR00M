@@ -225,7 +225,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongLoudness: `Backend/Playback/SongLoudness.swift:59`
 - TrackerLinks: `Backend/Tracker/TrackerLinks.swift:21`
 
-### start (24 types)
+### start (25 types)
 
 - AlbumDockPath: `Core/Album/AlbumDockPath.swift:4`
 - AlbumLandingMeter: `Views/Album/AlbumDrawClock.swift:105`
@@ -244,13 +244,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - NetworkPath: `Backend/Playback/NetworkPath.swift:51`
 - PageSlide: `Views/Shared/PageSwipeLanding.swift:6`
 - PlaySession: `Core/History/PlaySessions.swift:7`
+- PushDevices: `Backend/Support/PushDevices.swift:18`
 - ScreenLaunch: `Debug/ScreenLaunch.swift:54`
 - ScreenPictures: `Debug/ScreenPictures.swift:23`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:9`
 - SocialListening: `Views/Social/SocialProfile.swift:311`
 - StatsDay: `Core/Stats/PlayStats.swift:101`
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:12`
-- TourController: `Views/Onboarding/Tour.swift:106`
+- TourController: `Views/Onboarding/Tour.swift:119`
 
 ### status (8 types)
 

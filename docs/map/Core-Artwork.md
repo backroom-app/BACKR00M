@@ -295,7 +295,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### dimmed (3 types)
 
-- ArtworkView: `Views/Shared/ArtworkView.swift:146`
+- ArtworkView: `Views/Shared/ArtworkView.swift:172`
 - SongCover.Shown: `Core/Artwork/SongCover.swift:12`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:143`
 
@@ -449,9 +449,9 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1151`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
-- ArtworkView: `Views/Shared/ArtworkView.swift:143`
+- ArtworkView: `Views/Shared/ArtworkView.swift:169`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`
-- BigIcon: `Views/Shared/HandIcons.swift:38`
+- BigIcon: `Views/Shared/HandIcons.swift:40`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:4`
 - FittedMarquee: `Views/Library/LibraryListsView.swift:297`

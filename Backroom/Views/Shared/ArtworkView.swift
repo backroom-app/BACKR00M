@@ -125,6 +125,32 @@ extension View {
         let side = max(width, height)
         return frame(width: width, height: height)
             .clipShape(RoundedRectangle(cornerRadius: Picture.corner(side, fit), style: .continuous))
+            .overlay { GlassRim(corner: Picture.corner(side, fit)) }
+    }
+}
+
+struct GlassRim: View {
+    let corner: CGFloat
+
+    var body: some View {
+        Color.clear
+            .glassEffect(.clear, in: RoundedRectangle(cornerRadius: corner, style: .continuous))
+            .mask { GlassRimRing(corner: corner, width: Design.Shared.pictureGlassRim).fill(style: FillStyle(eoFill: true)) }
+            .allowsHitTesting(false)
+    }
+}
+
+struct GlassRimRing: Shape {
+    let corner: CGFloat
+    let width: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        var path = RoundedRectangle(cornerRadius: corner, style: .continuous).path(in: rect)
+        let inner = rect.insetBy(dx: width, dy: width)
+        if inner.width > 0, inner.height > 0 {
+            path.addPath(RoundedRectangle(cornerRadius: max(0, corner - width), style: .continuous).path(in: inner))
+        }
+        return path
     }
 }
 
@@ -315,9 +341,6 @@ enum ArtworkLoader {
             let w = s.width * m, h = s.height * m
             src.draw(in: CGRect(x: (px - w) / 2, y: (px - h) / 2, width: w, height: h),
                      blendMode: .normal, alpha: alpha)
-            path.lineWidth = line
-            UIColor.white.withAlphaComponent(0.05).setStroke()
-            path.stroke()
         }
         return baked
     }
@@ -347,9 +370,6 @@ enum ArtworkLoader {
                 let s = px * 0.3
                 glyph.draw(in: CGRect(x: (px - s) / 2, y: (px - s) / 2, width: s, height: s))
             }
-            path.lineWidth = line
-            UIColor.white.withAlphaComponent(0.05).setStroke()
-            path.stroke()
         }
         return baked
     }()

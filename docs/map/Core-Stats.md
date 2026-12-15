@@ -255,6 +255,34 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:85`
 - StatsDay: `Core/Stats/PlayStats.swift:105`
 
+### artist (25 types)
+
+- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:45`
+- AlbumSortKeys: `Core/Library/AlbumOrder.swift:115`
+- AppleCardsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:97`
+- AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:251`
+- ArtistCatalogView: `Views/Trackers/ArtistCatalogView.swift:13`
+- ArtworkGridTile: `Views/Shared/StatsLook.swift:241`
+- DescriptionLookup: `Backend/Search/DescriptionLookup.swift:26`
+- ImportedSong: `Core/Import/LibraryImportFile.swift:5`
+- LibraryFirstScreen.Tile: `Backend/Library/LibraryFirstScreen.swift:9`
+- OnlineArtistView: `Views/Artist/OnlineArtistView.swift:17`
+- PastRecap: `Core/Stats/WeeklyRecapNotice.swift:27`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:865`
+- PlaySessions.Key: `Core/History/PlaySessions.swift:27`
+- RecordingPick.Song: `Core/Search/CatalogIdentity.swift:273`
+- ScrobbleItem: `Core/Models/MusicModels.swift:181`
+- SearchLead.ShelfAlbum: `Core/Search/SearchLead.swift:7`
+- SessionFilters: `Views/History/SessionsHeader.swift:4`
+- SocialFriends.Listen: `Backend/Create/SocialFriends.swift:85`
+- SocialFriends.Song: `Backend/Create/SocialFriends.swift:6`
+- SocialListenersPage: `Views/Social/SocialProfile.swift:819`
+- SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:746`
+- SocialSong: `Views/Social/SocialSample.swift:20`
+- SongShown: `Core/SongState/SongState.swift:33`
+- TrackDestination: `Views/NowPlaying/TrackDestination.swift:44`
+- VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:126`
+
 ### artistName (13 types)
 
 - AlbumStats: `Core/Stats/PlayStats.swift:70`
@@ -344,11 +372,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayFailureReport: `Core/Playback/PlainReason.swift:6`
 - WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:7`
 
-### of (11 types)
+### of (10 types)
 
 - ArtistAlbumGroup: `Views/Library/LocalArtistCatalogView.swift:19`
 - BoxRowPlace: `Views/Shared/ArtworkView.swift:6`
-- CommentSource: `Core/Comments/CommentWire.swift:14`
 - CoverShade: `Core/Library/AlbumOrder.swift:73`
 - DownloadFailure: `Core/Downloads/DownloadJobSnapshot.swift:7`
 - InitialLetter: `Core/Shared/InitialLetter.swift:6`
@@ -377,7 +404,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:118`
 - ListeningSession: `Core/History/ListeningSession.swift:41`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:28`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:864`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:866`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:14`
 - PlaySession: `Core/History/PlaySessions.swift:6`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:23`
@@ -411,7 +438,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StereoAudio: `Backend/Clean/CleanAudio.swift:12`
 - TrackerRules: `Core/Tracker/TrackerRules+Text.swift:20`
 
-### start (24 types)
+### start (25 types)
 
 - AlbumDockPath: `Core/Album/AlbumDockPath.swift:4`
 - AlbumLandingMeter: `Views/Album/AlbumDrawClock.swift:105`
@@ -430,13 +457,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - NetworkPath: `Backend/Playback/NetworkPath.swift:51`
 - PageSlide: `Views/Shared/PageSwipeLanding.swift:6`
 - PlaySession: `Core/History/PlaySessions.swift:7`
+- PushDevices: `Backend/Support/PushDevices.swift:18`
 - ScreenLaunch: `Debug/ScreenLaunch.swift:54`
 - ScreenPictures: `Debug/ScreenPictures.swift:23`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:9`
 - SocialListening: `Views/Social/SocialProfile.swift:311`
 - StatsDay: `Core/Stats/PlayStats.swift:101`
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:12`
-- TourController: `Views/Onboarding/Tour.swift:106`
+- TourController: `Views/Onboarding/Tour.swift:119`
 
 ### summary (5 types)
 
@@ -456,7 +484,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:29`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:865`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:867`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:35`
@@ -466,8 +494,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialReaction: `Views/Social/SocialSample.swift:47`
 - SocialRecap: `Views/Social/SocialSample.swift:77`
 - SongComment: `Views/NowPlaying/SongComments.swift:12`
-- SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:88`
-- SongCommentMoment: `Views/NowPlaying/SongComments.swift:59`
+- SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:87`
+- SongCommentMoment: `Views/NowPlaying/SongComments.swift:51`
 
 ### track (15 types)
 

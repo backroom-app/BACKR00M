@@ -5,5 +5,17 @@ extension View {
         let side = max(width, height)
         return frame(width: width, height: height)
             .clipShape(RoundedRectangle(cornerRadius: Picture.corner(side, fit), style: .continuous))
+            .overlay { GlassRim(corner: Picture.corner(side, fit)) }
+    }
+}
+
+struct GlassRim: View {
+    let corner: CGFloat
+
+    var body: some View {
+        Color.clear
+            .glassEffect(.clear, in: RoundedRectangle(cornerRadius: corner, style: .continuous))
+            .mask { GlassRimRing(corner: corner, width: Design.Shared.pictureGlassRim).fill(style: FillStyle(eoFill: true)) }
+            .allowsHitTesting(false)
     }
 }

@@ -19,6 +19,8 @@ struct HomeExploreView: View {
     @State private var query = ""
     @State private var showSettings = false
     @State private var loads = Newest()
+    @State private var zoomGrid = AlbumZoomGrid()
+    @State private var pushed: Artist?
 
     private var matches: [Artist] {
         query.trimmingCharacters(in: .whitespaces).isEmpty
@@ -51,21 +53,18 @@ struct HomeExploreView: View {
                 }
             }
             .background(Color.black)
-            .navigationTitle("Trackers")
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search artists")
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    SettingsTopBarButton { showSettings = true }
-                }
+            .fadingTitleBar("Trackers") { _ in
+                SettingsTopBarButton { showSettings = true }
             }
-            .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
             .hidesToolbarBackground()
             .navigationDestination(isPresented: $showSettings) {
                 BackendSettingsView()
             }
-            .navigationDestination(for: Artist.self) { artist in
+            .navigationDestination(item: $pushed) { artist in
                 ArtistCatalogView(artist: artist)
             }
+            .albumZoomProbe(zoomGrid)
             .task { await load() }
             .onChange(of: modules.installed.map(\.moduleID)) {
                 artists = []
@@ -92,11 +91,11 @@ struct HomeExploreView: View {
                         .padding(.top, Design.Trackers.exploreSectionTop)
                     TileGridView {
                         ForEach(matches) { artist in
-                            NavigationLink(value: artist) {
-                                ArtistCard(artist: artist, imageURL: TrackerAPI.shared.artistImageURL(for: artist))
-                            }
-                            .buttonStyle(.plain)
-                            .contextMenu { ArtistMenu(name: artist.baseName, from: .tracker(artist)) }
+                            ArtistCard(artist: artist, imageURL: TrackerAPI.shared.artistImageURL(for: artist), zoomGrid: zoomGrid)
+                                .contentShape(Rectangle())
+                                .onTapGesture { open(artist) }
+                                .accessibilityAddTraits(.isButton)
+                                .contextMenu { ArtistMenu(name: artist.baseName, from: .tracker(artist)) }
                             .plainMenuTint()
                         }
                     }
@@ -104,6 +103,11 @@ struct HomeExploreView: View {
             }
             .padding(.bottom, Design.Trackers.scrollBottom)
         }
+    }
+
+    private func open(_ artist: Artist) {
+        guard zoomGrid.canCover else { pushed = artist; return }
+        zoomGrid.open(id: ArtistCard.zoomID(artist), title: artist.name, page: ArtistCatalogView(artist: artist))
     }
 
     private func sectionHeader(_ text: String) -> some View {
@@ -143,11 +147,15 @@ struct HomeExploreView: View {
 private struct ArtistCard: View {
     let artist: Artist
     let imageURL: URL?
+    let zoomGrid: AlbumZoomGrid
+
+    static func zoomID(_ artist: Artist) -> String { "tracker-artist-" + artist.id }
 
     var body: some View {
         let side = TileGrid.side()
         GridTile(title: artist.name, subtitle: artist.isLinkWorking ? "Links work" : "Links partial", side: side) {
             ArtworkView(url: imageURL, size: side)
+                .albumZoomAnchor(id: Self.zoomID(artist), in: zoomGrid, side: side)
         } badge: {
             if artist.isBest {
                 Image(icon: "star.fill")

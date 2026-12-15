@@ -1,8 +1,8 @@
 # Views-Create
 
-Folder `Backroom/Views/Create`: 2 files, 3 types, 4 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Views/Create`: 2 files, 3 types, 5 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (8), Core-Shared (7), Backend-Create (5), Views-Album (3), Backend-Playback (2), Core-Create (2), Backend-Search (1), Backend-Settings (1), Core-Models (1), Views-Onboarding (1).
+Uses types from: Views-Shared (10), Core-Shared (9), Backend-Create (5), Views-Album (5), Backend-Playback (2), Backend-Search (2), Core-Create (2), Backend-Settings (1), Core-Models (1), Views-Onboarding (1), Views-Settings (1).
 
 Its types are used from: App (1), Views-Settings (1).
 
@@ -15,13 +15,13 @@ Its types are used from: App (1), Views-Settings (1).
 
 ### AppleSignInFlag (enum)
 
-Declared: `Views/Create/CreateView.swift:20`
+Declared: `Views/Create/CreateView.swift:21`
 
 Used by: no other file.
 
-Uses: AlbumDetailView, AlbumMenuAction, AlbumPresentation, ArtworkView, CreateService, CreateService.AuthAction, CreateService.Drop, CreateView, Design, Design.Corner, Design.Create, Design.Space, Design.TextSize, DropUpload, EmailCode, FilePicker, IconBox, LegalAgreementText, MediaItem, ModSettings, MusicBackend, Notice, OwnAvatar, Palette, PausingClock, ReportSheet, SolidGlassButtonStyle, StartPlayback, TopBarMenu, TrailingSwipeMarker.View
+Uses: AlbumDetailView, AlbumEditCart, AlbumMenuAction, AlbumPresentation, AlbumZoomGrid, ArtworkView, AudioImportPicker, CreateService, CreateService.AuthAction, CreateService.Drop, CreateView, Design, Design.Corner, Design.Create, Design.List, Design.Space, Design.TextSize, DropUpload, EmailCode, FilePicker, IconBox, LegalAgreementText, MediaItem, ModSettings, MusicBackend, Notice, OwnAvatar, Palette, PausingClock, ReportSheet, SearchService.Section, ShareKit, ShareText, SheetBottomStack, SolidGlassButtonStyle, StartPlayback, TopBarMenu, TrailingSwipeMarker.View
 
-- `static let enabled` (Views/Create/CreateView.swift:21)
+- `static let enabled` (Views/Create/CreateView.swift:22)
 
 ### CreateView (struct)
 
@@ -29,9 +29,10 @@ Declared: `Views/Create/CreateView.swift:9`
 
 Used by 2 files: `App/ContentView.swift` 1, `Views/Settings/BackendSettingsView.swift` 1
 
-Uses: AlbumDetailView, AlbumMenuAction, AlbumPresentation, AppleSignInFlag, ArtworkView, CreateService, CreateService.AuthAction, CreateService.Drop, Design, Design.Corner, Design.Create, Design.Space, Design.TextSize, DropUpload, EmailCode, FilePicker, IconBox, LegalAgreementText, MediaItem, ModSettings, MusicBackend, Notice, OwnAvatar, Palette, PausingClock, ReportSheet, SolidGlassButtonStyle, StartPlayback, TopBarMenu, TrailingSwipeMarker.View
+Uses: AlbumDetailView, AlbumEditCart, AlbumMenuAction, AlbumPresentation, AlbumZoomGrid, AppleSignInFlag, ArtworkView, AudioImportPicker, CreateService, CreateService.AuthAction, CreateService.Drop, Design, Design.Corner, Design.Create, Design.List, Design.Space, Design.TextSize, DropUpload, EmailCode, FilePicker, IconBox, LegalAgreementText, MediaItem, ModSettings, MusicBackend, Notice, OwnAvatar, Palette, PausingClock, ReportSheet, SearchService.Section, ShareKit, ShareText, SheetBottomStack, SolidGlassButtonStyle, StartPlayback, TopBarMenu, TrailingSwipeMarker.View
 
-- `var body: some View` (Views/Create/CreateView.swift:12)
+- `var inSheet` (Views/Create/CreateView.swift:10)
+- `var body: some View` (Views/Create/CreateView.swift:13)
 
 ### ReportSheet (struct)
 
@@ -48,9 +49,9 @@ Uses: CreateService, Notice, SearchService.Section, TrailingSwipeMarker.View
 
 ### DropUpload (from Core-Create)
 
-Extended in: `Views/Create/CreateView.swift:491`
+Extended in: `Views/Create/CreateView.swift:507`
 
-- `static let types: [UTType]` (Views/Create/CreateView.swift:492)
+- `static let types: [UTType]` (Views/Create/CreateView.swift:508)
 
 ## Same name in several places
 
@@ -58,7 +59,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### enabled (8 types)
 
-- AppleSignInFlag: `Views/Create/CreateView.swift:21`
+- AppleSignInFlag: `Views/Create/CreateView.swift:22`
 - DotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:58`
 - LaunchHooks: `Debug/LaunchHooks.swift:17`
 - MiniBarTipAnchor: `Views/Onboarding/Tips.swift:388`
@@ -66,6 +67,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongComments: `Views/NowPlaying/SongComments.swift:79`, `Views/NowPlaying/SongComments.swift:81`
 - SwipePager: `Views/Shared/SwipePager.swift:22`
 - TransitionFrameCapture: `Views/NowPlaying/TransitionFrameCapture.swift:17`
+
+### inSheet (2 types)
+
+- CreateView: `Views/Create/CreateView.swift:10`
+- DuplicateOverview: `Views/QueueTab/DuplicatesView.swift:56`
 
 ### track (15 types)
 

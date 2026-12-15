@@ -1,15 +1,16 @@
 # Core-Support
 
-Folder `Backroom/Core/Support`: 4 files, 11 types, 32 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Support`: 5 files, 12 types, 36 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Library (1).
 
-Its types are used from: Backend-Search (7), Debug (6), Backend-Artwork (5), Backend-Modules (3), Backend-Playback (3), Views-Artist (2), Views-Social (2), Backend-Downloads (1), Backend-Tracker (1), Core-Search (1), Core-Tracker (1), Views-Search (1), Views-Shared (1), Views-Stats (1).
+Its types are used from: Backend-Search (7), Debug (6), Backend-Artwork (5), Backend-Modules (3), Backend-Playback (3), Backend-Support (2), Views-Artist (2), Views-Social (2), App (1), Backend-Downloads (1), Backend-Tracker (1), Core-Search (1), Core-Tracker (1), Views-Search (1), Views-Shared (1), Views-Stats (1).
 
 ## Files
 
 - `Core/Support/AddressCheck.swift`: AddressCheck
 - `Core/Support/NamedScreen.swift`: NamedScreen, ScreenAction, ScreenCondition, ScreenMark, ScreenRoute, ScreenSettle, ScreenSettle.Answer, ScreenSettle.Tick
+- `Core/Support/PushRules.swift`: PushRules
 - `Core/Support/SafeLog.swift`: SafeLog
 - `Core/Support/TagText.swift`: MediaItem (extension), TagText
 
@@ -46,11 +47,22 @@ Cases: terms, libraryEmpty, social, settings, inbox
 - `static func readyLine(name: String, top: Double, scale: Double) -> String` (Core/Support/NamedScreen.swift:68)
 - `static func failLine(name: String, reason: String, facts: String) -> String` (Core/Support/NamedScreen.swift:72)
 
+### PushRules (enum)
+
+Declared: `Core/Support/PushRules.swift:3`
+
+Used by 2 files: `App/BackroomAppDelegate.swift` 1, `Backend/Support/PushDevices.swift` 2
+
+- `static let recapKind` (Core/Support/PushRules.swift:4)
+- `static func hex(_ bytes: [UInt8]) -> String` (Core/Support/PushRules.swift:6)
+- `static func opensRecap(_ info: [AnyHashable: Any]) -> Bool` (Core/Support/PushRules.swift:13)
+- `static func sandbox(debug: Bool, receiptName: String?) -> Bool` (Core/Support/PushRules.swift:19)
+
 ### SafeLog (enum)
 
 Declared: `Core/Support/SafeLog.swift:3`
 
-Used by 10 files: `Backend/Downloads/Downloads.swift` 1, `Backend/Modules/ModuleRegistry.swift` 2, `Backend/Modules/ModuleSearchFanout.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 6, `Backend/Playback/StreamAssetLoader.swift` 2, `Backend/Search/AppleStoreLookup.swift` 1, `Backend/Search/PlaybackResolver.swift` 1, `Views/Social/SocialProfile.swift` 1, `Views/Social/SocialSettings.swift` 2, `Views/Stats/RadioView.swift` 1
+Used by 11 files: `Backend/Downloads/Downloads.swift` 1, `Backend/Modules/ModuleRegistry.swift` 2, `Backend/Modules/ModuleSearchFanout.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 6, `Backend/Playback/StreamAssetLoader.swift` 2, `Backend/Search/AppleStoreLookup.swift` 1, `Backend/Search/PlaybackResolver.swift` 1, `Backend/Support/PushDevices.swift` 2, `Views/Social/SocialProfile.swift` 1, `Views/Social/SocialSettings.swift` 2, `Views/Stats/RadioView.swift` 1
 
 - `static func error(_ error: Error) -> String` (Core/Support/SafeLog.swift:4)
 
@@ -186,6 +198,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:391`
 - ScreenSettle.Tick: `Core/Support/NamedScreen.swift:111`
 
+### hex (3 types)
+
+- ModuleOrigin: `Core/Modules/ModuleMoves.swift:50`
+- PushRules: `Core/Support/PushRules.swift:6`
+- Sequence: `Core/Shared/Hex.swift:4`
+
 ### homePage (2 types)
 
 - LaunchHooks: `Debug/LaunchHooks.swift:68`
@@ -227,13 +245,18 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenSettle: `Core/Support/NamedScreen.swift:155`
 - SoundCloudLibrary.Page: `Core/Import/WebSession/SoundCloudLibrary.swift:11`
 - SpotifyLibrary.Page: `Core/Import/WebSession/SpotifyLibrary.swift:11`
-- TourController: `Views/Onboarding/Tour.swift:116`
+- TourController: `Views/Onboarding/Tour.swift:129`
 - YouTubeMusicLibrary.Page: `Core/Import/WebSession/YouTubeMusicLibrary.swift:11`
 
 ### route (2 types)
 
 - NamedScreen: `Core/Support/NamedScreen.swift:33`
 - ScreenSettle: `Core/Support/NamedScreen.swift:131`
+
+### sandbox (2 types)
+
+- PushDevices: `Backend/Support/PushDevices.swift:9`
+- PushRules: `Core/Support/PushRules.swift:19`
 
 ### target (3 types)
 
