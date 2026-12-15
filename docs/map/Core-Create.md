@@ -39,14 +39,14 @@ Used by 3 files: `Debug/CornersView.swift` 2, `Views/Shared/ShareKit.swift` 1, `
 
 ### DropUpload (enum)
 
-Declared: `Core/Create/DropUpload.swift:4`; extended: `Views/Create/CreateView.swift:491`
+Declared: `Core/Create/DropUpload.swift:4`; extended: `Views/Create/CreateView.swift:507`
 
 Used by: no other file.
 
-Uses: AlbumDetailView, AlbumMenuAction, AlbumPresentation, AppleSignInFlag, ArtworkView, CreateService, CreateService.AuthAction, CreateService.Drop, CreateView, Design, Design.Corner, Design.Create, Design.Space, Design.TextSize, EmailCode, FilePicker, IconBox, LegalAgreementText, MediaItem, ModSettings, MusicBackend, Notice, OwnAvatar, Palette, PausingClock, ReportSheet, SolidGlassButtonStyle, StartPlayback, TopBarMenu, TrailingSwipeMarker.View
+Uses: AlbumDetailView, AlbumEditCart, AlbumMenuAction, AlbumPresentation, AlbumZoomGrid, AppleSignInFlag, ArtworkView, AudioImportPicker, CreateService, CreateService.AuthAction, CreateService.Drop, CreateView, Design, Design.Corner, Design.Create, Design.List, Design.Space, Design.TextSize, EmailCode, FilePicker, IconBox, LegalAgreementText, MediaItem, ModSettings, MusicBackend, Notice, OwnAvatar, Palette, PausingClock, ReportSheet, SearchService.Section, ShareKit, ShareText, SheetBottomStack, SolidGlassButtonStyle, StartPlayback, TopBarMenu, TrailingSwipeMarker.View
 
 - `static func send(_ picked: [URL], with upload: (URL) async throws -> Void) async -> Notice?` (Core/Create/DropUpload.swift:5)
-- `static let types: [UTType]` (Views/Create/CreateView.swift:492)
+- `static let types: [UTType]` (Views/Create/CreateView.swift:508)
 
 ### EmailCode (enum)
 

@@ -2076,7 +2076,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### enabled (8 types)
 
-- AppleSignInFlag: `Views/Create/CreateView.swift:21`
+- AppleSignInFlag: `Views/Create/CreateView.swift:22`
 - DotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:58`
 - LaunchHooks: `Debug/LaunchHooks.swift:17`
 - MiniBarTipAnchor: `Views/Onboarding/Tips.swift:388`
@@ -2742,7 +2742,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
 - ArtworkView: `Views/Shared/ArtworkView.swift:143`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`
-- BigIcon: `Views/Shared/HandIcons.swift:38`
+- BigIcon: `Views/Shared/HandIcons.swift:40`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:4`
 - FittedMarquee: `Views/Library/LibraryListsView.swift:297`
