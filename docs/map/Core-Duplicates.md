@@ -135,7 +135,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryPins: `Views/Library/LibraryPins.swift:21`
 - ListeningSession: `Core/History/ListeningSession.swift:49`
 - Locked: `Backend/Work/Locked.swift:14`
-- ModuleMoves: `Core/Modules/ModuleMoves.swift:39`
+- ModuleMoves: `Core/Modules/ModuleMoves.swift:40`
 - NowPlayingHost: `Views/NowPlaying/NowPlayingHost.swift:19`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:25`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:97`
@@ -185,7 +185,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:167`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
 - Lantern: `Backend/Support/Lantern+Device.swift:129`
-- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:163`
+- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:164`
 - SilenceScans: `Backend/AudioFiles/SilenceScans.swift:45`
 - TrackerLinks: `Backend/Tracker/TrackerLinks.swift:26`
 
@@ -226,6 +226,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateFinder.Copy: `Core/Duplicates/DuplicateFinder.swift:5`
 - LyricOffsetPopoverView: `Views/Lyrics/LyricsPopovers.swift:103`
 - MCUIArtworkTile: `Views/MCUIHost/BackroomController.swift:121`
-- ModuleStreamLinks.Source: `Core/Modules/ModuleMoves.swift:144`
+- ModuleStreamLinks.Source: `Core/Modules/ModuleMoves.swift:145`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:38`
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:7`

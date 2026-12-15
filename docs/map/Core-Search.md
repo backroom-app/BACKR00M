@@ -751,7 +751,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackroomCodeSheetBody: `Views/Social/SocialProfileCode.swift:98`
 - CommentsService: `Backend/Comments/CommentsService.swift:34`
 - LegalDoc: `Views/Settings/LegalView.swift:18`
-- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:150`
+- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:151`
 - SheetSpike: `Debug/LaunchHooks.swift:400`
 - SocialLinkBar: `Views/Social/SocialProfileCode.swift:182`
 - SocialProfileCodeCard: `Views/Social/SocialProfileCode.swift:71`

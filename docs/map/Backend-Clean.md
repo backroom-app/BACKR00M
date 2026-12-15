@@ -466,7 +466,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:82`
 - LRUCache: `Core/Shared/LRUCache.swift:55`, `Core/Shared/LRUCache.swift:61`
-- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:181`
+- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:182`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:153`
 - Shelf: `Backend/Store/Cache.swift:365`, `Backend/Store/Cache.swift:373`
 - StoreDisk: `Backend/Store/StoreDisk.swift:60`

@@ -520,7 +520,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### expiry (2 types)
 
-- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:156`
+- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:157`
 - SocialFriends: `Backend/Create/SocialFriends.swift:227`
 
 ### fades (3 types)

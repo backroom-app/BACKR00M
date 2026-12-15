@@ -482,11 +482,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayerSnapshot: `Core/History/ListeningSession.swift:94`
 - SongRow: `Views/Album/AlbumSongRow.swift:17`
 
-### lyrics (3 types)
+### lyrics (4 types)
 
 - BackroomItem: `Views/MCUIHost/BackroomAccessories.swift:29`
 - BackroomToggles: `Views/MCUIHost/BackroomAccessories.swift:36`
 - LyricsService: `Backend/Lyrics/LyricsService.swift:36`
+- ModuleMoves: `Core/Modules/ModuleMoves.swift:6`
 
 ### next (10 types)
 
@@ -632,7 +633,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### storage (2 types)
 
 - BackroomLookup: `Views/MCUIHost/BackroomAccessories.swift:49`
-- ModuleOrigin: `Core/Modules/ModuleMoves.swift:58`
+- ModuleOrigin: `Core/Modules/ModuleMoves.swift:59`
 
 ### subtitle (18 types)
 
@@ -704,7 +705,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateFinder.Copy: `Core/Duplicates/DuplicateFinder.swift:5`
 - LyricOffsetPopoverView: `Views/Lyrics/LyricsPopovers.swift:103`
 - MCUIArtworkTile: `Views/MCUIHost/BackroomController.swift:121`
-- ModuleStreamLinks.Source: `Core/Modules/ModuleMoves.swift:144`
+- ModuleStreamLinks.Source: `Core/Modules/ModuleMoves.swift:145`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:38`
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:7`
 

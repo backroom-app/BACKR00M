@@ -2314,7 +2314,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### retire (2 types)
 
 - AlbumPageRetirement: `Views/Album/AlbumPageHost.swift:46`
-- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:171`
+- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:172`
 
 ### right (2 types)
 

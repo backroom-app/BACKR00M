@@ -382,7 +382,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Lantern: `Backend/Support/Lantern+Device.swift:157`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:342`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:73`
-- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:176`
+- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:177`
 - NewestAnswerByKey: `Core/Work/Newest.swift:53`
 - SilenceScans: `Backend/AudioFiles/SilenceScans.swift:53`
 - TrackerLinks: `Backend/Tracker/TrackerLinks.swift:31`
@@ -469,7 +469,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:35`
 - ModuleRegistry.FailedModule: `Backend/Modules/ModuleRegistry.swift:17`
 - ModuleSearchSection: `Backend/Modules/ModuleSearchFanout.swift:6`
-- ModuleStreamLinks.Source: `Core/Modules/ModuleMoves.swift:143`
+- ModuleStreamLinks.Source: `Core/Modules/ModuleMoves.swift:144`
 
 ### move (7 types)
 
@@ -575,7 +575,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:746`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:42`
-- ModuleOrigin: `Core/Modules/ModuleMoves.swift:85`
+- ModuleOrigin: `Core/Modules/ModuleMoves.swift:86`
 - SocialSettingsSync: `Views/Social/SocialSettings.swift:23`
 
 ### streamURL (2 types)

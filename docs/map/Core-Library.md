@@ -1413,7 +1413,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### plan (4 types)
 
 - CleanPlanner: `Core/Clean/CleanPlan.swift:42`
-- DefaultModules: `Core/Modules/DefaultModules.swift:21`
+- DefaultModules: `Core/Modules/DefaultModules.swift:23`
 - ScanDiff: `Core/Library/ScanDiff.swift:15`
 - WeeklyRecapNotice: `Core/Stats/WeeklyRecapNotice.swift:16`
 
