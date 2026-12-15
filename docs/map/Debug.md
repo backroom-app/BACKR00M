@@ -4,7 +4,7 @@ Folder `Backroom/Debug`: 16 files, 27 types, 121 members (not private). Written 
 
 Uses types from: Views-Shared (18), Views-Social (16), Backend-State (10), Backend-Work (8), Backend-Search (7), Core-Support (6), Views-Album (5), App (4), Views-NowPlaying (4), Backend-Library (3), Backend-Support (3), Core-Models (3), Views-Library (3), Core-Library (2), Core-Shared (2), Views-Settings (2), Backend-Albums (1), Backend-Playback (1), Backend-SavedData (1), Backend-Settings (1), Core-Create (1), Views-History (1), Views-Onboarding (1).
 
-Its types are used from: Views-Album (12), App (11), Views-NowPlaying (7), Views-Library (5), Backend-Library (4), Views-MCUIHost (4), Views-Onboarding (4), Views-Search (4), Views-Settings (3), Views-Stats (3), Backend-Artwork (2), Backend-Playback (2), Views-Artist (2), Views-Lyrics (2), Views-Shared (2), Backend-Albums (1), Backend-Downloads (1), Backend-Duplicates (1), Backend-Lyrics (1), Backend-SavedData (1), Backend-Search (1), Backend-State (1), Backend-Support (1), Backend-Work (1), Views-Trackers (1).
+Its types are used from: Views-Album (12), App (11), Views-NowPlaying (7), Views-Library (5), Backend-Library (4), Views-MCUIHost (4), Views-Onboarding (4), Views-Search (4), Views-Settings (3), Views-Stats (3), Backend-Artwork (2), Views-Artist (2), Views-Lyrics (2), Views-Shared (2), Backend-Albums (1), Backend-Downloads (1), Backend-Duplicates (1), Backend-Lyrics (1), Backend-SavedData (1), Backend-Search (1), Backend-State (1), Backend-Support (1), Backend-Work (1), Views-Trackers (1).
 
 ## Files
 
@@ -361,7 +361,7 @@ Uses: AlbumPresentation, AlbumQualityScanner, AppTab, AppleSearchSuggestions, De
 
 Declared: `Debug/TouchLog.swift:7`
 
-Used by 53 files: `App/BackroomApp.swift` 2, `App/ContentView.swift` 2, `Backend/Albums/AlbumQuality.swift` 1, `Backend/Artwork/ArtworkStore.swift` 1, `Backend/Artwork/ImageStore.swift` 1, `Backend/Downloads/Downloads.swift` 1, `Backend/Duplicates/DuplicateLibrary.swift` 6, `Backend/Library/DatabaseStore.swift` 1, `Backend/Library/MediaLibrary.swift` 6, `Backend/Library/MusicFolderWatch.swift` 1, `Backend/Library/OfflineDownloadManager.swift` 2, `Backend/Lyrics/LyricsService.swift` 3, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 2, `Backend/Playback/PlaybackCoordinator.swift` 2, `Backend/SavedData/SavedFile.swift` 3, `Backend/Search/PlaybackResolver.swift` 2, `Backend/State/LibraryState.swift` 3, `Backend/Support/Lantern+Device.swift` 1, `Backend/Work/Work.swift` 1, `Debug/FrameHitchMeter.swift` 2, `Debug/FreezeLog.swift` 2, `Debug/HiddenNamesLog.swift` 1, `Views/Album/AlbumActionRow.swift` 1, `Views/Album/AlbumDetailView.swift` 2, `Views/Album/AlbumDrawClock.swift` 4, `Views/Album/AlbumLight.swift` 1, `Views/Album/AlbumPageHost.swift` 6, `Views/Album/AlbumRowDownloads.swift` 1, `Views/Album/AlbumZoomPush.swift` 18, `Views/Album/LocalAlbumView.swift` 6, `Views/Album/OnlineAlbumView.swift` 2, `Views/Album/ZoomCoverHost.swift` 1, `Views/Artist/LocalArtistSections.swift` 1, `Views/Artist/OnlineArtistView.swift` 1, `Views/Library/LibraryAlbumOrdering.swift` 4, `Views/Library/LibraryHome.swift` 3, `Views/Library/LibraryJump.swift` 1, `Views/Library/LibraryView.swift` 4, `Views/Lyrics/LyricsPane.swift` 8, `Views/MCUIHost/BackroomAccessories.swift` 3, `Views/MCUIHost/BackroomController.swift` 5, `Views/MCUIHost/MCUIFeed.swift` 6, `Views/MCUIHost/MCUIMount.swift` 14, `Views/NowPlaying/LNPopupSkipInstaller.swift` 4, `Views/NowPlaying/PopupBar.swift` 1, `Views/Onboarding/Tips.swift` 2, `Views/Search/PullDownToOpen.swift` 12, `Views/Search/SearchView.swift` 19, `Views/Shared/HandIcons.swift` 1, `Views/Stats/HorizontalPageSwipe.swift` 4, `Views/Stats/RadioView.swift` 1, `Views/Stats/StatsPageDots.swift` 1, `Views/Trackers/ArtistCatalogRegroup.swift` 1
+Used by 51 files: `App/BackroomApp.swift` 2, `App/ContentView.swift` 2, `Backend/Albums/AlbumQuality.swift` 1, `Backend/Artwork/ArtworkStore.swift` 1, `Backend/Artwork/ImageStore.swift` 1, `Backend/Downloads/Downloads.swift` 1, `Backend/Duplicates/DuplicateLibrary.swift` 6, `Backend/Library/DatabaseStore.swift` 1, `Backend/Library/MediaLibrary.swift` 6, `Backend/Library/MusicFolderWatch.swift` 1, `Backend/Library/OfflineDownloadManager.swift` 2, `Backend/Lyrics/LyricsService.swift` 3, `Backend/SavedData/SavedFile.swift` 3, `Backend/Search/PlaybackResolver.swift` 2, `Backend/State/LibraryState.swift` 3, `Backend/Support/Lantern+Device.swift` 1, `Backend/Work/Work.swift` 1, `Debug/FrameHitchMeter.swift` 2, `Debug/FreezeLog.swift` 2, `Debug/HiddenNamesLog.swift` 1, `Views/Album/AlbumActionRow.swift` 1, `Views/Album/AlbumDetailView.swift` 2, `Views/Album/AlbumDrawClock.swift` 4, `Views/Album/AlbumLight.swift` 1, `Views/Album/AlbumPageHost.swift` 6, `Views/Album/AlbumRowDownloads.swift` 1, `Views/Album/AlbumZoomPush.swift` 18, `Views/Album/LocalAlbumView.swift` 6, `Views/Album/OnlineAlbumView.swift` 2, `Views/Album/ZoomCoverHost.swift` 1, `Views/Artist/LocalArtistSections.swift` 1, `Views/Artist/OnlineArtistView.swift` 1, `Views/Library/LibraryAlbumOrdering.swift` 4, `Views/Library/LibraryHome.swift` 3, `Views/Library/LibraryJump.swift` 1, `Views/Library/LibraryView.swift` 4, `Views/Lyrics/LyricsPane.swift` 8, `Views/MCUIHost/BackroomAccessories.swift` 3, `Views/MCUIHost/BackroomController.swift` 5, `Views/MCUIHost/MCUIFeed.swift` 6, `Views/MCUIHost/MCUIMount.swift` 14, `Views/NowPlaying/LNPopupSkipInstaller.swift` 4, `Views/NowPlaying/PopupBar.swift` 1, `Views/Onboarding/Tips.swift` 2, `Views/Search/PullDownToOpen.swift` 12, `Views/Search/SearchView.swift` 19, `Views/Shared/HandIcons.swift` 1, `Views/Stats/HorizontalPageSwipe.swift` 4, `Views/Stats/RadioView.swift` 1, `Views/Stats/StatsPageDots.swift` 1, `Views/Trackers/ArtistCatalogRegroup.swift` 1
 
 Uses: BuildStamp, LastTouch, Locked, TouchLogProbe, TouchlessRepresentable, TouchlessView
 
@@ -488,8 +488,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
 - SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
 - Shelf: `Backend/Store/Cache.swift:377`
-- ShowAllButton: `Views/History/HistoryPieces.swift:71`
-- SongComments: `Views/NowPlaying/SongComments.swift:94`
+- ShowAllButton: `Views/History/HistoryPieces.swift:68`
+- SongComments: `Views/NowPlaying/SongComments.swift:111`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:6`
 - StereoAudio: `Backend/Clean/CleanAudio.swift:11`
 - SwipePager: `Views/Shared/SwipePager.swift:19`
@@ -528,7 +528,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LaunchHooks: `Debug/LaunchHooks.swift:17`
 - MiniBarTipAnchor: `Views/Onboarding/Tips.swift:388`
 - NativeMiniPlayerAccessory: `Views/NowPlaying/NativeNowPlaying.swift:106`
-- SongComments: `Views/NowPlaying/SongComments.swift:70`, `Views/NowPlaying/SongComments.swift:72`
+- SongComments: `Views/NowPlaying/SongComments.swift:79`, `Views/NowPlaying/SongComments.swift:81`
 - SwipePager: `Views/Shared/SwipePager.swift:22`
 - TransitionFrameCapture: `Views/NowPlaying/TransitionFrameCapture.swift:17`
 
@@ -556,10 +556,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - FreezeLog.Saved: `Debug/FreezeLog.swift:22`
 - LibraryWriter: `Backend/State/LibraryState.swift:91`
 
-### finish (9 types)
+### finish (10 types)
 
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:39`
 - CleanRun: `Core/Clean/CleanRun.swift:135`
+- CommentOutbox: `Core/Comments/CommentWire.swift:261`
 - FrameDriver: `Views/Shared/SwipePager.swift:373`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:94`
 - NativeMorphDriver: `Views/NowPlaying/NativeMorphDriver.swift:587`
@@ -618,13 +619,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - SheetSpike: `Debug/LaunchHooks.swift:400`
 - SocialLinkBar: `Views/Social/SocialProfileCode.swift:182`
 - SocialProfileCodeCard: `Views/Social/SocialProfileCode.swift:71`
-- SongCodeCard: `Views/Social/SongShareSheet.swift:217`
+- SongCodeCard: `Views/Social/SongShareSheet.swift:216`
 - WikipediaText: `Core/Search/DescriptionSource.swift:7`
 
 ### log (5 types)
 
 - FreezeLog.Saved: `Debug/FreezeLog.swift:19`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1144`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1091`
 - SavedFiles: `Backend/SavedData/SavedFile.swift:43`
 - SavedMoveLog: `Backend/SavedData/SavedFile.swift:34`
 - TouchLog: `Debug/TouchLog.swift:49`
@@ -666,15 +667,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - FreezeEntry: `Debug/FreezeEntry.swift:8`
 - ShelfPager: `Views/Album/OnlineAlbumView.swift:302`
 
-### pages (3 types)
+### pages (2 types)
 
 - ScreenFacts: `Debug/ScreenFacts.swift:8`
-- SettingsSearch: `Views/Settings/BackendSettingsView.swift:508`
 - SongPages: `Views/Shared/SongPages.swift:8`
 
 ### present (7 types)
 
-- AddToPlaylist: `Views/Library/PlaylistsView.swift:209`
+- AddToPlaylist: `Views/Library/PlaylistsView.swift:213`
 - FilePicker: `Views/Shared/FilePicker.swift:8`
 - FittedSheet: `Views/Shared/SheetHeights.swift:95`
 - HostedSheet: `Views/Shared/SheetHeights.swift:113`
@@ -682,20 +682,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - SheetSpike: `Debug/LaunchHooks.swift:406`
 - TrackInfoPresenter: `Views/NowPlaying/PlaybackMenuContent.swift:254`
 
-### record (7 types)
+### record (6 types)
 
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:44`
 - FlightRecorder: `Debug/LaunchHooks.swift:528`
 - HistoryStore: `Backend/History/HistoryStore.swift:211`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:188`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:94`
-- PlayedSources: `Backend/Playback/PlayedSources.swift:13`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:89`
-
-### reports (2 types)
-
-- FreezeLog.Saved: `Debug/FreezeLog.swift:20`
-- SocialReportStore: `Views/Social/SocialReportStore.swift:8`
 
 ### saved (11 types)
 
@@ -707,7 +701,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:70`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:53`
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:5`
-- SocialFavoriteFourPage: `Views/Social/SocialSettings.swift:165`
+- SocialFavoriteFourPage: `Views/Social/SocialSettings.swift:155`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:59`
 - TrackerLinks: `Backend/Tracker/TrackerLinks.swift:21`
 
@@ -722,8 +716,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryText: `Core/History/HistoryText.swift:20`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:45`
 - SocialFriends: `Backend/Create/SocialFriends.swift:111`
-- SocialReaction: `Views/Social/SocialSample.swift:65`
-- SocialStampView: `Views/Social/SocialSample.swift:320`
+- SocialReaction: `Views/Social/SocialSample.swift:46`
+- SocialStampView: `Views/Social/SocialSample.swift:301`
 
 ### start (24 types)
 
@@ -782,7 +776,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumLightLayout: `Views/Album/AlbumLight.swift:15`
 - ScreenFacts: `Debug/ScreenFacts.swift:9`
-- SongCommentBubbleLane: `Views/NowPlaying/SongCommentsViews.swift:41`
+- SongCommentBubbleLane: `Views/NowPlaying/SongCommentsViews.swift:42`
 - TipArea: `Views/Onboarding/Tips.swift:139`
 - Toast: `Views/Shared/Toast.swift:27`
 

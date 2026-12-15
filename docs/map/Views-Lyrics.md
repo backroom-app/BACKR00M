@@ -102,8 +102,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:29`
 - PopupBarProgressSink: `Views/NowPlaying/PopupBar.swift:128`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:68`
-- SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:355`
-- SongCommentsPane: `Views/NowPlaying/SongCommentsViews.swift:149`
+- SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:357`
+- SongCommentsPane: `Views/NowPlaying/SongCommentsViews.swift:150`
 - SongLength: `Core/Shared/SongLength.swift:20`
 - VitrineNowPlayingHost: `Vitrine/VitrineNowPlayingAdapter.swift:75`
 
@@ -132,15 +132,16 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - LyricsPane: `Views/Lyrics/LyricsPane.swift:34`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:70`
-- SongCommentRow: `Views/NowPlaying/SongCommentsViews.swift:390`
-- SongCommentsPane: `Views/NowPlaying/SongCommentsViews.swift:150`
+- SongCommentRow: `Views/NowPlaying/SongCommentsViews.swift:392`
+- SongCommentsPane: `Views/NowPlaying/SongCommentsViews.swift:151`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:133`
 - VitrineNowPlayingHost: `Vitrine/VitrineNowPlayingAdapter.swift:77`
 
-### page (12 types)
+### page (13 types)
 
 - AlbumLookup: `Core/Library/AlbumLookup.swift:25`
 - AlbumPageDestination: `Views/Album/AlbumPageLink.swift:56`
+- CommentsService: `Backend/Comments/CommentsService.swift:30`
 - LibraryJump: `Views/Library/LibraryJump.swift:6`
 - MeaningPages: `Views/Shared/PageSwipeLanding.swift:190`
 - MeaningSheet: `Views/Lyrics/LyricsPopovers.swift:6`
