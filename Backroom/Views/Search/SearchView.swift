@@ -74,7 +74,7 @@ struct SearchView: View {
     @State var contentTop: Double = 0
     @State var scopeDrag = PageSwipeDrag()
     let fieldHeight = Double(GlassField.barHeight)
-    private static let rowInsets = EdgeInsets(top: 0, leading: GlassField.inset * Design.Search.searchScopeInset, bottom: 0, trailing: GlassField.inset * Design.Search.searchScopeInset)
+    static let rowInsets = EdgeInsets(top: 0, leading: GlassField.inset * Design.Search.searchScopeInset, bottom: 0, trailing: GlassField.inset * Design.Search.searchScopeInset)
     @State var keyboardTop: Double = .infinity
     @State var lyricIndex: LyricIndex?
     @State private var lyricBuild = 0

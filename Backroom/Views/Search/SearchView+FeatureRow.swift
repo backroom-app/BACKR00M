@@ -30,7 +30,7 @@ extension SearchView {
         album.artistName.isEmpty ? "Album" : "Album · \(album.artistName)"
     }
 
-    private static func shownByID(_ songs: [MediaItem]) -> [String: SongShown] {
+    static func shownByID(_ songs: [MediaItem]) -> [String: SongShown] {
         Dictionary(LibraryState.shared.shown(songs).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     }
 

@@ -119,11 +119,11 @@ struct NowPlayingView: View {
     @State var volumeDrag: CGFloat?
     @State var volumePushedAt = Date.distantPast
     @ObservedObject var modSettings = ModSettings.shared
-    private static let commentsArtLift: CGFloat = SongComments.enabled ? 9 : 0
-    private static let commentsTitleLift: CGFloat = SongComments.enabled ? 13 : 0
-    private static let commentsBubbleRoom: CGFloat = SongComments.enabled ? 10 : 0
-    private static let commentsOpenDrop: CGFloat = Design.NowPlaying.commentsOpenDrop
-    private static let space = "NowPlaying"
+    static let commentsArtLift: CGFloat = SongComments.enabled ? 9 : 0
+    static let commentsTitleLift: CGFloat = SongComments.enabled ? 13 : 0
+    static let commentsBubbleRoom: CGFloat = SongComments.enabled ? 10 : 0
+    static let commentsOpenDrop: CGFloat = Design.NowPlaying.commentsOpenDrop
+    static let space = "NowPlaying"
     @State var paneBottom: CGFloat = .infinity
     @State var artRest: CGRect = .zero
     /// Which pane the queue overlay shows. Opening the overlay from the lyrics

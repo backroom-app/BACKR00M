@@ -7,11 +7,11 @@ import LNPopupUI // .popupTransitionTarget() — popup bar artwork handoff
 extension NowPlayingView {
     /// The title column's fixed width (trace: x=32.67…273pt) — the clip
     /// window the swipe cards slide through.
-    private static let textWindowWidth: CGFloat = SongComments.enabled ? 240.33 - SongCommentCountButton.width - 12 : 240.33
+    static let textWindowWidth: CGFloat = SongComments.enabled ? 240.33 - SongCommentCountButton.width - 12 : 240.33
     /// Constant edge-to-edge gap between the current text and the incoming
     /// text while dragging (measured from real string widths, so short and
     /// long titles never overlap).
-    private static let swipeTextGap: CGFloat = Design.NowPlaying.swipeTextGap
+    static let swipeTextGap: CGFloat = Design.NowPlaying.swipeTextGap
 
     /// Measured width of a rendered label (SF text metrics, the same font the
     /// MarqueeText rows use), so the drag cards are spaced by the VISIBLE

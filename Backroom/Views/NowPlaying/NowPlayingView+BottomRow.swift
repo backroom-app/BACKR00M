@@ -103,7 +103,7 @@ extension NowPlayingView {
                 .sensoryFeedback(.impact(weight: .light), trigger: showQueue)
     }
 
-    private func bottomRow(compact: Bool = false) -> some View {
+    func bottomRow(compact: Bool = false) -> some View {
             HStack(spacing: 0) {
                 // Which pane the overlay is showing decides which bottom-row
                 // button reads as pressed — the circle follows the pane you're
