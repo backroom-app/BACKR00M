@@ -1,0 +1,11 @@
+test: scripts/tests/social-chat-live.test.sh
+time: 2026-12-15T16:41:46Z
+tree: 7a54b3ce33a280e7200c74c4d1516dafed0160e4
+exit: 1
+failure:
+FAIL a chat with a real friend reads its messages from the server and never shows the sample chat
+FAIL a chat message to a real friend goes to the server with its own key, and one that fails leaves the chat and goes back in the message bar
+FAIL a song sent from the share sheet to a real friend goes to the server, words or not
+FAIL the reply sheet sends a real friend its reaction or reply about the song
+FAIL signed in, Social lists your real chats (newest first), never the sample chats
+FAIL a send retried after a lost answer is kept once by the server (client_key, migration 20261215210200)

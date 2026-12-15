@@ -655,18 +655,20 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialPageTitle: `Views/Social/SocialProfile.swift:679`
 - TrackerRules: `Backend/Tracker/TrackerRules.swift:19`
 
-### time (21 types)
+### time (23 types)
 
 - ActivityItem: `Backend/Support/WorkActivity.swift:37`
 - ActivityRow: `Backend/Support/WorkActivity.swift:208`
 - BackdropUniforms: `Views/NowPlaying/BackdropEngine.swift:14`
+- ChatLine: `Core/Models/ChatThreads.swift:31`
+- ChatSummary: `Core/Models/ChatThreads.swift:41`
 - HistoryText: `Core/History/HistoryText.swift:26`
 - Lantern.Mark: `Backend/Support/Lantern.swift:25`
 - LyricLine: `Core/Models/MusicModels.swift:164`
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:29`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:896`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:931`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:54`

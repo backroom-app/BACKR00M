@@ -238,7 +238,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:524`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:120`
-- SocialSentSongCard: `Views/Social/SongShareSheet.swift:260`
+- SocialSentSongCard: `Views/Social/SongShareSheet.swift:263`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:41`, `Core/Create/SocialSongFind.swift:76`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:23`
 - Song: `Backend/Models/Models.swift:64`

@@ -392,8 +392,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - TourController: `Views/Onboarding/Tour.swift:108`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:142`
 
-### day (4 types)
+### day (5 types)
 
+- ChatLine: `Core/Models/ChatThreads.swift:32`
 - HistoryText: `Core/History/HistoryText.swift:4`
 - LibraryChangesView.ChangeDay: `Views/History/LibraryChangesView.swift:27`
 - SessionCalendar: `Core/History/ListeningSession.swift:248`
@@ -487,7 +488,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:524`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:120`
-- SocialSentSongCard: `Views/Social/SongShareSheet.swift:260`
+- SocialSentSongCard: `Views/Social/SongShareSheet.swift:263`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:41`, `Core/Create/SocialSongFind.swift:76`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:23`
 - Song: `Backend/Models/Models.swift:64`
@@ -512,7 +513,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PickListPopover: `Views/Shared/ArrowPopover.swift:43`
 - PlaylistState: `Core/History/HistoryModels.swift:9`
 - ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:79`
-- ShareKit: `Views/Shared/ShareKit.swift:55`
+- ShareKit: `Views/Shared/ShareKit.swift:59`
 - ShelfPager: `Views/Album/OnlineAlbumView.swift:291`
 - SongListPage: `Views/Library/SongListPage.swift:6`
 - SongPages: `Views/Shared/SongPages.swift:4`
@@ -530,8 +531,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchView.LyricHit: `Views/Search/SearchView+Lyrics.swift:8`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:140`
 
-### lines (7 types)
+### lines (8 types)
 
+- ChatThreads: `Core/Models/ChatThreads.swift:62`
 - HistorySongSection: `Views/History/HistorySongSection.swift:32`
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:4`, `Backend/Lyrics/LyricFileRead.swift:18`
 - LyricIndexEntry: `Backend/Lyrics/LyricsService.swift:6`
@@ -598,8 +600,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistHistoryView: `Views/History/PlaylistHistoryView.swift:4`
 - RevisionHeader: `Core/History/HistoryModels.swift:62`
 
-### preview (2 types)
+### preview (3 types)
 
+- ChatSummary: `Core/Models/ChatThreads.swift:40`
 - HistorySongSection: `Views/History/HistorySongSection.swift:33`
 - SocialChatSummary: `Views/Social/SocialSample.swift:53`
 

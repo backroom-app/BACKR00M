@@ -4,7 +4,7 @@ Folder `Backroom/Core/Comments`: 4 files, 33 types, 132 members (not private). W
 
 Uses types from: Core-Models (2).
 
-Its types are used from: Views-NowPlaying (13), Backend-Comments (12), Views-Social (2), Core-Models (1).
+Its types are used from: Views-NowPlaying (13), Backend-Comments (12), Core-Models (2), Views-Social (2).
 
 ## Files
 
@@ -19,7 +19,7 @@ Its types are used from: Views-NowPlaying (13), Backend-Comments (12), Views-Soc
 
 Declared: `Core/Comments/CommentWire.swift:188`
 
-Used by 2 files: `Core/Models/InboxNotices.swift` 1, `Views/NowPlaying/SongComments.swift` 2
+Used by 3 files: `Core/Models/ChatThreads.swift` 2, `Core/Models/InboxNotices.swift` 1, `Views/NowPlaying/SongComments.swift` 2
 
 Uses: CommentMarkerRow, CommentNames, CommentOutbox, CommentReplyRow, CommentRow, CommentSendOutcome, CommentSort, CommentSource, CommentTimeProblem, CommentTimeRule, MediaItem, PendingComment, PendingComment.NewSong, ResolvedSong
 
@@ -502,8 +502,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentMarkerRow: `Core/Comments/CommentWire.swift:166`
 - CommentNotice: `Core/Comments/CommentNotice.swift:12`
 
-### createdAt (6 types)
+### createdAt (7 types)
 
+- ChatRow: `Core/Models/ChatThreads.swift:12`
 - CommentNotice: `Core/Comments/CommentNotice.swift:20`
 - CommentReplyRow: `Core/Comments/CommentWire.swift:124`
 - CommentRow: `Core/Comments/CommentWire.swift:91`
@@ -596,12 +597,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentSource: `Core/Comments/CommentWire.swift:7`
 - SavedFileFormat: `Backend/SavedData/SavedFile.swift:10`, `Backend/SavedData/SavedFile.swift:17`
 
-### kind (20 types)
+### kind (21 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
 - AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
 - AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:83`
 - ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:12`
+- ChatLine: `Core/Models/ChatThreads.swift:28`
 - CommentNotice: `Core/Comments/CommentNotice.swift:11`
 - DownloadJobSnapshot.Failure: `Core/Downloads/DownloadJobSnapshot.swift:19`
 - InboxEvent: `Core/Models/InboxGroups.swift:9`
@@ -621,7 +623,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### lengthMs (5 types)
 
-- CleanMapRow: `Backend/Create/CreateService.swift:857`
+- CleanMapRow: `Backend/Create/CreateService.swift:892`
 - CommentRecording: `Core/Comments/CommentVersions.swift:6`
 - CommentVersion: `Core/Comments/CommentVersions.swift:20`
 - PendingComment.NewSong: `Core/Comments/CommentWire.swift:218`
@@ -711,7 +713,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentNotice: `Core/Comments/CommentNotice.swift:19`
 - InboxGroup: `Core/Models/InboxGroups.swift:23`
 - SocialFriends: `Backend/Create/SocialFriends.swift:219`
-- SocialReactionRow: `Views/Social/SocialInbox.swift:251`
+- SocialReactionRow: `Views/Social/SocialInbox.swift:261`
 
 ### outcome (5 types)
 
@@ -753,7 +755,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:39`
 - CommentMatchMemory: `Core/Comments/CommentMatch.swift:66`
-- CreateService: `Backend/Create/CreateService.swift:268`
+- CreateService: `Backend/Create/CreateService.swift:269`
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:128`
 - Lantern: `Backend/Support/Lantern+Device.swift:209`
 - LibraryWriter: `Backend/State/LibraryState.swift:74`
@@ -784,7 +786,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricReload: `Core/Lyrics/LyricReload.swift:31`
 - SongLoading: `Backend/Playback/StartPlayback.swift:74`
 
-### song (23 types)
+### song (24 types)
 
 - BackroomLink: `Core/Create/BackroomLink.swift:23`
 - CommentMatchOption: `Core/Comments/CommentMatch.swift:15`
@@ -798,35 +800,42 @@ Names declared here that other types declare too. Check whether one of them alre
 - RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:214`
 - ShareKit: `Views/Shared/ShareKit.swift:39`
 - SocialChartSong: `Views/Social/SocialSample.swift:165`
+- SocialChats: `Views/Social/SocialChats.swift:43`
 - SocialCover: `Views/Social/SocialSample.swift:307`
 - SocialMessage: `Views/Social/SocialChatPage.swift:11`
 - SocialNote: `Views/Social/SocialSample.swift:46`
 - SocialReaction: `Views/Social/SocialSample.swift:64`
 - SocialRecap: `Views/Social/SocialSample.swift:94`
 - SocialRecapTrack: `Views/Social/SocialSample.swift:77`
-- SocialRepliedCard: `Views/Social/SocialChatPage.swift:189`
+- SocialRepliedCard: `Views/Social/SocialChatPage.swift:210`
 - SongLoading: `Backend/Playback/StartPlayback.swift:68`
 - SongRow: `Views/Album/AlbumSongRow.swift:9`
 - SongVideoSwitchButton: `Views/Album/SongVideoSwitch.swift:33`
 - StartPlayback: `Backend/Playback/StartPlayback.swift:14`, `Backend/Playback/StartPlayback.swift:19`
 
-### songArtist (3 types)
+### songArtist (5 types)
 
+- ChatLine: `Core/Models/ChatThreads.swift:34`
+- ChatRow: `Core/Models/ChatThreads.swift:10`
 - CommentNotice: `Core/Comments/CommentNotice.swift:15`
 - InboxNotice: `Core/Models/InboxNotices.swift:46`
 - InboxNoticeRow.Message: `Core/Models/InboxNotices.swift:8`
 
-### songID (5 types)
+### songID (7 types)
 
 - BackroomLink: `Core/Create/BackroomLink.swift:31`
+- ChatLine: `Core/Models/ChatThreads.swift:35`
+- ChatRow: `Core/Models/ChatThreads.swift:11`
 - CommentNotice: `Core/Comments/CommentNotice.swift:13`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:40`
 - PendingComment: `Core/Comments/CommentWire.swift:206`
 - ResolvedSong: `Core/Comments/CommentWire.swift:141`
 
-### songTitle (4 types)
+### songTitle (6 types)
 
 - ArchiveTitle: `Core/Library/ArchiveTitle.swift:12`
+- ChatLine: `Core/Models/ChatThreads.swift:33`
+- ChatRow: `Core/Models/ChatThreads.swift:9`
 - CommentNotice: `Core/Comments/CommentNotice.swift:14`
 - InboxNotice: `Core/Models/InboxNotices.swift:45`
 - InboxNoticeRow.Message: `Core/Models/InboxNotices.swift:7`

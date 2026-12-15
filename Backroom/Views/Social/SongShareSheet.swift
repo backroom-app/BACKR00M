@@ -248,6 +248,9 @@ final class SongOutbox: ObservableObject {
         guard keys.first(key) else { return }
         for person in people {
             sent[person.id, default: []].append(SocialMessage(fromMe: true, text: text, time: "now", song: item))
+            guard let live = person.live?.id else { continue }
+            let outgoing = ChatSend.message(to: live, text: text, song: SocialChats.song(item), key: key + "|" + live)
+            Task { await SocialChats.send(outgoing) }
         }
     }
 

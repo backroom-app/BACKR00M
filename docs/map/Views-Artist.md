@@ -376,10 +376,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaySessions: `Core/History/PlaySessions.swift:63`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:50`
 
-### header (6 types)
+### header (7 types)
 
 - AlbumDetailView: `Views/Album/AlbumDetailView+Header.swift:81`
 - AlbumSection: `Backend/Models/Models.swift:132`
+- ChatThreads: `Core/Models/ChatThreads.swift:139`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:68`
 - ListActionSection: `Views/Album/AlbumActionRow.swift:82`
 - OnlineArtistView: `Views/Artist/OnlineArtistView+Header.swift:18`
@@ -547,7 +548,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### store (3 types)
 
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:67`
-- CreateService: `Backend/Create/CreateService.swift:435`
+- CreateService: `Backend/Create/CreateService.swift:436`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:86`
 
 ### subtitle (18 types)
@@ -576,7 +577,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:656`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
-- CreateService: `Backend/Create/CreateService.swift:518`
+- CreateService: `Backend/Create/CreateService.swift:519`
 - CreateService.Drop: `Backend/Create/CreateService.swift:22`
 - DeezerProfile: `Core/Import/ImportBatch.swift:64`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:20`

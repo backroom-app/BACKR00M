@@ -2,13 +2,14 @@
 import SwiftUI
 
 struct SocialMessage: Identifiable, Hashable {
-    let id = UUID()
+    var id = UUID().uuidString
     let fromMe: Bool
     let text: String
     let time: String
     var day: String?
     var repliedTo: SocialSong?
     var song: MediaItem?
+    var caption: String?
 }
 
 extension SocialSample {
@@ -48,12 +49,14 @@ struct SocialChatPage: View {
     @State private var draft = ""
     @State private var reveal: CGFloat = 0
     @State private var timesDrag = PageSwipeDrag()
+    @ObservedObject private var account = CreateService.shared
     static let timesWidth: CGFloat = Design.Social.chatTimesWidth
 
     init(person: SocialPerson, fromProfile: Bool = false) {
         self.person = person
         self.fromProfile = fromProfile
-        _messages = State(initialValue: SocialSample.messages(with: person) + SongOutbox.shared.messages(for: person))
+        let samples = person.live == nil ? SocialSample.messages(with: person) : []
+        _messages = State(initialValue: samples + SongOutbox.shared.messages(for: person))
     }
 
     var body: some View {
@@ -87,6 +90,7 @@ struct SocialChatPage: View {
             withAnimation(.spring(PageSwipeLanding.settleSpring)) { reveal = 0 }
         })
         .floatingRowBelowContent { composer }
+        .task(id: account.socialUserID) { await loadLive() }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .principal) {
@@ -118,11 +122,28 @@ struct SocialChatPage: View {
         MessageBar(placeholder: "Message", draft: $draft, send: send)
     }
 
+    private var live: String? {
+        account.socialUserID == nil ? nil : person.live?.id
+    }
+
+    private func loadLive() async {
+        guard live != nil, let thread = await SocialChats.thread(with: person), !Task.isCancelled else { return }
+        messages = thread
+    }
+
     private func send() {
         let text = draft.trimmingCharacters(in: .whitespaces)
         guard !text.isEmpty else { return }
-        messages.append(SocialMessage(fromMe: true, text: text, time: "now"))
+        let sent = SocialMessage(fromMe: true, text: text, time: "now")
+        messages.append(sent)
         draft = ""
+        guard let live else { return }
+        let outgoing = ChatSend.message(to: live, text: text, key: sent.id)
+        Task {
+            guard await !SocialChats.send(outgoing) else { return }
+            messages.removeAll { $0.id == sent.id }
+            if draft.isEmpty { draft = text }
+        }
     }
 }
 
@@ -139,7 +160,7 @@ struct SocialMessageRow: View {
             if message.fromMe { Spacer(minLength: 60) }
             VStack(alignment: message.fromMe ? .trailing : .leading, spacing: Design.Space.s) {
                 if let song = message.repliedTo {
-                    Button { onPlay(song) } label: { SocialRepliedCard(song: song, person: person) }
+                    Button { onPlay(song) } label: { SocialRepliedCard(song: song, person: person, caption: message.caption) }
                         .buttonStyle(.plain)
                         .songMenu(finding: { await SocialPlay.item(for: song) })
                 }
@@ -188,6 +209,7 @@ struct SocialMessageRow: View {
 struct SocialRepliedCard: View {
     let song: SocialSong
     let person: SocialPerson
+    var caption: String?
 
     var body: some View {
         PictureCard(look: .replied, fill: .tintedGlass(.white.opacity(0.18))) {
@@ -195,7 +217,7 @@ struct SocialRepliedCard: View {
         } content: {
             VStack(alignment: .leading, spacing: PictureCardLook.replied.textGap) {
                 Text(song.title).font(PictureCardLook.replied.title).foregroundStyle(.white)
-                Text("Replied to \(person.firstName)’s listen").font(PictureCardLook.replied.subtitle).foregroundStyle(.white.opacity(0.75))
+                Text(caption ?? "Replied to \(person.firstName)’s listen").font(PictureCardLook.replied.subtitle).foregroundStyle(.white.opacity(0.75))
             }
         }
     }

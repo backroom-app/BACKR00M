@@ -124,7 +124,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### report (6 types)
 
 - CommentsService: `Backend/Comments/CommentsService.swift:106`
-- CreateService: `Backend/Create/CreateService.swift:485`, `Backend/Create/CreateService.swift:489`
+- CreateService: `Backend/Create/CreateService.swift:486`, `Backend/Create/CreateService.swift:490`
 - PlainReason: `Core/Playback/PlainReason.swift:12`
 - SavedFiles: `Backend/SavedData/SavedFile.swift:45`
 - SocialReportStore: `Views/Social/SocialReportStore.swift:19`
@@ -136,7 +136,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentsService: `Backend/Comments/CommentsService.swift:66`
 - InboxNotice: `Core/Models/InboxNotices.swift:43`
 
-### song (23 types)
+### song (24 types)
 
 - BackroomLink: `Core/Create/BackroomLink.swift:23`
 - CommentMatchOption: `Core/Comments/CommentMatch.swift:15`
@@ -150,13 +150,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:214`
 - ShareKit: `Views/Shared/ShareKit.swift:39`
 - SocialChartSong: `Views/Social/SocialSample.swift:165`
+- SocialChats: `Views/Social/SocialChats.swift:43`
 - SocialCover: `Views/Social/SocialSample.swift:307`
 - SocialMessage: `Views/Social/SocialChatPage.swift:11`
 - SocialNote: `Views/Social/SocialSample.swift:46`
 - SocialReaction: `Views/Social/SocialSample.swift:64`
 - SocialRecap: `Views/Social/SocialSample.swift:94`
 - SocialRecapTrack: `Views/Social/SocialSample.swift:77`
-- SocialRepliedCard: `Views/Social/SocialChatPage.swift:189`
+- SocialRepliedCard: `Views/Social/SocialChatPage.swift:210`
 - SongLoading: `Backend/Playback/StartPlayback.swift:68`
 - SongRow: `Views/Album/AlbumSongRow.swift:9`
 - SongVideoSwitchButton: `Views/Album/SongVideoSwitch.swift:33`

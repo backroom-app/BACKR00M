@@ -961,8 +961,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistBook: `Core/Library/PlaylistBook.swift:20`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:40`
 
-### createdAt (6 types)
+### createdAt (7 types)
 
+- ChatRow: `Core/Models/ChatThreads.swift:12`
 - CommentNotice: `Core/Comments/CommentNotice.swift:20`
 - CommentReplyRow: `Core/Comments/CommentWire.swift:124`
 - CommentRow: `Core/Comments/CommentWire.swift:91`
@@ -1136,7 +1137,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:524`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:120`
-- SocialSentSongCard: `Views/Social/SongShareSheet.swift:260`
+- SocialSentSongCard: `Views/Social/SongShareSheet.swift:263`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:41`, `Core/Create/SocialSongFind.swift:76`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:23`
 - Song: `Backend/Models/Models.swift:64`
@@ -1161,7 +1162,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PickListPopover: `Views/Shared/ArrowPopover.swift:43`
 - PlaylistState: `Core/History/HistoryModels.swift:9`
 - ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:79`
-- ShareKit: `Views/Shared/ShareKit.swift:55`
+- ShareKit: `Views/Shared/ShareKit.swift:59`
 - ShelfPager: `Views/Album/OnlineAlbumView.swift:291`
 - SongListPage: `Views/Library/SongListPage.swift:6`
 - SongPages: `Views/Shared/SongPages.swift:4`
@@ -1186,12 +1187,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - LRUCache: `Core/Shared/LRUCache.swift:25`
 - SentKeys: `Core/Models/SocialReport.swift:89`
 
-### kind (20 types)
+### kind (21 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
 - AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
 - AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:83`
 - ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:12`
+- ChatLine: `Core/Models/ChatThreads.swift:28`
 - CommentNotice: `Core/Comments/CommentNotice.swift:11`
 - DownloadJobSnapshot.Failure: `Core/Downloads/DownloadJobSnapshot.swift:19`
 - InboxEvent: `Core/Models/InboxGroups.swift:9`
@@ -1247,9 +1249,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryWriter: `Backend/State/LibraryState.swift:72`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:21`
 
-### message (22 types)
+### message (24 types)
 
 - ArtistMenuTip: `Views/Onboarding/Tips.swift:28`
+- ChatSend: `Core/Models/ChatThreads.swift:155`
 - CleanFailure: `Backend/Clean/CleanPipeline.swift:12`
 - CreateService.APIError: `Backend/Create/CreateService.swift:38`
 - EmptiedFolder: `Core/Library/LibraryArchive.swift:20`
@@ -1266,7 +1269,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - QualityTip: `Views/Onboarding/Tips.swift:93`
 - QueueSwipeTip: `Views/Onboarding/Tips.swift:35`
 - SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:154`
-- SocialMessageRow: `Views/Social/SocialChatPage.swift:130`
+- SocialChats: `Views/Social/SocialChats.swift:47`
+- SocialMessageRow: `Views/Social/SocialChatPage.swift:151`
 - StatsSwipeTip: `Views/Onboarding/Tips.swift:100`
 - TipCard: `Views/Onboarding/Tips.swift:183`
 - TourStep: `Views/Onboarding/Tour.swift:47`
@@ -1456,7 +1460,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:118`
 - ListeningSession: `Core/History/ListeningSession.swift:41`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:28`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:895`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:930`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:14`
 - PlaySession: `Core/History/PlaySessions.swift:6`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:23`
@@ -1611,9 +1615,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:26`
 - LibraryLists: `Core/Library/LibraryLists.swift:27`
 
-### songTitle (4 types)
+### songTitle (6 types)
 
 - ArchiveTitle: `Core/Library/ArchiveTitle.swift:12`
+- ChatLine: `Core/Models/ChatThreads.swift:33`
+- ChatRow: `Core/Models/ChatThreads.swift:9`
 - CommentNotice: `Core/Comments/CommentNotice.swift:14`
 - InboxNotice: `Core/Models/InboxNotices.swift:45`
 - InboxNoticeRow.Message: `Core/Models/InboxNotices.swift:7`
@@ -1669,7 +1675,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:656`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
-- CreateService: `Backend/Create/CreateService.swift:518`
+- CreateService: `Backend/Create/CreateService.swift:519`
 - CreateService.Drop: `Backend/Create/CreateService.swift:22`
 - DeezerProfile: `Core/Import/ImportBatch.swift:64`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:20`

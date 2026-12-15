@@ -220,8 +220,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - ToastTopBarHiding.MarkView: `Views/Shared/Toast.swift:247`
 - ZoomCoverHost: `Views/Album/ZoomCoverHost.swift:46`
 
-### lines (7 types)
+### lines (8 types)
 
+- ChatThreads: `Core/Models/ChatThreads.swift:62`
 - HistorySongSection: `Views/History/HistorySongSection.swift:32`
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:4`, `Backend/Lyrics/LyricFileRead.swift:18`
 - LyricIndexEntry: `Backend/Lyrics/LyricsService.swift:6`

@@ -4,7 +4,7 @@ Folder `Backroom/Backend/Search`: 18 files, 49 types, 306 members (not private).
 
 Uses types from: Core-Search (33), Backend-Store (18), Backend-Modules (9), Backend-Work (8), Core-Models (8), Core-Support (7), Backend-Artwork (5), Core-Shared (5), Backend-Library (4), Backend-Support (3), Backend-SavedData (2), Backend-Settings (2), Core-Import (2), Core-Library (2), Backend-Playback (1), Backend-State (1), Core-Modules (1), Debug (1), Views-Trackers (1).
 
-Its types are used from: Views-Artist (22), Views-Search (21), Views-Album (19), Views-Settings (11), Views-Library (10), Debug (7), Backend-Playback (5), Backend-Artwork (4), Views-History (4), Views-NowPlaying (4), Views-Social (4), App (2), Backend-Import (2), Views-Create (2), Views-Shared (2), Backend-Create (1), Backend-Library (1), Views-Lyrics (1).
+Its types are used from: Views-Artist (22), Views-Search (21), Views-Album (19), Views-Settings (11), Views-Library (10), Debug (7), Backend-Playback (5), Views-Social (5), Backend-Artwork (4), Views-History (4), Views-NowPlaying (4), App (2), Backend-Import (2), Views-Create (2), Views-Shared (2), Backend-Create (1), Backend-Library (1), Views-Lyrics (1).
 
 ## Files
 
@@ -363,7 +363,7 @@ Uses: ArtistPhotos, CatalogMerge, DescriptionSource, Store, StorePolicy, Wikiped
 
 Declared: `Backend/Search/CatalogProviders.swift:6`
 
-Used by 9 files: `Backend/Artwork/AnimatedArtworkService.swift` 2, `Backend/Create/SocialSongFinder.swift` 1, `Backend/Import/ImportAppIcons.swift` 2, `Backend/Import/LibraryImporter.swift` 4, `Backend/Search/AppleSearchSuggestions.swift` 2, `Backend/Search/AppleStoreLookup.swift` 2, `Backend/Search/SearchService.swift` 3, `Debug/LaunchHooks.swift` 1, `Views/Social/SocialProfileCode.swift` 1
+Used by 10 files: `Backend/Artwork/AnimatedArtworkService.swift` 2, `Backend/Create/SocialSongFinder.swift` 1, `Backend/Import/ImportAppIcons.swift` 2, `Backend/Import/LibraryImporter.swift` 4, `Backend/Search/AppleSearchSuggestions.swift` 2, `Backend/Search/AppleStoreLookup.swift` 2, `Backend/Search/SearchService.swift` 3, `Debug/LaunchHooks.swift` 1, `Views/Social/SocialChats.swift` 1, `Views/Social/SocialProfileCode.swift` 1
 
 Uses: AddressCheck, AlbumTrackList, AppleArtistPage, AppleArtistPageFetch, ApplePageCard, ApplePageShelf, AppleSearchRanking, AppleSearchSuggestions, AppleStorefront, CatalogMerge, DescriptionText, HTMLText, MediaItem, ModuleRegistry, MusicVideoPlayer, OnlineAlbum, OnlineVideo, SearchError, SearchHTTP, SearchProvider, SearchProviderID, StartPlayback
 
@@ -1129,7 +1129,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:524`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:120`
-- SocialSentSongCard: `Views/Social/SongShareSheet.swift:260`
+- SocialSentSongCard: `Views/Social/SongShareSheet.swift:263`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:41`, `Core/Create/SocialSongFind.swift:76`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:23`
 - Song: `Backend/Models/Models.swift:64`
@@ -1154,7 +1154,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PickListPopover: `Views/Shared/ArrowPopover.swift:43`
 - PlaylistState: `Core/History/HistoryModels.swift:9`
 - ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:79`
-- ShareKit: `Views/Shared/ShareKit.swift:55`
+- ShareKit: `Views/Shared/ShareKit.swift:59`
 - ShelfPager: `Views/Album/OnlineAlbumView.swift:291`
 - SongListPage: `Views/Library/SongListPage.swift:6`
 - SongPages: `Views/Shared/SongPages.swift:4`
@@ -1174,12 +1174,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - LRUCache: `Core/Shared/LRUCache.swift:25`
 - SentKeys: `Core/Models/SocialReport.swift:89`
 
-### kind (20 types)
+### kind (21 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
 - AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
 - AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:83`
 - ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:12`
+- ChatLine: `Core/Models/ChatThreads.swift:28`
 - CommentNotice: `Core/Comments/CommentNotice.swift:11`
 - DownloadJobSnapshot.Failure: `Core/Downloads/DownloadJobSnapshot.swift:19`
 - InboxEvent: `Core/Models/InboxGroups.swift:9`
@@ -1216,12 +1217,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - RecentSearches: `Backend/Search/RecentSearches.swift:7`
 - ScreenSettle: `Core/Support/NamedScreen.swift:133`
 
-### list (6 types)
+### list (7 types)
 
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:44`, `Views/Shared/ExplicitBadge.swift:48`
 - ListBoxFrame: `Views/Shared/UniversalButton.swift:101`
 - RecentSearches: `Backend/Search/RecentSearches.swift:9`
 - SheetFit.Fitter: `Core/Shared/SheetFit.swift:74`
+- SocialChats: `Views/Social/SocialChats.swift:15`
 - SocialFriends.People: `Backend/Create/SocialFriends.swift:26`
 - SongShown: `Core/SongState/SongState.swift:72`
 
@@ -1268,7 +1270,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### notes (3 types)
 
 - AppleSearchSuggestions.AlbumFacts: `Backend/Search/AppleSearchSuggestions.swift:112`
-- SocialNotesRow: `Views/Social/SocialView.swift:263`
+- SocialNotesRow: `Views/Social/SocialView.swift:270`
 - SocialSample: `Views/Social/SocialSample.swift:254`
 
 ### order (8 types)
@@ -1503,7 +1505,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:32`
 - MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:23`
 
-### song (23 types)
+### song (24 types)
 
 - BackroomLink: `Core/Create/BackroomLink.swift:23`
 - CommentMatchOption: `Core/Comments/CommentMatch.swift:15`
@@ -1517,13 +1519,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:214`
 - ShareKit: `Views/Shared/ShareKit.swift:39`
 - SocialChartSong: `Views/Social/SocialSample.swift:165`
+- SocialChats: `Views/Social/SocialChats.swift:43`
 - SocialCover: `Views/Social/SocialSample.swift:307`
 - SocialMessage: `Views/Social/SocialChatPage.swift:11`
 - SocialNote: `Views/Social/SocialSample.swift:46`
 - SocialReaction: `Views/Social/SocialSample.swift:64`
 - SocialRecap: `Views/Social/SocialSample.swift:94`
 - SocialRecapTrack: `Views/Social/SocialSample.swift:77`
-- SocialRepliedCard: `Views/Social/SocialChatPage.swift:189`
+- SocialRepliedCard: `Views/Social/SocialChatPage.swift:210`
 - SongLoading: `Backend/Playback/StartPlayback.swift:68`
 - SongRow: `Views/Album/AlbumSongRow.swift:9`
 - SongVideoSwitchButton: `Views/Album/SongVideoSwitch.swift:33`
@@ -1578,7 +1581,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:656`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
-- CreateService: `Backend/Create/CreateService.swift:518`
+- CreateService: `Backend/Create/CreateService.swift:519`
 - CreateService.Drop: `Backend/Create/CreateService.swift:22`
 - DeezerProfile: `Core/Import/ImportBatch.swift:64`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:20`

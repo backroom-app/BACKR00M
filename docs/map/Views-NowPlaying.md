@@ -2249,8 +2249,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:28`
 - SongComments: `Views/NowPlaying/SongComments.swift:402`
 
-### clock (10 types)
+### clock (11 types)
 
+- ChatThreads: `Core/Models/ChatThreads.swift:135`
 - LyricsPane: `Views/Lyrics/LyricsPane.swift:33`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:51`
 - PlaybackBarRow: `Views/NowPlaying/NowPlayingProgressBars.swift:180`
@@ -2674,7 +2675,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:524`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:120`
-- SocialSentSongCard: `Views/Social/SongShareSheet.swift:260`
+- SocialSentSongCard: `Views/Social/SongShareSheet.swift:263`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:41`, `Core/Create/SocialSongFind.swift:76`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:23`
 - Song: `Backend/Models/Models.swift:64`
@@ -3151,7 +3152,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### report (6 types)
 
 - CommentsService: `Backend/Comments/CommentsService.swift:106`
-- CreateService: `Backend/Create/CreateService.swift:485`, `Backend/Create/CreateService.swift:489`
+- CreateService: `Backend/Create/CreateService.swift:486`, `Backend/Create/CreateService.swift:490`
 - PlainReason: `Core/Playback/PlainReason.swift:12`
 - SavedFiles: `Backend/SavedData/SavedFile.swift:45`
 - SocialReportStore: `Views/Social/SocialReportStore.swift:19`
@@ -3280,7 +3281,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - NowPlayingScreen: `Views/NowPlaying/NativeNowPlaying.swift:126`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:34`
 
-### song (23 types)
+### song (24 types)
 
 - BackroomLink: `Core/Create/BackroomLink.swift:23`
 - CommentMatchOption: `Core/Comments/CommentMatch.swift:15`
@@ -3294,21 +3295,24 @@ Names declared here that other types declare too. Check whether one of them alre
 - RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:214`
 - ShareKit: `Views/Shared/ShareKit.swift:39`
 - SocialChartSong: `Views/Social/SocialSample.swift:165`
+- SocialChats: `Views/Social/SocialChats.swift:43`
 - SocialCover: `Views/Social/SocialSample.swift:307`
 - SocialMessage: `Views/Social/SocialChatPage.swift:11`
 - SocialNote: `Views/Social/SocialSample.swift:46`
 - SocialReaction: `Views/Social/SocialSample.swift:64`
 - SocialRecap: `Views/Social/SocialSample.swift:94`
 - SocialRecapTrack: `Views/Social/SocialSample.swift:77`
-- SocialRepliedCard: `Views/Social/SocialChatPage.swift:189`
+- SocialRepliedCard: `Views/Social/SocialChatPage.swift:210`
 - SongLoading: `Backend/Playback/StartPlayback.swift:68`
 - SongRow: `Views/Album/AlbumSongRow.swift:9`
 - SongVideoSwitchButton: `Views/Album/SongVideoSwitch.swift:33`
 - StartPlayback: `Backend/Playback/StartPlayback.swift:14`, `Backend/Playback/StartPlayback.swift:19`
 
-### songID (5 types)
+### songID (7 types)
 
 - BackroomLink: `Core/Create/BackroomLink.swift:31`
+- ChatLine: `Core/Models/ChatThreads.swift:35`
+- ChatRow: `Core/Models/ChatThreads.swift:11`
 - CommentNotice: `Core/Comments/CommentNotice.swift:13`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:40`
 - PendingComment: `Core/Comments/CommentWire.swift:206`
@@ -3373,18 +3377,20 @@ Names declared here that other types declare too. Check whether one of them alre
 - PopupTransitionProgress: `Views/NowPlaying/PopupTransition+Tick.swift:25`
 - SheetSpike: `Debug/LaunchHooks.swift:499`
 
-### time (21 types)
+### time (23 types)
 
 - ActivityItem: `Backend/Support/WorkActivity.swift:37`
 - ActivityRow: `Backend/Support/WorkActivity.swift:208`
 - BackdropUniforms: `Views/NowPlaying/BackdropEngine.swift:14`
+- ChatLine: `Core/Models/ChatThreads.swift:31`
+- ChatSummary: `Core/Models/ChatThreads.swift:41`
 - HistoryText: `Core/History/HistoryText.swift:26`
 - Lantern.Mark: `Backend/Support/Lantern.swift:25`
 - LyricLine: `Core/Models/MusicModels.swift:164`
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:29`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:896`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:931`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:54`

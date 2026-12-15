@@ -94,8 +94,9 @@ Uses: Design, Design.Space, Design.TextSize, GeniusButton, ListFadeMask, LyricOf
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### clock (10 types)
+### clock (11 types)
 
+- ChatThreads: `Core/Models/ChatThreads.swift:135`
 - LyricsPane: `Views/Lyrics/LyricsPane.swift:33`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:51`
 - PlaybackBarRow: `Views/NowPlaying/NowPlayingProgressBars.swift:180`

@@ -206,12 +206,22 @@ private struct SocialReplySheet: View {
     }
 
     private func react(_ stamp: String) {
+        if let live = person.live?.id {
+            let outgoing = ChatSend.reaction(to: live, stamp: stamp, song: ChatSong(title: song.title, artist: song.artist, id: nil))
+            Task { await SocialChats.send(outgoing) }
+        }
         Haptics.success()
         dismiss()
     }
 
     private func send() {
-        guard !draft.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+        let text = draft.trimmingCharacters(in: .whitespaces)
+        guard !text.isEmpty else { return }
+        if let live = person.live?.id {
+            let outgoing = ChatSend.message(to: live, text: text, song: ChatSong(title: song.title, artist: song.artist, id: nil),
+                                            key: UUID().uuidString)
+            Task { await SocialChats.send(outgoing) }
+        }
         Haptics.success()
         dismiss()
     }

@@ -89,9 +89,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SilenceTrimmer.TrimError: `Backend/AudioFiles/SilenceTrimmer.swift:240`
 - StallError: `Core/Playback/StallWatch.swift:41`
 
-### fields (3 types)
+### fields (4 types)
 
 - AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:59`
+- ChatOutgoing: `Core/Models/ChatThreads.swift:52`
 - FLACTags: `Core/AudioFiles/FLACTags.swift:46`
 - SocialFriends: `Backend/Create/SocialFriends.swift:126`
 
