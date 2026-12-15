@@ -344,6 +344,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongCover.Shown: `Core/Artwork/SongCover.swift:15`
 - SongDownload: `Backend/Playback/RangedDownload.swift:133`
 
+### first (2 types)
+
+- SentKeys: `Core/Models/SocialReport.swift:62`
+- SizePick: `Core/Artwork/SizePick.swift:11`
+
 ### fits (2 types)
 
 - ArtworkLimits: `Core/Artwork/ArtworkLimits.swift:159`
@@ -376,9 +381,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImageStore: `Backend/Artwork/ImageStore.swift:150`
 - SizePick: `Core/Artwork/SizePick.swift:7`
 
-### latest (4 types)
+### latest (5 types)
 
 - ArtistCatalogView.VersionGroup: `Views/Trackers/ArtistCatalogView.swift:373`
+- InboxGroup: `Core/Models/InboxGroups.swift:20`
 - NewestAnswer: `Core/Work/Newest.swift:12`
 - NewestAnswerByKey: `Core/Work/Newest.swift:37`
 - SongCover: `Core/Artwork/SongCover.swift:82`
@@ -406,12 +412,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - Covers: `Backend/Artwork/Covers.swift:35`
 - SongCover: `Core/Artwork/SongCover.swift:92`
 
-### names (6 types)
+### names (7 types)
 
 - AlbumArtistsPopover: `Views/Album/AlbumArtistsPopover.swift:4`
 - ArtistCredit: `Core/Search/ArtistCredit.swift:4`
 - ArtistCredits: `Backend/Library/MediaLibrary.swift:58`, `Core/Library/ArtistCredits.swift:17`
 - ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:103`
+- InboxGroups: `Core/Models/InboxGroups.swift:45`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:119`
 - SessionArtists: `Core/History/SessionArtists.swift:32`
 

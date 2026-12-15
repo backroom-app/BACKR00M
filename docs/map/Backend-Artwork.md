@@ -638,7 +638,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ImageStore: `Backend/Artwork/ImageStore.swift:292`, `Backend/Artwork/ImageStore.swift:296`
 - SocialMedal: `Views/Social/SocialRecapReveal.swift:5`
-- SocialSong: `Views/Social/SocialSample.swift:21`
+- SocialSong: `Views/Social/SocialSample.swift:40`
 
 ### contentID (2 types)
 
@@ -967,7 +967,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryState: `Backend/State/LibraryState.swift:304`
 - LockScreenSlot: `Backend/Artwork/LockScreenSlot.swift:7`
 
-### rows (19 types)
+### rows (21 types)
 
 - AlbumQuality: `Backend/Albums/AlbumQuality.swift:11`
 - AppleStoreLookup: `Backend/Search/AppleStoreLookup.swift:44`
@@ -984,6 +984,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryImportFile: `Core/Import/LibraryImportFile.swift:182`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:41`
+- SchoolFinder: `Views/Social/SocialSchoolSearch.swift:7`
+- SchoolSearch: `Core/Models/SchoolSearch.swift:23`
 - SearchService: `Backend/Search/SearchService.swift:28`
 - Song: `Backend/Models/Models.swift:66`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:41`
@@ -1066,10 +1068,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:12`
 - TourController: `Views/Onboarding/Tour.swift:106`
 
-### subject (2 types)
+### subject (6 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:31`
 - ImageSource: `Backend/Artwork/ImageStore.swift:22`
+- InboxEvent: `Core/Models/InboxGroups.swift:10`
+- InboxGroup: `Core/Models/InboxGroups.swift:17`
+- SocialReport: `Core/Models/SocialReport.swift:19`
+- SocialReportMenu: `Views/Social/SocialReportStore.swift:31`
 
 ### sweepMotionFiles (2 types)
 

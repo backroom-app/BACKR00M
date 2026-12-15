@@ -266,8 +266,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - BackroomLink: `Core/Create/BackroomLink.swift:11`
 - DeezerClient: `Backend/Import/DeezerClient.swift:7`
-- SocialProfilePage: `Views/Social/SocialProfile.swift:442`
-- SocialSample: `Views/Social/SocialSample.swift:183`
+- SocialProfilePage: `Views/Social/SocialProfile.swift:458`
+- SocialSample: `Views/Social/SocialSample.swift:202`
 
 ### read (16 types)
 
@@ -299,7 +299,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AMRFileListDump: `App/BackroomApp.swift:307`
 - BackdropDump: `Views/NowPlaying/NativeBackdrop.swift:127`
-- BackroomShareTile: `Views/Social/SongShareSheet.swift:194`
+- BackroomShareTile: `Views/Social/SongShareSheet.swift:195`
 - CleanBook: `Core/Clean/CleanRun.swift:42`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:15`
 - CleanPipeline: `Backend/Clean/CleanPipeline.swift:48`

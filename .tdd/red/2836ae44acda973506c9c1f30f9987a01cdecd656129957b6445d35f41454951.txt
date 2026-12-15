@@ -1,0 +1,9 @@
+test: scripts/tests/social-settings-menus.test.sh
+time: 2026-12-15T12:17:36Z
+tree: bec15bfe680d062bdfe2009f8f3280cda62ab544
+exit: 1
+failure:
+FAIL Friend requests has under 5 choices, so it opens as a menu in place, not a page (owner, Dec 15)
+FAIL Messages from has under 5 choices, so it opens as a menu in place, not a page (owner, Dec 15)
+FAIL the School setting picks from real search results, not the sample placeholders (owner, Dec 15)
+FAIL School opens a page that searches real schools as you type (Apple Maps school places, ranked by SchoolSearch) with the system search bar

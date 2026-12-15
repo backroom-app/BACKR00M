@@ -30,6 +30,16 @@ struct SocialInbox: View {
         }
     }
 
+    static func grouped(_ reactions: [SocialReaction]) -> [(reaction: SocialReaction, others: Int)] {
+        let events = reactions.enumerated().map { index, reaction in
+            InboxEvent(id: reaction.id, kind: .reaction, subject: reaction.song.id, person: reaction.person.id,
+                       at: Date(timeIntervalSince1970: -Double(index)))
+        }
+        return InboxGroups.grouped(events).compactMap { group in
+            reactions.first { $0.id == group.events.first }.map { ($0, group.others) }
+        }
+    }
+
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
@@ -37,9 +47,12 @@ struct SocialInbox: View {
                     .overlay {
                         Color.clear
                             .contentShape(Rectangle())
-                            .onTapGesture(perform: openRecap)
+                            .onTapGesture { if SocialSample.recap.card.isReady { openRecap() } }
                     }
-                    .accessibilityAddTraits(.isButton)
+                    .scaleEffect(focusingRecap ? 1.03 : 1)
+                    .shadow(color: .black.opacity(focusingRecap ? 0.6 : 0), radius: 20)
+                    .animation(.easeOut(duration: 0.6), value: focusingRecap)
+                    .accessibilityAddTraits(SocialSample.recap.card.isReady ? .isButton : [])
                 if !pastRecaps.isEmpty {
                     Text("Past Recaps")
                         .font(.subheadline.weight(.semibold))
@@ -70,8 +83,9 @@ struct SocialInbox: View {
                         .padding(.horizontal, TileGrid.inset)
                         .padding(.top, Design.Space.xl)
                         .padding(.bottom, Design.Space.xs)
-                    ForEach(day.reactions) { reaction in
-                        Button { opened = .reaction(reaction) } label: { SocialReactionRow(reaction: reaction) }
+                    ForEach(Self.grouped(day.reactions), id: \.reaction.id) { row in
+                        let reaction = row.reaction
+                        Button { opened = .reaction(reaction) } label: { SocialReactionRow(reaction: reaction, others: row.others) }
                             .buttonStyle(.plain)
                     }
                 }
@@ -180,7 +194,7 @@ private struct SocialReplySheet: View {
             .toolbar {
                 ToolbarItem(placement: .principal) {
                     SocialPersonTitle(person: person)
-                        .opensProfile(person)
+                        .opensProfile(person, zoomsFromHere: false)
                 }
             }
         }
@@ -213,14 +227,16 @@ struct SocialRecapCard: View {
                 Text(recap.card.title)
                     .font(PictureCardLook.recap.title)
                     .foregroundStyle(.white)
-                Text("See your album of the week")
+                Text(recap.card.isReady ? "See your album of the week" : "Come back when it's ready")
                     .font(PictureCardLook.recap.subtitle)
                     .foregroundStyle(.white.opacity(0.75))
             }
             Spacer(minLength: 8)
-            Image(icon: "chevron.right")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(.white.opacity(0.75))
+            if recap.card.isReady {
+                Image(icon: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.white.opacity(0.75))
+            }
         }
         .padding(.horizontal, TileGrid.inset)
         .padding(.top, Design.Space.s)
@@ -231,6 +247,7 @@ struct SocialRecapCard: View {
 
 struct SocialReactionRow: View {
     let reaction: SocialReaction
+    var others = 0
     static let cover: CGFloat = Design.Social.reactionCover
 
     var body: some View {
@@ -238,7 +255,7 @@ struct SocialReactionRow: View {
             SocialAvatar(person: reaction.person, side: 44)
                 .opensProfile(reaction.person)
             VStack(alignment: .leading, spacing: Design.Space.xxs) {
-                (Text(reaction.person.firstName).bold() + Text(" reacted to your listen"))
+                (Text(InboxGroups.names(reaction.person.firstName, others: others)).bold() + Text(" reacted to your listen"))
                     .font(.body)
                     .foregroundStyle(.white)
                 Text("\(reaction.song.title) · \(reaction.time)")

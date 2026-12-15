@@ -62,4 +62,4 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:18`
 - SealedPlace: `Core/Store/SealedPlace.swift:6`
-- SocialPerson: `Views/Social/SocialSample.swift:12`
+- SocialPerson: `Views/Social/SocialSample.swift:31`

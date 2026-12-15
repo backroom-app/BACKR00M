@@ -62,8 +62,9 @@ enum SocialSettingsSync {
 
 struct SocialSettingsSections: View {
     @ObservedObject private var account = CreateService.shared
+    @FileStorage(ListeningShare.key) private var sharing = ListeningShare.onByDefault ? "on" : "off"
     @FileStorage(SocialSettingsSync.rankingsKey) private var rankings = "on"
-    @FileStorage("socialSchool") private var school = SocialSample.school
+    @FileStorage("socialSchool") private var school = ""
     @FileStorage(SocialSettingsSync.requestsKey) private var requests = SocialFriendRequests.needOK.rawValue
     @FileStorage(SocialSettingsSync.messagesKey) private var messages = SocialMessagesFrom.friends.rawValue
     @FileStorage("socialFavoriteFour") private var favorites = SocialSample.defaultFavorites.map(\.id).joined(separator: "\n")
@@ -75,15 +76,22 @@ struct SocialSettingsSections: View {
     var body: some View {
         Group {
             Section {
+                Toggle("Share What I'm Playing", isOn: Binding(get: { sharing == "on" }) { on in
+                    sharing = on ? "on" : "off"
+                    SocialListening.sharingChanged(on)
+                })
+            } footer: {
+                Text("Off unless you turn it on. When on, friends see the song you're playing; ghost mode hides it for a while.")
+            }
+            Section {
                 Toggle("Show me in school rankings", isOn: Binding(get: { rankings == "on" }) { on in
                     let before = rankings
                     rankings = on ? "on" : "off"
                     saveSettings { rankings = before }
                 })
-                Picker("School", selection: $school) {
-                    ForEach(SocialSample.schools, id: \.self) { Text($0).tag($0) }
+                NavigationLink { SocialSchoolSearchPage(school: $school) } label: {
+                    LabeledContent("School", value: school.isEmpty ? "None" : school)
                 }
-                .pickerStyle(.navigationLink)
             } footer: {
                 Text("When off, your plays still count toward the charts, but your name never shows as anyone's #1 listener.")
             }
@@ -95,7 +103,8 @@ struct SocialSettingsSections: View {
                 }) {
                     ForEach(SocialFriendRequests.allCases) { Text($0.title).tag($0.rawValue) }
                 }
-                .pickerStyle(.navigationLink)
+                .pickerStyle(.menu)
+                .tint(.white)
                 Picker("Messages from", selection: Binding(get: { messages }) { picked in
                     let before = messages
                     messages = picked
@@ -103,7 +112,8 @@ struct SocialSettingsSections: View {
                 }) {
                     ForEach(SocialMessagesFrom.allCases) { Text($0.title).tag($0.rawValue) }
                 }
-                .pickerStyle(.navigationLink)
+                .pickerStyle(.menu)
+                .tint(.white)
                 NavigationLink { SocialFavoriteFourPage(saved: Binding(get: { favorites }) { favorites = $0; saveProfile(favorites: $0) }) } label: {
                     LabeledContent("Favorite four", value: "Edit")
                 }
