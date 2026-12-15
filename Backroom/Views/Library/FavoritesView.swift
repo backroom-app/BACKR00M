@@ -1,35 +1,7 @@
 import SwiftUI
 
-// MARK: - Favorites (favorited SONGS — the star is per-track, like the reference app)
-
-/// The Favorites screen IS the full album-detail view, built from the
-/// favorited songs: album-style header (Favorites/Mixed, first cover), play +
-/// shuffle pills, tap-to-play rows, per-track Add to Playlist…, and
-/// swipe-to-Remove (deletes the favorite, same as unstarring). Empty state
-/// keeps the old illustration.
 struct FavoritesView: View {
     private let state = LibraryState.shared
-
-    /// The favorites list rendered as an ordered playlist-style album: rows
-    /// numbered 1…n, flat (no disc headers), swipe-to-remove.
-    private func favoritesAlbum(_ items: [MediaItem]) -> Album {
-        let songs = items.enumerated().map { index, track in
-            Song(number: index + 1,
-                 title: track.title,
-                 durationSeconds: SongLength.whole(track.duration),
-                 backendIndex: index,
-                 sourceID: track.id,
-                 discNumber: nil,
-                 item: track)
-        }
-        let totalMinutes = Int(items.map(\.duration).compactMap(SongLength.usable).reduce(0, +) / 60)
-        let label = songs.count == 1 ? "song" : "songs"
-        return Album(title: "Favorites",
-                     artists: "Mixed",
-                     metadata: "\(songs.count) \(label), \(totalMinutes) minutes",
-                     songs: songs,
-                     artworkURL: Covers.listCover(items))
-    }
 
     var body: some View {
         let items = state.favoriteSongs
@@ -37,26 +9,9 @@ struct FavoritesView: View {
             if items.isEmpty {
                 emptyList
             } else {
-                let album = favoritesAlbum(items)
-                PlayingMark { activeSourceID, activeIsPlaying in
-                    AlbumDetailView(
-                        album: album,
-                        onPlay: { start(items, shuffled: false) },
-                        onShuffle: { start(items, shuffled: true) },
-                        onSelectSong: { index in playAt(items, index) },
-                        onAddSongToPlaylist: { song in
-                            guard let track = items.first(where: { $0.id == song.sourceID }) else { return }
-                            AddToPlaylist.present([track])
-                        },
-                        onDeleteSong: { song in
-                            // Swipe-to-remove = unfavorite the song.
-                            if let id = song.sourceID, let item = items.first(where: { $0.id == id }) { state.apply(.favorite(item, false)) }
-                        },
-                        activeSourceID: activeSourceID,
-                        activeIsPlaying: activeIsPlaying,
-                        coverItems: items
-                    )
-                }
+                SongListPage(name: "Favorites", curator: "Mixed", items: items,
+                             marksFavorites: false,
+                             onRemoveSong: { state.apply(.favorite($0, false)) })
             }
         }
     }
@@ -76,14 +31,5 @@ struct FavoritesView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(.horizontal, Design.Library.favoritesEmptyInset)
-    }
-
-    private func start(_ items: [MediaItem], shuffled: Bool) {
-        StartPlayback.album(items, shuffled: shuffled)
-    }
-
-    private func playAt(_ items: [MediaItem], _ index: Int) {
-        guard items.indices.contains(index) else { return }
-        StartPlayback.song(items[index], in: items)
     }
 }

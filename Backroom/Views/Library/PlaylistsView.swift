@@ -123,56 +123,26 @@ struct PlaylistDetailView: View {
     var body: some View {
         Group {
             if let playlistName {
-                let items = state.playlistSongs(playlistID.uuidString)
-                // Playlist rows are numbered by position and never show disc
-                // headers — see AlbumPresentation.makePlaylistAlbum.
-                let display = AlbumPresentation.makePlaylistAlbum(
+                SongListPage(
                     name: playlistName,
-                    artworkURL: Covers.listCover(items),
-                    tracks: items
+                    items: state.playlistSongs(playlistID.uuidString),
+                    menuActions: [
+                        AlbumMenuAction(title: "Rename", icon: "pencil") {
+                            draftName = playlistName
+                            renaming = true
+                        },
+                        AlbumMenuAction(title: "History", icon: "clock.arrow.circlepath") {
+                            showHistory = true
+                        },
+                        AlbumMenuAction(title: "Delete Playlist", icon: "trash", role: .destructive) {
+                            deletePlaylist()
+                        }
+                    ],
+                    onMoveSong: { AddToPlaylist.present([$0], moveFrom: playlistID) },
+                    onRemoveSong: { state.apply(.playlistItemRemoved(itemID: $0.id, playlistID: playlistID), reported: false) },
+                    onReorder: { state.apply(.playlistReordered(id: playlistID, itemIDs: $0)) },
+                    libraryPin: LibraryPin(kind: .playlist, key: playlistID.uuidString)
                 )
-                PlayingMark { activeSourceID, activeIsPlaying in
-                    AlbumDetailView(
-                        album: display,
-                        onPlay: { start(items, shuffled: false) },
-                        onShuffle: { start(items, shuffled: true) },
-                        onSelectSong: { index in playAt(items, index) },
-                        menuActions: [
-                            AlbumMenuAction(title: "Rename", icon: "pencil") {
-                                draftName = playlistName
-                                renaming = true
-                            },
-                            AlbumMenuAction(title: "History", icon: "clock.arrow.circlepath") {
-                                showHistory = true
-                            },
-                            AlbumMenuAction(title: "Delete Playlist",
-                                            icon: "trash",
-                                            role: .destructive) {
-                                deletePlaylist()
-                            }
-                        ],
-                        onMoveSongToPlaylist: { song in
-                            guard let sourceID = song.sourceID, let item = state.song(sourceID) else { return }
-                            AddToPlaylist.present([item], moveFrom: playlistID)
-                        },
-                        onDeleteSong: { song in
-                            if let sourceID = song.sourceID {
-                                state.apply(.playlistItemRemoved(itemID: sourceID, playlistID: playlistID), reported: false)
-                            }
-                        },
-                        onReorderSongs: { ids in
-                            state.apply(.playlistReordered(id: playlistID, itemIDs: ids))
-                        },
-                        // Playlists are ordered lists, not tagged albums: rows
-                        // never carry the duplicate warning or its archive
-                        // actions (an album screen owns file moves) — the
-                        // duplicate closures stay at their default nil.
-                        activeSourceID: activeSourceID,
-                        activeIsPlaying: activeIsPlaying,
-                        libraryPin: LibraryPin(kind: .playlist, key: playlistID.uuidString),
-                        coverItems: items
-                    )
-                }
             }
         }
         .navigationDestination(isPresented: $showHistory) {
@@ -192,15 +162,6 @@ struct PlaylistDetailView: View {
         LibraryPins.shared.unpin(LibraryPin(kind: .playlist, key: playlistID.uuidString))
         state.apply(.playlistDeleted(id: playlistID))
         dismiss()
-    }
-
-    private func start(_ items: [MediaItem], shuffled: Bool) {
-        StartPlayback.album(items, shuffled: shuffled)
-    }
-
-    private func playAt(_ items: [MediaItem], _ index: Int) {
-        guard items.indices.contains(index) else { return }
-        StartPlayback.song(items[index], in: items)
     }
 }
 
@@ -258,16 +219,8 @@ struct MosaicArtworkView: View {
     let size: CGFloat
     @ObservedObject private var mod = ModSettings.shared
 
-    /// The first song of each of the first four unique artwork URLs (preserving order).
     private var distinct: [MediaItem] {
-        var seen = Set<String>()
-        var out: [MediaItem] = []
-        for item in items {
-            guard let url = item.artworkURL else { continue }
-            if seen.insert(url.absoluteString).inserted { out.append(item) }
-            if out.count == 4 { break }
-        }
-        return out
+        SongCover.mosaic(items)
     }
 
     private var animates: Bool { mod.animatedCovers }

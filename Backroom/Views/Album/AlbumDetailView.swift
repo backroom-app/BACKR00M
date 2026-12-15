@@ -178,6 +178,7 @@ struct AlbumDetailView: View {
     /// moment an array arrives.
     var popularSongs: [Song]? = nil
     var coverItems: [MediaItem]? = nil
+    var marksFavorites: Bool = true
 
     init(album: Album,
          opensArtistPage: Bool = true,
@@ -213,7 +214,8 @@ struct AlbumDetailView: View {
         otherVersions: [RelatedAlbum] = [],
         relatedDestination: ((RelatedAlbum) -> AnyView)? = nil,
         popularSongs: [Song]? = nil,
-        coverItems: [MediaItem]? = nil) {
+        coverItems: [MediaItem]? = nil,
+        marksFavorites: Bool = true) {
         self.album = album
         self.opensArtistPage = opensArtistPage
         self.artistTarget = artistTarget
@@ -250,6 +252,7 @@ struct AlbumDetailView: View {
         self.relatedDestination = relatedDestination
         self.popularSongs = popularSongs
         self.coverItems = coverItems
+        self.marksFavorites = marksFavorites
         _songs = State(initialValue: Song.rows(album.songs))
         _tallURL = State(initialValue: ModSettings.shared.animatedCovers && onDeleteSong == nil
             ? Covers.albumMotionNow(albumTitle: album.title, artist: album.artists, type: "tall") : nil)
@@ -1313,10 +1316,10 @@ struct AlbumDetailView: View {
 
     private func artwork(light: Bool) -> some View {
         Group {
-            if light {
-                coverImage
-            } else if let coverItems, !coverItems.isEmpty {
+            if let coverItems, !coverItems.isEmpty {
                 MosaicArtworkView(items: coverItems, size: ArtworkView.albumHeaderSide)
+            } else if light {
+                coverImage
             } else {
                 coverImage
                     .animatedCover(album: isPlaylist ? nil : album.title, artist: album.artists,
@@ -1498,7 +1501,7 @@ struct AlbumDetailView: View {
                 // The reference app's offline disc: filled circle, arrow knocked out of
                 // it, 12.5pt, left of the dots on the title's line.
                 SongVideoSwitchButton(song: song)
-                RowDownloadAccessory(song: song, shown: shown, tracked: tracksDownload(song))
+                RowDownloadAccessory(song: song, shown: shown, tracked: tracksDownload(song), marksFavorite: marksFavorites)
                 // The badge is a TAPPABLE Menu (per-copy archive choices);
                 // it still emits nothing on non-duplicate rows, so their
                 // layout is untouched.
@@ -1785,7 +1788,7 @@ struct AlbumDetailView: View {
             HStack(spacing: 0) {
                 SongVideoSwitchButton(song: song)
                     .allowsHitTesting(false)
-                RowDownloadAccessory(song: song, shown: shown, tracked: tracksDownload(song))
+                RowDownloadAccessory(song: song, shown: shown, tracked: tracksDownload(song), marksFavorite: marksFavorites)
                 duplicateBadge(for: song, live: false)
                 dotsMenu(for: song, live: false)
             }
@@ -1952,7 +1955,7 @@ struct AlbumDetailView: View {
                     }
                 }
                 HStack(spacing: 0) {
-                    RowDownloadAccessory(song: song, shown: shown, tracked: tracksDownload(song))
+                    RowDownloadAccessory(song: song, shown: shown, tracked: tracksDownload(song), marksFavorite: marksFavorites)
                     dotsMenu(for: song)
                 }
             }
