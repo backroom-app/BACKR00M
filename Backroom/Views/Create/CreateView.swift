@@ -7,11 +7,12 @@ import UniformTypeIdentifiers
 /// through the normal player. Share links, Report and Block come with the
 /// listener side; nothing here shows anyone else's uploads yet.
 struct CreateView: View {
+    var inSheet = false
     @ObservedObject private var service = CreateService.shared
 
     var body: some View {
         NavigationStack {
-            if service.isSignedIn { CreateDropsView() } else { CreateSignInView() }
+            if service.isSignedIn { CreateDropsView(inSheet: inSheet) } else { CreateSignInView() }
         }
         .tint(nil)
     }
@@ -371,6 +372,7 @@ private struct PlaceholderArt: View {
 /// Signed in: your drops as Library → Playlists' tile grid (same columns,
 /// margins and type); New Drop floats above the music bar. Account actions sit top-left.
 private struct CreateDropsView: View {
+    var inSheet = false
     @ObservedObject private var service = CreateService.shared
     @State private var drops: [CreateService.Drop] = []
     @State private var error: Notice?
@@ -380,6 +382,7 @@ private struct CreateDropsView: View {
     @ObservedObject private var avatar = OwnAvatar.shared
     @State private var pickingPhoto = false
     @State private var pickedPhoto: PhotosPickerItem?
+    @State private var importing = false
 
     private let columns: [GridItem] = [
         GridItem(.fixed(169), spacing: Design.Space.l, alignment: .leading),
@@ -397,29 +400,13 @@ private struct CreateDropsView: View {
             .padding(.horizontal, Design.Create.dropsSide)
             .padding(.top, Design.Create.dropsTop)
         }
-        .floatingHalfUniversalButton("New Drop") { newTitle = ""; naming = true }
+        .modifier(CreateBottomButtons(inSheet: inSheet, importing: $importing) { newTitle = ""; naming = true })
         .toast($error)
-        .navigationTitle("Create")
-        .navigationBarTitleDisplayMode(.large)
+        .fadingTitleBar("Create") { _ in accountMenu }
         .hidesToolbarBackground()
         .navigationDestination(for: CreateService.Drop.self) { drop in
             CreateDropView(drop: drop) { renamed in
                 if let i = drops.firstIndex(where: { $0.id == drop.id }) { drops[i].title = renamed }
-            }
-        }
-        .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                TopBarMenu(systemName: "person.crop.circle", label: "Account") {
-                    if let email = service.session?.email { Label(email, menuIcon: "envelope.fill") }
-                    if service.avatarsAvailable {
-                        Button("Choose Photo", menuIcon: "photo") { pickingPhoto = true }
-                        if avatar.path != nil {
-                            Button("Remove Photo", menuIcon: "person.crop.circle.badge.minus") { removePhoto() }
-                        }
-                    }
-                    Button("Sign Out", menuIcon: "rectangle.portrait.and.arrow.right") { service.signOut() }
-                    Button("Delete Account…", menuIcon: "trash", role: .destructive) { confirmDelete = true }
-                }
             }
         }
         .alert("New Drop", isPresented: $naming) {
@@ -446,6 +433,20 @@ private struct CreateDropsView: View {
             await load()
         }
         .refreshable { await load() }
+    }
+
+    private var accountMenu: some View {
+        TopBarMenu(systemName: "person.crop.circle", label: "Account") {
+            if let email = service.session?.email { Label(email, menuIcon: "envelope.fill") }
+            if service.avatarsAvailable {
+                Button("Choose Photo", menuIcon: "photo") { pickingPhoto = true }
+                if avatar.path != nil {
+                    Button("Remove Photo", menuIcon: "person.crop.circle.badge.minus") { removePhoto() }
+                }
+            }
+            Button("Sign Out", menuIcon: "rectangle.portrait.and.arrow.right") { service.signOut() }
+            Button("Delete Account…", menuIcon: "trash", role: .destructive) { confirmDelete = true }
+        }
     }
 
     private func removePhoto() {
@@ -502,8 +503,7 @@ private struct CreateDropView: View {
     @State private var tracks: [CreateService.Track] = []
     @State private var error: Notice?
     @State private var uploading = 0
-    @State private var renaming = false
-    @State private var draftTitle = ""
+    @State private var editing = false
     @State private var reporting: CreateService.Track?
 
     init(drop: CreateService.Drop, onRename: @escaping (String) -> Void) {
@@ -525,8 +525,8 @@ private struct CreateDropView: View {
                 StartPlayback.song(items[index], in: items)
             },
             menuActions: [
-                AlbumMenuAction(title: "Upload Tracks", icon: "square.and.arrow.up", action: pickFiles),
-                AlbumMenuAction(title: "Rename", icon: "pencil") { draftTitle = title; renaming = true },
+                AlbumMenuAction(title: "Upload Tracks", icon: "plus", action: pickFiles),
+                AlbumMenuAction(title: "Edit", icon: "pencil") { editing = true },
             ],
             onReportSong: { song in
                 // sourceID is "create.<track id>" (see mediaItem)
@@ -534,7 +534,8 @@ private struct CreateDropView: View {
             },
             activeSourceID: player.currentTrack?.id,
             activeIsPlaying: player.isPlaying,
-            editCart: .drop(onEdit: { draftTitle = title; renaming = true }, onUpload: pickFiles)
+            onShareAlbum: share,
+            editCart: AlbumEditCart(onEdit: { editing = true }, onArtwork: {}, onMerge: {}, onUpload: pickFiles)
         )
         .safeAreaInset(edge: .top) {
             if uploading > 0 {
@@ -549,10 +550,11 @@ private struct CreateDropView: View {
             }
         }
         .toast($error)
-        .alert("Rename Drop", isPresented: $renaming) {
-            TextField("Title", text: $draftTitle)
-            Button("Cancel", role: .cancel) {}
-            Button("Rename") { Task { await rename() } }
+        .sheet(isPresented: $editing) {
+            EditDropSheet(title: title, songCount: tracks.count, onUpload: pickFiles) { new in
+                Task { await rename(to: new) }
+            }
+            .fittedSheetHeights()
         }
         .sheet(item: $reporting) { ReportSheet(track: $0) }
         .task { await load() }
@@ -567,8 +569,13 @@ private struct CreateDropView: View {
         catch { self.error = Notice.error(error) }
     }
 
-    private func rename() async {
-        let new = draftTitle.trimmingCharacters(in: .whitespaces)
+    private func share() {
+        let artist = tracks.compactMap(\.artist_text).first ?? "Me"
+        ShareKit.present([ShareText.album(title, artist, trackTitles: tracks.map(\.title))])
+    }
+
+    private func rename(to draft: String) async {
+        let new = draft.trimmingCharacters(in: .whitespaces)
         guard !new.isEmpty, new != title else { return }
         do {
             try await CreateService.shared.renameDrop(drop.id, to: new)
@@ -592,5 +599,66 @@ private struct CreateDropView: View {
         }
         await load()
         if let failure { error = failure }
+    }
+}
+
+private struct EditDropSheet: View {
+    @State var title: String
+    let songCount: Int
+    let onUpload: () -> Void
+    let onSave: (String) -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        SheetBottomStack {
+            List {
+                Section {
+                    TextField("Title", text: $title)
+                } header: {
+                    Text("Title")
+                } footer: {
+                    Text(songCount == 0 ? "No songs yet" : "\(songCount) \(songCount == 1 ? "song" : "songs")")
+                }
+            }
+            .scrollDisabled(true)
+        } footer: {
+            HStack(spacing: Design.Space.m) {
+                Button("Upload Tracks") {
+                    dismiss()
+                    onUpload()
+                }
+                .buttonStyle(.glassPill)
+                Button("Save") {
+                    onSave(title)
+                    dismiss()
+                }
+                .buttonStyle(.glassPill)
+                .disabled(title.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+        }
+    }
+}
+
+private struct CreateBottomButtons: ViewModifier {
+    let inSheet: Bool
+    @Binding var importing: Bool
+    let newDrop: () -> Void
+
+    func body(content: Content) -> some View {
+        if inSheet {
+            SheetBottomStack {
+                content
+            } footer: {
+                HStack(spacing: Design.Space.m) {
+                    Button("New Drop", action: newDrop)
+                        .buttonStyle(.glassPill)
+                    Button("Import Audio") { importing = true }
+                        .buttonStyle(.glassPill)
+                }
+            }
+            .modifier(AudioImportPicker(isPresented: $importing))
+        } else {
+            content.floatingHalfUniversalButton("New Drop", action: newDrop)
+        }
     }
 }
