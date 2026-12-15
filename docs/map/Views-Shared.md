@@ -1739,7 +1739,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SettingsTopBarButton: `Views/Shared/ToolbarChrome.swift:100`
 - SocialFriendButton: `Views/Social/SocialProfile.swift:51`
 - SocialIconButton: `Views/Social/SocialProfile.swift:40`
-- SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:89`
+- SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:90`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:6`
 - Toast.Item: `Views/Shared/Toast.swift:21`
 - TopBarButton: `Views/Shared/ToolbarChrome.swift:112`
@@ -1809,7 +1809,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:16`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:30`
 - SocialPerson: `Views/Social/SocialSample.swift:11`
-- SongCommentAvatar: `Views/NowPlaying/SongCommentsViews.swift:141`
+- SongCommentAvatar: `Views/NowPlaying/SongCommentsViews.swift:142`
 - TileLabel: `Views/Shared/StatsLook.swift:203`
 
 ### columns (3 types)
@@ -2400,7 +2400,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:13`
 - PictureCardShape: `Views/Shared/ArtworkView.swift:38`
 - SidesOnlyClip: `Views/Shared/SwipePager.swift:315`
-- SongCommentTail: `Views/NowPlaying/SongCommentsViews.swift:70`
+- SongCommentTail: `Views/NowPlaying/SongCommentsViews.swift:71`
 - SongKey.Place: `Core/Library/SongKey.swift:37`
 - TiltedCapsule: `Views/Album/AlbumActionRow.swift:417`
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:9`
@@ -2444,7 +2444,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - PictureColumnInset: `Views/Shared/ArtworkView.swift:106`
 - SocialFlow: `Views/Social/SocialProfile.swift:895`
-- SongCommentBubbleLane: `Views/NowPlaying/SongCommentsViews.swift:51`
+- SongCommentBubbleLane: `Views/NowPlaying/SongCommentsViews.swift:52`
 
 ### playAfter (2 types)
 
@@ -2655,7 +2655,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - PictureColumnInset: `Views/Shared/ArtworkView.swift:98`
 - SocialFlow: `Views/Social/SocialProfile.swift:887`
-- SongCommentBubbleLane: `Views/NowPlaying/SongCommentsViews.swift:47`
+- SongCommentBubbleLane: `Views/NowPlaying/SongCommentsViews.swift:48`
 
 ### sliding (2 types)
 
@@ -2822,7 +2822,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumLightLayout: `Views/Album/AlbumLight.swift:15`
 - ScreenFacts: `Debug/ScreenFacts.swift:9`
-- SongCommentBubbleLane: `Views/NowPlaying/SongCommentsViews.swift:41`
+- SongCommentBubbleLane: `Views/NowPlaying/SongCommentsViews.swift:42`
 - TipArea: `Views/Onboarding/Tips.swift:139`
 - Toast: `Views/Shared/Toast.swift:27`
 

@@ -405,7 +405,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - PendingComment: `Core/Comments/CommentWire.swift:211`
 - SongCommentReplyTarget: `Views/NowPlaying/SongComments.swift:64`
-- SongCommentRow: `Views/NowPlaying/SongCommentsViews.swift:388`
+- SongCommentRow: `Views/NowPlaying/SongCommentsViews.swift:389`
 
 ### pending (5 types)
 

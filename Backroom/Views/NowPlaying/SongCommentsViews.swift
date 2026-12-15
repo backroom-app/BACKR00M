@@ -20,7 +20,8 @@ struct SongCommentCountButton: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
-            .frame(width: Self.width, height: Design.Control.small)
+            .padding(.horizontal, (Design.Control.small - Design.NowPlaying.favoriteIconFont) / 2)
+            .frame(minWidth: Design.Control.small, minHeight: Design.Control.small, maxHeight: Design.Control.small)
             .playerGlyph(in: Capsule())
         }
         .buttonStyle(.plain)
