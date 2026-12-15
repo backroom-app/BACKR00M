@@ -150,7 +150,7 @@ struct SongShareSheet: View {
                 .filter { SocialFriends.state(of: $0, me: me, in: rows) == .friends }
             let found = try await friends.isEmpty ? [] : account.people(ids: friends)
             people = found
-                .map { SocialPerson(name: $0.name, color: SocialSample.me.color, live: $0, avatarPath: $0.avatarPath) }
+                .map { SocialPerson(name: $0.name, color: ProfileColor.of($0.id).color, live: $0, avatarPath: $0.avatarPath) }
                 .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
         } catch {
             people = []
