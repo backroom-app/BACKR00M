@@ -498,6 +498,9 @@ struct LocalAlbumView: View {
     @ViewBuilder
     private func withPresentations<V: View>(_ v: V, currentAlbum: LocalAlbum) -> some View {
         v
+        .task(id: currentAlbum.id) {
+            if AlbumEditOpen.take(currentAlbum.id) { openEditPanel(currentAlbum) }
+        }
         .sheet(isPresented: editPanelShown) {
             if let editDraft {
                 AlbumEditPanel(draft: editDraft, onReset: { endEditing() })

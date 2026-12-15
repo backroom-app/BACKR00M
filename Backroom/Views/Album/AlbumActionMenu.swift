@@ -271,6 +271,7 @@ struct LocalAlbumMenu: View {
             Button { start(shuffled: true) } label: { Label("Shuffle", icon: "shuffle") }
             Divider()
             PinMenuItem(pin: LibraryPin(kind: .album, key: album.id), spot: .pin)
+            Button { AlbumEditOpen.open(album) } label: { Label("Edit", icon: "pencil") }
             Button { onAddToPlaylist(album.tracks) } label: {
                 Label("Add to Playlist…", icon: "text.badge.plus")
             }
