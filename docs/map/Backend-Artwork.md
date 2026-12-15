@@ -1,8 +1,8 @@
 # Backend-Artwork
 
-Folder `Backroom/Backend/Artwork`: 12 files, 34 types, 214 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Artwork`: 12 files, 34 types, 215 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Artwork (22), Backend-Work (11), Core-Shared (11), Backend-Library (8), Core-Models (7), Backend-Playback (5), Core-Support (5), Backend-Modules (4), Backend-Search (4), Backend-Settings (3), Backend-Store (3), Backend-Support (3), Backend-SavedData (2), Core-Library (2), Debug (2), Backend-Lyrics (1), Backend-State (1), Core-Tracker (1), Views-Shared (1).
+Uses types from: Core-Artwork (23), Backend-Work (11), Core-Shared (11), Backend-Library (8), Core-Models (7), Backend-Playback (5), Core-Support (5), Backend-Modules (4), Backend-Search (4), Backend-Settings (3), Backend-Store (3), Backend-Support (3), Backend-SavedData (2), Core-Library (2), Debug (2), Backend-Lyrics (1), Backend-State (1), Core-Tracker (1), Views-Shared (1).
 
 Its types are used from: Backend-Library (7), Views-Album (7), Views-NowPlaying (6), Backend-Search (5), Views-Shared (4), Backend-Playback (3), Views-Artist (3), Views-Library (3), App (2), Backend-State (2), Views-Settings (2), Backend-Create (1), Backend-History (1), Backend-Lyrics (1), Backend-Modules (1), Views-MCUIHost (1), Views-QueueTab (1), Views-Social (1), Vitrine (1).
 
@@ -245,7 +245,7 @@ Declared: `Backend/Artwork/Covers.swift:5`; extended: `Views/Shared/ArtworkView.
 
 Used by 2 files: `Views/Album/AlbumBackdrop.swift` 2, `Views/Artist/OnlineArtistView.swift` 1
 
-Uses: AnimatedArtworkService, ArtworkBlank, ArtworkCache, ArtworkDiary, ArtworkLimits, ArtworkLoader, ArtworkStore, ArtworkStore.AlbumArtworkOptions, ArtworkStore.DiscArtworkOptions, ArtworkView, BakeSelfTest, BoxRowPlace, CoverColors, CoverShade, Covers, Design, Design.List, Design.Shared, ImageKey, ImagePayload, ImageResult, ImageSource, ImageStore, LibraryState, LocalAlbum, LockScreenSlot, LyricVideoStore, MediaItem, NowPlayingArtworkStore, Palette, PictureAddress, PictureBoxRow, PictureCard, PictureCardBackground, PictureCardFill, PictureCardLook, PictureCardShape, PictureColumnCard, PictureColumnInset, PictureFit, SongCover, SongCover.Shown, TrailingSwipeMarker.View, Work
+Uses: AnimatedArtworkService, ArtworkBlank, ArtworkCache, ArtworkDiary, ArtworkLimits, ArtworkLoader, ArtworkStore, ArtworkStore.AlbumArtworkOptions, ArtworkStore.DiscArtworkOptions, ArtworkView, BakeSelfTest, BoxRowPlace, CoverColors, CoverShade, Covers, Design, Design.List, Design.Shared, DiscCover, ImageKey, ImagePayload, ImageResult, ImageSource, ImageStore, LibraryState, LocalAlbum, LockScreenSlot, LyricVideoStore, MediaItem, NowPlayingArtworkStore, Palette, PictureAddress, PictureBoxRow, PictureCard, PictureCardBackground, PictureCardFill, PictureCardLook, PictureCardShape, PictureColumnCard, PictureColumnInset, PictureFit, SongCover, SongCover.Shown, TrailingSwipeMarker.View, Work
 
 - `let payload: ImagePayload` (Backend/Artwork/Covers.swift:6)
 - `init?(_ payload: ImagePayload?)` (Backend/Artwork/Covers.swift:8)
@@ -256,11 +256,11 @@ Uses: AnimatedArtworkService, ArtworkBlank, ArtworkCache, ArtworkDiary, ArtworkL
 
 ### Covers (enum)
 
-Declared: `Backend/Artwork/Covers.swift:21`; extended: `Backend/Artwork/Covers.swift:137`, `Backend/Artwork/Covers.swift:165`, `Backend/Artwork/Covers.swift:274`
+Declared: `Backend/Artwork/Covers.swift:21`; extended: `Backend/Artwork/Covers.swift:137`, `Backend/Artwork/Covers.swift:179`, `Backend/Artwork/Covers.swift:288`
 
 Used by 44 files: `App/BackroomApp.swift` 2, `App/ContentView.swift` 4, `Backend/Create/OwnAvatar.swift` 1, `Backend/History/PlayHistory.swift` 1, `Backend/Library/CoverColors.swift` 1, `Backend/Library/DatabaseStore.swift` 5, `Backend/Library/LibraryScanner.swift` 1, `Backend/Library/MediaLibrary.swift` 6, `Backend/Library/OfflineDownloadManager.swift` 2, `Backend/Library/PlayHistoryStore.swift` 1, `Backend/Lyrics/LyricLockScreenService.swift` 2, `Backend/Modules/ModuleRegistry.swift` 2, `Backend/Playback/MusicBackend.swift` 5, `Backend/Playback/PlaybackCoordinator+MissingTracks.swift` 2, `Backend/Playback/PlaybackCoordinator.swift` 2, `Backend/Search/AlbumFactsStore.swift` 4, `Backend/Search/ArtistPhotos.swift` 2, `Backend/Search/SearchProvider.swift` 1, `Backend/Search/SearchService.swift` 2, `Backend/State/LibraryState.swift` 2, `Backend/State/LibraryStateLists.swift` 1, `Views/Album/AlbumBackdrop.swift` 5, `Views/Album/AlbumDetailView.swift` 2, `Views/Album/AlbumDrawClock.swift` 3, `Views/Album/AlbumEditPanel.swift` 2, `Views/Album/AlbumZoomPush.swift` 2, `Views/Album/OnlineAlbumView.swift` 1, `Views/Artist/LocalArtistSections.swift` 1, `Views/Artist/OnlineArtistView.swift` 8, `Views/Library/FavoritesView.swift` 1, `Views/Library/OnlinePlaylistView.swift` 1, `Views/Library/PlaylistsView.swift` 1, `Views/MCUIHost/BackroomController.swift` 1, `Views/NowPlaying/FlightVideo.swift` 1, `Views/NowPlaying/NativeMorphDriver.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 2, `Views/QueueTab/QueueFileRows.swift` 3, `Views/Settings/ArtworkManagerView.swift` 9, `Views/Settings/BackendSettingsView.swift` 2, `Views/Shared/AnimatedCover.swift` 4, `Views/Shared/ArtworkView.swift` 20, `Views/Shared/AvatarImage.swift` 2, `Views/Social/SongShareSheet.swift` 2, `Vitrine/VitrineNowPlayingAdapter.swift` 1
 
-Uses: AnimatedArtworkService, ArtworkCache, ArtworkDiary, ArtworkLimits, ArtworkStore, ArtworkStore.AlbumArtworkOptions, ArtworkStore.DiscArtworkOptions, BakeSelfTest, CoverColors, CoverPicture, CoverShade, ImageKey, ImagePayload, ImageResult, ImageSource, ImageStore, LibraryState, LocalAlbum, LockScreenSlot, LyricVideoStore, MediaItem, NowPlayingArtworkStore, PictureAddress, SongCover, SongCover.Shown, Work
+Uses: AnimatedArtworkService, ArtworkCache, ArtworkDiary, ArtworkLimits, ArtworkStore, ArtworkStore.AlbumArtworkOptions, ArtworkStore.DiscArtworkOptions, BakeSelfTest, CoverColors, CoverPicture, CoverShade, DiscCover, ImageKey, ImagePayload, ImageResult, ImageSource, ImageStore, LibraryState, LocalAlbum, LockScreenSlot, LyricVideoStore, MediaItem, NowPlayingArtworkStore, PictureAddress, SongCover, SongCover.Shown, Work
 
 - `static func shown(for song: MediaItem, audioGone: Bool? = nil) -> SongCover.Shown` (Backend/Artwork/Covers.swift:22)
 - `static var colorsVersion: Int` (Backend/Artwork/Covers.swift:27)
@@ -274,35 +274,36 @@ Uses: AnimatedArtworkService, ArtworkCache, ArtworkDiary, ArtworkLimits, Artwork
 - `nonisolated static func madeNow(_ key: String, pixels: Int) -> CoverPicture?` (Backend/Artwork/Covers.swift:84)
 - `nonisolated static func made(_ key: String, pixels: Int, make: () async -> CoverPicture?) async -> CoverPicture?` (Backend/Artwork/Covers.swift:88)
 - `static func motion(for song: MediaItem) async -> URL?` (Backend/Artwork/Covers.swift:139)
-- `static func albumMotion(albumTitle: String, artist: String, type: String = "square", storeID: String? = nil) async -> URL?` (Backend/Artwork/Covers.swift:144)
-- `static func albumMotionNow(albumTitle: String, artist: String, type: String = "square") -> URL?` (Backend/Artwork/Covers.swift:148)
-- `static func forgetMotion(moduleID: String, servedMotion: Bool?)` (Backend/Artwork/Covers.swift:152)
-- `static func forgetMotionMisses()` (Backend/Artwork/Covers.swift:156)
-- `nonisolated static func sweepMotionFiles() async` (Backend/Artwork/Covers.swift:160)
-- `nonisolated static func keep(_ data: Data?, for song: MediaItem, filePath: String) -> URL?` (Backend/Artwork/Covers.swift:170)
-- `nonisolated static func keep(from remote: URL, album: String, disc: Int) async -> URL?` (Backend/Artwork/Covers.swift:178)
-- `nonisolated static func keepPicked(album title: String, disc: Int, _ pictures: () async -> [Data]) async -> URL?` (Backend/Artwork/Covers.swift:183)
-- `nonisolated static func keptFile(_ url: URL?) -> URL?` (Backend/Artwork/Covers.swift:194)
-- `nonisolated static func dropFileCovers()` (Backend/Artwork/Covers.swift:203)
-- `nonisolated static func fetch(_ request: URLRequest) async -> Data?` (Backend/Artwork/Covers.swift:207)
-- `nonisolated static func rgba(_ picture: Data, side: Int) -> [UInt8]?` (Backend/Artwork/Covers.swift:212)
-- `nonisolated static func rgba(file path: String, side: Int, decodedAt pixels: Int) -> [UInt8]?` (Backend/Artwork/Covers.swift:216)
-- `static func pastedCover() -> (() async -> Data?)?` (Backend/Artwork/Covers.swift:221)
-- `nonisolated static func savedCover(named name: String) -> URL?` (Backend/Artwork/Covers.swift:225)
-- `nonisolated static func jpeg(_ data: Data?, side: Int, maxBytes: Int) -> Data?` (Backend/Artwork/Covers.swift:230)
-- `nonisolated static func albumKey(for song: MediaItem) -> String?` (Backend/Artwork/Covers.swift:238)
-- `nonisolated static func albumKey(title: String, artist: String) -> String` (Backend/Artwork/Covers.swift:242)
-- `nonisolated static func albumKey(title: String) -> String` (Backend/Artwork/Covers.swift:246)
-- `nonisolated static func albumViewDiscs() -> [String: Int]` (Backend/Artwork/Covers.swift:250)
-- `nonisolated static func chooseDiscCover(album: String, disc: Int, contentID: String?) -> Bool` (Backend/Artwork/Covers.swift:255)
-- `nonisolated static func setAlbumViewDisc(album: String, disc: Int)` (Backend/Artwork/Covers.swift:259)
-- `nonisolated static func albumChoices(key: String? = nil) -> [AlbumChoices]` (Backend/Artwork/Covers.swift:263)
-- `nonisolated static func runBakeSelfTestIfFlagged() async` (Backend/Artwork/Covers.swift:269)
-- `static func lockScreenMoving(for song: MediaItem, lyrics: Lyrics?, lyricsPending: Bool, at time: TimeInterval, playing: Bool) -> MPMediaItemAnimatedArtwork?` (Backend/Artwork/Covers.swift:278)
-- `static func lockScreenStill(for song: MediaItem, cover: Shown, lyrics: Lyrics?, at time: TimeInterval) -> MPMediaItemArtwork?` (Backend/Artwork/Covers.swift:304)
-- `static func prepareLockScreen(for song: MediaItem) async -> Bool` (Backend/Artwork/Covers.swift:312)
-- `static func makeLyricVideo(for song: MediaItem, lyrics: Lyrics, duration: TimeInterval)` (Backend/Artwork/Covers.swift:316)
-- `static func keepLyricVideos(playing: MediaItem, next: MediaItem?)` (Backend/Artwork/Covers.swift:323)
+- `static func albumMotion(albumTitle: String, artist: String, type: String = "square", storeID: String? = nil, disc: Int? = nil) async -> URL?` (Backend/Artwork/Covers.swift:144)
+- `static func albumMotionNow(albumTitle: String, artist: String, type: String = "square", disc: Int? = nil) -> URL?` (Backend/Artwork/Covers.swift:150)
+- `static func discOwnsCover(albumTitle: String, artist: String, disc: Int?) -> Bool` (Backend/Artwork/Covers.swift:155)
+- `static func forgetMotion(moduleID: String, servedMotion: Bool?)` (Backend/Artwork/Covers.swift:166)
+- `static func forgetMotionMisses()` (Backend/Artwork/Covers.swift:170)
+- `nonisolated static func sweepMotionFiles() async` (Backend/Artwork/Covers.swift:174)
+- `nonisolated static func keep(_ data: Data?, for song: MediaItem, filePath: String) -> URL?` (Backend/Artwork/Covers.swift:184)
+- `nonisolated static func keep(from remote: URL, album: String, disc: Int) async -> URL?` (Backend/Artwork/Covers.swift:192)
+- `nonisolated static func keepPicked(album title: String, disc: Int, _ pictures: () async -> [Data]) async -> URL?` (Backend/Artwork/Covers.swift:197)
+- `nonisolated static func keptFile(_ url: URL?) -> URL?` (Backend/Artwork/Covers.swift:208)
+- `nonisolated static func dropFileCovers()` (Backend/Artwork/Covers.swift:217)
+- `nonisolated static func fetch(_ request: URLRequest) async -> Data?` (Backend/Artwork/Covers.swift:221)
+- `nonisolated static func rgba(_ picture: Data, side: Int) -> [UInt8]?` (Backend/Artwork/Covers.swift:226)
+- `nonisolated static func rgba(file path: String, side: Int, decodedAt pixels: Int) -> [UInt8]?` (Backend/Artwork/Covers.swift:230)
+- `static func pastedCover() -> (() async -> Data?)?` (Backend/Artwork/Covers.swift:235)
+- `nonisolated static func savedCover(named name: String) -> URL?` (Backend/Artwork/Covers.swift:239)
+- `nonisolated static func jpeg(_ data: Data?, side: Int, maxBytes: Int) -> Data?` (Backend/Artwork/Covers.swift:244)
+- `nonisolated static func albumKey(for song: MediaItem) -> String?` (Backend/Artwork/Covers.swift:252)
+- `nonisolated static func albumKey(title: String, artist: String) -> String` (Backend/Artwork/Covers.swift:256)
+- `nonisolated static func albumKey(title: String) -> String` (Backend/Artwork/Covers.swift:260)
+- `nonisolated static func albumViewDiscs() -> [String: Int]` (Backend/Artwork/Covers.swift:264)
+- `nonisolated static func chooseDiscCover(album: String, disc: Int, contentID: String?) -> Bool` (Backend/Artwork/Covers.swift:269)
+- `nonisolated static func setAlbumViewDisc(album: String, disc: Int)` (Backend/Artwork/Covers.swift:273)
+- `nonisolated static func albumChoices(key: String? = nil) -> [AlbumChoices]` (Backend/Artwork/Covers.swift:277)
+- `nonisolated static func runBakeSelfTestIfFlagged() async` (Backend/Artwork/Covers.swift:283)
+- `static func lockScreenMoving(for song: MediaItem, lyrics: Lyrics?, lyricsPending: Bool, at time: TimeInterval, playing: Bool) -> MPMediaItemAnimatedArtwork?` (Backend/Artwork/Covers.swift:292)
+- `static func lockScreenStill(for song: MediaItem, cover: Shown, lyrics: Lyrics?, at time: TimeInterval) -> MPMediaItemArtwork?` (Backend/Artwork/Covers.swift:318)
+- `static func prepareLockScreen(for song: MediaItem) async -> Bool` (Backend/Artwork/Covers.swift:326)
+- `static func makeLyricVideo(for song: MediaItem, lyrics: Lyrics, duration: TimeInterval)` (Backend/Artwork/Covers.swift:330)
+- `static func keepLyricVideos(playing: MediaItem, next: MediaItem?)` (Backend/Artwork/Covers.swift:337)
 
 ### ImageKey (struct)
 
@@ -565,7 +566,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### albumKey (2 types)
 
 - ArtworkStore: `Backend/Artwork/ArtworkStore.swift:170`, `Backend/Artwork/ArtworkStore.swift:334`, `Backend/Artwork/ArtworkStore.swift:339`
-- Covers: `Backend/Artwork/Covers.swift:238`, `Backend/Artwork/Covers.swift:242`, `Backend/Artwork/Covers.swift:246`
+- Covers: `Backend/Artwork/Covers.swift:252`, `Backend/Artwork/Covers.swift:256`, `Backend/Artwork/Covers.swift:260`
 
 ### albumViewDisc (2 types)
 
@@ -575,11 +576,11 @@ Names declared here that other types declare too. Check whether one of them alre
 ### albumViewDiscs (2 types)
 
 - ArtworkStore: `Backend/Artwork/ArtworkStore.swift:366`
-- Covers: `Backend/Artwork/Covers.swift:250`
+- Covers: `Backend/Artwork/Covers.swift:264`
 
 ### artwork (8 types)
 
-- AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:509`
+- AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:508`
 - AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:165`
 - LibraryFirstScreen.Tile: `Backend/Library/LibraryFirstScreen.swift:10`
 - LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:24`
@@ -605,7 +606,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:113`
 - ArtistPageLink: `Backend/Search/SearchService.swift:861`
 - ArtistPhotos: `Backend/Search/ArtistPhotos.swift:20`
-- AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:40`
+- AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:38`
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:14`
 - ImageStore: `Backend/Artwork/ImageStore.swift:142`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:13`
@@ -673,11 +674,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - FileDefaults: `Backend/Settings/FileDefaults.swift:67`
 - ZIPDirectory.Entry: `Core/Library/ZIPDirectory.swift:7`
 
-### disc (4 types)
+### disc (5 types)
 
 - ArtworkStore.ArtworkDiscRecord: `Backend/Artwork/ArtworkStore.swift:24`
 - ArtworkStore.DiscArtworkOptions: `Backend/Artwork/ArtworkStore.swift:391`
 - DiscBackdropLayer: `Views/Album/AlbumBackdrop.swift:10`
+- DiscCover.Track: `Core/Artwork/DiscCover.swift:5`
 - SongShown: `Core/SongState/SongState.swift:38`
 
 ### discs (2 types)
@@ -689,7 +691,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:127`
 - AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:197`
-- Covers: `Backend/Artwork/Covers.swift:207`
+- Covers: `Backend/Artwork/Covers.swift:221`
 
 ### fileURL (4 types)
 
@@ -752,7 +754,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### keep (8 types)
 
-- Covers: `Backend/Artwork/Covers.swift:170`, `Backend/Artwork/Covers.swift:178`
+- Covers: `Backend/Artwork/Covers.swift:184`, `Backend/Artwork/Covers.swift:192`
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:42`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:162`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
@@ -760,6 +762,34 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:163`
 - SilenceScans: `Backend/AudioFiles/SilenceScans.swift:45`
 - TrackerLinks: `Backend/Tracker/TrackerLinks.swift:26`
+
+### label (25 types)
+
+- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:657`
+- AlbumPageLink: `Views/Album/AlbumPageLink.swift:42`
+- AlbumQuality: `Backend/Albums/AlbumQuality.swift:10`
+- AlbumSort: `Core/Library/AlbumOrder.swift:11`
+- BackroomCodeCard: `Views/Social/SocialProfileCode.swift:34`
+- BackroomCodeSheetBody: `Views/Social/SocialProfileCode.swift:99`
+- DownloadBatchSnapshot: `Core/Downloads/DownloadBatchSnapshot.swift:5`
+- FriendSymbol: `Views/Social/SocialProfile.swift:14`
+- HomePage.TopButton: `Core/Library/HomePage.swift:20`
+- ImageSource: `Backend/Artwork/ImageStore.swift:14`
+- LibrarySongSort: `Core/Library/LibraryLists.swift:6`
+- LyricSidecar: `Core/Lyrics/LyricSidecar.swift:4`
+- ModuleSetting: `Backend/Modules/ModuleModels.swift:26`
+- ModuleSetting.Option: `Backend/Modules/ModuleModels.swift:21`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:536`
+- OperationSummary: `Core/History/HistoryModels.swift:84`
+- PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:8`
+- RevisionDetailView: `Views/History/PlaylistHistoryView.swift:175`
+- SocialIconButton: `Views/Social/SocialProfile.swift:39`
+- SocialLinkBar: `Views/Social/SocialProfileCode.swift:183`
+- SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:32`
+- StatNumber: `Views/Shared/StatsLook.swift:5`
+- TopBarButton: `Views/Shared/ToolbarChrome.swift:109`
+- TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:150`
+- TopBarMenu: `Views/Shared/ToolbarChrome.swift:140`
 
 ### largest (2 types)
 
@@ -776,7 +806,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:163`
 - ArtistLogo: `Backend/Search/SearchProvider.swift:132`
 - AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:29`
-- AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:44`
+- AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:42`
 - AvatarPicture: `Views/Shared/AvatarImage.swift:60`
 - Covers: `Backend/Artwork/Covers.swift:58`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
@@ -855,7 +885,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### pastedCover (3 types)
 
 - AlbumEdits: `Views/Album/AlbumEditPanel.swift:14`
-- Covers: `Backend/Artwork/Covers.swift:221`
+- Covers: `Backend/Artwork/Covers.swift:235`
 - ImageStore: `Backend/Artwork/ImageStore.swift:350`
 
 ### payload (3 types)
@@ -951,7 +981,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:14`
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:6`
 - CatalogRegroup.PlayableEraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:22`
-- LibraryImportFile: `Core/Import/LibraryImportFile.swift:192`
+- LibraryImportFile: `Core/Import/LibraryImportFile.swift:182`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:41`
 - SearchService: `Backend/Search/SearchService.swift:28`
@@ -973,11 +1003,11 @@ Names declared here that other types declare too. Check whether one of them alre
 ### setAlbumViewDisc (2 types)
 
 - ArtworkStore: `Backend/Artwork/ArtworkStore.swift:370`
-- Covers: `Backend/Artwork/Covers.swift:259`
+- Covers: `Backend/Artwork/Covers.swift:273`
 
 ### size (23 types)
 
-- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1151`
+- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1153`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
 - ArtworkView: `Views/Shared/ArtworkView.swift:143`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`
@@ -992,7 +1022,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:14`
 - LyricVideoRenderer: `Backend/Artwork/LyricVideoRenderer.swift:8`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:14`
-- MosaicArtworkView: `Views/Library/PlaylistsView.swift:262`
+- MosaicArtworkView: `Views/Library/PlaylistsView.swift:258`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:112`
 - RealFFT: `Backend/Clean/CleanAudio.swift:114`
 - ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:59`
@@ -1001,10 +1031,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - StorageBreakdown.Row: `Backend/Support/StorageBreakdown.swift:29`
 - ZIPDirectory.Entry: `Core/Library/ZIPDirectory.swift:8`
 
-### source (6 types)
+### source (5 types)
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:14`
-- AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:15`
 - ImageKey: `Backend/Artwork/ImageStore.swift:41`
 - Lyrics: `Core/Models/MusicModels.swift:175`
 - MediaItem: `Core/Models/MusicModels.swift:30`
@@ -1045,7 +1074,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### sweepMotionFiles (2 types)
 
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:394`
-- Covers: `Backend/Artwork/Covers.swift:160`
+- Covers: `Backend/Artwork/Covers.swift:174`
 
 ### version (15 types)
 

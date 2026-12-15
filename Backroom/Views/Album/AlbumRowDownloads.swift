@@ -81,9 +81,10 @@ final class DockHomeRow {
 }
 
 extension View {
-    @ViewBuilder
     func hiddenWhile(_ condition: Bool) -> some View {
-        if condition { hidden() } else { self }
+        opacity(condition ? 0 : 1)
+            .allowsHitTesting(!condition)
+            .accessibilityHidden(condition)
     }
 
     func hiddenUntil(_ shown: Bool) -> some View {

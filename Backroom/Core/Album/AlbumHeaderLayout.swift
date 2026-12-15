@@ -9,7 +9,7 @@ enum AlbumHeaderLayout: Equatable {
     }
 
     static func coverHeight(width: CGFloat, titleBlockHeight: CGFloat) -> CGFloat {
-        width * 1.25 + titleBlockHeight
+        max(width, titleBlockHeight)
     }
 
     static func fadeStart(coverHeight: CGFloat) -> CGFloat {
