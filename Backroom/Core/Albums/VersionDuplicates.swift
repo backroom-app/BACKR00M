@@ -23,7 +23,9 @@ enum VersionDuplicates {
 
     static func copies(in groups: [[String]], entries: [Entry], release: [String: Int],
                        titleBefore: (String, String) -> Bool) -> [String: [Copy]] {
-        let byID = Dictionary(entries.map { ($0.trackID, $0) }, uniquingKeysWith: { first, _ in first })
+        let wanted = Set(groups.joined())
+        var byID: [String: Entry] = [:]
+        for entry in entries where wanted.contains(entry.trackID) && byID[entry.trackID] == nil { byID[entry.trackID] = entry }
         var copies: [String: [Copy]] = [:]
         for group in groups {
             let sorted = group.compactMap { byID[$0] }.sorted { titleBefore($0.albumTitle, $1.albumTitle) }
