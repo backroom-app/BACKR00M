@@ -70,6 +70,12 @@ struct AlbumBackdrop: TouchlessRepresentable {
     }
 }
 
+extension AlbumBackdrop {
+    /// The album page's backdrop base and shade, for screens that draw their own colors over them.
+    static var base: Color { AlbumBackdropContent.base }
+    static var shade: LinearGradient { AlbumBackdropContent.shade }
+}
+
 private struct AlbumBackdropContent: View {
     let url: URL?
     @State private var blurred: UIImage?

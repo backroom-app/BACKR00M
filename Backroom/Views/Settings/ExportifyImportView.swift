@@ -107,6 +107,7 @@ struct ExportifyImportSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .hidesToolbarBackground()
         }
+        .tint(nil)
         .onAppear {
             handle.onToken = { readSpotify($0) }
             handle.onSoundCloud = { readSoundCloud($0, $1) }

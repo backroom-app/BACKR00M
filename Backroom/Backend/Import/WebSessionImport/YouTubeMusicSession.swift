@@ -12,7 +12,7 @@ final class WebViewHandle: NSObject, WKScriptMessageHandler {
             onToken?(token)
         } else if message.name == WebSessionImport.soundCloudMessage, let body = message.body as? [String: Any],
                   let auth = (body["auth"] as? String).flatMap(SoundCloudLibrary.authorization(from:)),
-                  let client = (body["client"] as? String).flatMap(SoundCloudLibrary.clientID),
+                  let client = (body["client"] as? String).flatMap { SoundCloudLibrary.clientID($0) },
                   soundCloud?.auth != auth || soundCloud?.client != client {
             soundCloud = (auth, client)
             onSoundCloud?(auth, client)
@@ -20,6 +20,7 @@ final class WebViewHandle: NSObject, WKScriptMessageHandler {
     }
 }
 
+@MainActor
 enum WebSessionImport {
     static let tokenMessage = "backroomToken"
     static let soundCloudMessage = "backroomSoundCloud"
@@ -127,6 +128,7 @@ enum WebSessionImport {
     }
 }
 
+@MainActor
 enum YouTubeMusicSession {
     private static let playlistCap = 200
     private static let pageCap = 60

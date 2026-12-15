@@ -60,8 +60,8 @@ struct DeezerGatewayTests {
     @Test func requestsAndJunk() {
         #expect(DeezerGateway.userMethod == "deezer.getUserData")
         #expect(DeezerGateway.body(["nb": 100]) == #"{"nb":100}"#)
-        #expect(DeezerGateway.playlistsArgs(user: "4242") == #"{"USER_ID":"4242","nb":100,"tab":"playlists"}"#)
-        #expect(DeezerGateway.playlistArgs(id: "1001") == #"{"PLAYLIST_ID":"1001","nb":-1}"#)
+        #expect(sameJSON(DeezerGateway.playlistsArgs(user: "4242"), #"{"USER_ID":"4242","nb":100,"tab":"playlists"}"#))
+        #expect(sameJSON(DeezerGateway.playlistArgs(id: "1001"), #"{"PLAYLIST_ID":"1001","nb":-1}"#))
         #expect(DeezerGateway.playlistArgs(id: "../x") == nil)
         #expect(DeezerGateway.songs(Data("[]".utf8)) == nil)
         #expect(DeezerGateway.playlists(Data(#"{"error":{"x":"y"},"results":{}}"#.utf8)) == nil)
@@ -70,5 +70,12 @@ struct DeezerGatewayTests {
     @Test func deezerSteps() {
         #expect(ImportService.deezer.webSite == .deezer)
         #expect(ImportService.deezer.steps.first?.contains("sign in") == true)
+    }
+
+    /// Key order in JSONSerialization's output differs between Apple platforms and Linux; the gateway reads keys, not order.
+    private func sameJSON(_ made: String?, _ wanted: String) -> Bool {
+        guard let made, let a = try? JSONSerialization.jsonObject(with: Data(made.utf8)) as? NSDictionary,
+              let b = try? JSONSerialization.jsonObject(with: Data(wanted.utf8)) as? NSDictionary else { return false }
+        return a == b
     }
 }

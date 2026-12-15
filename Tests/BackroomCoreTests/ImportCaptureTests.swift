@@ -61,7 +61,7 @@ struct ImportCaptureTests {
     @Test func everyServiceButWhichSite() {
         #expect(ImportService.spotify.webSite == .spotify)
         #expect(ImportService.appleMusic.webSite == nil)
-        #expect(ImportService.tidal.webSite == .tuneMyMusic && ImportService.youtubeMusic.webSite == .tuneMyMusic)
+        #expect(ImportService.tidal.webSite == .tidal && ImportService.youtubeMusic.webSite == .youtubeMusic)
         #expect(ImportService.tidal.steps.first?.contains("Import from Tidal") == true)
     }
 
