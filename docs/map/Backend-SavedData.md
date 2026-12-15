@@ -93,7 +93,7 @@ Uses: SavedFileFormat, SavedFileUnreadable, StableJSON
 
 Declared: `Backend/SavedData/SavedFile.swift:53`; extended: `Backend/SavedData/SavedFile.swift:254`
 
-Used by 20 files: `Backend/Artwork/ArtworkStore.swift` 2, `Backend/Clean/CleanLibrary.swift` 1, `Backend/Comments/CommentsService.swift` 1, `Backend/History/HistoryStore.swift` 8, `Backend/History/PlaceLookupStore.swift` 1, `Backend/LastFM/ScrobbleService.swift` 3, `Backend/Library/DatabaseStore.swift` 4, `Backend/Library/LibraryFirstScreen.swift` 2, `Backend/Library/OfflineDownloadManager.swift` 5, `Backend/Library/PlayHistoryStore.swift` 4, `Backend/Lyrics/LyricsService.swift` 2, `Backend/Modules/ModuleRegistry.swift` 1, `Backend/Playback/PlaybackSessionStore.swift` 3, `Backend/Search/AlbumFactsStore.swift` 2, `Backend/Settings/FileDefaults.swift` 3, `Backend/State/LibraryShelf.swift` 2, `Backend/Support/KeychainStore.swift` 2, `Backend/Support/WeeklyRecapNotifier.swift` 1, `Views/Library/LibraryPins.swift` 1, `Views/Social/SocialReportStore.swift` 1
+Used by 20 files: `Backend/Artwork/ArtworkStore.swift` 2, `Backend/Clean/CleanLibrary.swift` 1, `Backend/Comments/CommentsService.swift` 2, `Backend/History/HistoryStore.swift` 8, `Backend/History/PlaceLookupStore.swift` 1, `Backend/LastFM/ScrobbleService.swift` 3, `Backend/Library/DatabaseStore.swift` 4, `Backend/Library/LibraryFirstScreen.swift` 2, `Backend/Library/OfflineDownloadManager.swift` 5, `Backend/Library/PlayHistoryStore.swift` 4, `Backend/Lyrics/LyricsService.swift` 2, `Backend/Modules/ModuleRegistry.swift` 1, `Backend/Playback/PlaybackSessionStore.swift` 3, `Backend/Search/AlbumFactsStore.swift` 2, `Backend/Settings/FileDefaults.swift` 3, `Backend/State/LibraryShelf.swift` 2, `Backend/Support/KeychainStore.swift` 2, `Backend/Support/WeeklyRecapNotifier.swift` 1, `Views/Library/LibraryPins.swift` 1, `Views/Social/SocialReportStore.swift` 1
 
 Uses: Activity, AppDataFile, AppDataRegistry, DatabaseStore, Locked, SavedFileFormat, SavedFileUnreadable, SavedFiles, SavedFolder.Read, SavedMoveLog, StableJSON, TouchLog, Work
 
@@ -195,7 +195,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### changes (4 types)
 
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:211`, `Backend/SavedData/AppDataRegistry.swift:288`
-- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:114`
+- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:115`
 - LibraryChangesView.ChangeDay: `Views/History/LibraryChangesView.swift:28`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:107`, `Backend/History/LibraryLedger.swift:111`
 
@@ -207,7 +207,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### fileURL (4 types)
 
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:95`
-- ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:384`
+- ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:407`
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:40`
 - PreloadStore: `Backend/Playback/PreloadStore.swift:26`
 
@@ -227,15 +227,20 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentSource: `Core/Comments/CommentWire.swift:7`
 - SavedFileFormat: `Backend/SavedData/SavedFile.swift:10`, `Backend/SavedData/SavedFile.swift:17`
 
-### kind (17 types)
+### kind (22 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
 - AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
 - AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:83`
 - ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:12`
+- CommentNotice: `Core/Comments/CommentNotice.swift:11`
 - DownloadJobSnapshot.Failure: `Core/Downloads/DownloadJobSnapshot.swift:19`
 - InboxEvent: `Core/Models/InboxGroups.swift:9`
 - InboxGroup: `Core/Models/InboxGroups.swift:16`
+- InboxNotice: `Core/Models/InboxNotices.swift:40`
+- InboxNoticeRow: `Core/Models/InboxNotices.swift:18`
+- LibraryEditOffer: `Backend/State/LibraryFiles.swift:5`
+- LibraryEditUndo: `Core/History/LibraryEditUndo.swift:20`
 - LibraryOperation: `Core/History/HistoryModels.swift:93`
 - LibraryPin: `Core/Library/LibraryPinList.swift:16`
 - ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:41`
@@ -268,7 +273,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:70`
 - SearchGenres: `Views/Search/SearchGenres.swift:16`
-- SongComments: `Views/NowPlaying/SongComments.swift:136`
+- SongComments: `Views/NowPlaying/SongComments.swift:144`
 - SoundMatch: `Backend/Albums/SoundMatch.swift:247`
 - VitrineMotionLoader: `Vitrine/VitrineFullscreenPlayer.swift:56`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:20`
@@ -276,17 +281,18 @@ Names declared here that other types declare too. Check whether one of them alre
 ### log (5 types)
 
 - FreezeLog.Saved: `Debug/FreezeLog.swift:19`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1144`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:310`
 - SavedFiles: `Backend/SavedData/SavedFile.swift:43`
 - SavedMoveLog: `Backend/SavedData/SavedFile.swift:34`
 - TouchLog: `Debug/TouchLog.swift:49`
 
-### names (7 types)
+### names (8 types)
 
 - AlbumArtistsPopover: `Views/Album/AlbumArtistsPopover.swift:4`
 - ArtistCredit: `Core/Search/ArtistCredit.swift:4`
 - ArtistCredits: `Backend/Library/MediaLibrary.swift:58`, `Core/Library/ArtistCredits.swift:17`
-- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:103`
+- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:104`
+- CommentVersionShelf: `Core/Comments/CommentVersions.swift:57`
 - InboxGroups: `Core/Models/InboxGroups.swift:45`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:119`
 - SessionArtists: `Core/History/SessionArtists.swift:32`
@@ -351,16 +357,17 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### report (6 types)
 
-- CommentsService: `Backend/Comments/CommentsService.swift:65`
-- CreateService: `Backend/Create/CreateService.swift:484`
+- CommentsService: `Backend/Comments/CommentsService.swift:106`
+- CreateService: `Backend/Create/CreateService.swift:485`, `Backend/Create/CreateService.swift:489`
 - PlainReason: `Core/Playback/PlainReason.swift:12`
 - SavedFiles: `Backend/SavedData/SavedFile.swift:45`
-- SocialReportStore: `Views/Social/SocialReportStore.swift:18`
-- SongComments: `Views/NowPlaying/SongComments.swift:308`
+- SocialReportStore: `Views/Social/SocialReportStore.swift:19`
+- SongComments: `Views/NowPlaying/SongComments.swift:316`
 
-### revert (2 types)
+### revert (3 types)
 
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:258`, `Backend/SavedData/AppDataRegistry.swift:292`
+- LibraryEditOffer: `Backend/State/LibraryFiles.swift:6`
 - PlaylistMerge: `Backend/History/PlaylistMerge.swift:31`
 
 ### save (10 types)
@@ -421,7 +428,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:66`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:27`, `Backend/State/LibraryState.swift:50`, `Backend/State/LibraryState.swift:56`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:30`, `Backend/State/LibraryShelf.swift:38`
-- LibraryState: `Backend/State/LibraryState.swift:491`
+- LibraryState: `Backend/State/LibraryState.swift:505`
 - PopupBarMinimizationWatch: `Views/NowPlaying/PopupBar.swift:99`
 - PopupCloseProbe: `Views/NowPlaying/LNPopupSkipInstaller.swift:235`
 

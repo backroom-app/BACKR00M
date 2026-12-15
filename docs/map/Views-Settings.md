@@ -405,16 +405,18 @@ Names declared here that other types declare too. Check whether one of them alre
 - ExportifyWebView: `Views/Settings/ExportifyImportView.swift:123`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:11`
 
-### link (9 types)
+### link (11 types)
 
 - BackroomCodeCard: `Views/Social/SocialProfileCode.swift:31`
 - BackroomCodeSheetBody: `Views/Social/SocialProfileCode.swift:98`
+- CommentsService: `Backend/Comments/CommentsService.swift:34`
 - LegalDoc: `Views/Settings/LegalView.swift:18`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:150`
 - SheetSpike: `Debug/LaunchHooks.swift:400`
 - SocialLinkBar: `Views/Social/SocialProfileCode.swift:182`
 - SocialProfileCodeCard: `Views/Social/SocialProfileCode.swift:71`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:217`
+- SongComments: `Views/NowPlaying/SongComments.swift:378`
 - WikipediaText: `Core/Search/DescriptionSource.swift:7`
 
 ### matches (5 types)
@@ -460,6 +462,11 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ModuleInfo: `Views/Settings/ModulesView.swift:230`
 - ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:42`
+
+### scope (2 types)
+
+- SearchView: `Views/Search/SearchView.swift:41`
+- TrimManagerView: `Views/Settings/TrimManagerView.swift:10`
 
 ### site (3 types)
 

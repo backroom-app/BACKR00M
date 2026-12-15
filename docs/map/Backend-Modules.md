@@ -4,7 +4,7 @@ Folder `Backroom/Backend/Modules`: 7 files, 15 types, 106 members (not private).
 
 Uses types from: Core-Modules (8), Backend-Playback (3), Backend-Settings (3), Backend-Work (3), Core-Support (3), Backend-Store (2), Core-Models (2), Core-Shared (2), Backend-Artwork (1), Backend-Lyrics (1), Backend-SavedData (1), Backend-Support (1), Core-Playback (1), Core-Search (1).
 
-Its types are used from: Backend-Search (9), Views-Settings (5), Backend-Artwork (4), Backend-Playback (3), Backend-Library (2), Views-Search (2), App (1), Backend-Lyrics (1), Views-Trackers (1).
+Its types are used from: Backend-Search (9), Views-Settings (5), Backend-Artwork (4), Backend-Playback (4), Views-Search (3), Backend-Library (2), App (1), Backend-Lyrics (1), Views-Trackers (1).
 
 ## Files
 
@@ -107,7 +107,7 @@ Uses: Design, Design.List, Design.Space, DestructiveButton, ErrorNotice, GlassFi
 
 Declared: `Backend/Modules/ModuleRegistry.swift:7`; extended: `Backend/Modules/ModuleSearchFanout.swift:11`
 
-Used by 17 files: `App/BackroomApp.swift` 1, `Backend/Artwork/AnimatedArtworkService.swift` 3, `Backend/Library/OfflineDownloadManager.swift` 1, `Backend/Lyrics/LyricsService.swift` 2, `Backend/Playback/MusicBackend.swift` 2, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 2, `Backend/Playback/PlaybackCoordinator.swift` 4, `Backend/Search/ApplePlaylist.swift` 1, `Backend/Search/AppleSearchRanking.swift` 1, `Backend/Search/AppleSearchSuggestions.swift` 3, `Backend/Search/CatalogProviders.swift` 2, `Backend/Search/PlaybackResolver.swift` 1, `Backend/Search/SearchProvider.swift` 1, `Backend/Search/SearchService.swift` 3, `Views/Search/SearchView.swift` 1, `Views/Settings/ModulesView.swift` 6, `Views/Trackers/HomeExploreView.swift` 2
+Used by 18 files: `App/BackroomApp.swift` 1, `Backend/Artwork/AnimatedArtworkService.swift` 3, `Backend/Library/OfflineDownloadManager.swift` 1, `Backend/Lyrics/LyricsService.swift` 2, `Backend/Playback/MusicBackend.swift` 2, `Backend/Playback/PlaybackCoordinator+Engine.swift` 2, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 2, `Backend/Playback/PlaybackCoordinator.swift` 2, `Backend/Search/ApplePlaylist.swift` 1, `Backend/Search/AppleSearchRanking.swift` 1, `Backend/Search/AppleSearchSuggestions.swift` 3, `Backend/Search/CatalogProviders.swift` 2, `Backend/Search/PlaybackResolver.swift` 1, `Backend/Search/SearchProvider.swift` 1, `Backend/Search/SearchService.swift` 3, `Views/Search/SearchView.swift` 1, `Views/Settings/ModulesView.swift` 6, `Views/Trackers/HomeExploreView.swift` 2
 
 Uses: Covers, DefaultModules, DefaultModules.Record, FileDefaults, LyricLookup, MediaItem, ModuleEngine, ModuleError, ModuleInfo, ModuleMoves, ModuleRank, ModuleRole, ModuleRoles, ModuleSearchSection, ModuleStreamLinks, ModuleTrack, PlaybackCoordinator, PlaybackCoordinator.PlaybackError, SafeLog, SavedFile, Store, StorePolicy, StreamAssetLoader, Work
 
@@ -200,7 +200,7 @@ Uses: FileDefaults, ModuleInfo, ModuleRank, ModuleRole
 
 Declared: `Backend/Modules/ModuleSearchFanout.swift:4`
 
-Used by 1 files: `Views/Search/SearchView.swift` 3
+Used by 2 files: `Views/Search/SearchView+Playback.swift` 1, `Views/Search/SearchView.swift` 2
 
 Uses: MediaItem, ModuleInfo, ModuleRegistry, SafeLog, Work
 
@@ -333,10 +333,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:40`
 - ModuleRole: `Backend/Modules/ModuleRoles.swift:16`
 
-### catalog (2 types)
+### catalog (3 types)
 
 - MediaItem: `Backend/Search/SearchProvider.swift:254`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:48`, `Backend/Modules/ModuleRegistry.swift:59`
+- SearchView: `Views/Search/SearchView.swift:52`
 
 ### defaultValue (2 types)
 
@@ -372,12 +373,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SilenceTrimmer.TrimError: `Backend/AudioFiles/SilenceTrimmer.swift:240`
 - StallError: `Core/Playback/StallWatch.swift:41`
 
-### forget (10 types)
+### forget (9 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:157`
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:292`
-- CommentsService: `Backend/Comments/CommentsService.swift:79`
-- Lantern: `Backend/Support/Lantern+Device.swift:157`
+- Lantern: `Backend/Support/Lantern+Device.swift:189`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:342`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:73`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:176`
@@ -424,7 +424,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### isBusy (3 types)
 
-- CleanBook: `Core/Clean/CleanRun.swift:40`
+- CleanBook: `Core/Clean/CleanRun.swift:38`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:19`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:12`
 
@@ -436,15 +436,20 @@ Names declared here that other types declare too. Check whether one of them alre
 - SelectionMark: `Views/Trackers/ArtistCatalogView.swift:775`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:5`
 
-### kind (17 types)
+### kind (22 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
 - AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
 - AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:83`
 - ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:12`
+- CommentNotice: `Core/Comments/CommentNotice.swift:11`
 - DownloadJobSnapshot.Failure: `Core/Downloads/DownloadJobSnapshot.swift:19`
 - InboxEvent: `Core/Models/InboxGroups.swift:9`
 - InboxGroup: `Core/Models/InboxGroups.swift:16`
+- InboxNotice: `Core/Models/InboxNotices.swift:40`
+- InboxNoticeRow: `Core/Models/InboxNotices.swift:18`
+- LibraryEditOffer: `Backend/State/LibraryFiles.swift:5`
+- LibraryEditUndo: `Core/History/LibraryEditUndo.swift:20`
 - LibraryOperation: `Core/History/HistoryModels.swift:93`
 - LibraryPin: `Core/Library/LibraryPinList.swift:16`
 - ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:41`
@@ -480,7 +485,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### options (3 types)
 
-- ArtworkStore.DiscArtworkOptions: `Backend/Artwork/ArtworkStore.swift:394`
+- ArtworkStore.DiscArtworkOptions: `Backend/Artwork/ArtworkStore.swift:417`
 - GlassSwitcher: `Views/Shared/ToolbarChrome.swift:261`
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:29`
 
@@ -501,11 +506,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:695`
 - QualityPopover: `Views/Album/AlbumDetailPieces.swift:169`
 
-### reason (3 types)
+### reason (4 types)
 
 - ModuleRegistry.FailedModule: `Backend/Modules/ModuleRegistry.swift:19`
 - PlaybackCoordinator.PlaybackError: `Backend/Playback/PlaybackCoordinator.swift:16`
 - SocialReport: `Core/Models/SocialReport.swift:20`
+- SocialReportCall: `Core/Models/SocialReport.swift:40`
 
 ### remove (15 types)
 
@@ -530,20 +536,21 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleInfo: `Views/Settings/ModulesView.swift:230`
 - ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:42`
 
-### rows (21 types)
+### rows (22 types)
 
 - AlbumQuality: `Backend/Albums/AlbumQuality.swift:11`
 - AppleStoreLookup: `Backend/Search/AppleStoreLookup.swift:44`
 - ArtistCatalogView.EraDownloadConfirm: `Views/Trackers/ArtistCatalogView.swift:82`
 - ArtworkStore.ArtworkCandidate: `Backend/Artwork/ArtworkStore.swift:20`
-- ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:386`
-- ArtworkStore.CoverHolders: `Backend/Artwork/ArtworkStore.swift:460`
+- ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:409`
+- ArtworkStore.CoverHolders: `Backend/Artwork/ArtworkStore.swift:483`
 - CacheBook: `Backend/Support/WorkActivity.swift:233`
 - CatalogMerge.Merged: `Backend/Search/CatalogMerge.swift:5`
 - CatalogRegroup: `Views/Trackers/ArtistCatalogRegroup.swift:34`
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:14`
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:6`
 - CatalogRegroup.PlayableEraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:22`
+- CommentNoticeSamples: `Views/Social/CommentNoticeRows.swift:71`
 - LibraryImportFile: `Core/Import/LibraryImportFile.swift:182`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:41`
@@ -554,17 +561,18 @@ Names declared here that other types declare too. Check whether one of them alre
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:41`
 - TrackNavMenuRows: `Views/MCUIHost/BackroomAccessories.swift:5`
 
-### search (9 types)
+### search (10 types)
 
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:53`
-- LibraryFiles: `Backend/State/LibraryState.swift:796`
-- LibraryState: `Backend/State/LibraryState.swift:912`
+- LibraryFiles: `Backend/State/LibraryFiles.swift:29`
+- LibraryState: `Backend/State/LibraryState.swift:916`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:35`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:304`
 - MusicBackend: `Backend/Playback/MusicBackend.swift:9`
 - SchoolFinder: `Views/Social/SocialSchoolSearch.swift:20`
 - SearchProvider: `Backend/Search/SearchProvider.swift:156`
 - SearchService: `Backend/Search/SearchService.swift:126`
+- SearchView.LyricIndex: `Views/Search/SearchView+Lyrics.swift:14`
 
 ### settings (4 types)
 
@@ -578,12 +586,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:561`
 - ModuleStreamResult: `Backend/Modules/ModuleModels.swift:14`
 
-### tracks (20 types)
+### tracks (21 types)
 
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:656`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
-- CreateService: `Backend/Create/CreateService.swift:510`
+- CreateService: `Backend/Create/CreateService.swift:518`
 - CreateService.Drop: `Backend/Create/CreateService.swift:22`
 - DeezerProfile: `Core/Import/ImportBatch.swift:64`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:20`
@@ -595,6 +603,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:249`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
 - SearchService: `Backend/Search/SearchService.swift:366`
+- SearchView.LyricIndex: `Views/Search/SearchView+Lyrics.swift:13`
 - SocialRecap: `Views/Social/SocialSample.swift:97`
 - SocialRecapArtist: `Views/Social/SocialSample.swift:83`
 - SocialRecapTracks: `Views/Social/SocialRecapReveal.swift:136`
@@ -633,14 +642,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySchema: `Core/History/HistoryModels.swift:4`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:4`
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:14`
-- LibraryState: `Backend/State/LibraryState.swift:320`
+- LibraryState: `Backend/State/LibraryState.swift:323`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:24`
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:15`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:37`
 - PlaylistHistoryModel: `Core/History/PlaylistHistoryModel.swift:43`
 - ScanDiff.Row: `Core/Library/ScanDiff.swift:6`
 - SongComment: `Views/NowPlaying/SongComments.swift:11`
-- SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:358`
+- SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:478`
 - StorePolicy: `Backend/Store/Cache.swift:13`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:4`
 

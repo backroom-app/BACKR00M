@@ -165,15 +165,16 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
 - SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
 - Shelf: `Backend/Store/Cache.swift:377`
-- ShowAllButton: `Views/History/HistoryPieces.swift:71`
-- SongComments: `Views/NowPlaying/SongComments.swift:111`
+- ShowAllButton: `Views/History/HistoryPieces.swift:80`
+- SongComments: `Views/NowPlaying/SongComments.swift:119`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:6`
 - StereoAudio: `Backend/Clean/CleanAudio.swift:11`
 - SwipePager: `Views/Shared/SwipePager.swift:19`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:90`
 
-### days (4 types)
+### days (5 types)
 
+- InboxNotices: `Core/Models/InboxNotices.swift:84`
 - PlayStats: `Core/Stats/PlayStats.swift:115`
 - SocialRecap: `Views/Social/SocialSample.swift:93`
 - StatsDaily: `Backend/History/StatsDaily.swift:20`
@@ -203,23 +204,30 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsChromeState: `Views/Stats/RadioView.swift:11`
 - ToastTopBarHiding: `Views/Shared/Toast.swift:224`
 
-### index (5 types)
+### index (7 types)
 
 - AlbumShelf: `Core/Album/AlbumShelf.swift:5`
 - ArtistTabBar: `Views/Library/LocalArtistCatalogView.swift:167`
+- CommentVersionShelf: `Core/Comments/CommentVersions.swift:68`
+- PlaybackCoordinator.OverlapState: `Backend/Playback/PlaybackCoordinator.swift:70`
 - RecordingPick.Result: `Core/Search/CatalogIdentity.swift:279`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:7`
 - TourController: `Views/Onboarding/Tour.swift:103`
 
-### kind (17 types)
+### kind (22 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
 - AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
 - AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:83`
 - ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:12`
+- CommentNotice: `Core/Comments/CommentNotice.swift:11`
 - DownloadJobSnapshot.Failure: `Core/Downloads/DownloadJobSnapshot.swift:19`
 - InboxEvent: `Core/Models/InboxGroups.swift:9`
 - InboxGroup: `Core/Models/InboxGroups.swift:16`
+- InboxNotice: `Core/Models/InboxNotices.swift:40`
+- InboxNoticeRow: `Core/Models/InboxNotices.swift:18`
+- LibraryEditOffer: `Backend/State/LibraryFiles.swift:5`
+- LibraryEditUndo: `Core/History/LibraryEditUndo.swift:20`
 - LibraryOperation: `Core/History/HistoryModels.swift:93`
 - LibraryPin: `Core/Library/LibraryPinList.swift:16`
 - ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:41`
@@ -236,8 +244,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - HorizontalPageSwipe: `Views/Stats/HorizontalPageSwipe.swift:19`
 - HorizontalPageSwipe.Coordinator: `Views/Stats/HorizontalPageSwipe.swift:74`
 
-### rowsSwipe (2 types)
+### rowsSwipe (3 types)
 
+- AlbumDetailView: `Views/Album/AlbumDetailView.swift:265`
 - HorizontalPageSwipe: `Views/Stats/HorizontalPageSwipe.swift:21`
 - HorizontalPageSwipe.Coordinator: `Views/Stats/HorizontalPageSwipe.swift:76`
 
@@ -252,8 +261,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SlidingTopBarButtons: `Views/Shared/SwipePager.swift:480`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:8`
 
-### window (3 types)
+### window (4 types)
 
 - DemucsLayout: `Core/Clean/DemucsLayout.swift:41`
+- PlaybackCoordinator.OverlapState: `Backend/Playback/PlaybackCoordinator.swift:72`
 - SessionArtists: `Core/History/SessionArtists.swift:12`
 - StatsGraphView: `Views/Stats/StatsGraph.swift:10`

@@ -4,7 +4,7 @@ Folder `Backroom/Backend/Downloads`: 3 files, 5 types, 37 members (not private).
 
 Uses types from: Backend-Library (8), Core-Downloads (5), Backend-State (4), Backend-Settings (2), Backend-Work (2), Core-Models (2), Backend-Support (1), Core-Library (1), Core-Shared (1), Core-Support (1), Debug (1), Views-Album (1).
 
-Its types are used from: Views-Album (7), Backend-Library (6), Backend-Playback (3), Backend-Clean (2), Backend-State (2), Views-Library (2), App (1), Backend-Create (1), Backend-Models (1), Views-QueueTab (1), Views-Search (1), Views-Trackers (1).
+Its types are used from: Views-Album (7), Backend-Library (6), Backend-Playback (3), Backend-State (2), Views-Library (2), App (1), Backend-Clean (1), Backend-Create (1), Backend-Models (1), Views-QueueTab (1), Views-Search (1), Views-Trackers (1).
 
 ## Files
 
@@ -18,7 +18,7 @@ Its types are used from: Views-Album (7), Backend-Library (6), Backend-Playback 
 
 Declared: `Backend/Downloads/Downloads.swift:7`
 
-Used by 26 files: `App/ContentView.swift` 1, `Backend/Clean/CleanJobs.swift` 1, `Backend/Clean/CleanPipeline.swift` 2, `Backend/Create/CreateService.swift` 1, `Backend/Downloads/AutoLibraryDownloader.swift` 1, `Backend/Library/DatabaseStore.swift` 1, `Backend/Library/FavoritesStore.swift` 1, `Backend/Library/LibraryDisk.swift` 1, `Backend/Library/MediaLibrary.swift` 2, `Backend/Library/OfflineDownloadManager.swift` 1, `Backend/Models/SourceState.swift` 1, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 7, `Backend/Playback/PlaybackCoordinator.swift` 3, `Backend/State/LibraryState.swift` 3, `Backend/State/LibraryStateShown.swift` 1, `Views/Album/AlbumActionMenu.swift` 4, `Views/Album/AlbumActionRow.swift` 3, `Views/Album/AlbumDetailView.swift` 1, `Views/Album/AlbumRowDownloads.swift` 1, `Views/Album/LocalAlbumView.swift` 8, `Views/Album/OnlineAlbumView.swift` 5, `Views/Library/LocalArtistCatalogView.swift` 2, `Views/Library/OnlinePlaylistView.swift` 2, `Views/QueueTab/QueueTabView.swift` 4, `Views/Search/SearchView.swift` 2, `Views/Trackers/ArtistCatalogView.swift` 2
+Used by 25 files: `App/ContentView.swift` 1, `Backend/Clean/CleanJobs.swift` 1, `Backend/Create/CreateService.swift` 1, `Backend/Downloads/AutoLibraryDownloader.swift` 1, `Backend/Library/DatabaseStore.swift` 1, `Backend/Library/FavoritesStore.swift` 1, `Backend/Library/LibraryDisk.swift` 1, `Backend/Library/MediaLibrary.swift` 2, `Backend/Library/OfflineDownloadManager.swift` 1, `Backend/Models/SourceState.swift` 1, `Backend/Playback/PlaybackCoordinator+Preload.swift` 3, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 7, `Backend/State/LibraryState.swift` 3, `Backend/State/LibraryStateShown.swift` 1, `Views/Album/AlbumActionMenu.swift` 4, `Views/Album/AlbumActionRow.swift` 3, `Views/Album/AlbumDetailView+Downloads.swift` 1, `Views/Album/AlbumRowDownloads.swift` 1, `Views/Album/LocalAlbumView.swift` 8, `Views/Album/OnlineAlbumView.swift` 5, `Views/Library/LocalArtistCatalogView.swift` 2, `Views/Library/OnlinePlaylistView.swift` 2, `Views/QueueTab/QueueTabView.swift` 4, `Views/Search/SearchView+Rows.swift` 2, `Views/Trackers/ArtistCatalogView.swift` 2
 
 Uses: AlbumDownloadPhase, AlbumDownloadSummary, DownloadAccessoryIDs, DownloadBatchSnapshot, DownloadDestination, DownloadJobSnapshot, LibraryMirrors, LibraryState, MediaItem, OfflineDownloadManager, OfflineDownloadManager.JobProgress, OwnCopies, SafeLog, TouchLog, TrackDownloadStatus, Work
 
@@ -129,7 +129,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:78`
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:41`
-- CleanRun: `Core/Clean/CleanRun.swift:106`
+- CleanRun: `Core/Clean/CleanRun.swift:103`
 - DownloadJobSnapshot: `Core/Downloads/DownloadJobSnapshot.swift:25`
 - OfflineDownloadManager.JobProgress: `Backend/Library/OfflineDownloadManager.swift:32`
 
@@ -143,12 +143,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongCover.Shown: `Core/Artwork/SongCover.swift:15`
 - SongDownload: `Backend/Playback/RangedDownload.swift:133`
 
-### forget (10 types)
+### forget (9 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:157`
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:292`
-- CommentsService: `Backend/Comments/CommentsService.swift:79`
-- Lantern: `Backend/Support/Lantern+Device.swift:157`
+- Lantern: `Backend/Support/Lantern+Device.swift:189`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:342`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:73`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:176`

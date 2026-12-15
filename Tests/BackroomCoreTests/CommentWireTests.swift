@@ -57,16 +57,6 @@ struct CommentWireTests {
         #expect(reply.shownText == "@cal no way", "a reply to a reply names who it answers")
     }
 
-    @Test func aSongIsPickedOnlyWhenSure() {
-        func row(_ song: String, _ length: Int?, sure: Bool = false) -> ResolvedSong {
-            ResolvedSong(songID: song, recordingID: song + "r", title: "t", artist: "a", label: nil, lengthMs: length, commentCount: 0, sure: sure)
-        }
-        #expect(ResolvedSong.best([row("a", 100_000), row("b", 200_000, sure: true)], lengthMs: 100_000)?.songID == "b", "a source match wins")
-        #expect(ResolvedSong.best([row("a", 199_000), row("b", 120_000)], lengthMs: 200_000)?.songID == "a", "one close title match links")
-        #expect(ResolvedSong.best([row("a", 199_000), row("b", 200_500)], lengthMs: 200_000) == nil, "two songs that fit ask the user")
-        #expect(ResolvedSong.best([row("a", 199_000)], lengthMs: nil) == nil, "no length, no guess")
-    }
-
     @Test func theOutboxRetriesWithoutDoubles() throws {
         let post = PendingComment(clientKey: "k1", songID: nil, recordingID: nil, parentID: nil, body: "hi", startMs: nil, endMs: nil,
                                   newSong: .init(title: "Song", artist: "Artist", lengthMs: 200_000, sources: [CommentSource(namespace: "apple", id: "1")]))

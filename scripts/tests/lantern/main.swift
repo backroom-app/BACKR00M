@@ -212,10 +212,10 @@ func run(sharedPath: String?) -> Int32 {
            "another boot id is a restart, even with the boot time lined up to the second and the running clock past the saved one")
     expect(!marked.sameBoot(999, booted: started, id: id), "with the same boot id, a running clock below the saved one is still a restart")
     expect(!marked.sameBoot(.nan, booted: started, id: id), "a running time that is not a number is never the same boot")
-    expect(marked.sameBoot(5000, booted: started + 1, id: nil) && !marked.sameBoot(5000, booted: started + 10, id: nil),
-           "with no boot id now (the read failed), the boot-time rule with the 2 s slack decides")
-    expect(saved.sameBoot(5000, booted: started + 1, id: id) && !saved.sameBoot(5000, booted: started + 10, id: id),
-           "a saved last time seen with no boot id (an older form) is judged by the boot-time rule")
+    expect(!marked.sameBoot(5000, booted: started, id: nil),
+           "with no boot id now (the read failed) but one saved, it is a restart, even with the boot time lined up")
+    expect(!saved.sameBoot(5000, booted: started, id: id),
+           "a saved last time seen with no boot id (an older form), at a launch that reads one, is a restart")
     expect(marked.raised(to: now + 30, boot: 1000, booted: started - 3600, id: id) == nil,
            "with the same boot id, a clock change alone saves nothing new within the minute")
     expect(marked.raised(to: now + 30, boot: 1000, booted: started, id: other)

@@ -4,7 +4,7 @@ Folder `Backroom/Core/NowPlaying`: 4 files, 5 types, 14 members (not private). W
 
 Uses types from: Core-Shared (3), Core-Search (1).
 
-Its types are used from: Views-NowPlaying (4).
+Its types are used from: Views-NowPlaying (5).
 
 ## Files
 
@@ -19,7 +19,7 @@ Its types are used from: Views-NowPlaying (4).
 
 Declared: `Core/NowPlaying/NowPlayingPlacement.swift:3`
 
-Used by 1 files: `Views/NowPlaying/NowPlayingView.swift` 2
+Used by 2 files: `Views/NowPlaying/NowPlayingView+Art.swift` 1, `Views/NowPlaying/NowPlayingView+Layout.swift` 1
 
 Uses: Design, Design.Space
 
@@ -80,11 +80,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumPageDismissAction: `Views/Album/AlbumPageLink.swift:35`
 - AlbumPageRetirement: `Views/Album/AlbumPageHost.swift:33`
 - BottomStack: `Core/Shared/BottomStack.swift:94`
-- CleanRun: `Core/Clean/CleanRun.swift:118`
+- CleanRun: `Core/Clean/CleanRun.swift:115`
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:9`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:84`
 - LyricLockScreenService: `Backend/Lyrics/LyricLockScreenService.swift:20`
-- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1672`
+- MusicVideoScreen: `Views/NowPlaying/MusicVideoScreen.swift:22`
 - PageTitleSwipe: `Views/Shared/SwipePager.swift:417`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:23`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:48`
@@ -100,10 +100,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIArtworkSwipeArea: `Views/MCUIHost/MCUIMount.swift:385`
 - WaveformBars: `Core/NowPlaying/WaveformBars.swift:6`
 
-### of (15 types)
+### of (16 types)
 
 - ArtistAlbumGroup: `Views/Library/LocalArtistCatalogView.swift:19`
 - BoxRowPlace: `Views/Shared/ArtworkView.swift:6`
+- CommentMatch: `Core/Comments/CommentMatch.swift:28`
 - CommentSource: `Core/Comments/CommentWire.swift:14`
 - CoverShade: `Core/Library/AlbumOrder.swift:73`
 - DownloadFailure: `Core/Downloads/DownloadJobSnapshot.swift:7`
@@ -117,6 +118,16 @@ Names declared here that other types declare too. Check whether one of them alre
 - TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:29`, `Core/Downloads/AlbumDownloadSummary.swift:34`
 - WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:13`
 - WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:33`
+
+### paneBottom (2 types)
+
+- NowPlayingPlacement: `Core/NowPlaying/NowPlayingPlacement.swift:6`
+- NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:127`
+
+### queueArtShift (2 types)
+
+- NowPlayingPlacement: `Core/NowPlaying/NowPlayingPlacement.swift:13`
+- NowPlayingView: `Views/NowPlaying/NowPlayingView+Art.swift:8`
 
 ### reach (2 types)
 

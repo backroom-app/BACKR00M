@@ -59,4 +59,12 @@ struct CleanPrintTests {
         longer.length += 0.5
         #expect(!CleanPrintCompare.compare(longer, original).isSame, "a copy 0.5 s longer with no offset does not match")
     }
+
+    @Test func theLongestSongsPrintFitsTheServer() {
+        let seconds = 30.0 * 60
+        let envelope = [UInt8](repeating: 0, count: Int(seconds / CleanPrint.envelopeSeconds))
+        let bands = [UInt8](repeating: 0, count: Int(seconds / CleanPrint.bandSeconds) * CleanPrint.bandCount)
+        let print = CleanPrint(length: seconds, envelope: envelope, bands: bands)
+        #expect(print.encoded.count <= 625_000, "a 30-minute song's print fits clean_maps.print (migration 20261215220100), \(print.encoded.count) characters")
+    }
 }

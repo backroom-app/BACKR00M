@@ -54,6 +54,24 @@ export async function sendRecapPushes(env, fetchImpl = fetch) {
   }
 }
 
+export async function purgeRemovedAudio(env, fetchImpl = fetch) {
+  const secret = env.PURGE_SECRET || env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!env.SUPABASE_URL || !secret) return "purge skipped: server misconfigured";
+  try {
+    const res = await fetchImpl(`${env.SUPABASE_URL}/functions/v1/purge-removed`, {
+      method: "POST",
+      redirect: "error",
+      headers: { Authorization: `Bearer ${secret}`, "Content-Type": "application/json" },
+      body: "{}",
+    });
+    if (!res.ok) return `purge failed: ${res.status}`;
+    const answer = await res.json();
+    return `taken-down audio: ${Number(answer.removed) || 0} files deleted`;
+  } catch {
+    return "purge failed: network";
+  }
+}
+
 export default {
   async scheduled(event, env) {
     try {
@@ -63,6 +81,7 @@ export default {
       throw e;
     }
     console.log(await sendRecapPushes(env));
+    console.log(await purgeRemovedAudio(env));
   },
   async fetch() {
     return new Response("Not found", { status: 404 });

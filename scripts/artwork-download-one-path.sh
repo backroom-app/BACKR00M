@@ -112,6 +112,11 @@ found=$(echo "$guarded" | awk '
       s = substr(s, k + 4)
     }
   }
+  function bare(before, after,   t) {
+    if (after == "" || after ~ /[ \t=]/) return 0
+    t = before; sub(/[ \t]+$/, "", t)
+    return (t == "" || t ~ /[(,=:\[{!&|?;]$/ || t ~ /(^|[^A-Za-z0-9_])(return|case|in)$/)
+  }
   function code(s,   out, i, n, c, d, j, h) {
     out = ""; n = length(s); d = 0; i = 1
     if (rx) {
@@ -143,6 +148,7 @@ found=$(echo "$guarded" | awk '
       }
       if (c == "/" && substr(s, i + 1, 1) == "/") break
       if (c == "/" && substr(s, i + 1, 1) == "*") { blk = 1; i += 2; out = out " "; continue }
+      if (c == "/" && bare(out, substr(s, i + 1, 1)) && (h = rxend(s, i + 1, 0)) > 0) { out = out " "; i = h; continue }
       if (c == "#" || c == "\"") {
         j = i
         while (substr(s, j, 1) == "#") j++
@@ -204,7 +210,7 @@ found=$(echo "$guarded" | awk '
     whole = (file ~ /\/(Backend|Core)\/Artwork\// || file ~ /\/Backend\/Artwork\/ImageStore\.swift$/)
     shared = (file ~ /\/Backend\/Artwork\/ArtworkDownload\.swift$/)
     store = (file ~ /\/Backend\/Artwork\/ImageStore\.swift$/)
-    before = ""; beforeSrc = ""; earlierSrc = ""; logo = 0; n = 0; open = 0; blk = 0; ml = 0; mlh = 0; rx = 0; rxh = 0
+    before = ""; beforeSrc = ""; earlierSrc = ""; logo = 0; n = 0; open = 0; avopen = 0; blk = 0; ml = 0; mlh = 0; rx = 0; rxh = 0
     while ((getline line < file) > 0) {
       n++
       $0 = line
@@ -253,8 +259,19 @@ found=$(echo "$guarded" | awk '
           print "image " file ":" n ": " line
         head = head cut
       }
+      if (avopen) {
+        t = lead(src)
+        if (t !~ /^[ \t]*$/) {
+          avopen = 0
+          if (t ~ /^url[ \t]*:/) {
+            sub(/^url[ \t]*:[ \t]*/, "", t)
+            if (index(t, "URL(fileURLWithPath:") != 1) print "media " file ":" n ": " line
+          }
+        }
+      }
+      if (src ~ /AV(URLAsset|FragmentedAsset|Asset|PlayerItem|QueuePlayer|Player)(\.init)?[ \t]*\([ \t]*$/) avopen = 1
       rest = line; head = ""
-      while (match(rest, /AV(URLAsset|Asset|PlayerItem|QueuePlayer|Player)(\.init)?[ \t]*\([ \t]*url[ \t]*:/)) {
+      while (match(rest, /AV(URLAsset|FragmentedAsset|Asset|PlayerItem|QueuePlayer|Player)(\.init)?[ \t]*\([ \t]*url[ \t]*:/)) {
         head = head substr(rest, 1, RSTART - 1)
         cut = substr(rest, RSTART, RLENGTH)
         rest = substr(rest, RSTART + RLENGTH)
@@ -289,7 +306,7 @@ if [ -n "$images" ]; then
 fi
 media=$(echo "$found" | sed -n 's/^media //p')
 if [ -n "$media" ]; then
-  echo "Backend/Artwork, ImageStore and ArtistLogo code open audio or video with AVFoundation (AVURLAsset, AVAsset, AVPlayerItem, AVPlayer, AVQueuePlayer with url:) only from URL(fileURLWithPath:) or after the same AddressCheck.isFile check as a file read; AVFoundation would stream a web address past the byte limits:"
+  echo "Backend/Artwork, ImageStore and ArtistLogo code open audio or video with AVFoundation (AVURLAsset, AVFragmentedAsset, AVAsset, AVPlayerItem, AVPlayer, AVQueuePlayer with url:) only from URL(fileURLWithPath:) or after the same AddressCheck.isFile check as a file read, with url: on the same line as the call (a call split before url: counts only with URL(fileURLWithPath:) right after it); AVFoundation would stream a web address past the byte limits:"
   echo "$media"
   fail=1
 fi

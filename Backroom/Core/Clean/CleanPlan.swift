@@ -33,6 +33,11 @@ struct CleanPlan: Equatable, Sendable {
     var unclear: [Double]
 }
 
+struct CleanMapJoin: Equatable, Sendable {
+    let plan: CleanPlan
+    let agrees: Bool
+}
+
 enum CleanPlanner {
     static let clearConfidence = 0.6
     static let unclearConfidence = 0.35
@@ -100,11 +105,21 @@ enum CleanPlanner {
     }
 
     static func confirmed(_ fades: [CleanFade], heard: [HeardWord], pad: Double = 0.25) -> Bool {
-        fades.allSatisfy { fade in
-            let near = heard.filter { $0.end >= fade.start - pad && $0.start <= fade.end + pad }
-            if near.contains(where: { WorkSafeWords.isExplicit($0.text) }) { return true }
-            let clear = near.filter { ($0.confidence ?? 1) >= clearConfidence }
-            return clear.isEmpty
-        }
+        fades.allSatisfy { keeps($0, heard: heard, pad: pad) }
+    }
+
+    static func joined(_ plan: CleanPlan, theirs: [CleanFade], theirWords: Int, heard: [HeardWord], pad: Double = 0.25) -> CleanMapJoin {
+        let kept = theirs.filter { keeps($0, heard: heard, pad: pad) }
+        let agrees = kept.count == theirs.count
+        let words = agrees ? max(plan.wordCount, theirWords) : max(plan.wordCount, kept.count)
+        let fades = union(plan.fades, kept)
+        return CleanMapJoin(plan: CleanPlan(fades: fades, wordCount: words, unclear: plan.unclear), agrees: agrees)
+    }
+
+    private static func keeps(_ fade: CleanFade, heard: [HeardWord], pad: Double) -> Bool {
+        let near = heard.filter { $0.end >= fade.start - pad && $0.start <= fade.end + pad }
+        if near.contains(where: { WorkSafeWords.isExplicit($0.text) }) { return true }
+        let clear = near.filter { ($0.confidence ?? 1) >= clearConfidence }
+        return clear.isEmpty
     }
 }

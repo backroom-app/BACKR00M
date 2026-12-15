@@ -78,8 +78,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:43`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:181`
-- LibraryFiles: `Backend/State/LibraryState.swift:786`
-- LibraryState: `Backend/State/LibraryState.swift:859`
+- LibraryFiles: `Backend/State/LibraryFiles.swift:19`
+- LibraryState: `Backend/State/LibraryState.swift:863`
 
 ### archiveCount (2 types)
 
@@ -89,7 +89,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### archived (2 types)
 
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:80`
-- LibraryFiles: `Backend/State/LibraryState.swift:789`
+- LibraryFiles: `Backend/State/LibraryFiles.swift:22`
 
 ### automatic (3 types)
 
@@ -129,8 +129,8 @@ Names declared here that other types declare too. Check whether one of them alre
 ### current (18 types)
 
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:117`
-- ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:551`
-- CleanRun: `Core/Clean/CleanRun.swift:113`
+- ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:576`
+- CleanRun: `Core/Clean/CleanRun.swift:110`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:86`
 - LibraryPins: `Views/Library/LibraryPins.swift:21`
 - ListeningSession: `Core/History/ListeningSession.swift:49`
@@ -184,7 +184,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:42`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:167`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
-- Lantern: `Backend/Support/Lantern+Device.swift:129`
+- Lantern: `Backend/Support/Lantern+Device.swift:161`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:163`
 - SilenceScans: `Backend/AudioFiles/SilenceScans.swift:45`
 - TrackerLinks: `Backend/Tracker/TrackerLinks.swift:26`
@@ -198,7 +198,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AppleArtistPage: `Core/Search/ArtistPage.swift:49`
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:39`
-- LibraryState: `Backend/State/LibraryState.swift:268`
+- LibraryState: `Backend/State/LibraryState.swift:269`
 
 ### next (10 types)
 

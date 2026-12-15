@@ -1,13 +1,16 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
+tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 app=Backroom
 fail=0
-np=$app/Views/NowPlaying/NowPlayingView.swift
+np=($app/Views/NowPlaying/NowPlayingView*.swift)
+video=$app/Views/NowPlaying/MusicVideoScreen.swift
 bars=$app/Views/NowPlaying/NowPlayingProgressBars.swift
 native=$app/Views/NowPlaying/NativeNowPlaying.swift
-pc=$app/Backend/Playback/PlaybackCoordinator.swift
-screen=$(awk '/^enum MusicVideoScreen/ { inside = 1 } inside { print } inside && /^}$/ { exit }' $np)
-[[ -n $screen ]] || { print -r -- "FAIL: music videos open through MusicVideoScreen (Views/NowPlaying/NowPlayingView.swift)"; fail=1 }
+pc=$tmpdir/PlaybackCoordinator-all.swift
+cat $app/Backend/Playback/PlaybackCoordinator*.swift > $tmpdir/PlaybackCoordinator-all.swift
+screen=$(awk '/^enum MusicVideoScreen/ { inside = 1 } inside { print } inside && /^}$/ { exit }' $video)
+[[ -n $screen ]] || { print -r -- "FAIL: music videos open through MusicVideoScreen (Views/NowPlaying/MusicVideoScreen.swift)"; fail=1 }
 print -r -- "$screen" | grep -q 'AVPlayerViewController()' || { print -r -- "FAIL: a music video opens in the system's own player (AVPlayerViewController)"; fail=1 }
 print -r -- "$screen" | grep -q 'modalPresentationStyle = .fullScreen' || { print -r -- "FAIL: the system player opens full screen"; fail=1 }
 print -r -- "$screen" | grep -q 'updatesNowPlayingInfoCenter = false' || { print -r -- "FAIL: the system player leaves the lock screen's song info to Backroom"; fail=1 }

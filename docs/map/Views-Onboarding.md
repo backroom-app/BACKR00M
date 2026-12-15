@@ -4,7 +4,7 @@ Folder `Backroom/Views/Onboarding`: 3 files, 28 types, 115 members (not private)
 
 Uses types from: Core-Shared (17), Debug (4), Views-Shared (4), Backend-Settings (3), Core-Onboarding (2), Views-Settings (2), App (1), Backend-Playback (1), Core-Library (1).
 
-Its types are used from: App (11), Views-NowPlaying (6), Views-Lyrics (4), Views-Stats (4), Views-Album (3), Views-Library (3), Views-Shared (3), Views-Social (2), Debug (1), Views-Create (1), Views-MCUIHost (1).
+Its types are used from: App (11), Views-NowPlaying (8), Views-Lyrics (4), Views-Stats (4), Views-Album (3), Views-Library (3), Views-Shared (3), Views-Social (2), Debug (1), Views-Create (1), Views-MCUIHost (1).
 
 ## Files
 
@@ -45,7 +45,7 @@ Uses: ArtistMenuTip, BarMotion, BarWatch, BarWatch.Fact, BarWatch.Move, BarWatch
 
 Declared: `Views/Onboarding/Tips.swift:25`
 
-Used by 1 files: `Views/NowPlaying/NowPlayingView.swift` 3
+Used by 2 files: `Views/NowPlaying/NowPlayingView+Title.swift` 2, `Views/NowPlaying/NowPlayingView.swift` 1
 
 Uses: AppTips, BarMotion, BarWatch, BarWatch.Fact, BarWatch.Move, BarWatch.Move.Spring, BottomStack, BottomStack.Layer, BottomStack.Memory, CenteredIconTipStyle, Design, Design.Onboarding, Design.Space, FileDefaults, LaunchHooks, LongPressTip, LyricMeaningTip, LyricsAttachTip, LyricsOffsetTip, LyricsReloadTip, LyricsStarTip, MiniBarFrame, MiniBarTip, MiniBarTipAnchor, ModSettings, NowPlayingSwipeTip, QualityTip, QueueSwipeTip, StatsSwipeTip, TipArea, TipCard, TipParking, TipRule, TouchLog, TrackSwipeTip, TrailingSwipeMarker.View
 
@@ -208,7 +208,7 @@ Uses: AppTips, ArtistMenuTip, BarMotion, BarWatch, BarWatch.Fact, BarWatch.Move,
 
 Declared: `Views/Onboarding/Tips.swift:18`
 
-Used by 1 files: `Views/NowPlaying/NowPlayingView.swift` 3
+Used by 2 files: `Views/NowPlaying/NowPlayingView+Title.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 2
 
 Uses: AppTips, ArtistMenuTip, BarMotion, BarWatch, BarWatch.Fact, BarWatch.Move, BarWatch.Move.Spring, BottomStack, BottomStack.Layer, BottomStack.Memory, CenteredIconTipStyle, Design, Design.Onboarding, Design.Space, FileDefaults, LaunchHooks, LongPressTip, LyricMeaningTip, LyricsAttachTip, LyricsOffsetTip, LyricsReloadTip, LyricsStarTip, MiniBarFrame, MiniBarTip, MiniBarTipAnchor, ModSettings, QualityTip, QueueSwipeTip, StatsSwipeTip, TipArea, TipCard, TipParking, TipRule, TouchLog, TrackSwipeTip, TrailingSwipeMarker.View
 
@@ -234,7 +234,7 @@ Uses: Design, Design.Onboarding, Design.Space, FileDefaults, FirstLaunchView, La
 
 Declared: `Views/Onboarding/Tips.swift:90`
 
-Used by 1 files: `Views/Album/AlbumDetailView.swift` 2
+Used by 1 files: `Views/Album/AlbumDetailView+Subtitle.swift` 2
 
 Uses: AppTips, ArtistMenuTip, BarMotion, BarWatch, BarWatch.Fact, BarWatch.Move, BarWatch.Move.Spring, BottomStack, BottomStack.Layer, BottomStack.Memory, CenteredIconTipStyle, Design, Design.Onboarding, Design.Space, FileDefaults, LaunchHooks, LongPressTip, LyricMeaningTip, LyricsAttachTip, LyricsOffsetTip, LyricsReloadTip, LyricsStarTip, MiniBarFrame, MiniBarTip, MiniBarTipAnchor, ModSettings, NowPlayingSwipeTip, QueueSwipeTip, StatsSwipeTip, TipArea, TipCard, TipParking, TipRule, TouchLog, TrackSwipeTip, TrailingSwipeMarker.View
 
@@ -372,7 +372,7 @@ Uses: AppRouter, AppTab, Design, Design.Onboarding, Design.Space, HomePage, Laun
 
 Declared: `Views/Onboarding/Tips.swift:83`
 
-Used by 2 files: `Views/Album/AlbumDetailView.swift` 1, `Views/Album/AlbumSongRow.swift` 1
+Used by 2 files: `Views/Album/AlbumDetailView+Row.swift` 1, `Views/Album/AlbumSongRow.swift` 1
 
 Uses: AppTips, ArtistMenuTip, BarMotion, BarWatch, BarWatch.Fact, BarWatch.Move, BarWatch.Move.Spring, BottomStack, BottomStack.Layer, BottomStack.Memory, CenteredIconTipStyle, Design, Design.Onboarding, Design.Space, FileDefaults, LaunchHooks, LongPressTip, LyricMeaningTip, LyricsAttachTip, LyricsOffsetTip, LyricsReloadTip, LyricsStarTip, MiniBarFrame, MiniBarTip, MiniBarTipAnchor, ModSettings, NowPlayingSwipeTip, QualityTip, QueueSwipeTip, StatsSwipeTip, TipArea, TipCard, TipParking, TipRule, TouchLog, TrailingSwipeMarker.View
 
@@ -442,8 +442,8 @@ Names declared here that other types declare too. Check whether one of them alre
 ### current (18 types)
 
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:117`
-- ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:551`
-- CleanRun: `Core/Clean/CleanRun.swift:113`
+- ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:576`
+- CleanRun: `Core/Clean/CleanRun.swift:110`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:86`
 - LibraryPins: `Views/Library/LibraryPins.swift:21`
 - ListeningSession: `Core/History/ListeningSession.swift:49`
@@ -472,15 +472,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - LaunchHooks: `Debug/LaunchHooks.swift:17`
 - MiniBarTipAnchor: `Views/Onboarding/Tips.swift:388`
 - NativeMiniPlayerAccessory: `Views/NowPlaying/NativeNowPlaying.swift:106`
-- SongComments: `Views/NowPlaying/SongComments.swift:79`, `Views/NowPlaying/SongComments.swift:81`
+- SongComments: `Views/NowPlaying/SongComments.swift:80`, `Views/NowPlaying/SongComments.swift:82`
 - SwipePager: `Views/Shared/SwipePager.swift:22`
 - TransitionFrameCapture: `Views/NowPlaying/TransitionFrameCapture.swift:17`
 
 ### finish (10 types)
 
-- BoundedIntake: `Core/Shared/BoundedIntake.swift:39`
-- CleanRun: `Core/Clean/CleanRun.swift:135`
-- CommentOutbox: `Core/Comments/CommentWire.swift:261`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:54`
+- CleanRun: `Core/Clean/CleanRun.swift:127`
+- CommentOutbox: `Core/Comments/CommentWire.swift:258`
 - FrameDriver: `Views/Shared/SwipePager.swift:373`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:94`
 - NativeMorphDriver: `Views/NowPlaying/NativeMorphDriver.swift:587`
@@ -517,10 +517,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - TipCard: `Views/Onboarding/Tips.swift:181`
 - TrackSwipeTip: `Views/Onboarding/Tips.swift:87`
 
-### index (5 types)
+### index (7 types)
 
 - AlbumShelf: `Core/Album/AlbumShelf.swift:5`
 - ArtistTabBar: `Views/Library/LocalArtistCatalogView.swift:167`
+- CommentVersionShelf: `Core/Comments/CommentVersions.swift:68`
+- PlaybackCoordinator.OverlapState: `Backend/Playback/PlaybackCoordinator.swift:70`
 - RecordingPick.Result: `Core/Search/CatalogIdentity.swift:279`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:7`
 - TourController: `Views/Onboarding/Tour.swift:103`
@@ -552,13 +554,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialMoveLabel: `Views/Social/SocialProfile.swift:764`
 - SolidGlassButtonStyle: `Views/Shared/UniversalButton.swift:16`
 
-### message (21 types)
+### message (22 types)
 
 - ArtistMenuTip: `Views/Onboarding/Tips.swift:28`
-- CleanFailure: `Backend/Clean/CleanPipeline.swift:13`
+- CleanFailure: `Backend/Clean/CleanPipeline.swift:12`
 - CreateService.APIError: `Backend/Create/CreateService.swift:38`
 - EmptiedFolder: `Core/Library/LibraryArchive.swift:20`
 - HistoryStore.Outcome: `Backend/History/HistoryStore.swift:24`
+- InboxNoticeRow: `Core/Models/InboxNotices.swift:22`
 - LongPressTip: `Views/Onboarding/Tips.swift:79`
 - LyricMeaningTip: `Views/Onboarding/Tips.swift:42`
 - LyricsAttachTip: `Views/Onboarding/Tips.swift:72`
@@ -635,7 +638,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### steps (3 types)
 
-- CleanRun: `Core/Clean/CleanRun.swift:102`
+- CleanRun: `Core/Clean/CleanRun.swift:99`
 - ImportService: `Core/Import/LibraryImportFile.swift:86`
 - TourController: `Views/Onboarding/Tour.swift:102`
 

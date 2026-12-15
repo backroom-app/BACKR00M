@@ -4,7 +4,7 @@ Folder `Backroom/Backend/Lyrics`: 5 files, 12 types, 55 members (not private). W
 
 Uses types from: Core-Models (6), Backend-Store (4), Backend-SavedData (3), Backend-Settings (3), Core-Lyrics (3), Backend-Playback (2), Backend-Work (2), Core-Shared (2), Backend-Artwork (1), Backend-Library (1), Backend-Modules (1), Backend-State (1), Backend-Support (1), Core-Modules (1), Debug (1), Views-Shared (1).
 
-Its types are used from: Views-Lyrics (5), Backend-Playback (2), App (1), Backend-Artwork (1), Backend-AudioFiles (1), Backend-Clean (1), Backend-Library (1), Backend-Modules (1), Views-MCUIHost (1), Views-NowPlaying (1), Views-Search (1), Vitrine (1).
+Its types are used from: Views-Lyrics (5), Backend-Playback (2), Views-NowPlaying (2), App (1), Backend-Artwork (1), Backend-AudioFiles (1), Backend-Clean (1), Backend-Library (1), Backend-Modules (1), Views-MCUIHost (1), Views-Search (1), Vitrine (1).
 
 ## Files
 
@@ -48,7 +48,7 @@ Uses: Activity, DatabaseStore, FileDefaults, LRCParser, LibraryState, LyricFileR
 
 Declared: `Backend/Lyrics/LyricLockScreenService.swift:5`
 
-Used by 2 files: `Backend/Playback/MusicBackend.swift` 5, `Backend/Playback/PlaybackCoordinator.swift` 1
+Used by 2 files: `Backend/Playback/MusicBackend.swift` 5, `Backend/Playback/PlaybackCoordinator+NowPlayingInfo.swift` 1
 
 Uses: CacheMisses, Covers, LyricsService, MediaItem, ModSettings, MusicBackend, PlaybackCoordinator, Work
 
@@ -88,7 +88,7 @@ Cases: found, nothing, unreachable
 
 Declared: `Backend/Lyrics/LyricsService.swift:10`
 
-Used by 13 files: `App/BackroomApp.swift` 2, `Backend/Artwork/LyricVideoStore.swift` 3, `Backend/AudioFiles/SilenceTrimmer.swift` 2, `Backend/Clean/CleanPipeline.swift` 1, `Backend/Library/OfflineDownloadManager.swift` 2, `Backend/Lyrics/LyricFileRead.swift` 2, `Backend/Lyrics/LyricLockScreenService.swift` 3, `Views/Lyrics/AttachLyricsSheet.swift` 7, `Views/Lyrics/LyricsPane.swift` 9, `Views/Lyrics/LyricsPopovers.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 3, `Views/Search/SearchView.swift` 1, `Vitrine/VitrineNowPlayingAdapter.swift` 1
+Used by 14 files: `App/BackroomApp.swift` 2, `Backend/Artwork/LyricVideoStore.swift` 3, `Backend/AudioFiles/SilenceTrimmer.swift` 2, `Backend/Clean/CleanPipeline.swift` 1, `Backend/Library/OfflineDownloadManager.swift` 2, `Backend/Lyrics/LyricFileRead.swift` 2, `Backend/Lyrics/LyricLockScreenService.swift` 3, `Views/Lyrics/AttachLyricsSheet.swift` 7, `Views/Lyrics/LyricsPane.swift` 9, `Views/Lyrics/LyricsPopovers.swift` 1, `Views/NowPlaying/NowPlayingView+Panes.swift` 2, `Views/NowPlaying/NowPlayingView.swift` 1, `Views/Search/SearchView.swift` 1, `Vitrine/VitrineNowPlayingAdapter.swift` 1
 
 Uses: Activity, DatabaseStore, FileDefaults, LRCParser, LibraryState, LyricFileRead, LyricIndexEntry, LyricLine, LyricLookup, LyricOutcome, LyricSidecar, MediaItem, ModSettings, ModuleRank, ModuleRegistry, SavedFile, SavedFolder, SavedMoveLog, Store, StoreLookup, StorePolicy, TTMLParser, TagLyrics, TouchLog, Work
 
@@ -189,12 +189,12 @@ Names declared here that other types declare too. Check whether one of them alre
 ### apply (7 types)
 
 - ArtMorphController: `Views/NowPlaying/ArtMorphController.swift:104`
-- CleanBook: `Core/Clean/CleanRun.swift:58`
-- LibraryState: `Backend/State/LibraryState.swift:362`
+- CleanBook: `Core/Clean/CleanRun.swift:56`
+- LibraryState: `Backend/State/LibraryState.swift:365`
 - LyricsService.GeniusMeanings: `Backend/Lyrics/LyricsService.swift:575`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:143`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:44`
-- SharedGlassController: `Views/NowPlaying/SharedGlassController.swift:309`
+- SharedGlassController: `Views/NowPlaying/SharedGlassController+Apply.swift:6`
 
 ### candidates (3 types)
 
@@ -208,11 +208,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumPageDismissAction: `Views/Album/AlbumPageLink.swift:35`
 - AlbumPageRetirement: `Views/Album/AlbumPageHost.swift:33`
 - BottomStack: `Core/Shared/BottomStack.swift:94`
-- CleanRun: `Core/Clean/CleanRun.swift:118`
+- CleanRun: `Core/Clean/CleanRun.swift:115`
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:9`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:84`
 - LyricLockScreenService: `Backend/Lyrics/LyricLockScreenService.swift:20`
-- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1672`
+- MusicVideoScreen: `Views/NowPlaying/MusicVideoScreen.swift:22`
 - PageTitleSwipe: `Views/Shared/SwipePager.swift:417`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:23`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:48`
@@ -246,7 +246,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtworkDownload: `Backend/Artwork/ArtworkDownload.swift:8`
 - BoundedFetch.Answer: `Backend/Support/BoundedFetch.swift:5`
-- CommentOutbox: `Core/Comments/CommentWire.swift:277`
+- CommentOutbox: `Core/Comments/CommentWire.swift:274`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:46`
 - LyricsService: `Backend/Lyrics/LyricsService.swift:40`
 
@@ -291,20 +291,21 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricsService.Availability: `Backend/Lyrics/LyricsService.swift:26`
 - NamedSnapshot: `Core/History/HistoryModels.swift:107`
 
-### rows (21 types)
+### rows (22 types)
 
 - AlbumQuality: `Backend/Albums/AlbumQuality.swift:11`
 - AppleStoreLookup: `Backend/Search/AppleStoreLookup.swift:44`
 - ArtistCatalogView.EraDownloadConfirm: `Views/Trackers/ArtistCatalogView.swift:82`
 - ArtworkStore.ArtworkCandidate: `Backend/Artwork/ArtworkStore.swift:20`
-- ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:386`
-- ArtworkStore.CoverHolders: `Backend/Artwork/ArtworkStore.swift:460`
+- ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:409`
+- ArtworkStore.CoverHolders: `Backend/Artwork/ArtworkStore.swift:483`
 - CacheBook: `Backend/Support/WorkActivity.swift:233`
 - CatalogMerge.Merged: `Backend/Search/CatalogMerge.swift:5`
 - CatalogRegroup: `Views/Trackers/ArtistCatalogRegroup.swift:34`
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:14`
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:6`
 - CatalogRegroup.PlayableEraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:22`
+- CommentNoticeSamples: `Views/Social/CommentNoticeRows.swift:71`
 - LibraryImportFile: `Core/Import/LibraryImportFile.swift:182`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:41`
@@ -345,7 +346,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:22`
 - MeaningSheet: `Views/Lyrics/LyricsPopovers.swift:4`
 
-### track (15 types)
+### track (17 types)
 
 - ArtistCatalogView.CatalogRow: `Views/Trackers/ArtistCatalogView.swift:73`
 - AttachLyricsSheet: `Views/Lyrics/AttachLyricsSheet.swift:9`
@@ -356,9 +357,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricIndexEntry: `Backend/Lyrics/LyricsService.swift:5`
 - LyricsPane: `Views/Lyrics/LyricsPane.swift:27`
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:51`, `Views/MCUIHost/MCUIFrame.swift:58`
+- PlaybackCoordinator.OverlapState: `Backend/Playback/PlaybackCoordinator.swift:69`
 - PlayerDotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:201`
 - ReportSheet: `Views/Create/ReportSheet.swift:5`
 - SavedPlaybackSession: `Backend/Playback/PlaybackSessionStore.swift:4`
 - ScrobbleItem: `Core/Models/MusicModels.swift:182`
+- SearchView.LyricHit: `Views/Search/SearchView+Lyrics.swift:7`
 - SongStats: `Core/Stats/PlayStats.swift:62`
 - VitrineNowPlayingHost: `Vitrine/VitrineNowPlayingAdapter.swift:74`

@@ -625,7 +625,6 @@ Backroom/Core/Models/ListeningShare.swift	sharing && !ghost && signedIn && !titl
 Backroom/Core/Models/InboxGroups.swift	if buckets[key] == nil { order.append(key) }	order.append(key)	InboxGroupsTests	owner: 200 reactions on one comment make 200 Inbox rows
 Backroom/Core/Models/InboxGroups.swift	alertAt.contains { before < $0 && after >= $0 }	alertAt.contains { after >= $0 }	InboxGroupsTests	owner: every reaction on a popular comment alerts
 Backroom/Core/Comments/CommentWire.swift	if let endMs, endMs < startMs { return .endBeforeStart }	if let endMs, endMs < startMs - 1 { return .endBeforeStart }	CommentWireTests	edge: a comment's end is never before its start
-Backroom/Core/Comments/CommentWire.swift	return songs.count == 1 ? close.first : nil	return close.first	CommentWireTests	edge: two songs that fit the length ask the user instead of guessing
 Backroom/Core/Comments/CommentWire.swift	guard !pending.contains(where: { $0.clientKey == comment.clientKey }) else { return }	guard !pending.contains(where: { $0.clientKey == comment.clientKey && $0.tries > 0 }) else { return }	CommentWireTests	edge: a double tap queues one comment
 Backroom/Core/Comments/CommentWire.swift	case 401, 408, 429, 500...: return .keep	case 401, 408, 429: return .keep	CommentWireTests	edge: a refused comment is dropped, a busy server keeps it
 Backroom/Core/Shared/HandIconSize.swift	!alwaysPlain.contains(name) && drawsHand(at: size)	drawsHand(at: size)	PlainTransportIconTests	review: play, back and forward are scribbled again
@@ -642,3 +641,25 @@ Backroom/Core/History/SessionPlaceSteps.swift	return waiting.isEmpty || !open ? 
 Backroom/Core/History/SessionPlaceSteps.swift	guard on else { return [] }	guard true else { return [] }	SessionPlaceStepsTests	review N8: a fix after the switch went off still names sessions
 Backroom/Core/Modules/DefaultModules.swift	record.write(plan.offered, offeredKey)	_ = plan.offered	DefaultModulesTests	review N3: the plan is not saved, so an offline first launch is not recorded
 Backroom/Core/Modules/DefaultModules.swift	for module in modules where await add(module) {	for module in modules where await !add(module) {	DefaultModulesTests	review N3: only failed installs are recorded, so a working default is installed again
+Backroom/Core/Comments/CommentMatch.swift	.sorted { a, b in a.gap != b.gap ? a.gap < b.gap : a.place < b.place }	.sorted { a, b in a.place < b.place }	CommentMatchTests	edge: the closest recording is offered first in the match picker
+Backroom/Core/Comments/CommentMatch.swift	let unique = rows.filter { seen.insert($0.recordingID ?? $0.songID).inserted }	let unique = rows.filter { _ in seen.isEmpty || true }	CommentMatchTests	edge: a recording is offered once in the match picker
+Backroom/Core/Comments/CommentMatch.swift	if let sure = rows.first(where: \.sure) { return .sure(sure) }	if let sure = rows.first(where: \.sure), rows.count == 1 { return .sure(sure) }	CommentMatchTests	edge: a source match never asks the user
+Backroom/Core/Comments/CommentMatch.swift	while order.count > Self.limit {	while order.count > Self.limit + 1 {	CommentMatchTests	edge: remembered match answers stay within their limit
+Backroom/Core/Comments/CommentVersions.swift	if filter != nil { filter = index }	if filter == nil { filter = index }	CommentVersionsTests	edge: swiping versions changes a picked version filter and leaves All alone
+Backroom/Core/Comments/CommentVersions.swift	return version == playingName && playing != nil ? .seek(time) : .otherVersion(version)	return .seek(time)	CommentVersionsTests	edge: a time on another recording never seeks the playing one
+Backroom/Core/Comments/CommentVersions.swift	return out.map { min($0, 1) }	return out	CommentVersionsTests	edge: a busy moment never draws past the bar
+Backroom/Core/Shared/BoundedIntake.swift	return !(now - began <= within)	return false	ArtworkDownloadTests	a cover host dripping a byte under every pause limit is cut at the total time
+Backroom/Core/Shared/BoundedIntake.swift	if ending == nil, !started, late(now) { ending = .refused }	if false { ending = .refused }	ArtworkDownloadTests	an answer whose head comes after the total time is not read
+Backroom/Core/Clean/CleanPlan.swift	let kept = theirs.filter { keeps($0, heard: heard, pad: pad) }	let kept = theirs	CleanWordsTests	a junk fade from a shared map joins the clean
+Backroom/Core/Clean/CleanPlan.swift	let agrees = kept.count == theirs.count	let agrees = true	CleanWordsTests	a shared map with a junk fade still gets a confirmation vote
+Backroom/Core/Models/SocialReport.swift	guard UUID(uuidString: report.person) != nil else { return nil }	guard UUID(uuidString: report.person) != nil || true else { return nil }	SocialReportTests	review: a sample person's report is sent to the server
+Backroom/Core/Models/SocialReport.swift	let song = title != nil && artist != nil	let song = title != nil	SocialReportTests	review: a note report without its artist is refused by the server forever
+Backroom/Core/Models/SocialReport.swift	key: Hashing.sha256Hex(report.id)	key: report.id	SocialReportTests	review: a long song's report key runs past the server's 200 letters
+Backroom/Core/Models/SocialReport.swift	String(String.UnicodeScalarView(text.unicodeScalars.prefix(songTextLimit)))	String(text.prefix(songTextLimit))	SocialReportTests	review: a title with combining accents runs past the server's 300 code points
+Backroom/Core/Models/InboxNotices.swift	guard let actor = row.actorID else { return nil }	let actor = row.actorID ?? ""	InboxNoticesTests	review: a friend row with no person shows a blank row
+Backroom/Core/Models/InboxNotices.swift	let seen = row.seenAt != nil	let seen = false	InboxNoticesTests	review: rows already seen are marked seen again and look new
+Backroom/Core/Models/InboxNotices.swift	} else if now.timeIntervalSince(notice.at) < 7 * 86400 {	} else if now > notice.at {	InboxNoticesTests	review: a month-old friend request sits under This week
+Backroom/Core/Models/InboxNotices.swift	if seconds < 60 { return "now" }	if seconds.isNaN { return "now" }	InboxNoticesTests	review: a reaction half a minute old says 0m
+Backroom/Core/History/LibraryEditUndo.swift	guard let old = before(id), old != new else { continue }	guard let old = before(id) else { continue }	LibraryEditUndoTests	undo: an unchanged song is left out of the undo
+Backroom/Core/History/LibraryEditUndo.swift	cleared ? .reset(songs: revert.count) : .tags(songs: revert.count)	.tags(songs: revert.count)	LibraryEditUndoTests	undo: Reset to File Tags is named as a reset
+Backroom/Core/History/LibraryEditUndo.swift	return songs.isSubset(of: album)	return !songs.isDisjoint(with: album)	LibraryEditUndoTests	undo: a cover undo covers only that album

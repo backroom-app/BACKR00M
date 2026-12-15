@@ -4,7 +4,7 @@ Folder `Backroom/Core/SongState`: 1 files, 7 types, 27 members (not private). Wr
 
 Uses types from: Core-Albums (1), Core-Downloads (1), Core-Library (1), Core-Models (1).
 
-Its types are used from: Views-Album (3), Views-Artist (2), Views-NowPlaying (2), Backend-State (1), Views-Library (1), Views-Search (1), Views-Shared (1).
+Its types are used from: Views-Album (6), Views-Artist (2), Views-NowPlaying (2), Views-Search (2), Backend-State (1), Views-Library (1), Views-Shared (1).
 
 ## Files
 
@@ -16,7 +16,7 @@ Its types are used from: Views-Album (3), Views-Artist (2), Views-NowPlaying (2)
 
 Declared: `Core/SongState/SongState.swift:3`
 
-Used by 11 files: `Backend/State/LibraryStateShown.swift` 4, `Views/Album/AlbumDetailView.swift` 5, `Views/Album/AlbumRowDownloads.swift` 2, `Views/Album/AlbumSongRow.swift` 1, `Views/Artist/AppleSeeAllViews.swift` 1, `Views/Artist/OnlineArtistView.swift` 1, `Views/Library/LibraryHome.swift` 1, `Views/NowPlaying/LNPopupSkipInstaller.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 1, `Views/Search/SearchView.swift` 4, `Views/Shared/ExplicitBadge.swift` 2
+Used by 15 files: `Backend/State/LibraryStateShown.swift` 4, `Views/Album/AlbumDetailView+LightPage.swift` 1, `Views/Album/AlbumDetailView+Popular.swift` 1, `Views/Album/AlbumDetailView+Row.swift` 2, `Views/Album/AlbumDetailView+Sections.swift` 1, `Views/Album/AlbumRowDownloads.swift` 2, `Views/Album/AlbumSongRow.swift` 1, `Views/Artist/AppleSeeAllViews.swift` 1, `Views/Artist/OnlineArtistView+TopSongs.swift` 1, `Views/Library/LibraryHome.swift` 1, `Views/NowPlaying/LNPopupSkipInstaller.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 1, `Views/Search/SearchView+FeatureRow.swift` 3, `Views/Search/SearchView+Rows.swift` 1, `Views/Shared/ExplicitBadge.swift` 2
 
 Uses: MediaItem, SongKey, TrackDownloadStatus, VersionDuplicates
 
@@ -118,7 +118,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### copies (4 types)
 
-- LibraryState: `Backend/State/LibraryState.swift:837`
+- LibraryState: `Backend/State/LibraryState.swift:841`
 - SameRecordings: `Core/Albums/VersionDuplicates.swift:86`
 - SongShown.State: `Core/SongState/SongState.swift:25`
 - VersionDuplicates: `Core/Albums/VersionDuplicates.swift:24`
@@ -134,7 +134,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumZoomGrid: `Views/Album/AlbumZoomPush.swift:184`
 - DiscCover.Track: `Core/Artwork/DiscCover.swift:6`
 - PlaySessions: `Core/History/PlaySessions.swift:108`
-- SocialReactionRow: `Views/Social/SocialInbox.swift:256`
+- SocialReactionRow: `Views/Social/SocialInbox.swift:252`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:219`
 - SongShown: `Core/SongState/SongState.swift:39`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:128`
@@ -143,7 +143,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### disc (5 types)
 
 - ArtworkStore.ArtworkDiscRecord: `Backend/Artwork/ArtworkStore.swift:24`
-- ArtworkStore.DiscArtworkOptions: `Backend/Artwork/ArtworkStore.swift:391`
+- ArtworkStore.DiscArtworkOptions: `Backend/Artwork/ArtworkStore.swift:414`
 - DiscBackdropLayer: `Views/Album/AlbumBackdrop.swift:10`
 - DiscCover.Track: `Core/Artwork/DiscCover.swift:5`
 - SongShown: `Core/SongState/SongState.swift:38`
@@ -159,7 +159,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### favorites (7 types)
 
 - LibraryHomeShelves: `Core/Library/LibraryPinList.swift:105`
-- LibraryState: `Backend/State/LibraryState.swift:273`
+- LibraryState: `Backend/State/LibraryState.swift:274`
 - OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:540`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:13`
 - SocialProfile: `Views/Social/SocialSample.swift:138`
@@ -168,19 +168,21 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### isFavorite (2 types)
 
-- LibraryState: `Backend/State/LibraryState.swift:332`
+- LibraryState: `Backend/State/LibraryState.swift:335`
 - SongShown: `Core/SongState/SongState.swift:44`
 
-### length (4 types)
+### length (5 types)
 
 - CleanPrint: `Core/Clean/CleanPrint.swift:9`
 - PageSwipeShift: `Views/Shared/SwipePager.swift:257`
 - SocialGhost: `Views/Social/SocialProfile.swift:289`
+- SongComments: `Views/NowPlaying/SongComments.swift:428`
 - SongShown: `Core/SongState/SongState.swift:36`
 
-### library (3 types)
+### library (4 types)
 
 - OnlineArtist: `Views/Artist/ArtistShelves.swift:41`
+- OnlineArtistView: `Views/Artist/OnlineArtistView.swift:62`
 - PageTitleSwipe: `Views/Shared/SwipePager.swift:402`
 - SongShown.State: `Core/SongState/SongState.swift:22`
 
@@ -217,7 +219,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:414`
 - LibraryArtistTile: `Views/Library/LibraryHome.swift:474`
 - LibraryPlaylistTile: `Views/Library/LibraryHome.swift:441`
-- LibraryState: `Backend/State/LibraryState.swift:354`
+- LibraryState: `Backend/State/LibraryState.swift:357`
 - SongShown.State: `Core/SongState/SongState.swift:26`
 
 ### number (3 types)

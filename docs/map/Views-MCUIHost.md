@@ -336,7 +336,7 @@ Uses: BackroomController, MCUIArtworkSwipeArea, MCUIArtworkSwipeArea.Marker, MCU
 
 Declared: `Views/MCUIHost/BackroomAccessories.swift:4`
 
-Used by 2 files: `Views/NowPlaying/NowPlayingView.swift` 1, `Views/NowPlaying/PlaybackMenuContent.swift` 1
+Used by 2 files: `Views/NowPlaying/NowPlayingView+TitleActions.swift` 1, `Views/NowPlaying/PlaybackMenuContent.swift` 1
 
 Uses: AccessoryCircle, AddToPlaylist, BackroomAnchor, BackroomAnchorView, BackroomContextMenuButton, BackroomFavoriteButton, BackroomHostedView, BackroomItem, BackroomLookup, BackroomLookupView, BackroomSelectLog, BackroomToggles, DotMenuButton, FavoriteSymbol, LibraryJump, LibraryState, LyricsPane, MCUIArtworkTile, MediaItem, PlaybackCoordinator, TouchLog, TouchlessRepresentable, TouchlessView, TrackDestination, TrackInfoPresenter, TrailingSwipeMarker.View, UpNextList
 
@@ -359,12 +359,12 @@ Names declared here that other types declare too. Check whether one of them alre
 ### apply (7 types)
 
 - ArtMorphController: `Views/NowPlaying/ArtMorphController.swift:104`
-- CleanBook: `Core/Clean/CleanRun.swift:58`
-- LibraryState: `Backend/State/LibraryState.swift:362`
+- CleanBook: `Core/Clean/CleanRun.swift:56`
+- LibraryState: `Backend/State/LibraryState.swift:365`
 - LyricsService.GeniusMeanings: `Backend/Lyrics/LyricsService.swift:575`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:143`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:44`
-- SharedGlassController: `Views/NowPlaying/SharedGlassController.swift:309`
+- SharedGlassController: `Views/NowPlaying/SharedGlassController+Apply.swift:6`
 
 ### artworkID (2 types)
 
@@ -376,7 +376,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:168`
 - BottomChromeTop: `Views/Album/AlbumEditPanel.swift:328`
 - MCUISession: `Views/MCUIHost/MCUIMount.swift:14`
-- PopupTransitionProgress: `Views/NowPlaying/PopupTransition.swift:733`
+- PopupTransitionProgress: `Views/NowPlaying/PopupTransition+ContentView.swift:12`
 
 ### content (10 types)
 
@@ -407,10 +407,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SilenceScans.Saved: `Backend/AudioFiles/SilenceScans.swift:8`
 - SilenceTrimmer.TrimResult: `Backend/AudioFiles/SilenceTrimmer.swift:14`
 
-### elapsed (4 types)
+### elapsed (5 types)
 
 - ListeningSession: `Core/History/ListeningSession.swift:38`
 - MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:13`
+- PlaybackCoordinator.OverlapState: `Backend/Playback/PlaybackCoordinator.swift:71`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:91`
 - SavedPlaybackSession: `Backend/Playback/PlaybackSessionStore.swift:7`
 
@@ -457,7 +458,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - DefaultModules: `Core/Modules/DefaultModules.swift:35`
 - DefaultModules.Plan: `Core/Modules/DefaultModules.swift:10`
-- HangStack: `App/BackroomApp.swift:407`
+- HangStack: `App/BackroomApp.swift:404`
 - MCUIMiniSwipe: `Views/MCUIHost/MCUIMount.swift:126`
 - MiniBarLoading: `Views/NowPlaying/PopupBar.swift:68`
 - MiniBarMenu: `Views/NowPlaying/PlaybackMenuContent.swift:270`
@@ -467,7 +468,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AnimatedArtworkBackground: `Views/NowPlaying/AnimatedArtworkBackground.swift:25`
 - AppleBackdropView: `Views/NowPlaying/AppleBackdropView.swift:39`
 - MCUIMiniSwipe.Transition: `Views/MCUIHost/MCUIMount.swift:101`
-- SharedGlassController: `Views/NowPlaying/SharedGlassController.swift:1136`
+- SharedGlassController: `Views/NowPlaying/SharedGlassController.swift:343`
 - SongRow: `Views/Album/AlbumSongRow.swift:15`
 
 ### isPlaying (9 types)
@@ -501,15 +502,16 @@ Names declared here that other types declare too. Check whether one of them alre
 - TourController: `Views/Onboarding/Tour.swift:135`
 - YouTubeMusicLibrary.Page: `Core/Import/WebSession/YouTubeMusicLibrary.swift:11`
 
-### play (5 types)
+### play (6 types)
 
 - BackroomController: `Views/MCUIHost/BackroomController.swift:77`
 - MusicVideoPlayer: `Backend/Search/CatalogProviders.swift:181`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:355`
+- OnlineArtistView: `Views/Artist/OnlineArtistView.swift:288`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:225`
 - SavedMatches: `Backend/Search/SavedMatches.swift:18`
 - SocialPlay: `Views/Social/SocialSample.swift:108`, `Views/Social/SocialSample.swift:124`
 
-### player (16 types)
+### player (17 types)
 
 - BackroomContextMenuButton: `Views/MCUIHost/BackroomAccessories.swift:127`
 - BackroomController: `Views/MCUIHost/BackroomController.swift:9`
@@ -526,6 +528,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - NativeMiniPlayerAccessory: `Views/NowPlaying/NativeNowPlaying.swift:107`
 - NowPlayingHostMount: `Views/NowPlaying/NowPlayingHost.swift:42`
 - NowPlayingScreen: `Views/NowPlaying/NativeNowPlaying.swift:124`
+- NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:82`
 - PopupBarTransport: `Views/NowPlaying/PopupBar.swift:17`
 
 ### progress (11 types)
@@ -547,11 +550,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumPageNavigator: `Views/Album/AlbumZoomPush.swift:253`, `Views/Album/AlbumZoomPush.swift:257`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:139`
 
-### queue (11 types)
+### queue (12 types)
 
+- BackdropRenderer: `Views/NowPlaying/BackdropEngine.swift:54`
 - BackroomItem: `Views/MCUIHost/BackroomAccessories.swift:30`
 - BackroomToggles: `Views/MCUIHost/BackroomAccessories.swift:39`
-- LibraryState: `Backend/State/LibraryState.swift:280`
+- LibraryState: `Backend/State/LibraryState.swift:281`
 - ListeningSession: `Core/History/ListeningSession.swift:35`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:97`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:88`
@@ -565,26 +569,27 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ActivityFeed: `Backend/Support/WorkActivity.swift:263`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:40`
-- Lantern: `Backend/Support/Lantern+Device.swift:93`
+- Lantern: `Backend/Support/Lantern+Device.swift:119`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:124`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:51`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:298`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:19`
 
-### rows (21 types)
+### rows (22 types)
 
 - AlbumQuality: `Backend/Albums/AlbumQuality.swift:11`
 - AppleStoreLookup: `Backend/Search/AppleStoreLookup.swift:44`
 - ArtistCatalogView.EraDownloadConfirm: `Views/Trackers/ArtistCatalogView.swift:82`
 - ArtworkStore.ArtworkCandidate: `Backend/Artwork/ArtworkStore.swift:20`
-- ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:386`
-- ArtworkStore.CoverHolders: `Backend/Artwork/ArtworkStore.swift:460`
+- ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:409`
+- ArtworkStore.CoverHolders: `Backend/Artwork/ArtworkStore.swift:483`
 - CacheBook: `Backend/Support/WorkActivity.swift:233`
 - CatalogMerge.Merged: `Backend/Search/CatalogMerge.swift:5`
 - CatalogRegroup: `Views/Trackers/ArtistCatalogRegroup.swift:34`
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:14`
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:6`
 - CatalogRegroup.PlayableEraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:22`
+- CommentNoticeSamples: `Views/Social/CommentNoticeRows.swift:71`
 - LibraryImportFile: `Core/Import/LibraryImportFile.swift:182`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:41`
@@ -651,17 +656,18 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialPageTitle: `Views/Social/SocialProfile.swift:679`
 - TrackerRules: `Backend/Tracker/TrackerRules.swift:19`
 
-### time (20 types)
+### time (21 types)
 
 - ActivityItem: `Backend/Support/WorkActivity.swift:37`
 - ActivityRow: `Backend/Support/WorkActivity.swift:208`
+- BackdropUniforms: `Views/NowPlaying/BackdropEngine.swift:14`
 - HistoryText: `Core/History/HistoryText.swift:26`
 - Lantern.Mark: `Backend/Support/Lantern.swift:25`
 - LyricLine: `Core/Models/MusicModels.swift:164`
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:29`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:867`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:896`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:54`
@@ -672,9 +678,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialRecap: `Views/Social/SocialSample.swift:96`
 - SongComment: `Views/NowPlaying/SongComments.swift:12`
 - SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:88`
-- SongCommentMoment: `Views/NowPlaying/SongComments.swift:59`
+- SongCommentMoment: `Views/NowPlaying/SongComments.swift:60`
 
-### track (15 types)
+### track (17 types)
 
 - ArtistCatalogView.CatalogRow: `Views/Trackers/ArtistCatalogView.swift:73`
 - AttachLyricsSheet: `Views/Lyrics/AttachLyricsSheet.swift:9`
@@ -685,10 +691,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricIndexEntry: `Backend/Lyrics/LyricsService.swift:5`
 - LyricsPane: `Views/Lyrics/LyricsPane.swift:27`
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:51`, `Views/MCUIHost/MCUIFrame.swift:58`
+- PlaybackCoordinator.OverlapState: `Backend/Playback/PlaybackCoordinator.swift:69`
 - PlayerDotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:201`
 - ReportSheet: `Views/Create/ReportSheet.swift:5`
 - SavedPlaybackSession: `Backend/Playback/PlaybackSessionStore.swift:4`
 - ScrobbleItem: `Core/Models/MusicModels.swift:182`
+- SearchView.LyricHit: `Views/Search/SearchView+Lyrics.swift:7`
 - SongStats: `Core/Stats/PlayStats.swift:62`
 - VitrineNowPlayingHost: `Vitrine/VitrineNowPlayingAdapter.swift:74`
 
@@ -712,11 +720,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIMiniSwipe.Transition: `Views/MCUIHost/MCUIMount.swift:100`
 - PageSlide: `Views/Shared/PageSwipeLanding.swift:8`
 
-### view (4 types)
+### view (5 types)
 
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:116`
 - BackroomAnchor: `Views/MCUIHost/BackroomAccessories.swift:156`
 - BackroomLookup: `Views/MCUIHost/BackroomAccessories.swift:51`
+- CommentVersionShelf: `Core/Comments/CommentVersions.swift:72`
 - WebViewHandle: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:5`
 
 ### viewModel (2 types)

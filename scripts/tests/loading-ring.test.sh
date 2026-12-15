@@ -31,7 +31,8 @@ if [[ -f $view ]]; then
   print -r -- "$mark" | grep -qE 'Circle\(\)\.fill|\.background\(' && { print -r -- "FAIL: the loading ring has a shaded circle behind it: the ring shows on its own"; fail=1 }
   print -r -- "$mark" | grep -qF 'Design.Shared.loadingRingShare' || { print -r -- "FAIL: the ring's size on a picture is not one share of the picture (Design.Shared.loadingRingShare)"; fail=1 }
 fi
-pc=$app/Backend/Playback/PlaybackCoordinator.swift
+pc=$tmpdir/PlaybackCoordinator-all.swift
+cat $app/Backend/Playback/PlaybackCoordinator*.swift > $tmpdir/PlaybackCoordinator-all.swift
 grep -q 'var loadingTrackID: String? { SongLoading.shared.song?.id }' $pc || { print -r -- "FAIL: PlaybackCoordinator.loadingTrackID is not read from the shared SongLoading state"; fail=1 }
 grep -q 'publisher(for: \\.timeControlStatus)' $pc || { print -r -- "FAIL: loading ends when the new song is really playing (timeControlStatus becomes .playing)"; fail=1 }
 [[ $fail -eq 0 ]] && print "loading-ring: ok"

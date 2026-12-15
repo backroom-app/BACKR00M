@@ -102,8 +102,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:29`
 - PopupBarProgressSink: `Views/NowPlaying/PopupBar.swift:128`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:68`
-- SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:357`
-- SongCommentsPane: `Views/NowPlaying/SongCommentsViews.swift:150`
+- SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:477`
+- SongCommentsPane: `Views/NowPlaying/SongCommentsViews.swift:241`
 - SongLength: `Core/Shared/SongLength.swift:20`
 - VitrineNowPlayingHost: `Vitrine/VitrineNowPlayingAdapter.swift:75`
 
@@ -115,7 +115,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### offset (7 types)
 
-- CleanCandidate: `Backend/Clean/CleanPipeline.swift:37`
+- CleanCandidate: `Backend/Clean/CleanPipeline.swift:36`
 - CleanPrintCompare: `Core/Clean/CleanPrint.swift:67`
 - CleanPrintMatch: `Core/Clean/CleanPrint.swift:53`
 - LyricOffsetPopoverView: `Views/Lyrics/LyricsPopovers.swift:104`
@@ -132,19 +132,20 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - LyricsPane: `Views/Lyrics/LyricsPane.swift:34`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:70`
-- SongCommentRow: `Views/NowPlaying/SongCommentsViews.swift:392`
-- SongCommentsPane: `Views/NowPlaying/SongCommentsViews.swift:151`
+- SongCommentRow: `Views/NowPlaying/SongCommentsViews.swift:512`
+- SongCommentsPane: `Views/NowPlaying/SongCommentsViews.swift:242`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:133`
 - VitrineNowPlayingHost: `Vitrine/VitrineNowPlayingAdapter.swift:77`
 
-### page (13 types)
+### page (14 types)
 
 - AlbumLookup: `Core/Library/AlbumLookup.swift:25`
 - AlbumPageDestination: `Views/Album/AlbumPageLink.swift:56`
-- CommentsService: `Backend/Comments/CommentsService.swift:30`
+- CommentsService: `Backend/Comments/CommentsService.swift:71`
 - LibraryJump: `Views/Library/LibraryJump.swift:6`
 - MeaningPages: `Views/Shared/PageSwipeLanding.swift:190`
 - MeaningSheet: `Views/Lyrics/LyricsPopovers.swift:6`
+- OnlineArtistView: `Views/Artist/OnlineArtistView.swift:25`
 - SearchService.ArtistContent: `Backend/Search/SearchService.swift:402`
 - SlidingTopBarButtons: `Views/Shared/SwipePager.swift:481`
 - SocialPage: `Views/Social/SocialView.swift:84`
@@ -158,7 +159,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:22`
 - MeaningSheet: `Views/Lyrics/LyricsPopovers.swift:4`
 
-### track (15 types)
+### track (17 types)
 
 - ArtistCatalogView.CatalogRow: `Views/Trackers/ArtistCatalogView.swift:73`
 - AttachLyricsSheet: `Views/Lyrics/AttachLyricsSheet.swift:9`
@@ -169,10 +170,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricIndexEntry: `Backend/Lyrics/LyricsService.swift:5`
 - LyricsPane: `Views/Lyrics/LyricsPane.swift:27`
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:51`, `Views/MCUIHost/MCUIFrame.swift:58`
+- PlaybackCoordinator.OverlapState: `Backend/Playback/PlaybackCoordinator.swift:69`
 - PlayerDotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:201`
 - ReportSheet: `Views/Create/ReportSheet.swift:5`
 - SavedPlaybackSession: `Backend/Playback/PlaybackSessionStore.swift:4`
 - ScrobbleItem: `Core/Models/MusicModels.swift:182`
+- SearchView.LyricHit: `Views/Search/SearchView+Lyrics.swift:7`
 - SongStats: `Core/Stats/PlayStats.swift:62`
 - VitrineNowPlayingHost: `Vitrine/VitrineNowPlayingAdapter.swift:74`
 

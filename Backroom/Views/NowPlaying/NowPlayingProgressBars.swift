@@ -225,37 +225,15 @@ struct PlaybackBarRow: View {
             // During a scrub the bar follows the finger smoothly (no grid
             // snapping of the knob); on release it animates to the snapped
             // whole-second position and the player seeks there.
-            Group {
-                ProgressBarView(
-                    progress: Binding(
-                        get: { playFraction },
-                        set: { fraction in
-                            let seconds = Double(fraction) * duration
-                            scrub = seconds
-                            onLiveScrub?(seconds)
-                        }
-                    ),
-                    expanded: $playExpanded,
-                    width: 326,
-                    expandedWidth: 342,
-                    collapsedHeight: showsComments ? Self.commentWaveHeight : 9.5,
-                    expandedHeight: showsComments ? Self.commentWaveExpandedHeight : 17,
-                    bars: shownBars,
-                    commit: { fraction in commitScrub(fraction: fraction) },
-                    scrubActive: Binding(
-                        get: { isScrubbing },
-                        set: { isScrubbing = $0 }
-                    )
-                )
-            }
-            .padding(.top, Self.barTop)
-            .task(id: songKey) {
-                loudness.want()
-                var bars: [Float] = []
-                if let url = audioFileURL, let env = await AudioEnvelope.load(url: url) { bars = env.waveformBars }
-                guard !Task.isCancelled else { return }
-                waveformBars = bars.isEmpty ? AudioEnvelope.syntheticBars(seed: songKey) : bars
-            }
+            barPages
+                .padding(.top, Self.barTop)
+                .task(id: songKey) {
+                    loudness.want()
+                    var bars: [Float] = []
+                    if let url = audioFileURL, let env = await AudioEnvelope.load(url: url) { bars = env.waveformBars }
+                    guard !Task.isCancelled else { return }
+                    waveformBars = bars.isEmpty ? AudioEnvelope.syntheticBars(seed: songKey) : bars
+                }
 
             // gap bar slot bottom(566) -> times line-box top(571.73) = 5.73;
             // the capsule grows centered (all directions) inside its fixed
@@ -267,39 +245,12 @@ struct PlaybackBarRow: View {
             // same flip) and centers like the bar — its outer edges stay glued
             // to the bar's ends through the whole expansion. One width, one spring:
             // they can't run apart.
-            HStack {
-                // Times bloom OUTWARD + down (left label pinned top-trailing,
-                // right label top-leading): the inner edges never move, so the
-                // two labels can never grow toward each other and visually
-                // collide mid-row. Tops are pinned so the bar-to-text gap stays
-                // exactly 5.73 in both states — nothing ever grows up into it.
-                Text(SongLength.clock(displayTime))
-                    .font(.system(size: Design.TextSize.caption, weight: .semibold))
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    // Digits NEVER animate on content change: identity content
-                    // transition + tabular figures kill the old/new-number
-                    // crossfade ghost and the per-second layout jitter.
-                    // Brightness rides the row's spring below, so it FADES to
-                    // white on expand.
-                    .contentTransition(.identity)
-                    .foregroundStyle(.white.opacity(playExpanded ? 1.0 : 0.25))
-                    .blendMode(.plusLighter)
-                    // Trace "Expanded Playback Bar.svg" (1171x2534 @3x):
-                    // "1:25" ink box h29px = 9.67pt; 9.67 / SF cap 0.696 =
-                    // 13.5pt visual from the 12pt base => scale 1.125.
-                    .scaleEffect(playExpanded ? 1.125 : 1, anchor: UnitPoint(x: 1, y: 0))
-                    .frame(height: Design.NowPlaying.progressTimeHeight, alignment: .top)
-                Spacer()
-                Text("\u{2212}\(SongLength.clock(max(0, duration - displayTime)))")
-                    .font(.system(size: Design.TextSize.caption, weight: .semibold))
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .contentTransition(.identity)
-                    .foregroundStyle(.white.opacity(playExpanded ? 1.0 : 0.25))
-                    .blendMode(.plusLighter)
-                    .scaleEffect(playExpanded ? 1.125 : 1, anchor: UnitPoint(x: 0, y: 0))
-                    .frame(height: Design.NowPlaying.progressTimeHeight, alignment: .top)
+            Group {
+                if showsVersions, !songComments.shelf.viewsPlaying {
+                    otherVersionTimes
+                } else {
+                    playingTimes
+                }
             }
             .frame(width: playExpanded ? 342 : 326)
             // Trace verticals: bar slot bottom 1696px = 565.33pt, times ink
@@ -312,9 +263,126 @@ struct PlaybackBarRow: View {
             .animation(spring, value: playExpanded)
         }
         .overlay(alignment: .topLeading) {
-            if showsComments {
+            if showsComments, !showsVersions || songComments.shelf.viewsPlaying {
                 commentBubble
             }
+        }
+    }
+
+    private var showsVersions: Bool { showsComments && songComments.versions.count > 1 }
+
+    private var playingBar: some View {
+        Group {
+            ProgressBarView(
+                progress: Binding(
+                    get: { playFraction },
+                    set: { fraction in
+                        let seconds = Double(fraction) * duration
+                        scrub = seconds
+                        onLiveScrub?(seconds)
+                    }
+                ),
+                expanded: $playExpanded,
+                width: 326,
+                expandedWidth: 342,
+                collapsedHeight: showsComments ? Self.commentWaveHeight : 9.5,
+                expandedHeight: showsComments ? Self.commentWaveExpandedHeight : 17,
+                bars: shownBars,
+                commit: { fraction in commitScrub(fraction: fraction) },
+                scrubActive: Binding(
+                    get: { isScrubbing },
+                    set: { isScrubbing = $0 }
+                )
+            )
+        }
+    }
+
+    @ViewBuilder
+    private var barPages: some View {
+        if showsVersions {
+            let swipe = SongCommentVersionSwipe.state
+            let viewed = songComments.shelf.viewed
+            ZStack {
+                versionBar(viewed)
+                    .pageSwipeShift(swipe)
+                if let next = swipe.neighbor, next != viewed {
+                    versionBar(next)
+                        .pageSwipeShift(swipe, side: CGFloat(next - viewed))
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .clipped()
+        } else {
+            playingBar
+        }
+    }
+
+    @ViewBuilder
+    private func versionBar(_ index: Int) -> some View {
+        if index == songComments.shelf.playing {
+            playingBar
+        } else {
+            ProgressBarView(progress: .constant(0), expanded: .constant(false), width: Self.barWidth,
+                            expandedWidth: Self.barSlotWidth,
+                            collapsedHeight: Self.commentWaveHeight, expandedHeight: Self.commentWaveExpandedHeight,
+                            bars: songComments.waveBars(for: index, count: AudioEnvelope.barCount))
+                .allowsHitTesting(false)
+                .accessibilityLabel("\(songComments.versions[index]), not playing")
+        }
+    }
+
+    private var otherVersionTimes: some View {
+        let index = songComments.shelf.viewed
+        return HStack {
+            Text(songComments.versions.indices.contains(index) ? songComments.versions[index] : "")
+                .font(.system(size: Design.TextSize.caption, weight: .semibold))
+                .lineLimit(1)
+                .foregroundStyle(.white.opacity(0.6))
+            Spacer()
+            Text(songComments.length(of: index).map { SongLength.clock($0) } ?? "")
+                .font(.system(size: Design.TextSize.caption, weight: .semibold))
+                .monospacedDigit()
+                .lineLimit(1)
+                .foregroundStyle(.white.opacity(0.25))
+                .blendMode(.plusLighter)
+        }
+        .frame(height: Design.NowPlaying.progressTimeHeight, alignment: .top)
+    }
+
+    private var playingTimes: some View {
+        HStack {
+            // Times bloom OUTWARD + down (left label pinned top-trailing,
+            // right label top-leading): the inner edges never move, so the
+            // two labels can never grow toward each other and visually
+            // collide mid-row. Tops are pinned so the bar-to-text gap stays
+            // exactly 5.73 in both states — nothing ever grows up into it.
+            Text(SongLength.clock(displayTime))
+                .font(.system(size: Design.TextSize.caption, weight: .semibold))
+                .monospacedDigit()
+                .lineLimit(1)
+                // Digits NEVER animate on content change: identity content
+                // transition + tabular figures kill the old/new-number
+                // crossfade ghost and the per-second layout jitter.
+                // Brightness rides the row's spring below, so it FADES to
+                // white on expand.
+                .contentTransition(.identity)
+                .foregroundStyle(.white.opacity(playExpanded ? 1.0 : 0.25))
+                .blendMode(.plusLighter)
+                // Trace "Expanded Playback Bar.svg" (1171x2534 @3x):
+                // "1:25" ink box h29px = 9.67pt; 9.67 / SF cap 0.696 =
+                // 13.5pt visual from the 12pt base => scale 1.125.
+                .scaleEffect(playExpanded ? 1.125 : 1, anchor: UnitPoint(x: 1, y: 0))
+                .frame(height: Design.NowPlaying.progressTimeHeight, alignment: .top)
+            Spacer()
+            Text("\u{2212}\(SongLength.clock(max(0, duration - displayTime)))")
+                .font(.system(size: Design.TextSize.caption, weight: .semibold))
+                .monospacedDigit()
+                .lineLimit(1)
+                .contentTransition(.identity)
+                .foregroundStyle(.white.opacity(playExpanded ? 1.0 : 0.25))
+                .blendMode(.plusLighter)
+                .scaleEffect(playExpanded ? 1.125 : 1, anchor: UnitPoint(x: 0, y: 0))
+                .frame(height: Design.NowPlaying.progressTimeHeight, alignment: .top)
         }
     }
 

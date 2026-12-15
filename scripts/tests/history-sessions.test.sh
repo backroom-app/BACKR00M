@@ -13,7 +13,7 @@ grep -rqE 'struct (HistorySessionsView|SessionsPinnedHeader|HistoryMonthView|His
 grep -qF 'LibraryChangesView()' $radio || { print -r -- "FAIL the History top-bar button does not open Library Changes"; fail=1 }
 grep -qF 'label: "Library Changes", action: openHistory' $radio || { print -r -- "FAIL the History top-bar button is not called Library Changes"; fail=1 }
 grep -qF '.navigationTitle("Library Changes")' $views/LibraryChangesView.swift || { print -r -- "FAIL the inner screen is not Library Changes"; fail=1 }
-grep -qF 'HistoryView()' $app/Views/NowPlaying/NowPlayingView.swift && { print -r -- "FAIL Now Playing still opens the old Sessions screen"; fail=1 }
+grep -qF 'HistoryView()' $app/Views/NowPlaying/NowPlayingView*.swift && { print -r -- "FAIL Now Playing still opens the old Sessions screen"; fail=1 }
 plays=$views/HistorySessionPlays.swift
 grep -qF 'folds.isOpen(' $plays || { print -r -- "FAIL sessions do not open and close by SessionFolds"; fail=1 }
 grep -qF 'await plays.sessions(key)' $plays || { print -r -- "FAIL the session list does not ask PlayHistory.sessions"; fail=1 }

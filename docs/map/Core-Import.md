@@ -424,21 +424,18 @@ Names declared here that other types declare too. Check whether one of them alre
 - DeezerGateway: `Core/Import/WebSession/DeezerGateway.swift:45`
 - SoundCloudLibrary: `Core/Import/WebSession/SoundCloudLibrary.swift:75`
 
-### best (2 types)
-
-- ImportMatch: `Core/Import/LibraryImportFile.swift:311`
-- ResolvedSong: `Core/Comments/CommentWire.swift:158`
-
 ### clientID (3 types)
 
 - SoundCloudLibrary: `Core/Import/WebSession/SoundCloudLibrary.swift:31`, `Core/Import/WebSession/SoundCloudLibrary.swift:35`
 - SpotifySettings: `Backend/Search/SpotifySettings.swift:8`
 - SpotifySettings.Keys: `Backend/Search/SpotifySettings.swift:38`
 
-### close (5 types)
+### close (7 types)
 
 - AlbumPageCloser: `Views/Album/AlbumPageLink.swift:4`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:25`
+- PresentedSheets: `Views/Shared/PresentedSheets.swift:5`
+- SearchView: `Views/Search/SearchView.swift:46`
 - SessionTracker: `Core/History/ListeningSession.swift:177`
 - SocialInboxState: `Views/Social/SocialView.swift:24`
 - SongShareSheet: `Views/Social/SongShareSheet.swift:7`
@@ -456,7 +453,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### favorites (7 types)
 
 - LibraryHomeShelves: `Core/Library/LibraryPinList.swift:105`
-- LibraryState: `Backend/State/LibraryState.swift:273`
+- LibraryState: `Backend/State/LibraryState.swift:274`
 - OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:540`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:13`
 - SocialProfile: `Views/Social/SocialSample.swift:138`
@@ -500,7 +497,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:42`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:167`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
-- Lantern: `Backend/Support/Lantern+Device.swift:129`
+- Lantern: `Backend/Support/Lantern+Device.swift:161`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:163`
 - SilenceScans: `Backend/AudioFiles/SilenceScans.swift:45`
 - TrackerLinks: `Backend/Tracker/TrackerLinks.swift:26`
@@ -515,7 +512,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - SongComment: `Views/NowPlaying/SongComments.swift:10`
 - SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:89`
-- SongComments: `Views/NowPlaying/SongComments.swift:179`
+- SongComments: `Views/NowPlaying/SongComments.swift:187`
 - SoundCloudLibrary: `Core/Import/WebSession/SoundCloudLibrary.swift:79`
 
 ### lists (3 types)
@@ -557,7 +554,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### offset (7 types)
 
-- CleanCandidate: `Backend/Clean/CleanPipeline.swift:37`
+- CleanCandidate: `Backend/Clean/CleanPipeline.swift:36`
 - CleanPrintCompare: `Core/Clean/CleanPrint.swift:67`
 - CleanPrintMatch: `Core/Clean/CleanPrint.swift:53`
 - LyricOffsetPopoverView: `Views/Lyrics/LyricsPopovers.swift:104`
@@ -571,10 +568,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumZoomGrid: `Views/Album/AlbumZoomPush.swift:134`, `Views/Album/AlbumZoomPush.swift:164`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:7`
 - LibraryJump: `Views/Library/LibraryJump.swift:9`
-- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1661`
+- MusicVideoScreen: `Views/NowPlaying/MusicVideoScreen.swift:11`
 - PagerGate: `Views/Shared/SwipePager.swift:15`
 - SocialInboxState: `Views/Social/SocialView.swift:7`
-- SocialLinkOpener: `Views/Social/SocialProfileCode.swift:219`
+- SocialLinkOpener: `Views/Social/SocialProfileCode.swift:218`
 - SocialPush: `Views/Social/SocialView.swift:117`
 - SocialRoute: `Views/Social/SocialView.swift:137`
 
@@ -590,7 +587,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### playlistAddress (2 types)
 
-- ArtworkLimits: `Core/Artwork/ArtworkLimits.swift:167`
+- ArtworkLimits: `Core/Artwork/ArtworkLimits.swift:168`
 - SoundCloudLibrary: `Core/Import/WebSession/SoundCloudLibrary.swift:66`
 
 ### playlists (10 types)
@@ -599,7 +596,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DeezerProfile: `Core/Import/ImportBatch.swift:54`
 - LibraryHomeShelves: `Core/Library/LibraryPinList.swift:134`
 - LibraryOperation: `Core/History/HistoryModels.swift:96`
-- LibraryState: `Backend/State/LibraryState.swift:277`
+- LibraryState: `Backend/State/LibraryState.swift:278`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:10`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:15`
 - SpotifyLibrary: `Core/Import/WebSession/SpotifyLibrary.swift:31`
@@ -614,22 +611,23 @@ Names declared here that other types declare too. Check whether one of them alre
 ### reset (2 types)
 
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:29`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:272`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:204`
 
-### rows (21 types)
+### rows (22 types)
 
 - AlbumQuality: `Backend/Albums/AlbumQuality.swift:11`
 - AppleStoreLookup: `Backend/Search/AppleStoreLookup.swift:44`
 - ArtistCatalogView.EraDownloadConfirm: `Views/Trackers/ArtistCatalogView.swift:82`
 - ArtworkStore.ArtworkCandidate: `Backend/Artwork/ArtworkStore.swift:20`
-- ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:386`
-- ArtworkStore.CoverHolders: `Backend/Artwork/ArtworkStore.swift:460`
+- ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:409`
+- ArtworkStore.CoverHolders: `Backend/Artwork/ArtworkStore.swift:483`
 - CacheBook: `Backend/Support/WorkActivity.swift:233`
 - CatalogMerge.Merged: `Backend/Search/CatalogMerge.swift:5`
 - CatalogRegroup: `Views/Trackers/ArtistCatalogRegroup.swift:34`
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:14`
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:6`
 - CatalogRegroup.PlayableEraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:22`
+- CommentNoticeSamples: `Views/Social/CommentNoticeRows.swift:71`
 - LibraryImportFile: `Core/Import/LibraryImportFile.swift:182`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:41`
@@ -668,7 +666,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### steps (3 types)
 
-- CleanRun: `Core/Clean/CleanRun.swift:102`
+- CleanRun: `Core/Clean/CleanRun.swift:99`
 - ImportService: `Core/Import/LibraryImportFile.swift:86`
 - TourController: `Views/Onboarding/Tour.swift:102`
 
@@ -692,12 +690,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:34`
 - TidalLibrary.Page: `Core/Import/WebSession/TidalLibrary.swift:11`
 
-### tracks (20 types)
+### tracks (21 types)
 
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:656`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
-- CreateService: `Backend/Create/CreateService.swift:510`
+- CreateService: `Backend/Create/CreateService.swift:518`
 - CreateService.Drop: `Backend/Create/CreateService.swift:22`
 - DeezerProfile: `Core/Import/ImportBatch.swift:64`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:20`
@@ -709,6 +707,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:249`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
 - SearchService: `Backend/Search/SearchService.swift:366`
+- SearchView.LyricIndex: `Views/Search/SearchView+Lyrics.swift:13`
 - SocialRecap: `Views/Social/SocialSample.swift:97`
 - SocialRecapArtist: `Views/Social/SocialSample.swift:83`
 - SocialRecapTracks: `Views/Social/SocialRecapReveal.swift:136`
@@ -725,7 +724,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DeezerGateway: `Core/Import/WebSession/DeezerGateway.swift:34`
 - Lantern.Pass: `Backend/Support/Lantern.swift:16`
 - SongComment: `Views/NowPlaying/SongComments.swift:5`
-- SongCommentReplyTarget: `Views/NowPlaying/SongComments.swift:66`
+- SongCommentReplyTarget: `Views/NowPlaying/SongComments.swift:67`
 
 ### userID (4 types)
 

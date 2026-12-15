@@ -57,7 +57,7 @@ enum Lantern {
 
         func sameBoot(_ now: TimeInterval, booted started: TimeInterval, id: String?) -> Bool {
             guard let boot, let booted, boot <= now else { return false }
-            if let bootID, let id { return bootID == id }
+            if bootID != nil || id != nil { return bootID == id }
             return abs(booted - started) <= bootSlack
         }
 
@@ -135,7 +135,9 @@ enum Lantern {
     }
 
     static func bootID(_ text: String) -> String? {
-        (1...64).contains(text.utf8.count) && text.utf8.allSatisfy({ bootIDLetters.contains($0) }) ? text : nil
+        guard (1...64).contains(text.utf8.count), text.utf8.allSatisfy({ bootIDLetters.contains($0) }),
+              text.utf8.contains(where: { $0 != UInt8(ascii: "0") && $0 != UInt8(ascii: "-") }) else { return nil }
+        return text
     }
 
     static func bootID(kernel text: [CChar]) -> String? {

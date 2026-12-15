@@ -46,9 +46,18 @@ struct HistorySongRow: View {
 
 struct UndoToasts: ViewModifier {
     private let history = HistoryStore.shared
+    private let library = LibraryState.shared
 
     func body(content: Content) -> some View {
-        content.onChange(of: history.undoOffer) { _, offer in
+        content.onChange(of: library.editUndo) { _, offer in
+            guard let offer else { return }
+            Toast.show(LibraryEditUndo.text(offer.kind), icon: "arrow.uturn.backward", action: Toast.Action(title: "Undo") {
+                Task {
+                    if !(await library.undoEdit(offer.id)) { Toast.show("Nothing left to undo.") }
+                }
+            })
+        }
+        .onChange(of: history.undoOffer) { _, offer in
             guard let offer else { return }
             Toast.show(offer.text, icon: "arrow.uturn.backward", action: Toast.Action(title: "Undo") {
                 history.undoOffer = nil

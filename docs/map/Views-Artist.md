@@ -1,19 +1,26 @@
 # Views-Artist
 
-Folder `Backroom/Views/Artist`: 6 files, 14 types, 55 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Views/Artist`: 13 files, 14 types, 97 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Search (18), Views-Shared (16), Core-Shared (14), Views-Library (7), Core-Search (6), Views-Album (5), Backend-State (4), Core-Artist (4), Backend-Artwork (3), Core-Models (3), Backend-Library (2), Backend-Playback (2), Backend-Settings (2), Backend-Store (2), Backend-Work (2), Core-SongState (2), Core-Support (2), Debug (2), Core-Album (1).
+Uses types from: Core-Shared (29), Views-Shared (28), Backend-Search (22), Core-Search (9), Views-Library (9), Views-Album (6), Backend-State (5), Core-Artist (4), Core-Models (4), Backend-Artwork (3), Core-Support (3), Backend-Library (2), Backend-Playback (2), Backend-Settings (2), Backend-Store (2), Backend-Work (2), Core-SongState (2), Debug (2), Core-Album (1).
 
 Its types are used from: Views-Library (11), Views-Album (3), Views-Stats (3), Views-NowPlaying (2), Views-Search (2), Views-Social (2), Views-Trackers (2), Views-History (1), Views-Shared (1).
 
 ## Files
 
 - `Views/Artist/AppleSeeAllViews.swift`: AppleCardsSeeAllView, TopSongsSeeAllView
+- `Views/Artist/ArtistMotionHeader.swift`: ArtistMotionHeader
 - `Views/Artist/ArtistPhotoView.swift`: ArtistPhotoView
 - `Views/Artist/ArtistSectionHeader.swift`: ArtistEraTitle, ArtistSectionHeader
 - `Views/Artist/ArtistShelves.swift`: ArtistPageView, ArtistSectionStore, ArtistSectionsSheet, OnlineArtist (extension)
 - `Views/Artist/LocalArtistSections.swift`: ArtistAlbumGroup (extension), LocalArtistSection, LocalArtistSections, LocalArtistSections.AlbumMatch, LocalArtistSectionsCache
-- `Views/Artist/OnlineArtistView.swift`: ArtistMotionHeader, OnlineArtistView
+- `Views/Artist/OnlineArtistView+About.swift`: OnlineArtistView (extension)
+- `Views/Artist/OnlineArtistView+Albums.swift`: OnlineArtistView (extension)
+- `Views/Artist/OnlineArtistView+Header.swift`: OnlineArtistView (extension)
+- `Views/Artist/OnlineArtistView+Similar.swift`: OnlineArtistView (extension)
+- `Views/Artist/OnlineArtistView+TopSongs.swift`: OnlineArtistView (extension)
+- `Views/Artist/OnlineArtistView+Videos.swift`: OnlineArtistView (extension)
+- `Views/Artist/OnlineArtistView.swift`: OnlineArtistView
 
 ## Types
 
@@ -21,7 +28,7 @@ Its types are used from: Views-Library (11), Views-Album (3), Views-Stats (3), V
 
 Declared: `Views/Artist/AppleSeeAllViews.swift:95`
 
-Used by 1 files: `Views/Artist/OnlineArtistView.swift` 2
+Used by 1 files: `Views/Artist/OnlineArtistView+Videos.swift` 2
 
 Uses: AddToPlaylist, AddressCheck, ApplePageCard, ArtistAlbumIndex, ArtworkView, ClipRelease.Link, Design, Design.Control, Design.Space, Design.TextSize, ExplicitBadge, LibraryState, MediaItem, MusicVideoPlayer, NativeDotsMenu, OnlineAlbum, OnlineAlbumVersionsPage, SongShown, StartPlayback, TopSongsSeeAllView, TrailingSwipeMarker.View
 
@@ -43,22 +50,22 @@ Uses: ArtistSectionHeader, Design, Design.Space, Palette, TrailingSwipeMarker.Vi
 
 ### ArtistMotionHeader (struct)
 
-Declared: `Views/Artist/OnlineArtistView.swift:1150`
+Declared: `Views/Artist/ArtistMotionHeader.swift:6`
 
-Used by: no other file.
+Used by 1 files: `Views/Artist/OnlineArtistView+Header.swift` 1
 
-Uses: AddToPlaylist, AddressCheck, AlbumShelfOrder, AppleArtistPage, AppleCardsSeeAllView, ApplePageCard, AppleStorefront, ArtistAlbumGroup, ArtistAlbumIndex, ArtistAppleReleases, ArtistCustomGroups, ArtistLogo, ArtistPage, ArtistPhotoView, ArtistPhotos, ArtistPlayButton, ArtistSectionOrder, ArtistSectionStore, ArtistSectionsSheet, ArtistShelf, ArtworkView, CatalogMerge, ClipRelease.Link, CoverPicture, Covers, DescriptionLookup, DescriptionText, Design, Design.Control, Design.Space, Design.TextSize, ErrorNotice, ExplicitBadge, LibraryState, LocalAlbum, LocalArtistCatalogView, LocalArtistSection, LocalArtistSections, LocalArtistSectionsCache, MediaItem, ModSettings, MusicVideoPlayer, NativeDotsMenu, OnlineAlbum, OnlineAlbumVersionsPage, OnlineArtist, OnlineArtistView, OnlinePlaylist, OnlineVideo, SearchService, SearchService.ArtistContent, ShelfItem, ShelfPager, SongPages, SongShown, StartPlayback, TopBarMenu, TopSongsSeeAllView, TouchLog, TrailingSwipeMarker.View, Work
+Uses: ArtworkView, TrailingSwipeMarker.View
 
-- `let url: URL` (Views/Artist/OnlineArtistView.swift:1151)
-- `let posterURL: URL?` (Views/Artist/OnlineArtistView.swift:1152)
-- `let size: CGFloat` (Views/Artist/OnlineArtistView.swift:1153)
-- `var body: some View` (Views/Artist/OnlineArtistView.swift:1158)
+- `let url: URL` (Views/Artist/ArtistMotionHeader.swift:7)
+- `let posterURL: URL?` (Views/Artist/ArtistMotionHeader.swift:8)
+- `let size: CGFloat` (Views/Artist/ArtistMotionHeader.swift:9)
+- `var body: some View` (Views/Artist/ArtistMotionHeader.swift:14)
 
 ### ArtistPageView (struct)
 
 Declared: `Views/Artist/ArtistShelves.swift:48`
 
-Used by 5 files: `Views/Album/AlbumDetailView.swift` 1, `Views/Library/LibraryHome.swift` 2, `Views/Library/LibraryListsView.swift` 1, `Views/NowPlaying/TrackDestination.swift` 1, `Views/Stats/RadioView.swift` 1
+Used by 5 files: `Views/Album/AlbumDetailView+Artists.swift` 1, `Views/Library/LibraryHome.swift` 2, `Views/Library/LibraryListsView.swift` 1, `Views/NowPlaying/TrackDestination.swift` 1, `Views/Stats/RadioView.swift` 1
 
 Uses: ArtistPageLink, ArtistSectionOrder, ArtistSectionStore, ArtistSectionsSheet, ArtistShelf, Design.List, FileDefaults, OnlineArtist, OnlineArtistView, TrailingSwipeMarker.View
 
@@ -70,7 +77,7 @@ Uses: ArtistPageLink, ArtistSectionOrder, ArtistSectionStore, ArtistSectionsShee
 
 Declared: `Views/Artist/ArtistPhotoView.swift:3`
 
-Used by 12 files: `Views/Album/AlbumArtistsPopover.swift` 1, `Views/Artist/OnlineArtistView.swift` 2, `Views/History/SessionsHeader.swift` 1, `Views/Library/LibraryHome.swift` 1, `Views/Library/LibraryListsView.swift` 1, `Views/Library/PinHistoryView.swift` 1, `Views/Search/SearchView.swift` 1, `Views/Shared/StatsLook.swift` 1, `Views/Social/SocialProfile.swift` 2, `Views/Social/SocialRecapReveal.swift` 1, `Views/Stats/RadioView.swift` 1, `Views/Stats/StatsGraph.swift` 1
+Used by 13 files: `Views/Album/AlbumArtistsPopover.swift` 1, `Views/Artist/OnlineArtistView+Header.swift` 1, `Views/Artist/OnlineArtistView+Similar.swift` 1, `Views/History/SessionsHeader.swift` 1, `Views/Library/LibraryHome.swift` 1, `Views/Library/LibraryListsView.swift` 1, `Views/Library/PinHistoryView.swift` 1, `Views/Search/SearchView+FeatureRow.swift` 1, `Views/Shared/StatsLook.swift` 1, `Views/Social/SocialProfile.swift` 2, `Views/Social/SocialRecapReveal.swift` 1, `Views/Stats/RadioView.swift` 1, `Views/Stats/StatsGraph.swift` 1
 
 Uses: ArtistPhotoRules, ArtistPhotos, ArtworkView, LibraryState, TrailingSwipeMarker.View
 
@@ -119,7 +126,7 @@ Uses: ArtistPageLink, ArtistPageView, ArtistSectionOrder, ArtistSectionStore, Ar
 
 Declared: `Views/Artist/LocalArtistSections.swift:5`
 
-Used by 2 files: `Views/Artist/OnlineArtistView.swift` 3, `Views/Library/LocalArtistCatalogView.swift` 1
+Used by 2 files: `Views/Artist/OnlineArtistView+Albums.swift` 3, `Views/Library/LocalArtistCatalogView.swift` 1
 
 Uses: AlbumPresentation, ArtistAlbumGroup, Covers, LibraryState, LocalAlbum, LocalArtistSections, LocalArtistSections.AlbumMatch, LocalArtistSectionsCache, MediaItem, OnlineAlbum, Store, StorePolicy, TouchLog, Work
 
@@ -175,21 +182,63 @@ Uses: AlbumPresentation, ArtistAlbumGroup, Covers, LibraryState, LocalAlbum, Loc
 
 ### OnlineArtistView (struct)
 
-Declared: `Views/Artist/OnlineArtistView.swift:16`
+Declared: `Views/Artist/OnlineArtistView.swift:16`; extended: `Views/Artist/OnlineArtistView+About.swift:3`, `Views/Artist/OnlineArtistView+Albums.swift:3`, `Views/Artist/OnlineArtistView+Header.swift:3`, `Views/Artist/OnlineArtistView+Similar.swift:3`, `Views/Artist/OnlineArtistView+TopSongs.swift:3`, `Views/Artist/OnlineArtistView+Videos.swift:3`
 
-Used by 4 files: `Views/Album/AlbumDetailView.swift` 1, `Views/Artist/ArtistShelves.swift` 2, `Views/NowPlaying/TrackDestination.swift` 1, `Views/Search/SearchView.swift` 1
+Used by 4 files: `Views/Album/AlbumDetailView+Artists.swift` 1, `Views/Artist/ArtistShelves.swift` 2, `Views/NowPlaying/TrackDestination.swift` 1, `Views/Search/SearchView+Open.swift` 1
 
 Uses: AddToPlaylist, AddressCheck, AlbumShelfOrder, AppleArtistPage, AppleCardsSeeAllView, ApplePageCard, AppleStorefront, ArtistAlbumGroup, ArtistAlbumIndex, ArtistAppleReleases, ArtistCustomGroups, ArtistLogo, ArtistMotionHeader, ArtistPage, ArtistPhotoView, ArtistPhotos, ArtistPlayButton, ArtistSectionOrder, ArtistSectionStore, ArtistSectionsSheet, ArtistShelf, ArtworkView, CatalogMerge, ClipRelease.Link, CoverPicture, Covers, DescriptionLookup, DescriptionText, Design, Design.Control, Design.Space, Design.TextSize, ErrorNotice, ExplicitBadge, LibraryState, LocalAlbum, LocalArtistCatalogView, LocalArtistSection, LocalArtistSections, LocalArtistSectionsCache, MediaItem, ModSettings, MusicVideoPlayer, NativeDotsMenu, OnlineAlbum, OnlineAlbumVersionsPage, OnlineArtist, OnlinePlaylist, OnlineVideo, SearchService, SearchService.ArtistContent, ShelfItem, ShelfPager, SongPages, SongShown, StartPlayback, TopBarMenu, TopSongsSeeAllView, TouchLog, TrailingSwipeMarker.View, Work
 
+- `var aboutFooter: some View` (Views/Artist/OnlineArtistView+About.swift:9)
+- `func shelfSection(_ shelf: ArtistShelf) -> some View` (Views/Artist/OnlineArtistView+Albums.swift:116)
+- `var appleReleases: ArtistAppleReleases` (Views/Artist/OnlineArtistView+Albums.swift:132)
+- `var hasLibrary: Bool` (Views/Artist/OnlineArtistView+Albums.swift:140)
+- `var canPlay: Bool` (Views/Artist/OnlineArtistView+Albums.swift:144)
+- `var header: some View` (Views/Artist/OnlineArtistView+Header.swift:18)
+- `func sectionHeader(_ text: String) -> some View` (Views/Artist/OnlineArtistView+Header.swift:110)
+- `func shelfTitle(_ text: String, seeAll: ArtistPage?) -> some View` (Views/Artist/OnlineArtistView+Header.swift:119)
+- `func sectionHeaderLink<Destination: View>(_ text: String, destination: () -> Destination) -> some View` (Views/Artist/OnlineArtistView+Header.swift:130)
+- `func sectionHeaderButton(_ text: String, turned: Bool, action: () -> Void) -> some View` (Views/Artist/OnlineArtistView+Header.swift:142)
+- `var similarSection: some View` (Views/Artist/OnlineArtistView+Similar.swift:8)
+- `var latestReleaseBlock: some View` (Views/Artist/OnlineArtistView+TopSongs.swift:8)
+- `var topSongsSection: some View` (Views/Artist/OnlineArtistView+TopSongs.swift:46)
+- `var videosSection: some View` (Views/Artist/OnlineArtistView+Videos.swift:9)
 - `let artist: OnlineArtist` (Views/Artist/OnlineArtistView.swift:17)
+- `var songs: [MediaItem]` (Views/Artist/OnlineArtistView.swift:19)
+- `var albums: [OnlineAlbum]` (Views/Artist/OnlineArtistView.swift:20)
+- `var albumIndex` (Views/Artist/OnlineArtistView.swift:21)
+- `var videos: [OnlineVideo]` (Views/Artist/OnlineArtistView.swift:23)
+- `var bannerURL: URL?` (Views/Artist/OnlineArtistView.swift:24)
+- `var page: AppleArtistPage?` (Views/Artist/OnlineArtistView.swift:25)
+- `var showFullBio` (Views/Artist/OnlineArtistView.swift:26)
+- `var photoCredit: String?` (Views/Artist/OnlineArtistView.swift:27)
+- `var wikiBio: String?` (Views/Artist/OnlineArtistView.swift:28)
+- `var shownBio: String?` (Views/Artist/OnlineArtistView.swift:30)
+- `var shownBioText: AttributedString` (Views/Artist/OnlineArtistView.swift:34)
+- `var similarExpanded` (Views/Artist/OnlineArtistView.swift:40)
+- `var pendingDelete: LocalAlbum?` (Views/Artist/OnlineArtistView.swift:41)
+- `var isLoading` (Views/Artist/OnlineArtistView.swift:42)
+- `var openAlbum: OnlineAlbum?` (Views/Artist/OnlineArtistView.swift:44)
+- `var logoImage: CoverPicture?` (Views/Artist/OnlineArtistView.swift:59)
+- `var customStore` (Views/Artist/OnlineArtistView.swift:61)
+- `var library: LocalArtistSections?` (Views/Artist/OnlineArtistView.swift:62)
+- `let state` (Views/Artist/OnlineArtistView.swift:65)
 - `init(artist: OnlineArtist)` (Views/Artist/OnlineArtistView.swift:67)
+- `func pageCards(_ heading: String) -> [ApplePageCard]` (Views/Artist/OnlineArtistView.swift:93)
+- `var fullLengths: [OnlineAlbum]` (Views/Artist/OnlineArtistView.swift:102)
+- `var singlesEPs: [OnlineAlbum]` (Views/Artist/OnlineArtistView.swift:103)
+- `var essentialCards: [ApplePageCard]` (Views/Artist/OnlineArtistView.swift:108)
+- `var albumCards: [ApplePageCard]` (Views/Artist/OnlineArtistView.swift:112)
+- `var singleCards: [ApplePageCard]` (Views/Artist/OnlineArtistView.swift:114)
+- `func album(for card: ApplePageCard) -> OnlineAlbum?` (Views/Artist/OnlineArtistView.swift:118)
 - `var body: some View` (Views/Artist/OnlineArtistView.swift:165)
+- `func play(_ song: MediaItem)` (Views/Artist/OnlineArtistView.swift:288)
+- `func playFirst()` (Views/Artist/OnlineArtistView.swift:332)
 
 ### TopSongsSeeAllView (struct)
 
 Declared: `Views/Artist/AppleSeeAllViews.swift:17`
 
-Used by 1 files: `Views/Artist/OnlineArtistView.swift` 1
+Used by 1 files: `Views/Artist/OnlineArtistView+TopSongs.swift` 1
 
 Uses: AddToPlaylist, AddressCheck, AppleCardsSeeAllView, ApplePageCard, ArtistAlbumIndex, ArtworkView, ClipRelease.Link, Design, Design.Control, Design.Space, Design.TextSize, ExplicitBadge, LibraryState, MediaItem, MusicVideoPlayer, NativeDotsMenu, OnlineAlbum, OnlineAlbumVersionsPage, SongShown, StartPlayback, TrailingSwipeMarker.View
 
@@ -244,26 +293,28 @@ Names declared here that other types declare too. Check whether one of them alre
 ### albumID (5 types)
 
 - AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:52`
-- ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:48`
+- ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:49`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:12`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:57`
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:5`
 
-### albumIndex (2 types)
+### albumIndex (3 types)
 
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:125`
+- OnlineArtistView: `Views/Artist/OnlineArtistView.swift:21`
 - TopSongsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:20`
 
-### albums (12 types)
+### albums (13 types)
 
 - ArtistAlbumIndex: `Backend/Search/ArtistAlbumIndex.swift:4`
 - ArtistAppleReleases: `Views/Library/LocalArtistCatalogView.swift:35`
-- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:106`
+- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:107`
 - LibraryArtistLookup: `Backend/State/LibraryArtistIndex.swift:47`
-- LibraryState: `Backend/State/LibraryState.swift:266`, `Backend/State/LibraryStateLists.swift:26`
+- LibraryState: `Backend/State/LibraryState.swift:267`, `Backend/State/LibraryStateLists.swift:26`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:27`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:11`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:93`
+- OnlineArtistView: `Views/Artist/OnlineArtistView.swift:20`
 - SearchService: `Backend/Search/SearchService.swift:25`
 - SearchService.ArtistContent: `Backend/Search/SearchService.swift:400`
 - SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:85`
@@ -284,6 +335,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:59`
 - SearchLead: `Core/Search/SearchLead.swift:44`
 - TopSongsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:18`
+
+### bannerURL (3 types)
+
+- AppleArtistPage: `Core/Search/ArtistPage.swift:18`
+- OnlineArtistView: `Views/Artist/OnlineArtistView.swift:24`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:405`
 
 ### build (2 types)
 
@@ -319,15 +376,33 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaySessions: `Core/History/PlaySessions.swift:63`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:50`
 
+### header (6 types)
+
+- AlbumDetailView: `Views/Album/AlbumDetailView+Header.swift:81`
+- AlbumSection: `Backend/Models/Models.swift:132`
+- LibraryLedger: `Backend/History/LibraryLedger.swift:68`
+- ListActionSection: `Views/Album/AlbumActionRow.swift:82`
+- OnlineArtistView: `Views/Artist/OnlineArtistView+Header.swift:18`
+- PlaySession: `Core/History/PlaySessions.swift:5`
+
+### isLoading (5 types)
+
+- ImageStore: `Backend/Artwork/ImageStore.swift:183`
+- OnlineArtistView: `Views/Artist/OnlineArtistView.swift:42`
+- SongComments: `Views/NowPlaying/SongComments.swift:100`
+- Store: `Backend/Store/Cache.swift:112`
+- VitrineMotionLoader: `Vitrine/VitrineFullscreenPlayer.swift:48`
+
 ### known (3 types)
 
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:6`
 - SameRecording: `Backend/Albums/AlbumVersions.swift:167`
 - SongCover: `Core/Artwork/SongCover.swift:65`
 
-### library (3 types)
+### library (4 types)
 
 - OnlineArtist: `Views/Artist/ArtistShelves.swift:41`
+- OnlineArtistView: `Views/Artist/OnlineArtistView.swift:62`
 - PageTitleSwipe: `Views/Shared/SwipePager.swift:402`
 - SongShown.State: `Core/SongState/SongState.swift:22`
 
@@ -346,7 +421,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:70`
 - SearchGenres: `Views/Search/SearchGenres.swift:16`
-- SongComments: `Views/NowPlaying/SongComments.swift:136`
+- SongComments: `Views/NowPlaying/SongComments.swift:144`
 - SoundMatch: `Backend/Albums/SoundMatch.swift:247`
 - VitrineMotionLoader: `Vitrine/VitrineFullscreenPlayer.swift:56`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:20`
@@ -366,15 +441,33 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:97`
 - NowPlayingClose: `Views/Library/LibraryJump.swift:21`
 
-### order (7 types)
+### order (8 types)
 
 - AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:48`
 - AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:53`
 - ArtistSectionStore: `Views/Artist/ArtistShelves.swift:6`
+- CommentMatchMemory: `Core/Comments/CommentMatch.swift:62`
 - FavoriteMove.Favorites: `Core/Library/FavoriteMove.swift:6`
 - PlaySessions: `Core/History/PlaySessions.swift:100`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:26`
 - SessionFilters: `Views/History/SessionsHeader.swift:5`
+
+### page (14 types)
+
+- AlbumLookup: `Core/Library/AlbumLookup.swift:25`
+- AlbumPageDestination: `Views/Album/AlbumPageLink.swift:56`
+- CommentsService: `Backend/Comments/CommentsService.swift:71`
+- LibraryJump: `Views/Library/LibraryJump.swift:6`
+- MeaningPages: `Views/Shared/PageSwipeLanding.swift:190`
+- MeaningSheet: `Views/Lyrics/LyricsPopovers.swift:6`
+- OnlineArtistView: `Views/Artist/OnlineArtistView.swift:25`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:402`
+- SlidingTopBarButtons: `Views/Shared/SwipePager.swift:481`
+- SocialPage: `Views/Social/SocialView.swift:84`
+- SocialPageHost: `Views/Social/SocialView.swift:151`
+- SocialRoute: `Views/Social/SocialView.swift:135`
+- SwipePager: `Views/Shared/SwipePager.swift:20`
+- TrackDestination: `Views/NowPlaying/TrackDestination.swift:23`
 
 ### peek (8 types)
 
@@ -387,10 +480,24 @@ Names declared here that other types declare too. Check whether one of them alre
 - Store: `Backend/Store/Cache.swift:102`
 - VersionedMemo: `Core/Library/VersionedMemo.swift:19`
 
+### play (6 types)
+
+- BackroomController: `Views/MCUIHost/BackroomController.swift:77`
+- MusicVideoPlayer: `Backend/Search/CatalogProviders.swift:181`
+- OnlineArtistView: `Views/Artist/OnlineArtistView.swift:288`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:225`
+- SavedMatches: `Backend/Search/SavedMatches.swift:18`
+- SocialPlay: `Views/Social/SocialSample.swift:108`, `Views/Social/SocialSample.swift:124`
+
 ### searched (2 types)
 
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:45`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:129`
+
+### sectionHeader (2 types)
+
+- AlbumDetailView: `Views/Album/AlbumDetailView+Sections.swift:79`
+- OnlineArtistView: `Views/Artist/OnlineArtistView+Header.swift:110`
 
 ### sections (3 types)
 
@@ -400,7 +507,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### size (23 types)
 
-- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1153`
+- ArtistMotionHeader: `Views/Artist/ArtistMotionHeader.swift:9`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
 - ArtworkView: `Views/Shared/ArtworkView.swift:169`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`
@@ -424,10 +531,23 @@ Names declared here that other types declare too. Check whether one of them alre
 - StorageBreakdown.Row: `Backend/Support/StorageBreakdown.swift:29`
 - ZIPDirectory.Entry: `Core/Library/ZIPDirectory.swift:8`
 
+### state (10 types)
+
+- CleanRun: `Core/Clean/CleanRun.swift:113`
+- FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:2`
+- HistoryStore: `Backend/History/HistoryStore.swift:198`
+- NativeMorph: `Views/NowPlaying/NativeNowPlaying.swift:26`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:291`
+- OnlineArtistView: `Views/Artist/OnlineArtistView.swift:65`
+- PageSwipeShift: `Views/Shared/SwipePager.swift:253`
+- SocialFriendButton: `Views/Social/SocialProfile.swift:50`
+- SocialFriends: `Backend/Create/SocialFriends.swift:211`
+- SongCommentVersionSwipe: `Views/NowPlaying/SongCommentsViews.swift:151`
+
 ### store (3 types)
 
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:67`
-- CreateService: `Backend/Create/CreateService.swift:434`
+- CreateService: `Backend/Create/CreateService.swift:435`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:86`
 
 ### subtitle (18 types)
@@ -451,12 +571,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialPageTitle: `Views/Social/SocialProfile.swift:679`
 - TrackerRules: `Backend/Tracker/TrackerRules.swift:19`
 
-### tracks (20 types)
+### tracks (21 types)
 
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:656`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
-- CreateService: `Backend/Create/CreateService.swift:510`
+- CreateService: `Backend/Create/CreateService.swift:518`
 - CreateService.Drop: `Backend/Create/CreateService.swift:22`
 - DeezerProfile: `Core/Import/ImportBatch.swift:64`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:20`
@@ -468,6 +588,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:249`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
 - SearchService: `Backend/Search/SearchService.swift:366`
+- SearchView.LyricIndex: `Views/Search/SearchView+Lyrics.swift:13`
 - SocialRecap: `Views/Social/SocialSample.swift:97`
 - SocialRecapArtist: `Views/Social/SocialSample.swift:83`
 - SocialRecapTracks: `Views/Social/SocialRecapReveal.swift:136`
@@ -481,13 +602,18 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySchema: `Core/History/HistoryModels.swift:4`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:4`
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:14`
-- LibraryState: `Backend/State/LibraryState.swift:320`
+- LibraryState: `Backend/State/LibraryState.swift:323`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:24`
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:15`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:37`
 - PlaylistHistoryModel: `Core/History/PlaylistHistoryModel.swift:43`
 - ScanDiff.Row: `Core/Library/ScanDiff.swift:6`
 - SongComment: `Views/NowPlaying/SongComments.swift:11`
-- SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:358`
+- SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:478`
 - StorePolicy: `Backend/Store/Cache.swift:13`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:4`
+
+### videos (2 types)
+
+- OnlineArtistView: `Views/Artist/OnlineArtistView.swift:23`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:401`

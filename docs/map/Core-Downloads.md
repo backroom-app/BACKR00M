@@ -4,7 +4,7 @@ Folder `Backroom/Core/Downloads`: 6 files, 15 types, 40 members (not private). W
 
 Uses types from: Core-Models (2), Core-Shared (1).
 
-Its types are used from: Backend-Library (8), Views-Album (8), Backend-Downloads (5), Views-QueueTab (3), Backend-Playback (1), Backend-State (1), Backend-Tracker (1), Core-SongState (1), Core-Tracker (1).
+Its types are used from: Views-Album (10), Backend-Library (8), Backend-Downloads (5), Views-QueueTab (3), Backend-Playback (1), Backend-State (1), Backend-Tracker (1), Core-SongState (1), Core-Tracker (1).
 
 ## Files
 
@@ -31,7 +31,7 @@ Cases: idle, estimating, downloading, downloaded
 
 Declared: `Core/Downloads/AlbumDownloadSummary.swift:47`
 
-Used by 3 files: `Backend/Downloads/Downloads.swift` 3, `Views/Album/AlbumDetailView.swift` 3, `Views/Album/AlbumRowDownloads.swift` 8
+Used by 5 files: `Backend/Downloads/Downloads.swift` 3, `Views/Album/AlbumDetailView+AlbumMenu.swift` 1, `Views/Album/AlbumDetailView+DockFlight.swift` 1, `Views/Album/AlbumDetailView+Wheel.swift` 1, `Views/Album/AlbumRowDownloads.swift` 8
 
 Uses: AlbumDownloadPhase, AlbumDownloadTap, DownloadJobSnapshot, DownloadPlan, DownloadedVideos, MediaItem, TrackDownloadStatus
 
@@ -181,7 +181,7 @@ Uses: AlbumDownloadPhase, AlbumDownloadSummary, AlbumDownloadTap, DownloadJobSna
 
 Declared: `Core/Downloads/AlbumDownloadSummary.swift:10`
 
-Used by 4 files: `Backend/Downloads/Downloads.swift` 4, `Core/SongState/SongState.swift` 3, `Views/Album/AlbumDetailView.swift` 1, `Views/Album/AlbumRowDownloads.swift` 4
+Used by 4 files: `Backend/Downloads/Downloads.swift` 4, `Core/SongState/SongState.swift` 3, `Views/Album/AlbumDetailView+Downloads.swift` 1, `Views/Album/AlbumRowDownloads.swift` 4
 
 Uses: AlbumDownloadPhase, AlbumDownloadSummary, AlbumDownloadTap, DownloadJobSnapshot, DownloadPlan, DownloadedVideos, MediaItem
 
@@ -212,7 +212,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:78`
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:41`
-- CleanRun: `Core/Clean/CleanRun.swift:106`
+- CleanRun: `Core/Clean/CleanRun.swift:103`
 - DownloadJobSnapshot: `Core/Downloads/DownloadJobSnapshot.swift:25`
 - OfflineDownloadManager.JobProgress: `Backend/Library/OfflineDownloadManager.swift:32`
 
@@ -233,15 +233,20 @@ Names declared here that other types declare too. Check whether one of them alre
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:681`
 - TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:17`
 
-### kind (17 types)
+### kind (22 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
 - AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
 - AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:83`
 - ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:12`
+- CommentNotice: `Core/Comments/CommentNotice.swift:11`
 - DownloadJobSnapshot.Failure: `Core/Downloads/DownloadJobSnapshot.swift:19`
 - InboxEvent: `Core/Models/InboxGroups.swift:9`
 - InboxGroup: `Core/Models/InboxGroups.swift:16`
+- InboxNotice: `Core/Models/InboxNotices.swift:40`
+- InboxNoticeRow: `Core/Models/InboxNotices.swift:18`
+- LibraryEditOffer: `Backend/State/LibraryFiles.swift:5`
+- LibraryEditUndo: `Core/History/LibraryEditUndo.swift:20`
 - LibraryOperation: `Core/History/HistoryModels.swift:93`
 - LibraryPin: `Core/Library/LibraryPinList.swift:16`
 - ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:41`
@@ -262,16 +267,19 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongShown: `Core/SongState/SongState.swift:48`
 - TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:20`
 
-### notice (3 types)
+### notice (5 types)
 
+- CommentNoticeRow: `Views/Social/CommentNoticeRows.swift:40`
 - DownloadPlan: `Core/Downloads/DownloadPlan.swift:38`
+- InboxFriendRow: `Views/Social/InboxNoticeRows.swift:76`
 - PlayFailureReport: `Core/Playback/PlainReason.swift:6`
 - WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:7`
 
-### of (15 types)
+### of (16 types)
 
 - ArtistAlbumGroup: `Views/Library/LocalArtistCatalogView.swift:19`
 - BoxRowPlace: `Views/Shared/ArtworkView.swift:6`
+- CommentMatch: `Core/Comments/CommentMatch.swift:28`
 - CommentSource: `Core/Comments/CommentWire.swift:14`
 - CoverShade: `Core/Library/AlbumOrder.swift:73`
 - DownloadFailure: `Core/Downloads/DownloadJobSnapshot.swift:7`
@@ -331,13 +339,15 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:58`
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:74`
-- CleanRun: `Core/Clean/CleanRun.swift:112`
+- CleanRun: `Core/Clean/CleanRun.swift:109`
 - SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:155`
 
-### tap (2 types)
+### tap (4 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:48`
+- CommentVersionShelf: `Core/Comments/CommentVersions.swift:93`
 - Design.Control: `Core/Shared/Design.swift:19`
+- SongComments: `Views/NowPlaying/SongComments.swift:417`
 
 ### words (5 types)
 

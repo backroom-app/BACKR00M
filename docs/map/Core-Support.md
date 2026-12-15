@@ -4,7 +4,7 @@ Folder `Backroom/Core/Support`: 6 files, 13 types, 37 members (not private). Wri
 
 Uses types from: Core-Library (1).
 
-Its types are used from: Backend-Search (7), Debug (6), Backend-Artwork (5), Backend-Modules (3), Backend-Playback (3), Views-Social (3), Backend-Support (2), Views-Artist (2), App (1), Backend-Downloads (1), Backend-Tracker (1), Core-Search (1), Core-Tracker (1), Views-Search (1), Views-Shared (1), Views-Stats (1).
+Its types are used from: Backend-Playback (8), Backend-Search (7), Debug (6), Backend-Artwork (5), Backend-Modules (3), Views-Artist (3), Views-Social (3), Backend-Support (2), App (1), Backend-Downloads (1), Backend-Tracker (1), Core-Search (1), Core-Tracker (1), Views-Search (1), Views-Shared (1), Views-Stats (1).
 
 ## Files
 
@@ -21,7 +21,7 @@ Its types are used from: Backend-Search (7), Debug (6), Backend-Artwork (5), Bac
 
 Declared: `Core/Support/AddressCheck.swift:3`
 
-Used by 15 files: `Backend/Artwork/AnimatedArtworkService.swift` 2, `Backend/Artwork/ArtworkStore.swift` 2, `Backend/Artwork/LyricClipRenderer.swift` 1, `Backend/Artwork/LyricVideoRenderer.swift` 1, `Backend/Artwork/LyricVideoStore.swift` 1, `Backend/Playback/StreamAssetLoader.swift` 1, `Backend/Search/AlbumFactsStore.swift` 1, `Backend/Search/AppleSearchRanking.swift` 1, `Backend/Search/AppleSearchSuggestions.swift` 1, `Backend/Search/CatalogProviders.swift` 1, `Backend/Search/SearchProvider.swift` 2, `Core/Search/SearchLead.swift` 1, `Views/Artist/AppleSeeAllViews.swift` 1, `Views/Artist/OnlineArtistView.swift` 2, `Views/Search/SearchView.swift` 1
+Used by 16 files: `Backend/Artwork/AnimatedArtworkService.swift` 2, `Backend/Artwork/ArtworkStore.swift` 2, `Backend/Artwork/LyricClipRenderer.swift` 1, `Backend/Artwork/LyricVideoRenderer.swift` 1, `Backend/Artwork/LyricVideoStore.swift` 1, `Backend/Playback/StreamAssetLoader.swift` 1, `Backend/Search/AlbumFactsStore.swift` 1, `Backend/Search/AppleSearchRanking.swift` 1, `Backend/Search/AppleSearchSuggestions.swift` 1, `Backend/Search/CatalogProviders.swift` 1, `Backend/Search/SearchProvider.swift` 2, `Core/Search/SearchLead.swift` 1, `Views/Artist/AppleSeeAllViews.swift` 1, `Views/Artist/OnlineArtistView+Albums.swift` 1, `Views/Artist/OnlineArtistView+TopSongs.swift` 1, `Views/Search/SearchView+Rows.swift` 1
 
 - `static func isWithin(_ host: String?, _ domain: String) -> Bool` (Core/Support/AddressCheck.swift:4)
 - `static func isAppleArtwork(_ url: URL?) -> Bool` (Core/Support/AddressCheck.swift:9)
@@ -63,7 +63,7 @@ Used by 2 files: `App/BackroomAppDelegate.swift` 1, `Backend/Support/PushDevices
 
 Declared: `Core/Support/SafeLog.swift:3`
 
-Used by 11 files: `Backend/Downloads/Downloads.swift` 1, `Backend/Modules/ModuleRegistry.swift` 2, `Backend/Modules/ModuleSearchFanout.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 6, `Backend/Playback/StreamAssetLoader.swift` 2, `Backend/Search/AppleStoreLookup.swift` 1, `Backend/Search/PlaybackResolver.swift` 1, `Backend/Support/PushDevices.swift` 2, `Views/Social/SocialProfile.swift` 1, `Views/Social/SocialSettings.swift` 2, `Views/Stats/RadioView.swift` 1
+Used by 16 files: `Backend/Downloads/Downloads.swift` 1, `Backend/Modules/ModuleRegistry.swift` 2, `Backend/Modules/ModuleSearchFanout.swift` 1, `Backend/Playback/PlaybackCoordinator+Engine.swift` 1, `Backend/Playback/PlaybackCoordinator+Interruptions.swift` 1, `Backend/Playback/PlaybackCoordinator+Preload.swift` 1, `Backend/Playback/PlaybackCoordinator+QueueEdits.swift` 1, `Backend/Playback/PlaybackCoordinator+Session.swift` 1, `Backend/Playback/PlaybackCoordinator+Transport.swift` 1, `Backend/Playback/StreamAssetLoader.swift` 2, `Backend/Search/AppleStoreLookup.swift` 1, `Backend/Search/PlaybackResolver.swift` 1, `Backend/Support/PushDevices.swift` 2, `Views/Social/SocialProfile.swift` 1, `Views/Social/SocialSettings.swift` 2, `Views/Stats/RadioView.swift` 1
 
 - `static func error(_ error: Error) -> String` (Core/Support/SafeLog.swift:4)
 
@@ -227,12 +227,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppleBackdropView: `Views/NowPlaying/AppleBackdropView.swift:40`
 - ScreenMark: `Core/Support/NamedScreen.swift:80`
 
-### limit (9 types)
+### limit (10 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:65`
-- ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:87`
+- ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:88`
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:4`
 - CacheMisses: `Core/Shared/StoreLookup.swift:30`
+- CommentMatchMemory: `Core/Comments/CommentMatch.swift:60`
 - FreezeLog: `Debug/FreezeLog.swift:8`
 - LibraryPinList: `Core/Library/LibraryPinList.swift:36`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:23`, `Core/Library/PlayHistoryList.swift:30`
@@ -241,7 +242,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### longest (4 types)
 
-- CleanFadeCheck: `Backend/Clean/CleanPipeline.swift:220`
+- CleanFadeCheck: `Backend/Clean/CleanPipeline.swift:210`
 - EmailCode: `Core/Create/EmailCode.swift:5`
 - SongLength: `Core/Shared/SongLength.swift:4`
 - TagText: `Core/Support/TagText.swift:4`

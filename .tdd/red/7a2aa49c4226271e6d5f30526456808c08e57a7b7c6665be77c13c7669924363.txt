@@ -1,0 +1,10 @@
+test: scripts/tests/inbox-live.test.sh
+time: 2026-12-15T16:17:22Z
+tree: 3d2706b96dbe1b27f572449d633fdea95084504f
+exit: 1
+failure:
+FAIL Inbox lists its reactions and friend rows through InboxNoticeRows, which reads the server's rows, never the samples straight
+FAIL signed in, Inbox shows the server's reactions and friend requests by day and marks them seen; signed out or offline it keeps the samples
+awk: cannot open "/tmp/amr-probe.graFyh/Backroom/Views/Social/InboxNoticeRows.swift" (No such file or directory)
+FAIL tapping a friend request or accept row opens that person's profile (Accept lives there)
+FAIL Inbox rows are read from notifications with their message, and still read reactions while the server has no actor_id yet (migration 20261215130000 not live)

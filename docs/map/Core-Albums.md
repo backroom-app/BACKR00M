@@ -2,7 +2,7 @@
 
 Folder `Backroom/Core/Albums`: 2 files, 5 types, 23 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Its types are used from: Backend-Library (5), Backend-Albums (2), Backend-State (2), Backend-Clean (1), Core-SongState (1).
+Its types are used from: Backend-Library (5), Backend-State (4), Backend-Albums (2), Backend-Clean (1), Core-SongState (1).
 
 ## Files
 
@@ -15,7 +15,7 @@ Its types are used from: Backend-Library (5), Backend-Albums (2), Backend-State 
 
 Declared: `Core/Albums/VersionDuplicates.swift:84`
 
-Used by 3 files: `Backend/Library/LibraryAlbumIndex.swift` 1, `Backend/Library/MediaLibrary.swift` 1, `Backend/State/LibraryState.swift` 4
+Used by 4 files: `Backend/Library/LibraryAlbumIndex.swift` 1, `Backend/Library/MediaLibrary.swift` 1, `Backend/State/LibraryFiles.swift` 1, `Backend/State/LibraryState.swift` 3
 
 Uses: VersionDuplicates
 
@@ -42,7 +42,7 @@ Used by 4 files: `Backend/Albums/AlbumVersions.swift` 3, `Backend/Albums/SoundMa
 
 Declared: `Core/Albums/VersionDuplicates.swift:3`
 
-Used by 4 files: `Backend/Library/LibraryAlbumIndex.swift` 15, `Backend/Library/MediaLibrary.swift` 12, `Backend/State/LibraryState.swift` 6, `Core/SongState/SongState.swift` 3
+Used by 5 files: `Backend/Library/LibraryAlbumIndex.swift` 15, `Backend/Library/MediaLibrary.swift` 12, `Backend/State/LibraryFiles.swift` 4, `Backend/State/LibraryState.swift` 2, `Core/SongState/SongState.swift` 3
 
 Uses: SameRecordings
 
@@ -84,7 +84,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### albumID (5 types)
 
 - AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:52`
-- ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:48`
+- ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:49`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:12`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:57`
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:5`
@@ -108,7 +108,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### copies (4 types)
 
-- LibraryState: `Backend/State/LibraryState.swift:837`
+- LibraryState: `Backend/State/LibraryState.swift:841`
 - SameRecordings: `Core/Albums/VersionDuplicates.swift:86`
 - SongShown.State: `Core/SongState/SongState.swift:25`
 - VersionDuplicates: `Core/Albums/VersionDuplicates.swift:24`
@@ -149,16 +149,17 @@ Names declared here that other types declare too. Check whether one of them alre
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:9`
 - ZIPDirectory.Entry: `Core/Library/ZIPDirectory.swift:5`
 
-### recordings (3 types)
+### recordings (4 types)
 
+- CommentsService: `Backend/Comments/CommentsService.swift:58`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:68`
 - SongCopies: `Backend/Duplicates/SongCopies.swift:5`
 - VersionDuplicates: `Core/Albums/VersionDuplicates.swift:41`
 
 ### sameRecordings (3 types)
 
-- LibraryFiles: `Backend/State/LibraryState.swift:782`
-- LibraryState: `Backend/State/LibraryState.swift:833`
+- LibraryFiles: `Backend/State/LibraryFiles.swift:15`
+- LibraryState: `Backend/State/LibraryState.swift:837`
 - VersionDuplicates: `Core/Albums/VersionDuplicates.swift:17`
 
 ### sourceID (3 types)

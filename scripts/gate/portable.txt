@@ -49,6 +49,7 @@ scripts/tests/download-ring-only.test.sh
 scripts/tests/one-explicit-badge.test.sh
 scripts/download-status-one-path.sh
 scripts/tests/download-status-one-path.test.sh
+scripts/tests/clean-no-download.test.sh
 scripts/tests/see-through-one-path.test.sh
 scripts/sheet-heights.sh
 scripts/tests/sheet-heights.test.sh
@@ -217,6 +218,8 @@ scripts/tests/one-sliding-title.test.sh
 scripts/tests/one-enclosing-scroll.test.sh
 scripts/tests/no-build-wait-loops.test.sh
 scripts/tests/tests-own-temp.test.sh
+scripts/tests/split-check.test.sh
+scripts/tests/file-size.test.sh
 scripts/mcui-no-placeholder-fields.sh
 scripts/tests/mcui-no-placeholder-fields.test.sh
 scripts/tests/tdd-check.test.sh
@@ -324,6 +327,8 @@ scripts/tests/mosaic-motion.test.sh
 scripts/tests/resume-activates-session.test.sh
 scripts/tests/lock-screen-favorite.test.sh
 scripts/tests/inbox-arrow.test.sh
+scripts/tests/link-over-sheet.test.sh
+scripts/tests/inbox-live.test.sh
 scripts/tests/social-settings-menus.test.sh
 scripts/tests/social-report.test.sh
 scripts/tests/profile-colors.test.sh

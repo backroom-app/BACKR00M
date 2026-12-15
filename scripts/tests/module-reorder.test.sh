@@ -1,8 +1,9 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
-view=Backroom/Views/Settings/ModulesView.swift
-roles=Backroom/Backend/Modules/ModuleRoles.swift
+source scripts/tests/lib/probe-tree.sh
+tmpdir=$probe_root/plants
+view=$probe_root/Backroom/Views/Settings/ModulesView.swift
+roles=$probe_root/Backroom/Backend/Modules/ModuleRoles.swift
 fail=0
 
 check() {

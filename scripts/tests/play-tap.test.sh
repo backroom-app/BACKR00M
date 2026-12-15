@@ -3,7 +3,8 @@ cd "${0:A:h}/../.."
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 app=$PWD/Backroom
 fail=0
-coordinator=$app/Backend/Playback/PlaybackCoordinator.swift
+coordinator=$tmpdir/PlaybackCoordinator-all.swift
+cat $app/Backend/Playback/PlaybackCoordinator*.swift > $tmpdir/PlaybackCoordinator-all.swift
 toggle=$(awk '/func togglePlayPause\(\)/ { inside = 1 } inside { print } inside && /^    }$/ { exit }' $coordinator)
 print -r -- "$toggle" | grep -q 'timeControlStatus' && { print -r -- "FAIL togglePlayPause decides from the engine (timeControlStatus) instead of what the button shows, so Play can pause"; fail=1 }
 print -r -- "$toggle" | grep -qF 'setPlaying(!isPlaying)' || { print -r -- "FAIL togglePlayPause does not do the opposite of what the button shows (setPlaying(!isPlaying))"; fail=1 }

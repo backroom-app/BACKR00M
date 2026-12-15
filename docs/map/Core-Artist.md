@@ -53,7 +53,7 @@ Uses: CatalogMerge
 
 Declared: `Core/Artist/ArtistSectionOrder.swift:27`
 
-Used by 3 files: `Views/Artist/ArtistShelves.swift` 5, `Views/Artist/OnlineArtistView.swift` 1, `Views/Library/LocalArtistCatalogView.swift` 1
+Used by 3 files: `Views/Artist/ArtistShelves.swift` 5, `Views/Artist/OnlineArtistView+Albums.swift` 1, `Views/Library/LocalArtistCatalogView.swift` 1
 
 Uses: ArtistShelf, ArtistShelfPage
 
@@ -68,7 +68,7 @@ Uses: ArtistShelf, ArtistShelfPage
 
 Declared: `Core/Artist/ArtistSectionOrder.swift:3`
 
-Used by 2 files: `Views/Artist/ArtistShelves.swift` 1, `Views/Artist/OnlineArtistView.swift` 2
+Used by 2 files: `Views/Artist/ArtistShelves.swift` 1, `Views/Artist/OnlineArtistView+Albums.swift` 2
 
 Uses: ArtistSectionOrder, ArtistShelfPage
 
@@ -127,7 +127,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### merged (3 types)
 
 - ArtistReleaseList: `Core/Artist/ArtistReleaseList.swift:10`
-- CleanPlanner: `Core/Clean/CleanPlan.swift:86`
+- CleanPlanner: `Core/Clean/CleanPlan.swift:91`
 - PastRecaps: `Core/Stats/WeeklyRecapNotice.swift:38`
 
 ### moving (5 types)
@@ -155,7 +155,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### sources (2 types)
 
 - ArtistMenuPlace: `Core/Artist/ArtistSongSource.swift:14`
-- PendingComment.NewSong: `Core/Comments/CommentWire.swift:222`
+- PendingComment.NewSong: `Core/Comments/CommentWire.swift:219`
 
 ### year (10 types)
 

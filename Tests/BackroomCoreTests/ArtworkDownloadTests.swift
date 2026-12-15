@@ -62,6 +62,37 @@ struct ArtworkDownloadTests {
         #expect(address("video.mp4", URL(string: "file:///tmp/master.m3u8")!) == nil, "a line read from a file playlist is dropped")
     }
 
+    @Test func slowDrip() {
+        #expect(ArtworkLimits.coverTotal > ArtworkLimits.coverTimeout, "a cover download has longer in all than one pause")
+        #expect(ArtworkLimits.coverTotal <= 120, "a cover download ends within two minutes in all")
+        var drip = ArtworkLimits.Intake(limit: 1000, within: 60, from: 100)
+        let started = drip.start(status: 200, expected: -1, at: 110)
+        #expect(started, "an answer that starts inside the total time is read")
+        var kept = 0
+        var at: TimeInterval = 110
+        while drip.add(Data([1]), at: at) {
+            kept += 1
+            at += 19
+        }
+        #expect(kept == 3, "a host sending a byte every 19 s (under the 20 s pause limit) is cut once 60 s have passed in all")
+        let dripped = drip.finish(failed: true, cancelled: true)
+        #expect(dripped == .refused, "a download cut at its total time gives nothing")
+        #expect(!(dripped.isWorthRetrying), "a download cut at its total time is not fetched again at once")
+        var late = ArtworkLimits.Intake(limit: 1000, within: 60, from: 0)
+        let lateStart = late.start(status: 200, expected: -1, at: 61)
+        #expect(!lateStart, "an answer whose head comes after the total time is not read")
+        #expect(late.finish(failed: true, cancelled: true) == .refused, "an answer that came after the total time gives nothing")
+        var quick = ArtworkLimits.Intake(limit: 1000, within: 60, from: 0)
+        let quickStart = quick.start(status: 200, expected: -1, at: 1)
+        let quickAdd = quick.add(Data([1, 2]), at: 60)
+        #expect(quickStart && quickAdd, "an answer that ends right at the total time is kept")
+        #expect(quick.finish(failed: false) == .data(Data([1, 2])), "an answer inside the total time gives its bytes")
+        var endless = ArtworkLimits.Intake(limit: 1000)
+        let endlessStart = endless.start(status: 200, expected: -1, at: 0)
+        let endlessAdd = endless.add(Data([1]), at: 1_000_000)
+        #expect(endlessStart && endlessAdd, "with no total time a slow answer is read")
+    }
+
     @Test func outcomes() {
         #expect(outcome(status: 200) == .data(Data(repeating: 1, count: 10)), "a good answer gives its bytes")
         #expect(!(outcome(status: 200).isWorthRetrying), "a good answer is not fetched again")

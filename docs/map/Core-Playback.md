@@ -4,7 +4,7 @@ Folder `Backroom/Core/Playback`: 5 files, 15 types, 46 members (not private). Wr
 
 Uses types from: Core-Models (1), Core-Shared (1).
 
-Its types are used from: Backend-Playback (17), Views-NowPlaying (2), Backend-LastFM (1), Backend-Modules (1).
+Its types are used from: Backend-Playback (30), Views-NowPlaying (2), Backend-LastFM (1), Backend-Modules (1).
 
 ## Files
 
@@ -20,7 +20,7 @@ Its types are used from: Backend-Playback (17), Views-NowPlaying (2), Backend-La
 
 Declared: `Core/Playback/ListenClock.swift:3`
 
-Used by 1 files: `Backend/Playback/PlaybackCoordinator.swift` 6
+Used by 5 files: `Backend/Playback/PlaybackCoordinator+Crossfade.swift` 1, `Backend/Playback/PlaybackCoordinator+Engine.swift` 1, `Backend/Playback/PlaybackCoordinator+QueueEdits.swift` 2, `Backend/Playback/PlaybackCoordinator+Session.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 1
 
 - `private(set) var heard: TimeInterval` (Core/Playback/ListenClock.swift:4)
 - `init(at position: TimeInterval = 0)` (Core/Playback/ListenClock.swift:8)
@@ -40,7 +40,7 @@ Uses: Notice, PlainReason, PlayFailureReport
 
 Declared: `Core/Playback/PlaybackRules.swift:107`
 
-Used by 2 files: `Backend/Playback/PlaybackCoordinator.swift` 4, `Backend/Playback/StartPlayback.swift` 2
+Used by 3 files: `Backend/Playback/PlaybackCoordinator+Engine.swift` 3, `Backend/Playback/PlaybackCoordinator.swift` 1, `Backend/Playback/StartPlayback.swift` 2
 
 Uses: MediaItem, PlaybackRules, PlaybackRules.Engine, PlaybackRules.SleepEnding
 
@@ -76,7 +76,7 @@ Uses: ListenerFacingError, Notice, PlainReason
 
 Declared: `Core/Playback/PlaybackRules.swift:3`; extended: `Backend/Playback/PlaybackRules+RepeatMode.swift:3`
 
-Used by 8 files: `Backend/LastFM/ScrobbleService.swift` 1, `Backend/Playback/NetworkPath.swift` 1, `Backend/Playback/PlaybackCoordinator+QueueNeighbours.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 10, `Backend/Playback/StartPlayback.swift` 1, `Core/Playback/StallWatch.swift` 1, `Views/NowPlaying/QueueListView.swift` 1, `Views/NowPlaying/UpNextList.swift` 1
+Used by 13 files: `Backend/LastFM/ScrobbleService.swift` 1, `Backend/Playback/NetworkPath.swift` 1, `Backend/Playback/PlaybackCoordinator+Interruptions.swift` 1, `Backend/Playback/PlaybackCoordinator+Preload.swift` 1, `Backend/Playback/PlaybackCoordinator+QueueEdits.swift` 2, `Backend/Playback/PlaybackCoordinator+QueueNeighbours.swift` 1, `Backend/Playback/PlaybackCoordinator+RateAndSleep.swift` 1, `Backend/Playback/PlaybackCoordinator+Ticker.swift` 2, `Backend/Playback/PlaybackCoordinator.swift` 3, `Backend/Playback/StartPlayback.swift` 1, `Core/Playback/StallWatch.swift` 1, `Views/NowPlaying/QueueListView.swift` 1, `Views/NowPlaying/UpNextList.swift` 1
 
 Uses: LoadingSong, MediaItem, PlaybackCoordinator, PlaybackCoordinator.RepeatMode
 
@@ -100,7 +100,7 @@ Uses: LoadingSong, MediaItem, PlaybackCoordinator, PlaybackCoordinator.RepeatMod
 
 Declared: `Core/Playback/PlaybackRules.swift:88`
 
-Used by 2 files: `Backend/Playback/PlaybackCoordinator.swift` 2, `Core/Playback/StallWatch.swift` 1
+Used by 3 files: `Backend/Playback/PlaybackCoordinator+Interruptions.swift` 1, `Backend/Playback/PlaybackCoordinator+Ticker.swift` 1, `Core/Playback/StallWatch.swift` 1
 
 Uses: LoadingSong, MediaItem, PlaybackRules.SleepEnding
 
@@ -166,7 +166,7 @@ Uses: ListenerFacingError, PlayedSource, PreviewAudio
 
 Declared: `Core/Playback/StallWatch.swift:40`
 
-Used by 1 files: `Backend/Playback/PlaybackCoordinator.swift` 1
+Used by 1 files: `Backend/Playback/PlaybackCoordinator+Interruptions.swift` 1
 
 Uses: ListenerFacingError, PlaybackRules, PlaybackRules.Engine, StallWatch
 
@@ -176,7 +176,7 @@ Uses: ListenerFacingError, PlaybackRules, PlaybackRules.Engine, StallWatch
 
 Declared: `Core/Playback/StallWatch.swift:3`
 
-Used by 1 files: `Backend/Playback/PlaybackCoordinator.swift` 3
+Used by 3 files: `Backend/Playback/PlaybackCoordinator+Engine.swift` 1, `Backend/Playback/PlaybackCoordinator+Interruptions.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 1
 
 Uses: ListenerFacingError, PlaybackRules, PlaybackRules.Engine, StallError
 
@@ -236,15 +236,20 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlainReason: `Core/Playback/PlainReason.swift:26`
 - Song: `Backend/Models/Models.swift:61`
 
-### kind (17 types)
+### kind (22 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
 - AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
 - AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:83`
 - ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:12`
+- CommentNotice: `Core/Comments/CommentNotice.swift:11`
 - DownloadJobSnapshot.Failure: `Core/Downloads/DownloadJobSnapshot.swift:19`
 - InboxEvent: `Core/Models/InboxGroups.swift:9`
 - InboxGroup: `Core/Models/InboxGroups.swift:16`
+- InboxNotice: `Core/Models/InboxNotices.swift:40`
+- InboxNoticeRow: `Core/Models/InboxNotices.swift:18`
+- LibraryEditOffer: `Backend/State/LibraryFiles.swift:5`
+- LibraryEditUndo: `Core/History/LibraryEditUndo.swift:20`
 - LibraryOperation: `Core/History/HistoryModels.swift:93`
 - LibraryPin: `Core/Library/LibraryPinList.swift:16`
 - ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:41`
@@ -261,9 +266,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - NetworkPath: `Backend/Playback/NetworkPath.swift:36`
 - PlaybackRules: `Core/Playback/PlaybackRules.swift:69`
 
-### notice (3 types)
+### notice (5 types)
 
+- CommentNoticeRow: `Views/Social/CommentNoticeRows.swift:40`
 - DownloadPlan: `Core/Downloads/DownloadPlan.swift:38`
+- InboxFriendRow: `Views/Social/InboxNoticeRows.swift:76`
 - PlayFailureReport: `Core/Playback/PlainReason.swift:6`
 - WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:7`
 
@@ -274,17 +281,18 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### report (6 types)
 
-- CommentsService: `Backend/Comments/CommentsService.swift:65`
-- CreateService: `Backend/Create/CreateService.swift:484`
+- CommentsService: `Backend/Comments/CommentsService.swift:106`
+- CreateService: `Backend/Create/CreateService.swift:485`, `Backend/Create/CreateService.swift:489`
 - PlainReason: `Core/Playback/PlainReason.swift:12`
 - SavedFiles: `Backend/SavedData/SavedFile.swift:45`
-- SocialReportStore: `Views/Social/SocialReportStore.swift:18`
-- SongComments: `Views/NowPlaying/SongComments.swift:308`
+- SocialReportStore: `Views/Social/SocialReportStore.swift:19`
+- SongComments: `Views/NowPlaying/SongComments.swift:316`
 
-### shows (5 types)
+### shows (6 types)
 
-- ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:55`
+- ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:56`
 - BottomStack: `Core/Shared/BottomStack.swift:51`
+- CommentVersionShelf: `Core/Comments/CommentVersions.swift:88`
 - LoadingSong: `Core/Playback/PlaybackRules.swift:111`
 - LyricReload: `Core/Lyrics/LyricReload.swift:31`
 - SongLoading: `Backend/Playback/StartPlayback.swift:74`
@@ -308,5 +316,5 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### tries (2 types)
 
-- PendingComment: `Core/Comments/CommentWire.swift:216`
+- PendingComment: `Core/Comments/CommentWire.swift:213`
 - StallWatch: `Core/Playback/StallWatch.swift:16`

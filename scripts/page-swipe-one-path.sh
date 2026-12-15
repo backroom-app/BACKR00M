@@ -6,7 +6,7 @@ hits=$({
   grep -rnE 'let (target|step) = .*(armed \?|pageWidth \* 0\.15 \?)' Backroom --include='*.swift' | grep -v '^Backroom/Views/Shared/PageSwipeLanding.swift:'
   grep -rnE 'PageSwipeLanding\.target\(' Backroom --include='*.swift' | grep -vE '^Backroom/Views/(Shared/PageSwipeLanding|Onboarding/Tour)\.swift:'
   grep -rnE '\.gesture\(HorizontalPageSwipe\(' Backroom --include='*.swift' | grep -v 'onChanged: onChanged, onEnded: onEnded' | sed 's/$/ (use .pageSwipe: the whole area catches the swipe, even while a page slides away)/'
-  grep -rnE '\.pageSwipe\(' Backroom --include='*.swift' | while IFS=: read f l rest; do grep -qE 'PageSwipe(Drag|State)\(\)' "$f" || print -r -- "$f:$l: page swipe without PageSwipeState"; done
+  grep -rnE '\.pageSwipe\(' Backroom --include='*.swift' | while IFS=: read f l rest; do g=$f; [[ $f == *+*.swift ]] && g=${f%%+*}.swift; grep -qE 'PageSwipe(Drag|State)\(\)' "$f" "$g" || print -r -- "$f:$l: page swipe without PageSwipeState"; done
   grep -nE '@State private var [A-Za-z]+ = PageSwipeDrag\(\)|\.offset\(x: [a-z]+\.dragX' "${named[@]}" | sed 's/$/ (keep the drag in PageSwipeState and move pages with .pageSwipeShift, so a swipe moves the pages without rebuilding them)/'
   grep -rlE 'PageSwipeDrag\(\)' Backroom --include='*.swift' | xargs grep -nE 'UIImpactFeedbackGenerator|sensoryFeedback' | grep -vE 'private static let (generator|ticker) = UIImpactFeedbackGenerator' | sed 's/$/ (page swipes use PageSwipeHaptic)/'
   grep -rnE '@State private var (dragX|pendingPage|openingDx|dragBase)\b' "${named[@]}"
@@ -18,7 +18,7 @@ pans=$(find Backroom -name '*.swift' -exec awk '
   match($0, /let [A-Za-z_][A-Za-z0-9_]* = [A-Za-z_][A-Za-z0-9_.]*\.translation\(in: /) { s = substr($0, RSTART + 4); sub(/ =.*/, "", s); names[FILENAME, s] = 1 }
   { for (k in names) { split(k, p, SUBSEP); if (p[1] == FILENAME && index($0, p[2] ".x")) { print FILENAME ":" FNR; break } } }
 ' {} +)
-sideways=$({ grep -rnE 'translation\.width|translation\(in: [^)]*\)\.x|predictedEndTranslation\.width' Backroom --include='*.swift' | cut -d: -f1,2; print -r -- "$pans"; } | grep -vE '^Backroom/Views/(Stats/HorizontalPageSwipe|NowPlaying/UpNextList|Search/SearchView)\.swift:' | grep . | sort -u | while IFS=: read f l; do
+sideways=$({ grep -rnE 'translation\.width|translation\(in: [^)]*\)\.x|predictedEndTranslation\.width' Backroom --include='*.swift' | cut -d: -f1,2; print -r -- "$pans"; } | grep -vE '^Backroom/Views/(Stats/HorizontalPageSwipe|NowPlaying/UpNextList|Search/SearchView(\+[A-Za-z]+)?)\.swift:' | grep . | sort -u | while IFS=: read f l; do
   if [[ $f == Backroom/Views/MCUIHost/MCUIMount.swift ]] && awk -v l="$l" '/^@MainActor final class MCUIMiniSwipe[: ]/ { s = NR } s && !e && NR > s && /^}/ { e = NR } END { exit !(s && l > s && (!e || l < e)) }' "$f"; then continue; fi
   grep -q 'PageSwipeLanding\.target(' "$f" || print -r -- "$f:$l"
 done)

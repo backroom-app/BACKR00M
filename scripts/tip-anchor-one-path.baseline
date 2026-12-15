@@ -1,2 +1,0 @@
-Backroom/Views/NowPlaying/NowPlayingView.swift	.popoverTip(isOpen && !showQueue ? npTips.currentTip as? ArtistMenuTip : nil, arrowEdge: .top)
-Backroom/Views/NowPlaying/NowPlayingView.swift	.popoverTip(isOpen && !showQueue ? npTips.currentTip as? NowPlayingSwipeTip : nil, arrowEdge: .bottom)

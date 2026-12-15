@@ -52,6 +52,6 @@ plant never-from-module 'fromModule: fromModule)' 'fromModule: false)'
 plant toast-later '        Toast.show(report.notice, action: report.opensModules ? Self.openModules : nil)\n    }' '    }\n    func later(_ report: PlayFailureReport) {\n        Toast.show(report.notice)\n    }'
 plant own-wording 'guard let report = PlainReason.report(' 'if PlainReason.isOffline(error) { waitingForNetwork = true }\n        guard let report = PlainReason.report('
 plant second-report 'func reportPlayFailure(_ error: Error, for track: MediaItem) {' 'func reportPlayFailure(_ error: Error) {}\n    func reportPlayFailure(_ error: Error, for track: MediaItem) {'
-plant elsewhere 'private var waitingForNetwork = false' 'private var waitingForNetwork = false\n    private var said = PlainReason.playFailure(CancellationError(), provider: nil, online: nil)'
+plant elsewhere 'var waitingForNetwork = false' 'var waitingForNetwork = false\n    private var said = PlainReason.playFailure(CancellationError(), provider: nil, online: nil)'
 
 exit $fail

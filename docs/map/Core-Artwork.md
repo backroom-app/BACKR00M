@@ -1,6 +1,6 @@
 # Core-Artwork
 
-Folder `Backroom/Core/Artwork`: 7 files, 15 types, 95 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Artwork`: 7 files, 15 types, 96 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Models (1), Core-Shared (1).
 
@@ -20,9 +20,9 @@ Its types are used from: Backend-Artwork (23), Views-Shared (2), App (1), Backen
 
 ### ArtworkLimits (enum)
 
-Declared: `Core/Artwork/ArtworkLimits.swift:3`; extended: `Core/Artwork/ArtworkLimits.swift:175`
+Declared: `Core/Artwork/ArtworkLimits.swift:3`; extended: `Core/Artwork/ArtworkLimits.swift:176`
 
-Used by 7 files: `Backend/Artwork/AnimatedArtworkService.swift` 33, `Backend/Artwork/ArtworkDownload.swift` 1, `Backend/Artwork/ArtworkStore.swift` 2, `Backend/Artwork/Covers.swift` 3, `Backend/Artwork/ImageStore.swift` 11, `Backend/Artwork/LyricVideoRenderer.swift` 1, `Backend/Artwork/LyricVideoStore.swift` 3
+Used by 7 files: `Backend/Artwork/AnimatedArtworkService.swift` 33, `Backend/Artwork/ArtworkDownload.swift` 2, `Backend/Artwork/ArtworkStore.swift` 2, `Backend/Artwork/Covers.swift` 3, `Backend/Artwork/ImageStore.swift` 11, `Backend/Artwork/LyricVideoRenderer.swift` 1, `Backend/Artwork/LyricVideoStore.swift` 3
 
 Uses: BoundedIntake
 
@@ -33,79 +33,80 @@ Uses: BoundedIntake
 - `static let longestSide` (Core/Artwork/ArtworkLimits.swift:8)
 - `static let lockScreenPixels` (Core/Artwork/ArtworkLimits.swift:9)
 - `static let coverTimeout: TimeInterval` (Core/Artwork/ArtworkLimits.swift:10)
-- `static let motionVariantSide` (Core/Artwork/ArtworkLimits.swift:11)
-- `static func canDecode(width: Int?, height: Int?) -> Bool` (Core/Artwork/ArtworkLimits.swift:13)
-- `static func isMotionVideo(width: Double, height: Double) -> Bool` (Core/Artwork/ArtworkLimits.swift:19)
-- `static func isMotionAddress(_ url: URL?) -> Bool` (Core/Artwork/ArtworkLimits.swift:25)
-- `static let motionPieces` (Core/Artwork/ArtworkLimits.swift:29)
-- `static let motionSeconds: Double` (Core/Artwork/ArtworkLimits.swift:30)
-- `static let motionCacheBytes` (Core/Artwork/ArtworkLimits.swift:31)
-- `static let motionMissSeconds: TimeInterval` (Core/Artwork/ArtworkLimits.swift:32)
-- `static let motionRefusalSeconds: TimeInterval` (Core/Artwork/ArtworkLimits.swift:33)
-- `static let motionCallSeconds: TimeInterval` (Core/Artwork/ArtworkLimits.swift:34)
-- `static let motionSaveSeconds: TimeInterval` (Core/Artwork/ArtworkLimits.swift:35)
-- `static func motionMissKeys(albumID: String?, album: String?, artist: String, type: String) -> [String]` (Core/Artwork/ArtworkLimits.swift:37)
-- `static func motionAlbumKey(album: String?, artist: String, type: String) -> String?` (Core/Artwork/ArtworkLimits.swift:42)
-- `static func isMotionLength(seconds: Double) -> Bool` (Core/Artwork/ArtworkLimits.swift:71)
-- `static func isKnownLength(seconds: Double) -> Bool` (Core/Artwork/ArtworkLimits.swift:75)
-- `static func motionLeft(forgetting moduleID: String, servedMotion: Bool?, owners: [String: String], albums: [String: String], othersServeMotion: Bool) -> MotionLeft` (Core/Artwork/ArtworkLimits.swift:117)
-- `static func lockScreenSide(width: Int?, height: Int?) -> Int` (Core/Artwork/ArtworkLimits.swift:141)
-- `static func isLockScreenCover(width: Int?, height: Int?) -> Bool` (Core/Artwork/ArtworkLimits.swift:147)
-- `static func isGoodAnswer(status: Int?) -> Bool` (Core/Artwork/ArtworkLimits.swift:155)
-- `static func fits(expected: Int64, limit: Int) -> Bool` (Core/Artwork/ArtworkLimits.swift:159)
-- `static func isWebAddress(_ url: URL?) -> Bool` (Core/Artwork/ArtworkLimits.swift:163)
-- `static func playlistAddress(_ line: some StringProtocol, relativeTo playlist: URL) -> URL?` (Core/Artwork/ArtworkLimits.swift:167)
-- `static let decodeBuckets` (Core/Artwork/ArtworkLimits.swift:176)
-- `static func decodeBucket(_ pixels: Int) -> Int` (Core/Artwork/ArtworkLimits.swift:178)
-- `static let largestReuse` (Core/Artwork/ArtworkLimits.swift:182)
-- `static func isReusable(_ size: Int, for pixels: Int) -> Bool` (Core/Artwork/ArtworkLimits.swift:184)
-- `static func reusableSize(_ cached: some Sequence<Int>, for pixels: Int) -> Int?` (Core/Artwork/ArtworkLimits.swift:188)
-- `static let pickedCoverSide` (Core/Artwork/ArtworkLimits.swift:192)
-- `static func pickedCoverSize(width: Int?, height: Int?) -> (width: Int, height: Int)?` (Core/Artwork/ArtworkLimits.swift:194)
-- `static func keepsPickedCover(width: Int?, height: Int?, bytes: Int) -> Bool` (Core/Artwork/ArtworkLimits.swift:201)
+- `static let coverTotal: TimeInterval` (Core/Artwork/ArtworkLimits.swift:11)
+- `static let motionVariantSide` (Core/Artwork/ArtworkLimits.swift:12)
+- `static func canDecode(width: Int?, height: Int?) -> Bool` (Core/Artwork/ArtworkLimits.swift:14)
+- `static func isMotionVideo(width: Double, height: Double) -> Bool` (Core/Artwork/ArtworkLimits.swift:20)
+- `static func isMotionAddress(_ url: URL?) -> Bool` (Core/Artwork/ArtworkLimits.swift:26)
+- `static let motionPieces` (Core/Artwork/ArtworkLimits.swift:30)
+- `static let motionSeconds: Double` (Core/Artwork/ArtworkLimits.swift:31)
+- `static let motionCacheBytes` (Core/Artwork/ArtworkLimits.swift:32)
+- `static let motionMissSeconds: TimeInterval` (Core/Artwork/ArtworkLimits.swift:33)
+- `static let motionRefusalSeconds: TimeInterval` (Core/Artwork/ArtworkLimits.swift:34)
+- `static let motionCallSeconds: TimeInterval` (Core/Artwork/ArtworkLimits.swift:35)
+- `static let motionSaveSeconds: TimeInterval` (Core/Artwork/ArtworkLimits.swift:36)
+- `static func motionMissKeys(albumID: String?, album: String?, artist: String, type: String) -> [String]` (Core/Artwork/ArtworkLimits.swift:38)
+- `static func motionAlbumKey(album: String?, artist: String, type: String) -> String?` (Core/Artwork/ArtworkLimits.swift:43)
+- `static func isMotionLength(seconds: Double) -> Bool` (Core/Artwork/ArtworkLimits.swift:72)
+- `static func isKnownLength(seconds: Double) -> Bool` (Core/Artwork/ArtworkLimits.swift:76)
+- `static func motionLeft(forgetting moduleID: String, servedMotion: Bool?, owners: [String: String], albums: [String: String], othersServeMotion: Bool) -> MotionLeft` (Core/Artwork/ArtworkLimits.swift:118)
+- `static func lockScreenSide(width: Int?, height: Int?) -> Int` (Core/Artwork/ArtworkLimits.swift:142)
+- `static func isLockScreenCover(width: Int?, height: Int?) -> Bool` (Core/Artwork/ArtworkLimits.swift:148)
+- `static func isGoodAnswer(status: Int?) -> Bool` (Core/Artwork/ArtworkLimits.swift:156)
+- `static func fits(expected: Int64, limit: Int) -> Bool` (Core/Artwork/ArtworkLimits.swift:160)
+- `static func isWebAddress(_ url: URL?) -> Bool` (Core/Artwork/ArtworkLimits.swift:164)
+- `static func playlistAddress(_ line: some StringProtocol, relativeTo playlist: URL) -> URL?` (Core/Artwork/ArtworkLimits.swift:168)
+- `static let decodeBuckets` (Core/Artwork/ArtworkLimits.swift:177)
+- `static func decodeBucket(_ pixels: Int) -> Int` (Core/Artwork/ArtworkLimits.swift:179)
+- `static let largestReuse` (Core/Artwork/ArtworkLimits.swift:183)
+- `static func isReusable(_ size: Int, for pixels: Int) -> Bool` (Core/Artwork/ArtworkLimits.swift:185)
+- `static func reusableSize(_ cached: some Sequence<Int>, for pixels: Int) -> Int?` (Core/Artwork/ArtworkLimits.swift:189)
+- `static let pickedCoverSide` (Core/Artwork/ArtworkLimits.swift:193)
+- `static func pickedCoverSize(width: Int?, height: Int?) -> (width: Int, height: Int)?` (Core/Artwork/ArtworkLimits.swift:195)
+- `static func keepsPickedCover(width: Int?, height: Int?, bytes: Int) -> Bool` (Core/Artwork/ArtworkLimits.swift:202)
 
 ### ArtworkLimits.MotionLeft (struct)
 
-Declared: `Core/Artwork/ArtworkLimits.swift:101`
+Declared: `Core/Artwork/ArtworkLimits.swift:102`
 
 Used by 1 files: `Backend/Artwork/AnimatedArtworkService.swift` 1
 
 Uses: ArtworkLimits.MotionReads, ArtworkLimits.MotionShown, BoundedIntake
 
-- `let everything: Bool` (Core/Artwork/ArtworkLimits.swift:102)
-- `let names: Set<String>` (Core/Artwork/ArtworkLimits.swift:103)
-- `let keptForOthers: Set<String>?` (Core/Artwork/ArtworkLimits.swift:104)
-- `let owners: [String: String]` (Core/Artwork/ArtworkLimits.swift:105)
-- `let albums: [String: String]` (Core/Artwork/ArtworkLimits.swift:106)
-- `func removes(_ name: String) -> Bool` (Core/Artwork/ArtworkLimits.swift:108)
-- `var changes: Bool` (Core/Artwork/ArtworkLimits.swift:114)
+- `let everything: Bool` (Core/Artwork/ArtworkLimits.swift:103)
+- `let names: Set<String>` (Core/Artwork/ArtworkLimits.swift:104)
+- `let keptForOthers: Set<String>?` (Core/Artwork/ArtworkLimits.swift:105)
+- `let owners: [String: String]` (Core/Artwork/ArtworkLimits.swift:106)
+- `let albums: [String: String]` (Core/Artwork/ArtworkLimits.swift:107)
+- `func removes(_ name: String) -> Bool` (Core/Artwork/ArtworkLimits.swift:109)
+- `var changes: Bool` (Core/Artwork/ArtworkLimits.swift:115)
 
 ### ArtworkLimits.MotionReads (struct)
 
-Declared: `Core/Artwork/ArtworkLimits.swift:79`
+Declared: `Core/Artwork/ArtworkLimits.swift:80`
 
 Used by 1 files: `Backend/Artwork/AnimatedArtworkService.swift` 2
 
 Uses: ArtworkLimits.MotionLeft, ArtworkLimits.MotionShown, BoundedIntake
 
-- `let wifiOnly: Bool` (Core/Artwork/ArtworkLimits.swift:80)
-- `private(set) var left` (Core/Artwork/ArtworkLimits.swift:81)
-- `init(wifiOnly: Bool = false)` (Core/Artwork/ArtworkLimits.swift:83)
-- `func limit(playlist: Bool) -> Int` (Core/Artwork/ArtworkLimits.swift:87)
-- `mutating func took(_ count: Int) -> Bool` (Core/Artwork/ArtworkLimits.swift:91)
+- `let wifiOnly: Bool` (Core/Artwork/ArtworkLimits.swift:81)
+- `private(set) var left` (Core/Artwork/ArtworkLimits.swift:82)
+- `init(wifiOnly: Bool = false)` (Core/Artwork/ArtworkLimits.swift:84)
+- `func limit(playlist: Bool) -> Int` (Core/Artwork/ArtworkLimits.swift:88)
+- `mutating func took(_ count: Int) -> Bool` (Core/Artwork/ArtworkLimits.swift:92)
 
 ### ArtworkLimits.MotionShown (struct)
 
-Declared: `Core/Artwork/ArtworkLimits.swift:47`
+Declared: `Core/Artwork/ArtworkLimits.swift:48`
 
 Used by 1 files: `Backend/Artwork/AnimatedArtworkService.swift` 2
 
 Uses: ArtworkLimits.MotionLeft, ArtworkLimits.MotionReads, BoundedIntake
 
-- `let albumID: String` (Core/Artwork/ArtworkLimits.swift:48)
-- `init(albumID: String)` (Core/Artwork/ArtworkLimits.swift:51)
-- `func shows(album: String?, address: String?, storeID: String?, knownAlbumID: String? = nil) -> Bool` (Core/Artwork/ArtworkLimits.swift:55)
-- `mutating func add(album: String?, address: String?, storeID: String?)` (Core/Artwork/ArtworkLimits.swift:61)
+- `let albumID: String` (Core/Artwork/ArtworkLimits.swift:49)
+- `init(albumID: String)` (Core/Artwork/ArtworkLimits.swift:52)
+- `func shows(album: String?, address: String?, storeID: String?, knownAlbumID: String? = nil) -> Bool` (Core/Artwork/ArtworkLimits.swift:56)
+- `mutating func add(album: String?, address: String?, storeID: String?)` (Core/Artwork/ArtworkLimits.swift:62)
 
 ### DiscCover (enum)
 
@@ -242,31 +243,32 @@ Names declared here that other types declare too. Check whether one of them alre
 ### add (7 types)
 
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:82`
-- ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:61`
-- BoundedIntake: `Core/Shared/BoundedIntake.swift:28`
+- ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:62`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:38`
 - CacheBook: `Backend/Support/WorkActivity.swift:228`
-- CommentOutbox: `Core/Comments/CommentWire.swift:256`
+- CommentOutbox: `Core/Comments/CommentWire.swift:253`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:50`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:64`
 
 ### albumID (5 types)
 
 - AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:52`
-- ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:48`
+- ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:49`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:12`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:57`
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:5`
 
-### albums (12 types)
+### albums (13 types)
 
 - ArtistAlbumIndex: `Backend/Search/ArtistAlbumIndex.swift:4`
 - ArtistAppleReleases: `Views/Library/LocalArtistCatalogView.swift:35`
-- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:106`
+- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:107`
 - LibraryArtistLookup: `Backend/State/LibraryArtistIndex.swift:47`
-- LibraryState: `Backend/State/LibraryState.swift:266`, `Backend/State/LibraryStateLists.swift:26`
+- LibraryState: `Backend/State/LibraryState.swift:267`, `Backend/State/LibraryStateLists.swift:26`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:27`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:11`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:93`
+- OnlineArtistView: `Views/Artist/OnlineArtistView.swift:20`
 - SearchService: `Backend/Search/SearchService.swift:25`
 - SearchService.ArtistContent: `Backend/Search/SearchService.swift:400`
 - SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:85`
@@ -291,13 +293,13 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### canDecode (2 types)
 
-- ArtworkLimits: `Core/Artwork/ArtworkLimits.swift:13`
+- ArtworkLimits: `Core/Artwork/ArtworkLimits.swift:14`
 - ImageStore: `Backend/Artwork/ImageStore.swift:332`
 
 ### changes (4 types)
 
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:211`, `Backend/SavedData/AppDataRegistry.swift:288`
-- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:114`
+- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:115`
 - LibraryChangesView.ChangeDay: `Views/History/LibraryChangesView.swift:28`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:107`, `Backend/History/LibraryLedger.swift:111`
 
@@ -311,7 +313,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumZoomGrid: `Views/Album/AlbumZoomPush.swift:184`
 - DiscCover.Track: `Core/Artwork/DiscCover.swift:6`
 - PlaySessions: `Core/History/PlaySessions.swift:108`
-- SocialReactionRow: `Views/Social/SocialInbox.swift:256`
+- SocialReactionRow: `Views/Social/SocialInbox.swift:252`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:219`
 - SongShown: `Core/SongState/SongState.swift:39`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:128`
@@ -319,7 +321,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### date (3 types)
 
-- CommentAge: `Core/Comments/CommentWire.swift:197`
+- CommentAge: `Core/Comments/CommentWire.swift:194`
 - FolderTrim.Entry: `Core/Artwork/FolderTrim.swift:7`
 - SocialFriends: `Backend/Create/SocialFriends.swift:98`
 
@@ -332,7 +334,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### disc (5 types)
 
 - ArtworkStore.ArtworkDiscRecord: `Backend/Artwork/ArtworkStore.swift:24`
-- ArtworkStore.DiscArtworkOptions: `Backend/Artwork/ArtworkStore.swift:391`
+- ArtworkStore.DiscArtworkOptions: `Backend/Artwork/ArtworkStore.swift:414`
 - DiscBackdropLayer: `Views/Album/AlbumBackdrop.swift:10`
 - DiscCover.Track: `Core/Artwork/DiscCover.swift:5`
 - SongShown: `Core/SongState/SongState.swift:38`
@@ -349,13 +351,13 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### first (2 types)
 
-- SentKeys: `Core/Models/SocialReport.swift:62`
+- SentKeys: `Core/Models/SocialReport.swift:91`
 - SizePick: `Core/Artwork/SizePick.swift:11`
 
 ### fits (2 types)
 
-- ArtworkLimits: `Core/Artwork/ArtworkLimits.swift:159`
-- BoundedIntake: `Core/Shared/BoundedIntake.swift:75`
+- ArtworkLimits: `Core/Artwork/ArtworkLimits.swift:160`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:90`
 
 ### isCurrent (3 types)
 
@@ -365,13 +367,13 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### isGoodAnswer (2 types)
 
-- ArtworkLimits: `Core/Artwork/ArtworkLimits.swift:155`
-- BoundedIntake: `Core/Shared/BoundedIntake.swift:70`
+- ArtworkLimits: `Core/Artwork/ArtworkLimits.swift:156`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:85`
 
 ### isWebAddress (2 types)
 
-- ArtworkLimits: `Core/Artwork/ArtworkLimits.swift:163`
-- BoundedIntake: `Core/Shared/BoundedIntake.swift:79`
+- ArtworkLimits: `Core/Artwork/ArtworkLimits.swift:164`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:94`
 
 ### known (3 types)
 
@@ -394,16 +396,17 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### left (3 types)
 
-- ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:81`
+- ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:82`
 - StereoAudio: `Backend/Clean/CleanAudio.swift:7`
 - WheelCart: `Views/Album/AlbumActionRow.swift:204`
 
-### limit (9 types)
+### limit (10 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:65`
-- ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:87`
+- ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:88`
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:4`
 - CacheMisses: `Core/Shared/StoreLookup.swift:30`
+- CommentMatchMemory: `Core/Comments/CommentMatch.swift:60`
 - FreezeLog: `Debug/FreezeLog.swift:8`
 - LibraryPinList: `Core/Library/LibraryPinList.swift:36`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:23`, `Core/Library/PlayHistoryList.swift:30`
@@ -420,12 +423,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:54`
 - RegistryPrune: `Core/Artwork/RegistryPrune.swift:9`
 
-### names (7 types)
+### names (8 types)
 
 - AlbumArtistsPopover: `Views/Album/AlbumArtistsPopover.swift:4`
 - ArtistCredit: `Core/Search/ArtistCredit.swift:4`
 - ArtistCredits: `Backend/Library/MediaLibrary.swift:58`, `Core/Library/ArtistCredits.swift:17`
-- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:103`
+- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:104`
+- CommentVersionShelf: `Core/Comments/CommentVersions.swift:57`
 - InboxGroups: `Core/Models/InboxGroups.swift:45`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:119`
 - SessionArtists: `Core/History/SessionArtists.swift:32`
@@ -468,7 +472,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### playlistAddress (2 types)
 
-- ArtworkLimits: `Core/Artwork/ArtworkLimits.swift:167`
+- ArtworkLimits: `Core/Artwork/ArtworkLimits.swift:168`
 - SoundCloudLibrary: `Core/Import/WebSession/SoundCloudLibrary.swift:66`
 
 ### rebased (3 types)
@@ -488,17 +492,18 @@ Names declared here that other types declare too. Check whether one of them alre
 - PictureAddress: `Core/Artwork/PictureAddress.swift:4`
 - SearchLead: `Core/Search/SearchLead.swift:13`
 
-### shows (5 types)
+### shows (6 types)
 
-- ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:55`
+- ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:56`
 - BottomStack: `Core/Shared/BottomStack.swift:51`
+- CommentVersionShelf: `Core/Comments/CommentVersions.swift:88`
 - LoadingSong: `Core/Playback/PlaybackRules.swift:111`
 - LyricReload: `Core/Lyrics/LyricReload.swift:31`
 - SongLoading: `Backend/Playback/StartPlayback.swift:74`
 
 ### size (23 types)
 
-- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1153`
+- ArtistMotionHeader: `Views/Artist/ArtistMotionHeader.swift:9`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
 - ArtworkView: `Views/Shared/ArtworkView.swift:169`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`

@@ -3,17 +3,27 @@ import Foundation
 struct BoundedIntake: Sendable {
     let limit: Int
     let onlyTooBigRefused: Bool
+    let within: TimeInterval?
+    let began: TimeInterval
     private var data = Data()
     private var started = false
     private var ending: Outcome?
     private var tooBig = false
 
-    init(limit: Int, onlyTooBigRefused: Bool = false) {
+    init(limit: Int, onlyTooBigRefused: Bool = false, within: TimeInterval? = nil, from began: TimeInterval = 0) {
         self.limit = limit
         self.onlyTooBigRefused = onlyTooBigRefused
+        self.within = within
+        self.began = began
     }
 
-    mutating func start(status: Int?, expected: Int64) -> Bool {
+    private func late(_ now: TimeInterval?) -> Bool {
+        guard let within, let now else { return false }
+        return !(now - began <= within)
+    }
+
+    mutating func start(status: Int?, expected: Int64, at now: TimeInterval? = nil) -> Bool {
+        if ending == nil, !started, late(now) { ending = .refused }
         guard !started, ending == nil, limit >= 0, Self.isGoodAnswer(status: status),
               Self.fits(expected: expected, limit: limit) else {
             if !started, ending == nil, Self.isGoodAnswer(status: status) { tooBig = !Self.fits(expected: expected, limit: limit) }
@@ -25,7 +35,12 @@ struct BoundedIntake: Sendable {
         return true
     }
 
-    mutating func add(_ chunk: Data) -> Bool {
+    mutating func add(_ chunk: Data, at now: TimeInterval? = nil) -> Bool {
+        if started, ending == nil, late(now) {
+            ending = .refused
+            data = Data()
+            return false
+        }
         guard started, ending == nil, chunk.count <= limit - data.count else {
             if started, ending == nil { tooBig = true }
             ending = ending ?? .refused

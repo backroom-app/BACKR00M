@@ -13,7 +13,7 @@ Live data: 3 users and 3 profiles. Every other app table is empty: plays, friend
 
 Extensions live: pgcrypto, uuid-ossp and pg_stat_statements (schema `extensions`), supabase_vault. pg_trgm is available but not installed; `20261207130200` installs it into `extensions`.
 
-## What is pending (44, in this order)
+## What is pending (47, in this order)
 
 Everything in `supabase/migrations/` whose name is not live:
 
@@ -61,6 +61,11 @@ Everything in `supabase/migrations/` whose name is not live:
 42. 20261215120000_song_comments
 43. 20261215130000_inbox_rows_and_push
 44. 20261215140000_live_only_followups (new: fixes found in the live-only migrations, below)
+45. 20261215150000_drop_old_comments (owner, Dec 15: drops the Dec 2 comment tables)
+46. 20261215151000_comment_pass_source (owner, Dec 15: the comment Pro pass is a grant)
+47. 20261215160100_ended_grant_refund (Dec 15, round 3 security: a refund after end_grant takes back the bought days it kept; not dry-run on live)
+48. 20261215160200_takedown_removes_audio (Dec 15: server-only R2 deletion queue for taken-down tracks, with the purge-removed Edge Function and PURGE_SECRET; not dry-run on live)
+49. 20261215160300_reaction_stamps_match_app (Dec 15: the server takes the app's 🚫 and 🤯 reactions; not dry-run on live)
 
 Apply them in exactly this order. The 11 live-only files sort between 2 and 3 by number, but they are already live and must not be applied again.
 
@@ -96,10 +101,10 @@ The 11 live-only migrations' own data steps already ran on Dec 2.
 
 ## Needs the owner's decision
 
-1. **Two comment systems.** Live already has the Dec 2 comments (`song_comments`, `song_comment_reactions`, `recording_notes`, `recording_note_votes`, `pro_pass_songs` / `pro_passes`: 20 counted comments give a 7-day Pro pass). The repo's `20261215120000` adds a second, separate system (`comments`, `comment_reactions` …). Both would be live side by side, and the app uses only the new one. Both are empty today. Recommended: apply the new one and drop the old tables in a later migration, after confirming no app build still calls them.
-2. **Old comments are readable in full by any signed-in user.** On live, `song_comments` and `recording_notes` allow any signed-in user to read every row, including each author's account id, unless one has blocked the other. The new system keeps its tables locked and serves comments only through functions. Dropping the old tables (item 1) closes this.
-3. **The comment Pro pass writes `entitlements` directly** (`count_comment_for_pass`, live): `plan = 'pro'` with no `source`. After `20261207121300` the Lantern code treats `source is null` as neither Apple nor a grant, so a comment pass would be overwritten at the next `recompute_entitlement` for that user. It is empty today; decide whether the comment pass stays.
-4. **Apply all 44 in order**, only with the owner's OK. They were tested together; applying only some of them was not tested.
+1. **Two comment systems.** Decided (owner, Dec 15): keep the new system, drop the Dec 2 one. `20261215150000_drop_old_comments` drops `song_comments`, `song_comment_reactions`, `recording_notes`, `recording_note_votes`, `pro_pass_songs`, `social_private.comment_posts` and their functions (`song_comment_ranks`, `recording_note_scores`, the post, rule and pass triggers), and puts `reports` back to its Dec 1 shape (no `comment_id`, `note_id` or `reported_words`; comments are reported through `report_comment`). No app code or Edge Function used the old tables. Every statement uses `if exists`, so it can run twice.
+2. **Old comments readable by any signed-in user.** Closed by item 1.
+3. **The comment Pro pass.** Decided (owner, Dec 15): it stays, as a grant. `20261215151000_comment_pass_source` counts it from the new system: when a user's rewarded comments (`contribution_events`, from `decide_comment` with a reward) cover 20 different songs, `pro_passes` gets their one row and `set_grant` writes a 7-day pro grant (`source = 'grant'`), so `recompute_entitlement` leaves it alone unless a purchase runs longer. It never lowers a lifetime plan, keeps a running grant's storage and adds 7 days to it, and over a paid plan it gives only its own 7 days (a refund of that plan does not leave the paid time as a grant). Test: `supabase/tests/comment_pass.sql`. Known cost: an account that never paid and earns a pass is no longer "never paid" for track playing (`track_playable`), so 30 days after the pass ends its uploads past 1 GB stop, like any lapsed plan.
+4. **Apply all 46 in order**, only with the owner's OK. They were tested together; applying only some of them was not tested.
 
 ## Edge Functions
 

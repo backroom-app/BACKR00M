@@ -76,13 +76,9 @@ struct SocialInbox: View {
                         .opacity(focusingRecap ? 0.25 : 1)
                     }
                 }
-                ForEach(SocialSample.reactionDays) { day in
-                    Text(day.title)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Palette.secondaryText)
-                        .padding(.horizontal, TileGrid.inset)
-                        .padding(.top, Design.Space.xl)
-                        .padding(.bottom, Design.Space.xs)
+                CommentNoticeRows()
+                    .opacity(focusingRecap ? 0.25 : 1)
+                InboxNoticeRows { day in
                     ForEach(Self.grouped(day.reactions), id: \.reaction.id) { row in
                         let reaction = row.reaction
                         Button { opened = .reaction(reaction) } label: { SocialReactionRow(reaction: reaction, others: row.others) }

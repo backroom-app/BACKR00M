@@ -6,7 +6,8 @@ fail=0
 need() {
   grep -qF -- "$2" "$1" || { print -r -- "FAIL $3"; fail=1 }
 }
-coordinator=$app/Backend/Playback/PlaybackCoordinator.swift
+coordinator=$tmpdir/PlaybackCoordinator-all.swift
+cat $app/Backend/Playback/PlaybackCoordinator*.swift > $tmpdir/PlaybackCoordinator-all.swift
 network=$app/Backend/Playback/NetworkPath.swift
 need $coordinator 'PlaybackRules.cacheOrder(active: active, ahead: ahead, behind: behind, playing: isPlaying)' "preloading does not take its order from PlaybackRules.cacheOrder"
 need $coordinator 'publisher(for: \.isPlaybackLikelyToKeepUp)' "preloading does not wait for a new stream to buffer"
