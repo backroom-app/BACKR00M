@@ -10,8 +10,9 @@ into units: every top-level declaration, and, inside a type or extension body,
 every member declaration (a whole #if ... #endif block is one unit). The check
 passes only when the units before and after are the same multiset, byte for
 byte, with these allowances, each printed:
-  - a member or declaration that was private or fileprivate may become
-    internal (the word dropped, nothing else changed);
+  - a member or declaration that was private or fileprivate (or had a
+    private(set) setter) may become internal (the word dropped, nothing else
+    changed);
   - new plain `extension Name {` wrappers for a type that already existed;
   - extra import lines in new files, for modules the old file imported.
 """
@@ -192,14 +193,14 @@ def decompose(text, name):
     return found
 
 
-ACCESS = re.compile(r"\b(private|fileprivate)\s+(?!\(set\))")
+ACCESS = re.compile(r"\b(?:private|fileprivate)(?:\(set\))?\s+")
 
 
 def widened(before, after):
     """True when after is before with one leading private/fileprivate dropped."""
     for m in ACCESS.finditer(before):
         if before[:m.start()] + before[m.end():] == after:
-            prefix = before[:m.start()]
+            prefix = "\n".join(l for l in before[:m.start()].split("\n") if not l.strip().startswith("//"))
             if "{" not in prefix and "=" not in prefix and "(" not in re.sub(r"@\w+(\([^)]*\))?", "", prefix):
                 return True
     return False
@@ -222,6 +223,8 @@ def main(argv):
     before_text = git("show", "%s:%s" % (base, old))
     before = decompose(before_text, old)
     before_imports = {t for k, _, t in before if k == "import"}
+    before_imports |= {t.split("\n")[-1].strip() for k, _, t in before
+                       if k == "whole" and re.match(r"\s*import\s", t.split("\n")[-1])}
     owners = {o for k, o, _ in before if k == "shell"}
 
     after = []
@@ -247,9 +250,7 @@ def main(argv):
         kind, owner, text = u
         if kind == "shell" and re.fullmatch(r"extension %s \{\n\}" % re.escape(owner), text) and owner in owners:
             notes.append("new wrapper: extension %s (%s)" % (owner, ", ".join(sorted(set(where[u])))))
-            right[u] -= 1
-            if right[u] <= 0:
-                del right[u]
+            del right[u]
 
     for u in list(left):
         while left[u] > 0:
@@ -257,8 +258,8 @@ def main(argv):
             if match is None:
                 break
             first = u[2].strip().split("\n")
-            first = next((l for l in first if not l.strip().startswith(("//", "@"))), first[0]).strip()
-            notes.append("access widened (private -> internal) in %s: %s" % (", ".join(sorted(set(where[match]))), first[:140]))
+            first = next((l for l in first if l.strip() and not l.strip().startswith("//")), first[0]).strip()
+            notes.append("access widened (private dropped) in %s: %s" % (", ".join(sorted(set(where[match]))), first[:140]))
             left[u] -= 1
             right[match] -= 1
             if right[match] == 0:
