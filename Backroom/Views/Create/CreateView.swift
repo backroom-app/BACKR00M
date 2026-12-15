@@ -383,6 +383,8 @@ private struct CreateDropsView: View {
     @State private var pickingPhoto = false
     @State private var pickedPhoto: PhotosPickerItem?
     @State private var importing = false
+    @State private var zoomGrid = AlbumZoomGrid()
+    @State private var pushed: CreateService.Drop?
 
     private let columns: [GridItem] = [
         GridItem(.fixed(169), spacing: Design.Space.l, alignment: .leading),
@@ -393,8 +395,10 @@ private struct CreateDropsView: View {
         ScrollView {
             LazyVGrid(columns: columns, spacing: Design.Create.dropTileBottom) {
                 ForEach(drops) { drop in
-                    NavigationLink(value: drop) { dropCell(drop) }
-                        .buttonStyle(.plain)
+                    dropCell(drop)
+                        .contentShape(Rectangle())
+                        .onTapGesture { open(drop) }
+                        .accessibilityAddTraits(.isButton)
                 }
             }
             .padding(.horizontal, Design.Create.dropsSide)
@@ -404,11 +408,10 @@ private struct CreateDropsView: View {
         .toast($error)
         .fadingTitleBar("Create") { _ in accountMenu }
         .hidesToolbarBackground()
-        .navigationDestination(for: CreateService.Drop.self) { drop in
-            CreateDropView(drop: drop) { renamed in
-                if let i = drops.firstIndex(where: { $0.id == drop.id }) { drops[i].title = renamed }
-            }
+        .navigationDestination(item: $pushed) { drop in
+            dropPage(drop)
         }
+        .albumZoomProbe(zoomGrid)
         .alert("New Drop", isPresented: $naming) {
             TextField("Title", text: $newTitle)
             Button("Cancel", role: .cancel) {}
@@ -456,9 +459,21 @@ private struct CreateDropsView: View {
         }
     }
 
+    private func dropPage(_ drop: CreateService.Drop) -> CreateDropView {
+        CreateDropView(drop: drop) { renamed in
+            if let i = drops.firstIndex(where: { $0.id == drop.id }) { drops[i].title = renamed }
+        }
+    }
+
+    private func open(_ drop: CreateService.Drop) {
+        guard zoomGrid.canCover else { pushed = drop; return }
+        zoomGrid.open(id: "create-drop-" + drop.id, title: drop.title, page: dropPage(drop))
+    }
+
     private func dropCell(_ drop: CreateService.Drop) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            ArtworkView(url: nil, size: 169)
+            ArtworkView(url: nil, size: Design.Create.dropTileSize)
+                .albumZoomAnchor(id: "create-drop-" + drop.id, in: zoomGrid, side: Design.Create.dropTileSize)
             Text(drop.title)
                 .font(.system(size: Design.TextSize.footnote, weight: .semibold))
                 .foregroundStyle(.white)
@@ -620,6 +635,7 @@ private struct EditDropSheet: View {
                     Text(songCount == 0 ? "No songs yet" : "\(songCount) \(songCount == 1 ? "song" : "songs")")
                 }
             }
+            .listBoxGap()
             .scrollDisabled(true)
         } footer: {
             HStack(spacing: Design.Space.m) {
