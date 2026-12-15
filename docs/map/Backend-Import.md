@@ -216,7 +216,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### isSignedIn (3 types)
 
-- CommentsService: `Backend/Comments/CommentsService.swift:11`
+- CommentsService: `Backend/Comments/CommentsService.swift:12`
 - CreateService: `Backend/Create/CreateService.swift:165`
 - SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:23`
 
@@ -241,7 +241,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:70`
 - SearchGenres: `Views/Search/SearchGenres.swift:16`
-- SongComments: `Views/NowPlaying/SongComments.swift:136`
+- SongComments: `Views/NowPlaying/SongComments.swift:144`
 - SoundMatch: `Backend/Albums/SoundMatch.swift:247`
 - VitrineMotionLoader: `Vitrine/VitrineFullscreenPlayer.swift:56`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:20`
@@ -348,9 +348,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:34`
 - TidalLibrary.Page: `Core/Import/WebSession/TidalLibrary.swift:11`
 
-### view (4 types)
+### view (5 types)
 
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:116`
 - BackroomAnchor: `Views/MCUIHost/BackroomAccessories.swift:156`
 - BackroomLookup: `Views/MCUIHost/BackroomAccessories.swift:51`
+- CommentVersionShelf: `Core/Comments/CommentVersions.swift:72`
 - WebViewHandle: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:5`

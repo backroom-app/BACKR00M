@@ -372,11 +372,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SilenceTrimmer.TrimError: `Backend/AudioFiles/SilenceTrimmer.swift:240`
 - StallError: `Core/Playback/StallWatch.swift:41`
 
-### forget (10 types)
+### forget (9 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:157`
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:292`
-- CommentsService: `Backend/Comments/CommentsService.swift:79`
 - Lantern: `Backend/Support/Lantern+Device.swift:157`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:342`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:73`
@@ -436,12 +435,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - SelectionMark: `Views/Trackers/ArtistCatalogView.swift:774`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:5`
 
-### kind (17 types)
+### kind (18 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
 - AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
 - AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:83`
 - ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:12`
+- CommentNotice: `Core/Comments/CommentNotice.swift:11`
 - DownloadJobSnapshot.Failure: `Core/Downloads/DownloadJobSnapshot.swift:19`
 - InboxEvent: `Core/Models/InboxGroups.swift:9`
 - InboxGroup: `Core/Models/InboxGroups.swift:16`
@@ -530,7 +530,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleInfo: `Views/Settings/ModulesView.swift:230`
 - ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:42`
 
-### rows (21 types)
+### rows (22 types)
 
 - AlbumQuality: `Backend/Albums/AlbumQuality.swift:11`
 - AppleStoreLookup: `Backend/Search/AppleStoreLookup.swift:44`
@@ -544,6 +544,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:14`
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:6`
 - CatalogRegroup.PlayableEraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:22`
+- CommentNoticeSamples: `Views/Social/CommentNoticeRows.swift:71`
 - LibraryImportFile: `Core/Import/LibraryImportFile.swift:182`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:41`
@@ -640,7 +641,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistHistoryModel: `Core/History/PlaylistHistoryModel.swift:43`
 - ScanDiff.Row: `Core/Library/ScanDiff.swift:6`
 - SongComment: `Views/NowPlaying/SongComments.swift:11`
-- SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:358`
+- SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:477`
 - StorePolicy: `Backend/Store/Cache.swift:13`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:4`
 

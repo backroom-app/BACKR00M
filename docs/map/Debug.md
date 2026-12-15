@@ -489,7 +489,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
 - Shelf: `Backend/Store/Cache.swift:377`
 - ShowAllButton: `Views/History/HistoryPieces.swift:71`
-- SongComments: `Views/NowPlaying/SongComments.swift:111`
+- SongComments: `Views/NowPlaying/SongComments.swift:119`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:6`
 - StereoAudio: `Backend/Clean/CleanAudio.swift:11`
 - SwipePager: `Views/Shared/SwipePager.swift:19`
@@ -528,7 +528,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LaunchHooks: `Debug/LaunchHooks.swift:17`
 - MiniBarTipAnchor: `Views/Onboarding/Tips.swift:388`
 - NativeMiniPlayerAccessory: `Views/NowPlaying/NativeNowPlaying.swift:106`
-- SongComments: `Views/NowPlaying/SongComments.swift:79`, `Views/NowPlaying/SongComments.swift:81`
+- SongComments: `Views/NowPlaying/SongComments.swift:80`, `Views/NowPlaying/SongComments.swift:82`
 - SwipePager: `Views/Shared/SwipePager.swift:22`
 - TransitionFrameCapture: `Views/NowPlaying/TransitionFrameCapture.swift:17`
 
@@ -560,7 +560,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:39`
 - CleanRun: `Core/Clean/CleanRun.swift:135`
-- CommentOutbox: `Core/Comments/CommentWire.swift:261`
+- CommentOutbox: `Core/Comments/CommentWire.swift:258`
 - FrameDriver: `Views/Shared/SwipePager.swift:373`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:94`
 - NativeMorphDriver: `Views/NowPlaying/NativeMorphDriver.swift:587`
@@ -598,28 +598,31 @@ Names declared here that other types declare too. Check whether one of them alre
 - SelectionMark: `Views/Trackers/ArtistCatalogView.swift:774`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:5`
 
-### limit (9 types)
+### limit (10 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:65`
 - ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:87`
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:4`
 - CacheMisses: `Core/Shared/StoreLookup.swift:30`
+- CommentMatchMemory: `Core/Comments/CommentMatch.swift:60`
 - FreezeLog: `Debug/FreezeLog.swift:8`
 - LibraryPinList: `Core/Library/LibraryPinList.swift:36`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:23`, `Core/Library/PlayHistoryList.swift:30`
 - RecentSearches: `Backend/Search/RecentSearches.swift:7`
 - ScreenSettle: `Core/Support/NamedScreen.swift:133`
 
-### link (9 types)
+### link (11 types)
 
 - BackroomCodeCard: `Views/Social/SocialProfileCode.swift:31`
 - BackroomCodeSheetBody: `Views/Social/SocialProfileCode.swift:98`
+- CommentsService: `Backend/Comments/CommentsService.swift:34`
 - LegalDoc: `Views/Settings/LegalView.swift:18`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:150`
 - SheetSpike: `Debug/LaunchHooks.swift:400`
 - SocialLinkBar: `Views/Social/SocialProfileCode.swift:182`
 - SocialProfileCodeCard: `Views/Social/SocialProfileCode.swift:71`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:217`
+- SongComments: `Views/NowPlaying/SongComments.swift:378`
 - WikipediaText: `Core/Search/DescriptionSource.swift:7`
 
 ### log (5 types)

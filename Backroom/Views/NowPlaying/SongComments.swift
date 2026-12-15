@@ -16,6 +16,7 @@ struct SongComment: Identifiable, Hashable {
     var isFresh = false
     var replyCount: Int?
     var isEdited = false
+    var recordingID: String?
 
     var shownReplies: Int { max(replyCount ?? 0, replies.filter { !$0.isDeleted }.count) }
 
@@ -83,12 +84,12 @@ final class SongComments: ObservableObject {
     static let popularLikes = 30
     static let momentLength: TimeInterval = 5
 
-    @Published private(set) var versions: [String] = []
-    @Published private(set) var playingVersion = "This version"
+    @Published private(set) var shelf = CommentVersionShelf()
     @Published private(set) var comments: [SongComment] = []
     @Published private(set) var moments: [SongCommentMoment] = []
     @Published private(set) var liked: Set<String> = []
-    @Published var filter: String?
+    @Published private(set) var matchOptions: [CommentMatchOption] = []
+    @Published private(set) var markers: [String: [Int]] = [:]
     @Published var sort: SongCommentSort = .top {
         didSet { if sort != oldValue { reloadPage() } }
     }
@@ -108,12 +109,19 @@ final class SongComments: ObservableObject {
     private var load: Task<Void, Never>?
     private var isSample = false
 
+    var versions: [String] { shelf.names }
+    var playingVersion: String { shelf.playingName }
+    var filter: String? { shelf.filterName }
+    var viewedVersion: String? { shelf.viewedVersion?.name }
+    var localLength: TimeInterval { loadedDuration }
+    var localItem: MediaItem? { item }
+
     var count: Int {
         comments.reduce(0) { $0 + ($1.isDeleted ? 0 : 1) + $1.shownReplies }
     }
 
     var shown: [SongComment] {
-        let picked = comments.filter { filter == nil || $0.version == nil || $0.version == filter }
+        let picked = comments.filter { shelf.shows(version: $0.version) }
         return picked.sorted { a, b in
             if a.isFresh != b.isFresh { return a.isFresh }
             switch sort {
@@ -144,14 +152,14 @@ final class SongComments: ObservableObject {
         cursor = nil
         comments = []
         liked = []
-        filter = nil
         expanded = []
         loadedReplies = []
         replyTo = nil
         focus = nil
         pendingFocus = nil
-        versions = []
-        playingVersion = "This version"
+        shelf = CommentVersionShelf()
+        matchOptions = []
+        markers = [:]
         isSample = false
         refreshMoments()
         load?.cancel()
@@ -221,9 +229,8 @@ final class SongComments: ObservableObject {
     }
 
     func show(_ id: String) {
-        if let comment = comments.first(where: { $0.id == id }),
-           let filter, comment.version != nil, comment.version != filter {
-            self.filter = nil
+        if let comment = comments.first(where: { $0.id == id }), !shelf.shows(version: comment.version) {
+            shelf.choose(nil)
         }
         pendingFocus = id
     }
@@ -236,7 +243,7 @@ final class SongComments: ObservableObject {
 
     func post(_ text: String, at time: TimeInterval?) {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
+        guard !trimmed.isEmpty, matchOptions.isEmpty else { return }
         let key = UUID().uuidString.lowercased()
         let recording = song?.recordingID
         let lengthMs = CommentTimeRule.milliseconds(loadedDuration)
@@ -254,7 +261,8 @@ final class SongComments: ObservableObject {
         } else {
             comments.insert(SongComment(id: key, user: "you", isMine: true, hoursAgo: 0, text: trimmed, likes: 0,
                                         version: startMs == nil ? nil : playingVersion,
-                                        time: startMs.map { TimeInterval($0) / 1000 }, isFresh: true),
+                                        time: startMs.map { TimeInterval($0) / 1000 }, isFresh: true,
+                                        recordingID: startMs == nil ? nil : recording),
                             at: 0)
         }
         replyTo = nil
@@ -280,10 +288,10 @@ final class SongComments: ObservableObject {
                 return
             }
             rename(key, to: made)
-            if song == nil {
-                service.forget(item)
-                song = try? await service.song(for: item, lengthMs: lengthMs)
-                updateVersions()
+            if song == nil, let found = await service.song(madeBy: made, for: item), asked == songKey {
+                song = found
+                matchOptions = []
+                await loadVersions()
             }
         }
     }
@@ -326,24 +334,137 @@ final class SongComments: ObservableObject {
         defer { isLoading = false }
         await service.sendWaiting()
         do {
-            let found = try await service.song(for: item, lengthMs: CommentTimeRule.milliseconds(duration))
+            let match = try await service.match(for: item, lengthMs: CommentTimeRule.milliseconds(duration))
             guard !Task.isCancelled, item.id == songKey else { return }
-            song = found
-            updateVersions()
-            guard let found else { return }
-            let rows = try await service.page(song: found.songID, sort: Self.wire(sort), recording: nil, cursor: nil)
-            guard !Task.isCancelled, item.id == songKey else { return }
-            take(rows, appending: false)
+            switch match {
+            case .sure(let found):
+                try await open(found)
+            case .unclear(let options):
+                matchOptions = options
+                if let shared = match.sharedSong {
+                    try await openGeneral(song: shared)
+                }
+            case .none:
+                break
+            }
         } catch {
             guard !Task.isCancelled, item.id == songKey else { return }
             #if DEBUG
             isSample = true
-            versions = ["V1", "V2", "V3"]
-            playingVersion = "V1"
+            shelf = CommentVersionShelf(names: ["V1", "V2", "V3"], playing: 0,
+                                        lengthMs: CommentTimeRule.milliseconds(duration))
             comments = SongCommentSamples.comments(duration: duration)
+            markers = sampleMarkers()
             refreshMoments()
             #endif
         }
+    }
+
+    private func open(_ found: ResolvedSong) async throws {
+        song = found
+        matchOptions = []
+        await loadVersions()
+        let rows = try await service.page(song: found.songID, sort: Self.wire(sort), recording: nil, cursor: nil)
+        guard !Task.isCancelled, song?.songID == found.songID else { return }
+        take(rows, appending: false)
+    }
+
+    private func openGeneral(song shared: String) async throws {
+        let rows = try await service.page(song: shared, sort: Self.wire(sort), recording: nil, cursor: nil)
+        guard !Task.isCancelled, song == nil, !matchOptions.isEmpty else { return }
+        take(rows.filter { $0.recordingID == nil }, appending: false)
+    }
+
+    func link(_ option: CommentMatchOption) {
+        guard let item else { return }
+        let asked = songKey
+        matchOptions = []
+        load?.cancel()
+        load = Task { [weak self] in
+            guard let self else { return }
+            await service.link(item, to: option.song)
+            guard asked == songKey else { return }
+            isLoading = true
+            defer { isLoading = false }
+            try? await open(option.song.linked)
+        }
+    }
+
+    func refuseMatches() {
+        guard let item else { return }
+        service.refuseMatches(for: item)
+        matchOptions = []
+        comments = []
+        cursor = nil
+        refreshMoments()
+    }
+
+    func choose(_ version: String?) {
+        shelf.choose(version.flatMap { shelf.index(of: $0) })
+        loadMarkers()
+    }
+
+    func viewVersion(_ index: Int) {
+        shelf.view(index)
+        loadMarkers()
+    }
+
+    func viewVersion(named name: String) {
+        guard let index = shelf.index(of: name) else { return }
+        viewVersion(index)
+    }
+
+    func tap(_ comment: SongComment) -> CommentTimeTap {
+        guard let time = comment.time else { return .unknown }
+        return shelf.tap(version: comment.version, time: time)
+    }
+
+    func waveBars(for index: Int, count: Int) -> [Float] {
+        guard shelf.versions.indices.contains(index) else { return [] }
+        let version = shelf.versions[index]
+        return CommentWave.bars(markersMs: markers[version.name] ?? [], lengthMs: version.lengthMs, count: count)
+    }
+
+    func length(of index: Int) -> TimeInterval? {
+        guard shelf.versions.indices.contains(index), let ms = shelf.versions[index].lengthMs else { return nil }
+        return TimeInterval(ms) / 1000
+    }
+
+    private func loadVersions() async {
+        guard let song else { return }
+        let rows = (try? await service.recordings(song: song.songID)) ?? []
+        guard self.song?.songID == song.songID else { return }
+        shelf = CommentVersionShelf(recordings: rows, playingRecording: song.recordingID)
+        relabel()
+        loadMarkers()
+    }
+
+    private func loadMarkers() {
+        guard !isSample, let version = shelf.viewedVersion, let recording = version.recordingID,
+              markers[version.name] == nil else { return }
+        let name = version.name
+        Task { [weak self] in
+            guard let self, let rows = try? await service.markers(recording: recording, fromMs: nil, toMs: nil),
+                  shelf.viewedVersion?.recordingID == recording else { return }
+            markers[name] = rows.map(\.startMs)
+        }
+    }
+
+    private func sampleMarkers() -> [String: [Int]] {
+        var found: [String: [Int]] = [:]
+        for comment in comments {
+            guard let version = comment.version, let time = comment.time,
+                  let ms = CommentTimeRule.milliseconds(time) else { continue }
+            found[version, default: []].append(ms)
+        }
+        return found
+    }
+
+    private func relabel() {
+        for index in comments.indices where comments[index].recordingID != nil {
+            comments[index].version = shelf.name(of: comments[index].recordingID)
+        }
+        refreshMoments()
     }
 
     private func reloadPage() {
@@ -362,13 +483,14 @@ final class SongComments: ObservableObject {
         let now = Date()
         let made = rows.map { row -> SongComment in
             if row.liked { liked.insert(row.id) }
-            let version: String? = row.recordingID.map { $0 == song?.recordingID ? playingVersion : "Other version" }
+            let version = shelf.name(of: row.recordingID)
             return SongComment(id: row.id, user: row.shownName, isFriend: row.isFriend, isMine: row.isMine,
                                hoursAgo: CommentAge.hours(since: row.createdAt, now: now), text: row.body,
                                likes: row.likeCount - (row.liked ? 1 : 0), version: version,
                                time: row.startMs.map { TimeInterval($0) / 1000 },
                                end: row.endMs.map { TimeInterval($0) / 1000 },
-                               isDeleted: row.isDeleted, replyCount: row.replyCount, isEdited: row.edited)
+                               isDeleted: row.isDeleted, replyCount: row.replyCount, isEdited: row.edited,
+                               recordingID: row.recordingID)
         }
         let known = Set(comments.map(\.id))
         comments = appending ? comments + made.filter { !known.contains($0.id) } : made
@@ -387,10 +509,6 @@ final class SongComments: ObservableObject {
                 comments[index].replies[reply] = comments[index].replies[reply].renamed(id)
             }
         }
-    }
-
-    private func updateVersions() {
-        versions = song?.recordingID == nil ? [] : [playingVersion]
     }
 
     private static func wire(_ sort: SongCommentSort) -> CommentSort {

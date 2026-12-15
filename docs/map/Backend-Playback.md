@@ -34,7 +34,7 @@ Its types are used from: Views-NowPlaying (25), Views-Album (13), Views-Library 
 
 Declared: `Backend/Playback/AudioEnvelope.swift:3`
 
-Used by 6 files: `Backend/AudioFiles/AudioSpecs.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 1, `Backend/Playback/SongLoudness.swift` 3, `Views/NowPlaying/AppleBackdropView.swift` 1, `Views/NowPlaying/BackdropEngine.swift` 2, `Views/NowPlaying/NowPlayingProgressBars.swift` 3
+Used by 6 files: `Backend/AudioFiles/AudioSpecs.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 1, `Backend/Playback/SongLoudness.swift` 3, `Views/NowPlaying/AppleBackdropView.swift` 1, `Views/NowPlaying/BackdropEngine.swift` 2, `Views/NowPlaying/NowPlayingProgressBars.swift` 4
 
 Uses: Work
 
@@ -487,8 +487,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialReport: `Core/Models/SocialReport.swift:21`
 - UndoLink: `Core/History/HistoryModels.swift:122`
 
-### bars (2 types)
+### bars (3 types)
 
+- CommentWave: `Core/Comments/CommentVersions.swift:103`
 - ProgressBarView: `Views/NowPlaying/NowPlayingProgressBars.swift:19`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:80`
 
@@ -520,8 +521,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:29`
 - PopupBarProgressSink: `Views/NowPlaying/PopupBar.swift:128`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:68`
-- SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:357`
-- SongCommentsPane: `Views/NowPlaying/SongCommentsViews.swift:150`
+- SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:476`
+- SongCommentsPane: `Views/NowPlaying/SongCommentsViews.swift:241`
 - SongLength: `Core/Shared/SongLength.swift:20`
 - VitrineNowPlayingHost: `Vitrine/VitrineNowPlayingAdapter.swift:75`
 
@@ -541,7 +542,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
 - Shelf: `Backend/Store/Cache.swift:377`
 - ShowAllButton: `Views/History/HistoryPieces.swift:71`
-- SongComments: `Views/NowPlaying/SongComments.swift:111`
+- SongComments: `Views/NowPlaying/SongComments.swift:119`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:6`
 - StereoAudio: `Backend/Clean/CleanAudio.swift:11`
 - SwipePager: `Views/Shared/SwipePager.swift:19`
@@ -749,7 +750,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:70`
 - SearchGenres: `Views/Search/SearchGenres.swift:16`
-- SongComments: `Views/NowPlaying/SongComments.swift:136`
+- SongComments: `Views/NowPlaying/SongComments.swift:144`
 - SoundMatch: `Backend/Albums/SoundMatch.swift:247`
 - VitrineMotionLoader: `Vitrine/VitrineFullscreenPlayer.swift:56`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:20`
@@ -783,10 +784,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:9`
 - SoundMatch.Audio: `Backend/Albums/SoundMatch.swift:9`
 
-### of (15 types)
+### of (16 types)
 
 - ArtistAlbumGroup: `Views/Library/LocalArtistCatalogView.swift:19`
 - BoxRowPlace: `Views/Shared/ArtworkView.swift:6`
+- CommentMatch: `Core/Comments/CommentMatch.swift:28`
 - CommentSource: `Core/Comments/CommentWire.swift:14`
 - CoverShade: `Core/Library/AlbumOrder.swift:73`
 - DownloadFailure: `Core/Downloads/DownloadJobSnapshot.swift:7`
@@ -984,10 +986,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongLoading: `Backend/Playback/StartPlayback.swift:70`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:58`
 
-### shows (5 types)
+### shows (6 types)
 
 - ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:55`
 - BottomStack: `Core/Shared/BottomStack.swift:51`
+- CommentVersionShelf: `Core/Comments/CommentVersions.swift:88`
 - LoadingSong: `Core/Playback/PlaybackRules.swift:111`
 - LyricReload: `Core/Lyrics/LyricReload.swift:31`
 - SongLoading: `Backend/Playback/StartPlayback.swift:74`
@@ -998,10 +1001,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayerSnapshot: `Core/History/ListeningSession.swift:92`
 - SavedPlaybackSession: `Backend/Playback/PlaybackSessionStore.swift:9`
 
-### song (22 types)
+### song (23 types)
 
 - BackroomLink: `Core/Create/BackroomLink.swift:23`
-- CommentsService: `Backend/Comments/CommentsService.swift:13`
+- CommentMatchOption: `Core/Comments/CommentMatch.swift:15`
+- CommentsService: `Backend/Comments/CommentsService.swift:50`
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:35`, `Views/Shared/ExplicitBadge.swift:39`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:143`
 - LibrarySongRow: `Views/Library/LibraryHome.swift:483`
@@ -1093,7 +1097,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialRecap: `Views/Social/SocialSample.swift:96`
 - SongComment: `Views/NowPlaying/SongComments.swift:12`
 - SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:88`
-- SongCommentMoment: `Views/NowPlaying/SongComments.swift:59`
+- SongCommentMoment: `Views/NowPlaying/SongComments.swift:60`
 
 ### track (15 types)
 

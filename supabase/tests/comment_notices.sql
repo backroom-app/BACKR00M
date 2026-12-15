@@ -198,5 +198,21 @@ begin
   execute 'reset role';
   passed := array_append(passed, 'a song lists its recordings oldest first with their length and timed comments'::text);
 
+  perform set_config('request.jwt.claims', json_build_object('sub', c, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  top := public.post_comment(gen_random_uuid(), null, null, null, 'first words on this one', null, null,
+    jsonb_build_object('title', 'Local Only', 'artist', 'Artist', 'length_ms', 150000));
+  select * into r from public.comment_song(top);
+  if r.song_id is null or r.recording_id is null or r.title <> 'Local Only' or not r.sure or r.length_ms <> 150000 then
+    raise exception 'FAIL: the poster of a new song cannot find the song and recording their comment made: %', r;
+  end if;
+  execute 'reset role';
+  perform set_config('request.jwt.claims', json_build_object('sub', d, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  select count(*) into n from public.comment_song(top);
+  if n <> 0 then raise exception 'FAIL: someone else read which song another person''s comment made'; end if;
+  execute 'reset role';
+  passed := array_append(passed, 'a comment that starts a song tells its poster the song and recording it made'::text);
+
   raise notice 'ALL PASSED (%): %', cardinality(passed), array_to_string(passed, '; ');
 end $$;

@@ -125,8 +125,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:29`
 - PopupBarProgressSink: `Views/NowPlaying/PopupBar.swift:128`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:68`
-- SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:357`
-- SongCommentsPane: `Views/NowPlaying/SongCommentsViews.swift:150`
+- SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:476`
+- SongCommentsPane: `Views/NowPlaying/SongCommentsViews.swift:241`
 - SongLength: `Core/Shared/SongLength.swift:20`
 - VitrineNowPlayingHost: `Vitrine/VitrineNowPlayingAdapter.swift:75`
 
@@ -135,7 +135,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumZoomGrid: `Views/Album/AlbumZoomPush.swift:184`
 - DiscCover.Track: `Core/Artwork/DiscCover.swift:6`
 - PlaySessions: `Core/History/PlaySessions.swift:108`
-- SocialReactionRow: `Views/Social/SocialInbox.swift:256`
+- SocialReactionRow: `Views/Social/SocialInbox.swift:258`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:219`
 - SongShown: `Core/SongState/SongState.swift:39`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:128`
@@ -144,13 +144,13 @@ Names declared here that other types declare too. Check whether one of them alre
 ### endMs (3 types)
 
 - CommentRow: `Core/Comments/CommentWire.swift:83`
-- PendingComment: `Core/Comments/CommentWire.swift:214`
+- PendingComment: `Core/Comments/CommentWire.swift:211`
 - VitrineLyricLine: `Vitrine/VitrineFullscreenPlayer.swift:27`
 
 ### isLoading (4 types)
 
 - ImageStore: `Backend/Artwork/ImageStore.swift:183`
-- SongComments: `Views/NowPlaying/SongComments.swift:99`
+- SongComments: `Views/NowPlaying/SongComments.swift:100`
 - Store: `Backend/Store/Cache.swift:112`
 - VitrineMotionLoader: `Vitrine/VitrineFullscreenPlayer.swift:48`
 
@@ -179,7 +179,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:70`
 - SearchGenres: `Views/Search/SearchGenres.swift:16`
-- SongComments: `Views/NowPlaying/SongComments.swift:136`
+- SongComments: `Views/NowPlaying/SongComments.swift:144`
 - SoundMatch: `Backend/Albums/SoundMatch.swift:247`
 - VitrineMotionLoader: `Vitrine/VitrineFullscreenPlayer.swift:56`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:20`
@@ -200,8 +200,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - LyricsPane: `Views/Lyrics/LyricsPane.swift:34`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:70`
-- SongCommentRow: `Views/NowPlaying/SongCommentsViews.swift:392`
-- SongCommentsPane: `Views/NowPlaying/SongCommentsViews.swift:151`
+- SongCommentRow: `Views/NowPlaying/SongCommentsViews.swift:511`
+- SongCommentsPane: `Views/NowPlaying/SongCommentsViews.swift:242`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:133`
 - VitrineNowPlayingHost: `Vitrine/VitrineNowPlayingAdapter.swift:77`
 
@@ -222,9 +222,9 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### startMs (4 types)
 
-- CommentMarkerRow: `Core/Comments/CommentWire.swift:168`
+- CommentMarkerRow: `Core/Comments/CommentWire.swift:165`
 - CommentRow: `Core/Comments/CommentWire.swift:82`
-- PendingComment: `Core/Comments/CommentWire.swift:213`
+- PendingComment: `Core/Comments/CommentWire.swift:210`
 - VitrineLyricLine: `Vitrine/VitrineFullscreenPlayer.swift:26`
 
 ### track (15 types)

@@ -1171,12 +1171,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - LRUCache: `Core/Shared/LRUCache.swift:25`
 - SentKeys: `Core/Models/SocialReport.swift:60`
 
-### kind (17 types)
+### kind (18 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
 - AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
 - AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:83`
 - ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:12`
+- CommentNotice: `Core/Comments/CommentNotice.swift:11`
 - DownloadJobSnapshot.Failure: `Core/Downloads/DownloadJobSnapshot.swift:19`
 - InboxEvent: `Core/Models/InboxGroups.swift:9`
 - InboxGroup: `Core/Models/InboxGroups.swift:16`
@@ -1197,12 +1198,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScrobbleService: `Backend/LastFM/ScrobbleService.swift:16`
 - SpotifyClient: `Backend/Search/SpotifyClient.swift:9`
 
-### limit (9 types)
+### limit (10 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:65`
 - ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:87`
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:4`
 - CacheMisses: `Core/Shared/StoreLookup.swift:30`
+- CommentMatchMemory: `Core/Comments/CommentMatch.swift:60`
 - FreezeLog: `Debug/FreezeLog.swift:8`
 - LibraryPinList: `Core/Library/LibraryPinList.swift:36`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:23`, `Core/Library/PlayHistoryList.swift:30`
@@ -1233,7 +1235,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:70`
 - SearchGenres: `Views/Search/SearchGenres.swift:16`
-- SongComments: `Views/NowPlaying/SongComments.swift:136`
+- SongComments: `Views/NowPlaying/SongComments.swift:144`
 - SoundMatch: `Backend/Albums/SoundMatch.swift:247`
 - VitrineMotionLoader: `Vitrine/VitrineFullscreenPlayer.swift:56`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:20`
@@ -1264,11 +1266,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialNotesRow: `Views/Social/SocialView.swift:262`
 - SocialSample: `Views/Social/SocialSample.swift:254`
 
-### order (7 types)
+### order (8 types)
 
 - AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:48`
 - AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:53`
 - ArtistSectionStore: `Views/Artist/ArtistShelves.swift:6`
+- CommentMatchMemory: `Core/Comments/CommentMatch.swift:62`
 - FavoriteMove.Favorites: `Core/Library/FavoriteMove.swift:6`
 - PlaySessions: `Core/History/PlaySessions.swift:100`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:26`
@@ -1278,7 +1281,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumLookup: `Core/Library/AlbumLookup.swift:25`
 - AlbumPageDestination: `Views/Album/AlbumPageLink.swift:56`
-- CommentsService: `Backend/Comments/CommentsService.swift:30`
+- CommentsService: `Backend/Comments/CommentsService.swift:71`
 - LibraryJump: `Views/Library/LibraryJump.swift:6`
 - MeaningPages: `Views/Shared/PageSwipeLanding.swift:190`
 - MeaningSheet: `Views/Lyrics/LyricsPopovers.swift:6`
@@ -1394,7 +1397,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:83`
 - SilenceScans: `Backend/AudioFiles/SilenceScans.swift:31`
 
-### rows (21 types)
+### rows (22 types)
 
 - AlbumQuality: `Backend/Albums/AlbumQuality.swift:11`
 - AppleStoreLookup: `Backend/Search/AppleStoreLookup.swift:44`
@@ -1408,6 +1411,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:14`
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:6`
 - CatalogRegroup.PlayableEraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:22`
+- CommentNoticeSamples: `Views/Social/CommentNoticeRows.swift:71`
 - LibraryImportFile: `Core/Import/LibraryImportFile.swift:182`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:41`
@@ -1434,7 +1438,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### score (2 types)
 
 - SearchRelevance: `Backend/Search/SearchProvider.swift:352`
-- SongComment: `Views/NowPlaying/SongComments.swift:28`
+- SongComment: `Views/NowPlaying/SongComments.swift:29`
 
 ### search (9 types)
 
@@ -1471,12 +1475,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchHTTP: `Backend/Search/SearchProvider.swift:205`
 - TidalLibrary: `Core/Import/WebSession/TidalLibrary.swift:20`
 
-### shelf (4 types)
+### shelf (5 types)
 
 - AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:55`
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:27`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:6`
 - ShelfItem: `Views/Album/OnlineAlbumView.swift:279`
+- SongComments: `Views/NowPlaying/SongComments.swift:87`
 
 ### shelfAlbums (2 types)
 
@@ -1490,10 +1495,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:32`
 - MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:23`
 
-### song (22 types)
+### song (23 types)
 
 - BackroomLink: `Core/Create/BackroomLink.swift:23`
-- CommentsService: `Backend/Comments/CommentsService.swift:13`
+- CommentMatchOption: `Core/Comments/CommentMatch.swift:15`
+- CommentsService: `Backend/Comments/CommentsService.swift:50`
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:35`, `Views/Shared/ExplicitBadge.swift:39`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:143`
 - LibrarySongRow: `Views/Library/LibraryHome.swift:483`
@@ -1582,10 +1588,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SpotifyLibrary: `Core/Import/WebSession/SpotifyLibrary.swift:41`
 - WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:29`
 
-### versions (11 types)
+### versions (12 types)
 
 - AlbumVersions: `Backend/Albums/AlbumVersions.swift:14`
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:15`
+- CommentVersionShelf: `Core/Comments/CommentVersions.swift:32`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:42`
 - LibraryDuplicatePairs: `Backend/State/LibraryState.swift:804`
 - LibraryFiles: `Backend/State/LibraryState.swift:797`
@@ -1594,7 +1601,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:129`
 - MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:677`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:66`
-- SongComments: `Views/NowPlaying/SongComments.swift:86`
+- SongComments: `Views/NowPlaying/SongComments.swift:112`
 
 ### warm (4 types)
 

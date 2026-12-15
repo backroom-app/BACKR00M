@@ -216,12 +216,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppleBackdropView: `Views/NowPlaying/AppleBackdropView.swift:40`
 - ScreenMark: `Core/Support/NamedScreen.swift:80`
 
-### limit (9 types)
+### limit (10 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:65`
 - ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:87`
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:4`
 - CacheMisses: `Core/Shared/StoreLookup.swift:30`
+- CommentMatchMemory: `Core/Comments/CommentMatch.swift:60`
 - FreezeLog: `Debug/FreezeLog.swift:8`
 - LibraryPinList: `Core/Library/LibraryPinList.swift:36`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:23`, `Core/Library/PlayHistoryList.swift:30`

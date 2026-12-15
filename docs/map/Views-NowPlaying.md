@@ -1,10 +1,10 @@
 # Views-NowPlaying
 
-Folder `Backroom/Views/NowPlaying`: 37 files, 104 types, 722 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Views/NowPlaying`: 37 files, 106 types, 740 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (49), Views-Shared (44), Backend-Playback (25), Core-Models (8), Backend-State (7), Backend-Work (7), Core-Comments (7), Debug (7), Backend-Artwork (6), Views-Onboarding (6), Views-Album (5), Backend-Clean (4), Backend-Search (4), Core-Clean (4), Core-NowPlaying (4), Views-Library (4), Backend-Library (3), Views-MCUIHost (3), Backend-Settings (2), Core-Library (2), Core-Playback (2), Core-SongState (2), Views-Artist (2), App (1), Backend-AudioFiles (1), Backend-Comments (1), Backend-History (1), Backend-Lyrics (1), Backend-Support (1), Views-Lyrics (1), Vitrine (1).
+Uses types from: Core-Shared (49), Views-Shared (47), Backend-Playback (25), Core-Comments (13), Core-Models (9), Backend-State (7), Backend-Work (7), Debug (7), Backend-Artwork (6), Views-Onboarding (6), Views-Album (5), Backend-Clean (4), Backend-Search (4), Core-Clean (4), Core-NowPlaying (4), Views-Library (4), Backend-Library (3), Views-MCUIHost (3), Backend-Settings (2), Core-Library (2), Core-Playback (2), Core-SongState (2), Views-Artist (2), App (1), Backend-AudioFiles (1), Backend-Comments (1), Backend-History (1), Backend-Lyrics (1), Backend-Support (1), Views-Lyrics (1), Vitrine (1).
 
-Its types are used from: App (14), Views-MCUIHost (7), Views-Library (6), Debug (4), Views-Lyrics (2), Backend-Playback (1), Views-Album (1), Views-QueueTab (1), Views-Search (1), Views-Shared (1), Views-Stats (1).
+Its types are used from: App (14), Views-MCUIHost (7), Views-Library (6), Debug (4), Views-Lyrics (2), Backend-Playback (1), Views-Album (1), Views-QueueTab (1), Views-Search (1), Views-Shared (1), Views-Social (1), Views-Stats (1).
 
 ## Files
 
@@ -39,7 +39,7 @@ Its types are used from: App (14), Views-MCUIHost (7), Views-Library (6), Debug 
 - `Views/NowPlaying/QueueListView.swift`: LibraryState (extension), QueueHeaderOverlay, QueueHeaderOverlay (extension), QueueTab
 - `Views/NowPlaying/SharedGlassController.swift`: SharedGlassController, UIView (extension)
 - `Views/NowPlaying/SongComments.swift`: SongComment, SongCommentFocus, SongCommentMoment, SongCommentReplyTarget, SongCommentSamples, SongCommentSort, SongComments
-- `Views/NowPlaying/SongCommentsViews.swift`: SongCommentAvatar, SongCommentBubble, SongCommentBubbleLane, SongCommentCountButton, SongCommentRow, SongCommentTail, SongCommentTimeButton, SongCommentsPane, View (extension)
+- `Views/NowPlaying/SongCommentsViews.swift`: SongCommentAvatar, SongCommentBubble, SongCommentBubbleLane, SongCommentCountButton, SongCommentMatchPicker, SongCommentRow, SongCommentTail, SongCommentTimeButton, SongCommentVersionSwipe, SongCommentsPane, View (extension)
 - `Views/NowPlaying/TrackDestination.swift`: TrackDestination
 - `Views/NowPlaying/TrackInfoPopoverView.swift`: TrackInfoPopoverView
 - `Views/NowPlaying/TransitionFrameCapture.swift`: TransitionFrameCapture
@@ -1040,7 +1040,7 @@ Declared: `Views/NowPlaying/NowPlayingProgressBars.swift:179`
 
 Used by 1 files: `Views/NowPlaying/NowPlayingView.swift` 3
 
-Uses: AudioEnvelope, Design, Design.Control, Design.TextSize, Palette, PlaybackClock, ProgressBarView, ScrubSnap, SongCommentBubble, SongCommentBubbleLane, SongCommentTail, SongComments, SongLength, SongLoudness, TrailingSwipeMarker.View, WaveformBars, Work
+Uses: AudioEnvelope, Design, Design.Control, Design.TextSize, Palette, PlaybackClock, ProgressBarView, ScrubSnap, SongCommentBubble, SongCommentBubbleLane, SongCommentTail, SongCommentVersionSwipe, SongComments, SongLength, SongLoudness, TrailingSwipeMarker.View, WaveformBars, Work
 
 - `var clock: PlaybackClock` (Views/NowPlaying/NowPlayingProgressBars.swift:180)
 - `let duration: TimeInterval` (Views/NowPlaying/NowPlayingProgressBars.swift:181)
@@ -1186,7 +1186,7 @@ Declared: `Views/NowPlaying/NowPlayingProgressBars.swift:11`
 
 Used by 1 files: `Views/NowPlaying/NowPlayingView.swift` 1
 
-Uses: AudioEnvelope, Design, Design.Control, Design.TextSize, Palette, PlaybackBarRow, PlaybackClock, ScrubSnap, SongCommentBubble, SongCommentBubbleLane, SongCommentTail, SongComments, SongLength, SongLoudness, TrailingSwipeMarker.View, WaveformBars, Work
+Uses: AudioEnvelope, Design, Design.Control, Design.TextSize, Palette, PlaybackBarRow, PlaybackClock, ScrubSnap, SongCommentBubble, SongCommentBubbleLane, SongCommentTail, SongCommentVersionSwipe, SongComments, SongLength, SongLoudness, TrailingSwipeMarker.View, WaveformBars, Work
 
 - `var progress: CGFloat` (Views/NowPlaying/NowPlayingProgressBars.swift:12)
 - `var expanded: Bool` (Views/NowPlaying/NowPlayingProgressBars.swift:14)
@@ -1348,7 +1348,7 @@ Declared: `Views/NowPlaying/SongComments.swift:3`
 
 Used by 1 files: `Views/NowPlaying/SongCommentsViews.swift` 3
 
-Uses: CommentAge, CommentRow, CommentSort, CommentSource, CommentTimeRule, CommentsService, MediaItem, MusicBackend, PendingComment, ResolvedSong, SongCommentFocus, SongCommentMoment, SongCommentReplyTarget, SongCommentSamples, SongCommentSort, SongComments, Toast
+Uses: CommentAge, CommentMatchOption, CommentRow, CommentSort, CommentSource, CommentTimeRule, CommentTimeTap, CommentVersionShelf, CommentWave, CommentsService, MediaItem, MusicBackend, PendingComment, ResolvedSong, SongCommentFocus, SongCommentMoment, SongCommentReplyTarget, SongCommentSamples, SongCommentSort, SongComments, Toast
 
 - `var id: String` (Views/NowPlaying/SongComments.swift:4)
 - `var user: String` (Views/NowPlaying/SongComments.swift:5)
@@ -1365,18 +1365,19 @@ Uses: CommentAge, CommentRow, CommentSort, CommentSource, CommentTimeRule, Comme
 - `var isFresh` (Views/NowPlaying/SongComments.swift:16)
 - `var replyCount: Int?` (Views/NowPlaying/SongComments.swift:17)
 - `var isEdited` (Views/NowPlaying/SongComments.swift:18)
-- `var shownReplies: Int` (Views/NowPlaying/SongComments.swift:20)
-- `func renamed(_ newID: String) -> SongComment` (Views/NowPlaying/SongComments.swift:22)
-- `var score: Double` (Views/NowPlaying/SongComments.swift:28)
-- `var agoText: String` (Views/NowPlaying/SongComments.swift:32)
+- `var recordingID: String?` (Views/NowPlaying/SongComments.swift:19)
+- `var shownReplies: Int` (Views/NowPlaying/SongComments.swift:21)
+- `func renamed(_ newID: String) -> SongComment` (Views/NowPlaying/SongComments.swift:23)
+- `var score: Double` (Views/NowPlaying/SongComments.swift:29)
+- `var agoText: String` (Views/NowPlaying/SongComments.swift:33)
 
 ### SongCommentAvatar (struct)
 
 Declared: `Views/NowPlaying/SongCommentsViews.swift:129`
 
-Used by: no other file.
+Used by 1 files: `Views/Social/CommentNoticeRows.swift` 1
 
-Uses: Design, Design.Control, Design.Corner, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, MessageBar, Palette, PlaybackClock, SongComment, SongCommentBubble, SongCommentBubbleLane, SongCommentCountButton, SongCommentRow, SongCommentSort, SongCommentTail, SongCommentTimeButton, SongComments, SongCommentsPane, SongLength, TrailingSwipeMarker.View
+Uses: CommentMatchOption, Design, Design.Control, Design.Corner, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, MediaItem, MessageBar, PageSwipeHaptic, PageSwipeState, Palette, PlaybackClock, ResolvedSong, SongComment, SongCommentBubble, SongCommentBubbleLane, SongCommentCountButton, SongCommentMatchPicker, SongCommentRow, SongCommentSort, SongCommentTail, SongCommentTimeButton, SongCommentVersionSwipe, SongComments, SongCommentsPane, SongLength, Toast, TrailingSwipeMarker.View
 
 - `let comment: SongComment` (Views/NowPlaying/SongCommentsViews.swift:130)
 - `let side: CGFloat` (Views/NowPlaying/SongCommentsViews.swift:131)
@@ -1389,7 +1390,7 @@ Declared: `Views/NowPlaying/SongCommentsViews.swift:86`
 
 Used by 1 files: `Views/NowPlaying/NowPlayingProgressBars.swift` 1
 
-Uses: Design, Design.Control, Design.Corner, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, MessageBar, Palette, PlaybackClock, SongComment, SongCommentAvatar, SongCommentBubbleLane, SongCommentCountButton, SongCommentRow, SongCommentSort, SongCommentTail, SongCommentTimeButton, SongComments, SongCommentsPane, SongLength, TrailingSwipeMarker.View
+Uses: CommentMatchOption, Design, Design.Control, Design.Corner, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, MediaItem, MessageBar, PageSwipeHaptic, PageSwipeState, Palette, PlaybackClock, ResolvedSong, SongComment, SongCommentAvatar, SongCommentBubbleLane, SongCommentCountButton, SongCommentMatchPicker, SongCommentRow, SongCommentSort, SongCommentTail, SongCommentTimeButton, SongCommentVersionSwipe, SongComments, SongCommentsPane, SongLength, Toast, TrailingSwipeMarker.View
 
 - `let comment: SongComment` (Views/NowPlaying/SongCommentsViews.swift:87)
 - `let time: TimeInterval` (Views/NowPlaying/SongCommentsViews.swift:88)
@@ -1403,7 +1404,7 @@ Declared: `Views/NowPlaying/SongCommentsViews.swift:40`
 
 Used by 1 files: `Views/NowPlaying/NowPlayingProgressBars.swift` 1
 
-Uses: Design, Design.Control, Design.Corner, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, MessageBar, Palette, PlaybackClock, SongComment, SongCommentAvatar, SongCommentBubble, SongCommentCountButton, SongCommentRow, SongCommentSort, SongCommentTail, SongCommentTimeButton, SongComments, SongCommentsPane, SongLength, TrailingSwipeMarker.View
+Uses: CommentMatchOption, Design, Design.Control, Design.Corner, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, MediaItem, MessageBar, PageSwipeHaptic, PageSwipeState, Palette, PlaybackClock, ResolvedSong, SongComment, SongCommentAvatar, SongCommentBubble, SongCommentCountButton, SongCommentMatchPicker, SongCommentRow, SongCommentSort, SongCommentTail, SongCommentTimeButton, SongCommentVersionSwipe, SongComments, SongCommentsPane, SongLength, Toast, TrailingSwipeMarker.View
 
 - `let anchorX: CGFloat` (Views/NowPlaying/SongCommentsViews.swift:41)
 - `let top: CGFloat` (Views/NowPlaying/SongCommentsViews.swift:42)
@@ -1419,7 +1420,7 @@ Declared: `Views/NowPlaying/SongCommentsViews.swift:4`
 
 Used by 2 files: `Views/NowPlaying/NowPlayingView.swift` 2, `Views/NowPlaying/QueueListView.swift` 1
 
-Uses: Design, Design.Control, Design.Corner, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, MessageBar, Palette, PlaybackClock, SongComment, SongCommentAvatar, SongCommentBubble, SongCommentBubbleLane, SongCommentRow, SongCommentSort, SongCommentTail, SongCommentTimeButton, SongComments, SongCommentsPane, SongLength, TrailingSwipeMarker.View
+Uses: CommentMatchOption, Design, Design.Control, Design.Corner, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, MediaItem, MessageBar, PageSwipeHaptic, PageSwipeState, Palette, PlaybackClock, ResolvedSong, SongComment, SongCommentAvatar, SongCommentBubble, SongCommentBubbleLane, SongCommentMatchPicker, SongCommentRow, SongCommentSort, SongCommentTail, SongCommentTimeButton, SongCommentVersionSwipe, SongComments, SongCommentsPane, SongLength, Toast, TrailingSwipeMarker.View
 
 - `let isOn: Bool` (Views/NowPlaying/SongCommentsViews.swift:5)
 - `let action: () -> Void` (Views/NowPlaying/SongCommentsViews.swift:6)
@@ -1429,76 +1430,87 @@ Uses: Design, Design.Control, Design.Corner, Design.Space, EqualizerBars, Initia
 
 ### SongCommentFocus (struct)
 
-Declared: `Views/NowPlaying/SongComments.swift:70`
+Declared: `Views/NowPlaying/SongComments.swift:71`
 
 Used by: no other file.
 
-Uses: CommentAge, CommentRow, CommentSort, CommentSource, CommentTimeRule, CommentsService, MediaItem, MusicBackend, PendingComment, ResolvedSong, SongComment, SongCommentMoment, SongCommentReplyTarget, SongCommentSamples, SongCommentSort, SongComments, Toast
+Uses: CommentAge, CommentMatchOption, CommentRow, CommentSort, CommentSource, CommentTimeRule, CommentTimeTap, CommentVersionShelf, CommentWave, CommentsService, MediaItem, MusicBackend, PendingComment, ResolvedSong, SongComment, SongCommentMoment, SongCommentReplyTarget, SongCommentSamples, SongCommentSort, SongComments, Toast
 
-- `let id: String` (Views/NowPlaying/SongComments.swift:71)
-- `let token: Int` (Views/NowPlaying/SongComments.swift:72)
+- `let id: String` (Views/NowPlaying/SongComments.swift:72)
+- `let token: Int` (Views/NowPlaying/SongComments.swift:73)
+
+### SongCommentMatchPicker (struct)
+
+Declared: `Views/NowPlaying/SongCommentsViews.swift:154`
+
+Used by: no other file.
+
+Uses: CommentMatchOption, Design, Design.Control, Design.Corner, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, MediaItem, MessageBar, PageSwipeHaptic, PageSwipeState, Palette, PlaybackClock, ResolvedSong, SongComment, SongCommentAvatar, SongCommentBubble, SongCommentBubbleLane, SongCommentCountButton, SongCommentRow, SongCommentSort, SongCommentTail, SongCommentTimeButton, SongCommentVersionSwipe, SongComments, SongCommentsPane, SongLength, Toast, TrailingSwipeMarker.View
+
+- `var body: some View` (Views/NowPlaying/SongCommentsViews.swift:158)
+- `static func detail(_ song: ResolvedSong) -> String` (Views/NowPlaying/SongCommentsViews.swift:231)
 
 ### SongCommentMoment (struct)
 
-Declared: `Views/NowPlaying/SongComments.swift:58`
+Declared: `Views/NowPlaying/SongComments.swift:59`
 
 Used by: no other file.
 
-Uses: CommentAge, CommentRow, CommentSort, CommentSource, CommentTimeRule, CommentsService, MediaItem, MusicBackend, PendingComment, ResolvedSong, SongComment, SongCommentFocus, SongCommentReplyTarget, SongCommentSamples, SongCommentSort, SongComments, Toast
+Uses: CommentAge, CommentMatchOption, CommentRow, CommentSort, CommentSource, CommentTimeRule, CommentTimeTap, CommentVersionShelf, CommentWave, CommentsService, MediaItem, MusicBackend, PendingComment, ResolvedSong, SongComment, SongCommentFocus, SongCommentReplyTarget, SongCommentSamples, SongCommentSort, SongComments, Toast
 
-- `let time: TimeInterval` (Views/NowPlaying/SongComments.swift:59)
-- `let comment: SongComment` (Views/NowPlaying/SongComments.swift:60)
+- `let time: TimeInterval` (Views/NowPlaying/SongComments.swift:60)
+- `let comment: SongComment` (Views/NowPlaying/SongComments.swift:61)
 
 ### SongCommentReplyTarget (struct)
 
-Declared: `Views/NowPlaying/SongComments.swift:63`
+Declared: `Views/NowPlaying/SongComments.swift:64`
 
 Used by: no other file.
 
-Uses: CommentAge, CommentRow, CommentSort, CommentSource, CommentTimeRule, CommentsService, MediaItem, MusicBackend, PendingComment, ResolvedSong, SongComment, SongCommentFocus, SongCommentMoment, SongCommentSamples, SongCommentSort, SongComments, Toast
+Uses: CommentAge, CommentMatchOption, CommentRow, CommentSort, CommentSource, CommentTimeRule, CommentTimeTap, CommentVersionShelf, CommentWave, CommentsService, MediaItem, MusicBackend, PendingComment, ResolvedSong, SongComment, SongCommentFocus, SongCommentMoment, SongCommentSamples, SongCommentSort, SongComments, Toast
 
-- `let parentID: String` (Views/NowPlaying/SongComments.swift:64)
-- `let replyID: String` (Views/NowPlaying/SongComments.swift:65)
-- `let user: String` (Views/NowPlaying/SongComments.swift:66)
-- `let isMine: Bool` (Views/NowPlaying/SongComments.swift:67)
+- `let parentID: String` (Views/NowPlaying/SongComments.swift:65)
+- `let replyID: String` (Views/NowPlaying/SongComments.swift:66)
+- `let user: String` (Views/NowPlaying/SongComments.swift:67)
+- `let isMine: Bool` (Views/NowPlaying/SongComments.swift:68)
 
 ### SongCommentRow (struct)
 
-Declared: `Views/NowPlaying/SongCommentsViews.swift:387`
+Declared: `Views/NowPlaying/SongCommentsViews.swift:506`
 
 Used by: no other file.
 
-Uses: Design, Design.Control, Design.Corner, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, MessageBar, Palette, PlaybackClock, SongComment, SongCommentAvatar, SongCommentBubble, SongCommentBubbleLane, SongCommentCountButton, SongCommentSort, SongCommentTail, SongCommentTimeButton, SongComments, SongCommentsPane, SongLength, TrailingSwipeMarker.View
+Uses: CommentMatchOption, Design, Design.Control, Design.Corner, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, MediaItem, MessageBar, PageSwipeHaptic, PageSwipeState, Palette, PlaybackClock, ResolvedSong, SongComment, SongCommentAvatar, SongCommentBubble, SongCommentBubbleLane, SongCommentCountButton, SongCommentMatchPicker, SongCommentSort, SongCommentTail, SongCommentTimeButton, SongCommentVersionSwipe, SongComments, SongCommentsPane, SongLength, Toast, TrailingSwipeMarker.View
 
-- `let comment: SongComment` (Views/NowPlaying/SongCommentsViews.swift:388)
-- `let parentID: String` (Views/NowPlaying/SongCommentsViews.swift:389)
-- `let isReply: Bool` (Views/NowPlaying/SongCommentsViews.swift:390)
-- `let flashToken: Int` (Views/NowPlaying/SongCommentsViews.swift:391)
-- `var onSeek: (TimeInterval) -> Void` (Views/NowPlaying/SongCommentsViews.swift:392)
-- `var body: some View` (Views/NowPlaying/SongCommentsViews.swift:403)
+- `let comment: SongComment` (Views/NowPlaying/SongCommentsViews.swift:507)
+- `let parentID: String` (Views/NowPlaying/SongCommentsViews.swift:508)
+- `let isReply: Bool` (Views/NowPlaying/SongCommentsViews.swift:509)
+- `let flashToken: Int` (Views/NowPlaying/SongCommentsViews.swift:510)
+- `var onSeek: (TimeInterval) -> Void` (Views/NowPlaying/SongCommentsViews.swift:511)
+- `var body: some View` (Views/NowPlaying/SongCommentsViews.swift:522)
 
 ### SongCommentSamples (enum)
 
-Declared: `Views/NowPlaying/SongComments.swift:429`
+Declared: `Views/NowPlaying/SongComments.swift:547`
 
 Used by: no other file.
 
-Uses: CommentAge, CommentRow, CommentSort, CommentSource, CommentTimeRule, CommentsService, MediaItem, MusicBackend, PendingComment, ResolvedSong, SongComment, SongCommentFocus, SongCommentMoment, SongCommentReplyTarget, SongCommentSort, SongComments, Toast
+Uses: CommentAge, CommentMatchOption, CommentRow, CommentSort, CommentSource, CommentTimeRule, CommentTimeTap, CommentVersionShelf, CommentWave, CommentsService, MediaItem, MusicBackend, PendingComment, ResolvedSong, SongComment, SongCommentFocus, SongCommentMoment, SongCommentReplyTarget, SongCommentSort, SongComments, Toast
 
-- `static func comments(duration: TimeInterval) -> [SongComment]` (Views/NowPlaying/SongComments.swift:430)
+- `static func comments(duration: TimeInterval) -> [SongComment]` (Views/NowPlaying/SongComments.swift:548)
 
 ### SongCommentSort (enum)
 
-Declared: `Views/NowPlaying/SongComments.swift:43`
+Declared: `Views/NowPlaying/SongComments.swift:44`
 
 Used by 1 files: `Views/NowPlaying/SongCommentsViews.swift` 1
 
-Uses: CommentAge, CommentRow, CommentSort, CommentSource, CommentTimeRule, CommentsService, MediaItem, MusicBackend, PendingComment, ResolvedSong, SongComment, SongCommentFocus, SongCommentMoment, SongCommentReplyTarget, SongCommentSamples, SongComments, Toast
+Uses: CommentAge, CommentMatchOption, CommentRow, CommentSort, CommentSource, CommentTimeRule, CommentTimeTap, CommentVersionShelf, CommentWave, CommentsService, MediaItem, MusicBackend, PendingComment, ResolvedSong, SongComment, SongCommentFocus, SongCommentMoment, SongCommentReplyTarget, SongCommentSamples, SongComments, Toast
 
 Cases: top, newest, friends, timeline
 
-- `var id: String` (Views/NowPlaying/SongComments.swift:46)
-- `var title: String` (Views/NowPlaying/SongComments.swift:48)
+- `var id: String` (Views/NowPlaying/SongComments.swift:47)
+- `var title: String` (Views/NowPlaying/SongComments.swift:49)
 
 ### SongCommentTail (struct)
 
@@ -1506,74 +1518,98 @@ Declared: `Views/NowPlaying/SongCommentsViews.swift:70`
 
 Used by 1 files: `Views/NowPlaying/NowPlayingProgressBars.swift` 1
 
-Uses: Design, Design.Control, Design.Corner, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, MessageBar, Palette, PlaybackClock, SongComment, SongCommentAvatar, SongCommentBubble, SongCommentBubbleLane, SongCommentCountButton, SongCommentRow, SongCommentSort, SongCommentTimeButton, SongComments, SongCommentsPane, SongLength, TrailingSwipeMarker.View
+Uses: CommentMatchOption, Design, Design.Control, Design.Corner, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, MediaItem, MessageBar, PageSwipeHaptic, PageSwipeState, Palette, PlaybackClock, ResolvedSong, SongComment, SongCommentAvatar, SongCommentBubble, SongCommentBubbleLane, SongCommentCountButton, SongCommentMatchPicker, SongCommentRow, SongCommentSort, SongCommentTimeButton, SongCommentVersionSwipe, SongComments, SongCommentsPane, SongLength, Toast, TrailingSwipeMarker.View
 
 - `func path(in rect: CGRect) -> Path` (Views/NowPlaying/SongCommentsViews.swift:71)
 
 ### SongCommentTimeButton (struct)
 
-Declared: `Views/NowPlaying/SongCommentsViews.swift:356`
+Declared: `Views/NowPlaying/SongCommentsViews.swift:475`
 
 Used by: no other file.
 
-Uses: Design, Design.Control, Design.Corner, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, MessageBar, Palette, PlaybackClock, SongComment, SongCommentAvatar, SongCommentBubble, SongCommentBubbleLane, SongCommentCountButton, SongCommentRow, SongCommentSort, SongCommentTail, SongComments, SongCommentsPane, SongLength, TrailingSwipeMarker.View
+Uses: CommentMatchOption, Design, Design.Control, Design.Corner, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, MediaItem, MessageBar, PageSwipeHaptic, PageSwipeState, Palette, PlaybackClock, ResolvedSong, SongComment, SongCommentAvatar, SongCommentBubble, SongCommentBubbleLane, SongCommentCountButton, SongCommentMatchPicker, SongCommentRow, SongCommentSort, SongCommentTail, SongCommentVersionSwipe, SongComments, SongCommentsPane, SongLength, Toast, TrailingSwipeMarker.View
 
-- `var clock: PlaybackClock` (Views/NowPlaying/SongCommentsViews.swift:357)
-- `let version: String` (Views/NowPlaying/SongCommentsViews.swift:358)
-- `var attached: TimeInterval?` (Views/NowPlaying/SongCommentsViews.swift:359)
-- `var body: some View` (Views/NowPlaying/SongCommentsViews.swift:361)
+- `var clock: PlaybackClock` (Views/NowPlaying/SongCommentsViews.swift:476)
+- `let version: String` (Views/NowPlaying/SongCommentsViews.swift:477)
+- `var attached: TimeInterval?` (Views/NowPlaying/SongCommentsViews.swift:478)
+- `var body: some View` (Views/NowPlaying/SongCommentsViews.swift:480)
+
+### SongCommentVersionSwipe (enum)
+
+Declared: `Views/NowPlaying/SongCommentsViews.swift:150`
+
+Used by 1 files: `Views/NowPlaying/NowPlayingProgressBars.swift` 1
+
+Uses: CommentMatchOption, Design, Design.Control, Design.Corner, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, MediaItem, MessageBar, PageSwipeHaptic, PageSwipeState, Palette, PlaybackClock, ResolvedSong, SongComment, SongCommentAvatar, SongCommentBubble, SongCommentBubbleLane, SongCommentCountButton, SongCommentMatchPicker, SongCommentRow, SongCommentSort, SongCommentTail, SongCommentTimeButton, SongComments, SongCommentsPane, SongLength, Toast, TrailingSwipeMarker.View
+
+- `static let state` (Views/NowPlaying/SongCommentsViews.swift:151)
 
 ### SongComments (class)
 
-Declared: `Views/NowPlaying/SongComments.swift:76`
+Declared: `Views/NowPlaying/SongComments.swift:77`
 
-Used by 4 files: `Views/NowPlaying/LNPopupSkipInstaller.swift` 3, `Views/NowPlaying/NowPlayingProgressBars.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 9, `Views/NowPlaying/SongCommentsViews.swift` 3
+Used by 4 files: `Views/NowPlaying/LNPopupSkipInstaller.swift` 3, `Views/NowPlaying/NowPlayingProgressBars.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 9, `Views/NowPlaying/SongCommentsViews.swift` 4
 
-Uses: CommentAge, CommentRow, CommentSort, CommentSource, CommentTimeRule, CommentsService, MediaItem, MusicBackend, PendingComment, ResolvedSong, SongComment, SongCommentFocus, SongCommentMoment, SongCommentReplyTarget, SongCommentSamples, SongCommentSort, Toast
+Uses: CommentAge, CommentMatchOption, CommentRow, CommentSort, CommentSource, CommentTimeRule, CommentTimeTap, CommentVersionShelf, CommentWave, CommentsService, MediaItem, MusicBackend, PendingComment, ResolvedSong, SongComment, SongCommentFocus, SongCommentMoment, SongCommentReplyTarget, SongCommentSamples, SongCommentSort, Toast
 
-- `static let shared` (Views/NowPlaying/SongComments.swift:77)
-- `nonisolated static let enabled` (Views/NowPlaying/SongComments.swift:79)
-- `nonisolated static let enabled` (Views/NowPlaying/SongComments.swift:81)
-- `static let popularLikes` (Views/NowPlaying/SongComments.swift:83)
-- `static let momentLength: TimeInterval` (Views/NowPlaying/SongComments.swift:84)
-- `private(set) var versions: [String]` (Views/NowPlaying/SongComments.swift:86)
-- `private(set) var playingVersion` (Views/NowPlaying/SongComments.swift:87)
+- `static let shared` (Views/NowPlaying/SongComments.swift:78)
+- `nonisolated static let enabled` (Views/NowPlaying/SongComments.swift:80)
+- `nonisolated static let enabled` (Views/NowPlaying/SongComments.swift:82)
+- `static let popularLikes` (Views/NowPlaying/SongComments.swift:84)
+- `static let momentLength: TimeInterval` (Views/NowPlaying/SongComments.swift:85)
+- `private(set) var shelf` (Views/NowPlaying/SongComments.swift:87)
 - `private(set) var comments: [SongComment]` (Views/NowPlaying/SongComments.swift:88)
 - `private(set) var moments: [SongCommentMoment]` (Views/NowPlaying/SongComments.swift:89)
 - `private(set) var liked: Set<String>` (Views/NowPlaying/SongComments.swift:90)
-- `var filter: String?` (Views/NowPlaying/SongComments.swift:91)
-- `var sort: SongCommentSort` (Views/NowPlaying/SongComments.swift:92)
-- `var expanded: Set<String>` (Views/NowPlaying/SongComments.swift:95)
-- `var replyTo: SongCommentReplyTarget?` (Views/NowPlaying/SongComments.swift:96)
-- `private(set) var focus: SongCommentFocus?` (Views/NowPlaying/SongComments.swift:97)
-- `private(set) var pendingFocus: String?` (Views/NowPlaying/SongComments.swift:98)
-- `private(set) var isLoading` (Views/NowPlaying/SongComments.swift:99)
-- `var count: Int` (Views/NowPlaying/SongComments.swift:111)
-- `var shown: [SongComment]` (Views/NowPlaying/SongComments.swift:115)
-- `func load(songKey: String, duration: TimeInterval)` (Views/NowPlaying/SongComments.swift:136)
-- `func loadMore(after id: String)` (Views/NowPlaying/SongComments.swift:162)
-- `func moment(at time: TimeInterval) -> SongCommentMoment?` (Views/NowPlaying/SongComments.swift:175)
-- `func likes(of comment: SongComment) -> Int` (Views/NowPlaying/SongComments.swift:179)
-- `func toggleLike(_ id: String)` (Views/NowPlaying/SongComments.swift:183)
-- `func toggleReplies(_ id: String)` (Views/NowPlaying/SongComments.swift:198)
-- `func reply(to comment: SongComment, parentID: String)` (Views/NowPlaying/SongComments.swift:219)
-- `func show(_ id: String)` (Views/NowPlaying/SongComments.swift:223)
-- `func takePendingFocus()` (Views/NowPlaying/SongComments.swift:231)
-- `func post(_ text: String, at time: TimeInterval?)` (Views/NowPlaying/SongComments.swift:237)
-- `func delete(_ id: String)` (Views/NowPlaying/SongComments.swift:291)
-- `func report(_ id: String)` (Views/NowPlaying/SongComments.swift:308)
+- `private(set) var matchOptions: [CommentMatchOption]` (Views/NowPlaying/SongComments.swift:91)
+- `private(set) var markers: [String: [Int]]` (Views/NowPlaying/SongComments.swift:92)
+- `var sort: SongCommentSort` (Views/NowPlaying/SongComments.swift:93)
+- `var expanded: Set<String>` (Views/NowPlaying/SongComments.swift:96)
+- `var replyTo: SongCommentReplyTarget?` (Views/NowPlaying/SongComments.swift:97)
+- `private(set) var focus: SongCommentFocus?` (Views/NowPlaying/SongComments.swift:98)
+- `private(set) var pendingFocus: String?` (Views/NowPlaying/SongComments.swift:99)
+- `private(set) var isLoading` (Views/NowPlaying/SongComments.swift:100)
+- `var versions: [String]` (Views/NowPlaying/SongComments.swift:112)
+- `var playingVersion: String` (Views/NowPlaying/SongComments.swift:113)
+- `var filter: String?` (Views/NowPlaying/SongComments.swift:114)
+- `var viewedVersion: String?` (Views/NowPlaying/SongComments.swift:115)
+- `var localLength: TimeInterval` (Views/NowPlaying/SongComments.swift:116)
+- `var localItem: MediaItem?` (Views/NowPlaying/SongComments.swift:117)
+- `var count: Int` (Views/NowPlaying/SongComments.swift:119)
+- `var shown: [SongComment]` (Views/NowPlaying/SongComments.swift:123)
+- `func load(songKey: String, duration: TimeInterval)` (Views/NowPlaying/SongComments.swift:144)
+- `func loadMore(after id: String)` (Views/NowPlaying/SongComments.swift:170)
+- `func moment(at time: TimeInterval) -> SongCommentMoment?` (Views/NowPlaying/SongComments.swift:183)
+- `func likes(of comment: SongComment) -> Int` (Views/NowPlaying/SongComments.swift:187)
+- `func toggleLike(_ id: String)` (Views/NowPlaying/SongComments.swift:191)
+- `func toggleReplies(_ id: String)` (Views/NowPlaying/SongComments.swift:206)
+- `func reply(to comment: SongComment, parentID: String)` (Views/NowPlaying/SongComments.swift:227)
+- `func show(_ id: String)` (Views/NowPlaying/SongComments.swift:231)
+- `func takePendingFocus()` (Views/NowPlaying/SongComments.swift:238)
+- `func post(_ text: String, at time: TimeInterval?)` (Views/NowPlaying/SongComments.swift:244)
+- `func delete(_ id: String)` (Views/NowPlaying/SongComments.swift:299)
+- `func report(_ id: String)` (Views/NowPlaying/SongComments.swift:316)
+- `func link(_ option: CommentMatchOption)` (Views/NowPlaying/SongComments.swift:378)
+- `func refuseMatches()` (Views/NowPlaying/SongComments.swift:393)
+- `func choose(_ version: String?)` (Views/NowPlaying/SongComments.swift:402)
+- `func viewVersion(_ index: Int)` (Views/NowPlaying/SongComments.swift:407)
+- `func viewVersion(named name: String)` (Views/NowPlaying/SongComments.swift:412)
+- `func tap(_ comment: SongComment) -> CommentTimeTap` (Views/NowPlaying/SongComments.swift:417)
+- `func waveBars(for index: Int, count: Int) -> [Float]` (Views/NowPlaying/SongComments.swift:422)
+- `func length(of index: Int) -> TimeInterval?` (Views/NowPlaying/SongComments.swift:428)
 
 ### SongCommentsPane (struct)
 
-Declared: `Views/NowPlaying/SongCommentsViews.swift:149`
+Declared: `Views/NowPlaying/SongCommentsViews.swift:240`
 
 Used by 1 files: `Views/NowPlaying/QueueListView.swift` 1
 
-Uses: Design, Design.Control, Design.Corner, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, MessageBar, Palette, PlaybackClock, SongComment, SongCommentAvatar, SongCommentBubble, SongCommentBubbleLane, SongCommentCountButton, SongCommentRow, SongCommentSort, SongCommentTail, SongCommentTimeButton, SongComments, SongLength, TrailingSwipeMarker.View
+Uses: CommentMatchOption, Design, Design.Control, Design.Corner, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, MediaItem, MessageBar, PageSwipeHaptic, PageSwipeState, Palette, PlaybackClock, ResolvedSong, SongComment, SongCommentAvatar, SongCommentBubble, SongCommentBubbleLane, SongCommentCountButton, SongCommentMatchPicker, SongCommentRow, SongCommentSort, SongCommentTail, SongCommentTimeButton, SongCommentVersionSwipe, SongComments, SongLength, Toast, TrailingSwipeMarker.View
 
-- `let clock: PlaybackClock` (Views/NowPlaying/SongCommentsViews.swift:150)
-- `var onSeek: (TimeInterval) -> Void` (Views/NowPlaying/SongCommentsViews.swift:151)
-- `var body: some View` (Views/NowPlaying/SongCommentsViews.swift:167)
+- `let clock: PlaybackClock` (Views/NowPlaying/SongCommentsViews.swift:241)
+- `var onSeek: (TimeInterval) -> Void` (Views/NowPlaying/SongCommentsViews.swift:242)
+- `var body: some View` (Views/NowPlaying/SongCommentsViews.swift:258)
 
 ### SpeedPitchMenuContent (struct)
 
@@ -1745,7 +1781,7 @@ Extended in: `Views/NowPlaying/SharedGlassController.swift:1152`
 
 ### View (a system type)
 
-Extended in: `Views/NowPlaying/PressStyles.swift:57`, `Views/NowPlaying/SongCommentsViews.swift:599`, `Views/NowPlaying/TransitionVisibility.swift:18`, `Views/NowPlaying/UpNextList.swift:189`
+Extended in: `Views/NowPlaying/PressStyles.swift:57`, `Views/NowPlaying/SongCommentsViews.swift:730`, `Views/NowPlaying/TransitionVisibility.swift:18`, `Views/NowPlaying/UpNextList.swift:189`
 
 - `func playerGlass<S: Shape>(in shape: S, on: Bool = false) -> some View` (Views/NowPlaying/PressStyles.swift:58)
 - `func playerGlyph<S: Shape>(in shape: S) -> some View` (Views/NowPlaying/PressStyles.swift:62)
@@ -1848,8 +1884,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SwipePager: `Views/Shared/SwipePager.swift:25`
 - Work: `Backend/Work/Work.swift:72`, `Backend/Work/Work.swift:81`
 
-### bars (2 types)
+### bars (3 types)
 
+- CommentWave: `Core/Comments/CommentVersions.swift:103`
 - ProgressBarView: `Views/NowPlaying/NowPlayingProgressBars.swift:19`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:80`
 
@@ -1906,6 +1943,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - TapMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:156`
 - TapMenuButton.Coordinator: `Views/NowPlaying/PlaybackMenuContent.swift:188`
 
+### choose (4 types)
+
+- AlbumHeaderLayout: `Core/Album/AlbumHeaderLayout.swift:7`
+- CommentVersionShelf: `Core/Comments/CommentVersions.swift:78`
+- OwnAvatar: `Backend/Create/OwnAvatar.swift:28`
+- SongComments: `Views/NowPlaying/SongComments.swift:402`
+
 ### clock (10 types)
 
 - LyricsPane: `Views/Lyrics/LyricsPane.swift:33`
@@ -1914,8 +1958,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:29`
 - PopupBarProgressSink: `Views/NowPlaying/PopupBar.swift:128`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:68`
-- SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:357`
-- SongCommentsPane: `Views/NowPlaying/SongCommentsViews.swift:150`
+- SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:476`
+- SongCommentsPane: `Views/NowPlaying/SongCommentsViews.swift:241`
 - SongLength: `Core/Shared/SongLength.swift:20`
 - VitrineNowPlayingHost: `Vitrine/VitrineNowPlayingAdapter.swift:75`
 
@@ -1939,8 +1983,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - SongCommentAvatar: `Views/NowPlaying/SongCommentsViews.swift:130`
 - SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:87`
-- SongCommentMoment: `Views/NowPlaying/SongComments.swift:60`
-- SongCommentRow: `Views/NowPlaying/SongCommentsViews.swift:388`
+- SongCommentMoment: `Views/NowPlaying/SongComments.swift:61`
+- SongCommentRow: `Views/NowPlaying/SongCommentsViews.swift:507`
 
 ### commentWaveExpandedHeight (2 types)
 
@@ -1954,7 +1998,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### comments (2 types)
 
-- SongCommentSamples: `Views/NowPlaying/SongComments.swift:430`
+- SongCommentSamples: `Views/NowPlaying/SongComments.swift:548`
 - SongComments: `Views/NowPlaying/SongComments.swift:88`
 
 ### commit (3 types)
@@ -1979,7 +2023,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
 - Shelf: `Backend/Store/Cache.swift:377`
 - ShowAllButton: `Views/History/HistoryPieces.swift:71`
-- SongComments: `Views/NowPlaying/SongComments.swift:111`
+- SongComments: `Views/NowPlaying/SongComments.swift:119`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:6`
 - StereoAudio: `Backend/Clean/CleanAudio.swift:11`
 - SwipePager: `Views/Shared/SwipePager.swift:19`
@@ -2019,11 +2063,27 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### delete (5 types)
 
-- CommentsService: `Backend/Comments/CommentsService.swift:75`
+- CommentsService: `Backend/Comments/CommentsService.swift:116`
 - KeychainStore: `Backend/Support/KeychainStore.swift:142`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:38`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:58`
-- SongComments: `Views/NowPlaying/SongComments.swift:291`
+- SongComments: `Views/NowPlaying/SongComments.swift:299`
+
+### detail (13 types)
+
+- ActivityItem: `Backend/Support/WorkActivity.swift:35`
+- ActivityRow: `Backend/Support/WorkActivity.swift:206`
+- ActivityScan: `Backend/Support/WorkActivity.swift:61`
+- AlbumQuality.Row: `Backend/Albums/AlbumQuality.swift:7`
+- DuplicateText: `Views/QueueTab/DuplicatesView.swift:9`
+- HistorySongLine: `Views/History/HistorySongSection.swift:5`
+- HistorySongRow: `Views/History/HistoryPieces.swift:6`
+- OperationText: `Core/History/OperationText.swift:91`
+- PictureCardLook: `Views/Shared/PictureCardLooks.swift:10`
+- SocialSign: `Views/Social/SocialSample.swift:89`
+- SongCommentMatchPicker: `Views/NowPlaying/SongCommentsViews.swift:231`
+- StatsRow: `Views/Shared/StatsLook.swift:66`
+- WeeklyRecapData.Sign: `Core/Stats/WeeklyRecapData.swift:25`
 
 ### diameter (2 types)
 
@@ -2064,7 +2124,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LaunchHooks: `Debug/LaunchHooks.swift:17`
 - MiniBarTipAnchor: `Views/Onboarding/Tips.swift:388`
 - NativeMiniPlayerAccessory: `Views/NowPlaying/NativeNowPlaying.swift:106`
-- SongComments: `Views/NowPlaying/SongComments.swift:79`, `Views/NowPlaying/SongComments.swift:81`
+- SongComments: `Views/NowPlaying/SongComments.swift:80`, `Views/NowPlaying/SongComments.swift:82`
 - SwipePager: `Views/Shared/SwipePager.swift:22`
 - TransitionFrameCapture: `Views/NowPlaying/TransitionFrameCapture.swift:17`
 
@@ -2088,7 +2148,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySongSection: `Views/History/HistorySongSection.swift:34`
 - ProgressBarView: `Views/NowPlaying/NowPlayingProgressBars.swift:14`
 - ShowAllButton: `Views/History/HistoryPieces.swift:72`
-- SongComments: `Views/NowPlaying/SongComments.swift:95`
+- SongComments: `Views/NowPlaying/SongComments.swift:96`
 
 ### fallbackName (4 types)
 
@@ -2103,16 +2163,17 @@ Names declared here that other types declare too. Check whether one of them alre
 - DotMenuButton.Coordinator: `Views/NowPlaying/PlaybackMenuContent.swift:111`
 - PlayerDotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:204`
 
-### filter (2 types)
+### filter (3 types)
 
+- CommentVersionShelf: `Core/Comments/CommentVersions.swift:35`
 - PlaySessions: `Core/History/PlaySessions.swift:91`
-- SongComments: `Views/NowPlaying/SongComments.swift:91`
+- SongComments: `Views/NowPlaying/SongComments.swift:114`
 
 ### finish (10 types)
 
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:39`
 - CleanRun: `Core/Clean/CleanRun.swift:135`
-- CommentOutbox: `Core/Comments/CommentWire.swift:261`
+- CommentOutbox: `Core/Comments/CommentWire.swift:258`
 - FrameDriver: `Views/Shared/SwipePager.swift:373`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:94`
 - NativeMorphDriver: `Views/NowPlaying/NativeMorphDriver.swift:587`
@@ -2222,7 +2283,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### isLoading (4 types)
 
 - ImageStore: `Backend/Artwork/ImageStore.swift:183`
-- SongComments: `Views/NowPlaying/SongComments.swift:99`
+- SongComments: `Views/NowPlaying/SongComments.swift:100`
 - Store: `Backend/Store/Cache.swift:112`
 - VitrineMotionLoader: `Vitrine/VitrineFullscreenPlayer.swift:48`
 
@@ -2231,7 +2292,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentReplyRow: `Core/Comments/CommentWire.swift:122`
 - CommentRow: `Core/Comments/CommentWire.swift:89`
 - SongComment: `Views/NowPlaying/SongComments.swift:7`
-- SongCommentReplyTarget: `Views/NowPlaying/SongComments.swift:67`
+- SongCommentReplyTarget: `Views/NowPlaying/SongComments.swift:68`
 
 ### isOn (5 types)
 
@@ -2302,6 +2363,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - GlassMorph: `Views/NowPlaying/GlassMorph.swift:144`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:20`
 
+### length (5 types)
+
+- CleanPrint: `Core/Clean/CleanPrint.swift:9`
+- PageSwipeShift: `Views/Shared/SwipePager.swift:257`
+- SocialGhost: `Views/Social/SocialProfile.swift:289`
+- SongComments: `Views/NowPlaying/SongComments.swift:428`
+- SongShown: `Core/SongState/SongState.swift:36`
+
 ### liked (3 types)
 
 - CommentReplyRow: `Core/Comments/CommentWire.swift:121`
@@ -2312,8 +2381,22 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - SongComment: `Views/NowPlaying/SongComments.swift:10`
 - SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:89`
-- SongComments: `Views/NowPlaying/SongComments.swift:179`
+- SongComments: `Views/NowPlaying/SongComments.swift:187`
 - SoundCloudLibrary: `Core/Import/WebSession/SoundCloudLibrary.swift:79`
+
+### link (11 types)
+
+- BackroomCodeCard: `Views/Social/SocialProfileCode.swift:31`
+- BackroomCodeSheetBody: `Views/Social/SocialProfileCode.swift:98`
+- CommentsService: `Backend/Comments/CommentsService.swift:34`
+- LegalDoc: `Views/Settings/LegalView.swift:18`
+- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:150`
+- SheetSpike: `Debug/LaunchHooks.swift:400`
+- SocialLinkBar: `Views/Social/SocialProfileCode.swift:182`
+- SocialProfileCodeCard: `Views/Social/SocialProfileCode.swift:71`
+- SongCodeCard: `Views/Social/SongShareSheet.swift:217`
+- SongComments: `Views/NowPlaying/SongComments.swift:378`
+- WikipediaText: `Core/Search/DescriptionSource.swift:7`
 
 ### load (17 types)
 
@@ -2330,7 +2413,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:70`
 - SearchGenres: `Views/Search/SearchGenres.swift:16`
-- SongComments: `Views/NowPlaying/SongComments.swift:136`
+- SongComments: `Views/NowPlaying/SongComments.swift:144`
 - SoundMatch: `Backend/Albums/SoundMatch.swift:247`
 - VitrineMotionLoader: `Vitrine/VitrineFullscreenPlayer.swift:56`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:20`
@@ -2358,6 +2441,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - PopoverStepButtonStyle: `Views/Shared/ArrowPopover.swift:27`
 - SocialMoveLabel: `Views/Social/SocialProfile.swift:764`
 - SolidGlassButtonStyle: `Views/Shared/UniversalButton.swift:16`
+
+### markers (2 types)
+
+- CommentsService: `Backend/Comments/CommentsService.swift:82`
+- SongComments: `Views/NowPlaying/SongComments.swift:92`
 
 ### minimized (2 types)
 
@@ -2462,8 +2550,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - LyricsPane: `Views/Lyrics/LyricsPane.swift:34`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:70`
-- SongCommentRow: `Views/NowPlaying/SongCommentsViews.swift:392`
-- SongCommentsPane: `Views/NowPlaying/SongCommentsViews.swift:151`
+- SongCommentRow: `Views/NowPlaying/SongCommentsViews.swift:511`
+- SongCommentsPane: `Views/NowPlaying/SongCommentsViews.swift:242`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:133`
 - VitrineNowPlayingHost: `Vitrine/VitrineNowPlayingAdapter.swift:77`
 
@@ -2495,7 +2583,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumLookup: `Core/Library/AlbumLookup.swift:25`
 - AlbumPageDestination: `Views/Album/AlbumPageLink.swift:56`
-- CommentsService: `Backend/Comments/CommentsService.swift:30`
+- CommentsService: `Backend/Comments/CommentsService.swift:71`
 - LibraryJump: `Views/Library/LibraryJump.swift:6`
 - MeaningPages: `Views/Shared/PageSwipeLanding.swift:190`
 - MeaningSheet: `Views/Lyrics/LyricsPopovers.swift:6`
@@ -2509,9 +2597,9 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### parentID (3 types)
 
-- PendingComment: `Core/Comments/CommentWire.swift:211`
-- SongCommentReplyTarget: `Views/NowPlaying/SongComments.swift:64`
-- SongCommentRow: `Views/NowPlaying/SongCommentsViews.swift:389`
+- PendingComment: `Core/Comments/CommentWire.swift:208`
+- SongCommentReplyTarget: `Views/NowPlaying/SongComments.swift:65`
+- SongCommentRow: `Views/NowPlaying/SongCommentsViews.swift:508`
 
 ### path (10 types)
 
@@ -2571,8 +2659,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### post (2 types)
 
-- CommentsService: `Backend/Comments/CommentsService.swift:47`
-- SongComments: `Views/NowPlaying/SongComments.swift:237`
+- CommentsService: `Backend/Comments/CommentsService.swift:88`
+- SongComments: `Views/NowPlaying/SongComments.swift:244`
 
 ### prepare (7 types)
 
@@ -2655,15 +2743,29 @@ Names declared here that other types declare too. Check whether one of them alre
 - Work.Lane: `Backend/Work/Work.swift:56`
 - YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:180`
 
+### recordingID (6 types)
+
+- CommentRecording: `Core/Comments/CommentVersions.swift:4`
+- CommentRow: `Core/Comments/CommentWire.swift:81`
+- CommentVersion: `Core/Comments/CommentVersions.swift:18`
+- PendingComment: `Core/Comments/CommentWire.swift:207`
+- ResolvedSong: `Core/Comments/CommentWire.swift:142`
+- SongComment: `Views/NowPlaying/SongComments.swift:19`
+
+### refuseMatches (2 types)
+
+- CommentsService: `Backend/Comments/CommentsService.swift:45`
+- SongComments: `Views/NowPlaying/SongComments.swift:393`
+
 ### renamed (3 types)
 
 - LibraryState: `Backend/State/LibraryState.swift:272`
-- SongComment: `Views/NowPlaying/SongComments.swift:22`
+- SongComment: `Views/NowPlaying/SongComments.swift:23`
 - VersionComparison: `Backend/History/PlaylistDiff.swift:70`
 
 ### replies (2 types)
 
-- CommentsService: `Backend/Comments/CommentsService.swift:37`
+- CommentsService: `Backend/Comments/CommentsService.swift:78`
 - SongComment: `Views/NowPlaying/SongComments.swift:14`
 
 ### replyCount (2 types)
@@ -2673,12 +2775,12 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### report (6 types)
 
-- CommentsService: `Backend/Comments/CommentsService.swift:65`
+- CommentsService: `Backend/Comments/CommentsService.swift:106`
 - CreateService: `Backend/Create/CreateService.swift:484`
 - PlainReason: `Core/Playback/PlainReason.swift:12`
 - SavedFiles: `Backend/SavedData/SavedFile.swift:45`
 - SocialReportStore: `Views/Social/SocialReportStore.swift:18`
-- SongComments: `Views/NowPlaying/SongComments.swift:308`
+- SongComments: `Views/NowPlaying/SongComments.swift:316`
 
 ### run (13 types)
 
@@ -2709,7 +2811,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### score (2 types)
 
 - SearchRelevance: `Backend/Search/SearchProvider.swift:352`
-- SongComment: `Views/NowPlaying/SongComments.swift:28`
+- SongComment: `Views/NowPlaying/SongComments.swift:29`
 
 ### set (11 types)
 
@@ -2731,12 +2833,20 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayerGlass: `Views/NowPlaying/PressStyles.swift:45`
 - SolidGlassButtonStyle: `Views/Shared/UniversalButton.swift:10`
 
+### shelf (5 types)
+
+- AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:55`
+- LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:27`
+- PlaylistStore: `Backend/Library/PlaylistStore.swift:6`
+- ShelfItem: `Views/Album/OnlineAlbumView.swift:279`
+- SongComments: `Views/NowPlaying/SongComments.swift:87`
+
 ### show (5 types)
 
 - HomeChrome: `Core/Library/HomePage.swift:97`
 - LibraryChromeState: `Views/Library/LibraryView.swift:68`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:140`
-- SongComments: `Views/NowPlaying/SongComments.swift:223`
+- SongComments: `Views/NowPlaying/SongComments.swift:231`
 - Toast: `Views/Shared/Toast.swift:31`, `Views/Shared/Toast.swift:35`
 
 ### showSwipeTip (2 types)
@@ -2789,10 +2899,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - NowPlayingScreen: `Views/NowPlaying/NativeNowPlaying.swift:126`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:34`
 
-### song (22 types)
+### song (23 types)
 
 - BackroomLink: `Core/Create/BackroomLink.swift:23`
-- CommentsService: `Backend/Comments/CommentsService.swift:13`
+- CommentMatchOption: `Core/Comments/CommentMatch.swift:15`
+- CommentsService: `Backend/Comments/CommentsService.swift:50`
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:35`, `Views/Shared/ExplicitBadge.swift:39`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:143`
 - LibrarySongRow: `Views/Library/LibraryHome.swift:483`
@@ -2814,24 +2925,25 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongVideoSwitchButton: `Views/Album/SongVideoSwitch.swift:33`
 - StartPlayback: `Backend/Playback/StartPlayback.swift:14`, `Backend/Playback/StartPlayback.swift:19`
 
-### songID (4 types)
+### songID (5 types)
 
 - BackroomLink: `Core/Create/BackroomLink.swift:31`
+- CommentNotice: `Core/Comments/CommentNotice.swift:13`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:40`
-- PendingComment: `Core/Comments/CommentWire.swift:209`
+- PendingComment: `Core/Comments/CommentWire.swift:206`
 - ResolvedSong: `Core/Comments/CommentWire.swift:141`
 
 ### sort (2 types)
 
 - AlbumSortChoice: `Core/Library/AlbumOrder.swift:32`
-- SongComments: `Views/NowPlaying/SongComments.swift:92`
+- SongComments: `Views/NowPlaying/SongComments.swift:93`
 
 ### sourceLabel (2 types)
 
 - MediaItem: `Backend/Search/SearchProvider.swift:323`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:52`
 
-### state (8 types)
+### state (9 types)
 
 - CleanRun: `Core/Clean/CleanRun.swift:116`
 - FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:2`
@@ -2841,6 +2953,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PageSwipeShift: `Views/Shared/SwipePager.swift:253`
 - SocialFriendButton: `Views/Social/SocialProfile.swift:50`
 - SocialFriends: `Backend/Create/SocialFriends.swift:211`
+- SongCommentVersionSwipe: `Views/NowPlaying/SongCommentsViews.swift:151`
 
 ### stop (8 types)
 
@@ -2859,6 +2972,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - LaunchHooks: `Debug/LaunchHooks.swift:77`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:63`
 - ScreenFacts: `Debug/ScreenFacts.swift:5`
+
+### tap (4 types)
+
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:48`
+- CommentVersionShelf: `Core/Comments/CommentVersions.swift:93`
+- Design.Control: `Core/Shared/Design.swift:19`
+- SongComments: `Views/NowPlaying/SongComments.swift:417`
 
 ### time (20 types)
 
@@ -2881,12 +3001,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialRecap: `Views/Social/SocialSample.swift:96`
 - SongComment: `Views/NowPlaying/SongComments.swift:12`
 - SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:88`
-- SongCommentMoment: `Views/NowPlaying/SongComments.swift:59`
+- SongCommentMoment: `Views/NowPlaying/SongComments.swift:60`
 
 ### token (2 types)
 
 - PushDevices: `Backend/Support/PushDevices.swift:7`
-- SongCommentFocus: `Views/NowPlaying/SongComments.swift:72`
+- SongCommentFocus: `Views/NowPlaying/SongComments.swift:73`
 
 ### top (5 types)
 
@@ -2919,7 +3039,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DeezerGateway: `Core/Import/WebSession/DeezerGateway.swift:34`
 - Lantern.Pass: `Backend/Support/Lantern.swift:16`
 - SongComment: `Views/NowPlaying/SongComments.swift:5`
-- SongCommentReplyTarget: `Views/NowPlaying/SongComments.swift:66`
+- SongCommentReplyTarget: `Views/NowPlaying/SongComments.swift:67`
 
 ### version (15 types)
 
@@ -2935,14 +3055,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistHistoryModel: `Core/History/PlaylistHistoryModel.swift:43`
 - ScanDiff.Row: `Core/Library/ScanDiff.swift:6`
 - SongComment: `Views/NowPlaying/SongComments.swift:11`
-- SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:358`
+- SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:477`
 - StorePolicy: `Backend/Store/Cache.swift:13`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:4`
 
-### versions (11 types)
+### versions (12 types)
 
 - AlbumVersions: `Backend/Albums/AlbumVersions.swift:14`
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:15`
+- CommentVersionShelf: `Core/Comments/CommentVersions.swift:32`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:42`
 - LibraryDuplicatePairs: `Backend/State/LibraryState.swift:804`
 - LibraryFiles: `Backend/State/LibraryState.swift:797`
@@ -2951,19 +3072,25 @@ Names declared here that other types declare too. Check whether one of them alre
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:129`
 - MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:677`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:66`
-- SongComments: `Views/NowPlaying/SongComments.swift:86`
+- SongComments: `Views/NowPlaying/SongComments.swift:112`
 
 ### videoPlayer (2 types)
 
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:47`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:22`
 
-### view (4 types)
+### view (5 types)
 
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:116`
 - BackroomAnchor: `Views/MCUIHost/BackroomAccessories.swift:156`
 - BackroomLookup: `Views/MCUIHost/BackroomAccessories.swift:51`
+- CommentVersionShelf: `Core/Comments/CommentVersions.swift:72`
 - WebViewHandle: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:5`
+
+### viewedVersion (2 types)
+
+- CommentVersionShelf: `Core/Comments/CommentVersions.swift:59`
+- SongComments: `Views/NowPlaying/SongComments.swift:115`
 
 ### watch (8 types)
 

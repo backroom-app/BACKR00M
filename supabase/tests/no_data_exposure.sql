@@ -22,7 +22,7 @@ declare
                                     'social_private.takes_requests(uuid)', 'public.my_school()', 'public.set_school(text)', 'social_private.my_school_since()', 'public.my_storage()',
                                     'public.find_clean_maps(text,text,integer)', 'public.submit_clean_map(uuid,text,text,integer,text,jsonb,integer,integer)',
                                     'public.resolve_song(jsonb,text,text,integer)', 'public.comments_page(uuid,text,uuid,text,integer)', 'public.comment_replies(uuid,timestampwithtimezone,integer)', 'public.comment_counts(uuid[])', 'public.comment_markers(uuid,integer,integer)', 'public.song_recordings(uuid)',
-                                    'public.comment_notices(integer)', 'public.comment_notices_seen(bigint[])',
+                                    'public.comment_notices(integer)', 'public.comment_notices_seen(bigint[])', 'public.comment_song(uuid)',
                                     'public.link_recording(uuid,jsonb)', 'public.post_comment(uuid,uuid,uuid,uuid,text,integer,integer,jsonb)', 'public.edit_comment(uuid,text,integer,integer)',
                                     'public.delete_comment(uuid)', 'public.react_comment(uuid,text,boolean)', 'public.report_comment(uuid,text)',
                                     'public.register_push_device(text,boolean)', 'public.remove_push_device(text)',

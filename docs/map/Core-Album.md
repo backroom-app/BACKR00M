@@ -106,10 +106,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - PagerArrows: `Core/Album/AlbumShelf.swift:21`
 - TourController: `Views/Onboarding/Tour.swift:134`
 
-### choose (2 types)
+### choose (4 types)
 
 - AlbumHeaderLayout: `Core/Album/AlbumHeaderLayout.swift:7`
+- CommentVersionShelf: `Core/Comments/CommentVersions.swift:78`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:28`
+- SongComments: `Views/NowPlaying/SongComments.swift:402`
 
 ### entries (7 types)
 
@@ -133,10 +135,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - LoadingRing: `Core/Shared/LoadingRing.swift:38`
 - TopBarSize: `Views/Shared/ToolbarChrome.swift:86`
 
-### index (5 types)
+### index (6 types)
 
 - AlbumShelf: `Core/Album/AlbumShelf.swift:5`
 - ArtistTabBar: `Views/Library/LocalArtistCatalogView.swift:167`
+- CommentVersionShelf: `Core/Comments/CommentVersions.swift:68`
 - RecordingPick.Result: `Core/Search/CatalogIdentity.swift:279`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:7`
 - TourController: `Views/Onboarding/Tour.swift:97`

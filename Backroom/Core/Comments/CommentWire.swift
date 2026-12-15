@@ -137,7 +137,7 @@ struct CommentReplyRow: Decodable, Equatable, Sendable {
     var shownText: String { replyToHandle.map { "@\($0) " + body } ?? body }
 }
 
-struct ResolvedSong: Decodable, Equatable, Sendable {
+struct ResolvedSong: Codable, Equatable, Sendable {
     let songID: String
     let recordingID: String?
     let title: String
@@ -155,12 +155,9 @@ struct ResolvedSong: Decodable, Equatable, Sendable {
         case commentCount = "comment_count"
     }
 
-    static func best(_ rows: [ResolvedSong], lengthMs: Int?) -> ResolvedSong? {
-        if let sure = rows.first(where: \.sure) { return sure }
-        guard let lengthMs else { return nil }
-        let close = rows.filter { row in row.lengthMs.map { abs($0 - lengthMs) <= 2000 } ?? false }
-        let songs = Set(close.map(\.songID))
-        return songs.count == 1 ? close.first : nil
+    var linked: ResolvedSong {
+        ResolvedSong(songID: songID, recordingID: recordingID, title: title, artist: artist, label: label,
+                     lengthMs: lengthMs, commentCount: commentCount, sure: true)
     }
 }
 

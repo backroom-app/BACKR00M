@@ -146,6 +146,97 @@ struct SongCommentAvatar: View {
     }
 }
 
+@MainActor
+enum SongCommentVersionSwipe {
+    static let state = PageSwipeState()
+}
+
+struct SongCommentMatchPicker: View {
+    @ObservedObject private var comments = SongComments.shared
+    @State private var picked: String?
+
+    var body: some View {
+        let options = comments.matchOptions
+        let chosen = options.first { $0.id == picked } ?? options.first
+        VStack(alignment: .leading, spacing: Design.Space.m) {
+            Text("Community match found")
+                .font(.headline)
+                .foregroundStyle(.white)
+            if let item = comments.localItem {
+                Text(yours(item))
+                    .font(.footnote)
+                    .foregroundStyle(.white.opacity(0.65))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            VStack(spacing: Design.Space.s) {
+                ForEach(options) { option in
+                    row(option, isOn: option.id == chosen?.id)
+                }
+            }
+            HStack(spacing: Design.Space.m) {
+                Button("None of These Match") {
+                    comments.refuseMatches()
+                }
+                .buttonStyle(.universalCompact)
+                Button("Link Recording") {
+                    if let chosen { comments.link(chosen) }
+                }
+                .buttonStyle(.universal)
+                .disabled(chosen == nil)
+            }
+            .padding(.top, Design.Space.xs)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func yours(_ item: MediaItem) -> String {
+        let length = comments.localLength > 0 ? " · " + SongLength.clock(comments.localLength) : ""
+        return "Your recording: \(item.title), \(item.artistName)\(length)"
+    }
+
+    private func row(_ option: CommentMatchOption, isOn: Bool) -> some View {
+        Button {
+            picked = option.id
+        } label: {
+            HStack(alignment: .top, spacing: Design.Space.m) {
+                VStack(alignment: .leading, spacing: Design.Space.xxs) {
+                    Text(option.song.title)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                    Text(SongCommentMatchPicker.detail(option.song))
+                        .font(.footnote)
+                        .monospacedDigit()
+                        .foregroundStyle(.white.opacity(0.65))
+                        .lineLimit(2)
+                }
+                Spacer(minLength: 0)
+                Text(option.strength.title)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.white.opacity(option.strength == .strong ? 0.95 : 0.6))
+                    .padding(.horizontal, Design.Space.m)
+                    .frame(height: Design.NowPlaying.commentBadgeHeight)
+                    .background(Capsule().fill(.white.opacity(0.12)))
+                    .fixedSize()
+            }
+            .padding(Design.Space.m)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .playerGlass(in: RoundedRectangle(cornerRadius: Design.Corner.card, style: .continuous), on: isOn)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+        .accessibilityLabel("\(option.song.title), \(SongCommentMatchPicker.detail(option.song)), \(option.strength.title)")
+    }
+
+    static func detail(_ song: ResolvedSong) -> String {
+        var parts = [song.artist]
+        if let ms = song.lengthMs { parts.append(SongLength.clock(TimeInterval(ms) / 1000)) }
+        if let label = song.label, !label.isEmpty { parts.append(label + " recording") }
+        parts.append(song.commentCount == 1 ? "1 comment" : "\(song.commentCount) comments")
+        return parts.joined(separator: " · ")
+    }
+}
+
 struct SongCommentsPane: View {
     let clock: PlaybackClock
     var onSeek: (TimeInterval) -> Void = { _ in }
@@ -166,11 +257,17 @@ struct SongCommentsPane: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            chipsRow
-                .padding(.top, Design.NowPlaying.commentChipsTop)
-                .padding(.horizontal, Design.Page.side)
-            list
-            composerSlot
+            VStack(spacing: 0) {
+                chipsRow
+                    .padding(.top, Design.NowPlaying.commentChipsTop)
+                    .padding(.horizontal, Design.Page.side)
+                list
+            }
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { SongCommentVersionSwipe.state.drag.pageWidth = $0 }
+            .pageSwipe(pageCount: comments.versions.count, onChanged: versionSwipeChanged, onEnded: versionSwipeEnded)
+            if comments.matchOptions.isEmpty {
+                composerSlot
+            }
         }
         .frame(maxHeight: .infinity, alignment: .top)
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { note in
@@ -186,6 +283,23 @@ struct SongCommentsPane: View {
                 typing = true
             }
         }
+    }
+
+    private func versionSwipeChanged(_ dx: CGFloat) {
+        let swipe = SongCommentVersionSwipe.state
+        if !swipe.dragging { PageSwipeHaptic.prepare() }
+        let count = comments.versions.count
+        if swipe.grab(dx: dx, index: comments.shelf.viewed, count: count, onLand: { comments.viewVersion($0) }) {
+            PageSwipeHaptic.fire()
+        }
+    }
+
+    private func versionSwipeEnded(_ velocity: CGFloat) {
+        let swipe = SongCommentVersionSwipe.state
+        guard swipe.dragging else { return }
+        let (_, haptic) = swipe.release(velocity: velocity, index: comments.shelf.viewed, count: comments.versions.count,
+                                        onLand: { comments.viewVersion($0) })
+        if haptic { PageSwipeHaptic.fire() }
     }
 
     private var chipsRow: some View {
@@ -219,8 +333,9 @@ struct SongCommentsPane: View {
 
     private func versionChip(_ version: String?) -> some View {
         let isOn = comments.filter == version
+        let isViewed = version != nil && version == comments.viewedVersion && comments.versions.count > 1
         return Button {
-            comments.filter = version
+            comments.choose(version)
         } label: {
             HStack(spacing: Design.NowPlaying.commentChipGap) {
                 Text(version ?? "All")
@@ -233,10 +348,12 @@ struct SongCommentsPane: View {
             }
             .padding(.horizontal, Design.Space.l)
             .frame(height: Design.Control.small)
+            .opacity(isViewed || isOn || version == nil ? 1 : 0.6)
             .playerGlass(in: Capsule(), on: isOn)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isOn ? .isSelected : [])
+        .accessibilityHint(version == nil ? "" : "Swipe sideways to move between versions")
     }
 
     private var list: some View {
@@ -244,7 +361,10 @@ struct SongCommentsPane: View {
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 0) {
                     let shown = comments.shown
-                    if shown.isEmpty, !comments.isLoading {
+                    if !comments.matchOptions.isEmpty {
+                        SongCommentMatchPicker()
+                            .padding(.bottom, Design.Space.xl)
+                    } else if shown.isEmpty, !comments.isLoading {
                         Text("No comments here yet.")
                             .font(.subheadline)
                             .foregroundStyle(.white.opacity(0.55))
@@ -479,7 +599,8 @@ struct SongCommentRow: View {
     private var chip: some View {
         if let version = comment.version {
             let label = chipLabel(version)
-            if let time = comment.time, version == comments.playingVersion {
+            switch comments.tap(comment) {
+            case .seek(let time):
                 Button {
                     onSeek(time)
                 } label: {
@@ -493,7 +614,18 @@ struct SongCommentRow: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Go to \(label)")
-            } else {
+            case .otherVersion(let other):
+                Button {
+                    comments.viewVersion(named: other)
+                    Toast.show("This moment is in \(name: other), which isn't playing.", icon: "clock")
+                } label: {
+                    Text(label)
+                        .chipLook()
+                        .opacity(other == comments.viewedVersion ? 1 : 0.7)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Show \(label)")
+            case .unknown:
                 Text(label)
                     .chipLook()
             }

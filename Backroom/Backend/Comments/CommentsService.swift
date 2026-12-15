@@ -5,26 +5,67 @@ final class CommentsService {
     static let shared = CommentsService()
 
     private let outboxFile = SavedFile<CommentOutbox>("Comment Outbox.json", format: .json)
+    private let matchFile = SavedFile<CommentMatchMemory>("Comment Matches.json", format: .json)
     private var resolved: [String: ResolvedSong] = [:]
     private var sending = false
 
     var isSignedIn: Bool { CreateService.shared.socialUserID != nil }
 
-    func song(for item: MediaItem, lengthMs: Int?) async throws -> ResolvedSong? {
-        if let known = resolved[item.id] { return known }
-        let sources = CommentSource.of(item)
+    func match(for item: MediaItem, lengthMs: Int?) async throws -> CommentMatch {
+        if let known = resolved[item.id] { return .sure(known) }
+        switch matchFile.value?.choice(for: item.id) {
+        case .linked(let song)?:
+            resolved[item.id] = song
+            return .sure(song)
+        case .noMatch?:
+            return .none
+        case nil:
+            break
+        }
         let rows: [ResolvedSong] = try await rows("resolve_song", [
-            "p_sources": sources.map(\.json), "p_title": item.title, "p_artist": item.artistName,
+            "p_sources": CommentSource.of(item).map(\.json), "p_title": item.title, "p_artist": item.artistName,
             "p_length_ms": lengthMs ?? NSNull(),
         ])
-        guard let best = ResolvedSong.best(rows, lengthMs: lengthMs) else { return nil }
-        resolved[item.id] = best
-        if !best.sure, isSignedIn, !sources.isEmpty, let recording = best.recordingID {
-            _ = try? await CreateService.shared.rpc("link_recording", body: [
-                "p_recording": recording, "p_sources": sources.map(\.json),
-            ])
-        }
-        return best
+        let match = CommentMatch.of(rows, lengthMs: lengthMs)
+        if case .sure(let song) = match { resolved[item.id] = song }
+        return match
+    }
+
+    func link(_ item: MediaItem, to song: ResolvedSong) async {
+        let sure = song.linked
+        resolved[item.id] = sure
+        matchFile.update(default: CommentMatchMemory()) { $0.remember(.linked(sure), for: item.id) }
+        let sources = CommentSource.of(item)
+        guard isSignedIn, !sources.isEmpty, let recording = song.recordingID else { return }
+        _ = try? await CreateService.shared.rpc("link_recording", body: [
+            "p_recording": recording, "p_sources": sources.map(\.json),
+        ])
+    }
+
+    func refuseMatches(for item: MediaItem) {
+        resolved[item.id] = nil
+        matchFile.update(default: CommentMatchMemory()) { $0.remember(.noMatch, for: item.id) }
+    }
+
+    func song(madeBy comment: String, for item: MediaItem) async -> ResolvedSong? {
+        guard let rows: [ResolvedSong] = try? await rows("comment_song", ["p_comment": comment]),
+              let made = rows.first else { return nil }
+        resolved[item.id] = made.linked
+        matchFile.update(default: CommentMatchMemory()) { $0.remember(.linked(made.linked), for: item.id) }
+        return made.linked
+    }
+
+    func recordings(song: String) async throws -> [CommentRecording] {
+        try await rows("song_recordings", ["p_song": song])
+    }
+
+    func notices() async throws -> [CommentNotice] {
+        try await rows("comment_notices", ["p_limit": 50])
+    }
+
+    func seen(_ notices: [Int]) async {
+        guard !notices.isEmpty else { return }
+        _ = try? await CreateService.shared.rpc("comment_notices_seen", body: ["p_ids": notices])
     }
 
     func page(song: String, sort: CommentSort, recording: String?, cursor: String?) async throws -> [CommentRow] {
@@ -74,10 +115,6 @@ final class CommentsService {
 
     func delete(_ comment: String) async throws {
         _ = try await CreateService.shared.rpc("delete_comment", body: ["p_comment": comment])
-    }
-
-    func forget(_ item: MediaItem) {
-        resolved[item.id] = nil
     }
 
     private func send(_ comment: PendingComment) async -> String? {
