@@ -24,20 +24,20 @@ current=$( (( ${#files} )) && awk '
 shared=$root/Views/Shared/ArtworkView.swift
 if [[ -f $shared ]]; then
   pic=$(awk '/func picture\(width:/,/^    }/' $shared)
-  plate=$(awk '/^struct PictureShadow/,/^}/' $shared)
+  rim=$(awk '/^struct GlassRim: View/,/^}/' $shared)
   why=()
-  grep -qE 'PictureEdge|PictureRim|PictureGlass' $shared && why+=("no PictureEdge, rim or PictureGlass")
-  [[ $pic == *glassEffect* || $pic == *'.overlay'* ]] && why+=("nothing laid over the image and no glass on it")
-  [[ $pic == *'.background { PictureShadow(side: side, fit: fit) }'* ]] || why+=(".picture(width:height:) puts PictureShadow behind the image")
-  [[ $plate == *'side >= Design.Shared.pictureShadowFrom'* && $plate == *'.shadow(color: .black.opacity(Design.Shared.pictureShadowOpacity)'* ]] || why+=("PictureShadow is Chroma's soft plate under covers from Design.Shared.pictureShadowFrom up")
-  print -r -- "$plate" | grep -qE 'stroke|Gradient|\.mask|eoFill|border|glassEffect' && why+=("no edge line, rim or glass on the plate")
-  (( ${#why} )) && current=$(print -r -- "$current"; print -r -- "$shared	picture glass	pictures follow Chroma: no glass over or on the image (Chroma tried clear glass over a cover and found it smeared), a soft shadow plate under big covers, glass only as the surface a picture sits on (owner, Dec 15: 'how Chroma does it'; Dec 14: no edge line): ${(j:; :)why}")
+  grep -qE 'PictureEdge|PictureRim|PictureGlass|PictureShadow' $shared && why+=("no PictureEdge, PictureGlass or shadow plate")
+  [[ $pic == *glassEffect* || $pic == *'.background'* ]] && why+=("no glass on the image itself and nothing behind it")
+  [[ $pic == *'.overlay { GlassRim(corner: Picture.corner(side, fit)) }'* ]] || why+=(".picture(width:height:) lays GlassRim over the picture's edge")
+  [[ $rim == *'.glassEffect(.clear, in: RoundedRectangle(cornerRadius: corner, style: .continuous))'* && $rim == *'.mask { GlassRimRing('* ]] || why+=("GlassRim is the stock clear glass masked to a rim (GlassRimRing), so the image stays sharp")
+  print -r -- "$rim" | grep -qE 'stroke|Gradient|border|shadow|tint' && why+=("no drawn line, shadow or tint on the rim")
+  (( ${#why} )) && current=$(print -r -- "$current"; print -r -- "$shared	picture glass	every picture is sharp with Apple's own Liquid Glass rim over its edge, like the cards in the owner's Dec 15 screenshot: no glass over the whole image, no shadow plate, no drawn line: ${(j:; :)why}")
 fi
 if [[ "$mode" == write ]]; then
   print -r -- "$current" > "$baseline"; exit 0
 fi
 new=$(comm -13 <(sort -u "$baseline") <(print -r -- "$current") | grep -v '^$')
 if [[ -n "$new" ]]; then
-  print -r -- "Every picture (album art, artist photos, profile pictures, initials) is a rounded square whose corner is a fixed share of its size, with no glass over it and no edge line, big covers on a soft shadow plate (Chroma's look), from one piece: ArtworkView, or .picture(side) / .picture(width:height:) and PictureFit (Core/Shared/Picture.swift, ArtworkView.swift). No circles, no hand corners or clips on a picture; a ring around one uses Picture.ring(around:padding:). Existing cases are in scripts/one-picture.baseline."
+  print -r -- "Every picture (album art, artist photos, profile pictures, initials) is a rounded square whose corner is a fixed share of its size, sharp under the stock Liquid Glass rim (GlassRim), with no glass over the whole image and no drawn line, from one piece: ArtworkView, or .picture(side) / .picture(width:height:) and PictureFit (Core/Shared/Picture.swift, ArtworkView.swift). No circles, no hand corners or clips on a picture; a ring around one uses Picture.ring(around:padding:). Existing cases are in scripts/one-picture.baseline."
   print -r -- "$new"; exit 1
 fi

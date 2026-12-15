@@ -2,7 +2,7 @@
 
 The jobs listed in `docs/API.md`: each one's front door (its non-private functions and properties and the files that call them) and its loose ends. Written from the code by `python3 scripts/code-map.py --write`.
 
-Loose ends: Song state 0 · Library 33 · Covers 6 · Cache 0 · Threads 22 · Downloads 13 (total 74)
+Loose ends: Song state 0 · Library 31 · Covers 6 · Cache 0 · Threads 22 · Downloads 13 (total 72)
 
 A loose end is a file outside a job's folders that names a type declared in those folders, other than the types of the front door file and the types its functions take or hand back. Each file and type pair counts once.  A Core type (one declared under `Core/`) counts as door only when it is a value type (struct or enum) that a function of the front door file takes as a parameter or hands back (in its return type, also inside an Optional, Array or tuple); any other Core type of the job's folders named outside them is a loose end. A file listed in two jobs' folders belongs to the longer entry (a file beats the folder it sits in). A line ``- <Job>: `Type`, `Type.member` — <why>`` under `## Not counted` in `docs/API.md` takes those names out of that job's count: a `Type` with its nested types, and a `Type.member` wherever the type is named only as `Type.member`.
 
@@ -31,7 +31,7 @@ None.
 
 Front door `Backroom/Backend/State/LibraryState.swift`; folders `Backroom/Backend/State`, `Backroom/Backend/Library`, `Backroom/Core/Library`: the songs, albums, playlists, favorites and queue, changed only through apply (library writer).
 
-Loose ends: 33 (18 of them in screen files, 17 files).
+Loose ends: 31 (16 of them in screen files, 16 files).
 
 ### Front door
 
@@ -177,7 +177,6 @@ Used by 72 files: `App/ContentView.swift`, `Backend/Artwork/Covers.swift`, `Back
 - `Views/QueueTab/QueueFileRows.swift` (1): DatabaseStore
 - `Views/Settings/ArtworkManagerView.swift` (1): MediaLibrary
 - `Views/Settings/DirectoryListingView.swift` (1): MusicFolderWatch
-- `Views/Shared/PictureCardLooks.swift` (2): CoverColors, CoverShade
 
 Not counted (from `docs/API.md`): `DatabaseStore.folder`, `DatabaseStore.localID`, `DatabaseStore.overrideKey`, `DatabaseStore.canonicalOverrideKey`, `DatabaseStore.canonicalLocalPath`, `DatabaseStore.rebasedToDocuments`: the path and id helpers CLAUDE.md names as the one way; a file that uses only these of DatabaseStore goes through the door
 Not counted (from `docs/API.md`): `AlbumEditionKey`, `LibraryAlbumIndex.artistKeys`, `ArtistCredits`, `PlayCount`, `UserPlaylist`, `HomePage`, `SongKey`: plain value rules every screen shares, not the library's state
