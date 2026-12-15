@@ -1,5 +1,5 @@
 import type { RpcResult } from "../_shared/lantern.ts";
-import { handle, type PurgeDeps } from "./handler.ts";
+import { handle, type PurgeDeps, serviceBearer } from "./handler.ts";
 
 function equal(actual: unknown, expected: unknown, what: string) {
   if (JSON.stringify(actual) !== JSON.stringify(expected)) {
@@ -62,4 +62,43 @@ Deno.test("nothing queued deletes nothing, and a list that fails or is not a lis
   const odd = deps({ key: "u/a/1" });
   equal((await handle(post(), odd.d)).status, 500, "not a list");
   equal(odd.deleted.length, 0, "no R2 call for an answer that is not a list");
+});
+
+function vaultRpc(answer: RpcResult) {
+  const asked: { fn: string; args: Record<string, unknown> }[] = [];
+  return {
+    asked,
+    rpc: (fn: string, args: Record<string, unknown>): Promise<RpcResult> => {
+      asked.push({ fn, args });
+      return Promise.resolve(answer);
+    },
+  };
+}
+
+Deno.test("the weekly database job's bearer passes when the vault confirms it", async () => {
+  const vault = vaultRpc({ data: true, error: null });
+  equal(await serviceBearer("abc123", ["", ""], vault.rpc), true, "vault-confirmed bearer");
+  equal(vault.asked, [{ fn: "purge_secret_ok", args: { p: "abc123" } }], "asks purge_secret_ok with the bearer");
+});
+
+Deno.test("a bearer the vault refuses, or a vault that cannot answer, is not the server", async () => {
+  equal(await serviceBearer("wrong", ["env-secret"], vaultRpc({ data: false, error: null }).rpc), false, "vault says no");
+  equal(await serviceBearer("wrong", [""], vaultRpc({ data: null, error: { message: "down" } }).rpc), false, "vault error");
+  equal(await serviceBearer("wrong", [""], vaultRpc({ data: "true", error: null }).rpc), false, "an answer that is not true");
+});
+
+Deno.test("PURGE_SECRET and the service key still pass without asking the vault; an empty or huge bearer never asks", async () => {
+  const vault = vaultRpc({ data: true, error: null });
+  equal(await serviceBearer("env-secret", ["env-secret", "svc"], vault.rpc), true, "PURGE_SECRET");
+  equal(await serviceBearer("svc", ["", "svc"], vault.rpc), true, "service role key");
+  equal(await serviceBearer("", ["", ""], vault.rpc), false, "no bearer");
+  equal(await serviceBearer("x".repeat(513), [""], vault.rpc), false, "oversized bearer");
+  equal(vault.asked.length, 0, "the vault is never asked for these");
+});
+
+Deno.test("an async server check that refuses still blocks the purge", async () => {
+  const run = deps(["u/a/1"]);
+  run.d.isService = () => Promise.resolve(false);
+  equal((await handle(post(), run.d)).status, 403, "refused");
+  equal(run.deleted.length + run.calls.length, 0, "nothing read or deleted");
 });

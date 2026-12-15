@@ -125,6 +125,7 @@ The live functions sign-upload, finish-upload, sign-play, delete-account and str
 
 From the manager session, read-only: the account "Backroom" has no Workers and one R2 bucket, `amr-create` (Nov 9). The other account has no Workers and R2 is off.
 
+- **Superseded (Dec 15, claude/weekly-cron): the weekly job now runs inside Supabase.** Migration `20261215190100_weekly_job_in_database` installs pg_cron and pg_net, makes `purge_secret` in the vault (nobody sees it), and schedules `weekly-recap` (Sundays 20:00 UTC) to run `public.run_weekly_job()`: `run_weekly_recap`, then a POST to purge-removed with the vault's bearer (the function asks `purge_secret_ok`). send-push is not called yet (no Apple developer account). Do not deploy the Worker; the notes below are kept for its history.
 - **The weekly-recap Worker was never deployed.** `supabase/workers/weekly-recap/wrangler.toml` still names it `backd00r-weekly-recap` (cron Sundays 20:00 UTC). Since nothing is deployed, rename it to the Backroom name before the first deploy; no old Worker needs deleting.
 - **Migrations it needs:** 2 (`social_weekly_recap`: recaps, school tables, `run_weekly_recap`), 36 (`weekly_recap_single_pass`), 41 and 43 (notification kinds and `pushed_at`), so that the recap rows and pushes work. Deploy `send-push` first, or the Worker's push step just reports "push skipped".
 - **Secrets it reads (names only):** SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SEND_PUSH_SECRET (the same value as on the send-push function; without it the Worker falls back to the service role key).
@@ -134,5 +135,5 @@ From the manager session, read-only: the account "Backroom" has no Workers and o
 1. Migrations 1-44 above, in order, one at a time with `apply_migration` (each its own transaction). Stop at the first error.
 2. Secrets: LANTERN_SIGNING_KEY (from `scripts/lantern-key.sh`), APPLE_BUNDLE_ID, APPLE_ACCEPT_SANDBOX, then SEND_PUSH_SECRET and the APNS_* four once the push key exists.
 3. Redeploy sign-upload, finish-upload, sign-play, delete-account, stripe-webhook. Deploy lantern, lantern-claim, apple-notifications and send-push.
-4. Deploy the weekly-recap Worker under its new name, with its three secrets.
+4. Do not deploy the weekly-recap Worker: migration `20261215190100_weekly_job_in_database` (after `20261215160200`, which makes `r2_purge`) schedules the same job in the database; deploy purge-removed so its POST lands.
 5. Check: `select count(*) from supabase_migrations.schema_migrations` is 71, and `scripts/supabase-rules.sh` still passes locally.
