@@ -397,3 +397,4 @@ scripts/tests/push-tdd-check.test.sh
 scripts/tests/mac-day.test.sh
 scripts/tests/album-dock-handoff.test.sh
 scripts/tests/album-dock-same-button.test.sh
+scripts/tests/playlist-page-cover.test.sh

@@ -1827,7 +1827,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### artists (14 types)
 
 - Album: `Backend/Models/Models.swift:79`
-- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1803`
+- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1808`
 - LibraryState: `Backend/State/LibraryStateLists.swift:44`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:215`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:14`
@@ -2603,7 +2603,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### present (7 types)
 
-- AddToPlaylist: `Views/Library/PlaylistsView.swift:213`
+- AddToPlaylist: `Views/Library/PlaylistsView.swift:209`
 - FilePicker: `Views/Shared/FilePicker.swift:8`
 - FittedSheet: `Views/Shared/SheetHeights.swift:95`
 - HostedSheet: `Views/Shared/SheetHeights.swift:113`
@@ -2753,7 +2753,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:14`
 - LyricVideoRenderer: `Backend/Artwork/LyricVideoRenderer.swift:8`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:14`
-- MosaicArtworkView: `Views/Library/PlaylistsView.swift:262`
+- MosaicArtworkView: `Views/Library/PlaylistsView.swift:258`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:112`
 - RealFFT: `Backend/Clean/CleanAudio.swift:114`
 - ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:59`

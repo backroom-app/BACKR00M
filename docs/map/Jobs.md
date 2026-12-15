@@ -51,7 +51,7 @@ Used by 72 files: `App/ContentView.swift`, `Backend/Artwork/Covers.swift`, `Back
 - LibraryWriter: `let removePlaylistItem: (String, UUID) -> Void` (line 77); called from no caller found
 - LibraryWriter: `let playlistArtwork: (URL, (MediaItem) -> Bool) -> Void` (line 78); called from no caller found
 - LibraryWriter: `let renamePlaylist: (UUID, String) -> Void` (line 79); called from no caller found
-- LibraryWriter: `let deletePlaylist: (UUID) -> Void` (line 80); called from `Debug/LibraryWriteProbes.swift`
+- LibraryWriter: `let deletePlaylist: (UUID) -> Void` (line 80); called from `Debug/LibraryWriteProbes.swift`, `Views/Library/PlaylistsView.swift`
 - LibraryWriter: `let reorderPlaylist: (UUID, [String]) -> Void` (line 81); called from no caller found
 - LibraryWriter: `let createPlaylist: (UUID, String) -> Void` (line 82); called from no caller found
 - LibraryWriter: `let addToPlaylist: ([MediaItem], UUID) -> Void` (line 83); called from no caller found
