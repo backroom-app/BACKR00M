@@ -380,8 +380,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsDay: `Core/Stats/PlayStats.swift:102`
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:13`
 
-### envelope (2 types)
+### envelope (3 types)
 
+- BackdropRenderer: `Views/NowPlaying/BackdropEngine.swift:86`
 - CleanPrint: `Core/Clean/CleanPrint.swift:10`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:37`
 

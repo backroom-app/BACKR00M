@@ -835,8 +835,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - HTMLText: `Core/Search/HTMLText.swift:8`
 - ShelfItem: `Views/Album/OnlineAlbumView.swift:283`
 
-### queue (11 types)
+### queue (12 types)
 
+- BackdropRenderer: `Views/NowPlaying/BackdropEngine.swift:54`
 - BackroomItem: `Views/MCUIHost/BackroomAccessories.swift:30`
 - BackroomToggles: `Views/MCUIHost/BackroomAccessories.swift:39`
 - LibraryState: `Backend/State/LibraryState.swift:280`

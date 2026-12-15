@@ -623,8 +623,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsRow: `Views/Shared/StatsLook.swift:66`
 - WeeklyRecapData.Sign: `Core/Stats/WeeklyRecapData.swift:25`
 
-### device (2 types)
+### device (3 types)
 
+- BackdropRenderer: `Views/NowPlaying/BackdropEngine.swift:53`
 - Lantern: `Backend/Support/Lantern+Device.swift:203`
 - Lantern.Pass: `Backend/Support/Lantern.swift:17`
 
@@ -1069,10 +1070,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:30`
 - SongCover: `Core/Artwork/SongCover.swift:113`
 
-### time (20 types)
+### time (21 types)
 
 - ActivityItem: `Backend/Support/WorkActivity.swift:37`
 - ActivityRow: `Backend/Support/WorkActivity.swift:208`
+- BackdropUniforms: `Views/NowPlaying/BackdropEngine.swift:14`
 - HistoryText: `Core/History/HistoryText.swift:26`
 - Lantern.Mark: `Backend/Support/Lantern.swift:25`
 - LyricLine: `Core/Models/MusicModels.swift:164`

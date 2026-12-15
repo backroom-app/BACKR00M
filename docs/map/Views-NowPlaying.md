@@ -1,8 +1,8 @@
 # Views-NowPlaying
 
-Folder `Backroom/Views/NowPlaying`: 42 files, 104 types, 761 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Views/NowPlaying`: 45 files, 107 types, 855 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (49), Views-Shared (44), Backend-Playback (25), Core-Models (8), Backend-State (7), Backend-Work (7), Core-Comments (7), Debug (7), Backend-Artwork (6), Views-Onboarding (6), Views-Album (5), Backend-Clean (4), Backend-Search (4), Core-Clean (4), Core-NowPlaying (4), Views-Library (4), Backend-Library (3), Views-MCUIHost (3), Backend-Settings (2), Core-Library (2), Core-Playback (2), Core-SongState (2), Views-Artist (2), App (1), Backend-AudioFiles (1), Backend-Comments (1), Backend-History (1), Backend-Lyrics (1), Backend-Support (1), Views-Lyrics (1), Vitrine (1).
+Uses types from: Core-Shared (49), Views-Shared (44), Backend-Playback (25), Core-Models (8), Debug (8), Backend-State (7), Backend-Work (7), Core-Comments (7), Backend-Artwork (6), Views-Onboarding (6), Views-Album (5), Backend-Clean (4), Backend-Search (4), Core-Clean (4), Core-NowPlaying (4), Views-Library (4), Backend-Library (3), Views-MCUIHost (3), Backend-Settings (2), Core-Library (2), Core-Playback (2), Core-SongState (2), Views-Artist (2), App (1), Backend-AudioFiles (1), Backend-Comments (1), Backend-History (1), Backend-Lyrics (1), Backend-Support (1), Views-Lyrics (1), Vitrine (1).
 
 Its types are used from: App (14), Views-MCUIHost (7), Views-Library (6), Debug (4), Views-Lyrics (2), Backend-Playback (1), Views-Album (1), Views-QueueTab (1), Views-Search (1), Views-Shared (1), Views-Stats (1).
 
@@ -13,7 +13,10 @@ Its types are used from: App (14), Views-MCUIHost (7), Views-Library (6), Debug 
 - `Views/NowPlaying/AppleBackdropView.swift`: AppleBackdropView, AppleBackdropView.Coordinator, BackdropTextures
 - `Views/NowPlaying/ArtMorphController.swift`: ArtMorphController
 - `Views/NowPlaying/BackdropBlurMask.swift`: BackdropBlurMask
-- `Views/NowPlaying/BackdropEngine.swift`: BackdropRenderer
+- `Views/NowPlaying/BackdropEngine+ArtworkBlur.swift`: BackdropRenderer (extension)
+- `Views/NowPlaying/BackdropEngine+Draw.swift`: BackdropRenderer (extension)
+- `Views/NowPlaying/BackdropEngine+DrawFrame.swift`: BackdropRenderer (extension), BackdropRenderer.DrawFrame
+- `Views/NowPlaying/BackdropEngine.swift`: BackdropRenderer, BackdropUniforms, MaskedBlurParams
 - `Views/NowPlaying/BackdropLUT.swift`: BackdropBlob, BackdropLUT
 - `Views/NowPlaying/BackdropRenderer+Analysis.swift`: BackdropRenderer (extension)
 - `Views/NowPlaying/BackdropTimingFunction.swift`: BackdropTimingFunction
@@ -248,20 +251,76 @@ Uses: BackdropBlob
 
 ### BackdropRenderer (class)
 
-Declared: `Views/NowPlaying/BackdropEngine.swift:52`; extended: `Views/NowPlaying/BackdropRenderer+Analysis.swift:4`
+Declared: `Views/NowPlaying/BackdropEngine.swift:52`; extended: `Views/NowPlaying/BackdropEngine+ArtworkBlur.swift:6`, `Views/NowPlaying/BackdropEngine+Draw.swift:6`, `Views/NowPlaying/BackdropEngine+DrawFrame.swift:6`, `Views/NowPlaying/BackdropRenderer+Analysis.swift:4`
 
 Used by 1 files: `Views/NowPlaying/AppleBackdropView.swift` 3
 
-Uses: AudioEnvelope, BackdropBlurMask, BackdropTextures, BackdropTuning, BackdropTuning.BackdropTreatmentError, LaunchHooks, Locked, PanacheDirect, PanacheField, PanacheUniformBuffer, Work
+Uses: AudioEnvelope, BackdropBlurMask, BackdropTextures, BackdropTuning, BackdropTuning.BackdropTreatmentError, BackdropUniforms, LaunchHooks, Locked, MaskedBlurParams, PanacheDirect, PanacheField, PanacheUniformBuffer, Work
 
-- `init?(device: MTLDevice, pixelFormat: MTLPixelFormat, displayScale: Float)` (Views/NowPlaying/BackdropEngine.swift:191)
-- `func prepareArtwork(key: String, image: UIImage?)` (Views/NowPlaying/BackdropEngine.swift:355)
-- `func setAudioEnvelope(_ e: AudioEnvelope?)` (Views/NowPlaying/BackdropEngine.swift:414)
-- `func syncPlayback(playing: Bool, time: Double? = nil)` (Views/NowPlaying/BackdropEngine.swift:425)
-- `func setPinchTarget(_ v: Float)` (Views/NowPlaying/BackdropEngine.swift:435)
-- `func finishCrossfade()` (Views/NowPlaying/BackdropEngine.swift:441)
-- `func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize)` (Views/NowPlaying/BackdropEngine.swift:747)
-- `func draw(in view: MTKView)` (Views/NowPlaying/BackdropEngine.swift:1379)
+- `func prepareArtwork(key: String, image: UIImage?)` (Views/NowPlaying/BackdropEngine+ArtworkBlur.swift:38)
+- `func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize)` (Views/NowPlaying/BackdropEngine+Draw.swift:9)
+- `func draw(in view: MTKView)` (Views/NowPlaying/BackdropEngine+Draw.swift:24)
+- `func drawLocked(in view: MTKView, visible: Bool) -> DrawFrame?` (Views/NowPlaying/BackdropEngine+DrawFrame.swift:18)
+- `let device: MTLDevice` (Views/NowPlaying/BackdropEngine.swift:53)
+- `let queue: MTLCommandQueue` (Views/NowPlaying/BackdropEngine.swift:54)
+- `let pipeline: MTLRenderPipelineState` (Views/NowPlaying/BackdropEngine.swift:55)
+- `let sampler: MTLSamplerState` (Views/NowPlaying/BackdropEngine.swift:56)
+- `let grayTexture: MTLTexture` (Views/NowPlaying/BackdropEngine.swift:58)
+- `let maskTexture: MTLTexture?` (Views/NowPlaying/BackdropEngine.swift:60)
+- `var maskedBlurPipeline: MTLRenderPipelineState?` (Views/NowPlaying/BackdropEngine.swift:61)
+- `var layerPipeline: MTLRenderPipelineState?` (Views/NowPlaying/BackdropEngine.swift:63)
+- `var layerDepthState: MTLDepthStencilState?` (Views/NowPlaying/BackdropEngine.swift:70)
+- `var rtOld: MTLTexture?` (Views/NowPlaying/BackdropEngine.swift:72)
+- `var rtNew: MTLTexture?` (Views/NowPlaying/BackdropEngine.swift:73)
+- `var rtDepth: MTLTexture?` (Views/NowPlaying/BackdropEngine.swift:74)
+- `let lock` (Views/NowPlaying/BackdropEngine.swift:78)
+- `var viewAspect: Float` (Views/NowPlaying/BackdropEngine.swift:79)
+- `var drawableW: Int` (Views/NowPlaying/BackdropEngine.swift:80)
+- `var drawableH: Int` (Views/NowPlaying/BackdropEngine.swift:81)
+- `var engineTime: Double` (Views/NowPlaying/BackdropEngine.swift:83)
+- `var transition: Float` (Views/NowPlaying/BackdropEngine.swift:84)
+- `var texNew: [MTLTexture]` (Views/NowPlaying/BackdropEngine.swift:85)
+- `var envelope: AudioEnvelope?` (Views/NowPlaying/BackdropEngine.swift:86)
+- `var playbackT: Double` (Views/NowPlaying/BackdropEngine.swift:87)
+- `var playbackActive` (Views/NowPlaying/BackdropEngine.swift:88)
+- `var pinchMix: Float` (Views/NowPlaying/BackdropEngine.swift:89)
+- `var pinchTarget: Float` (Views/NowPlaying/BackdropEngine.swift:90)
+- `var pinchPipeline: MTLRenderPipelineState?` (Views/NowPlaying/BackdropEngine.swift:91)
+- `var panacheDirectPipeline: MTLRenderPipelineState?` (Views/NowPlaying/BackdropEngine.swift:95)
+- `var panacheProbeFrames` (Views/NowPlaying/BackdropEngine.swift:97)
+- `var liveProbeFrames` (Views/NowPlaying/BackdropEngine.swift:101)
+- `var liveProbeLines` (Views/NowPlaying/BackdropEngine.swift:102)
+- `var liveProbeTex: MTLTexture?` (Views/NowPlaying/BackdropEngine.swift:103)
+- `var probeLinesWritten` (Views/NowPlaying/BackdropEngine.swift:106)
+- `var overrideTick` (Views/NowPlaying/BackdropEngine.swift:108)
+- `var overrideSeen` (Views/NowPlaying/BackdropEngine.swift:109)
+- `var lastOverrideStamp: Date?` (Views/NowPlaying/BackdropEngine.swift:110)
+- `static let unifOverrideFile` (Views/NowPlaying/BackdropEngine.swift:115)
+- `var palette: [SIMD4<Float>]` (Views/NowPlaying/BackdropEngine.swift:120)
+- `let paletteByKey` (Views/NowPlaying/BackdropEngine.swift:121)
+- `var artworkVerticalDelta: Float` (Views/NowPlaying/BackdropEngine.swift:129)
+- `let verticalDeltaByKey` (Views/NowPlaying/BackdropEngine.swift:130)
+- `var requestedKey` (Views/NowPlaying/BackdropEngine.swift:131)
+- `var texOld: [MTLTexture]` (Views/NowPlaying/BackdropEngine.swift:133)
+- `var artworkLuminance: Float` (Views/NowPlaying/BackdropEngine.swift:135)
+- `var treatmentIntensity: Float` (Views/NowPlaying/BackdropEngine.swift:138)
+- `var treatmentTarget: Float` (Views/NowPlaying/BackdropEngine.swift:139)
+- `let luminanceByKey` (Views/NowPlaying/BackdropEngine.swift:143)
+- `var lighteningScrim: Float` (Views/NowPlaying/BackdropEngine.swift:145)
+- `var darkeningScrim: Float` (Views/NowPlaying/BackdropEngine.swift:146)
+- `var artworkMean: SIMD4<Float>` (Views/NowPlaying/BackdropEngine.swift:149)
+- `let meanByKey` (Views/NowPlaying/BackdropEngine.swift:151)
+- `nonisolated(unsafe) static var didLogFirstDraw` (Views/NowPlaying/BackdropEngine.swift:153)
+- `nonisolated(unsafe) static var didLogFirstGeometryDraw` (Views/NowPlaying/BackdropEngine.swift:154)
+- `nonisolated(unsafe) static var didLogPanacheDraw` (Views/NowPlaying/BackdropEngine.swift:155)
+- `init?(device: MTLDevice, pixelFormat: MTLPixelFormat, displayScale: Float)` (Views/NowPlaying/BackdropEngine.swift:164)
+- `static func isVisible(_ view: MTKView) -> Bool` (Views/NowPlaying/BackdropEngine.swift:293)
+- `func ensureRenderTargets(w: Int, h: Int)` (Views/NowPlaying/BackdropEngine.swift:304)
+- `func makeOffscreen(_ usage: MTLTextureUsage, w: Int, h: Int) -> MTLTexture?` (Views/NowPlaying/BackdropEngine.swift:317)
+- `func setAudioEnvelope(_ e: AudioEnvelope?)` (Views/NowPlaying/BackdropEngine.swift:326)
+- `func syncPlayback(playing: Bool, time: Double? = nil)` (Views/NowPlaying/BackdropEngine.swift:337)
+- `func setPinchTarget(_ v: Float)` (Views/NowPlaying/BackdropEngine.swift:347)
+- `func finishCrossfade()` (Views/NowPlaying/BackdropEngine.swift:353)
 - `nonisolated static func rgbToHSV(_ c: SIMD4<Float>) -> (x: Double, y: Double, z: Double)` (Views/NowPlaying/BackdropRenderer+Analysis.swift:27)
 - `nonisolated static func hsvToRGB(h: Double, s: Double, v: Double) -> SIMD3<Float>` (Views/NowPlaying/BackdropRenderer+Analysis.swift:42)
 - `nonisolated(unsafe) static var decodedLuma: Float` (Views/NowPlaying/BackdropRenderer+Analysis.swift:71)
@@ -271,11 +330,28 @@ Uses: AudioEnvelope, BackdropBlurMask, BackdropTextures, BackdropTuning, Backdro
 - `nonisolated static func reportProbe(probe: MTLTexture, ovrSig: String, dom: SIMD4<Float>, coverSat: Float, flip: Bool)` (Views/NowPlaying/BackdropRenderer+Analysis.swift:131)
 - `nonisolated static func extractPalette(from image: UIImage?) -> [SIMD4<Float>]` (Views/NowPlaying/BackdropRenderer+Analysis.swift:171)
 
+### BackdropRenderer.DrawFrame (struct)
+
+Declared: `Views/NowPlaying/BackdropEngine+DrawFrame.swift:7`
+
+Used by: no other file.
+
+Uses: BackdropTuning, BackdropUniforms, LaunchHooks, PanacheField, PanacheUniformBuffer
+
+- `let u: BackdropUniforms` (Views/NowPlaying/BackdropEngine+DrawFrame.swift:8)
+- `let pbuf: PanacheUniformBuffer` (Views/NowPlaying/BackdropEngine+DrawFrame.swift:9)
+- `let instrumenting: Bool` (Views/NowPlaying/BackdropEngine+DrawFrame.swift:10)
+- `let ovrSig: String` (Views/NowPlaying/BackdropEngine+DrawFrame.swift:11)
+- `let dom: SIMD4<Float>` (Views/NowPlaying/BackdropEngine+DrawFrame.swift:12)
+- `let coverSat: Float` (Views/NowPlaying/BackdropEngine+DrawFrame.swift:13)
+- `let new: [MTLTexture]` (Views/NowPlaying/BackdropEngine+DrawFrame.swift:14)
+- `let old: [MTLTexture]` (Views/NowPlaying/BackdropEngine+DrawFrame.swift:15)
+
 ### BackdropTextures (enum)
 
 Declared: `Views/NowPlaying/AppleBackdropView.swift:4`
 
-Used by 1 files: `Views/NowPlaying/BackdropEngine.swift` 2
+Used by 1 files: `Views/NowPlaying/BackdropEngine+ArtworkBlur.swift` 2
 
 Uses: AppleBackdropView, ArtworkLoader, AudioEnvelope, BackdropRenderer, BackdropTuning, ImageKey, ImagePayload, ImageStore, Work
 
@@ -296,7 +372,7 @@ Cases: linear, easeIn, easeOut, easeInEaseOut, smoothstep, custom
 
 Declared: `Views/NowPlaying/BackdropTuning.swift:8`
 
-Used by 3 files: `App/BackroomApp.swift` 1, `Views/NowPlaying/AppleBackdropView.swift` 1, `Views/NowPlaying/BackdropEngine.swift` 66
+Used by 5 files: `App/BackroomApp.swift` 1, `Views/NowPlaying/AppleBackdropView.swift` 1, `Views/NowPlaying/BackdropEngine+ArtworkBlur.swift` 30, `Views/NowPlaying/BackdropEngine+Draw.swift` 1, `Views/NowPlaying/BackdropEngine+DrawFrame.swift` 35
 
 Uses: BackdropTimingFunction, LaunchHooks
 
@@ -362,13 +438,50 @@ Uses: BackdropTimingFunction, LaunchHooks
 
 Declared: `Views/NowPlaying/BackdropTuning.swift:551`
 
-Used by 1 files: `Views/NowPlaying/BackdropEngine.swift` 2
+Used by 1 files: `Views/NowPlaying/BackdropEngine+ArtworkBlur.swift` 2
 
 Uses: BackdropTimingFunction, LaunchHooks
 
 Cases: noImage, invalidImageSize, impossibleAverageLuminance
 
 - `var description: String` (Views/NowPlaying/BackdropTuning.swift:557)
+
+### BackdropUniforms (struct)
+
+Declared: `Views/NowPlaying/BackdropEngine.swift:13`
+
+Used by 2 files: `Views/NowPlaying/BackdropEngine+Draw.swift` 5, `Views/NowPlaying/BackdropEngine+DrawFrame.swift` 2
+
+Uses: AudioEnvelope, BackdropBlurMask, BackdropRenderer, Locked, MaskedBlurParams, PanacheDirect
+
+- `var time: Float` (Views/NowPlaying/BackdropEngine.swift:14)
+- `var pan: SIMD2<Float>` (Views/NowPlaying/BackdropEngine.swift:15)
+- `var transition: Float` (Views/NowPlaying/BackdropEngine.swift:16)
+- `var saturation: Float` (Views/NowPlaying/BackdropEngine.swift:17)
+- `var whiteScrim: Float` (Views/NowPlaying/BackdropEngine.swift:18)
+- `var blackScrim: Float` (Views/NowPlaying/BackdropEngine.swift:19)
+- `var spectrum: SIMD4<Float>` (Views/NowPlaying/BackdropEngine.swift:20)
+- `var layerPeriod: SIMD4<Float>` (Views/NowPlaying/BackdropEngine.swift:21)
+- `var layerZoom: SIMD4<Float>` (Views/NowPlaying/BackdropEngine.swift:22)
+- `var layerWeight: SIMD4<Float>` (Views/NowPlaying/BackdropEngine.swift:23)
+- `var aspect: Float` (Views/NowPlaying/BackdropEngine.swift:24)
+- `var addMode: Float` (Views/NowPlaying/BackdropEngine.swift:25)
+- `var pinchMix: Float` (Views/NowPlaying/BackdropEngine.swift:26)
+- `var pinchRect: SIMD4<Float>` (Views/NowPlaying/BackdropEngine.swift:27)
+- `var layerCenterA: SIMD4<Float>` (Views/NowPlaying/BackdropEngine.swift:28)
+- `var layerCenterB: SIMD4<Float>` (Views/NowPlaying/BackdropEngine.swift:29)
+- `var useLUT: Float` (Views/NowPlaying/BackdropEngine.swift:30)
+- `var treatmentIntensity: Float` (Views/NowPlaying/BackdropEngine.swift:32)
+- `var treatmentVibrancy: Float` (Views/NowPlaying/BackdropEngine.swift:33)
+- `var treatmentCurve: Float` (Views/NowPlaying/BackdropEngine.swift:34)
+- `var lighteningScrim: Float` (Views/NowPlaying/BackdropEngine.swift:36)
+- `var darkeningScrim: Float` (Views/NowPlaying/BackdropEngine.swift:37)
+- `var scrimVignette: Float` (Views/NowPlaying/BackdropEngine.swift:38)
+- `var artworkMean: SIMD4<Float>` (Views/NowPlaying/BackdropEngine.swift:40)
+- `var treatmentMonochrome: Float` (Views/NowPlaying/BackdropEngine.swift:41)
+- `var treatmentMapRange: Float` (Views/NowPlaying/BackdropEngine.swift:42)
+- `var colorRangeLo: Float` (Views/NowPlaying/BackdropEngine.swift:44)
+- `var colorRangeHi: Float` (Views/NowPlaying/BackdropEngine.swift:45)
 
 ### ChoreographedBackdrop (struct)
 
@@ -604,6 +717,17 @@ Uses: Design, MarqueeText, TrailingFade, TrailingSwipeMarker.View
 
 - `static let defaultValue: CGFloat` (Views/NowPlaying/MarqueeText.swift:109)
 - `static func reduce(value: inout CGFloat, nextValue: () -> CGFloat)` (Views/NowPlaying/MarqueeText.swift:110)
+
+### MaskedBlurParams (struct)
+
+Declared: `Views/NowPlaying/BackdropEngine.swift:7`
+
+Used by 1 files: `Views/NowPlaying/BackdropEngine+ArtworkBlur.swift` 2
+
+Uses: AudioEnvelope, BackdropBlurMask, BackdropRenderer, BackdropUniforms, Locked, PanacheDirect
+
+- `var invert: Float` (Views/NowPlaying/BackdropEngine.swift:8)
+- `var mixScale: Float` (Views/NowPlaying/BackdropEngine.swift:9)
 
 ### MenuSlidersView (class)
 
@@ -928,7 +1052,7 @@ Uses: PanacheField, PanacheUniformBuffer
 
 Declared: `Views/NowPlaying/PanacheDirect.swift:25`
 
-Used by 1 files: `Views/NowPlaying/BackdropEngine.swift` 133
+Used by 1 files: `Views/NowPlaying/BackdropEngine+DrawFrame.swift` 133
 
 Uses: PanacheDirect, PanacheUniformBuffer
 
@@ -1015,7 +1139,7 @@ Uses: PanacheDirect, PanacheUniformBuffer
 
 Declared: `Views/NowPlaying/PanacheDirect.swift:109`
 
-Used by 1 files: `Views/NowPlaying/BackdropEngine.swift` 7
+Used by 2 files: `Views/NowPlaying/BackdropEngine+Draw.swift` 2, `Views/NowPlaying/BackdropEngine+DrawFrame.swift` 5
 
 Uses: PanacheDirect, PanacheField
 
@@ -1866,6 +1990,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - UpNextRow: `Views/NowPlaying/UpNextList.swift:228`
 - WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:30`
 
+### artworkMean (2 types)
+
+- BackdropRenderer: `Views/NowPlaying/BackdropEngine.swift:149`
+- BackdropUniforms: `Views/NowPlaying/BackdropEngine.swift:40`
+
 ### attach (4 types)
 
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:168`
@@ -1908,6 +2037,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SharedGlassController: `Views/NowPlaying/SharedGlassController.swift:147`
 - TouchLog: `Debug/TouchLog.swift:35`
 - TransitionFrameCapture: `Views/NowPlaying/TransitionFrameCapture.swift:59`
+
+### blackScrim (2 types)
+
+- BackdropTuning: `Views/NowPlaying/BackdropTuning.swift:103`
+- BackdropUniforms: `Views/NowPlaying/BackdropEngine.swift:19`
 
 ### bytes (6 types)
 
@@ -2056,6 +2190,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:20`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:65`
 
+### darkeningScrim (2 types)
+
+- BackdropRenderer: `Views/NowPlaying/BackdropEngine.swift:146`
+- BackdropUniforms: `Views/NowPlaying/BackdropEngine.swift:37`
+
 ### defaultValue (2 types)
 
 - MarqueeWidthKey: `Views/NowPlaying/MarqueeText.swift:109`
@@ -2068,6 +2207,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistBook: `Core/Library/PlaylistBook.swift:38`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:58`
 - SongComments: `Views/NowPlaying/SongComments.swift:291`
+
+### device (3 types)
+
+- BackdropRenderer: `Views/NowPlaying/BackdropEngine.swift:53`
+- Lantern: `Backend/Support/Lantern+Device.swift:203`
+- Lantern.Pass: `Backend/Support/Lantern.swift:17`
 
 ### diameter (2 types)
 
@@ -2126,6 +2271,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongComment: `Views/NowPlaying/SongComments.swift:13`
 - StatsDay: `Core/Stats/PlayStats.swift:102`
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:13`
+
+### envelope (3 types)
+
+- BackdropRenderer: `Views/NowPlaying/BackdropEngine.swift:86`
+- CleanPrint: `Core/Clean/CleanPrint.swift:10`
+- SongLoudness: `Backend/Playback/SongLoudness.swift:37`
 
 ### expanded (4 types)
 
@@ -2345,6 +2496,11 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - GlassMorph: `Views/NowPlaying/GlassMorph.swift:144`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:20`
+
+### lighteningScrim (2 types)
+
+- BackdropRenderer: `Views/NowPlaying/BackdropEngine.swift:145`
+- BackdropUniforms: `Views/NowPlaying/BackdropEngine.swift:36`
 
 ### liked (3 types)
 
@@ -2582,6 +2738,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - NativeMorphState: `Views/NowPlaying/NativeNowPlaying.swift:15`
 - SearchGlassModel: `Views/Search/SearchGlassModel.swift:36`
 
+### pinchMix (2 types)
+
+- BackdropRenderer: `Views/NowPlaying/BackdropEngine.swift:89`
+- BackdropUniforms: `Views/NowPlaying/BackdropEngine.swift:26`
+
 ### placeSubviews (3 types)
 
 - PictureColumnInset: `Views/Shared/ArtworkView.swift:106`
@@ -2675,6 +2836,21 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:15`
 - Store: `Backend/Store/Cache.swift:164`
 
+### queue (12 types)
+
+- BackdropRenderer: `Views/NowPlaying/BackdropEngine.swift:54`
+- BackroomItem: `Views/MCUIHost/BackroomAccessories.swift:30`
+- BackroomToggles: `Views/MCUIHost/BackroomAccessories.swift:39`
+- LibraryState: `Backend/State/LibraryState.swift:280`
+- ListeningSession: `Core/History/ListeningSession.swift:35`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:97`
+- PlayerSnapshot: `Core/History/ListeningSession.swift:88`
+- SavedPlaybackSession: `Backend/Playback/PlaybackSessionStore.swift:5`
+- SongVideoChoice: `Views/Album/SongVideoSwitch.swift:18`
+- SongVideoPairs: `Core/Search/CatalogIdentity.swift:134`
+- StreamAssetLoader: `Backend/Playback/StreamAssetLoader.swift:25`
+- Work.Lane: `Backend/Work/Work.swift:27`
+
 ### radius (2 types)
 
 - ActionWheel: `Views/Album/AlbumActionRow.swift:227`
@@ -2740,9 +2916,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - Toast.Action: `Views/Shared/Toast.swift:14`
 - WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:109`
 
-### saturation (2 types)
+### saturation (3 types)
 
 - BackdropTuning: `Views/NowPlaying/BackdropTuning.swift:93`
+- BackdropUniforms: `Views/NowPlaying/BackdropEngine.swift:17`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:40`
 
 ### scale (2 types)
@@ -2754,6 +2931,11 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - SearchRelevance: `Backend/Search/SearchProvider.swift:352`
 - SongComment: `Views/NowPlaying/SongComments.swift:28`
+
+### scrimVignette (2 types)
+
+- BackdropTuning: `Views/NowPlaying/BackdropTuning.swift:451`
+- BackdropUniforms: `Views/NowPlaying/BackdropEngine.swift:38`
 
 ### set (11 types)
 
@@ -2910,10 +3092,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - PopupTransitionProgress: `Views/NowPlaying/PopupTransition+Tick.swift:25`
 - SheetSpike: `Debug/LaunchHooks.swift:499`
 
-### time (20 types)
+### time (21 types)
 
 - ActivityItem: `Backend/Support/WorkActivity.swift:37`
 - ActivityRow: `Backend/Support/WorkActivity.swift:208`
+- BackdropUniforms: `Views/NowPlaying/BackdropEngine.swift:14`
 - HistoryText: `Core/History/HistoryText.swift:26`
 - Lantern.Mark: `Backend/Support/Lantern.swift:25`
 - LyricLine: `Core/Models/MusicModels.swift:164`
@@ -2963,6 +3146,42 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScrobbleItem: `Core/Models/MusicModels.swift:182`
 - SongStats: `Core/Stats/PlayStats.swift:62`
 - VitrineNowPlayingHost: `Vitrine/VitrineNowPlayingAdapter.swift:74`
+
+### transition (2 types)
+
+- BackdropRenderer: `Views/NowPlaying/BackdropEngine.swift:84`
+- BackdropUniforms: `Views/NowPlaying/BackdropEngine.swift:16`
+
+### treatmentCurve (2 types)
+
+- BackdropTuning: `Views/NowPlaying/BackdropTuning.swift:379`
+- BackdropUniforms: `Views/NowPlaying/BackdropEngine.swift:34`
+
+### treatmentIntensity (3 types)
+
+- BackdropRenderer: `Views/NowPlaying/BackdropEngine.swift:138`
+- BackdropTuning: `Views/NowPlaying/BackdropTuning.swift:323`
+- BackdropUniforms: `Views/NowPlaying/BackdropEngine.swift:32`
+
+### treatmentMapRange (2 types)
+
+- BackdropTuning: `Views/NowPlaying/BackdropTuning.swift:510`
+- BackdropUniforms: `Views/NowPlaying/BackdropEngine.swift:42`
+
+### treatmentMonochrome (2 types)
+
+- BackdropTuning: `Views/NowPlaying/BackdropTuning.swift:483`
+- BackdropUniforms: `Views/NowPlaying/BackdropEngine.swift:41`
+
+### treatmentVibrancy (2 types)
+
+- BackdropTuning: `Views/NowPlaying/BackdropTuning.swift:360`
+- BackdropUniforms: `Views/NowPlaying/BackdropEngine.swift:33`
+
+### useLUT (2 types)
+
+- BackdropTuning: `Views/NowPlaying/BackdropTuning.swift:248`
+- BackdropUniforms: `Views/NowPlaying/BackdropEngine.swift:30`
 
 ### user (4 types)
 
@@ -3031,6 +3250,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - DemucsLayout: `Core/Clean/DemucsLayout.swift:28`
 - FittedMarquee: `Views/Library/LibraryListsView.swift:298`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:15`
+
+### whiteScrim (2 types)
+
+- BackdropTuning: `Views/NowPlaying/BackdropTuning.swift:102`
+- BackdropUniforms: `Views/NowPlaying/BackdropEngine.swift:18`
 
 ### width (8 types)
 

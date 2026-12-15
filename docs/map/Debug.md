@@ -4,7 +4,7 @@ Folder `Backroom/Debug`: 16 files, 27 types, 121 members (not private). Written 
 
 Uses types from: Views-Shared (18), Views-Social (16), Backend-State (10), Backend-Work (8), Backend-Search (7), Core-Support (6), Views-Album (5), App (4), Views-NowPlaying (4), Backend-Library (3), Backend-Support (3), Core-Models (3), Views-Library (3), Core-Library (2), Core-Shared (2), Views-Settings (2), Backend-Albums (1), Backend-Playback (1), Backend-SavedData (1), Backend-Settings (1), Core-Create (1), Views-History (1), Views-Onboarding (1).
 
-Its types are used from: Views-Album (12), App (11), Views-NowPlaying (7), Views-Library (5), Backend-Library (4), Views-MCUIHost (4), Views-Onboarding (4), Views-Search (4), Views-Settings (3), Views-Stats (3), Backend-Artwork (2), Backend-Playback (2), Backend-Support (2), Views-Artist (2), Views-Lyrics (2), Views-Shared (2), Backend-Albums (1), Backend-Downloads (1), Backend-Duplicates (1), Backend-Lyrics (1), Backend-SavedData (1), Backend-Search (1), Backend-State (1), Backend-Work (1), Views-Trackers (1).
+Its types are used from: Views-Album (12), App (11), Views-NowPlaying (8), Views-Library (5), Backend-Library (4), Views-MCUIHost (4), Views-Onboarding (4), Views-Search (4), Views-Settings (3), Views-Stats (3), Backend-Artwork (2), Backend-Playback (2), Backend-Support (2), Views-Artist (2), Views-Lyrics (2), Views-Shared (2), Backend-Albums (1), Backend-Downloads (1), Backend-Duplicates (1), Backend-Lyrics (1), Backend-SavedData (1), Backend-Search (1), Backend-State (1), Backend-Work (1), Views-Trackers (1).
 
 ## Files
 
@@ -155,7 +155,7 @@ Uses: BuildStamp, Locked, TouchLog, TouchLogProbe, TouchlessRepresentable, Touch
 
 Declared: `Debug/LaunchHooks.swift:15`
 
-Used by 12 files: `App/BackroomApp.swift` 3, `App/ContentView.swift` 1, `Debug/ScreenLaunch.swift` 1, `Views/Library/LibraryView.swift` 2, `Views/NowPlaying/BackdropEngine.swift` 3, `Views/NowPlaying/BackdropTuning.swift` 1, `Views/NowPlaying/NativeBackdrop.swift` 16, `Views/NowPlaying/NativeMorphDriver.swift` 1, `Views/NowPlaying/PopupTransition+ContentView.swift` 3, `Views/Onboarding/OnboardingView.swift` 1, `Views/Onboarding/Tips.swift` 1, `Views/Onboarding/Tour.swift` 1
+Used by 13 files: `App/BackroomApp.swift` 3, `App/ContentView.swift` 1, `Debug/ScreenLaunch.swift` 1, `Views/Library/LibraryView.swift` 2, `Views/NowPlaying/BackdropEngine+Draw.swift` 1, `Views/NowPlaying/BackdropEngine+DrawFrame.swift` 2, `Views/NowPlaying/BackdropTuning.swift` 1, `Views/NowPlaying/NativeBackdrop.swift` 16, `Views/NowPlaying/NativeMorphDriver.swift` 1, `Views/NowPlaying/PopupTransition+ContentView.swift` 3, `Views/Onboarding/OnboardingView.swift` 1, `Views/Onboarding/Tips.swift` 1, `Views/Onboarding/Tour.swift` 1
 
 Uses: AlbumPresentation, AlbumQualityScanner, AppTab, AppleSearchSuggestions, DebugSnapshot, FlightRecorder, ITunesProvider, LNPopupSkipGate, LaunchProbe, LibraryState, LocalAlbum, MediaItem, NamedScreen, NativeNowPlayingPresenter, OnlineArtist, PlaybackCoordinator, SearchService, SheetSpike, Work
 

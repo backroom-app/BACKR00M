@@ -2127,8 +2127,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:695`
 - QualityPopover: `Views/Album/AlbumDetailPieces.swift:169`
 
-### queue (11 types)
+### queue (12 types)
 
+- BackdropRenderer: `Views/NowPlaying/BackdropEngine.swift:54`
 - BackroomItem: `Views/MCUIHost/BackroomAccessories.swift:30`
 - BackroomToggles: `Views/MCUIHost/BackroomAccessories.swift:39`
 - LibraryState: `Backend/State/LibraryState.swift:280`
