@@ -42,4 +42,19 @@ grep -qF 'mapColorBy = (defaults.string(forKey: Key.mapColorBy)).flatMap(MapColo
 grep -A1 -F 'Toggle("Keep a Listening Map", isOn: $mod.mapTrail)' $settings | grep -qF 'settingDescription(' || { print -r -- "FAIL Settings has no Keep a Listening Map switch with its description"; fail=1 }
 grep -qF 'Picker("Map Colors", selection: $mod.mapColorBy)' $settings || { print -r -- "FAIL Settings has no Map Colors choice (artist or album; owner, Dec 14: settings live in Settings)"; fail=1 }
 grep -rlF 'mapColorBy = ' $app/Views --include='*.swift' | grep -q . && { print -r -- "FAIL Map Colors is changed outside Settings"; fail=1 }
+packs=$app/Backend/History/RoadPacks.swift
+[[ -f $packs ]] || { print -r -- "FAIL RoadPacks.swift is missing: no speed limits for the map (owner's Listening Map mockup)"; exit 1 }
+grep -qF 'location.speedAccuracy >= 0 && location.speedAccuracy < TrailRecorder.speedSlack ? location.speed : -1' $recorder || { print -r -- "FAIL the trail keeps no speed, or keeps a speed the phone is unsure of"; fail=1 }
+grep -A3 -F '<key>UIBackgroundModes</key>' $PWD/Info.plist | grep -qF '<string>location</string>' || { print -r -- "FAIL no location background mode: the path stops growing while the phone is locked (owner OK, Dec 15)"; fail=1 }
+grep -qF 'if mod.mapTilesAllowed { showMap = true } else { askingMapTiles = true }' $stats && grep -qF '.alert("Maps Load from Apple", isPresented: $askingMapTiles)' $stats || { print -r -- "FAIL the map opens without asking once before Apple map pictures load (owner OK, Dec 15)"; fail=1 }
+grep -qF 'static let host = "overpass-api.de"' $packs && grep -qF 'URL(string: "https://\(Self.host)/api/interpreter")' $packs || { print -r -- "FAIL speed limits come from somewhere other than the public Overpass server (no own hosting)"; fail=1 }
+grep -qF 'guard onCellular || NetworkPath.mayPreload(wifiOnly: true) else { return }' $packs || { print -r -- "FAIL speed limits download by themselves on cellular or in Low Data Mode"; fail=1 }
+grep -qF 'await packs.download(RoadTile.covering(points.filter { month.contains($0.at) }), onCellular: false)' $view || { print -r -- "FAIL the map does not fetch the past month's speed limits by itself (Wi-Fi only)"; fail=1 }
+grep -qF 'Button("Download Speed Limits Here", icon: "arrow.down.circle") { downloadShownArea() }' $view || { print -r -- "FAIL there is no way to download a region's speed limits ahead"; fail=1 }
+grep -qF 'NetworkActivity.shared.record(host: Self.host, purpose: Self.purpose, bytes: data.count)' $packs || { print -r -- "FAIL speed limit downloads are not counted in Network Activity"; fail=1 }
+grep -qF 'NetworkActivity.shared.record(host: "Apple", purpose: "Place names for your sessions")' $app/Backend/History/PlaceLookupStore.swift || { print -r -- "FAIL Apple place lookups are not counted in Network Activity"; fail=1 }
+grep -qF 'HistoryMapSpeedingCallout(mark: worst, miles: Self.miles)' $view && grep -qF 'Text(Speeding.text(mark, miles: miles))' $pieces || { print -r -- "FAIL the map has no \"82 in a 55\" callout (owner's mockup)"; fail=1 }
+grep -qF 'Toggle("Speeding", isOn: $speeding)' $pieces || { print -r -- "FAIL the range bar has no Speeding switch (owner's mockup)"; fail=1 }
+grep -qF 'Text(RoadPacks.credit)' $pieces || { print -r -- "FAIL speed limits are shown without the OpenStreetMap credit"; fail=1 }
+grep -qF 'NetworkActivityView()' $settings || { print -r -- "FAIL Settings has no Network Activity line (owner: requests per host and size)"; fail=1 }
 exit $fail
