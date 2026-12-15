@@ -31,4 +31,11 @@ struct SessionContinuedTextTests {
                 "a session whose start was erased still says it was continued")
         #expect(HistoryText.continued(first, parent: nil) == nil, "a fresh session has no line")
     }
+
+    @Test func continuationsCount() {
+        #expect(HistoryText.continuations(1) == "Continued later.", "one continuation")
+        #expect(HistoryText.continuations(2) == "Continued twice.", "the owner's \"Continued twice.\"")
+        #expect(HistoryText.continuations(3) == "Continued 3 times.", "more than twice gives the count")
+        #expect(HistoryText.originalSession == "View original session.", "the owner's \"View original session.\"")
+    }
 }
