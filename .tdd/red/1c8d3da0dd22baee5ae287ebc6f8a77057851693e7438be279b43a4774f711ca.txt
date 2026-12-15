@@ -1,0 +1,9 @@
+test: scripts/tests/playlist-page-cover.test.sh
+time: 2026-12-15T12:27:42Z
+tree: e36bec4cfce0818a3dcd82cf17d0c3d94a0ff8a3
+exit: 1
+failure:
+FAIL an opened playlist or Favorites shows one still cover, not the Library tile's moving 1 or 4 covers (owner Dec 15)
+FAIL FavoritesView.swift opens its page without its songs' moving covers
+FAIL PlaylistsView.swift opens its page without its songs' moving covers
+FAIL deleting a playlist asks first instead of offering a light Undo (owner Dec 10: no confirmation alerts)

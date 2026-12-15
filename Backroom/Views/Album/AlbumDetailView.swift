@@ -177,6 +177,7 @@ struct AlbumDetailView: View {
     /// before a data source exists; the shell swaps to real content the
     /// moment an array arrives.
     var popularSongs: [Song]? = nil
+    var coverItems: [MediaItem]? = nil
 
     init(album: Album,
          opensArtistPage: Bool = true,
@@ -211,7 +212,8 @@ struct AlbumDetailView: View {
         moreByAlbums: [RelatedAlbum] = [],
         otherVersions: [RelatedAlbum] = [],
         relatedDestination: ((RelatedAlbum) -> AnyView)? = nil,
-        popularSongs: [Song]? = nil) {
+        popularSongs: [Song]? = nil,
+        coverItems: [MediaItem]? = nil) {
         self.album = album
         self.opensArtistPage = opensArtistPage
         self.artistTarget = artistTarget
@@ -247,6 +249,7 @@ struct AlbumDetailView: View {
         self.otherVersions = otherVersions
         self.relatedDestination = relatedDestination
         self.popularSongs = popularSongs
+        self.coverItems = coverItems
         _songs = State(initialValue: Song.rows(album.songs))
         _tallURL = State(initialValue: ModSettings.shared.animatedCovers && onDeleteSong == nil
             ? Covers.albumMotionNow(albumTitle: album.title, artist: album.artists, type: "tall") : nil)
@@ -1311,6 +1314,8 @@ struct AlbumDetailView: View {
         Group {
             if light {
                 coverImage
+            } else if let coverItems, !coverItems.isEmpty {
+                MosaicArtworkView(items: coverItems, size: ArtworkView.albumHeaderSide)
             } else {
                 coverImage
                     .animatedCover(album: isPlaylist ? nil : album.title, artist: album.artists,

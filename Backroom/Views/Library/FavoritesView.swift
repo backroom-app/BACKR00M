@@ -53,7 +53,8 @@ struct FavoritesView: View {
                             if let id = song.sourceID, let item = items.first(where: { $0.id == id }) { state.apply(.favorite(item, false)) }
                         },
                         activeSourceID: activeSourceID,
-                        activeIsPlaying: activeIsPlaying
+                        activeIsPlaying: activeIsPlaying,
+                        coverItems: items
                     )
                 }
             }
