@@ -12,6 +12,7 @@ struct SpeedingMark: Equatable, Sendable {
 enum Speeding {
     static let margin = 5 * SpeedLimit.mile
     static let songWindow: TimeInterval = 10 * 60
+    static let joined: TimeInterval = 60
 
     static func marks(_ points: [TrailPoint], limit: (TrailPoint) -> Double?,
                       plays: [PlayHistoryEntry]) -> [SpeedingMark] {

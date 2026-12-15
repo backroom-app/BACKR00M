@@ -62,6 +62,7 @@ struct RadioView: View {
     @State private var showSettings = false
     @State private var showHistory = false
     @State private var showMap = false
+    @State private var askingMapTiles = false
     private let history = PlayHistory.shared
     /// Swipeable pages: totals + recent first, then artists / albums / songs.
     private enum Page: String, CaseIterable, Hashable {
@@ -231,7 +232,7 @@ struct RadioView: View {
             .toolbar {
                 StatsToolbar(title: title(of: page), hidden: chrome.hidden,
                              openHistory: { showHistory = true },
-                             openMap: { showMap = true },
+                             openMap: { if mod.mapTilesAllowed { showMap = true } else { askingMapTiles = true } },
                              share: { exportStatsCard(summary) },
                              openSettings: { showSettings = true })
             }
@@ -242,6 +243,15 @@ struct RadioView: View {
             }
             .navigationDestination(isPresented: $showMap) {
                 HistoryMapView()
+            }
+            .alert("Maps Load from Apple", isPresented: $askingMapTiles) {
+                Button("Show Map") {
+                    mod.mapTilesAllowed = true
+                    showMap = true
+                }
+                Button("Not Now", role: .cancel) {}
+            } message: {
+                Text("To draw your path, Backroom loads map pictures of the area on screen from Apple. Your path itself stays on this iPhone.")
             }
             .navigationDestination(isPresented: $showGoToAlbum) {
                 if let album = goToAlbum {

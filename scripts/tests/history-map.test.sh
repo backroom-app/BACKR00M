@@ -19,7 +19,7 @@ grep -qF 'HistoryMapView()' $stats || { print -r -- "FAIL the Map button does no
 grep -qF '.toolbar(.hidden, for: .tabBar)' $view || { print -r -- "FAIL the map is not full screen (the tab bar stays)"; fail=1 }
 grep -qF '.fullScreenCover' $view && { print -r -- "FAIL the map opens as a new fullScreenCover (pushed instead, like Settings)"; fail=1 }
 grep -qF 'MapPolyline(coordinates: stroke.coordinates)' $view || { print -r -- "FAIL the map draws no path"; fail=1 }
-grep -qF 'PlayHistory.shared.mapDays(points, in: scrub.cut(whole), by: mod.mapColorBy)' $view || { print -r -- "FAIL the map's days, gaps and colors do not come from MapDays (through PlayHistory.mapDays) cut by the range bar, colored by the Map Colors setting"; fail=1 }
+grep -qF 'let cut = scrub.cut(whole)' $view && grep -qF 'PlayHistory.shared.mapDays(points, in: cut, by: mod.mapColorBy)' $view || { print -r -- "FAIL the map's days, gaps and colors do not come from MapDays (through PlayHistory.mapDays) cut by the range bar, colored by the Map Colors setting"; fail=1 }
 grep -qF 'span.interval(now: Date(),' $view || { print -r -- "FAIL the range bar does not end right now (MapSpan.interval)"; fail=1 }
 grep -qF '@State private var span = MapSpan.standard' $view || { print -r -- "FAIL the map does not open on the past month (MapSpan.standard)"; fail=1 }
 grep -qF 'Palette.trail(TrailColor.of(average: average, key: top.name))' $view || { print -r -- "FAIL path colors do not come from TrailColor (never beige, white or black)"; fail=1 }

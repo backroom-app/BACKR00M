@@ -201,6 +201,12 @@ struct BackendSettingsView: View {
                 .pickerStyle(.segmented)
                 settingDescription("Each day's path on the map takes the color of its most-listened artist or album.")
             }
+            NavigationLink {
+                NetworkActivityView()
+            } label: {
+                LabeledContent("Network Activity",
+                               value: "\(NetworkLedger.total(NetworkActivity.shared.visits, now: Date(), calendar: .current)) requests this month")
+            }
             #if DEBUG
             SettingRow {
                 Toggle("Play Clean Versions", isOn: Binding(get: { mod.playClean }) { on in

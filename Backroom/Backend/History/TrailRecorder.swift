@@ -12,6 +12,8 @@ final class TrailRecorder: NSObject, CLLocationManagerDelegate {
     private var playing = false
     private var activity: CLBackgroundActivitySession?
 
+    nonisolated static let speedSlack = 5.0
+
     private static let keepsRunningLocked = (Bundle.main.object(forInfoDictionaryKey: "UIBackgroundModes") as? [String])?
         .contains("location") ?? false
 
@@ -88,7 +90,8 @@ final class TrailRecorder: NSObject, CLLocationManagerDelegate {
             TrailFix(latitude: location.coordinate.latitude, longitude: location.coordinate.longitude,
                      accuracy: location.horizontalAccuracy,
                      simulated: location.sourceInformation?.isSimulatedBySoftware ?? false,
-                     at: location.timestamp)
+                     at: location.timestamp,
+                     speed: location.speedAccuracy >= 0 && location.speedAccuracy < TrailRecorder.speedSlack ? location.speed : -1)
         }
         Work.onMain { self.located(fixes) }
     }
