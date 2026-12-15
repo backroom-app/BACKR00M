@@ -405,7 +405,7 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 
 ## Onboarding (owner, Nov 26)
 - [ ] First launch video, plays by itself with Skip, silent for now (owner may make audio later). Real look, GTA 5 style Florida: the owner's Blender scene in `gliddd4/icon-render` `v2/scene.py` (Porsche 911 on I-75 at 6 pm, the BACKROOM exit sign, the rise, the cloud sea). Owner decisions (Dec 15, final): the sign reads BACKROOM in v2's highway font (Overpass; IBM Plex Mono stays the watermark's only); no ladder, flame or door in the sky; no text and no "Welcome to Backroom"; it ends on the night sky and clouds, looping. Nothing in the app until the owner approves the look.
-- [ ] v2 changes live as `brand/onboarding/video/v2.patch` (against icon-render f9ad663; how to apply and render in its README) until icon-render moves to backroom-app, then the patch goes in there. Draft frames on a review page (claude/r5-onboarding-video); owner to approve the look.
+- [ ] v2 changes live as `brand/onboarding/video/v2.patch` (against icon-render f9ad663; how to apply and render in its README) until icon-render moves to backroom-app, then the patch goes in there. Draft frames: https://claude.ai/artifact/STvR6xBDGGYUTwnhwUgCGL; owner to approve the look and answer its four questions (exit number, cloud mound, horizon line, loop length).
 - [x] App name: back to Backroom (Dec 8; the owner likes it more than BACKD00R). What's left is under "Backroom rename" above.
 - [x] The Dec 15 duplicate stills (`brand/onboarding/stills/`, 13ba7e7bb) are reverted; the door and ladder shots are gone (owner, Dec 15).
 
