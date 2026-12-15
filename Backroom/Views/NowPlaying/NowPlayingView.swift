@@ -204,6 +204,8 @@ struct NowPlayingView: View {
     /// True once a commit fires until the settle finishes and gate resets.
     @State private var commitInFlight = false
     @State private var poseWaitsForLoad = false
+    @State private var barRowWidth: CGFloat = 0
+    @StateObject private var restClock = PlaybackClock()
     @State private var commits = Newest()
     /// True while a cancelled release GLIDES home (keeps the drag layers
     /// mounted so the spring actually slides; without it the branch swap
@@ -1125,6 +1127,9 @@ struct NowPlayingView: View {
             .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.space)).minY } action: {
                 paneBottom = NowPlayingPlacement.paneBottom(barRowTop: $0)
             }
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { barRowWidth = $0 }
+            .overlay { incomingBar }
+            .offset(x: barSlide)
             .padding(.top, commentsOpen ? Self.commentsOpenDrop : 0)
             .animation(.spring(response: 0.3, dampingFraction: 0.85), value: commentsOpen)
 
@@ -1613,6 +1618,22 @@ struct NowPlayingView: View {
 
     /// Swap the mirrored text inside an animation so the old block slides out
     /// and the new one slides in (matching the popup bar's text animation).
+    private var barSlide: CGFloat {
+        guard dragMode else { return 0 }
+        return oldSlide * barRowWidth / (Self.textWindowWidth + Self.swipeTextGap)
+    }
+
+    @ViewBuilder private var incomingBar: some View {
+        if dragMode, barRowWidth > 0,
+           let dir = skipGate.dragDirection ?? skipGate.lastArmedDirection,
+           let next = commitInFlight ? commitPreview : (dir == .next ? swipeNext : swipePrevious) {
+            PlaybackBarRow(clock: restClock, duration: 0, isPlaying: false, onScrub: { _ in },
+                           songKey: "\(next.title)|\(next.artists)")
+                .offset(x: dir == .next ? barRowWidth : -barRowWidth)
+                .allowsHitTesting(false)
+        }
+    }
+
     private func dropCommitPose() {
         poseWaitsForLoad = false
         commitInFlight = false
