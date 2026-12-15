@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Settings`: 11 files, 25 types, 73 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (34), Core-Shared (33), Backend-Search (11), Backend-Import (8), Core-Import (8), Views-Album (6), Backend-Create (5), Backend-Modules (5), Backend-Settings (5), Backend-State (4), Backend-AudioFiles (3), Backend-Library (3), Backend-Work (3), Core-Models (3), Debug (3), Backend-Artwork (2), Backend-Clean (2), Backend-LastFM (2), Backend-Playback (2), App (1), Backend-History (1), Core-Library (1), Views-Create (1), Views-Social (1).
+Uses types from: Views-Shared (34), Core-Shared (33), Backend-Search (11), Backend-Import (8), Core-Import (8), Views-Album (6), Backend-Create (5), Backend-Modules (5), Backend-Settings (5), Backend-State (4), Backend-AudioFiles (3), Backend-Library (3), Backend-Work (3), Core-Models (3), Debug (3), Backend-Artwork (2), Backend-Clean (2), Backend-History (2), Backend-LastFM (2), Backend-Playback (2), App (1), Core-History (1), Core-Library (1), Views-Create (1), Views-Social (1).
 
 Its types are used from: Views-QueueTab (4), Views-Library (3), Debug (2), Views-Album (2), Views-Onboarding (2), Backend-Library (1), Backend-Playback (1), Views-Create (1), Views-Stats (1), Views-Trackers (1).
 
@@ -44,34 +44,34 @@ Uses: ArtworkView, Covers, Design, Design.List, Design.Space, MediaLibrary, ModS
 
 ### AudioImportPicker (struct)
 
-Declared: `Views/Settings/BackendSettingsView.swift:466`
+Declared: `Views/Settings/BackendSettingsView.swift:479`
 
 Used by 2 files: `Views/Create/CreateView.swift` 1, `Views/Library/LibraryView.swift` 1
 
-Uses: AccountStorage, AvatarImage, BackendSettingsView, BuildStamp, CleanJobs, CleanLibrary, CleanSongs, ClipRelease.Link, CornersView, Covers, CreateService, CreateView, Design, Design.Space, DestructiveButton, ErrorNotice, FreezeLogSections, ImportLibrarySheet, InitialLetter, InitialPicture, LastFMClient, LastFMSettings, LegalListView, LibraryState, ListActionSection, ModSettings, ModulesScreen, MusicBackend, OwnAvatar, PictureCardLook, RoadmapView, RowChevron, ScreenPictureSections, SearchService.Section, SessionPlaceFinder, SettingRow, SettingsSearch, SocialFriends, SocialFriends.Person, SocialSettingsSections, SpotifyClient, SpotifySettings, TrailingSwipeMarker.View
+Uses: AccountStorage, AvatarImage, BackendSettingsView, BuildStamp, CleanJobs, CleanLibrary, CleanSongs, ClipRelease.Link, CornersView, Covers, CreateService, CreateView, Design, Design.Space, DestructiveButton, ErrorNotice, FreezeLogSections, ImportLibrarySheet, InitialLetter, InitialPicture, LastFMClient, LastFMSettings, LegalListView, LibraryState, ListActionSection, MapColorBy, ModSettings, ModulesScreen, MusicBackend, OwnAvatar, PictureCardLook, RoadmapView, RowChevron, ScreenPictureSections, SearchService.Section, SessionPlaceFinder, SettingRow, SettingsSearch, SocialFriends, SocialFriends.Person, SocialSettingsSections, SpotifyClient, SpotifySettings, TrailRecorder, TrailingSwipeMarker.View
 
-- `var isPresented: Bool` (Views/Settings/BackendSettingsView.swift:467)
-- `func body(content: Content) -> some View` (Views/Settings/BackendSettingsView.swift:470)
+- `var isPresented: Bool` (Views/Settings/BackendSettingsView.swift:480)
+- `func body(content: Content) -> some View` (Views/Settings/BackendSettingsView.swift:483)
 
 ### BackendSettingsView (struct)
 
-Declared: `Views/Settings/BackendSettingsView.swift:11`; extended: `Views/Settings/BackendSettingsView.swift:364`
+Declared: `Views/Settings/BackendSettingsView.swift:11`; extended: `Views/Settings/BackendSettingsView.swift:377`
 
 Used by 3 files: `Views/Library/LibraryView.swift` 1, `Views/Stats/RadioView.swift` 1, `Views/Trackers/HomeExploreView.swift` 1
 
-Uses: AccountStorage, AudioImportPicker, AvatarImage, BuildStamp, CleanJobs, CleanLibrary, CleanSongs, ClipRelease.Link, CornersView, Covers, CreateService, CreateView, Design, Design.Space, DestructiveButton, ErrorNotice, FreezeLogSections, ImportLibrarySheet, InitialLetter, InitialPicture, LastFMClient, LastFMSettings, LegalListView, LibraryState, ListActionSection, ModSettings, ModulesScreen, MusicBackend, OwnAvatar, PictureCardLook, RoadmapView, RowChevron, ScreenPictureSections, SearchService.Section, SessionPlaceFinder, SettingRow, SettingsSearch, SocialFriends, SocialFriends.Person, SocialSettingsSections, SpotifyClient, SpotifySettings, TrailingSwipeMarker.View
+Uses: AccountStorage, AudioImportPicker, AvatarImage, BuildStamp, CleanJobs, CleanLibrary, CleanSongs, ClipRelease.Link, CornersView, Covers, CreateService, CreateView, Design, Design.Space, DestructiveButton, ErrorNotice, FreezeLogSections, ImportLibrarySheet, InitialLetter, InitialPicture, LastFMClient, LastFMSettings, LegalListView, LibraryState, ListActionSection, MapColorBy, ModSettings, ModulesScreen, MusicBackend, OwnAvatar, PictureCardLook, RoadmapView, RowChevron, ScreenPictureSections, SearchService.Section, SessionPlaceFinder, SettingRow, SettingsSearch, SocialFriends, SocialFriends.Person, SocialSettingsSections, SpotifyClient, SpotifySettings, TrailRecorder, TrailingSwipeMarker.View
 
 - `var body: some View` (Views/Settings/BackendSettingsView.swift:31)
 
 ### CleanSongs (enum)
 
-Declared: `Views/Settings/BackendSettingsView.swift:494`
+Declared: `Views/Settings/BackendSettingsView.swift:507`
 
 Used by: no other file.
 
-Uses: AccountStorage, AudioImportPicker, AvatarImage, BackendSettingsView, BuildStamp, CleanJobs, CleanLibrary, ClipRelease.Link, CornersView, Covers, CreateService, CreateView, Design, Design.Space, DestructiveButton, ErrorNotice, FreezeLogSections, ImportLibrarySheet, InitialLetter, InitialPicture, LastFMClient, LastFMSettings, LegalListView, LibraryState, ListActionSection, ModSettings, ModulesScreen, MusicBackend, OwnAvatar, PictureCardLook, RoadmapView, RowChevron, ScreenPictureSections, SearchService.Section, SessionPlaceFinder, SettingRow, SettingsSearch, SocialFriends, SocialFriends.Person, SocialSettingsSections, SpotifyClient, SpotifySettings, TrailingSwipeMarker.View
+Uses: AccountStorage, AudioImportPicker, AvatarImage, BackendSettingsView, BuildStamp, CleanJobs, CleanLibrary, ClipRelease.Link, CornersView, Covers, CreateService, CreateView, Design, Design.Space, DestructiveButton, ErrorNotice, FreezeLogSections, ImportLibrarySheet, InitialLetter, InitialPicture, LastFMClient, LastFMSettings, LegalListView, LibraryState, ListActionSection, MapColorBy, ModSettings, ModulesScreen, MusicBackend, OwnAvatar, PictureCardLook, RoadmapView, RowChevron, ScreenPictureSections, SearchService.Section, SessionPlaceFinder, SettingRow, SettingsSearch, SocialFriends, SocialFriends.Person, SocialSettingsSections, SpotifyClient, SpotifySettings, TrailRecorder, TrailingSwipeMarker.View
 
-- `static func playAll(clean: Bool)` (Views/Settings/BackendSettingsView.swift:495)
+- `static func playAll(clean: Bool)` (Views/Settings/BackendSettingsView.swift:508)
 
 ### DirectoryListingView (struct)
 
@@ -249,7 +249,7 @@ Uses: ArtworkView, BoxRowPlace, Design, Design.Space, ModSettings, Palette, Pict
 
 Declared: `Views/Settings/SettingRow.swift:3`
 
-Used by 2 files: `Debug/ScreenPictureSections.swift` 1, `Views/Settings/BackendSettingsView.swift` 13
+Used by 2 files: `Debug/ScreenPictureSections.swift` 1, `Views/Settings/BackendSettingsView.swift` 15
 
 Uses: ArtworkView, BoxRowPlace, Design, Design.Space, ModSettings, Palette, PictureCardLook, PictureFit, RowChevron, SettingsArtRow, SettingsSongRow, TrailingSwipeMarker.View
 
@@ -277,14 +277,14 @@ Uses: ArtworkView, BoxRowPlace, Design, Design.Space, ModSettings, Palette, Pict
 
 ### SettingsSearch (enum)
 
-Declared: `Views/Settings/BackendSettingsView.swift:507`
+Declared: `Views/Settings/BackendSettingsView.swift:520`
 
 Used by: no other file.
 
-Uses: AccountStorage, AudioImportPicker, AvatarImage, BackendSettingsView, BuildStamp, CleanJobs, CleanLibrary, CleanSongs, ClipRelease.Link, CornersView, Covers, CreateService, CreateView, Design, Design.Space, DestructiveButton, ErrorNotice, FreezeLogSections, ImportLibrarySheet, InitialLetter, InitialPicture, LastFMClient, LastFMSettings, LegalListView, LibraryState, ListActionSection, ModSettings, ModulesScreen, MusicBackend, OwnAvatar, PictureCardLook, RoadmapView, RowChevron, ScreenPictureSections, SearchService.Section, SessionPlaceFinder, SettingRow, SocialFriends, SocialFriends.Person, SocialSettingsSections, SpotifyClient, SpotifySettings, TrailingSwipeMarker.View
+Uses: AccountStorage, AudioImportPicker, AvatarImage, BackendSettingsView, BuildStamp, CleanJobs, CleanLibrary, CleanSongs, ClipRelease.Link, CornersView, Covers, CreateService, CreateView, Design, Design.Space, DestructiveButton, ErrorNotice, FreezeLogSections, ImportLibrarySheet, InitialLetter, InitialPicture, LastFMClient, LastFMSettings, LegalListView, LibraryState, ListActionSection, MapColorBy, ModSettings, ModulesScreen, MusicBackend, OwnAvatar, PictureCardLook, RoadmapView, RowChevron, ScreenPictureSections, SearchService.Section, SessionPlaceFinder, SettingRow, SocialFriends, SocialFriends.Person, SocialSettingsSections, SpotifyClient, SpotifySettings, TrailRecorder, TrailingSwipeMarker.View
 
-- `static let pages: [String: [String]]` (Views/Settings/BackendSettingsView.swift:508)
-- `static func matches(_ query: String, page: String) -> Bool` (Views/Settings/BackendSettingsView.swift:521)
+- `static let pages: [String: [String]]` (Views/Settings/BackendSettingsView.swift:521)
+- `static func matches(_ query: String, page: String) -> Bool` (Views/Settings/BackendSettingsView.swift:534)
 
 ### SettingsSongRow (struct)
 
@@ -425,7 +425,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryLedger: `Backend/History/LibraryLedger.swift:181`
 - LibraryTwin: `Core/Search/CatalogIdentity.swift:220`
 - LyricSearchIndex: `Core/Lyrics/LyricMatch.swift:31`
-- SettingsSearch: `Views/Settings/BackendSettingsView.swift:521`
+- SettingsSearch: `Views/Settings/BackendSettingsView.swift:534`
 
 ### onFile (2 types)
 
@@ -440,18 +440,19 @@ Names declared here that other types declare too. Check whether one of them alre
 ### pages (3 types)
 
 - ScreenFacts: `Debug/ScreenFacts.swift:8`
-- SettingsSearch: `Views/Settings/BackendSettingsView.swift:508`
+- SettingsSearch: `Views/Settings/BackendSettingsView.swift:521`
 - SongPages: `Views/Shared/SongPages.swift:8`
 
-### place (12 types)
+### place (13 types)
 
 - ArtistMenu.From: `Views/Library/LibraryPins.swift:163`
 - HomeScrollFade: `Views/Library/LibraryView.swift:113`
+- MapBubble: `Core/History/MapBubble.swift:33`
 - PictureBoxRow: `Views/Shared/ArtworkView.swift:20`
 - SchoolPlace: `Core/Models/SchoolSearch.swift:5`
 - SchoolSearch: `Core/Models/SchoolSearch.swift:19`
 - SessionCalendar: `Core/History/ListeningSession.swift:231`
-- SessionRecorder: `Backend/History/SessionRecorder.swift:105`
+- SessionRecorder: `Backend/History/SessionRecorder.swift:106`
 - SessionTracker: `Core/History/ListeningSession.swift:170`
 - SettingsArtRow: `Views/Settings/SettingRow.swift:55`
 - SettingsSongRow: `Views/Settings/SettingRow.swift:24`

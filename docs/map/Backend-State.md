@@ -440,7 +440,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryState: `Backend/State/LibraryStateLists.swift:44`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:215`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:14`
-- PlayHistory: `Backend/History/PlayHistory.swift:77`
+- PlayHistory: `Backend/History/PlayHistory.swift:85`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:45`
 - SessionArtists: `Core/History/SessionArtists.swift:16`
 - SocialRecap: `Views/Social/SocialSample.swift:98`
@@ -823,7 +823,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - VersionedMemo: `Core/Library/VersionedMemo.swift:8`
 - Work: `Backend/Work/Work.swift:114`
 
-### version (15 types)
+### version (16 types)
 
 - CoverColors: `Backend/Library/CoverColors.swift:14`
 - DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:59`
@@ -839,6 +839,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongComment: `Views/NowPlaying/SongComments.swift:11`
 - SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:478`
 - StorePolicy: `Backend/Store/Cache.swift:13`
+- TrailStore: `Backend/History/TrailStore.swift:10`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:4`
 
 ### versions (12 types)

@@ -4,7 +4,7 @@ Folder `Backroom/Core/Artwork`: 7 files, 15 types, 96 members (not private). Wri
 
 Uses types from: Core-Models (1), Core-Shared (1).
 
-Its types are used from: Backend-Artwork (23), Views-Shared (2), App (1), Backend-Playback (1), Backend-State (1), Views-Library (1), Views-MCUIHost (1), Views-Social (1).
+Its types are used from: Backend-Artwork (23), Views-Shared (2), App (1), Backend-Playback (1), Backend-State (1), Views-History (1), Views-Library (1), Views-MCUIHost (1), Views-Social (1).
 
 ## Files
 
@@ -223,7 +223,7 @@ Uses: MediaItem, PictureAddress, SongCover.Art, SongCover.Shown
 
 Declared: `Core/Artwork/SongCover.swift:10`
 
-Used by 7 files: `Backend/Artwork/Covers.swift` 4, `Backend/Artwork/NowPlayingArtwork.swift` 2, `Backend/Playback/PlaybackCoordinator+MissingTracks.swift` 1, `Backend/State/LibraryState.swift` 4, `Views/MCUIHost/BackroomController.swift` 1, `Views/Shared/ArtworkView.swift` 1, `Views/Social/SocialPictureOpen.swift` 4
+Used by 8 files: `Backend/Artwork/Covers.swift` 4, `Backend/Artwork/NowPlayingArtwork.swift` 2, `Backend/Playback/PlaybackCoordinator+MissingTracks.swift` 1, `Backend/State/LibraryState.swift` 4, `Views/History/HistoryMapPieces.swift` 3, `Views/MCUIHost/BackroomController.swift` 1, `Views/Shared/ArtworkView.swift` 1, `Views/Social/SocialPictureOpen.swift` 4
 
 Uses: MediaItem, PictureAddress, SongCover.Art, SongCover.Facts
 
@@ -240,7 +240,7 @@ Uses: MediaItem, PictureAddress, SongCover.Art, SongCover.Facts
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### add (7 types)
+### add (8 types)
 
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:82`
 - ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:62`
@@ -249,6 +249,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentOutbox: `Core/Comments/CommentWire.swift:253`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:50`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:64`
+- TrailStore: `Backend/History/TrailStore.swift:27`
 
 ### albumID (5 types)
 
@@ -381,9 +382,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SameRecording: `Backend/Albums/AlbumVersions.swift:167`
 - SongCover: `Core/Artwork/SongCover.swift:65`
 
-### largest (2 types)
+### largest (3 types)
 
 - ImageStore: `Backend/Artwork/ImageStore.swift:150`
+- MapBubble: `Core/History/MapBubble.swift:28`
 - SizePick: `Core/Artwork/SizePick.swift:7`
 
 ### latest (5 types)
@@ -481,10 +483,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongCover: `Core/Artwork/SongCover.swift:72`
 - SongKey: `Core/Library/SongKey.swift:41`
 
-### room (3 types)
+### room (4 types)
 
 - BottomStack.ScrollRoom: `Core/Shared/BottomStack.swift:107`
 - FolderTrim: `Core/Artwork/FolderTrim.swift:21`
+- MapBubble: `Core/History/MapBubble.swift:31`
 - SheetFit.Fitter: `Core/Shared/SheetFit.swift:73`
 
 ### same (2 types)

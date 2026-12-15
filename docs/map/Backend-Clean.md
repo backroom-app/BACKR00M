@@ -264,16 +264,17 @@ Names declared here that other types declare too. Check whether one of them alre
 ### cleanAhead (3 types)
 
 - CleanJobs: `Backend/Clean/CleanJobs.swift:45`
-- ModSettings: `Backend/Settings/ModSettings.swift:35`
+- ModSettings: `Backend/Settings/ModSettings.swift:37`
 - ModSettings.Key: `Backend/Settings/ModSettings.swift:20`
 
-### clear (5 types)
+### clear (6 types)
 
 - CleanBook: `Core/Clean/CleanRun.swift:81`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:67`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:106`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:82`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:67`
+- TrailStore: `Backend/History/TrailStore.swift:51`
 
 ### count (19 types)
 
@@ -413,7 +414,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - NowPlayingSwipeTip: `Views/Onboarding/Tips.swift:21`
 - QualityTip: `Views/Onboarding/Tips.swift:93`
 - QueueSwipeTip: `Views/Onboarding/Tips.swift:35`
-- SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:154`
+- SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:155`
 - SocialMessageRow: `Views/Social/SocialChatPage.swift:130`
 - StatsSwipeTip: `Views/Onboarding/Tips.swift:100`
 - TipCard: `Views/Onboarding/Tips.swift:183`
@@ -433,7 +434,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### playClean (3 types)
 
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:10`
-- ModSettings: `Backend/Settings/ModSettings.swift:38`
+- ModSettings: `Backend/Settings/ModSettings.swift:40`
 - ModSettings.Key: `Backend/Settings/ModSettings.swift:21`
 
 ### read (17 types)
@@ -524,12 +525,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - SoundMatch: `Backend/Albums/SoundMatch.swift:6`
 - StereoAudio: `Backend/Clean/CleanAudio.swift:9`
 
-### seconds (13 types)
+### seconds (14 types)
 
 - AlbumStats: `Core/Stats/PlayStats.swift:73`
 - ArtistStats: `Core/Stats/PlayStats.swift:57`
 - BarWatch.Move: `Core/Shared/BarMotion.swift:44`
 - HomeScrollFade: `Views/Library/LibraryView.swift:115`
+- MapTop: `Core/History/MapDays.swift:10`
 - PlayShare.Row: `Core/Models/PlayShare.swift:7`
 - PlayedStats: `Core/Stats/PlayStats.swift:5`
 - SongStats: `Core/Stats/PlayStats.swift:64`

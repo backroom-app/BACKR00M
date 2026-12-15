@@ -360,7 +360,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### genreCards (2 types)
 
-- Palette: `Views/Shared/Theme.swift:33`
+- Palette: `Views/Shared/Theme.swift:37`
 - SearchView: `Views/Search/SearchView.swift:315`
 
 ### keyboardOverlap (2 types)
@@ -478,7 +478,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### suggestionRowHeight (2 types)
 
-- Design.Search: `Core/Shared/Design.swift:458`
+- Design.Search: `Core/Shared/Design.swift:469`
 - SearchGlassModel: `Views/Search/SearchGlassModel.swift:30`
 
 ### track (17 types)

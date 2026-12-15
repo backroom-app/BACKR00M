@@ -593,7 +593,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HandIcons: `Views/Shared/HandIcons.swift:5`, `Views/Shared/HandIcons.swift:11`
 - PlaybackCoordinator.Preloaded: `Backend/Playback/PlaybackCoordinator.swift:80`
 
-### at (15 types)
+### at (17 types)
 
 - HistoryStore.UndoOffer: `Backend/History/HistoryStore.swift:16`
 - InboxEvent: `Core/Models/InboxGroups.swift:12`
@@ -609,6 +609,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionPlace: `Core/History/ListeningSession.swift:25`
 - SessionPlay: `Core/History/ListeningSession.swift:17`
 - SocialReport: `Core/Models/SocialReport.swift:21`
+- TrailFix: `Core/History/TrailFilter.swift:14`
+- TrailPoint: `Core/History/TrailFilter.swift:6`
 - UndoLink: `Core/History/HistoryModels.swift:122`
 
 ### bars (3 types)
@@ -629,13 +631,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - SkipDragRecognizer: `Views/NowPlaying/LNPopupSkipInstaller.swift:96`
 - SkipSwipeAnchor: `Views/NowPlaying/LNPopupSkipInstaller.swift:196`
 
-### clear (5 types)
+### clear (6 types)
 
 - CleanBook: `Core/Clean/CleanRun.swift:81`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:67`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:106`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:82`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:67`
+- TrailStore: `Backend/History/TrailStore.swift:51`
 
 ### clock (10 types)
 
@@ -926,7 +929,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:9`
 - SoundMatch.Audio: `Backend/Albums/SoundMatch.swift:9`
 
-### of (16 types)
+### of (17 types)
 
 - ArtistAlbumGroup: `Views/Library/LocalArtistCatalogView.swift:19`
 - BoxRowPlace: `Views/Shared/ArtworkView.swift:6`
@@ -942,6 +945,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongCopies: `Backend/Duplicates/SongCopies.swift:9`
 - TallCoverKey: `Core/NowPlaying/TallCoverKey.swift:4`
 - TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:29`, `Core/Downloads/AlbumDownloadSummary.swift:34`
+- TrailColor: `Core/History/TrailColor.swift:14`
 - WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:13`
 - WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:33`
 
@@ -1089,7 +1093,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ListeningSession: `Core/History/ListeningSession.swift:40`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:33`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:93`
-- SessionRecorder: `Backend/History/SessionRecorder.swift:116`, `Backend/History/SessionRecorder.swift:124`
+- SessionRecorder: `Backend/History/SessionRecorder.swift:117`, `Backend/History/SessionRecorder.swift:125`
 
 ### reset (2 types)
 

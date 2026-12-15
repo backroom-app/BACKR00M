@@ -222,7 +222,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SilenceTrimmer.TrimError: `Backend/AudioFiles/SilenceTrimmer.swift:240`
 - StallError: `Core/Playback/StallWatch.swift:41`
 
-### heard (6 types)
+### heard (7 types)
 
 - ListenClock: `Core/Playback/ListenClock.swift:4`
 - ListeningSession: `Core/History/ListeningSession.swift:33`
@@ -230,6 +230,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SameRecording: `Backend/Albums/AlbumVersions.swift:140`
 - SessionHeader: `Core/History/ListeningSession.swift:57`
 - SessionPlay: `Core/History/ListeningSession.swift:18`
+- TrailRecorder: `Backend/History/TrailRecorder.swift:39`
 
 ### isOffline (2 types)
 
@@ -308,10 +309,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - StallWatch: `Core/Playback/StallWatch.swift:20`
 - SwipeMeasure: `Core/Support/SwipeMeasure.swift:6`
 
-### take (3 types)
+### take (4 types)
 
 - AlbumEditOpen: `Views/Album/AlbumEditOpen.swift:12`
 - ListenClock: `Core/Playback/ListenClock.swift:22`
+- TrailFilter: `Core/History/TrailFilter.swift:51`
 - Work.Latch: `Backend/Work/Work.swift:17`
 
 ### tries (2 types)

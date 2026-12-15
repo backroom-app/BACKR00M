@@ -464,7 +464,7 @@ Cases: title, artist, label, sure, songID, recordingID, lengthMs, commentCount
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### add (7 types)
+### add (8 types)
 
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:82`
 - ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:62`
@@ -473,6 +473,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentOutbox: `Core/Comments/CommentWire.swift:253`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:50`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:64`
+- TrailStore: `Backend/History/TrailStore.swift:27`
 
 ### authorID (2 types)
 
@@ -678,7 +679,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentSource: `Core/Comments/CommentWire.swift:4`
 - NativeMorph: `Views/NowPlaying/NativeNowPlaying.swift:25`
 
-### of (16 types)
+### of (17 types)
 
 - ArtistAlbumGroup: `Views/Library/LocalArtistCatalogView.swift:19`
 - BoxRowPlace: `Views/Shared/ArtworkView.swift:6`
@@ -694,6 +695,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongCopies: `Backend/Duplicates/SongCopies.swift:9`
 - TallCoverKey: `Core/NowPlaying/TallCoverKey.swift:4`
 - TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:29`, `Core/Downloads/AlbumDownloadSummary.swift:34`
+- TrailColor: `Core/History/TrailColor.swift:14`
 - WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:13`
 - WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:33`
 

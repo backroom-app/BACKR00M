@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Stats`: 4 files, 8 types, 37 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (26), Core-Shared (14), Core-Stats (10), Views-Onboarding (4), Debug (3), Views-Artist (3), Views-History (3), Views-Library (3), Backend-History (2), Core-Library (2), Backend-LastFM (1), Backend-Library (1), Backend-Playback (1), Backend-Settings (1), Backend-State (1), Core-Models (1), Core-Support (1), Views-Album (1), Views-NowPlaying (1), Views-Settings (1).
+Uses types from: Views-Shared (26), Core-Shared (14), Core-Stats (10), Views-History (4), Views-Onboarding (4), Debug (3), Views-Artist (3), Views-Library (3), Backend-History (2), Core-Library (2), Backend-LastFM (1), Backend-Library (1), Backend-Playback (1), Backend-Settings (1), Backend-State (1), Core-Models (1), Core-Support (1), Views-Album (1), Views-NowPlaying (1), Views-Settings (1).
 
 Its types are used from: Views-Album (2), App (1), Views-Shared (1).
 
@@ -68,13 +68,13 @@ Uses: PageSwipeStart, ReorderLock, TouchLog, TrailingSwipeMarker, TrailingSwipeM
 
 ### RadioView (struct)
 
-Declared: `Views/Stats/RadioView.swift:56`
+Declared: `Views/Stats/RadioView.swift:59`
 
 Used by 1 files: `App/ContentView.swift` 1
 
-Uses: AddToPlaylist, AlbumStats, AppRouter, ArtistPageView, ArtistPhotoView, ArtistStats, ArtworkGridTile, ArtworkView, BackendSettingsView, Design, Design.Control, Design.Space, Design.Stats, Design.TextSize, HistoryJump, HistorySessionPlays, HistoryStore, LastFMClient, LibraryChangesView, LibraryState, LocalAlbum, LocalAlbumView, MediaItem, ModSettings, NativeDotsMenu, NotCountedMark, Notice, PageSwipeHaptic, PageSwipeState, PageTitleSwipe, PlayHistory, PlayHistoryEntry, SafeLog, SettingsTopBarButton, ShareKit, ShareText, SlidingPageTitle, SongStats, StartPlayback, StatNumberRow, StatsChromeState, StatsDay, StatsGraphKind, StatsGraphView, StatsPageDots, StatsSummary, StatsSwipeTip, StatsWindow, TileGrid, TileGridView, TopBarButton, TouchLog, TrailingSwipeMarker.View
+Uses: AddToPlaylist, AlbumStats, AppRouter, ArtistPageView, ArtistPhotoView, ArtistStats, ArtworkGridTile, ArtworkView, BackendSettingsView, Design, Design.Control, Design.Space, Design.Stats, Design.TextSize, HistoryJump, HistoryMapView, HistorySessionPlays, HistoryStore, LastFMClient, LibraryChangesView, LibraryState, LocalAlbum, LocalAlbumView, MediaItem, ModSettings, NativeDotsMenu, NotCountedMark, Notice, PageSwipeHaptic, PageSwipeState, PageTitleSwipe, PlayHistory, PlayHistoryEntry, SafeLog, SettingsTopBarButton, ShareKit, ShareText, SlidingPageTitle, SongStats, StartPlayback, StatNumberRow, StatsChromeState, StatsDay, StatsGraphKind, StatsGraphView, StatsPageDots, StatsSummary, StatsSwipeTip, StatsWindow, TileGrid, TileGridView, TopBarButton, TouchLog, TrailingSwipeMarker.View
 
-- `var body: some View` (Views/Stats/RadioView.swift:174)
+- `var body: some View` (Views/Stats/RadioView.swift:178)
 
 ### StatsChromeState (class)
 
@@ -82,7 +82,7 @@ Declared: `Views/Stats/RadioView.swift:9`
 
 Used by: no other file.
 
-Uses: AddToPlaylist, AlbumStats, AppRouter, ArtistPageView, ArtistPhotoView, ArtistStats, ArtworkGridTile, ArtworkView, BackendSettingsView, Design, Design.Control, Design.Space, Design.Stats, Design.TextSize, HistoryJump, HistorySessionPlays, HistoryStore, LastFMClient, LibraryChangesView, LibraryState, LocalAlbum, LocalAlbumView, MediaItem, ModSettings, NativeDotsMenu, NotCountedMark, Notice, PageSwipeHaptic, PageSwipeState, PageTitleSwipe, PlayHistory, PlayHistoryEntry, RadioView, SafeLog, SettingsTopBarButton, ShareKit, ShareText, SlidingPageTitle, SongStats, StartPlayback, StatNumberRow, StatsDay, StatsGraphKind, StatsGraphView, StatsPageDots, StatsSummary, StatsSwipeTip, StatsWindow, TileGrid, TileGridView, TopBarButton, TouchLog, TrailingSwipeMarker.View
+Uses: AddToPlaylist, AlbumStats, AppRouter, ArtistPageView, ArtistPhotoView, ArtistStats, ArtworkGridTile, ArtworkView, BackendSettingsView, Design, Design.Control, Design.Space, Design.Stats, Design.TextSize, HistoryJump, HistoryMapView, HistorySessionPlays, HistoryStore, LastFMClient, LibraryChangesView, LibraryState, LocalAlbum, LocalAlbumView, MediaItem, ModSettings, NativeDotsMenu, NotCountedMark, Notice, PageSwipeHaptic, PageSwipeState, PageTitleSwipe, PlayHistory, PlayHistoryEntry, RadioView, SafeLog, SettingsTopBarButton, ShareKit, ShareText, SlidingPageTitle, SongStats, StartPlayback, StatNumberRow, StatsDay, StatsGraphKind, StatsGraphView, StatsPageDots, StatsSummary, StatsSwipeTip, StatsWindow, TileGrid, TileGridView, TopBarButton, TouchLog, TrailingSwipeMarker.View
 
 - `static let shared` (Views/Stats/RadioView.swift:10)
 - `private(set) var hidden` (Views/Stats/RadioView.swift:11)
@@ -172,9 +172,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SwipePager: `Views/Shared/SwipePager.swift:19`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:90`
 
-### days (5 types)
+### days (7 types)
 
+- HistoryMapBubbles: `Views/History/HistoryMapPieces.swift:5`
 - InboxNotices: `Core/Models/InboxNotices.swift:84`
+- MapDays: `Core/History/MapDays.swift:34`
 - PlayStats: `Core/Stats/PlayStats.swift:115`
 - SocialRecap: `Views/Social/SocialSample.swift:93`
 - StatsDaily: `Backend/History/StatsDaily.swift:20`

@@ -20,7 +20,7 @@
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Backroom listens to a song on your iPhone to find explicit words when you make a clean version. Nothing leaves your phone.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>With Name Sessions by Place on, Backroom names each listening session after where it started and ended. Place names come from a list in the app, so your location never leaves your iPhone.</string>
+	<string>Backroom names each listening session after where it started and ended, and with Keep a Listening Map on draws a rough path of where you listened while music plays. Both stay on your iPhone; a place is only sent to Apple for a more exact town name if you allow it.</string>
 	<key>NSAppleMusicUsageDescription</key>
 	<string>Backroom reads your Music app playlists and songs when you import your library from Apple Music. Nothing leaves your phone except song names looked up in Apple's catalog.</string>
 	<key>UIBackgroundModes</key>

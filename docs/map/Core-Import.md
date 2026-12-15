@@ -664,11 +664,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportBatch: `Core/Import/ImportBatch.swift:21`
 - OperationText: `Core/History/OperationText.swift:8`
 
-### steps (3 types)
+### steps (4 types)
 
 - CleanRun: `Core/Clean/CleanRun.swift:99`
 - ImportService: `Core/Import/LibraryImportFile.swift:86`
 - TourController: `Views/Onboarding/Tour.swift:102`
+- TrailFilter: `Core/History/TrailFilter.swift:35`
 
 ### storeID (3 types)
 

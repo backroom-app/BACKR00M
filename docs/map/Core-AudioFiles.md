@@ -76,6 +76,11 @@ Uses: FLACMetadata
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
+### cut (2 types)
+
+- FramedAudioCut: `Core/AudioFiles/FramedAudioCut.swift:14`
+- MapScrub: `Core/History/MapSpan.swift:47`
+
 ### errorDescription (10 types)
 
 - CreateService.APIError: `Backend/Create/CreateService.swift:42`

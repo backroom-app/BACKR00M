@@ -1,13 +1,15 @@
 # Views-History
 
-Folder `Backroom/Views/History`: 7 files, 21 types, 81 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Views/History`: 9 files, 26 types, 93 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-History (27), Views-Shared (25), Core-Shared (15), Backend-History (14), Core-Models (5), Backend-Search (4), Backend-Playback (3), Backend-Settings (3), Backend-Work (3), Views-Album (3), Backend-State (2), Core-Library (2), Backend-Library (1), Views-Artist (1), Views-Library (1).
+Uses types from: Core-History (43), Views-Shared (31), Core-Shared (21), Backend-History (17), Core-Models (5), Backend-Search (4), Backend-Settings (4), Backend-Work (4), Views-Album (4), Backend-Playback (3), Backend-State (2), Core-Library (2), Backend-Library (1), Core-Artwork (1), Views-Artist (1), Views-Library (1).
 
-Its types are used from: Views-Stats (3), Debug (1), Views-Library (1).
+Its types are used from: Views-Stats (4), Debug (1), Views-Library (1).
 
 ## Files
 
+- `Views/History/HistoryMapPieces.swift`: HistoryMapBar, HistoryMapBubbles
+- `Views/History/HistoryMapView.swift`: HistoryMapView, MapCameraClock, TrailPaint, TrailPoint (extension)
 - `Views/History/HistoryPieces.swift`: HistoryOutcomeAlert, HistorySongRow, ShowAllButton, UndoToasts, View (extension)
 - `Views/History/HistorySessionPlays.swift`: HistoryJump, HistorySessionPlays
 - `Views/History/HistorySongSection.swift`: HistorySongAction, HistorySongLine, HistorySongMark, HistorySongSection
@@ -56,6 +58,43 @@ Uses: ArtworkView, Design, Design.Control, Design.Space, Design.Stats, HistorySe
 
 - `static let shared` (Views/History/HistorySessionPlays.swift:4)
 - `var range: DateInterval?` (Views/History/HistorySessionPlays.swift:5)
+
+### HistoryMapBar (struct)
+
+Declared: `Views/History/HistoryMapPieces.swift:105`
+
+Used by 1 files: `Views/History/HistoryMapView.swift` 1
+
+Uses: ArtworkView, Design, Design.Map, Design.Space, HistoryMapBubbles, MapBubble, MapBubblePlace, MapCameraClock, MapDay, MapScrub, MapScrub.Handle, MapSpan, MapTop, MapXY, PictureCard, PictureCardLook, SongCover.Shown, TrailingSwipeMarker.View
+
+- `var span: MapSpan` (Views/History/HistoryMapPieces.swift:106)
+- `var scrub: MapScrub` (Views/History/HistoryMapPieces.swift:107)
+- `let marks: [ClosedRange<Double>]` (Views/History/HistoryMapPieces.swift:108)
+- `let range: DateInterval` (Views/History/HistoryMapPieces.swift:109)
+- `var body: some View` (Views/History/HistoryMapPieces.swift:113)
+
+### HistoryMapBubbles (struct)
+
+Declared: `Views/History/HistoryMapPieces.swift:4`
+
+Used by 1 files: `Views/History/HistoryMapView.swift` 1
+
+Uses: ArtworkView, Design, Design.Map, Design.Space, HistoryMapBar, MapBubble, MapBubblePlace, MapCameraClock, MapDay, MapScrub, MapScrub.Handle, MapSpan, MapTop, MapXY, PictureCard, PictureCardLook, SongCover.Shown, TrailingSwipeMarker.View
+
+- `let days: [MapDay]` (Views/History/HistoryMapPieces.swift:5)
+- `let proxy: MapProxy` (Views/History/HistoryMapPieces.swift:6)
+- `let camera: MapCameraClock` (Views/History/HistoryMapPieces.swift:7)
+- `var body: some View` (Views/History/HistoryMapPieces.swift:34)
+
+### HistoryMapView (struct)
+
+Declared: `Views/History/HistoryMapView.swift:5`
+
+Used by 1 files: `Views/Stats/RadioView.swift` 1
+
+Uses: AlbumBackdropBlur, Design, Design.Map, Design.Space, HistoryMapBar, HistoryMapBubbles, MapCameraClock, MapColorBy, MapDay, MapDays, MapScrub, MapSpan, MapTop, ModSettings, Palette, PlayHistory, TrailColor, TrailPaint, TrailPoint, TrailRGB, TrailRecorder, TrailStore, TrailingSwipeMarker.View, Work
+
+- `var body: some View` (Views/History/HistoryMapView.swift:47)
 
 ### HistoryOutcomeAlert (enum)
 
@@ -202,6 +241,16 @@ Uses: ChangeCover, Design.List, HistoryOutcomeAlert, HistorySongLine, HistorySon
 - `var changes: [LibraryOperation]` (Views/History/LibraryChangesView.swift:28)
 - `static func grouped(_ operations: [LibraryOperation], calendar: Calendar = .current) -> [ChangeDay]` (Views/History/LibraryChangesView.swift:30)
 
+### MapCameraClock (class)
+
+Declared: `Views/History/HistoryMapView.swift:110`
+
+Used by 1 files: `Views/History/HistoryMapPieces.swift` 1
+
+Uses: AlbumBackdropBlur, Design, Design.Map, Design.Space, HistoryMapBar, HistoryMapBubbles, HistoryMapView, MapColorBy, MapDay, MapDays, MapScrub, MapSpan, MapTop, ModSettings, Palette, PlayHistory, TrailColor, TrailPaint, TrailPoint, TrailRGB, TrailRecorder, TrailStore, TrailingSwipeMarker.View, Work
+
+- `var tick` (Views/History/HistoryMapView.swift:111)
+
 ### PlaylistHistoryView (struct)
 
 Declared: `Views/History/PlaylistHistoryView.swift:3`
@@ -261,6 +310,16 @@ Uses: ArtworkView, HistoryOutcomeAlert, HistorySongRow, HistoryStore, LibraryEdi
 - `var expanded: Bool` (Views/History/HistoryPieces.swift:81)
 - `var body: some View` (Views/History/HistoryPieces.swift:83)
 
+### TrailPaint (enum)
+
+Declared: `Views/History/HistoryMapView.swift:115`
+
+Used by: no other file.
+
+Uses: AlbumBackdropBlur, Design, Design.Map, Design.Space, HistoryMapBar, HistoryMapBubbles, HistoryMapView, MapCameraClock, MapColorBy, MapDay, MapDays, MapScrub, MapSpan, MapTop, ModSettings, Palette, PlayHistory, TrailColor, TrailPoint, TrailRGB, TrailRecorder, TrailStore, TrailingSwipeMarker.View, Work
+
+- `static func color(for top: MapTop) async -> Color` (Views/History/HistoryMapView.swift:116)
+
 ### UndoToasts (struct)
 
 Declared: `Views/History/HistoryPieces.swift:47`
@@ -289,6 +348,12 @@ Uses: Design.List, HistoryOutcomeAlert, HistorySongAction, HistorySongLine, Hist
 - `var body: some View` (Views/History/PlaylistHistoryView.swift:150)
 
 ## Extensions here of types from elsewhere
+
+### TrailPoint (from Core-History)
+
+Extended in: `Views/History/HistoryMapView.swift:149`
+
+- `var coordinate: CLLocationCoordinate2D` (Views/History/HistoryMapView.swift:150)
 
 ### View (a system type)
 
@@ -334,7 +399,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### artistNames (2 types)
 
-- PlayHistory: `Backend/History/PlayHistory.swift:71`
+- PlayHistory: `Backend/History/PlayHistory.swift:79`
 - SessionFilters: `Views/History/SessionsHeader.swift:6`
 
 ### available (2 types)
@@ -342,12 +407,29 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySongRow: `Views/History/HistoryPieces.swift:7`
 - NativeBackdrop: `Views/NowPlaying/NativeBackdrop.swift:12`
 
+### camera (2 types)
+
+- ActionWheel: `Views/Album/AlbumActionRow.swift:229`
+- HistoryMapBubbles: `Views/History/HistoryMapPieces.swift:7`
+
 ### changes (4 types)
 
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:211`, `Backend/SavedData/AppDataRegistry.swift:288`
 - ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:115`
 - LibraryChangesView.ChangeDay: `Views/History/LibraryChangesView.swift:28`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:107`, `Backend/History/LibraryLedger.swift:111`
+
+### color (9 types)
+
+- AlbumRowRule: `Views/Album/AlbumLight.swift:90`
+- FittedMarquee: `Views/Library/LibraryListsView.swift:299`
+- MarqueeText: `Views/NowPlaying/MarqueeText.swift:16`
+- PanacheField: `Views/NowPlaying/PanacheDirect.swift:30`
+- ProfileColor: `Views/Social/SocialSample.swift:10`
+- SocialPerson: `Views/Social/SocialSample.swift:30`
+- SongCommentAvatar: `Views/NowPlaying/SongCommentsViews.swift:142`
+- TileLabel: `Views/Shared/StatsLook.swift:205`
+- TrailPaint: `Views/History/HistoryMapView.swift:116`
 
 ### count (19 types)
 
@@ -398,6 +480,16 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryChangesView.ChangeDay: `Views/History/LibraryChangesView.swift:27`
 - SessionCalendar: `Core/History/ListeningSession.swift:248`
 - SocialMessage: `Views/Social/SocialChatPage.swift:9`
+
+### days (7 types)
+
+- HistoryMapBubbles: `Views/History/HistoryMapPieces.swift:5`
+- InboxNotices: `Core/Models/InboxNotices.swift:84`
+- MapDays: `Core/History/MapDays.swift:34`
+- PlayStats: `Core/Stats/PlayStats.swift:115`
+- SocialRecap: `Views/Social/SocialSample.swift:93`
+- StatsDaily: `Backend/History/StatsDaily.swift:20`
+- StatsGraphView: `Views/Stats/StatsGraph.swift:8`
 
 ### delta (3 types)
 
@@ -474,7 +566,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryStore: `Backend/History/HistoryStore.swift:383`
 - VocalSplitter: `Backend/Clean/CleanAudio.swift:166`
 
-### item (21 types)
+### item (22 types)
 
 - AlbumPageDestination: `Views/Album/AlbumPageLink.swift:55`
 - ArtistReleaseList.Entry: `Core/Artist/ArtistReleaseList.swift:7`
@@ -484,6 +576,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySongSection: `Views/History/HistorySongSection.swift:37`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:59`
 - LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
+- MapTop: `Core/History/MapDays.swift:9`
 - OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:524`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:120`
@@ -547,6 +640,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - LaunchProbe: `App/BackroomApp.swift:376`, `App/BackroomApp.swift:383`
 - ToastPlacement: `Views/Shared/Toast.swift:164`, `Views/Shared/Toast.swift:168`
 
+### marks (3 types)
+
+- HistoryMapBar: `Views/History/HistoryMapPieces.swift:108`
+- MapDays: `Core/History/MapDays.swift:70`
+- ScreenSettle.Tick: `Core/Support/NamedScreen.swift:107`
+
 ### moved (7 types)
 
 - ClipHold: `Core/Shared/ClipHold.swift:30`
@@ -603,9 +702,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySongSection: `Views/History/HistorySongSection.swift:33`
 - SocialChatSummary: `Views/Social/SocialSample.swift:53`
 
-### range (2 types)
+### range (3 types)
 
 - HistoryJump: `Views/History/HistorySessionPlays.swift:5`
+- HistoryMapBar: `Views/History/HistoryMapPieces.swift:109`
 - StatsDay: `Core/Stats/PlayStats.swift:108`
 
 ### removed (7 types)
@@ -653,6 +753,19 @@ Names declared here that other types declare too. Check whether one of them alre
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:37`
 - StorageBreakdown.Row: `Backend/Support/StorageBreakdown.swift:29`
 - ZIPDirectory.Entry: `Core/Library/ZIPDirectory.swift:8`
+
+### span (3 types)
+
+- ActionWheel: `Views/Album/AlbumActionRow.swift:230`
+- HistoryMapBar: `Views/History/HistoryMapPieces.swift:106`
+- HistoryText: `Core/History/HistoryText.swift:43`
+
+### tick (4 types)
+
+- MapCameraClock: `Views/History/HistoryMapView.swift:111`
+- PageSwipeHaptic: `Views/Shared/SwipePager.swift:335`
+- PopupTransitionProgress: `Views/NowPlaying/PopupTransition+Tick.swift:25`
+- SheetSpike: `Debug/LaunchHooks.swift:499`
 
 ### tone (5 types)
 

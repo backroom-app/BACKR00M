@@ -37,6 +37,7 @@ extension PictureCardLook {
     static let recap = PictureCardLook(name: "Recap card", side: Design.Card.recapArt,
                                        spacing: Design.Social.coverTextGap, textGap: Design.Space.xxs,
                                        title: .title3.weight(.heavy), subtitle: .footnote, detail: .footnote.weight(.semibold))
+    static let mapBubble = PictureCardLook(name: "History map art bubble", side: Design.Map.bubbleArt)
     static let statsHold = PictureCardLook(name: "Stats graph hold card", side: Design.Stats.graphCardCoverSize,
                                            spacing: Design.Stats.cardRowGap,
                                            title: .caption, subtitle: .caption2)

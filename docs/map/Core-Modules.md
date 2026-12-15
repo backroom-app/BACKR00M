@@ -150,11 +150,12 @@ Uses: ModuleMoves, ModuleOrigin
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### all (3 types)
+### all (4 types)
 
 - AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:12`
 - DefaultModules: `Core/Modules/DefaultModules.swift:14`
 - TourStep: `Views/Onboarding/Tour.swift:57`
+- TrailStore: `Backend/History/TrailStore.swift:35`
 
 ### current (18 types)
 

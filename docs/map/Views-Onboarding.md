@@ -418,11 +418,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:151`
 - TourStep: `Views/Onboarding/Tour.swift:52`
 
-### all (3 types)
+### all (4 types)
 
 - AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:12`
 - DefaultModules: `Core/Modules/DefaultModules.swift:14`
 - TourStep: `Views/Onboarding/Tour.swift:57`
+- TrailStore: `Backend/History/TrailStore.swift:35`
 
 ### back (2 types)
 
@@ -489,9 +490,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchRepeat: `Core/Search/SearchRepeat.swift:22`
 - TourController: `Views/Onboarding/Tour.swift:145`
 
-### frame (2 types)
+### frame (3 types)
 
 - FrameVideoSource: `Views/Shared/AnimatedCover.swift:280`
+- MapBubblePlace: `Core/History/MapBubble.swift:19`
 - MiniBarFrame: `Views/Onboarding/Tips.swift:241`
 
 ### image (20 types)
@@ -572,7 +574,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - NowPlayingSwipeTip: `Views/Onboarding/Tips.swift:21`
 - QualityTip: `Views/Onboarding/Tips.swift:93`
 - QueueSwipeTip: `Views/Onboarding/Tips.swift:35`
-- SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:154`
+- SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:155`
 - SocialMessageRow: `Views/Social/SocialChatPage.swift:130`
 - StatsSwipeTip: `Views/Onboarding/Tips.swift:100`
 - TipCard: `Views/Onboarding/Tips.swift:183`
@@ -636,11 +638,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - TourController: `Views/Onboarding/Tour.swift:107`
 - TourStep: `Views/Onboarding/Tour.swift:49`
 
-### steps (3 types)
+### steps (4 types)
 
 - CleanRun: `Core/Clean/CleanRun.swift:99`
 - ImportService: `Core/Import/LibraryImportFile.swift:86`
 - TourController: `Views/Onboarding/Tour.swift:102`
+- TrailFilter: `Core/History/TrailFilter.swift:35`
 
 ### symbol (4 types)
 
@@ -661,9 +664,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - MiniBarFrame: `Views/Onboarding/Tips.swift:243`
 - TabBarStripBlockerView: `Views/Shared/TabBarStripBlocker.swift:49`
 
-### top (5 types)
+### top (7 types)
 
 - AlbumLightLayout: `Views/Album/AlbumLight.swift:15`
+- MapDay: `Core/History/MapDays.swift:16`
+- MapDays: `Core/History/MapDays.swift:47`
 - ScreenFacts: `Debug/ScreenFacts.swift:9`
 - SongCommentBubbleLane: `Views/NowPlaying/SongCommentsViews.swift:42`
 - TipArea: `Views/Onboarding/Tips.swift:139`
