@@ -558,6 +558,7 @@ struct ArtistCatalogView: View {
                             .font(.system(size: Design.TextSize.callout))
                             .foregroundStyle(Palette.trackNumber) // #808080
                             .frame(minWidth: Design.Trackers.trackNumberWidth, alignment: .center)
+                            .songLoadingInPlace(TrackerSongs.rowID(row, artist: artist))
                         Text(row.track.name.title)
                             .font(.system(size: Design.TextSize.body))
                             .foregroundStyle(.white)

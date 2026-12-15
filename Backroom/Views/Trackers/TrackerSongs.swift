@@ -9,7 +9,7 @@ enum TrackerSongs {
 
     static func item(_ row: ArtistCatalogView.CatalogRow, artist: Artist, url: URL) -> MediaItem {
         MediaItem(
-            id: "tracker.\(artist.sheetId).\(row.track.stableID)",
+            id: TrackerSongs.rowID(row, artist: artist),
             title: TrackerRules.cleanTrackTitle(row.track.name.title),
             artistName: TrackerRules.trackArtistName(row.track, trackerArtist: artist.name),
             albumTitle: row.eraName,
@@ -21,6 +21,10 @@ enum TrackerSongs {
                                   streamURL: url),
             trackNumber: row.indexInEra + 1,
             year: TrackerRules.trackYear(row.track)).withCappedTags()
+    }
+
+    static func rowID(_ row: ArtistCatalogView.CatalogRow, artist: Artist) -> String {
+        "tracker.\(artist.sheetId).\(row.track.stableID)"
     }
 
     static func playable(for artist: Artist) async -> [MediaItem] {

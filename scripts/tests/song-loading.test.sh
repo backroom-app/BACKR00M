@@ -25,9 +25,14 @@ rows=(
   Views/Stats/RadioView.swift "Stats song rows"
   Views/Social/SocialSample.swift "Social covers (notes, charts, profiles, Inbox, Messages)"
   Views/Social/SongShareSheet.swift "songs sent in Messages"
+  Views/Trackers/ArtistCatalogView.swift "Trackers catalog rows"
 )
 for file in ${(k)rows}; do
-  grep -qE '\.songLoading\(|loading\.shows\(' $app/$file || { print -r -- "FAIL ${rows[$file]} do not show the loading ring on the tapped song ($file)"; fail=1 }
+  grep -qE '\.songLoading(InPlace)?\(|loading\.shows\(' $app/$file || { print -r -- "FAIL ${rows[$file]} do not show the loading ring on the tapped song ($file)"; fail=1 }
 done
+grep -qE '\.songLoading\(loadingID\)' $app/Views/Shared/StatsLook.swift || { print -r -- "FAIL grid tiles (ArtworkGridTile) cannot show the loading ring on a tapped song"; fail=1 }
+awk '/func songsGrid\(/,/^    }$/' $app/Views/Stats/RadioView.swift | grep -q 'loadingID: row.track.id' || { print -r -- "FAIL the Stats songs grid does not show the loading ring on the tapped song (RadioView songsGrid)"; fail=1 }
+grep -qF '.songLoadingInPlace(TrackerSongs.rowID(row, artist: artist))' $app/Views/Trackers/ArtistCatalogView.swift || { print -r -- "FAIL Trackers catalog rows do not swap the track number for the loading ring on the tapped song"; fail=1 }
+grep -qF 'TrackerSongs.rowID(row, artist: artist)' $app/Views/Trackers/TrackerSongs.swift || { print -r -- "FAIL the Trackers row ring and the played song do not share one id (TrackerSongs.rowID)"; fail=1 }
 [[ $fail -eq 0 ]] && print "song loading wiring: ok"
 exit $fail
