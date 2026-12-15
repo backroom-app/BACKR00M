@@ -445,7 +445,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:9`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:84`
 - LyricLockScreenService: `Backend/Lyrics/LyricLockScreenService.swift:20`
-- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1672`
+- MusicVideoScreen: `Views/NowPlaying/MusicVideoScreen.swift:22`
 - PageTitleSwipe: `Views/Shared/SwipePager.swift:417`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:23`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:48`

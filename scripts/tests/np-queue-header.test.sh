@@ -4,7 +4,7 @@ app=Backroom
 np=$app/Views/NowPlaying
 failed=0
 zsh scripts/tests/np-placement.test.sh || failed=1
-view=$(cat $np/NowPlayingView.swift)
+view=$(cat $np/NowPlayingView*.swift)
 if print -r -- "$view" | grep -qE 'offset\(x: showQueue \? -?[0-9]'; then
   print "FAIL the art flies into the lyrics/queue header by a fixed offset, so it misses the header when the comments layout lifts it or the phone is wider: use NowPlayingPlacement.queueArtShift(artRest:)"
   failed=1

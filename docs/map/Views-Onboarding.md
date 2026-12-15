@@ -4,7 +4,7 @@ Folder `Backroom/Views/Onboarding`: 3 files, 28 types, 115 members (not private)
 
 Uses types from: Core-Shared (17), Debug (4), Views-Shared (4), Backend-Settings (3), Core-Onboarding (2), Views-Settings (2), App (1), Backend-Playback (1).
 
-Its types are used from: App (11), Views-NowPlaying (6), Views-Lyrics (4), Views-Stats (4), Views-Album (3), Views-Library (3), Views-Shared (3), Views-Social (2), Debug (1), Views-Create (1), Views-MCUIHost (1).
+Its types are used from: App (11), Views-NowPlaying (8), Views-Lyrics (4), Views-Stats (4), Views-Album (3), Views-Library (3), Views-Shared (3), Views-Social (2), Debug (1), Views-Create (1), Views-MCUIHost (1).
 
 ## Files
 
@@ -45,7 +45,7 @@ Uses: ArtistMenuTip, BarMotion, BarWatch, BarWatch.Fact, BarWatch.Move, BarWatch
 
 Declared: `Views/Onboarding/Tips.swift:25`
 
-Used by 1 files: `Views/NowPlaying/NowPlayingView.swift` 3
+Used by 2 files: `Views/NowPlaying/NowPlayingView+Title.swift` 2, `Views/NowPlaying/NowPlayingView.swift` 1
 
 Uses: AppTips, BarMotion, BarWatch, BarWatch.Fact, BarWatch.Move, BarWatch.Move.Spring, BottomStack, BottomStack.Layer, BottomStack.Memory, CenteredIconTipStyle, Design, Design.Onboarding, Design.Space, FileDefaults, LaunchHooks, LongPressTip, LyricMeaningTip, LyricsAttachTip, LyricsOffsetTip, LyricsReloadTip, LyricsStarTip, MiniBarFrame, MiniBarTip, MiniBarTipAnchor, ModSettings, NowPlayingSwipeTip, QualityTip, QueueSwipeTip, StatsSwipeTip, TipArea, TipCard, TipParking, TipRule, TouchLog, TrackSwipeTip, TrailingSwipeMarker.View
 
@@ -208,7 +208,7 @@ Uses: AppTips, ArtistMenuTip, BarMotion, BarWatch, BarWatch.Fact, BarWatch.Move,
 
 Declared: `Views/Onboarding/Tips.swift:18`
 
-Used by 1 files: `Views/NowPlaying/NowPlayingView.swift` 3
+Used by 2 files: `Views/NowPlaying/NowPlayingView+Title.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 2
 
 Uses: AppTips, ArtistMenuTip, BarMotion, BarWatch, BarWatch.Fact, BarWatch.Move, BarWatch.Move.Spring, BottomStack, BottomStack.Layer, BottomStack.Memory, CenteredIconTipStyle, Design, Design.Onboarding, Design.Space, FileDefaults, LaunchHooks, LongPressTip, LyricMeaningTip, LyricsAttachTip, LyricsOffsetTip, LyricsReloadTip, LyricsStarTip, MiniBarFrame, MiniBarTip, MiniBarTipAnchor, ModSettings, QualityTip, QueueSwipeTip, StatsSwipeTip, TipArea, TipCard, TipParking, TipRule, TouchLog, TrackSwipeTip, TrailingSwipeMarker.View
 

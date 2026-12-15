@@ -336,7 +336,7 @@ Uses: BackroomController, MCUIArtworkSwipeArea, MCUIArtworkSwipeArea.Marker, MCU
 
 Declared: `Views/MCUIHost/BackroomAccessories.swift:4`
 
-Used by 2 files: `Views/NowPlaying/NowPlayingView.swift` 1, `Views/NowPlaying/PlaybackMenuContent.swift` 1
+Used by 2 files: `Views/NowPlaying/NowPlayingView+TitleActions.swift` 1, `Views/NowPlaying/PlaybackMenuContent.swift` 1
 
 Uses: AccessoryCircle, AddToPlaylist, BackroomAnchor, BackroomAnchorView, BackroomContextMenuButton, BackroomFavoriteButton, BackroomHostedView, BackroomItem, BackroomLookup, BackroomLookupView, BackroomSelectLog, BackroomToggles, DotMenuButton, FavoriteSymbol, LibraryJump, LibraryState, LyricsPane, MCUIArtworkTile, MediaItem, PlaybackCoordinator, TouchLog, TouchlessRepresentable, TouchlessView, TrackDestination, TrackInfoPresenter, TrailingSwipeMarker.View, UpNextList
 
@@ -509,7 +509,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SavedMatches: `Backend/Search/SavedMatches.swift:18`
 - SocialPlay: `Views/Social/SocialSample.swift:108`, `Views/Social/SocialSample.swift:124`
 
-### player (16 types)
+### player (17 types)
 
 - BackroomContextMenuButton: `Views/MCUIHost/BackroomAccessories.swift:127`
 - BackroomController: `Views/MCUIHost/BackroomController.swift:9`
@@ -526,6 +526,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - NativeMiniPlayerAccessory: `Views/NowPlaying/NativeNowPlaying.swift:107`
 - NowPlayingHostMount: `Views/NowPlaying/NowPlayingHost.swift:42`
 - NowPlayingScreen: `Views/NowPlaying/NativeNowPlaying.swift:124`
+- NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:82`
 - PopupBarTransport: `Views/NowPlaying/PopupBar.swift:17`
 
 ### progress (11 types)
