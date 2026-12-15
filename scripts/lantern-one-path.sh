@@ -165,7 +165,7 @@ report "Lantern.allows is never the value of a stored property or global (also a
   close ARGV if eof;
 ' $outside /dev/null)"
 
-report "Lantern.allows is never assigned to an existing name (a property, view state, wrapper storage or a variable, also by way of a local or tuple holding it, or by setting true or false, toggle() or &name in the first lines of an if, switch or while on it), nor appended or inserted into a list: only new let/var locals, if, guard, return and arguments ask it. Review by hand: other values set inside such a block, and names set after guard Lantern.allows(..) else {..}:" "$(perl -ne "$scan"'
+report "Lantern.allows is never assigned to an existing name (a property, view state, wrapper storage or a variable, also by way of a local or tuple holding it, or by setting true or false, toggle() or &name in the first lines of an if, switch or while on it, also inside a closure there), nor appended or inserted into a list: only new let/var locals, if, guard, return and arguments ask it. Review by hand: other values set inside such a block, and names set after guard Lantern.allows(..) else {..}:" "$(perl -ne "$scan"'
   if ($. == 1) { $long = 0; ($next, $tail) = (0, 0); %held = (); @scopes = (); ($head, $closed) = ("", "") }
   my ($code) = scan($_);
   my $allows = qr/\bLantern\s*\.\s*allows\b/;
@@ -184,7 +184,7 @@ report "Lantern.allows is never assigned to an existing name (a property, view s
       if ($head =~ /\b(?:didSet|willSet)\s*$/) { $kind = "observer" }
       elsif (defined $asks && $asks =~ $allows) { $kind = "copy" }
       elsif ($head =~ /^\s*else\b/ && $closed eq "copy") { $kind = "copy" }
-      elsif ($copying && $line =~ /^\s*(?:else|if|switch|for|while|do|guard)\b/) { $kind = "control" }
+      elsif ($copying) { $kind = "control" }
       $kind = "other" if $kind eq "copy" && grep { $_->{kind} eq "observer" } @scopes;
       push @scopes, { kind => $kind, lines => 6, locals => {} };
       ($head, $closed) = ("", "");
