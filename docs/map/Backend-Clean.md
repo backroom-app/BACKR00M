@@ -4,7 +4,7 @@ Folder `Backroom/Backend/Clean`: 5 files, 17 types, 64 members (not private). Wr
 
 Uses types from: Core-Clean (19), Core-Models (3), Backend-Create (2), Backend-Downloads (2), Backend-Library (2), Backend-Work (2), Backend-Duplicates (1), Backend-Lyrics (1), Backend-Playback (1), Backend-SavedData (1), Backend-Settings (1), Backend-Support (1), Core-Albums (1), Core-Search (1), Core-Shared (1), Views-Shared (1).
 
-Its types are used from: Views-NowPlaying (4), Backend-Playback (2), Backend-State (1), Views-QueueTab (1), Views-Shared (1).
+Its types are used from: Views-NowPlaying (4), Backend-Playback (2), Views-Settings (2), Backend-State (1), Views-QueueTab (1), Views-Shared (1).
 
 ## Files
 
@@ -96,7 +96,7 @@ Cases: noFile, unreadable, noModel, splitFailed, noListener, nothingHeard, stopp
 
 Declared: `Backend/Clean/CleanJobs.swift:7`
 
-Used by 2 files: `Backend/Playback/PlaybackCoordinator.swift` 1, `Views/NowPlaying/CleanSongSheet.swift` 1
+Used by 3 files: `Backend/Playback/PlaybackCoordinator.swift` 1, `Views/NowPlaying/CleanSongSheet.swift` 1, `Views/Settings/BackendSettingsView.swift` 1
 
 Uses: AlbumDownloads, CacheMisses, CleanAccess, CleanBook, CleanFailure, CleanLibrary, CleanPipeline, CleanRun, CleanStep, Haptics, MediaItem, ModSettings, MusicBackend, VocalSplitter
 
@@ -114,7 +114,7 @@ Uses: AlbumDownloads, CacheMisses, CleanAccess, CleanBook, CleanFailure, CleanLi
 
 Declared: `Backend/Clean/CleanLibrary.swift:16`
 
-Used by 7 files: `Backend/Clean/CleanJobs.swift` 2, `Backend/Clean/CleanPipeline.swift` 4, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 2, `Backend/State/LibraryStateShown.swift` 1, `Views/NowPlaying/CleanSongSheet.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 1, `Views/QueueTab/QueueTabView.swift` 1
+Used by 8 files: `Backend/Clean/CleanJobs.swift` 2, `Backend/Clean/CleanPipeline.swift` 4, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 2, `Backend/State/LibraryStateShown.swift` 1, `Views/NowPlaying/CleanSongSheet.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 1, `Views/QueueTab/QueueTabView.swift` 1, `Views/Settings/BackendSettingsView.swift` 1
 
 Uses: CleanAccess, CleanBadge, CleanFade, CleanRecord, Lantern, SavedFile
 
@@ -262,7 +262,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### cleanAhead (3 types)
 
 - CleanJobs: `Backend/Clean/CleanJobs.swift:45`
-- ModSettings: `Backend/Settings/ModSettings.swift:34`
+- ModSettings: `Backend/Settings/ModSettings.swift:35`
 - ModSettings.Key: `Backend/Settings/ModSettings.swift:20`
 
 ### clear (5 types)
@@ -427,6 +427,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:44`
 - TidalLibrary.Page: `Core/Import/WebSession/TidalLibrary.swift:12`
 
+### playClean (3 types)
+
+- CleanRecord: `Backend/Clean/CleanLibrary.swift:10`
+- ModSettings: `Backend/Settings/ModSettings.swift:38`
+- ModSettings.Key: `Backend/Settings/ModSettings.swift:21`
+
 ### read (16 types)
 
 - AudioFileFormat: `Backend/AudioFiles/AudioFileFormat.swift:54`
@@ -486,7 +492,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CleanCandidate: `Backend/Clean/CleanPipeline.swift:36`
 - HistorySessionPlays: `Views/History/HistorySessionPlays.swift:9`
-- SocialChartRow: `Views/Social/SocialProfile.swift:694`
+- SocialChartRow: `Views/Social/SocialProfile.swift:722`
 - SocialFriends.Settings: `Backend/Create/SocialFriends.swift:75`
 - SongPages: `Views/Shared/SongPages.swift:6`
 
@@ -494,7 +500,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AMRFileListDump: `App/BackroomApp.swift:307`
 - BackdropDump: `Views/NowPlaying/NativeBackdrop.swift:127`
-- BackroomShareTile: `Views/Social/SongShareSheet.swift:194`
+- BackroomShareTile: `Views/Social/SongShareSheet.swift:195`
 - CleanBook: `Core/Clean/CleanRun.swift:42`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:15`
 - CleanPipeline: `Backend/Clean/CleanPipeline.swift:48`

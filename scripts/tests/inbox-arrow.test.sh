@@ -14,8 +14,13 @@ if grep -q 'func shelfArrow' $album || ! grep -q 'PagerArrow(icon: "chevron.left
 fi
 feed=$(awk '/^struct SocialFeed: View/,/^}/' Backroom/Views/Social/SocialView.swift)
 hint=$(awk '/^struct SocialInboxArrow: View/,/^}/' Backroom/Views/Social/SocialView.swift)
-if ! print -r -- "$feed" | grep -q '\.overlay(alignment: \.top) { SocialInboxArrow() }' || ! print -r -- "$hint" | grep -q 'PagerArrow(icon: "chevron.up")' || ! print -r -- "$hint" | grep -q '\.padding(\.top, Design\.Page\.side)'; then
-  print -r -- "FAIL Social shows the album's swipe arrow pointing up to Inbox, hanging the album arrow's side gap (Design.Page.side) below the top (owner, Dec 14)"
+first=$(print -r -- "$feed" | awk '/VStack\(alignment: \.leading, spacing: 0\) \{/ { getline; print; exit }')
+if [[ $first != *'SocialInboxArrow()'* ]] || print -r -- "$feed" | grep -q 'overlay(alignment: \.top) { SocialInboxArrow() }' || ! print -r -- "$hint" | grep -q 'PagerArrow(icon: "chevron.up")'; then
+  print -r -- "FAIL Social shows the album's swipe arrow pointing up to Inbox as the first row of its list, above the notes, so it never sits over content (owner, Dec 15: it sat too low and overlapped)"
+  fail=1
+fi
+if print -r -- "$hint" | grep -qE '\.padding\(\.top|\.offset\('; then
+  print -r -- "FAIL the Inbox arrow hangs right under the top bar, with no gap of its own pushing it down (owner, Dec 15: not high enough)"
   fail=1
 fi
 if ! print -r -- "$hint" | grep -q '\.opacity(chrome\.hidden ? 0 : 1)' || ! print -r -- "$hint" | grep -q 'LibraryChromeState.shared'; then

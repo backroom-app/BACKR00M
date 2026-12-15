@@ -1,0 +1,6 @@
+test: scripts/tests/social-settings-menus.test.sh
+time: 2026-12-15T12:47:46Z
+tree: caf3fdc57caa4e0f1235c607335428dfece92487
+exit: 1
+failure:
+FAIL the school pages are titled with the school you picked, not a sample name

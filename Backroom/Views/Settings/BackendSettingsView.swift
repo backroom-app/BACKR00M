@@ -22,38 +22,50 @@ struct BackendSettingsView: View {
     @State private var busy = false
     @State private var spotifyBusy = false
     @State private var spotifyTried = false
+    @State private var spotifySetup = false
+    @State private var query = ""
 
     @State private var showFileImporter = false
     @State private var showLibraryImport = false
 
     var body: some View {
         Form {
-            Section {
-                SettingsAccountCard()
+            if query.isEmpty {
+                Section {
+                    SettingsAccountCard()
+                }
             }
             Section {
-                settingsPage("Credentials", icon: "key.fill") { lastFMSection; spotifySection }
-                settingsPage("General", icon: "paintpalette.fill") { modSettingsSection; appearanceSection }
-                NavigationLink { ModulesScreen() } label: { settingsTile("Modules", icon: "puzzlepiece.extension.fill") }
+                if shows("Credentials") { settingsPage("Credentials", icon: "key.fill") { lastFMSection; spotifySection } }
+                if shows("General") { settingsPage("General", icon: "paintpalette.fill") { modSettingsSection; appearanceSection } }
+                if shows("Modules") { NavigationLink { ModulesScreen() } label: { settingsTile("Modules", icon: "puzzlepiece.extension.fill") } }
                 #if DEBUG
-                settingsPage("Social", icon: "person.2.fill") { SocialSettingsSections() }
-                settingsPage("Debug", icon: "timer") {
-                    FreezeLogSections()
-                    ScreenPictureSections()
+                if shows("Social") { settingsPage("Social", icon: "person.2.fill") { SocialSettingsSections() } }
+                if shows("Debug") {
+                    settingsPage("Debug", icon: "timer") {
+                        FreezeLogSections()
+                        ScreenPictureSections()
+                    }
                 }
-                NavigationLink { CornersView() } label: { settingsTile("Corners", icon: "square.on.square") }
+                if shows("Corners") { NavigationLink { CornersView() } label: { settingsTile("Corners", icon: "square.on.square") } }
                 #endif
             }
             Section {
-                NavigationLink { RoadmapView() } label: { settingsTile("Changelog", icon: "list.bullet.rectangle.fill") }
-                NavigationLink { LegalListView() } label: { settingsTile("Legal", icon: "doc.text.fill") }
-                if let url = URL(string: "mailto:support@joinbackroom.app?subject=Feedback") {
+                if shows("Changelog") { NavigationLink { RoadmapView() } label: { settingsTile("Changelog", icon: "list.bullet.rectangle.fill") } }
+                if shows("Legal") { NavigationLink { LegalListView() } label: { settingsTile("Legal", icon: "doc.text.fill") } }
+                if shows("Suggest a feature/change"), let url = URL(string: "mailto:support@joinbackroom.app?subject=Feedback") {
                     Link(destination: url) { settingsTile("Suggest a feature/change", icon: "envelope.fill") }
                 }
             } footer: {
-                Text(BuildStamp.text)
+                if query.isEmpty { Text(BuildStamp.text) }
             }
         }
+        .overlay {
+            if !query.isEmpty && !SettingsSearch.pages.contains(where: { SettingsSearch.matches(query, page: $0.key) }) {
+                ContentUnavailableView.search(text: query)
+            }
+        }
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic), prompt: "Search Settings")
         .listBoxGap()
         .screenMark(.settings)
         .navigationTitle("Settings")
@@ -178,6 +190,13 @@ struct BackendSettingsView: View {
             }
             #if DEBUG
             SettingRow {
+                Toggle("Play Clean Versions", isOn: Binding(get: { mod.playClean }) { on in
+                    mod.playClean = on
+                    CleanSongs.playAll(clean: on)
+                })
+                settingDescription("On: songs with a clean version play clean. Off: every song plays explicit. Clean versions stay saved either way.")
+            }
+            SettingRow {
                 Toggle("Clean Explicit Songs Ahead", isOn: $mod.cleanAhead)
                 settingDescription("When the next song in your queue is explicit and saved on this iPhone, a clean version is made while the current song plays, so it is ready. Songs you switched back to explicit stay explicit.")
             }
@@ -209,6 +228,10 @@ struct BackendSettingsView: View {
         } label: {
             settingsTile(title, icon: icon)
         }
+    }
+
+    private func shows(_ page: String) -> Bool {
+        SettingsSearch.matches(query, page: page)
     }
 
     private func settingsTile(_ title: String, icon: String, detail: String = "") -> some View {
@@ -277,8 +300,28 @@ struct BackendSettingsView: View {
     /// Spotify is not a source and not a login — it only orders the catalog,
     /// so this section is explicit about that. Nothing here can play or show a
     /// track that the app's own providers cannot.
+    private var showsSpotifyFields: Bool {
+        spotifySetup || spotify.isConfigured || spotify.isEnabled || !spotify.clientID.isEmpty || !spotify.clientSecret.isEmpty
+    }
+
     @ViewBuilder
     private var spotifySection: some View {
+        if showsSpotifyFields {
+            spotifyFields
+        } else {
+            ListActionSection {
+                Button("Set Up Spotify Ranking") {
+                    withAnimation(.smooth) { spotifySetup = true }
+                }
+                .buttonStyle(.universal)
+            } footer: {
+                Text("Optional, and off until you set it up. It only orders search results the way Spotify ranks them; there is no Spotify account to sign in to and nothing plays from Spotify. It needs your own developer client ID and secret.")
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var spotifyFields: some View {
         Section {
             TextField("Client ID", text: $spotify.clientID)
                 .textInputAutocapitalization(.never)
@@ -447,3 +490,37 @@ struct AudioImportPicker: ViewModifier {
     }
 }
 
+@MainActor
+enum CleanSongs {
+    static func playAll(clean: Bool) {
+        let library = CleanLibrary.shared
+        let playing = MusicBackend.shared.player.currentTrack
+        for id in library.records.keys where id != playing?.id {
+            library.setPlayClean(clean, for: id)
+        }
+        if let playing, library.hasCleanCopy(playing.id) {
+            CleanJobs.shared.setClean(clean, for: playing)
+        }
+    }
+}
+
+enum SettingsSearch {
+    static let pages: [String: [String]] = [
+        "Credentials": ["Last.fm", "Scrobble", "Sign In", "Password", "Spotify", "Client ID"],
+        "General": ["Preload", "Download", "Wi-Fi", "Cellular", "Animated Covers", "Lyrics", "Lock Screen", "Accent Color",
+                    "Color", "Speed", "Sleep Timer", "Sessions", "Place", "Location", "Clean", "Explicit", "Appearance"],
+        "Modules": ["Sources", "YouTube Music", "Trackers", "Streaming", "Quality"],
+        "Social": ["School", "Rankings", "Friend Requests", "Messages", "Favorite Four", "Share What I'm Playing", "Ghost"],
+        "Debug": ["Freeze", "Screen Pictures", "Logs"],
+        "Corners": ["Pictures", "Cards"],
+        "Changelog": ["Roadmap", "What's New"],
+        "Legal": ["Privacy", "Terms", "Licenses"],
+        "Suggest a feature/change": ["Feedback", "Support", "Email"],
+    ]
+
+    static func matches(_ query: String, page: String) -> Bool {
+        let asked = query.trimmingCharacters(in: .whitespaces)
+        guard !asked.isEmpty else { return true }
+        return ([page] + (pages[page] ?? [])).contains { $0.localizedStandardContains(asked) }
+    }
+}

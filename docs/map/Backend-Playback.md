@@ -81,7 +81,7 @@ Uses: AudioEnvelope, PreloadStore, SongLoudness
 
 Declared: `Backend/Playback/MusicBackend.swift:5`
 
-Used by 35 files: `App/BackroomApp.swift` 1, `App/ContentView.swift` 4, `Backend/Artwork/AnimatedArtworkService.swift` 1, `Backend/Artwork/LyricVideoStore.swift` 3, `Backend/Artwork/NowPlayingArtwork.swift` 2, `Backend/Clean/CleanJobs.swift` 1, `Backend/Create/CreateService.swift` 1, `Backend/Library/OfflineDownloadManager.swift` 2, `Backend/Lyrics/LyricLockScreenService.swift` 1, `Backend/Playback/StartPlayback.swift` 4, `Backend/State/LibraryStateShown.swift` 1, `Views/Album/AlbumActionMenu.swift` 2, `Views/Album/AlbumDetailPieces.swift` 1, `Views/Album/AlbumDetailView.swift` 1, `Views/Album/AlbumSongRow.swift` 1, `Views/Album/LocalAlbumView.swift` 1, `Views/Album/OnlineAlbumView.swift` 1, `Views/Create/CreateView.swift` 1, `Views/History/HistorySessionPlays.swift` 1, `Views/History/SessionDetailView.swift` 1, `Views/Library/LibraryHome.swift` 2, `Views/Library/LibraryListsView.swift` 1, `Views/Library/LocalArtistCatalogView.swift` 1, `Views/NowPlaying/CleanSongSheet.swift` 1, `Views/NowPlaying/FlightVideo.swift` 3, `Views/NowPlaying/NativeMorphDriver.swift` 2, `Views/NowPlaying/NowPlayingView.swift` 2, `Views/NowPlaying/PlaybackMenuContent.swift` 3, `Views/NowPlaying/PopupTransition.swift` 1, `Views/NowPlaying/QueueListView.swift` 1, `Views/NowPlaying/TransitionFrameCapture.swift` 1, `Views/NowPlaying/UpNextList.swift` 1, `Views/Onboarding/Tour.swift` 1, `Views/Settings/BackendSettingsView.swift` 6, `Views/Social/SocialProfile.swift` 1
+Used by 35 files: `App/BackroomApp.swift` 1, `App/ContentView.swift` 4, `Backend/Artwork/AnimatedArtworkService.swift` 1, `Backend/Artwork/LyricVideoStore.swift` 3, `Backend/Artwork/NowPlayingArtwork.swift` 2, `Backend/Clean/CleanJobs.swift` 1, `Backend/Create/CreateService.swift` 1, `Backend/Library/OfflineDownloadManager.swift` 2, `Backend/Lyrics/LyricLockScreenService.swift` 1, `Backend/Playback/StartPlayback.swift` 4, `Backend/State/LibraryStateShown.swift` 1, `Views/Album/AlbumActionMenu.swift` 2, `Views/Album/AlbumDetailPieces.swift` 1, `Views/Album/AlbumDetailView.swift` 1, `Views/Album/AlbumSongRow.swift` 1, `Views/Album/LocalAlbumView.swift` 1, `Views/Album/OnlineAlbumView.swift` 1, `Views/Create/CreateView.swift` 1, `Views/History/HistorySessionPlays.swift` 1, `Views/History/SessionDetailView.swift` 1, `Views/Library/LibraryHome.swift` 2, `Views/Library/LibraryListsView.swift` 1, `Views/Library/LocalArtistCatalogView.swift` 1, `Views/NowPlaying/CleanSongSheet.swift` 1, `Views/NowPlaying/FlightVideo.swift` 3, `Views/NowPlaying/NativeMorphDriver.swift` 2, `Views/NowPlaying/NowPlayingView.swift` 2, `Views/NowPlaying/PlaybackMenuContent.swift` 3, `Views/NowPlaying/PopupTransition.swift` 1, `Views/NowPlaying/QueueListView.swift` 1, `Views/NowPlaying/TransitionFrameCapture.swift` 1, `Views/NowPlaying/UpNextList.swift` 1, `Views/Onboarding/Tour.swift` 1, `Views/Settings/BackendSettingsView.swift` 7, `Views/Social/SocialProfile.swift` 2
 
 Uses: AutoLibraryDownloader, Covers, LibraryMirrors, LyricLockScreenService, MediaItem, ModuleRegistry, PlaybackCoordinator, PlaybackResolver, ScrobbleService, SearchService
 
@@ -453,9 +453,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - HandIcons: `Views/Shared/HandIcons.swift:5`, `Views/Shared/HandIcons.swift:10`
 - PlaybackCoordinator.Preloaded: `Backend/Playback/PlaybackCoordinator.swift:80`
 
-### at (12 types)
+### at (14 types)
 
 - HistoryStore.UndoOffer: `Backend/History/HistoryStore.swift:16`
+- InboxEvent: `Core/Models/InboxGroups.swift:12`
 - ItemDelta.Insert: `Core/History/HistoryModels.swift:14`
 - Lantern.Mark: `Backend/Support/Lantern.swift:53`
 - LibraryOperation: `Core/History/HistoryModels.swift:94`
@@ -466,6 +467,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - RevisionHeader: `Core/History/HistoryModels.swift:65`
 - SessionPlace: `Core/History/ListeningSession.swift:25`
 - SessionPlay: `Core/History/ListeningSession.swift:17`
+- SocialReport: `Core/Models/SocialReport.swift:21`
 - UndoLink: `Core/History/HistoryModels.swift:122`
 
 ### bars (2 types)
@@ -772,7 +774,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MusicVideoPlayer: `Backend/Search/CatalogProviders.swift:181`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:314`
 - SavedMatches: `Backend/Search/SavedMatches.swift:18`
-- SocialPlay: `Views/Social/SocialSample.swift:89`, `Views/Social/SocialSample.swift:105`
+- SocialPlay: `Views/Social/SocialSample.swift:108`, `Views/Social/SocialSample.swift:124`
 
 ### playAfter (2 types)
 
@@ -838,10 +840,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - LoudnessBars: `Backend/Playback/SongLoudness.swift:6`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:10`
 
-### reason (2 types)
+### reason (3 types)
 
 - ModuleRegistry.FailedModule: `Backend/Modules/ModuleRegistry.swift:19`
 - PlaybackCoordinator.PlaybackError: `Backend/Playback/PlaybackCoordinator.swift:16`
+- SocialReport: `Core/Models/SocialReport.swift:20`
 
 ### remove (15 types)
 
@@ -903,11 +906,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:70`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:53`
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:5`
-- SocialFavoriteFourPage: `Views/Social/SocialSettings.swift:155`
+- SocialFavoriteFourPage: `Views/Social/SocialSettings.swift:165`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:59`
 - TrackerLinks: `Backend/Tracker/TrackerLinks.swift:21`
 
-### search (8 types)
+### search (9 types)
 
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:53`
 - LibraryFiles: `Backend/State/LibraryState.swift:796`
@@ -915,6 +918,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:35`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:310`
 - MusicBackend: `Backend/Playback/MusicBackend.swift:9`
+- SchoolFinder: `Views/Social/SocialSchoolSearch.swift:20`
 - SearchProvider: `Backend/Search/SearchProvider.swift:156`
 - SearchService: `Backend/Search/SearchService.swift:126`
 
@@ -956,14 +960,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:44`
 - RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:213`
 - ShareKit: `Views/Shared/ShareKit.swift:39`
-- SocialChartSong: `Views/Social/SocialSample.swift:146`
-- SocialCover: `Views/Social/SocialSample.swift:288`
+- SocialChartSong: `Views/Social/SocialSample.swift:165`
+- SocialCover: `Views/Social/SocialSample.swift:307`
 - SocialMessage: `Views/Social/SocialChatPage.swift:11`
-- SocialNote: `Views/Social/SocialSample.swift:27`
-- SocialReaction: `Views/Social/SocialSample.swift:45`
-- SocialRecap: `Views/Social/SocialSample.swift:75`
-- SocialRecapTrack: `Views/Social/SocialSample.swift:58`
-- SocialRepliedCard: `Views/Social/SocialChatPage.swift:183`
+- SocialNote: `Views/Social/SocialSample.swift:46`
+- SocialReaction: `Views/Social/SocialSample.swift:64`
+- SocialRecap: `Views/Social/SocialSample.swift:94`
+- SocialRecapTrack: `Views/Social/SocialSample.swift:77`
+- SocialRepliedCard: `Views/Social/SocialChatPage.swift:189`
 - SongLoading: `Backend/Playback/StartPlayback.swift:68`
 - SongRow: `Views/Album/AlbumSongRow.swift:9`
 - SongVideoSwitchButton: `Views/Album/SongVideoSwitch.swift:33`
@@ -1025,12 +1029,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - PastRecapRow.Payload: `Backend/Create/CreateService.swift:865`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
-- SocialChatSummary: `Views/Social/SocialSample.swift:35`
-- SocialListener: `Views/Social/SocialSample.swift:156`
+- SocialChatSummary: `Views/Social/SocialSample.swift:54`
+- SocialListener: `Views/Social/SocialSample.swift:175`
 - SocialMessage: `Views/Social/SocialChatPage.swift:8`
-- SocialNote: `Views/Social/SocialSample.swift:28`
-- SocialReaction: `Views/Social/SocialSample.swift:47`
-- SocialRecap: `Views/Social/SocialSample.swift:77`
+- SocialNote: `Views/Social/SocialSample.swift:47`
+- SocialReaction: `Views/Social/SocialSample.swift:66`
+- SocialRecap: `Views/Social/SocialSample.swift:96`
 - SongComment: `Views/NowPlaying/SongComments.swift:12`
 - SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:87`
 - SongCommentMoment: `Views/NowPlaying/SongComments.swift:51`

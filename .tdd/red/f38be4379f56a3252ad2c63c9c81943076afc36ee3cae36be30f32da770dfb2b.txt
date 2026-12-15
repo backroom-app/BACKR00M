@@ -1,0 +1,7 @@
+test: scripts/tests/inbox-arrow.test.sh
+time: 2026-12-15T12:17:36Z
+tree: bec15bfe680d062bdfe2009f8f3280cda62ab544
+exit: 1
+failure:
+FAIL Social shows the album's swipe arrow pointing up to Inbox as the first row of its list, above the notes, so it never sits over content (owner, Dec 15: it sat too low and overlapped)
+FAIL the Inbox arrow hangs right under the top bar, with no gap of its own pushing it down (owner, Dec 15: not high enough)

@@ -18,6 +18,7 @@ final class ModSettings: ObservableObject {
         static let animatedCovers = "AMRModAnimatedCovers"
         static let fetchOfflineLyrics = "AMRModFetchOfflineLyrics"
         static let cleanAhead = "AMRModCleanAhead"
+        static let playClean = "AMRModPlayClean"
         static let byPlace = "AMRModNameByPlace"
         static let speedAndSleep = "AMRModSpeedAndSleep"
         static let placeLookup = "AMRModPlaceLookup"
@@ -33,6 +34,9 @@ final class ModSettings: ObservableObject {
     }
     @Published var cleanAhead: Bool {
         didSet { defaults.set(cleanAhead, forKey: Key.cleanAhead) }
+    }
+    @Published var playClean: Bool {
+        didSet { defaults.set(playClean, forKey: Key.playClean) }
     }
     @Published var sessionPlaces: Bool {
         didSet { defaults.set(sessionPlaces, forKey: Key.byPlace) }
@@ -146,6 +150,7 @@ final class ModSettings: ObservableObject {
         lockScreenLyrics = defaults.bool(forKey: Key.lockScreenLyrics)
         fetchOfflineLyrics = defaults.object(forKey: Key.fetchOfflineLyrics) as? Bool ?? true
         cleanAhead = defaults.object(forKey: Key.cleanAhead) as? Bool ?? true
+        playClean = defaults.object(forKey: Key.playClean) as? Bool ?? true
         sessionPlaces = defaults.object(forKey: Key.byPlace) as? Bool ?? true
         speedAndSleep = defaults.object(forKey: Key.speedAndSleep) as? Bool ?? false
         placeLookup = defaults.object(forKey: Key.placeLookup) as? Bool ?? false
