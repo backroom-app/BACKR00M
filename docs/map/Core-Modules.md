@@ -1,6 +1,6 @@
 # Core-Modules
 
-Folder `Backroom/Core/Modules`: 5 files, 12 types, 69 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Modules`: 5 files, 12 types, 71 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Its types are used from: Backend-Modules (13), Backend-Lyrics (1), Backend-Search (1).
 
@@ -66,16 +66,18 @@ Uses: DefaultModules.Module, ModuleMoves
 
 Declared: `Core/Modules/ModuleHosts.swift:3`
 
-Used by 4 files: `Backend/Modules/ModuleEngine.swift` 5, `Backend/Modules/ModuleModels.swift` 1, `Backend/Modules/ModuleRegistry.swift` 1, `Core/Modules/ModuleReview.swift` 4
+Used by 4 files: `Backend/Modules/ModuleEngine.swift` 6, `Backend/Modules/ModuleModels.swift` 1, `Backend/Modules/ModuleRegistry.swift` 1, `Core/Modules/ModuleReview.swift` 4
 
 Cases: loading, any, only
 
 - `static func declared(_ entries: [String]?) -> ModuleHosts` (Core/Modules/ModuleHosts.swift:8)
 - `func allows(_ url: URL) -> Bool` (Core/Modules/ModuleHosts.swift:13)
-- `var isOpen: Bool` (Core/Modules/ModuleHosts.swift:25)
-- `var shown: [String]` (Core/Modules/ModuleHosts.swift:27)
-- `var talksTo: String` (Core/Modules/ModuleHosts.swift:32)
-- `var installNote: String?` (Core/Modules/ModuleHosts.swift:40)
+- `func passes(_ address: URL) -> URL?` (Core/Modules/ModuleHosts.swift:25)
+- `func scrubbed(_ value: Any?) -> Any?` (Core/Modules/ModuleHosts.swift:29)
+- `var isOpen: Bool` (Core/Modules/ModuleHosts.swift:49)
+- `var shown: [String]` (Core/Modules/ModuleHosts.swift:51)
+- `var talksTo: String` (Core/Modules/ModuleHosts.swift:56)
+- `var installNote: String?` (Core/Modules/ModuleHosts.swift:64)
 
 ### ModuleMoves (enum)
 
@@ -276,7 +278,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### isOpen (5 types)
 
 - ChoreographedBackdrop: `Views/NowPlaying/ChoreographedBackdrop.swift:17`
-- ModuleHosts: `Core/Modules/ModuleHosts.swift:25`
+- ModuleHosts: `Core/Modules/ModuleHosts.swift:49`
 - NowPlayingScreen: `Views/NowPlaying/NativeNowPlaying.swift:125`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:64`
 - SessionFolds: `Core/History/PlaySessions.swift:168`
@@ -425,7 +427,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### settings (4 types)
 
-- ModuleEngine: `Backend/Modules/ModuleEngine.swift:771`
+- ModuleEngine: `Backend/Modules/ModuleEngine.swift:775`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:42`
 - ModuleOrigin: `Core/Modules/ModuleMoves.swift:86`
 - SocialSettingsSync: `Views/Social/SocialSettings.swift:23`

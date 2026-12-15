@@ -581,14 +581,14 @@ final class ModuleEngine {
 
     func searchTracks(moduleID: String, query: String, limit: Int = 25) async throws -> [ModuleTrack] {
         let result = try await call("searchTracks", moduleID: moduleID, args: [query, limit])
-        return Self.rows(result.property("tracks")?.toArray()).compactMap { Self.decodeTrack($0) }
+        return Self.rows(hosts(moduleID).scrubbed(result.property("tracks")?.toArray())).compactMap { Self.decodeTrack($0) }
     }
 
     func streamURL(moduleID: String, trackID: String) async throws -> ModuleStreamResult {
         let object = try moduleObject(moduleID)
         let requested = quality(moduleID, object)
         let result = try await call("getTrackStreamUrl", moduleID: moduleID, args: [trackID, requested])
-        guard let url = result.text("streamUrl").flatMap(Self.webURL) else {
+        guard let url = result.text("streamUrl").flatMap(Self.webURL).flatMap(hosts(moduleID).passes) else {
             throw ModuleError.noStream("Module returned no usable stream URL.")
         }
         let echoed = result.objectForKeyedSubscript("track")
@@ -611,7 +611,7 @@ final class ModuleEngine {
         let requested = quality(moduleID, object)
         let result = try await call("getTrackDownloadUrl", moduleID: moduleID, args: [trackID, requested])
         for key in ["downloadUrl", "streamUrl"] {
-            if let url = result.text(key).flatMap(Self.webURL) {
+            if let url = result.text(key).flatMap(Self.webURL).flatMap(hosts(moduleID).passes) {
                 return url
             }
         }
@@ -619,7 +619,11 @@ final class ModuleEngine {
     }
 
     func callAny(moduleID: String, method name: String, args: [Any]) async throws -> Any? {
-        Self.plainValue(try await call(name, moduleID: moduleID, args: args))
+        hosts(moduleID).scrubbed(Self.plainValue(try await call(name, moduleID: moduleID, args: args)))
+    }
+
+    private func hosts(_ moduleID: String) -> ModuleHosts {
+        runtimes[moduleID]?.hosts.current ?? .loading
     }
 
     private static func plainValue(_ value: JSValue) -> Any? {
@@ -708,7 +712,7 @@ final class ModuleEngine {
 
     func text(moduleID: String, key: String) -> String? {
         guard let value = moduleObjects[moduleID]?.objectForKeyedSubscript(key), value.isString else { return nil }
-        return value.toString()
+        return hosts(moduleID).scrubbed(value.toString()) as? String
     }
 
     private func moduleObject(_ moduleID: String) throws -> JSValue {

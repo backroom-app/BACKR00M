@@ -40,13 +40,13 @@ Uses: FileDefaults, KeychainStore, ListenerFacingError, Locked, ModuleError, Mod
 - `func streamURL(moduleID: String, trackID: String) async throws -> ModuleStreamResult` (Backend/Modules/ModuleEngine.swift:587)
 - `func downloadURL(moduleID: String, trackID: String) async throws -> URL?` (Backend/Modules/ModuleEngine.swift:607)
 - `func callAny(moduleID: String, method name: String, args: [Any]) async throws -> Any?` (Backend/Modules/ModuleEngine.swift:621)
-- `static func settingValue(_ module: ModuleInfo, key: String) -> String?` (Backend/Modules/ModuleEngine.swift:644)
-- `static func setSettingValue(_ value: String?, module: ModuleInfo, key: String)` (Backend/Modules/ModuleEngine.swift:648)
-- `static func moveSettings(moduleID: String, from old: URL, to new: URL)` (Backend/Modules/ModuleEngine.swift:661)
-- `static func adoptLegacySettings(_ installed: [ModuleInfo])` (Backend/Modules/ModuleEngine.swift:678)
-- `func text(moduleID: String, key: String) -> String?` (Backend/Modules/ModuleEngine.swift:709)
-- `static func quality(in namespace: String?, declared: [ModuleSetting]) -> String` (Backend/Modules/ModuleEngine.swift:721)
-- `static func settings(from value: JSValue?) -> [ModuleSetting]` (Backend/Modules/ModuleEngine.swift:771)
+- `static func settingValue(_ module: ModuleInfo, key: String) -> String?` (Backend/Modules/ModuleEngine.swift:648)
+- `static func setSettingValue(_ value: String?, module: ModuleInfo, key: String)` (Backend/Modules/ModuleEngine.swift:652)
+- `static func moveSettings(moduleID: String, from old: URL, to new: URL)` (Backend/Modules/ModuleEngine.swift:665)
+- `static func adoptLegacySettings(_ installed: [ModuleInfo])` (Backend/Modules/ModuleEngine.swift:682)
+- `func text(moduleID: String, key: String) -> String?` (Backend/Modules/ModuleEngine.swift:713)
+- `static func quality(in namespace: String?, declared: [ModuleSetting]) -> String` (Backend/Modules/ModuleEngine.swift:725)
+- `static func settings(from value: JSValue?) -> [ModuleSetting]` (Backend/Modules/ModuleEngine.swift:775)
 - `static let webPolyfills` (Backend/Modules/ModuleHostScripts.swift:18)
 
 ### ModuleEngine.Prepared (struct)
@@ -61,7 +61,7 @@ Uses: FileDefaults, KeychainStore, ListenerFacingError, Locked, ModuleError, Mod
 
 ### ModuleError (enum)
 
-Declared: `Backend/Modules/ModuleEngine.swift:791`
+Declared: `Backend/Modules/ModuleEngine.swift:795`
 
 Used by 1 files: `Backend/Modules/ModuleRegistry.swift` 9
 
@@ -69,7 +69,7 @@ Uses: FileDefaults, KeychainStore, ListenerFacingError, Locked, ModuleEngine, Mo
 
 Cases: notInstalled, loadFailed, callFailed, methodMissing, noStream
 
-- `var errorDescription: String?` (Backend/Modules/ModuleEngine.swift:798)
+- `var errorDescription: String?` (Backend/Modules/ModuleEngine.swift:802)
 
 ### ModuleFetchReply (struct)
 
@@ -400,7 +400,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CreateService.APIError: `Backend/Create/CreateService.swift:42`
 - FramedAudioCut.Unreadable: `Core/AudioFiles/FramedAudioCut.swift:6`
 - LastFMClient.LastFMError: `Backend/LastFM/LastFMClient.swift:18`
-- ModuleError: `Backend/Modules/ModuleEngine.swift:798`
+- ModuleError: `Backend/Modules/ModuleEngine.swift:802`
 - PlaybackCoordinator.PlaybackError: `Backend/Playback/PlaybackCoordinator.swift:17`
 - PlaybackResolver.ResolveError: `Backend/Search/PlaybackResolver.swift:44`
 - PreviewRefused: `Core/Playback/PlayedSource.swift:51`
@@ -555,7 +555,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - Album: `Backend/Models/Models.swift:93`
 - DuplicateLibrary.Info: `Backend/Duplicates/DuplicateLibrary.swift:9`
-- ModuleEngine: `Backend/Modules/ModuleEngine.swift:721`
+- ModuleEngine: `Backend/Modules/ModuleEngine.swift:725`
 - QualityPopover: `Views/Album/AlbumDetailPieces.swift:169`
 
 ### reason (4 types)
@@ -633,7 +633,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### settings (4 types)
 
-- ModuleEngine: `Backend/Modules/ModuleEngine.swift:771`
+- ModuleEngine: `Backend/Modules/ModuleEngine.swift:775`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:42`
 - ModuleOrigin: `Core/Modules/ModuleMoves.swift:86`
 - SocialSettingsSync: `Views/Social/SocialSettings.swift:23`

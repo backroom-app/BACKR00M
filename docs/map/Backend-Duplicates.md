@@ -182,7 +182,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - Album: `Backend/Models/Models.swift:93`
 - DuplicateLibrary.Info: `Backend/Duplicates/DuplicateLibrary.swift:9`
-- ModuleEngine: `Backend/Modules/ModuleEngine.swift:721`
+- ModuleEngine: `Backend/Modules/ModuleEngine.swift:725`
 - QualityPopover: `Views/Album/AlbumDetailPieces.swift:169`
 
 ### recordings (4 types)

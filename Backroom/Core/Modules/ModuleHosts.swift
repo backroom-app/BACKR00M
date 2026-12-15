@@ -22,6 +22,30 @@ enum ModuleHosts: Hashable, Sendable {
         }
     }
 
+    func passes(_ address: URL) -> URL? {
+        allows(address) ? address : nil
+    }
+
+    func scrubbed(_ value: Any?) -> Any? {
+        switch value {
+        case let text as String:
+            guard Self.looksLikeAddress(text) else { return text }
+            guard let url = URL(string: text.trimmingCharacters(in: .whitespacesAndNewlines)), allows(url) else { return "" }
+            return text
+        case let list as [Any]:
+            return list.map { scrubbed($0) ?? NSNull() }
+        case let fields as [String: Any]:
+            return fields.mapValues { scrubbed($0) ?? NSNull() }
+        default:
+            return value
+        }
+    }
+
+    private static func looksLikeAddress(_ text: String) -> Bool {
+        let start = text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(8).lowercased()
+        return start.hasPrefix("http://") || start.hasPrefix("https://") || start.hasPrefix("//")
+    }
+
     var isOpen: Bool { self == .any }
 
     var shown: [String] {
