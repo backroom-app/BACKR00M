@@ -1174,7 +1174,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### answered (2 types)
 
-- ImportPace: `Core/Import/ImportPace.swift:35`
+- ImportPace: `Core/Import/ImportPace.swift:40`
 - SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:75`
 
 ### applied (2 types)
@@ -1688,7 +1688,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CommentNotice: `Core/Comments/CommentNotice.swift:36`
 - CommentNoticeText: `Core/Comments/CommentNotice.swift:48`
-- ImportPace: `Core/Import/ImportPace.swift:68`
+- ImportPace: `Core/Import/ImportPace.swift:84`
 - NetworkLedger: `Core/History/NetworkLedger.swift:43`
 - PlaylistHistoryModel.VersionLine: `Core/History/PlaylistHistoryModel.swift:6`
 - SearchView.LyricHit: `Views/Search/SearchView+Lyrics.swift:8`
@@ -1800,13 +1800,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryLedger.Forgotten: `Backend/History/LibraryLedger.swift:26`
 - LibraryMonth: `Core/History/HistoryModels.swift:134`
 
-### order (8 types)
+### order (9 types)
 
 - AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:48`
 - AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:53`
 - ArtistSectionStore: `Views/Artist/ArtistShelves.swift:6`
 - CommentMatchMemory: `Core/Comments/CommentMatch.swift:62`
 - FavoriteMove.Favorites: `Core/Library/FavoriteMove.swift:6`
+- ImportModuleTurn: `Core/Import/ImportModuleTurn.swift:4`
 - PlaySessions: `Core/History/PlaySessions.swift:100`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:26`
 - SessionFilters: `Views/History/SessionsHeader.swift:5`
@@ -2204,7 +2205,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### take (5 types)
 
 - AlbumEditOpen: `Views/Album/AlbumEditOpen.swift:12`
-- ImportPace: `Core/Import/ImportPace.swift:20`
+- ImportPace: `Core/Import/ImportPace.swift:24`
 - ListenClock: `Core/Playback/ListenClock.swift:22`
 - TrailFilter: `Core/History/TrailFilter.swift:53`
 - Work.Latch: `Backend/Work/Work.swift:17`
@@ -2315,7 +2316,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### window (5 types)
 
 - DemucsLayout: `Core/Clean/DemucsLayout.swift:41`
-- ImportPace: `Core/Import/ImportPace.swift:5`
+- ImportPace: `Core/Import/ImportPace.swift:4`
 - PlaybackCoordinator.OverlapState: `Backend/Playback/PlaybackCoordinator.swift:72`
 - SessionArtists: `Core/History/SessionArtists.swift:12`
 - StatsGraphView: `Views/Stats/StatsGraph.swift:10`

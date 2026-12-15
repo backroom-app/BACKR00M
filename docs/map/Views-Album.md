@@ -1628,7 +1628,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Debounce: `Core/Work/Debounce.swift:31`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:98`
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:241`
-- LibraryImporter: `Backend/Import/LibraryImporter.swift:77`
+- LibraryImporter: `Backend/Import/LibraryImporter.swift:76`
 - LyricVideoRenderer.CancellationHandle: `Backend/Artwork/LyricVideoRenderer.swift:700`
 - LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:468`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:630`
@@ -2130,13 +2130,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - FreezeEntry: `Debug/FreezeEntry.swift:8`
 - ShelfPager: `Views/Album/OnlineAlbumView.swift:302`
 
-### order (8 types)
+### order (9 types)
 
 - AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:48`
 - AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:53`
 - ArtistSectionStore: `Views/Artist/ArtistShelves.swift:6`
 - CommentMatchMemory: `Core/Comments/CommentMatch.swift:62`
 - FavoriteMove.Favorites: `Core/Library/FavoriteMove.swift:6`
+- ImportModuleTurn: `Core/Import/ImportModuleTurn.swift:4`
 - PlaySessions: `Core/History/PlaySessions.swift:100`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:26`
 - SessionFilters: `Views/History/SessionsHeader.swift:5`
@@ -2326,7 +2327,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### resume (4 types)
 
 - AlbumPageActivity: `Views/Album/AlbumPageHost.swift:13`
-- LibraryImporter: `Backend/Import/LibraryImporter.swift:72`
+- LibraryImporter: `Backend/Import/LibraryImporter.swift:71`
 - MusicFolderWatch: `Backend/Library/MusicFolderWatch.swift:10`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator+Session.swift:73`
 
@@ -2543,7 +2544,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### take (5 types)
 
 - AlbumEditOpen: `Views/Album/AlbumEditOpen.swift:12`
-- ImportPace: `Core/Import/ImportPace.swift:20`
+- ImportPace: `Core/Import/ImportPace.swift:24`
 - ListenClock: `Core/Playback/ListenClock.swift:22`
 - TrailFilter: `Core/History/TrailFilter.swift:53`
 - Work.Latch: `Backend/Work/Work.swift:17`

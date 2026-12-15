@@ -102,7 +102,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CleanText: `Core/Clean/CleanRun.swift:174`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:17`
-- ImportPace: `Core/Import/ImportPace.swift:9`
+- ImportPace: `Core/Import/ImportPace.swift:10`
 
 ### codec (3 types)
 

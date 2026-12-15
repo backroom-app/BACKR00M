@@ -1641,9 +1641,9 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **ExportifyImportSheet** (`Settings/ExportifyImportView.swift`)
 
-- padding 6: `Design.Space.s` (line 72)
-- padding 12: `Design.Space.l` (line 78)
-- padding 6: `Design.Space.s` (line 79)
+- padding 6: `Design.Space.s` (line 88)
+- padding 12: `Design.Space.l` (line 94)
+- padding 6: `Design.Space.s` (line 95)
 
 **ImportServiceIcon** (`Settings/ImportLibraryView.swift`)
 
@@ -1655,7 +1655,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **ImportStatusSections** (`Settings/ImportLibraryView.swift`)
 
-- spacing 2: `Design.Space.xxs` (line 224)
+- spacing 2: `Design.Space.xxs` (line 237)
 
 **LegalDocView** (`Settings/LegalView.swift`)
 

@@ -1113,7 +1113,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### resume (4 types)
 
 - AlbumPageActivity: `Views/Album/AlbumPageHost.swift:13`
-- LibraryImporter: `Backend/Import/LibraryImporter.swift:72`
+- LibraryImporter: `Backend/Import/LibraryImporter.swift:71`
 - MusicFolderWatch: `Backend/Library/MusicFolderWatch.swift:10`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator+Session.swift:73`
 
@@ -1314,7 +1314,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### window (5 types)
 
 - DemucsLayout: `Core/Clean/DemucsLayout.swift:41`
-- ImportPace: `Core/Import/ImportPace.swift:5`
+- ImportPace: `Core/Import/ImportPace.swift:4`
 - PlaybackCoordinator.OverlapState: `Backend/Playback/PlaybackCoordinator.swift:72`
 - SessionArtists: `Core/History/SessionArtists.swift:12`
 - StatsGraphView: `Views/Stats/StatsGraph.swift:10`

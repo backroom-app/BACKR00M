@@ -314,7 +314,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### take (5 types)
 
 - AlbumEditOpen: `Views/Album/AlbumEditOpen.swift:12`
-- ImportPace: `Core/Import/ImportPace.swift:20`
+- ImportPace: `Core/Import/ImportPace.swift:24`
 - ListenClock: `Core/Playback/ListenClock.swift:22`
 - TrailFilter: `Core/History/TrailFilter.swift:53`
 - Work.Latch: `Backend/Work/Work.swift:17`

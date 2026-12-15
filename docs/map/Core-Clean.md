@@ -339,7 +339,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CleanText: `Core/Clean/CleanRun.swift:174`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:17`
-- ImportPace: `Core/Import/ImportPace.swift:9`
+- ImportPace: `Core/Import/ImportPace.swift:10`
 
 ### clear (6 types)
 
@@ -716,7 +716,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### window (5 types)
 
 - DemucsLayout: `Core/Clean/DemucsLayout.swift:41`
-- ImportPace: `Core/Import/ImportPace.swift:5`
+- ImportPace: `Core/Import/ImportPace.swift:4`
 - PlaybackCoordinator.OverlapState: `Backend/Playback/PlaybackCoordinator.swift:72`
 - SessionArtists: `Core/History/SessionArtists.swift:12`
 - StatsGraphView: `Views/Stats/StatsGraph.swift:10`

@@ -664,7 +664,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CommentNotice: `Core/Comments/CommentNotice.swift:36`
 - CommentNoticeText: `Core/Comments/CommentNotice.swift:48`
-- ImportPace: `Core/Import/ImportPace.swift:68`
+- ImportPace: `Core/Import/ImportPace.swift:84`
 - NetworkLedger: `Core/History/NetworkLedger.swift:43`
 - PlaylistHistoryModel.VersionLine: `Core/History/PlaylistHistoryModel.swift:6`
 - SearchView.LyricHit: `Views/Search/SearchView+Lyrics.swift:8`
@@ -685,6 +685,11 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CommentSource: `Core/Comments/CommentWire.swift:4`
 - NativeMorph: `Views/NowPlaying/NativeNowPlaying.swift:25`
+
+### newSong (2 types)
+
+- ImportModuleTurn: `Core/Import/ImportModuleTurn.swift:21`
+- PendingComment: `Core/Comments/CommentWire.swift:212`
 
 ### of (18 types)
 
@@ -707,13 +712,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:13`
 - WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:33`
 
-### order (8 types)
+### order (9 types)
 
 - AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:48`
 - AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:53`
 - ArtistSectionStore: `Views/Artist/ArtistShelves.swift:6`
 - CommentMatchMemory: `Core/Comments/CommentMatch.swift:62`
 - FavoriteMove.Favorites: `Core/Library/FavoriteMove.swift:6`
+- ImportModuleTurn: `Core/Import/ImportModuleTurn.swift:4`
 - PlaySessions: `Core/History/PlaySessions.swift:100`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:26`
 - SessionFilters: `Views/History/SessionsHeader.swift:5`

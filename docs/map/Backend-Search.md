@@ -4,7 +4,7 @@ Folder `Backroom/Backend/Search`: 18 files, 48 types, 304 members (not private).
 
 Uses types from: Core-Search (31), Backend-Store (18), Backend-Modules (10), Backend-Work (8), Core-Models (8), Core-Support (7), Backend-Artwork (5), Core-Shared (5), Backend-Library (4), Core-Import (4), Backend-Support (3), Backend-SavedData (2), Backend-Settings (2), Core-Library (2), Backend-Playback (1), Backend-State (1), Core-Modules (1), Debug (1), Views-Trackers (1).
 
-Its types are used from: Views-Artist (22), Views-Search (21), Views-Album (19), Views-Settings (12), Views-Library (10), Debug (7), Backend-Playback (5), Views-History (5), Views-Social (5), Backend-Artwork (4), Views-NowPlaying (4), Backend-Import (3), App (2), Views-Create (2), Views-Shared (2), Backend-Create (1), Backend-Library (1), Views-Lyrics (1).
+Its types are used from: Views-Artist (22), Views-Search (21), Views-Album (19), Views-Settings (12), Views-Library (10), Debug (7), Backend-Playback (5), Views-History (5), Views-Social (5), Backend-Artwork (4), Views-NowPlaying (4), App (2), Views-Create (2), Views-Shared (2), Backend-Create (1), Backend-Import (1), Backend-Library (1), Views-Lyrics (1).
 
 ## Files
 
@@ -361,7 +361,7 @@ Uses: CatalogMerge, DescriptionSource, ModuleRegistry, Store, StorePolicy, Wikip
 
 Declared: `Backend/Search/CatalogProviders.swift:6`
 
-Used by 10 files: `Backend/Artwork/AnimatedArtworkService.swift` 2, `Backend/Create/SocialSongFinder.swift` 1, `Backend/Import/ImportAppIcons.swift` 2, `Backend/Import/LibraryImporter.swift` 4, `Backend/Search/AppleSearchSuggestions.swift` 2, `Backend/Search/AppleStoreLookup.swift` 2, `Backend/Search/SearchService.swift` 3, `Debug/LaunchHooks.swift` 1, `Views/Social/SocialChats.swift` 1, `Views/Social/SocialProfileCode.swift` 1
+Used by 9 files: `Backend/Artwork/AnimatedArtworkService.swift` 2, `Backend/Create/SocialSongFinder.swift` 1, `Backend/Import/ImportAppIcons.swift` 2, `Backend/Search/AppleSearchSuggestions.swift` 2, `Backend/Search/AppleStoreLookup.swift` 2, `Backend/Search/SearchService.swift` 3, `Debug/LaunchHooks.swift` 1, `Views/Social/SocialChats.swift` 1, `Views/Social/SocialProfileCode.swift` 1
 
 Uses: AddressCheck, AlbumTrackList, AppleArtistPage, AppleArtistPageFetch, ApplePageCard, ApplePageShelf, AppleSearchRanking, AppleSearchSuggestions, AppleStorefront, CatalogMerge, DescriptionText, HTMLText, MediaItem, ModuleRegistry, MusicVideoPlayer, OnlineAlbum, OnlineVideo, SearchError, SearchHTTP, SearchProvider, SearchProviderID, StartPlayback
 
@@ -548,7 +548,7 @@ Uses: Store
 
 Declared: `Backend/Search/SearchProvider.swift:169`
 
-Used by 3 files: `Backend/Import/LibraryImporter.swift` 1, `Backend/Search/CatalogProviders.swift` 2, `Backend/Search/SearchService.swift` 6
+Used by 2 files: `Backend/Search/CatalogProviders.swift` 2, `Backend/Search/SearchService.swift` 6
 
 Uses: AddressCheck, AlbumEditionKey, AlbumEditions, AlbumTrackList, ArtistLogo, AudioQuality, CacheMisses, CatalogMerge, Covers, LibraryAlbumIndex, MediaItem, ModuleRank, ModuleRegistry, OnlineAlbum, OnlineArtist, OnlineVideo, ProviderHealth, SearchHTTP, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, Work
 
@@ -1272,13 +1272,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialNotesRow: `Views/Social/SocialView.swift:290`
 - SocialSample: `Views/Social/SocialSample.swift:254`
 
-### order (8 types)
+### order (9 types)
 
 - AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:48`
 - AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:53`
 - ArtistSectionStore: `Views/Artist/ArtistShelves.swift:6`
 - CommentMatchMemory: `Core/Comments/CommentMatch.swift:62`
 - FavoriteMove.Favorites: `Core/Library/FavoriteMove.swift:6`
+- ImportModuleTurn: `Core/Import/ImportModuleTurn.swift:4`
 - PlaySessions: `Core/History/PlaySessions.swift:100`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:26`
 - SessionFilters: `Views/History/SessionsHeader.swift:5`
