@@ -154,15 +154,15 @@ enum CleanPipeline {
     }
 
     private static func share(_ track: MediaItem, plan: CleanPlan, print: CleanPrint, lengthMs: Int, candidate: CleanCandidate?) {
-        let fades = plan.fades.map { $0.shifted(by: -(candidate?.offset ?? 0)) }
         let key = titleKey(for: track)
         let encoded = print.encoded
         let sentLength = candidate?.row.lengthMs ?? lengthMs
         let sentPrint = candidate?.row.print ?? encoded
+        let fades = CleanPlanner.shareable(plan.fades, offset: candidate?.offset ?? 0, lengthMs: sentLength)
         Task {
             try? await CreateService.shared.submitCleanMap(
                 id: candidate?.row.id, isrc: track.isrc, titleKey: key, lengthMs: sentLength, print: sentPrint,
-                fades: fades.filter { $0.end > 0 }, wordCount: plan.wordCount, listVersion: WorkSafeWords.version)
+                fades: fades, wordCount: plan.wordCount, listVersion: WorkSafeWords.version)
         }
     }
 

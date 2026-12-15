@@ -655,3 +655,5 @@ Backroom/Core/Models/InboxNotices.swift	if seconds < 60 { return "now" }	if seco
 Backroom/Core/History/LibraryEditUndo.swift	guard let old = before(id), old != new else { continue }	guard let old = before(id) else { continue }	LibraryEditUndoTests	undo: an unchanged song is left out of the undo
 Backroom/Core/History/LibraryEditUndo.swift	cleared ? .reset(songs: revert.count) : .tags(songs: revert.count)	.tags(songs: revert.count)	LibraryEditUndoTests	undo: Reset to File Tags is named as a reset
 Backroom/Core/History/LibraryEditUndo.swift	return songs.isSubset(of: album)	return !songs.isDisjoint(with: album)	LibraryEditUndoTests	undo: a cover undo covers only that album
+Backroom/Core/Clean/CleanPlan.swift	let piece = min(end, start + longestSharedFade)	let piece = end	CleanWordsTests	a merged fade over 10 s is refused by the server with the whole map
+Backroom/Core/Clean/CleanPlan.swift	var start = max(fade.start, 0)	var start = fade.start	CleanWordsTests	a fade shifted below 0 s is refused by the server with the whole map
