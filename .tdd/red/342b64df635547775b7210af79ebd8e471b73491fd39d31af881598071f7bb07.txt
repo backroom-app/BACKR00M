@@ -1,0 +1,6 @@
+test: scripts/tests/album-menu-edit.test.sh
+time: 2026-12-15T12:28:37Z
+tree: 16e47fc0762bde556f52808b2c86507aa7597745
+exit: 1
+failure:
+FAIL holding a library album offers no Edit (owner: Album Edit button in the album context menu)

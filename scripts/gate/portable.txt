@@ -398,3 +398,4 @@ scripts/tests/mac-day.test.sh
 scripts/tests/album-dock-handoff.test.sh
 scripts/tests/album-dock-same-button.test.sh
 scripts/tests/playlist-page-cover.test.sh
+scripts/tests/album-menu-edit.test.sh

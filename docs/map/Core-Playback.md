@@ -165,7 +165,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackRules: `Core/Playback/PlaybackRules.swift:90`
 - SongShown.NowPlaying: `Core/SongState/SongState.swift:18`
 
-### take (2 types)
+### take (3 types)
 
+- AlbumEditOpen: `Views/Album/AlbumEditOpen.swift:12`
 - ListenClock: `Core/Playback/ListenClock.swift:22`
 - Work.Latch: `Backend/Work/Work.swift:17`

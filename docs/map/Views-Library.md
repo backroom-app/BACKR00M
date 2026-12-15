@@ -4,7 +4,7 @@ Folder `Backroom/Views/Library`: 11 files, 58 types, 190 members (not private). 
 
 Uses types from: Views-Shared (53), Core-Shared (39), Core-Library (23), Views-Album (20), Backend-Playback (12), Views-Artist (11), Backend-Search (10), Backend-State (10), Backend-Library (7), Core-Models (7), Backend-Settings (5), Debug (5), Views-NowPlaying (5), Views-Social (5), Core-Artist (4), Backend-Artwork (3), Views-Onboarding (3), Views-Search (3), Views-Settings (3), Backend-Downloads (2), Backend-SavedData (1), Core-SongState (1), Views-History (1), Views-MCUIHost (1), Views-Trackers (1).
 
-Its types are used from: Views-Album (8), Views-Artist (7), Views-Social (5), Views-NowPlaying (4), Debug (3), Views-Search (3), Views-Stats (3), App (2), Views-MCUIHost (2), Views-History (1), Views-Shared (1), Views-Trackers (1).
+Its types are used from: Views-Album (9), Views-Artist (7), Views-Social (5), Views-NowPlaying (4), Debug (3), Views-Search (3), Views-Stats (3), App (2), Views-MCUIHost (2), Views-History (1), Views-Shared (1), Views-Trackers (1).
 
 ## Files
 
@@ -409,7 +409,7 @@ Uses: AddToPlaylist, AlbumDownloadIcon, AlbumFactsStore, AlbumZoomGrid, ArtistMe
 
 Declared: `Views/Library/LibraryJump.swift:4`
 
-Used by 1 files: `Views/MCUIHost/BackroomAccessories.swift` 2
+Used by 2 files: `Views/Album/AlbumEditOpen.swift` 1, `Views/MCUIHost/BackroomAccessories.swift` 2
 
 Uses: AppRouter, LibraryJumpDestination, MCUISession, NativeNowPlayingPresenter, NowPlayingClose, NowPlayingHost, TouchLog, TrackDestination, TrailingSwipeMarker.View
 
@@ -1104,8 +1104,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistTabBar: `Views/Library/LocalArtistCatalogView.swift:170`
 - GlassSwitcher: `Views/Shared/ToolbarChrome.swift:264`
 
-### open (9 types)
+### open (10 types)
 
+- AlbumEditOpen: `Views/Album/AlbumEditOpen.swift:7`
 - AlbumZoomGrid: `Views/Album/AlbumZoomPush.swift:134`, `Views/Album/AlbumZoomPush.swift:164`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:7`
 - LibraryJump: `Views/Library/LibraryJump.swift:9`
