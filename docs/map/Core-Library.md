@@ -1114,7 +1114,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### isOn (5 types)
 
-- ModuleRoles: `Backend/Modules/ModuleRoles.swift:34`
+- ModuleRoles: `Backend/Modules/ModuleRoles.swift:35`
 - MusicFolderWatchSwitch: `Core/Library/MusicFolderChange.swift:18`
 - ScreenPictures: `Debug/ScreenPictures.swift:18`
 - SelectionMark: `Views/Trackers/ArtistCatalogView.swift:774`
@@ -1273,11 +1273,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArchivedSong: `Core/Library/LibraryArchive.swift:31`
 - LibraryScanner.ArchivedAudioFile: `Backend/Library/LibraryScanner.swift:458`
 
-### move (6 types)
+### move (7 types)
 
 - AlbumOrder.Slots: `Core/Library/AlbumOrder.swift:232`
 - ArtistSectionStore: `Views/Artist/ArtistShelves.swift:12`
 - BarWatch: `Core/Shared/BarMotion.swift:47`, `Core/Shared/BarMotion.swift:72`
+- ModuleRoles: `Backend/Modules/ModuleRoles.swift:58`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:62`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:84`
 - SocialChartSong: `Views/Social/SocialSample.swift:166`
@@ -1292,11 +1293,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenLaunch: `Debug/ScreenLaunch.swift:71`
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:65`
 
-### moving (4 types)
+### moving (5 types)
 
 - AlbumOrder: `Core/Library/AlbumOrder.swift:189`
 - ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:48`
 - LibraryPinList: `Core/Library/LibraryPinList.swift:72`
+- ModuleRank: `Core/Modules/ModuleRank.swift:45`
 - PageSlide: `Views/Shared/PageSwipeLanding.swift:19`
 
 ### names (7 types)

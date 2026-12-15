@@ -1,0 +1,16 @@
+test: scripts/tests/module-reorder.test.sh
+time: 2026-12-15T14:17:47Z
+tree: 61c98c8af289c6ba17e3a119e60e28caad3b67e0
+exit: 1
+failure:
+FAIL the Modules screen shows the one saved list order, not role by role (owner: can't reorder modules; a module dragged across roles snapped back):
+    private var installedInOrder: [ModuleInfo] {
+        var seen = Set<String>()
+        var list: [ModuleInfo] = []
+        for role in ModuleRole.allCases {
+            for module in ModuleRoles.eligible(role, in: registry.installed) where seen.insert(module.moduleID).inserted {
+                list.append(module)
+            }
+        }
+        return list + registry.installed.filter { !seen.contains($0.moduleID) }
+    }

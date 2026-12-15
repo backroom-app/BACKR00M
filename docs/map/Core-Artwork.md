@@ -414,6 +414,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - Covers: `Backend/Artwork/Covers.swift:35`
 - SongCover: `Core/Artwork/SongCover.swift:92`
 
+### listed (2 types)
+
+- ModuleRoles: `Backend/Modules/ModuleRoles.swift:54`
+- RegistryPrune: `Core/Artwork/RegistryPrune.swift:9`
+
 ### names (7 types)
 
 - AlbumArtistsPopover: `Views/Album/AlbumArtistsPopover.swift:4`

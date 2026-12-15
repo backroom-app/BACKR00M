@@ -2294,11 +2294,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - Covers: `Backend/Artwork/Covers.swift:139`
 - Toast: `Views/Shared/Toast.swift:10`
 
-### moving (4 types)
+### moving (5 types)
 
 - AlbumOrder: `Core/Library/AlbumOrder.swift:189`
 - ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:48`
 - LibraryPinList: `Core/Library/LibraryPinList.swift:72`
+- ModuleRank: `Core/Modules/ModuleRank.swift:45`
 - PageSlide: `Views/Shared/PageSwipeLanding.swift:19`
 
 ### neighbor (5 types)
