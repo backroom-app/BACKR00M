@@ -4,6 +4,7 @@ struct TrailPoint: Codable, Equatable, Sendable {
     let latitude: Double
     let longitude: Double
     let at: Date
+    var speed: Double? = nil
 }
 
 struct TrailFix: Equatable, Sendable {
@@ -12,6 +13,7 @@ struct TrailFix: Equatable, Sendable {
     let accuracy: Double
     let simulated: Bool
     let at: Date
+    var speed: Double = -1
 }
 
 enum TrailGeo {
@@ -45,7 +47,7 @@ struct TrailFilter: Equatable, Sendable {
     static func rounded(_ fix: TrailFix) -> TrailPoint {
         TrailPoint(latitude: (fix.latitude * steps).rounded() / steps + 0,
                    longitude: (fix.longitude * steps).rounded() / steps + 0,
-                   at: fix.at)
+                   at: fix.at, speed: fix.speed >= 0 && fix.speed.isFinite ? fix.speed : nil)
     }
 
     mutating func take(_ fix: TrailFix) -> [TrailPoint] {

@@ -4,7 +4,7 @@ Folder `Backroom/Views/Album`: 39 files, 96 types, 533 members (not private). Wr
 
 Uses types from: Views-Shared (89), Core-Shared (74), Backend-Search (19), Backend-Library (18), Backend-Playback (13), Debug (12), Backend-State (11), Core-Downloads (10), Core-Models (9), Views-Library (9), Backend-Artwork (8), Backend-Downloads (7), Core-Search (7), Core-Library (6), Core-SongState (6), Backend-Albums (5), Backend-Settings (5), Core-Album (5), Backend-Models (3), Views-Artist (3), Views-Onboarding (3), Backend-Work (2), Views-Settings (2), Views-Stats (2), App (1), Backend-Support (1), Core-Tracker (1), Views-NowPlaying (1).
 
-Its types are used from: Views-Library (19), Views-Artist (6), Views-Settings (6), Debug (5), Views-Create (5), Views-NowPlaying (5), Views-History (4), Views-Search (4), Views-Shared (3), Views-Trackers (3), App (2), Backend-State (2), Views-QueueTab (2), Views-Social (2), Backend-Downloads (1), Backend-Duplicates (1), Backend-Playback (1), Views-Lyrics (1), Views-Stats (1).
+Its types are used from: Views-Library (19), Views-Artist (6), Views-Settings (6), Debug (5), Views-Create (5), Views-History (5), Views-NowPlaying (5), Views-Search (4), Views-Shared (3), Views-Trackers (3), App (2), Backend-State (2), Views-QueueTab (2), Views-Social (2), Backend-Downloads (1), Backend-Duplicates (1), Backend-Playback (1), Views-Lyrics (1), Views-Stats (1).
 
 ## Files
 
@@ -956,7 +956,7 @@ Uses: AlbumDockFlight, AlbumDockFlyer, AlbumDockPath, AlbumDownloadControl, Albu
 
 Declared: `Views/Album/AlbumActionMenu.swift:3`
 
-Used by 7 files: `Views/Album/AlbumDetailView+AlbumMenu.swift` 1, `Views/Album/AlbumDetailView+RowMenu.swift` 1, `Views/Album/AlbumRowDownloads.swift` 1, `Views/Album/OnlineAlbumView.swift` 1, `Views/Library/OnlinePlaylistView.swift` 1, `Views/Shared/NativeDotsMenu.swift` 1, `Views/Trackers/ArtistCatalogView.swift` 1
+Used by 8 files: `Views/Album/AlbumDetailView+AlbumMenu.swift` 1, `Views/Album/AlbumDetailView+RowMenu.swift` 1, `Views/Album/AlbumRowDownloads.swift` 1, `Views/Album/OnlineAlbumView.swift` 1, `Views/History/HistoryMapView.swift` 1, `Views/Library/OnlinePlaylistView.swift` 1, `Views/Shared/NativeDotsMenu.swift` 1, `Views/Trackers/ArtistCatalogView.swift` 1
 
 Uses: AddToPlaylist, AlbumDownloadControl, AlbumDownloadPhase, AlbumDownloads, AlbumEditOpen, AlbumPresentation, DeleteFromLibraryLabel, Design, Design.Control, DownloadRing, DownloadedTrackDisc, EmptiedFolder, EmptiedFolderPrompt, LibraryPin, LibraryState, LocalAlbum, LocalAlbumMenu, MediaItem, MusicBackend, OnlineAlbum, OnlineAlbumMenu, Palette, PinManageMenuItems, PinMenuItem, RowDownloadRing, SearchService, ShareKit, ShareText, ShelfItem, SongVideoChoice, StartPlayback, TrailingSwipeMarker.View
 
@@ -1568,7 +1568,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryState: `Backend/State/LibraryStateLists.swift:44`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:215`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:14`
-- PlayHistory: `Backend/History/PlayHistory.swift:85`
+- PlayHistory: `Backend/History/PlayHistory.swift:93`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:45`
 - SessionArtists: `Core/History/SessionArtists.swift:16`
 - SocialRecap: `Views/Social/SocialSample.swift:98`
@@ -1648,17 +1648,18 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialInboxState: `Views/Social/SocialView.swift:24`
 - SongShareSheet: `Views/Social/SongShareSheet.swift:7`
 
-### color (9 types)
+### color (10 types)
 
 - AlbumRowRule: `Views/Album/AlbumLight.swift:90`
 - FittedMarquee: `Views/Library/LibraryListsView.swift:299`
+- HistoryMapView.Stroke: `Views/History/HistoryMapView.swift:36`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:16`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:30`
 - ProfileColor: `Views/Social/SocialSample.swift:10`
 - SocialPerson: `Views/Social/SocialSample.swift:30`
 - SongCommentAvatar: `Views/NowPlaying/SongCommentsViews.swift:142`
 - TileLabel: `Views/Shared/StatsLook.swift:205`
-- TrailPaint: `Views/History/HistoryMapView.swift:116`
+- TrailPaint: `Views/History/HistoryMapView.swift:197`
 
 ### content (10 types)
 
@@ -1990,9 +1991,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:256`
 - PlaylistMenu: `Views/Library/LibraryPins.swift:138`
 
-### mark (4 types)
+### mark (5 types)
 
 - AlbumDrawClock: `Views/Album/AlbumDrawClock.swift:41`, `Views/Album/AlbumDrawClock.swift:77`
+- HistoryMapSpeedingCallout: `Views/History/HistoryMapPieces.swift:215`
 - HistorySongSection: `Views/History/HistorySongSection.swift:35`
 - LaunchProbe: `App/BackroomApp.swift:376`, `App/BackroomApp.swift:383`
 - ToastPlacement: `Views/Shared/Toast.swift:164`, `Views/Shared/Toast.swift:168`
@@ -2233,7 +2235,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PageSwipeHaptic: `Views/Shared/SwipePager.swift:325`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:42`
 
-### progress (11 types)
+### progress (12 types)
 
 - AlbumDockFlyer: `Views/Album/AlbumRowDownloads.swift:98`
 - DownloadJobSnapshot: `Core/Downloads/DownloadJobSnapshot.swift:23`
@@ -2245,6 +2247,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:76`
 - PopupTransitionProgress: `Views/NowPlaying/PopupTransition.swift:59`
 - ProgressBarView: `Views/NowPlaying/NowPlayingProgressBars.swift:12`
+- RoadPacks: `Backend/History/RoadPacks.swift:41`
 - RowDownloadRing: `Views/Album/AlbumActionMenu.swift:135`
 
 ### push (2 types)
@@ -2449,7 +2452,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:32`
 - MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:23`
 
-### song (24 types)
+### song (25 types)
 
 - BackroomLink: `Core/Create/BackroomLink.swift:23`
 - CommentMatchOption: `Core/Comments/CommentMatch.swift:15`
@@ -2474,6 +2477,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongLoading: `Backend/Playback/StartPlayback.swift:68`
 - SongRow: `Views/Album/AlbumSongRow.swift:9`
 - SongVideoSwitchButton: `Views/Album/SongVideoSwitch.swift:33`
+- SpeedingMark: `Core/History/Speeding.swift:9`
 - StartPlayback: `Backend/Playback/StartPlayback.swift:14`, `Backend/Playback/StartPlayback.swift:19`
 
 ### sourceID (3 types)
@@ -2526,7 +2530,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumEditOpen: `Views/Album/AlbumEditOpen.swift:12`
 - ListenClock: `Core/Playback/ListenClock.swift:22`
-- TrailFilter: `Core/History/TrailFilter.swift:51`
+- TrailFilter: `Core/History/TrailFilter.swift:53`
 - Work.Latch: `Backend/Work/Work.swift:17`
 
 ### tapped (3 types)

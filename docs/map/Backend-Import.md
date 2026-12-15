@@ -313,11 +313,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - Toast.Action: `Views/Shared/Toast.swift:14`
 - WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:109`
 
-### total (5 types)
+### total (6 types)
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:57`
 - LibraryImport: `Core/Library/LibraryArchive.swift:35`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:11`
+- NetworkLedger: `Core/History/NetworkLedger.swift:35`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:34`
 - TidalLibrary.Page: `Core/Import/WebSession/TidalLibrary.swift:11`
 

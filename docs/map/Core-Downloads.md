@@ -308,7 +308,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - NativeMorphState: `Views/NowPlaying/NativeNowPlaying.swift:15`
 - SearchGlassModel: `Views/Search/SearchGlassModel.swift:36`
 
-### progress (11 types)
+### progress (12 types)
 
 - AlbumDockFlyer: `Views/Album/AlbumRowDownloads.swift:98`
 - DownloadJobSnapshot: `Core/Downloads/DownloadJobSnapshot.swift:23`
@@ -320,6 +320,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:76`
 - PopupTransitionProgress: `Views/NowPlaying/PopupTransition.swift:59`
 - ProgressBarView: `Views/NowPlaying/NowPlayingProgressBars.swift:12`
+- RoadPacks: `Backend/History/RoadPacks.swift:41`
 - RowDownloadRing: `Views/Album/AlbumActionMenu.swift:135`
 
 ### rank (6 types)

@@ -76,6 +76,14 @@ final class PlayHistory {
         }
     }
 
+    func speeding(_ points: [TrailPoint], limits: RoadLimits) async -> [SpeedingMark] {
+        await store.loaded()
+        let entries = store.statsEntries
+        return await Work.background(.utility) {
+            Speeding.marks(points, limit: { limits.limit(latitude: $0.latitude, longitude: $0.longitude) }, plays: entries)
+        }
+    }
+
     func artistNames() async -> [String] {
         await store.loaded()
         let entries = store.statsEntries

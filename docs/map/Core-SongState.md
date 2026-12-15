@@ -148,12 +148,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - DiscCover.Track: `Core/Artwork/DiscCover.swift:5`
 - SongShown: `Core/SongState/SongState.swift:38`
 
-### download (5 types)
+### download (6 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:59`
 - ExportifyWebView.Catcher: `Views/Settings/ExportifyImportView.swift:170`, `Views/Settings/ExportifyImportView.swift:189`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:318`
 - RangedDownload: `Backend/Playback/RangedDownload.swift:72`
+- RoadPacks: `Backend/History/RoadPacks.swift:72`
 - SongShown: `Core/SongState/SongState.swift:43`
 
 ### favorites (7 types)

@@ -84,7 +84,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumShelf: `Core/Album/AlbumShelf.swift:17`
 - ShelfPager: `Views/Album/OnlineAlbumView.swift:292`
 
-### at (18 types)
+### at (20 types)
 
 - ChatLine: `Core/Models/ChatThreads.swift:30`
 - HistoryStore.UndoOffer: `Backend/History/HistoryStore.swift:16`
@@ -95,13 +95,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryOperation: `Core/History/HistoryModels.swift:94`
 - LoadingRing.Light: `Core/Shared/LoadingRing.swift:16`
 - NamedSnapshot: `Core/History/HistoryModels.swift:109`
+- NetworkVisit: `Core/History/NetworkLedger.swift:8`
 - PagerArrows: `Core/Album/AlbumShelf.swift:26`
 - PlaybackCoordinator.Preloaded: `Backend/Playback/PlaybackCoordinator.swift:80`
 - RevisionHeader: `Core/History/HistoryModels.swift:65`
 - SessionPlace: `Core/History/ListeningSession.swift:25`
 - SessionPlay: `Core/History/ListeningSession.swift:17`
 - SocialReport: `Core/Models/SocialReport.swift:21`
-- TrailFix: `Core/History/TrailFilter.swift:14`
+- SpeedingMark: `Core/History/Speeding.swift:4`
+- TrailFix: `Core/History/TrailFilter.swift:15`
 - TrailPoint: `Core/History/TrailFilter.swift:6`
 - UndoLink: `Core/History/HistoryModels.swift:122`
 

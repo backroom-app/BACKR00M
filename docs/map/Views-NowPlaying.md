@@ -2124,7 +2124,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryState: `Backend/State/LibraryStateLists.swift:44`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:215`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:14`
-- PlayHistory: `Backend/History/PlayHistory.swift:85`
+- PlayHistory: `Backend/History/PlayHistory.swift:93`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:45`
 - SessionArtists: `Core/History/SessionArtists.swift:16`
 - SocialRecap: `Views/Social/SocialSample.swift:98`
@@ -2201,11 +2201,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackdropTuning: `Views/NowPlaying/BackdropTuning.swift:103`
 - BackdropUniforms: `Views/NowPlaying/BackdropEngine.swift:19`
 
-### bytes (6 types)
+### bytes (8 types)
 
 - BackdropBlurMask: `Views/NowPlaying/BackdropBlurMask.swift:40`
 - DuplicateFinder.Copy: `Core/Duplicates/DuplicateFinder.swift:8`
 - DuplicateLibrary.Info: `Backend/Duplicates/DuplicateLibrary.swift:10`
+- NetworkHost: `Core/History/NetworkLedger.swift:15`
+- NetworkVisit: `Core/History/NetworkLedger.swift:7`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:110`
 - ScreenPictureBook.Limits: `Debug/ScreenPictureBook.swift:15`
 - ScreenPictureBook.Picture: `Debug/ScreenPictureBook.swift:20`
@@ -2268,17 +2270,18 @@ Names declared here that other types declare too. Check whether one of them alre
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:50`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:68`
 
-### color (9 types)
+### color (10 types)
 
 - AlbumRowRule: `Views/Album/AlbumLight.swift:90`
 - FittedMarquee: `Views/Library/LibraryListsView.swift:299`
+- HistoryMapView.Stroke: `Views/History/HistoryMapView.swift:36`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:16`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:30`
 - ProfileColor: `Views/Social/SocialSample.swift:10`
 - SocialPerson: `Views/Social/SocialSample.swift:30`
 - SongCommentAvatar: `Views/NowPlaying/SongCommentsViews.swift:142`
 - TileLabel: `Views/Shared/StatsLook.swift:205`
-- TrailPaint: `Views/History/HistoryMapView.swift:116`
+- TrailPaint: `Views/History/HistoryMapView.swift:197`
 
 ### comment (4 types)
 
@@ -2289,12 +2292,12 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### commentWaveExpandedHeight (2 types)
 
-- Design.NowPlaying: `Core/Shared/Design.swift:301`
+- Design.NowPlaying: `Core/Shared/Design.swift:305`
 - PlaybackBarRow: `Views/NowPlaying/NowPlayingProgressBars.swift:217`
 
 ### commentWaveHeight (2 types)
 
-- Design.NowPlaying: `Core/Shared/Design.swift:302`
+- Design.NowPlaying: `Core/Shared/Design.swift:306`
 - PlaybackBarRow: `Views/NowPlaying/NowPlayingProgressBars.swift:216`
 
 ### comments (2 types)
@@ -2559,9 +2562,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:74`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:56`
 
-### host (4 types)
+### host (7 types)
 
+- NetworkHost: `Core/History/NetworkLedger.swift:12`
+- NetworkVisit: `Core/History/NetworkLedger.swift:4`
 - NowPlayingHostMount: `Views/NowPlaying/NowPlayingHost.swift:41`
+- RoadPacks: `Backend/History/RoadPacks.swift:30`
 - SoundCloudLibrary: `Core/Import/WebSession/SoundCloudLibrary.swift:28`
 - SpotifyLibrary: `Core/Import/WebSession/SpotifyLibrary.swift:15`
 - TidalLibrary: `Core/Import/WebSession/TidalLibrary.swift:15`
@@ -3057,7 +3063,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DimPressStyle: `Views/NowPlaying/PressStyles.swift:36`
 - PlayCirclePressStyle: `Views/NowPlaying/PressStyles.swift:16`
 
-### progress (11 types)
+### progress (12 types)
 
 - AlbumDockFlyer: `Views/Album/AlbumRowDownloads.swift:98`
 - DownloadJobSnapshot: `Core/Downloads/DownloadJobSnapshot.swift:23`
@@ -3069,6 +3075,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:76`
 - PopupTransitionProgress: `Views/NowPlaying/PopupTransition.swift:59`
 - ProgressBarView: `Views/NowPlaying/NowPlayingProgressBars.swift:12`
+- RoadPacks: `Backend/History/RoadPacks.swift:41`
 - RowDownloadRing: `Views/Album/AlbumActionMenu.swift:135`
 
 ### put (5 types)
@@ -3246,7 +3253,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackBarRow: `Views/NowPlaying/NowPlayingProgressBars.swift:187`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:73`
 
-### size (23 types)
+### size (24 types)
 
 - ArtistMotionHeader: `Views/Artist/ArtistMotionHeader.swift:9`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
@@ -3264,6 +3271,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricVideoRenderer: `Backend/Artwork/LyricVideoRenderer.swift:8`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:14`
 - MosaicArtworkView: `Views/Library/PlaylistsView.swift:219`
+- NetworkLedger: `Core/History/NetworkLedger.swift:39`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:112`
 - RealFFT: `Backend/Clean/CleanAudio.swift:114`
 - ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:59`
@@ -3286,7 +3294,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - NowPlayingScreen: `Views/NowPlaying/NativeNowPlaying.swift:126`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:34`
 
-### song (24 types)
+### song (25 types)
 
 - BackroomLink: `Core/Create/BackroomLink.swift:23`
 - CommentMatchOption: `Core/Comments/CommentMatch.swift:15`
@@ -3311,6 +3319,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongLoading: `Backend/Playback/StartPlayback.swift:68`
 - SongRow: `Views/Album/AlbumSongRow.swift:9`
 - SongVideoSwitchButton: `Views/Album/SongVideoSwitch.swift:33`
+- SpeedingMark: `Core/History/Speeding.swift:9`
 - StartPlayback: `Backend/Playback/StartPlayback.swift:14`, `Backend/Playback/StartPlayback.swift:19`
 
 ### songID (7 types)
@@ -3332,6 +3341,13 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - MediaItem: `Backend/Search/SearchProvider.swift:323`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:52`
+
+### speed (4 types)
+
+- PanacheField: `Views/NowPlaying/PanacheDirect.swift:62`
+- SpeedingMark: `Core/History/Speeding.swift:7`
+- TrailFix: `Core/History/TrailFilter.swift:16`
+- TrailPoint: `Core/History/TrailFilter.swift:7`
 
 ### spring (2 types)
 
@@ -3378,7 +3394,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### tick (4 types)
 
-- MapCameraClock: `Views/History/HistoryMapView.swift:111`
+- MapCameraClock: `Views/History/HistoryMapView.swift:192`
 - PageSwipeHaptic: `Views/Shared/SwipePager.swift:335`
 - PopupTransitionProgress: `Views/NowPlaying/PopupTransition+Tick.swift:25`
 - SheetSpike: `Debug/LaunchHooks.swift:499`
@@ -3488,7 +3504,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongComment: `Views/NowPlaying/SongComments.swift:5`
 - SongCommentReplyTarget: `Views/NowPlaying/SongComments.swift:67`
 
-### version (16 types)
+### version (17 types)
 
 - CoverColors: `Backend/Library/CoverColors.swift:14`
 - DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:59`
@@ -3500,6 +3516,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:15`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:37`
 - PlaylistHistoryModel: `Core/History/PlaylistHistoryModel.swift:43`
+- RoadPacks: `Backend/History/RoadPacks.swift:43`
 - ScanDiff.Row: `Core/Library/ScanDiff.swift:6`
 - SongComment: `Views/NowPlaying/SongComments.swift:11`
 - SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:478`

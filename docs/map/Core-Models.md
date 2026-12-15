@@ -598,8 +598,9 @@ Extended in: `Core/Models/MusicModels.swift:16`
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### adding (2 types)
+### adding (3 types)
 
+- NetworkLedger: `Core/History/NetworkLedger.swift:21`
 - PastRecaps: `Core/Stats/WeeklyRecapNotice.swift:33`
 - SocialReports: `Core/Models/SocialReport.swift:50`
 
@@ -644,7 +645,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchLead: `Core/Search/SearchLead.swift:44`
 - TopSongsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:18`
 
-### at (18 types)
+### at (20 types)
 
 - ChatLine: `Core/Models/ChatThreads.swift:30`
 - HistoryStore.UndoOffer: `Backend/History/HistoryStore.swift:16`
@@ -655,13 +656,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryOperation: `Core/History/HistoryModels.swift:94`
 - LoadingRing.Light: `Core/Shared/LoadingRing.swift:16`
 - NamedSnapshot: `Core/History/HistoryModels.swift:109`
+- NetworkVisit: `Core/History/NetworkLedger.swift:8`
 - PagerArrows: `Core/Album/AlbumShelf.swift:26`
 - PlaybackCoordinator.Preloaded: `Backend/Playback/PlaybackCoordinator.swift:80`
 - RevisionHeader: `Core/History/HistoryModels.swift:65`
 - SessionPlace: `Core/History/ListeningSession.swift:25`
 - SessionPlay: `Core/History/ListeningSession.swift:17`
 - SocialReport: `Core/Models/SocialReport.swift:21`
-- TrailFix: `Core/History/TrailFilter.swift:14`
+- SpeedingMark: `Core/History/Speeding.swift:4`
+- TrailFix: `Core/History/TrailFilter.swift:15`
 - TrailPoint: `Core/History/TrailFilter.swift:6`
 - UndoLink: `Core/History/HistoryModels.swift:122`
 
@@ -1015,8 +1018,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySongSection: `Views/History/HistorySongSection.swift:33`
 - SocialChatSummary: `Views/Social/SocialSample.swift:53`
 
-### query (4 types)
+### query (5 types)
 
+- RoadTile: `Core/History/RoadLimits.swift:142`
 - SchoolSearch: `Core/Models/SchoolSearch.swift:14`
 - SearchSession: `Views/Search/SearchView.swift:9`
 - SearchView: `Views/Search/SearchView.swift:45`

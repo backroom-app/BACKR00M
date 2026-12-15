@@ -230,7 +230,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SameRecording: `Backend/Albums/AlbumVersions.swift:140`
 - SessionHeader: `Core/History/ListeningSession.swift:57`
 - SessionPlay: `Core/History/ListeningSession.swift:18`
-- TrailRecorder: `Backend/History/TrailRecorder.swift:39`
+- TrailRecorder: `Backend/History/TrailRecorder.swift:41`
 
 ### isOffline (2 types)
 
@@ -314,7 +314,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumEditOpen: `Views/Album/AlbumEditOpen.swift:12`
 - ListenClock: `Core/Playback/ListenClock.swift:22`
-- TrailFilter: `Core/History/TrailFilter.swift:51`
+- TrailFilter: `Core/History/TrailFilter.swift:53`
 - Work.Latch: `Backend/Work/Work.swift:17`
 
 ### tries (2 types)

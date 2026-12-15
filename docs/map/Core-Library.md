@@ -4,7 +4,7 @@ Folder `Backroom/Core/Library`: 27 files, 59 types, 242 members (not private). W
 
 Uses types from: Core-Models (10), Core-Shared (6), Core-History (1).
 
-Its types are used from: Backend-Library (33), Backend-State (27), Views-Library (24), Views-Album (6), Backend-History (4), Views-Shared (4), Views-Social (4), Backend-Albums (2), Backend-Artwork (2), Backend-Playback (2), Backend-Search (2), Core-Stats (2), Debug (2), Views-History (2), Views-NowPlaying (2), Views-Search (2), Views-Stats (2), App (1), Backend-Downloads (1), Backend-SavedData (1), Core-History (1), Core-SongState (1), Core-Support (1), Views-Onboarding (1), Views-QueueTab (1), Views-Settings (1).
+Its types are used from: Backend-Library (33), Backend-State (27), Views-Library (24), Views-Album (6), Backend-History (4), Views-Shared (4), Views-Social (4), Backend-Albums (2), Backend-Artwork (2), Backend-Playback (2), Backend-Search (2), Core-History (2), Core-Stats (2), Debug (2), Views-History (2), Views-NowPlaying (2), Views-Search (2), Views-Stats (2), App (1), Backend-Downloads (1), Backend-SavedData (1), Core-SongState (1), Core-Support (1), Views-Onboarding (1), Views-QueueTab (1), Views-Settings (1).
 
 ## Files
 
@@ -597,7 +597,7 @@ Uses: MediaItem, PlayHistoryEntry, PlayHistoryList
 
 Declared: `Core/Library/PlayHistoryList.swift:3`; extended: `Backend/History/HistoryStore.swift:591`, `Backend/Library/PlayHistoryStore.swift:4`
 
-Used by 9 files: `Backend/History/PlayHistory.swift` 2, `Backend/History/StatsDaily.swift` 1, `Core/History/MapDays.swift` 2, `Core/Stats/WeeklyRecapData.swift` 9, `Views/History/HistorySessionPlays.swift` 4, `Views/NowPlaying/NowPlayingView.swift` 1, `Views/NowPlaying/QueueListView.swift` 1, `Views/Social/SocialProfile.swift` 1, `Views/Stats/RadioView.swift` 1
+Used by 10 files: `Backend/History/PlayHistory.swift` 2, `Backend/History/StatsDaily.swift` 1, `Core/History/MapDays.swift` 2, `Core/History/Speeding.swift` 1, `Core/Stats/WeeklyRecapData.swift` 9, `Views/History/HistorySessionPlays.swift` 4, `Views/NowPlaying/NowPlayingView.swift` 1, `Views/NowPlaying/QueueListView.swift` 1, `Views/Social/SocialProfile.swift` 1, `Views/Stats/RadioView.swift` 1
 
 Uses: AlbumStats, AppDataRegistry, ArtistStats, Covers, DatabaseStore, FileDefaults, HistoryChunks, HistoryHash, HistorySchema, HistoryStore, HistoryStore.UndoOffer, LibraryFiles, LibraryHeads, LibraryIndex, LibraryLedger, LibraryLedger.Rebuilt, LibraryMonth, LibraryOperation, LibraryState, ListenedPlay, ListeningSession, MediaItem, NamedSnapshot, Notice, OperationText, PlayCount, PlayHistoryList, PlayHistoryStore, PlayHistoryStore.Landing, PlayedStats, PlaylistChangeInput, PlaylistDiff, PlaylistMerge, PlaylistState, PlaylistStore, RevisionHeader, RevisionItems, SavedFile, SavedFolder, SavedFolder.Read, SessionCalendar, SessionHeader, SessionIndex, SessionTracker, SongLength, SongStats, StatsSortMetric, StatsSummary, StatsWindow, UserPlaylist, Work
 
@@ -1222,7 +1222,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MiniBarFrame: `Views/Onboarding/Tips.swift:245`
 - PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:19`
 
-### limit (10 types)
+### limit (13 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:65`
 - ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:88`
@@ -1233,7 +1233,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryPinList: `Core/Library/LibraryPinList.swift:36`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:23`, `Core/Library/PlayHistoryList.swift:30`
 - RecentSearches: `Backend/Search/RecentSearches.swift:7`
+- RoadLimits: `Core/History/RoadLimits.swift:89`
+- RoadSegment: `Core/History/RoadLimits.swift:28`
 - ScreenSettle: `Core/Support/NamedScreen.swift:133`
+- SpeedingMark: `Core/History/Speeding.swift:8`
 
 ### loaded (4 types)
 
@@ -1280,6 +1283,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - TipCard: `Views/Onboarding/Tips.swift:183`
 - TourStep: `Views/Onboarding/Tour.swift:47`
 - TrackSwipeTip: `Views/Onboarding/Tips.swift:86`
+
+### missing (2 types)
+
+- PlaylistBook: `Core/Library/PlaylistBook.swift:44`
+- RoadPacks: `Backend/History/RoadPacks.swift:58`
 
 ### modified (2 types)
 
@@ -1592,7 +1600,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongComments: `Views/NowPlaying/SongComments.swift:231`
 - Toast: `Views/Shared/Toast.swift:31`, `Views/Shared/Toast.swift:35`
 
-### size (23 types)
+### size (24 types)
 
 - ArtistMotionHeader: `Views/Artist/ArtistMotionHeader.swift:9`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
@@ -1610,6 +1618,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricVideoRenderer: `Backend/Artwork/LyricVideoRenderer.swift:8`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:14`
 - MosaicArtworkView: `Views/Library/PlaylistsView.swift:219`
+- NetworkLedger: `Core/History/NetworkLedger.swift:39`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:112`
 - RealFFT: `Backend/Clean/CleanAudio.swift:114`
 - ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:59`
@@ -1663,11 +1672,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySongMark: `Views/History/HistorySongSection.swift:10`
 - LibraryChangesView: `Views/History/LibraryChangesView.swift:201`
 
-### total (5 types)
+### total (6 types)
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:57`
 - LibraryImport: `Core/Library/LibraryArchive.swift:35`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:11`
+- NetworkLedger: `Core/History/NetworkLedger.swift:35`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:34`
 - TidalLibrary.Page: `Core/Import/WebSession/TidalLibrary.swift:11`
 
@@ -1722,7 +1732,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - VersionedMemo: `Core/Library/VersionedMemo.swift:8`
 - Work: `Backend/Work/Work.swift:114`
 
-### version (16 types)
+### version (17 types)
 
 - CoverColors: `Backend/Library/CoverColors.swift:14`
 - DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:59`
@@ -1734,6 +1744,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:15`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:37`
 - PlaylistHistoryModel: `Core/History/PlaylistHistoryModel.swift:43`
+- RoadPacks: `Backend/History/RoadPacks.swift:43`
 - ScanDiff.Row: `Core/Library/ScanDiff.swift:6`
 - SongComment: `Views/NowPlaying/SongComments.swift:11`
 - SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:478`

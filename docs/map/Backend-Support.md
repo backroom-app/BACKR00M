@@ -495,7 +495,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BoundedFetch: `Backend/Support/BoundedFetch.swift:14`
 - Store: `Backend/Store/Cache.swift:123`
 
-### at (18 types)
+### at (20 types)
 
 - ChatLine: `Core/Models/ChatThreads.swift:30`
 - HistoryStore.UndoOffer: `Backend/History/HistoryStore.swift:16`
@@ -506,13 +506,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryOperation: `Core/History/HistoryModels.swift:94`
 - LoadingRing.Light: `Core/Shared/LoadingRing.swift:16`
 - NamedSnapshot: `Core/History/HistoryModels.swift:109`
+- NetworkVisit: `Core/History/NetworkLedger.swift:8`
 - PagerArrows: `Core/Album/AlbumShelf.swift:26`
 - PlaybackCoordinator.Preloaded: `Backend/Playback/PlaybackCoordinator.swift:80`
 - RevisionHeader: `Core/History/HistoryModels.swift:65`
 - SessionPlace: `Core/History/ListeningSession.swift:25`
 - SessionPlay: `Core/History/ListeningSession.swift:17`
 - SocialReport: `Core/Models/SocialReport.swift:21`
-- TrailFix: `Core/History/TrailFilter.swift:14`
+- SpeedingMark: `Core/History/Speeding.swift:4`
+- TrailFix: `Core/History/TrailFilter.swift:15`
 - TrailPoint: `Core/History/TrailFilter.swift:6`
 - UndoLink: `Core/History/HistoryModels.swift:122`
 
@@ -820,7 +822,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsGraphView: `Views/Stats/StatsGraph.swift:9`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:74`
 
-### limit (10 types)
+### limit (13 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:65`
 - ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:88`
@@ -831,7 +833,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryPinList: `Core/Library/LibraryPinList.swift:36`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:23`, `Core/Library/PlayHistoryList.swift:30`
 - RecentSearches: `Backend/Search/RecentSearches.swift:7`
+- RoadLimits: `Core/History/RoadLimits.swift:89`
+- RoadSegment: `Core/History/RoadLimits.swift:28`
 - ScreenSettle: `Core/Support/NamedScreen.swift:133`
+- SpeedingMark: `Core/History/Speeding.swift:8`
 
 ### listen (2 types)
 
@@ -887,11 +892,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - Work.Lane: `Backend/Work/Work.swift:56`
 - YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:180`
 
-### recent (3 types)
+### recent (4 types)
 
 - Activity.Snapshot: `Backend/Support/WorkActivity.swift:70`
 - ActivityFeed: `Backend/Support/WorkActivity.swift:244`
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:16`
+- NetworkActivityView: `Views/History/HistoryMapPieces.swift:290`
 
 ### refresh (7 types)
 
@@ -1019,7 +1025,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsShareBar: `Views/Shared/StatsLook.swift:107`
 - StorageBreakdown.Row: `Backend/Support/StorageBreakdown.swift:30`
 
-### size (23 types)
+### size (24 types)
 
 - ArtistMotionHeader: `Views/Artist/ArtistMotionHeader.swift:9`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
@@ -1037,6 +1043,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricVideoRenderer: `Backend/Artwork/LyricVideoRenderer.swift:8`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:14`
 - MosaicArtworkView: `Views/Library/PlaylistsView.swift:219`
+- NetworkLedger: `Core/History/NetworkLedger.swift:39`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:112`
 - RealFFT: `Backend/Clean/CleanAudio.swift:114`
 - ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:59`
@@ -1108,11 +1115,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - PushDevices: `Backend/Support/PushDevices.swift:7`
 - SongCommentFocus: `Views/NowPlaying/SongComments.swift:73`
 
-### total (5 types)
+### total (6 types)
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:57`
 - LibraryImport: `Core/Library/LibraryArchive.swift:35`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:11`
+- NetworkLedger: `Core/History/NetworkLedger.swift:35`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:34`
 - TidalLibrary.Page: `Core/Import/WebSession/TidalLibrary.swift:11`
 

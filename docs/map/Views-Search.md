@@ -441,8 +441,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchSwipeModel: `Core/Search/SearchSwipeModel.swift:31`
 - SearchView: `Views/Search/SearchView.swift:64`
 
-### query (4 types)
+### query (5 types)
 
+- RoadTile: `Core/History/RoadLimits.swift:142`
 - SchoolSearch: `Core/Models/SchoolSearch.swift:14`
 - SearchSession: `Views/Search/SearchView.swift:9`
 - SearchView: `Views/Search/SearchView.swift:45`
@@ -478,7 +479,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### suggestionRowHeight (2 types)
 
-- Design.Search: `Core/Shared/Design.swift:469`
+- Design.Search: `Core/Shared/Design.swift:473`
 - SearchGlassModel: `Views/Search/SearchGlassModel.swift:30`
 
 ### track (17 types)

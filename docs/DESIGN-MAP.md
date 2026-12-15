@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Core/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-566 values, 1523 uses.
+570 values, 1538 uses.
 
 ## Shared values
 
@@ -41,12 +41,12 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 | Name | Value | Uses | Screens |
 |---|---|---|---|
-| `Design.Space.xxs` | 2 | 70 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, QueueTab, Search, Settings, Shared, Social, Stats |
+| `Design.Space.xxs` | 2 | 74 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, QueueTab, Search, Settings, Shared, Social, Stats |
 | `Design.Space.xs` | 4 | 48 | Album, Artist, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats |
 | `Design.Space.s` | 6 | 70 | Album, Artist, Create, History, Library, NowPlaying, Onboarding, Settings, Shared, Social, Stats, Trackers |
-| `Design.Space.m` | 8 | 88 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
+| `Design.Space.m` | 8 | 90 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.ml` | 10 | 40 | Album, Artist, Create, History, Library, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
-| `Design.Space.l` | 12 | 105 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
+| `Design.Space.l` | 12 | 106 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.xl` | 16 | 31 | Album, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Settings, Shared, Social |
 | `Design.Space.xxl` | 20 | 3 | Artist, Social |
 | `Design.Space.xxxl` | 24 | 18 | Create, Library, NowPlaying, Onboarding, Shared, Social |
@@ -58,7 +58,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 | `Design.Corner.small` | 6 | 0 | unused |
 | `Design.Corner.medium` | 8 | 0 | unused |
 | `Design.Corner.large` | 10 | 1 | NowPlaying |
-| `Design.Corner.card` | 12 | 9 | Create, Library, NowPlaying, Search |
+| `Design.Corner.card` | 12 | 10 | Create, History, Library, NowPlaying, Search |
 
 ### TextSize
 
@@ -641,17 +641,21 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **HistoryMapBar** (`History/HistoryMapPieces.swift`)
 
-- spacing 8: `Design.Space.m` (line 114)
-- size 28: `Design.Map.barHandle` (line 131)
-- padding 16: `Design.Space.xl` (line 140)
-- corner 26: `Design.Map.barCorner` (line 141)
-- size 4: `Design.Map.barTrackHeight` (line 149)
-- size 6: `Design.Map.barMarkHeight` (line 155)
-- other 6: `Design.Map.barMarkHeight` (line 156)
-- size 14: `Design.Map.barHandleGrip` (line 170)
-- size 14: `Design.Map.barHandleGrip` (line 170)
-- size 28: `Design.Map.barHandle` (line 171)
-- size 28: `Design.Map.barHandle` (line 171)
+- spacing 8: `Design.Space.m` (line 117)
+- size 28: `Design.Map.barHandle` (line 128)
+- padding 16: `Design.Space.xl` (line 146)
+- corner 26: `Design.Map.barCorner` (line 147)
+- size 4: `Design.Map.barTrackHeight` (line 173)
+- size 6: `Design.Map.barMarkHeight` (line 179)
+- other 6: `Design.Map.barMarkHeight` (line 180)
+- size 3: `Design.Map.speedingTickWidth` (line 187)
+- size 8: `Design.Map.speedingTickHeight` (line 187)
+- other 4: `Design.Map.barTrackHeight` (line 188)
+- other 8: `Design.Map.speedingTickHeight` (line 188)
+- size 14: `Design.Map.barHandleGrip` (line 202)
+- size 14: `Design.Map.barHandleGrip` (line 202)
+- size 28: `Design.Map.barHandle` (line 203)
+- size 28: `Design.Map.barHandle` (line 203)
 
 **HistoryMapBubble** (`History/HistoryMapPieces.swift`)
 
@@ -660,11 +664,28 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - size 8: `Design.Map.bubbleArrow` (line 82)
 - size 8: `Design.Map.bubbleArrow` (line 82)
 
+**HistoryMapSpeedingCallout** (`History/HistoryMapPieces.swift`)
+
+- spacing 2: `Design.Space.xxs` (line 219)
+- padding 12: `Design.Space.l` (line 230)
+- padding 8: `Design.Space.m` (line 231)
+- corner 12: `Design.Corner.card` (line 232)
+- padding 8: `Design.Space.m` (line 233)
+
+**NetworkActivityView** (`History/HistoryMapPieces.swift`)
+
+- spacing 2: `Design.Space.xxs` (line 247)
+- spacing 2: `Design.Space.xxs` (line 254)
+- spacing 2: `Design.Space.xxs` (line 272)
+
 **HistoryMapView** (`History/HistoryMapView.swift`)
 
-- other 5: `Design.Map.lineWidth` (line 52)
-- padding 16: `Design.Space.xl` (line 65)
-- padding 8: `Design.Space.m` (line 66)
+- other 5: `Design.Map.lineWidth` (line 61)
+- other 11: `Design.Map.speedingWidth` (line 66)
+- other 3: `Design.Map.speedingDash` (line 67)
+- other 3: `Design.Map.speedingDash` (line 67)
+- padding 16: `Design.Space.xl` (line 90)
+- padding 8: `Design.Space.m` (line 91)
 
 **HistorySessionPlays** (`History/HistorySessionPlays.swift`)
 
@@ -1603,10 +1624,10 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **BackendSettingsView** (`Settings/BackendSettingsView.swift`)
 
-- spacing 12: `Design.Space.l` (line 251)
-- size 29: `Design.Settings.settingsIconTile` (line 255)
-- size 29: `Design.Settings.settingsIconTile` (line 255)
-- corner 7: `Design.Settings.settingsIconCorner` (line 256)
+- spacing 12: `Design.Space.l` (line 257)
+- size 29: `Design.Settings.settingsIconTile` (line 261)
+- size 29: `Design.Settings.settingsIconTile` (line 261)
+- corner 7: `Design.Settings.settingsIconCorner` (line 262)
 
 **DirectoryListingView** (`Settings/DirectoryListingView.swift`)
 
@@ -2265,69 +2286,69 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **RadioView** (`Stats/RadioView.swift`)
 
-- spacing 11: `Design.Stats.historyRowGap` (line 199)
-- spacing 4: `Design.Space.xs` (line 308)
-- font 13: `Design.TextSize.footnote` (line 310)
-- font 11: `Design.Stats.periodChevronSize` (line 313)
-- padding 12: `Design.Stats.periodPillPadX` (line 316)
-- size 32: `Design.Stats.periodPillHeight` (line 318)
-- spacing 12: `Design.Space.l` (line 327)
-- spacing 10: `Design.Space.ml` (line 328)
-- padding 20: `Design.Page.side` (line 338)
-- font 14: `Design.Stats.chevronSize` (line 345)
-- size 44: `Design.Control.tap` (line 407)
-- size 32: `Design.Stats.dotsCellWidth` (line 407)
-- spacing 11: `Design.Stats.historyRowGap` (line 418)
-- font 13: `Design.TextSize.footnote` (line 428)
-- padding 40: `Design.Stats.connectHintSide` (line 432)
-- padding 11: `Design.Stats.historyRowGap` (line 433)
-- padding 8: `Design.Space.m` (line 436)
-- padding 60: `Design.Page.barRoom` (line 437)
-- padding 20: `Design.Page.side` (line 445)
-- spacing 14: `Design.Stats.rankedPageGap` (line 454)
-- padding 8: `Design.Space.m` (line 465)
-- padding 60: `Design.Page.barRoom` (line 466)
-- spacing 12: `Design.Space.l` (line 486)
-- spacing 2: `Design.Space.xxs` (line 488)
-- font 15: `Design.TextSize.subheadline` (line 490)
-- font 12.6: `Design.Stats.keyRowSubtitle` (line 494)
-- padding 10: `Design.Space.ml` (line 501)
-- padding 20: `Design.Page.side` (line 505)
-- spacing 14: `Design.Stats.rankedPageGap` (line 512)
-- padding 8: `Design.Space.m` (line 523)
-- padding 60: `Design.Page.barRoom` (line 524)
-- padding 20: `Design.Page.side` (line 566)
-- spacing 12: `Design.Space.l` (line 572)
-- spacing 2: `Design.Space.xxs` (line 574)
-- font 15: `Design.TextSize.subheadline` (line 576)
-- font 12.6: `Design.Stats.keyRowSubtitle` (line 580)
-- font 11: `Design.TextSize.caption2` (line 586)
-- padding 10: `Design.Space.ml` (line 590)
-- spacing 14: `Design.Stats.rankedPageGap` (line 597)
-- padding 8: `Design.Space.m` (line 608)
-- padding 60: `Design.Page.barRoom` (line 609)
-- spacing 12: `Design.Space.l` (line 616)
-- spacing 12: `Design.Space.l` (line 620)
-- spacing 2: `Design.Space.xxs` (line 623)
-- font 15: `Design.TextSize.subheadline` (line 625)
-- font 12.6: `Design.Stats.keyRowSubtitle` (line 629)
-- spacing 2: `Design.Space.xxs` (line 634)
-- font 13: `Design.TextSize.footnote` (line 636)
-- font 11: `Design.TextSize.caption2` (line 639)
-- padding 10: `Design.Space.ml` (line 648)
-- padding 20: `Design.Page.side` (line 649)
-- spacing 12: `Design.Space.l` (line 671)
-- spacing 12: `Design.Space.l` (line 675)
-- other 56: `Design.Stats.sessionArt` (line 676)
-- other 56: `Design.Stats.sessionArt` (line 678)
-- spacing 2: `Design.Space.xxs` (line 680)
-- font 15: `Design.TextSize.subheadline` (line 682)
-- font 12.6: `Design.Stats.keyRowSubtitle` (line 686)
-- font 11: `Design.TextSize.caption2` (line 694)
-- padding 6: `Design.Space.s` (line 703)
-- padding 20: `Design.Page.side` (line 704)
-- font 13: `Design.TextSize.footnote` (line 710)
-- padding 20: `Design.Page.side` (line 712)
+- spacing 11: `Design.Stats.historyRowGap` (line 200)
+- spacing 4: `Design.Space.xs` (line 318)
+- font 13: `Design.TextSize.footnote` (line 320)
+- font 11: `Design.Stats.periodChevronSize` (line 323)
+- padding 12: `Design.Stats.periodPillPadX` (line 326)
+- size 32: `Design.Stats.periodPillHeight` (line 328)
+- spacing 12: `Design.Space.l` (line 337)
+- spacing 10: `Design.Space.ml` (line 338)
+- padding 20: `Design.Page.side` (line 348)
+- font 14: `Design.Stats.chevronSize` (line 355)
+- size 44: `Design.Control.tap` (line 417)
+- size 32: `Design.Stats.dotsCellWidth` (line 417)
+- spacing 11: `Design.Stats.historyRowGap` (line 428)
+- font 13: `Design.TextSize.footnote` (line 438)
+- padding 40: `Design.Stats.connectHintSide` (line 442)
+- padding 11: `Design.Stats.historyRowGap` (line 443)
+- padding 8: `Design.Space.m` (line 446)
+- padding 60: `Design.Page.barRoom` (line 447)
+- padding 20: `Design.Page.side` (line 455)
+- spacing 14: `Design.Stats.rankedPageGap` (line 464)
+- padding 8: `Design.Space.m` (line 475)
+- padding 60: `Design.Page.barRoom` (line 476)
+- spacing 12: `Design.Space.l` (line 496)
+- spacing 2: `Design.Space.xxs` (line 498)
+- font 15: `Design.TextSize.subheadline` (line 500)
+- font 12.6: `Design.Stats.keyRowSubtitle` (line 504)
+- padding 10: `Design.Space.ml` (line 511)
+- padding 20: `Design.Page.side` (line 515)
+- spacing 14: `Design.Stats.rankedPageGap` (line 522)
+- padding 8: `Design.Space.m` (line 533)
+- padding 60: `Design.Page.barRoom` (line 534)
+- padding 20: `Design.Page.side` (line 576)
+- spacing 12: `Design.Space.l` (line 582)
+- spacing 2: `Design.Space.xxs` (line 584)
+- font 15: `Design.TextSize.subheadline` (line 586)
+- font 12.6: `Design.Stats.keyRowSubtitle` (line 590)
+- font 11: `Design.TextSize.caption2` (line 596)
+- padding 10: `Design.Space.ml` (line 600)
+- spacing 14: `Design.Stats.rankedPageGap` (line 607)
+- padding 8: `Design.Space.m` (line 618)
+- padding 60: `Design.Page.barRoom` (line 619)
+- spacing 12: `Design.Space.l` (line 626)
+- spacing 12: `Design.Space.l` (line 630)
+- spacing 2: `Design.Space.xxs` (line 633)
+- font 15: `Design.TextSize.subheadline` (line 635)
+- font 12.6: `Design.Stats.keyRowSubtitle` (line 639)
+- spacing 2: `Design.Space.xxs` (line 644)
+- font 13: `Design.TextSize.footnote` (line 646)
+- font 11: `Design.TextSize.caption2` (line 649)
+- padding 10: `Design.Space.ml` (line 658)
+- padding 20: `Design.Page.side` (line 659)
+- spacing 12: `Design.Space.l` (line 681)
+- spacing 12: `Design.Space.l` (line 685)
+- other 56: `Design.Stats.sessionArt` (line 686)
+- other 56: `Design.Stats.sessionArt` (line 688)
+- spacing 2: `Design.Space.xxs` (line 690)
+- font 15: `Design.TextSize.subheadline` (line 692)
+- font 12.6: `Design.Stats.keyRowSubtitle` (line 696)
+- font 11: `Design.TextSize.caption2` (line 704)
+- padding 6: `Design.Space.s` (line 713)
+- padding 20: `Design.Page.side` (line 714)
+- font 13: `Design.TextSize.footnote` (line 720)
+- padding 20: `Design.Page.side` (line 722)
 
 **StatsGraphView** (`Stats/StatsGraph.swift`)
 

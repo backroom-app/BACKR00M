@@ -645,7 +645,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanRun: `Core/Clean/CleanRun.swift:102`
 - ImportService: `Core/Import/LibraryImportFile.swift:86`
 - TourController: `Views/Onboarding/Tour.swift:102`
-- TrailFilter: `Core/History/TrailFilter.swift:35`
+- TrailFilter: `Core/History/TrailFilter.swift:37`
 
 ### symbol (4 types)
 

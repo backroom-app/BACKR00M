@@ -203,8 +203,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:15`
 - Store: `Backend/Store/Cache.swift:164`
 
-### query (4 types)
+### query (5 types)
 
+- RoadTile: `Core/History/RoadLimits.swift:142`
 - SchoolSearch: `Core/Models/SchoolSearch.swift:14`
 - SearchSession: `Views/Search/SearchView.swift:9`
 - SearchView: `Views/Search/SearchView.swift:45`
@@ -267,7 +268,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ExportifyImportSheet: `Views/Settings/ExportifyImportView.swift:5`
 - ExportifyWebView: `Views/Settings/ExportifyImportView.swift:122`
 
-### song (24 types)
+### song (25 types)
 
 - BackroomLink: `Core/Create/BackroomLink.swift:23`
 - CommentMatchOption: `Core/Comments/CommentMatch.swift:15`
@@ -292,6 +293,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongLoading: `Backend/Playback/StartPlayback.swift:68`
 - SongRow: `Views/Album/AlbumSongRow.swift:9`
 - SongVideoSwitchButton: `Views/Album/SongVideoSwitch.swift:33`
+- SpeedingMark: `Core/History/Speeding.swift:9`
 - StartPlayback: `Backend/Playback/StartPlayback.swift:14`, `Backend/Playback/StartPlayback.swift:19`
 
 ### songID (7 types)

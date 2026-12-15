@@ -74,7 +74,7 @@ Used by 1 files: `App/ContentView.swift` 1
 
 Uses: AddToPlaylist, AlbumStats, AppRouter, ArtistPageView, ArtistPhotoView, ArtistStats, ArtworkGridTile, ArtworkView, BackendSettingsView, Design, Design.Control, Design.Space, Design.Stats, Design.TextSize, HistoryJump, HistoryMapView, HistorySessionPlays, HistoryStore, LastFMClient, LibraryChangesView, LibraryState, LocalAlbum, LocalAlbumView, MediaItem, ModSettings, NativeDotsMenu, NotCountedMark, Notice, PageSwipeHaptic, PageSwipeState, PageTitleSwipe, PlayHistory, PlayHistoryEntry, SafeLog, SettingsTopBarButton, ShareKit, ShareText, SlidingPageTitle, SongStats, StartPlayback, StatNumberRow, StatsChromeState, StatsDay, StatsGraphKind, StatsGraphView, StatsPageDots, StatsSummary, StatsSwipeTip, StatsWindow, TileGrid, TileGridView, TopBarButton, TouchLog, TrailingSwipeMarker.View
 
-- `var body: some View` (Views/Stats/RadioView.swift:178)
+- `var body: some View` (Views/Stats/RadioView.swift:179)
 
 ### StatsChromeState (class)
 

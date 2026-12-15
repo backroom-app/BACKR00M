@@ -105,13 +105,50 @@ private struct MapBubbleArrow: Shape {
 struct HistoryMapBar: View {
     @Binding var span: MapSpan
     @Binding var scrub: MapScrub
+    @Binding var speeding: Bool
     let marks: [ClosedRange<Double>]
+    let speedingAt: [Double]
     let range: DateInterval
+    let downloading: (done: Int, of: Int)?
 
     private static let spanIcons: [MapSpan: String] = [.month: "calendar", .year: "calendar.badge.clock", .all: "clock"]
 
     var body: some View {
         VStack(spacing: Design.Space.m) {
+            HStack {
+                rangeMenu
+                Spacer()
+                Toggle("Speeding", isOn: $speeding)
+                    .font(.footnote)
+                    .fixedSize()
+            }
+            GeometryReader { geometry in
+                track(width: geometry.size.width, height: geometry.size.height)
+            }
+            .frame(height: Design.Map.barHandle)
+            HStack {
+                Text(range.start, format: .dateTime.month(.abbreviated).day().year())
+                Spacer()
+                Text("Now")
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            if let downloading {
+                Text("Downloading speed limits, \(downloading.done) of \(downloading.of)")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else if speeding {
+                Text(RoadPacks.credit)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(Design.Space.xl)
+        .glassEffect(.regular, in: RoundedRectangle(cornerRadius: Design.Map.barCorner, style: .continuous))
+    }
+
+    private var rangeMenu: some View {
+        Group {
             Menu {
                 ForEach(MapSpan.allCases, id: \.self) { choice in
                     Button(LocalizedStringKey(choice.title), icon: Self.spanIcons[choice] ?? "calendar") {
@@ -125,20 +162,7 @@ struct HistoryMapBar: View {
                     .font(.subheadline.weight(.semibold))
             }
             .tint(.white)
-            GeometryReader { geometry in
-                track(width: geometry.size.width, height: geometry.size.height)
-            }
-            .frame(height: Design.Map.barHandle)
-            HStack {
-                Text(range.start, format: .dateTime.month(.abbreviated).day().year())
-                Spacer()
-                Text("Now")
-            }
-            .font(.caption)
-            .foregroundStyle(.secondary)
         }
-        .padding(Design.Space.xl)
-        .glassEffect(.regular, in: RoundedRectangle(cornerRadius: Design.Map.barCorner, style: .continuous))
     }
 
     private func track(width: CGFloat, height: CGFloat) -> some View {
@@ -155,6 +179,14 @@ struct HistoryMapBar: View {
                     .frame(width: max(width * CGFloat(mark.upperBound - mark.lowerBound), Design.Map.barMarkHeight),
                            height: Design.Map.barMarkHeight)
                     .position(x: width * CGFloat((mark.lowerBound + mark.upperBound) / 2), y: middle)
+            }
+            if speeding {
+                ForEach(Array(speedingAt.enumerated()), id: \.offset) { _, at in
+                    Capsule()
+                        .fill(Palette.destructive)
+                        .frame(width: Design.Map.speedingTickWidth, height: Design.Map.speedingTickHeight)
+                        .position(x: width * CGFloat(min(max(at, 0), 1)), y: middle - Design.Map.barTrackHeight - Design.Map.speedingTickHeight / 2)
+                }
             }
             handle(.start, at: scrub.start, width: width, middle: middle)
             handle(.end, at: scrub.end, width: width, middle: middle)
@@ -176,5 +208,90 @@ struct HistoryMapBar: View {
                 scrub.drag(which, to: Double(drag.location.x / width))
             })
             .accessibilityLabel(which == .start ? "Start" : "End")
+    }
+}
+
+struct HistoryMapSpeedingCallout: View {
+    let mark: SpeedingMark
+    let miles: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Design.Space.xxs) {
+            Text(Speeding.text(mark, miles: miles))
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(Palette.destructive)
+            if let song = mark.song {
+                Text("during \(song)")
+                    .font(.caption)
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+            }
+        }
+        .padding(.horizontal, Design.Space.l)
+        .padding(.vertical, Design.Space.m)
+        .glassEffect(.regular, in: RoundedRectangle(cornerRadius: Design.Corner.card, style: .continuous))
+        .padding(.bottom, Design.Space.m)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+struct NetworkActivityView: View {
+    private let activity = NetworkActivity.shared
+
+    var body: some View {
+        let hosts = NetworkLedger.month(activity.visits, now: Date(), calendar: .current)
+        List {
+            Section {
+                ForEach(hosts, id: \.host) { host in
+                    HStack {
+                        VStack(alignment: .leading, spacing: Design.Space.xxs) {
+                            Text(host.host)
+                            Text(host.purpose)
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        VStack(alignment: .trailing, spacing: Design.Space.xxs) {
+                            Text("\(host.requests)")
+                                .font(.title3.weight(.bold))
+                            if host.bytes > 0 {
+                                Text(NetworkLedger.size(host.bytes))
+                                    .font(.footnote)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                }
+            } header: {
+                Text("This Month")
+            } footer: {
+                Text("Your path and your listening never leave your iPhone. This is every request the map and session places sent, and where.")
+            }
+            Section {
+                ForEach(Array(activity.visits.prefix(NetworkActivityView.recent).enumerated()), id: \.offset) { _, visit in
+                    VStack(alignment: .leading, spacing: Design.Space.xxs) {
+                        Text(visit.purpose)
+                        Text(Self.line(visit))
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            } header: {
+                Text("Recent")
+            } footer: {
+                Text(RoadPacks.credit)
+            }
+        }
+        .listBoxGap()
+        .navigationTitle("Network Activity")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    static let recent = 30
+
+    private static func line(_ visit: NetworkVisit) -> String {
+        let requests = visit.requests == 1 ? "1 request" : "\(visit.requests) requests"
+        let size = visit.bytes > 0 ? " · " + NetworkLedger.size(visit.bytes) : ""
+        return "\(requests) to \(visit.host)\(size) · \(visit.at.formatted(date: .abbreviated, time: .omitted))"
     }
 }

@@ -26,6 +26,7 @@ final class ModSettings: ObservableObject {
         static let statsOpens = "AMRStatsOpens"
         static let mapTrail = "AMRModMapTrail"
         static let mapColorBy = "AMRModMapColorBy"
+        static let mapTilesAllowed = "AMRModMapTilesAllowed"
     }
 
     @Published var animatedCovers: Bool {
@@ -45,6 +46,9 @@ final class ModSettings: ObservableObject {
     }
     @Published var mapTrail: Bool {
         didSet { defaults.set(mapTrail, forKey: Key.mapTrail) }
+    }
+    @Published var mapTilesAllowed: Bool {
+        didSet { defaults.set(mapTilesAllowed, forKey: Key.mapTilesAllowed) }
     }
     @Published var mapColorBy: MapColorBy {
         didSet { defaults.set(mapColorBy.rawValue, forKey: Key.mapColorBy) }
@@ -162,6 +166,7 @@ final class ModSettings: ObservableObject {
         sessionPlaces = defaults.object(forKey: Key.byPlace) as? Bool ?? true
         speedAndSleep = defaults.object(forKey: Key.speedAndSleep) as? Bool ?? false
         mapTrail = defaults.object(forKey: Key.mapTrail) as? Bool ?? true
+        mapTilesAllowed = defaults.bool(forKey: Key.mapTilesAllowed)
         mapColorBy = (defaults.string(forKey: Key.mapColorBy)).flatMap(MapColorBy.init(rawValue:)) ?? .artist
         placeLookup = defaults.object(forKey: Key.placeLookup) as? Bool ?? false
         placeLookupAnswered = defaults.bool(forKey: Key.placeLookupAnswered)

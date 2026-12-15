@@ -28,7 +28,11 @@ Keep a Listening Map is on unless you turn it off: while music plays and the app
 a rough path of where you listened, rounded to about 100 meters, for the map in Stats. It stops when the music
 stops. The path is saved only in the app's files (the History folder), is never sent anywhere, and goes into your
 device backups. Places that can't be real, such as a jump no travel could make, are left out. When you look at the
-map, map pictures of the area on screen load from Apple. You can turn it off in Settings.
+map, map pictures of the area on screen load from Apple (the app asks once first). To mark where you went over the
+speed limit, the app downloads speed limits from OpenStreetMap's public server (overpass-api.de) for half-degree
+squares around where you listened, on Wi-Fi, or for the area on screen when you tap Download Speed Limits Here; only
+each square's edges are sent, never your path or your speed. Settings › Network Activity lists every request the map
+and session places sent, to which server, and how much was downloaded. You can turn it off in Settings.
 
 ## Why
 
