@@ -604,3 +604,4 @@ Backroom/Core/Shared/SongSwipe.swift	offset > reveal * 0.5 || travel > 100	offse
 Backroom/Core/Shared/HandIconSize.swift	size < plainFrom	size <= plainFrom	HandIconSizeTests	rule: Icons drawn big are plain SF Symbols from Now Playing's smallest transport size (owner, Dec 14)
 Backroom/Core/Album/AlbumHeaderLayout.swift	hasTallCover && animatedCoversOn && !isPlaylist	hasTallCover && animatedCoversOn	AlbumHeaderLayoutTests	conversion plant: album-header-layout
 Backroom/Core/Search/DescriptionSource.swift	From [Wikipedia](\(link.absoluteString))	From [Wiki](\(link.absoluteString))	DescriptionSourceTests	conversion plant: description-source order
+Backroom/Core/History/HistoryText.swift	case 2: "Continued twice."	case 2: "Continued 2 times."	SessionContinuedTextTests	owner: "Continued twice."
