@@ -1,7 +1,7 @@
 import Foundation
 
 enum CleanStep: Int, CaseIterable, Identifiable, Sendable {
-    case download, mapFound, match, split, listen, check, find, fade, save
+    case mapFound, match, split, listen, check, find, fade, save
 
     var id: Int { rawValue }
 
@@ -10,7 +10,6 @@ enum CleanStep: Int, CaseIterable, Identifiable, Sendable {
 
     var working: String {
         switch self {
-        case .download: "Downloading song"
         case .mapFound: "Looking for a clean map"
         case .match: "Matching your copy"
         case .split: "Splitting vocals"
@@ -25,7 +24,6 @@ enum CleanStep: Int, CaseIterable, Identifiable, Sendable {
 
 enum CleanEvent: Sendable {
     case follow([CleanStep])
-    case prepend(CleanStep)
     case start(CleanStep)
     case progress(CleanStep, Double)
     case finish(CleanStep, words: Int?)
@@ -59,7 +57,6 @@ struct CleanBook: Sendable {
         guard working[id] != nil else { return }
         switch event {
         case .follow(let path): runs[id]?.follow(path)
-        case .prepend(let step): runs[id]?.prepend(step)
         case .start(let step):
             runs[id]?.start(step)
             progress[id]?[step] = 0
@@ -122,11 +119,6 @@ struct CleanRun: Equatable, Sendable {
         states = states.filter { done.contains($0.key) }
     }
 
-    mutating func prepend(_ step: CleanStep) {
-        guard !steps.contains(step) else { return }
-        steps.insert(step, at: 0)
-    }
-
     mutating func start(_ step: CleanStep) {
         guard steps.contains(step), state(of: step) == .waiting else { return }
         states[step] = .working
@@ -149,7 +141,6 @@ struct CleanRun: Equatable, Sendable {
     func text(for step: CleanStep) -> String {
         guard state(of: step) == .done else { return step.working }
         switch step {
-        case .download: return "Song downloaded"
         case .mapFound: return "Clean map found"
         case .match: return "Exact match"
         case .split: return "Vocals split"
@@ -174,6 +165,8 @@ enum CleanText {
     static func checked(_ count: Int) -> String {
         count == 1 ? "1 word checked" : "\(count) words checked"
     }
+
+    static let notSaved = "Only songs saved on this iPhone can be cleaned. Cleaning never downloads a song."
 
     static func unclear(_ count: Int) -> String? {
         switch count {

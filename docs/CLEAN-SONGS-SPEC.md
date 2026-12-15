@@ -174,7 +174,7 @@ Steps 2 to 5 are written in one go (owner: "do all of it"), so step 2's
 whole-mix fade was skipped: the vocal split came with it. Still Debug builds
 only (the [E] tap and the ••• menu's Make Clean / Play Explicit / Play Clean).
 
-- `Backend/Clean/CleanPipeline.swift`: download (streaming songs) → read →
+- `Backend/Clean/CleanPipeline.swift`: read (songs saved on the phone only) →
   print → shared map lookup → split → listen (or spot check a trusted map) →
   find → fade → save → share the map. Sends `CleanEvent`s to the sheet.
 - `Backend/Clean/CleanJobs.swift`: one run per song, kept when the sheet is
@@ -233,6 +233,11 @@ only (the [E] tap and the ••• menu's Make Clean / Play Explicit / Play Cle
 
 ## Streaming songs
 
-Cleaning needs the whole file. A streaming-only song is downloaded first through
-the normal download path (`AlbumDownloads`, `DownloadRing`), shown as an extra
-first step, **Downloading song**, then cleaned (owner left it to Claude, Dec 8).
+Cleaning never downloads a song (owner, Round 4, Dec 15: "never download the
+whole song for a clean version"; this replaces the Dec 8 download step). Only a
+song saved on the phone (a library file or a finished download) can be cleaned:
+for any other song the sheet says "Only songs saved on this iPhone can be
+cleaned. Cleaning never downloads a song." and offers no Clean Song button
+(`CleanJobs.hasAudio`, `CleanText.notSaved`; gate check
+`scripts/tests/clean-no-download.test.sh`). What is shared between users is
+only the clean map, never audio.

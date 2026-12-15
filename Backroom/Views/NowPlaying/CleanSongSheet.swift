@@ -63,7 +63,10 @@ struct CleanSongSheet: View {
     }
 
     private var detail: String {
-        guard let record else { return "Explicit words fade out of the vocals; the beat keeps playing. Lyrics still show every word." }
+        guard let record else {
+            guard CleanJobs.hasAudio(track) else { return CleanText.notSaved }
+            return "Explicit words fade out of the vocals; the beat keeps playing. Lyrics still show every word."
+        }
         return CleanText.found(record.wordCount) + ". The clean copy stays on this iPhone."
     }
 
@@ -79,7 +82,7 @@ struct CleanSongSheet: View {
                 jobs.setClean(!record.playClean, for: track)
             }
             .buttonStyle(.glassPill)
-        } else {
+        } else if CleanJobs.hasAudio(track) {
             Button("Clean Song") { jobs.start(track) }
                 .buttonStyle(.glassPill)
         }
