@@ -560,10 +560,10 @@ enum Design {
         static let repliedCardGap: CGFloat = 1
         static let replyStamp: CGFloat = 48
         static let sectionGap: CGFloat = 18
-        static let sentSongArt: CGFloat = 44
+        static let sentSongArt: CGFloat = 36
         static let socialMessageRowTrailingPadding: CGFloat = 4
-        static let socialSentSongMaxWidth: CGFloat = 260
-        static let socialSentSongPlaySide: CGFloat = 30
+        static let socialSentSongMaxWidth: CGFloat = 200
+        static let socialSentSongPlaySide: CGFloat = 24
         static let socialSentSongTextGap: CGFloat = 1
         static let songCodeCardCoverSide: CGFloat = 58
         static let songSendFaceBadgeOverhang: CGFloat = 2
