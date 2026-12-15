@@ -386,7 +386,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### archive (4 types)
 
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:43`
-- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:176`
+- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:181`
 - LibraryFiles: `Backend/State/LibraryState.swift:786`
 - LibraryState: `Backend/State/LibraryState.swift:859`
 
@@ -659,9 +659,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryScanner: `Backend/Library/LibraryScanner.swift:55`
 - LibraryState: `Backend/State/LibraryState.swift:867`
 
-### renamed (2 types)
+### renamed (3 types)
 
 - LibraryState: `Backend/State/LibraryState.swift:272`
+- SongComment: `Views/NowPlaying/SongComments.swift:22`
 - VersionComparison: `Backend/History/PlaylistDiff.swift:70`
 
 ### replaceAudio (2 types)
@@ -717,9 +718,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryWriter: `Backend/State/LibraryState.swift:139`
 - PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:171`
 
-### song (21 types)
+### song (22 types)
 
 - BackroomLink: `Core/Create/BackroomLink.swift:23`
+- CommentsService: `Backend/Comments/CommentsService.swift:13`
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:35`, `Views/Shared/ExplicitBadge.swift:39`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:143`
 - LibrarySongRow: `Views/Library/LibraryHome.swift:483`
@@ -802,7 +804,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistHistoryModel: `Core/History/PlaylistHistoryModel.swift:43`
 - ScanDiff.Row: `Core/Library/ScanDiff.swift:6`
 - SongComment: `Views/NowPlaying/SongComments.swift:11`
-- SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:356`
+- SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:357`
 - StorePolicy: `Backend/Store/Cache.swift:13`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:4`
 
@@ -818,7 +820,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:129`
 - MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:677`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:66`
-- SongComments: `Views/NowPlaying/SongComments.swift:77`
+- SongComments: `Views/NowPlaying/SongComments.swift:86`
 
 ### watch (8 types)
 

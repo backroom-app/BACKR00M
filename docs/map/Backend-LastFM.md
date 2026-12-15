@@ -188,10 +188,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - CreateService: `Backend/Create/CreateService.swift:287`
 - LastFMClient: `Backend/LastFM/LastFMClient.swift:79`
 
-### status (7 types)
+### status (8 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:12`
 - BoundedFetch.Answer: `Backend/Support/BoundedFetch.swift:6`
+- CommentRow: `Core/Comments/CommentWire.swift:84`
 - CreateService.APIError: `Backend/Create/CreateService.swift:39`
 - FMResponse: `Backend/LastFM/LastFMClient.swift:178`
 - KeychainStore.KeyUnavailable: `Backend/Support/KeychainStore.swift:7`

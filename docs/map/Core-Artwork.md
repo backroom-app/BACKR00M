@@ -220,12 +220,13 @@ Uses: MediaItem, PictureAddress, SongCover.Art, SongCover.Facts
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### add (6 types)
+### add (7 types)
 
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:82`
 - ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:61`
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:28`
 - CacheBook: `Backend/Support/WorkActivity.swift:228`
+- CommentOutbox: `Core/Comments/CommentWire.swift:256`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:50`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:64`
 
@@ -286,8 +287,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialSongFind: `Core/Create/SocialSongFind.swift:63`
 - SongCover.Facts: `Core/Artwork/SongCover.swift:41`
 
-### date (2 types)
+### date (3 types)
 
+- CommentAge: `Core/Comments/CommentWire.swift:197`
 - FolderTrim.Entry: `Core/Artwork/FolderTrim.swift:7`
 - SocialFriends: `Backend/Create/SocialFriends.swift:98`
 
