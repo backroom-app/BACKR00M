@@ -1,6 +1,6 @@
 # Backend-Create
 
-Folder `Backroom/Backend/Create`: 4 files, 28 types, 167 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Create`: 4 files, 28 types, 168 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Backend-Playback (3), Core-Shared (3), Backend-Library (2), Backend-State (2), Backend-Support (2), Backend-Work (2), Core-Models (2), Backend-Artwork (1), Backend-Downloads (1), Backend-Search (1), Backend-Store (1), Core-Clean (1), Core-Create (1), Core-Import (1), Core-Stats (1).
 
@@ -76,7 +76,7 @@ Cases: id, print, fades, confirmations, lengthMs, wordCount, listVersion
 
 ### CreateService (class)
 
-Declared: `Backend/Create/CreateService.swift:6`; extended: `Backend/Create/CreateService.swift:682`, `Backend/Create/CreateService.swift:841`
+Declared: `Backend/Create/CreateService.swift:6`; extended: `Backend/Create/CreateService.swift:682`, `Backend/Create/CreateService.swift:841`, `Backend/Create/CreateService.swift:884`
 
 Used by 18 files: `App/BackroomApp.swift` 1, `Backend/Clean/CleanPipeline.swift` 3, `Backend/Create/OwnAvatar.swift` 3, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 1, `Backend/Support/Lantern+Device.swift` 5, `Backend/Support/Lantern+Store.swift` 7, `Backend/Support/WeeklyRecapNotifier.swift` 1, `Views/Create/CreateView.swift` 23, `Views/Create/ReportSheet.swift` 2, `Views/Settings/BackendSettingsView.swift` 1, `Views/Shared/AvatarImage.swift` 1, `Views/Social/PastRecapSync.swift` 1, `Views/Social/SocialProfile.swift` 10, `Views/Social/SocialProfileCode.swift` 2, `Views/Social/SocialSettings.swift` 3, `Views/Social/SocialView.swift` 1, `Views/Social/SongShareSheet.swift` 1
 
@@ -144,6 +144,7 @@ Uses: AccountStorage, AlbumDownloads, CleanFade, CleanMapRow, Hashing, KeychainS
 - `var canShareCleanMaps: Bool` (Backend/Create/CreateService.swift:842)
 - `func findCleanMaps(isrc: String?, titleKey: String, lengthMs: Int) async throws -> [CleanMapRow]` (Backend/Create/CreateService.swift:844)
 - `func submitCleanMap(id: String?, isrc: String?, titleKey: String, lengthMs: Int, print: String, fades: [CleanFade], wordCount: Int, listVersion: Int) async throws` (Backend/Create/CreateService.swift:850)
+- `func rpc(_ name: String, body: [String: Any], signedIn: Bool = true) async throws -> Data` (Backend/Create/CreateService.swift:885)
 
 ### CreateService.APIError (struct)
 

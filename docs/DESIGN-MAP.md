@@ -1548,7 +1548,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 - constant 90: `Design.Shared.artworkBarPixels` (line 289)
 - other 0.4: `Design.Shared.goneCoverOpacity` (line 290)
-- constant 90: `Design.Shared.artworkBarPixels` (line 329)
+- constant 90: `Design.Shared.artworkBarPixels` (line 326)
 
 **ArtworkView** (`Shared/ArtworkView.swift`)
 
@@ -1596,8 +1596,8 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **GlassRing** (`Shared/LoadingRingView.swift`)
 
-- other 1: `Design.Shared.loadingRingRim` (line 35)
-- other 1: `Design.Shared.loadingRingRim` (line 38)
+- other 1: `Design.Shared.loadingRingRim` (line 37)
+- other 1: `Design.Shared.loadingRingRim` (line 40)
 
 **LoadingRingView** (`Shared/LoadingRingView.swift`)
 
@@ -1606,8 +1606,8 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **SongLoadingMark** (`Shared/LoadingRingView.swift`)
 
-- other 0.6: `Design.Shared.loadingRingShare` (line 57)
-- other 56: `Design.Shared.loadingRingLargest` (line 57)
+- other 0.6: `Design.Shared.loadingRingShare` (line 74)
+- other 56: `Design.Shared.loadingRingLargest` (line 74)
 
 **MessageBar** (`Shared/MessageBar.swift`)
 
@@ -1638,7 +1638,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - other 40: `Design.Social.repliedArt` (line 19)
 - spacing 10: `Design.Space.ml` (line 20)
 - spacing 1: `Design.Social.repliedCardGap` (line 20)
-- other 44: `Design.Social.sentSongArt` (line 22)
+- other 36: `Design.Social.sentSongArt` (line 22)
 - spacing 10: `Design.Space.ml` (line 23)
 - spacing 1: `Design.Social.socialSentSongTextGap` (line 23)
 - other 44: `Design.Card.rowArt` (line 25)
@@ -2046,9 +2046,9 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **SocialSentSongCard** (`Social/SongShareSheet.swift`)
 
-- size 30: `Design.Social.socialSentSongPlaySide` (line 271)
-- size 30: `Design.Social.socialSentSongPlaySide` (line 271)
-- size 260: `Design.Social.socialSentSongMaxWidth` (line 274)
+- size 24: `Design.Social.socialSentSongPlaySide` (line 271)
+- size 24: `Design.Social.socialSentSongPlaySide` (line 271)
+- size 200: `Design.Social.socialSentSongMaxWidth` (line 274)
 
 **SongSendFace** (`Social/SongShareSheet.swift`)
 

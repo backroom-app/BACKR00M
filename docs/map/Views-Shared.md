@@ -91,7 +91,7 @@ Uses: ArtworkBlank, ArtworkView, BoxRowPlace, CoverPicture, Covers, Design, Desi
 - `static func uiImage(from url: URL?) async -> UIImage?` (Views/Shared/ArtworkView.swift:263)
 - `static func barImage(from url: URL?, dimmed: Bool = false) async -> UIImage?` (Views/Shared/ArtworkView.swift:280)
 - `static func bakedBar(src: UIImage, key: String, dimmed: Bool = false) async -> UIImage?` (Views/Shared/ArtworkView.swift:288)
-- `static let barPlaceholder: UIImage` (Views/Shared/ArtworkView.swift:328)
+- `static let barPlaceholder: UIImage` (Views/Shared/ArtworkView.swift:325)
 
 ### ArtworkView (struct)
 
@@ -1606,10 +1606,10 @@ Extended in: `Views/Shared/HandIcons.swift:140`
 
 ### CoverPicture (from Backend-Artwork)
 
-Extended in: `Views/Shared/ArtworkView.swift:358`
+Extended in: `Views/Shared/ArtworkView.swift:352`
 
-- `var uiImage: UIImage?` (Views/Shared/ArtworkView.swift:359)
-- `init?(drawn image: UIImage?)` (Views/Shared/ArtworkView.swift:361)
+- `var uiImage: UIImage?` (Views/Shared/ArtworkView.swift:353)
+- `init?(drawn image: UIImage?)` (Views/Shared/ArtworkView.swift:355)
 
 ### EnvironmentValues (a system type)
 
@@ -1672,7 +1672,7 @@ Extended in: `Views/Shared/HandIcons.swift:95`
 
 ### View (a system type)
 
-Extended in: `Views/Shared/AnimatedCover.swift:13`, `Views/Shared/ArrowPopover.swift:3`, `Views/Shared/ArtworkView.swift:113`, `Views/Shared/ArtworkView.swift:119`, `Views/Shared/FadingTitleBar.swift:3`, `Views/Shared/IconBox.swift:28`, `Views/Shared/LoadingRingView.swift:69`, `Views/Shared/ScreenMark.swift:3`, `Views/Shared/SheetHeights.swift:3`, `Views/Shared/SongMenu.swift:22`, `Views/Shared/SwipeDeckCard.swift:3`, `Views/Shared/SwipePager.swift:267`, `Views/Shared/SwipePager.swift:516`, `Views/Shared/Theme.swift:53`, `Views/Shared/Toast.swift:253`, `Views/Shared/ToolbarChrome.swift:9`, `Views/Shared/ToolbarChrome.swift:78`, `Views/Shared/ToolbarChrome.swift:207`, `Views/Shared/UniversalButton.swift:136`, `Views/Shared/VideoHoldMenu.swift:3`
+Extended in: `Views/Shared/AnimatedCover.swift:13`, `Views/Shared/ArrowPopover.swift:3`, `Views/Shared/ArtworkView.swift:113`, `Views/Shared/ArtworkView.swift:119`, `Views/Shared/FadingTitleBar.swift:3`, `Views/Shared/IconBox.swift:28`, `Views/Shared/LoadingRingView.swift:86`, `Views/Shared/ScreenMark.swift:3`, `Views/Shared/SheetHeights.swift:3`, `Views/Shared/SongMenu.swift:22`, `Views/Shared/SwipeDeckCard.swift:3`, `Views/Shared/SwipePager.swift:267`, `Views/Shared/SwipePager.swift:516`, `Views/Shared/Theme.swift:53`, `Views/Shared/Toast.swift:253`, `Views/Shared/ToolbarChrome.swift:9`, `Views/Shared/ToolbarChrome.swift:78`, `Views/Shared/ToolbarChrome.swift:207`, `Views/Shared/UniversalButton.swift:136`, `Views/Shared/VideoHoldMenu.swift:3`
 
 - `func animatedCover(album: String?, artist: String?, side: CGFloat, fit: PictureFit = .alone, fetch: Bool = false, active: Bool = true, paused: Bool = false, nowPlaying: Bool = false, storeID: String? = nil) -> some View` (Views/Shared/AnimatedCover.swift:21)
 - `func arrowPopoverStyle(width: CGFloat? = nil, padding: CGFloat = 16) -> some View` (Views/Shared/ArrowPopover.swift:8)
@@ -1684,9 +1684,9 @@ Extended in: `Views/Shared/AnimatedCover.swift:13`, `Views/Shared/ArrowPopover.s
 - `func fadingTitleBar(_ title: String) -> some View` (Views/Shared/FadingTitleBar.swift:4)
 - `func fadingTitleBar<Trailing: View>(_ title: String, trailing: (Bool) -> Trailing) -> some View` (Views/Shared/FadingTitleBar.swift:8)
 - `func tapZone(growBy grow: CGFloat) -> some View` (Views/Shared/IconBox.swift:29)
-- `func songLoading(_ id: String?) -> some View` (Views/Shared/LoadingRingView.swift:70)
-- `func songLoading(title: String, artist: String) -> some View` (Views/Shared/LoadingRingView.swift:74)
-- `func songLoadingOfTappedSong() -> some View` (Views/Shared/LoadingRingView.swift:78)
+- `func songLoading(_ id: String?) -> some View` (Views/Shared/LoadingRingView.swift:87)
+- `func songLoading(title: String, artist: String) -> some View` (Views/Shared/LoadingRingView.swift:91)
+- `func songLoadingOfTappedSong() -> some View` (Views/Shared/LoadingRingView.swift:95)
 - `func screenMark(_ mark: ScreenMark) -> some View` (Views/Shared/ScreenMark.swift:4)
 - `func fittedSheetHeights(_ fitted: Bool = true) -> some View` (Views/Shared/SheetHeights.swift:4)
 - `func fittedSheetHeights(content: CGFloat?) -> some View` (Views/Shared/SheetHeights.swift:8)
@@ -2901,7 +2901,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### uiImage (2 types)
 
 - ArtworkLoader: `Views/Shared/ArtworkView.swift:263`
-- CoverPicture: `Views/Shared/ArtworkView.swift:359`
+- CoverPicture: `Views/Shared/ArtworkView.swift:353`
 
 ### useFullWidth (2 types)
 

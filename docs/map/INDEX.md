@@ -28,7 +28,7 @@ Every type and every non-private function and property in `Backroom/`, by folder
 | [Backend-Artwork](Backend-Artwork.md) | `Backroom/Backend/Artwork` | 12 | 34 | 214 | Covers, ImageStore, AnimatedArtworkService, ArtworkDiary, ArtworkDownload, ImagePayload |
 | [Backend-AudioFiles](Backend-AudioFiles.md) | `Backroom/Backend/AudioFiles` | 4 | 7 | 46 | AudioFileFormat, SilenceTrimmer, AudioSpecs, SilenceScans |
 | [Backend-Clean](Backend-Clean.md) | `Backroom/Backend/Clean` | 5 | 17 | 64 | CleanLibrary, CleanAudio, CleanJobs, CleanRecord, StereoAudio, VocalSplitter |
-| [Backend-Create](Backend-Create.md) | `Backroom/Backend/Create` | 4 | 28 | 167 | CreateService, SocialFriends, OwnAvatar, AccountStorage, CleanMapRow, SocialSongFinder |
+| [Backend-Create](Backend-Create.md) | `Backroom/Backend/Create` | 4 | 28 | 168 | CreateService, SocialFriends, OwnAvatar, AccountStorage, CleanMapRow, SocialSongFinder |
 | [Backend-Downloads](Backend-Downloads.md) | `Backroom/Backend/Downloads` | 3 | 5 | 37 | AlbumDownloads, AutoLibraryDownloader, DownloadAccessoryIDs, OwnCopies |
 | [Backend-Duplicates](Backend-Duplicates.md) | `Backroom/Backend/Duplicates` | 2 | 3 | 24 | DuplicateLibrary, SongCopies |
 | [Backend-History](Backend-History.md) | `Backroom/Backend/History` | 11 | 20 | 144 | HistoryStore, PlayHistory, PlaylistDiff, SessionRecorder, HistoryHash, LibraryLedger |
@@ -92,7 +92,7 @@ Every type and every non-private function and property in `Backroom/`, by folder
 | [Views-Trackers](Views-Trackers.md) | `Backroom/Views/Trackers` | 5 | 14 | 49 | ArtistCatalogView, CatalogRegroup, TrackerSongs, CatalogRegroupModel, HomeExploreView, TrackerArtistPhotos |
 | [Vitrine](Vitrine.md) | `Backroom/Vitrine` | 3 | 6 | 47 | VitrineFullscreenPlayer, VitrineLyricLine, VitrineMotionLoader, VitrineNowPlayingHost, VitrineWordTiming, VitrineNowPlayingAdapter |
 
-496 files, 1435 types, 7687 members, 791 names declared in several places.
+496 files, 1435 types, 7688 members, 791 names declared in several places.
 
 ## Same name in several places, most first
 
@@ -882,7 +882,7 @@ The number is how many types declare the name. Each folder's page lists every pl
 - `tracked` (2): AppDataRegistry (`Backend/SavedData/AppDataRegistry.swift:8` +1), RowDownloadAccessory (`Views/Album/AlbumRowDownloads.swift:215`)
 - `translation` (2): LyricLine (`Core/Models/MusicModels.swift:168`), MCUIMiniSwipe.Transition (`Views/MCUIHost/MCUIMount.swift:99`)
 - `type` (2): FLACMetadata.Block (`Core/AudioFiles/FLACTags.swift:5`), ModuleSetting (`Backend/Modules/ModuleModels.swift:27`)
-- `uiImage` (2): ArtworkLoader (`Views/Shared/ArtworkView.swift:263`), CoverPicture (`Views/Shared/ArtworkView.swift:359`)
+- `uiImage` (2): ArtworkLoader (`Views/Shared/ArtworkView.swift:263`), CoverPicture (`Views/Shared/ArtworkView.swift:353`)
 - `undoes` (2): LibraryOperation (`Core/History/HistoryModels.swift:98`), PlaylistHistoryChange (`Core/History/PlaylistHistoryChange.swift:6`)
 - `unread` (2): SocialInboxState (`Views/Social/SocialView.swift:8`), SocialSample (`Views/Social/SocialSample.swift:253`)
 - `useFullWidth` (2): GlassPillButtonStyle (`Views/Shared/UniversalButton.swift:43`), SolidGlassButtonStyle (`Views/Shared/UniversalButton.swift:11`)
