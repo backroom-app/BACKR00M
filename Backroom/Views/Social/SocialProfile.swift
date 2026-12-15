@@ -670,7 +670,7 @@ struct SocialSchoolPage: View {
             }
             .padding(.bottom, Design.Space.xxxl)
         }
-        .socialPageTitle(SocialSample.school, subtitle: "\(SocialSample.schoolSize) students · Week of \(SocialSample.week)")
+        .socialPageTitle(SocialSchoolName.shown, subtitle: "\(SocialSample.schoolSize) students · Week of \(SocialSample.week)")
     }
 }
 
@@ -693,6 +693,13 @@ extension View {
             .toolbar {
                 ToolbarItem(placement: .principal) { SocialPageTitle(title: title, subtitle: subtitle) }
             }
+    }
+}
+
+enum SocialSchoolName {
+    static var shown: String {
+        let picked = FileDefaults.shared.string(forKey: "socialSchool") ?? ""
+        return picked.isEmpty ? SocialSample.school : picked
     }
 }
 
@@ -816,7 +823,7 @@ struct SocialTop50Page: View {
             .padding(.top, Design.Space.s)
             .padding(.bottom, Design.Space.xxxl)
         }
-        .socialPageTitle("\(SocialSample.school.components(separatedBy: " ").first ?? SocialSample.school) Top 50",
+        .socialPageTitle("\(SocialSchoolName.shown.components(separatedBy: " ").first ?? SocialSchoolName.shown) Top 50",
                          subtitle: "Week of \(SocialSample.week) · updates Sunday")
     }
 }
@@ -844,7 +851,7 @@ struct SocialListenersPage: View {
             VStack(alignment: .leading, spacing: Design.Social.sectionGap) {
                 VStack(spacing: Design.Space.m) {
                     ArtistPhotoView(name: artist.name, size: 104)
-                    Text("\(SocialSample.school) listeners this week").font(.subheadline).foregroundStyle(Palette.secondaryText)
+                    Text("\(SocialSchoolName.shown) listeners this week").font(.subheadline).foregroundStyle(Palette.secondaryText)
                 }
                 .frame(maxWidth: .infinity)
                 ForEach(Array(artist.listeners.enumerated()), id: \.element.id) { index, listener in

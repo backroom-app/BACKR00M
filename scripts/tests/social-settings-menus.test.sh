@@ -20,4 +20,8 @@ if ! grep -q 'SocialSchoolSearchPage(school: \$school)' $settings || [[ ! -f $se
   print -r -- "FAIL School opens a page that searches real schools as you type (Apple Maps school places, ranked by SchoolSearch) with the system search bar"
   fail=1
 fi
+if grep -q 'socialPageTitle(SocialSample.school' $app/Views/Social/SocialProfile.swift || ! grep -q 'SocialSchoolName.shown' $app/Views/Social/SocialProfile.swift; then
+  print -r -- "FAIL the school pages are titled with the school you picked, not a sample name"
+  fail=1
+fi
 exit $fail
