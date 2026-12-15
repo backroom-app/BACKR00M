@@ -1567,7 +1567,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:29`
 - PopupBarProgressSink: `Views/NowPlaying/PopupBar.swift:128`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:68`
-- SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:476`
+- SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:477`
 - SongCommentsPane: `Views/NowPlaying/SongCommentsViews.swift:241`
 - SongLength: `Core/Shared/SongLength.swift:20`
 - VitrineNowPlayingHost: `Vitrine/VitrineNowPlayingAdapter.swift:75`

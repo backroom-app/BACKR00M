@@ -720,7 +720,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - PendingComment: `Core/Comments/CommentWire.swift:208`
 - SongCommentReplyTarget: `Views/NowPlaying/SongComments.swift:65`
-- SongCommentRow: `Views/NowPlaying/SongCommentsViews.swift:508`
+- SongCommentRow: `Views/NowPlaying/SongCommentsViews.swift:509`
 
 ### pending (5 types)
 
