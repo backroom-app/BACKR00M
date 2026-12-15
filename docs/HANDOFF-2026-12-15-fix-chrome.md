@@ -18,7 +18,7 @@ Writer: chrome, one of 7 writers in the fix round (plan: docs/owner-requests/PLA
 - #31: social must change SettingsAccountCard's sheet to `CreateView(inSheet: true)` (asked).
 - Recap push: social must open the recap on `AppRouter.shared.recapRequests` (asked). No token arrives until the app is signed with an aps-environment entitlement (paid account).
 - CI: the Gate's only failure is ci-last-green.test.sh, which also fails on base dc5c742e. The IPA compile of the newest head was still running at hand-off; check it with `gh api "repos/backroom-app/BACKR00M/actions/runs?branch=claude/fix-chrome"` and fix any compile errors, then send the manager "DONE chrome" with per-item status.
-- Phone risks: glass on every grid tile (scroll smoothness); glass in the loading ring under its 3D transform.
+- Phone risks: glass in the loading ring under its 3D transform; the shadow plate under big covers during the album zoom. Hand-off commits after 74375aba are local until the IPA run of 74375aba finishes (a push cancels it).
 
 ## Local setup used
 Swift 6.2.4 in /opt/swift (PATH=/opt/swift/usr/bin), zsh, rsync, swiftlint 0.65.1 (LINUX_SOURCEKIT_LIB_PATH=/opt/swift/usr/lib). The clone had to be unshallowed (`git fetch --unshallow`) for the push hook.
