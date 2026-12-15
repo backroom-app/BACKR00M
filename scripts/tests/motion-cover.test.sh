@@ -180,7 +180,7 @@ need "$misses" 'noMotion = Self.freshMisses()' "a motion cover missed under one 
 cleared=$(print -r -- "$forget" | grep -nF 'if servedMotion != false || left.changes { forgetMisses() }' | head -1 | cut -d: -f1)
 early=$(print -r -- "$forget" | grep -nF 'guard left.changes else { return }' | head -1 | cut -d: -f1)
 [[ -n $cleared && -n $early && $cleared -lt $early ]] || { print -r -- "FAIL uninstalling the motion cover module keeps its refusals for a week"; fail=1 }
-installing=$(body installModule $app/Backend/Modules/ModuleRegistry.swift)
+installing=$(body install $app/Backend/Modules/ModuleRegistry.swift)
 need "$installing" 'if info.hasCapability("animatedArtwork") { Covers.forgetMotionMisses() }' "installing a module that serves motion covers keeps another module's refusals for a week"
 store=$app/Backend/Store/Cache.swift
 all=$(body invalidateAll $store)
