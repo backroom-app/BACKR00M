@@ -114,7 +114,6 @@ struct PlaylistDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var renaming = false
     @State private var draftName = ""
-    @State private var confirmDelete = false
     @State private var showHistory = false
 
     private var playlistName: String? {
@@ -149,7 +148,7 @@ struct PlaylistDetailView: View {
                             AlbumMenuAction(title: "Delete Playlist",
                                             icon: "trash",
                                             role: .destructive) {
-                                confirmDelete = true
+                                deletePlaylist()
                             }
                         ],
                         onMoveSongToPlaylist: { song in
@@ -170,7 +169,8 @@ struct PlaylistDetailView: View {
                         // duplicate closures stay at their default nil.
                         activeSourceID: activeSourceID,
                         activeIsPlaying: activeIsPlaying,
-                        libraryPin: LibraryPin(kind: .playlist, key: playlistID.uuidString)
+                        libraryPin: LibraryPin(kind: .playlist, key: playlistID.uuidString),
+                        coverItems: items
                     )
                 }
             }
@@ -186,16 +186,12 @@ struct PlaylistDetailView: View {
             }
             Button("Cancel", role: .cancel) { draftName = "" }
         }
-        .alert("Delete Playlist?", isPresented: $confirmDelete) {
-            Button("Delete", role: .destructive) {
-                LibraryPins.shared.unpin(LibraryPin(kind: .playlist, key: playlistID.uuidString))
-                state.apply(.playlistDeleted(id: playlistID))
-                dismiss()
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text(playlistName.map { "\"\($0)\" and its \(state.playlistSongs(playlistID.uuidString).count) songs will be removed. Your music files stay untouched, and you can bring the playlist back from Library Changes." } ?? "")
-        }
+    }
+
+    private func deletePlaylist() {
+        LibraryPins.shared.unpin(LibraryPin(kind: .playlist, key: playlistID.uuidString))
+        state.apply(.playlistDeleted(id: playlistID))
+        dismiss()
     }
 
     private func start(_ items: [MediaItem], shuffled: Bool) {
