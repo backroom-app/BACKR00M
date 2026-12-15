@@ -202,10 +202,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:15`
 - Store: `Backend/Store/Cache.swift:164`
 
-### query (3 types)
+### query (4 types)
 
 - SchoolSearch: `Core/Models/SchoolSearch.swift:14`
 - SearchSession: `Views/Search/SearchView.swift:9`
+- SearchView: `Views/Search/SearchView.swift:45`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:26`
 
 ### ready (5 types)

@@ -514,7 +514,7 @@ Uses: AudioEnvelope, LoudnessBars, PreloadStore
 
 Declared: `Backend/Playback/StartPlayback.swift:5`
 
-Used by 22 files: `Backend/Search/CatalogProviders.swift` 1, `Views/Album/AlbumActionMenu.swift` 3, `Views/Album/AlbumActionRow.swift` 2, `Views/Album/LocalAlbumView.swift` 2, `Views/Album/OnlineAlbumView.swift` 2, `Views/Artist/AppleSeeAllViews.swift` 1, `Views/Artist/OnlineArtistView.swift` 3, `Views/Create/CreateView.swift` 2, `Views/History/PlaylistHistoryView.swift` 1, `Views/Library/LibraryHome.swift` 2, `Views/Library/LibraryListsView.swift` 1, `Views/Library/LibraryPins.swift` 3, `Views/Library/LocalArtistCatalogView.swift` 1, `Views/Library/OnlinePlaylistView.swift` 2, `Views/Library/SongListPage.swift` 3, `Views/NowPlaying/NativeNowPlaying.swift` 1, `Views/Search/SearchView.swift` 2, `Views/Settings/DirectoryListingView.swift` 2, `Views/Social/SocialRecapReveal.swift` 1, `Views/Social/SocialSample.swift` 3, `Views/Stats/RadioView.swift` 3, `Views/Trackers/ArtistCatalogView.swift` 1
+Used by 22 files: `Backend/Search/CatalogProviders.swift` 1, `Views/Album/AlbumActionMenu.swift` 3, `Views/Album/AlbumActionRow.swift` 2, `Views/Album/LocalAlbumView.swift` 2, `Views/Album/OnlineAlbumView.swift` 2, `Views/Artist/AppleSeeAllViews.swift` 1, `Views/Artist/OnlineArtistView.swift` 3, `Views/Create/CreateView.swift` 2, `Views/History/PlaylistHistoryView.swift` 1, `Views/Library/LibraryHome.swift` 2, `Views/Library/LibraryListsView.swift` 1, `Views/Library/LibraryPins.swift` 3, `Views/Library/LocalArtistCatalogView.swift` 1, `Views/Library/OnlinePlaylistView.swift` 2, `Views/Library/SongListPage.swift` 3, `Views/NowPlaying/NativeNowPlaying.swift` 1, `Views/Search/SearchView+Playback.swift` 2, `Views/Settings/DirectoryListingView.swift` 2, `Views/Social/SocialRecapReveal.swift` 1, `Views/Social/SocialSample.swift` 3, `Views/Stats/RadioView.swift` 3, `Views/Trackers/ArtistCatalogView.swift` 1
 
 Uses: CatalogMerge, LoadingSong, MediaItem, MusicBackend, PlaybackRules, SongLoading, SongLoading.Match, SongVideoChoice, Toast
 
@@ -1123,7 +1123,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongLoudness: `Backend/Playback/SongLoudness.swift:59`
 - TrackerLinks: `Backend/Tracker/TrackerLinks.swift:21`
 
-### search (9 types)
+### search (10 types)
 
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:53`
 - LibraryFiles: `Backend/State/LibraryState.swift:796`
@@ -1134,6 +1134,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SchoolFinder: `Views/Social/SocialSchoolSearch.swift:20`
 - SearchProvider: `Backend/Search/SearchProvider.swift:156`
 - SearchService: `Backend/Search/SearchService.swift:126`
+- SearchView.LyricIndex: `Views/Search/SearchView+Lyrics.swift:14`
 
 ### set (11 types)
 
@@ -1277,6 +1278,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ReportSheet: `Views/Create/ReportSheet.swift:5`
 - SavedPlaybackSession: `Backend/Playback/PlaybackSessionStore.swift:4`
 - ScrobbleItem: `Core/Models/MusicModels.swift:182`
+- SearchView.LyricHit: `Views/Search/SearchView+Lyrics.swift:7`
 - SongStats: `Core/Stats/PlayStats.swift:62`
 - VitrineNowPlayingHost: `Vitrine/VitrineNowPlayingAdapter.swift:74`
 

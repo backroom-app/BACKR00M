@@ -435,10 +435,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SpotifySettings: `Backend/Search/SpotifySettings.swift:8`
 - SpotifySettings.Keys: `Backend/Search/SpotifySettings.swift:38`
 
-### close (5 types)
+### close (6 types)
 
 - AlbumPageCloser: `Views/Album/AlbumPageLink.swift:4`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:25`
+- SearchView: `Views/Search/SearchView.swift:46`
 - SessionTracker: `Core/History/ListeningSession.swift:177`
 - SocialInboxState: `Views/Social/SocialView.swift:24`
 - SongShareSheet: `Views/Social/SongShareSheet.swift:7`
@@ -692,7 +693,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:34`
 - TidalLibrary.Page: `Core/Import/WebSession/TidalLibrary.swift:11`
 
-### tracks (20 types)
+### tracks (21 types)
 
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:656`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
@@ -709,6 +710,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:249`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
 - SearchService: `Backend/Search/SearchService.swift:366`
+- SearchView.LyricIndex: `Views/Search/SearchView+Lyrics.swift:13`
 - SocialRecap: `Views/Social/SocialSample.swift:97`
 - SocialRecapArtist: `Views/Social/SocialSample.swift:83`
 - SocialRecapTracks: `Views/Social/SocialRecapReveal.swift:136`

@@ -620,6 +620,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ReportSheet: `Views/Create/ReportSheet.swift:5`
 - SavedPlaybackSession: `Backend/Playback/PlaybackSessionStore.swift:4`
 - ScrobbleItem: `Core/Models/MusicModels.swift:182`
+- SearchView.LyricHit: `Views/Search/SearchView+Lyrics.swift:7`
 - SongStats: `Core/Stats/PlayStats.swift:62`
 - VitrineNowPlayingHost: `Vitrine/VitrineNowPlayingAdapter.swift:74`
 
@@ -630,7 +631,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - OnlinePlaylist: `Backend/Search/ApplePlaylist.swift:11`
 - WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:39`
 
-### tracks (20 types)
+### tracks (21 types)
 
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:656`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
@@ -647,6 +648,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:249`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
 - SearchService: `Backend/Search/SearchService.swift:366`
+- SearchView.LyricIndex: `Views/Search/SearchView+Lyrics.swift:13`
 - SocialRecap: `Views/Social/SocialSample.swift:97`
 - SocialRecapArtist: `Views/Social/SocialSample.swift:83`
 - SocialRecapTracks: `Views/Social/SocialRecapReveal.swift:136`

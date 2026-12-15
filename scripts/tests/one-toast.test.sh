@@ -23,7 +23,7 @@ grep -qF '.transition(.move(edge: .top)' $toast || { print -r -- "FAIL the toast
 grep -qF 'ToastPlacement.barBottom()' $toast || { print -r -- "FAIL the toast is not placed below the top bar"; fail=1 }
 grep -qF 'navigationBar' $toast || { print -r -- "FAIL the toast does not look for the screen's top bar"; fail=1 }
 grep -qF 'func toastTopBar()' $toast || { print -r -- "FAIL screens with their own top bar cannot place the toast below it"; fail=1 }
-grep -qF '.toastTopBar()' Backroom/Views/Search/SearchView.swift || { print -r -- "FAIL Search's own top bar does not place the toast"; fail=1 }
+grep -qF '.toastTopBar()' Backroom/Views/Search/SearchView+Glass.swift || { print -r -- "FAIL Search's own top bar does not place the toast"; fail=1 }
 grep -qF '.toast($playError)' Backroom/Views/Stats/RadioView.swift || { print -r -- "FAIL a deleted song on the History page does not show the toast"; fail=1 }
 grep -qF 'Toast.show(offer.text' Backroom/Views/History/HistoryPieces.swift || { print -r -- "FAIL undo offers do not use the toast"; fail=1 }
 grep -q 'struct UndoBar' Backroom/Views/History/HistoryPieces.swift && { print -r -- "FAIL the old bottom undo bar is still there"; fail=1 }

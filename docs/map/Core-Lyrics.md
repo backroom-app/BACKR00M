@@ -4,7 +4,7 @@ Folder `Backroom/Core/Lyrics`: 4 files, 5 types, 14 members (not private). Writt
 
 Uses types from: Core-Models (1).
 
-Its types are used from: Backend-Lyrics (3), Views-Lyrics (1), Views-Search (1).
+Its types are used from: Backend-Lyrics (3), Views-Search (2), Views-Lyrics (1).
 
 ## Files
 
@@ -53,7 +53,7 @@ Cases: ready, looking, found, none
 
 Declared: `Core/Lyrics/LyricMatch.swift:18`
 
-Used by 1 files: `Views/Search/SearchView.swift` 2
+Used by 2 files: `Views/Search/SearchView+Lyrics.swift` 1, `Views/Search/SearchView.swift` 1
 
 Uses: LyricMatch
 
