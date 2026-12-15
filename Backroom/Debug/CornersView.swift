@@ -47,7 +47,7 @@ struct CornersView: View {
                 }
             }
             Section("Social · rings and faces") {
-                piece("Friend note ring") { SocialNotesRow(notes: Array(SocialSample.notes.prefix(3)), onTap: { _ in }, onSoon: { _ in }) }
+                piece("Friend note ring") { SocialNotesRow(notes: Array(SocialSample.notes.prefix(3)), onTap: { _ in }) }
                 piece("Mutual friends' faces") { SocialFaces(people: [SocialSample.maya, SocialSample.jordan, SocialSample.priya], side: TopBarSize.glass / 2) }
                 piece("Top-bar picture glass") { SocialAvatar(person: SocialSample.me, side: TopBarSize.glass, fit: .topBar).topBarPictureGlass() }
                 piece("Song chips") { SocialChips(songs: [SocialSample.saturn, SocialSample.birds]) }
