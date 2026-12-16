@@ -79,7 +79,7 @@ while IFS= read -r row; do
 done < $data
 
 if git rev-parse --git-dir >/dev/null 2>&1; then
-  for key in ${(u)${(f)"$(git log --format=%B --grep='^Changelog:' 2>/dev/null | sed -nE 's/^Changelog:[[:space:]]*([^[:space:]]+).*/\1/p')"}}; do
+  for key in ${(u)${(f)"$(git log --format='%(trailers:key=Changelog,valueonly,separator=%x0A)' 2>/dev/null | sed -nE 's/^[[:space:]]*([^[:space:]]+).*/\1/p')"}}; do
     [[ -n ${lines[$key]} ]] || problems+=("a commit says 'Changelog: $key' but $data has no line with key $key")
   done
 fi

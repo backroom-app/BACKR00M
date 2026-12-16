@@ -92,6 +92,8 @@ fixture; line 1.0 Library shown no "See your songs."; feature shown Backroom/Vie
 refuses "a commit with a Changelog: trailer whose line is missing passes" "queue"
 line Unreleased Library queue no "A queue."; feature queue Backroom/Views/Shown.swift 'struct ShownView'; commit "line for queue"
 passes "a Changelog: trailer whose line was added afterwards"
+(cd $tmpdir/r && git commit -q --allow-empty -m $'Changelog: a new screen\n\nThe subject only names the screen.')
+passes "a subject line that starts with Changelog: (it is not a trailer)"
 
 out=$(AMR_CHANGELOG_ROOT=$tmpdir/r zsh $tool list 2>&1) || fail "changelog.sh list failed: $out"
 print -r -- "$out" | grep -qF "A queue." || fail "list does not show the unreleased line"
