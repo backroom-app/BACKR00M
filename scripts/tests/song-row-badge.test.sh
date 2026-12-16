@@ -1,5 +1,6 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
+. scripts/tests/lib/needs-swiftc.sh
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 out=$tmpdir/song-row-badge-test
 part() { awk -v s="^struct $1[: ]" '$0 ~ s {on=1} on{print} on&&/^}/{exit}' "$2" }

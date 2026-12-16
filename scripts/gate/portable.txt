@@ -444,3 +444,4 @@ scripts/tests/import-sign-in-only.test.sh
 scripts/tests/module-reorder.test.sh
 scripts/tests/account-autofill.test.sh
 scripts/tests/generated-files.test.sh
+scripts/tests/needs-swiftc.test.sh
