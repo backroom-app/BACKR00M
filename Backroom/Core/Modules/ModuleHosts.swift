@@ -52,6 +52,10 @@ enum ModuleHosts {
         return hosts.compactMap(name).contains(host)
     }
 
+    static func handsBack(_ url: URL, hosts: [String]) -> Bool {
+        true
+    }
+
     static func allowsRedirect(from: URL, to: URL, hosts: [String]) -> Bool {
         if from.scheme?.lowercased() == "https", to.scheme?.lowercased() != "https" { return false }
         return allows(to, hosts: hosts)
