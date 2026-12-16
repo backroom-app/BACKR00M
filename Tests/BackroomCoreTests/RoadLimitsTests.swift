@@ -51,4 +51,35 @@ struct RoadLimitsTests {
         let points = [TrailPoint(latitude: 27.1, longitude: -82.1, at: Date()), TrailPoint(latitude: 27.2, longitude: -82.2, at: Date())]
         #expect(RoadTile.covering(points) == [RoadTile(south: 27.0, west: -82.5)], "a trail needs only the tiles it passed through")
     }
+
+    private static let serverDown = #"""
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+  <meta http-equiv="content-type" content="text/html; charset=utf-8" lang="en"/>
+  <title>OSM3S Response</title>
+</head>
+<body>
+
+<p>The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.</p>
+<p><strong style="color:#FF0000">Error</strong>: runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base Unix_Socket::7 </p>
+
+</body>
+</html>
+"""#
+
+    @Test func saysWhatTheServerSaid() {
+        #expect(OverpassRoads.problem(Data(Self.serverDown.utf8)) == "runtime error: open64: 2 No such file or directory /opt/osm/db//osm3s_osm_base Unix_Socket::7",
+                "a real Overpass answer (HTTP 200, an error page, Dec 16): its own error line, not a bare failure")
+        let timedOut = #"{"version":0.6,"remark":"runtime error: Query timed out in \"query\" at line 1 after 91 seconds.","elements":[]}"#
+        #expect(OverpassRoads.problem(Data(timedOut.utf8)) == "runtime error: Query timed out in \"query\" at line 1 after 91 seconds.",
+                "a JSON answer with a remark says the remark (Overpass gives up but still answers 200)")
+        let fine = #"{"version":0.6,"elements":[]}"#
+        #expect(OverpassRoads.problem(Data(fine.utf8)) == nil, "a good answer has no problem")
+        #expect(OverpassRoads.problem(Data("garbage".utf8)) == "The speed limit server sent something that isn't map data.",
+                "anything else says so plainly")
+        #expect(OverpassFailure(said: "x").errorDescription == "The speed limit server says: x", "the toast's words, through ErrorNotice")
+    }
 }
