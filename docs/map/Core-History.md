@@ -1250,10 +1250,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - TrailPoint: `Core/History/TrailFilter.swift:6`
 - UndoLink: `Core/History/HistoryModels.swift:122`
 
-### before (2 types)
+### before (3 types)
 
 - PlaylistChangeInput: `Core/History/HistoryModels.swift:140`
 - PlaylistEdit: `Core/Library/PlaylistBook.swift:5`
+- WebImportSite: `Core/Import/WebSignIn.swift:44`
 
 ### bytes (9 types)
 

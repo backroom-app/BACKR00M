@@ -443,6 +443,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SilenceTrimmer.TrimError: `Backend/AudioFiles/SilenceTrimmer.swift:240`
 - StallError: `Core/Playback/StallWatch.swift:41`
 
+### failedToLoad (2 types)
+
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:13`
+- WebSignIn: `Core/Import/WebSignIn.swift:22`
+
 ### forget (9 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:157`

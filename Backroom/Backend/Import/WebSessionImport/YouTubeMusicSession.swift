@@ -69,7 +69,7 @@ enum WebSessionImport {
 
     private static let spotifyHook = """
     (function () {
-      if (window.__backroomHook || !/(^|\\.)(spotify|tidal)\\.com$/.test(location.hostname)) return;
+      if (window.__backroomHook || !/(^|\\.)(spotify|tidal)\\.com$|^exportify\\.app$/.test(location.hostname)) return;
       window.__backroomHook = true;
       const send = value => { try { window.webkit.messageHandlers.backroomToken.postMessage(value); } catch (e) {} };
       const grab = headers => {

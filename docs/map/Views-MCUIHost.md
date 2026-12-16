@@ -629,7 +629,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:16`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:8`
 
-### stop (8 types)
+### stop (9 types)
 
 - BackroomController: `Views/MCUIHost/BackroomController.swift:82`
 - BottomChromeTop: `Views/Album/AlbumEditPanel.swift:337`
@@ -639,6 +639,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FrameDriver: `Views/Shared/SwipePager.swift:367`
 - MusicFolderWatch: `Backend/Library/MusicFolderWatch.swift:21`
 - PageSlideDriver: `Views/Shared/SwipePager.swift:164`
+- WebSignIn: `Core/Import/WebSignIn.swift:13`
 
 ### storage (2 types)
 
