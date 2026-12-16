@@ -1,0 +1,38 @@
+test: Tests/BackroomCoreTests/ModuleVerifiedTests.swift
+time: 2026-12-16T08:05:35Z
+tree: 2618a4fc2615a5c8b57b518356b160aac73e2ad9
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-16 08:05:34.802
+Test Suite 'Selected tests' passed at 2026-12-16 08:05:34.803
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite ModuleVerifiedTests started.
+◇ Test anAddressThatOnlyStartsLikeOursIsUnverified() started.
+◇ Test ourModulesOnTheirMainBranchAreMadeByBackroom() started.
+✔ Test ourModulesOnTheirMainBranchAreMadeByBackroom() passed after 0.001 seconds.
+✘ Test anAddressThatOnlyStartsLikeOursIsUnverified() recorded an issue at ModuleVerifiedTests.swift:27:13: Expectation failed: !(ModuleHostConsent.verified(address → "https://raw.githubusercontent.com/backroom-app/../evil/repo/main/x.js") → true)
+↳ https://raw.githubusercontent.com/backroom-app/../evil/repo/main/x.js: a fork commit, another branch or a path trick is not Backroom's module
+✘ Test anAddressThatOnlyStartsLikeOursIsUnverified() recorded an issue at ModuleVerifiedTests.swift:27:13: Expectation failed: !(ModuleHostConsent.verified(address → "https://raw.githubusercontent.com/backroom-app/%2e%2e/evil/repo/main/x.js") → true)
+↳ https://raw.githubusercontent.com/backroom-app/%2e%2e/evil/repo/main/x.js: a fork commit, another branch or a path trick is not Backroom's module
+✘ Test anAddressThatOnlyStartsLikeOursIsUnverified() recorded an issue at ModuleVerifiedTests.swift:27:13: Expectation failed: !(ModuleHostConsent.verified(address → "https://raw.githubusercontent.com/backroom-app/streaming/main/../../../evil/repo/main/x.js") → true)
+↳ https://raw.githubusercontent.com/backroom-app/streaming/main/../../../evil/repo/main/x.js: a fork commit, another branch or a path trick is not Backroom's module
+✘ Test anAddressThatOnlyStartsLikeOursIsUnverified() recorded an issue at ModuleVerifiedTests.swift:27:13: Expectation failed: !(ModuleHostConsent.verified(address → "https://raw.githubusercontent.com/backroom-app/streaming/main/./x.js") → true)
+↳ https://raw.githubusercontent.com/backroom-app/streaming/main/./x.js: a fork commit, another branch or a path trick is not Backroom's module
+✘ Test anAddressThatOnlyStartsLikeOursIsUnverified() recorded an issue at ModuleVerifiedTests.swift:27:13: Expectation failed: !(ModuleHostConsent.verified(address → "https://raw.githubusercontent.com/backroom-app/streaming/0123456789abcdef0123456789abcdef01234567/x.js") → true)
+↳ https://raw.githubusercontent.com/backroom-app/streaming/0123456789abcdef0123456789abcdef01234567/x.js: a fork commit, another branch or a path trick is not Backroom's module
+✘ Test anAddressThatOnlyStartsLikeOursIsUnverified() recorded an issue at ModuleVerifiedTests.swift:27:13: Expectation failed: !(ModuleHostConsent.verified(address → "https://raw.githubusercontent.com/backroom-app/streaming/refs/pull/7/head/x.js") → true)
+↳ https://raw.githubusercontent.com/backroom-app/streaming/refs/pull/7/head/x.js: a fork commit, another branch or a path trick is not Backroom's module
+✘ Test anAddressThatOnlyStartsLikeOursIsUnverified() recorded an issue at ModuleVerifiedTests.swift:27:13: Expectation failed: !(ModuleHostConsent.verified(address → "https://raw.githubusercontent.com/backroom-app/streaming/some-branch/x.js") → true)
+↳ https://raw.githubusercontent.com/backroom-app/streaming/some-branch/x.js: a fork commit, another branch or a path trick is not Backroom's module
+✘ Test anAddressThatOnlyStartsLikeOursIsUnverified() recorded an issue at ModuleVerifiedTests.swift:27:13: Expectation failed: !(ModuleHostConsent.verified(address → "https://raw.githubusercontent.com/backroom-app/streaming/main/") → true)
+↳ https://raw.githubusercontent.com/backroom-app/streaming/main/: a fork commit, another branch or a path trick is not Backroom's module
+✘ Test anAddressThatOnlyStartsLikeOursIsUnverified() recorded an issue at ModuleVerifiedTests.swift:27:13: Expectation failed: !(ModuleHostConsent.verified(address → "https://raw.githubusercontent.com/backroom-app/streaming/main/x.js?token=1") → true)
+↳ https://raw.githubusercontent.com/backroom-app/streaming/main/x.js?token=1: a fork commit, another branch or a path trick is not Backroom's module
+✘ Test anAddressThatOnlyStartsLikeOursIsUnverified() recorded an issue at ModuleVerifiedTests.swift:27:13: Expectation failed: !(ModuleHostConsent.verified(address → "https://raw.githubusercontent.com/backroom-app//streaming/main/x.js") → true)
+↳ https://raw.githubusercontent.com/backroom-app//streaming/main/x.js: a fork commit, another branch or a path trick is not Backroom's module
+✘ Test anAddressThatOnlyStartsLikeOursIsUnverified() failed after 0.002 seconds with 10 issues.
+✘ Suite ModuleVerifiedTests failed after 0.003 seconds with 10 issues.
+✘ Test run with 2 tests in 1 suite failed after 0.003 seconds with 10 issues.

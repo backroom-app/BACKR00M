@@ -822,3 +822,5 @@ Backroom/Core/Import/WebSignIn.swift	        guard mainFrame, let origin,	      
 Backroom/Core/Import/WebSignIn.swift	host == $0 || host.hasSuffix("." + $0)	host.hasSuffix($0)	WebSignInTrustTests	r6: evildeezer.com counts as Deezer
 Backroom/Core/Import/WebSignIn.swift	origin.scheme?.lowercased() == "https",	origin.scheme != nil,	WebSignInTrustTests	r6: a plain http page counts as the sign-in site
 Backroom/Core/Import/WebSignIn.swift	        case .tidal: ["tidal.com"]	        case .tidal: ["tidal.com", "exportify.app"]	WebSignInTrustTests	r6: a Spotify token from Exportify is sent to Tidal
+Backroom/Core/Modules/ModuleHosts.swift	        return path.count >= 2 && path[0] == "main"	        return path.count >= 2	ModuleVerifiedTests	r6: a fork commit or another branch under backroom-app shows Made by Backroom
+Backroom/Core/Modules/ModuleHosts.swift	path.allSatisfy({ !$0.isEmpty && $0 != "." && $0 != ".." })	path.allSatisfy({ !$0.isEmpty })	ModuleVerifiedTests	r6: a ../ address under backroom-app shows Made by Backroom

@@ -103,7 +103,17 @@ enum ModuleHostConsent {
     }
 
     static func verified(_ address: String) -> Bool {
-        address.hasPrefix(ourAddress)
+        guard address.hasPrefix(ourAddress), !address.contains("%"),
+              let parts = URLComponents(string: address), parts.scheme == "https",
+              parts.host == "raw.githubusercontent.com", parts.port == nil,
+              parts.user == nil, parts.password == nil, parts.query == nil, parts.fragment == nil
+        else { return false }
+        var path = parts.path.split(separator: "/", omittingEmptySubsequences: false).dropFirst().map(String.init)
+        guard path.count >= 4, path[0] == "backroom-app",
+              path.allSatisfy({ !$0.isEmpty && $0 != "." && $0 != ".." }) else { return false }
+        path.removeFirst(2)
+        if path.starts(with: ["refs", "heads"]) { path.removeFirst(2) }
+        return path.count >= 2 && path[0] == "main"
     }
 
     static func asks(declared: [String], allowed: [String]?, verified: Bool, automatic: Bool) -> [String] {
