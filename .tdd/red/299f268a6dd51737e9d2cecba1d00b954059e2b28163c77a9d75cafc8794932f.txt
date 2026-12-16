@@ -1,0 +1,12 @@
+test: scripts/tests/stats-shared-controls.test.sh
+time: 2026-12-16T12:41:53Z
+tree: 01550287752573b0aa15033b5df129e612f3f72c
+exit: 1
+failure:
+FAIL: artistsPage draws rankedHeader itself, so the List/Grid and period controls slide away with the page
+FAIL: albumsPage draws rankedHeader itself, so the List/Grid and period controls slide away with the page
+FAIL: songsPage draws rankedHeader itself, so the List/Grid and period controls slide away with the page
+FAIL: rankedHeader is drawn 3 times; draw it once above the pager
+FAIL: rankedHeader is not drawn in statsStack, above the pages
+FAIL: the List/Grid picker must bind to the shown page's layout (shownLayout)
+FAIL: the shared controls must fade only to or from Overview (StatsSharedControls)
