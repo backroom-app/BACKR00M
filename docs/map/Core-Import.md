@@ -535,11 +535,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongShown.State: `Core/SongState/SongState.swift:23`
 - TidalLibrary: `Core/Import/WebSession/TidalLibrary.swift:57`
 
-### host (7 types)
+### host (8 types)
 
 - NetworkHost: `Core/History/NetworkLedger.swift:13`
 - NetworkVisit: `Core/History/NetworkLedger.swift:4`
 - NowPlayingHostMount: `Views/NowPlaying/NowPlayingHost.swift:41`
+- RoadPack: `Core/History/RoadPack.swift:10`
 - RoadPacks: `Backend/History/RoadPacks.swift:30`
 - SoundCloudLibrary: `Core/Import/WebSession/SoundCloudLibrary.swift:28`
 - SpotifyLibrary: `Core/Import/WebSession/SpotifyLibrary.swift:15`

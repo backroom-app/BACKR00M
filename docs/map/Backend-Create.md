@@ -510,7 +510,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchProviderID: `Backend/Search/SearchProvider.swift:13`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:12`
 
-### errorDescription (11 types)
+### errorDescription (12 types)
 
 - CreateService.APIError: `Backend/Create/CreateService.swift:42`
 - FramedAudioCut.Unreadable: `Core/AudioFiles/FramedAudioCut.swift:6`
@@ -520,6 +520,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackCoordinator.PlaybackError: `Backend/Playback/PlaybackCoordinator.swift:17`
 - PlaybackResolver.ResolveError: `Backend/Search/PlaybackResolver.swift:44`
 - PreviewRefused: `Core/Playback/PlayedSource.swift:51`
+- RoadPackFailure: `Core/History/RoadPack.swift:6`
 - SearchError: `Backend/Search/SearchProvider.swift:176`
 - SilenceTrimmer.TrimError: `Backend/AudioFiles/SilenceTrimmer.swift:240`
 - StallError: `Core/Playback/StallWatch.swift:41`
@@ -664,12 +665,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialFriends: `Backend/Create/SocialFriends.swift:219`
 - SocialReactionRow: `Views/Social/SocialInbox.swift:261`
 
-### path (10 types)
+### path (11 types)
 
 - AvatarImage: `Views/Shared/AvatarImage.swift:4`
 - GlassRimRing: `Views/Shared/ArtworkView.swift:147`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:13`
 - PictureCardShape: `Views/Shared/ArtworkView.swift:38`
+- RoadPack: `Core/History/RoadPack.swift:16`
 - SidesOnlyClip: `Views/Shared/SwipePager.swift:315`
 - SongCommentTail: `Views/NowPlaying/SongCommentsViews.swift:71`
 - SongKey.Place: `Core/Library/SongKey.swift:37`

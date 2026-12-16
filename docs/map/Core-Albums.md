@@ -141,12 +141,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - SameRecordings: `Core/Albums/VersionDuplicates.swift:90`
 - SongCover.Shown: `Core/Artwork/SongCover.swift:14`
 
-### path (10 types)
+### path (11 types)
 
 - AvatarImage: `Views/Shared/AvatarImage.swift:4`
 - GlassRimRing: `Views/Shared/ArtworkView.swift:147`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:13`
 - PictureCardShape: `Views/Shared/ArtworkView.swift:38`
+- RoadPack: `Core/History/RoadPack.swift:16`
 - SidesOnlyClip: `Views/Shared/SwipePager.swift:315`
 - SongCommentTail: `Views/NowPlaying/SongCommentsViews.swift:71`
 - SongKey.Place: `Core/Library/SongKey.swift:37`

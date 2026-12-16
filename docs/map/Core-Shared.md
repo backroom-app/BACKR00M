@@ -1539,6 +1539,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - Design.List: `Core/Shared/Design.swift:15`
 - Picture: `Core/Shared/Picture.swift:51`
 
+### built (2 types)
+
+- PagerPages: `Core/Shared/PagerPages.swift:8`
+- RoadManifest: `Core/History/RoadPack.swift:55`
+
 ### caption (6 types)
 
 - BackroomCodeCard: `Views/Social/SocialProfileCode.swift:33`

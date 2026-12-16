@@ -106,7 +106,7 @@ Uses: AutoLibraryDownloader, Covers, LibraryMirrors, LyricLockScreenService, Med
 
 Declared: `Backend/Playback/NetworkPath.swift:4`
 
-Used by 6 files: `Backend/Artwork/AnimatedArtworkService.swift` 2, `Backend/History/RoadPacks.swift` 2, `Backend/Library/OfflineDownloadManager.swift` 3, `Backend/Playback/PlaybackCoordinator+Interruptions.swift` 1, `Backend/Playback/PlaybackCoordinator+Preload.swift` 2, `Backend/Playback/PlaybackCoordinator.swift` 2
+Used by 6 files: `Backend/Artwork/AnimatedArtworkService.swift` 2, `Backend/History/RoadPacks.swift` 3, `Backend/Library/OfflineDownloadManager.swift` 3, `Backend/Playback/PlaybackCoordinator+Interruptions.swift` 1, `Backend/Playback/PlaybackCoordinator+Preload.swift` 2, `Backend/Playback/PlaybackCoordinator.swift` 2
 
 Uses: Locked, PlaybackRules, Work
 
@@ -726,7 +726,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ExportifyWebView.Catcher: `Views/Settings/ExportifyImportView.swift:186`, `Views/Settings/ExportifyImportView.swift:205`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:318`
 - RangedDownload: `Backend/Playback/RangedDownload.swift:72`
-- RoadPacks: `Backend/History/RoadPacks.swift:73`
+- RoadPacks: `Backend/History/RoadPacks.swift:90`
 - SongShown: `Core/SongState/SongState.swift:43`
 
 ### duration (13 types)
@@ -759,7 +759,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanPrint: `Core/Clean/CleanPrint.swift:10`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:37`
 
-### errorDescription (11 types)
+### errorDescription (12 types)
 
 - CreateService.APIError: `Backend/Create/CreateService.swift:42`
 - FramedAudioCut.Unreadable: `Core/AudioFiles/FramedAudioCut.swift:6`
@@ -769,6 +769,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackCoordinator.PlaybackError: `Backend/Playback/PlaybackCoordinator.swift:17`
 - PlaybackResolver.ResolveError: `Backend/Search/PlaybackResolver.swift:44`
 - PreviewRefused: `Core/Playback/PlayedSource.swift:51`
+- RoadPackFailure: `Core/History/RoadPack.swift:6`
 - SearchError: `Backend/Search/SearchProvider.swift:176`
 - SilenceTrimmer.TrimError: `Backend/AudioFiles/SilenceTrimmer.swift:240`
 - StallError: `Core/Playback/StallWatch.swift:41`

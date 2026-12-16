@@ -1143,13 +1143,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - InboxNotice: `Core/Models/InboxNotices.swift:45`
 - InboxNoticeRow.Message: `Core/Models/InboxNotices.swift:7`
 
-### source (6 types)
+### source (7 types)
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:14`
 - AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:15`
 - ImageKey: `Backend/Artwork/ImageStore.swift:41`
 - Lyrics: `Core/Models/MusicModels.swift:175`
 - MediaItem: `Core/Models/MusicModels.swift:30`
+- RoadManifest: `Core/History/RoadPack.swift:70`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:53`
 
 ### stamp (7 types)

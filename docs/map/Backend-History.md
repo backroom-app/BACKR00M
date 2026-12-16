@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/History`: 14 files, 25 types, 178 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-History (70), Backend-SavedData (10), Backend-Library (6), Backend-Work (6), Core-Shared (6), Core-Stats (6), Core-Library (4), Backend-Playback (3), Backend-Settings (3), Backend-Store (3), Backend-State (2), Core-Models (2), Backend-Artwork (1), Core-Search (1), Views-Shared (1).
+Uses types from: Core-History (73), Backend-SavedData (10), Backend-Library (6), Backend-Work (6), Core-Shared (6), Core-Stats (6), Core-Library (4), Backend-Playback (3), Backend-Settings (3), Backend-Store (3), Backend-State (2), Core-Models (2), Backend-Artwork (1), Core-Search (1), Views-Shared (1).
 
 Its types are used from: Views-History (21), Backend-Playback (3), Views-Settings (3), Views-Social (2), Views-Stats (2), Backend-Library (1), Backend-Modules (1), Backend-State (1), Views-NowPlaying (1).
 
@@ -216,7 +216,7 @@ Declared: `Backend/History/RoadPacks.swift:6`
 
 Used by 5 files: `Backend/History/PlaceLookupStore.swift` 1, `Backend/Modules/ModuleEngine.swift` 2, `Views/History/HistoryMapPieces.swift` 1, `Views/History/HistoryMapView.swift` 1, `Views/Settings/BackendSettingsView.swift` 1
 
-Uses: DatabaseStore, HistoryStore, NetworkLedger, NetworkPath, NetworkVisit, OverpassFailure, OverpassRoads, PlaceNames, RecordingPick.Result, RoadLimits, RoadPacks, RoadPacks.Problem, RoadSegment, RoadTile, SavedFile, SavedFolder, Work
+Uses: DatabaseStore, HistoryStore, NetworkLedger, NetworkPath, NetworkVisit, OverpassFailure, OverpassRoads, PlaceNames, RecordingPick.Result, RoadLimits, RoadManifest, RoadPack, RoadPackFailure, RoadPacks, RoadPacks.Problem, RoadSegment, RoadTile, SavedFile, SavedFolder, Work
 
 - `static let shared` (Backend/History/RoadPacks.swift:7)
 - `private(set) var visits: [NetworkVisit]` (Backend/History/RoadPacks.swift:10)
@@ -301,20 +301,20 @@ Declared: `Backend/History/RoadPacks.swift:25`
 
 Used by 2 files: `Views/History/HistoryMapPieces.swift` 2, `Views/History/HistoryMapView.swift` 1
 
-Uses: DatabaseStore, HistoryStore, NetworkActivity, NetworkLedger, NetworkPath, NetworkVisit, OverpassFailure, OverpassRoads, PlaceNames, RecordingPick.Result, RoadLimits, RoadSegment, RoadTile, SavedFile, SavedFolder, Work
+Uses: DatabaseStore, HistoryStore, NetworkActivity, NetworkLedger, NetworkPath, NetworkVisit, OverpassFailure, OverpassRoads, PlaceNames, RecordingPick.Result, RoadLimits, RoadManifest, RoadPack, RoadPackFailure, RoadSegment, RoadTile, SavedFile, SavedFolder, Work
 
 - `static let shared` (Backend/History/RoadPacks.swift:26)
 - `static let host` (Backend/History/RoadPacks.swift:30)
 - `static let purpose` (Backend/History/RoadPacks.swift:31)
 - `static let credit` (Backend/History/RoadPacks.swift:32)
-- `private(set) var progress: (done: Int, of: Int)?` (Backend/History/RoadPacks.swift:41)
-- `private(set) var problem: Problem?` (Backend/History/RoadPacks.swift:42)
-- `private(set) var cause: (any Error)?` (Backend/History/RoadPacks.swift:43)
-- `private(set) var version` (Backend/History/RoadPacks.swift:44)
-- `init(folder: URL)` (Backend/History/RoadPacks.swift:46)
-- `func missing(_ tiles: [RoadTile]) -> [RoadTile]` (Backend/History/RoadPacks.swift:59)
-- `func limits(for tiles: [RoadTile]) async -> RoadLimits` (Backend/History/RoadPacks.swift:63)
-- `func download(_ tiles: [RoadTile], onCellular: Bool) async` (Backend/History/RoadPacks.swift:73)
+- `private(set) var progress: (done: Int, of: Int)?` (Backend/History/RoadPacks.swift:43)
+- `private(set) var problem: Problem?` (Backend/History/RoadPacks.swift:44)
+- `private(set) var cause: (any Error)?` (Backend/History/RoadPacks.swift:45)
+- `private(set) var version` (Backend/History/RoadPacks.swift:46)
+- `init(folder: URL)` (Backend/History/RoadPacks.swift:48)
+- `func missing(_ tiles: [RoadTile]) -> [RoadTile]` (Backend/History/RoadPacks.swift:62)
+- `func limits(for tiles: [RoadTile]) async -> RoadLimits` (Backend/History/RoadPacks.swift:66)
+- `func download(_ tiles: [RoadTile], onCellular: Bool) async` (Backend/History/RoadPacks.swift:90)
 
 ### RoadPacks.Problem (enum)
 
@@ -322,7 +322,7 @@ Declared: `Backend/History/RoadPacks.swift:35`
 
 Used by: no other file.
 
-Uses: DatabaseStore, HistoryStore, NetworkActivity, NetworkLedger, NetworkPath, NetworkVisit, OverpassFailure, OverpassRoads, PlaceNames, RecordingPick.Result, RoadLimits, RoadSegment, RoadTile, SavedFile, SavedFolder, Work
+Uses: DatabaseStore, HistoryStore, NetworkActivity, NetworkLedger, NetworkPath, NetworkVisit, OverpassFailure, OverpassRoads, PlaceNames, RecordingPick.Result, RoadLimits, RoadManifest, RoadPack, RoadPackFailure, RoadSegment, RoadTile, SavedFile, SavedFolder, Work
 
 Cases: busy, offline, failed
 
@@ -595,7 +595,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ExportifyWebView.Catcher: `Views/Settings/ExportifyImportView.swift:186`, `Views/Settings/ExportifyImportView.swift:205`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:318`
 - RangedDownload: `Backend/Playback/RangedDownload.swift:72`
-- RoadPacks: `Backend/History/RoadPacks.swift:73`
+- RoadPacks: `Backend/History/RoadPacks.swift:90`
 - SongShown: `Core/SongState/SongState.swift:43`
 
 ### find (3 types)
@@ -652,11 +652,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionPlay: `Core/History/ListeningSession.swift:18`
 - TrailRecorder: `Backend/History/TrailRecorder.swift:41`
 
-### host (7 types)
+### host (8 types)
 
 - NetworkHost: `Core/History/NetworkLedger.swift:13`
 - NetworkVisit: `Core/History/NetworkLedger.swift:4`
 - NowPlayingHostMount: `Views/NowPlaying/NowPlayingHost.swift:41`
+- RoadPack: `Core/History/RoadPack.swift:10`
 - RoadPacks: `Backend/History/RoadPacks.swift:30`
 - SoundCloudLibrary: `Core/Import/WebSession/SoundCloudLibrary.swift:28`
 - SpotifyLibrary: `Core/Import/WebSession/SpotifyLibrary.swift:15`
@@ -720,7 +721,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### limits (2 types)
 
-- RoadPacks: `Backend/History/RoadPacks.swift:63`
+- RoadPacks: `Backend/History/RoadPacks.swift:66`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:8`
 
 ### listenedArtist (2 types)
@@ -803,7 +804,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### missing (2 types)
 
 - PlaylistBook: `Core/Library/PlaylistBook.swift:44`
-- RoadPacks: `Backend/History/RoadPacks.swift:59`
+- RoadPacks: `Backend/History/RoadPacks.swift:62`
 
 ### month (2 types)
 
@@ -880,7 +881,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CommentTimeRule: `Core/Comments/CommentWire.swift:56`
 - OverpassRoads: `Core/History/RoadLimits.swift:47`
-- RoadPacks: `Backend/History/RoadPacks.swift:42`
+- RoadPacks: `Backend/History/RoadPacks.swift:44`
 
 ### progress (12 types)
 
@@ -894,7 +895,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:76`
 - PopupTransitionProgress: `Views/NowPlaying/PopupTransition.swift:59`
 - ProgressBarView: `Views/NowPlaying/NowPlayingProgressBars.swift:12`
-- RoadPacks: `Backend/History/RoadPacks.swift:41`
+- RoadPacks: `Backend/History/RoadPacks.swift:43`
 - RowDownloadRing: `Views/Album/AlbumActionMenu.swift:135`
 
 ### purpose (3 types)
@@ -1100,7 +1101,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SavedFile: `Backend/SavedData/SavedFile.swift:103`
 - Shelf: `Backend/Store/Cache.swift:349`
 
-### version (17 types)
+### version (18 types)
 
 - CoverColors: `Backend/Library/CoverColors.swift:14`
 - DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:59`
@@ -1112,7 +1113,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:15`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:37`
 - PlaylistHistoryModel: `Core/History/PlaylistHistoryModel.swift:43`
-- RoadPacks: `Backend/History/RoadPacks.swift:44`
+- RoadPack: `Core/History/RoadPack.swift:11`
+- RoadPacks: `Backend/History/RoadPacks.swift:46`
 - ScanDiff.Row: `Core/Library/ScanDiff.swift:6`
 - SongComment: `Views/NowPlaying/SongComments.swift:11`
 - SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:478`

@@ -745,3 +745,11 @@ Backroom/Core/Shared/BottomStack.swift	holds ? held ?? live : live	held ?? live	
 Backroom/Core/Shared/BottomStack.swift	insets.map { $0.bottom + accessoryHeight + PageDotsPlacement.gap } ?? unplacedRoom	insets.map { $0.bottom + accessoryHeight } ?? unplacedRoom	BottomStackTests	owner, Dec 16 (bar accessories): a list's last row clears the accessory by one gap
 Backroom/Core/Library/PageDotsPlacement.swift	shade < 1	shade <= 1	PageDotsTests	owner, Dec 16 (bar accessories): the dots follow the music bar again once Now Playing is closed
 Backroom/Core/Shared/BottomStack.swift	return Insets(leading: lane.minX, trailing: page.width - lane.maxX, bottom: page.maxY - lane.maxY)	return Insets(leading: lane.minX, trailing: page.width - lane.maxX - 1, bottom: page.maxY - lane.maxY)	SwipeNoChaseTests	owner, Dec 16 (bar accessories): an accessory is exactly as wide as the music bar
+Backroom/Core/History/RoadPack.swift	guard file.v == version else	guard file.v > 0 else	RoadPackTests	map: a pack of another version is not read as no roads
+Backroom/Core/History/RoadPack.swift	latitude += way.p[index]	latitude = way.p[index]	RoadPackTests	map: each point of a pack adds its step to the one before
+Backroom/Core/History/RoadPack.swift	guard way.l > 0, way.l.isFinite,	guard way.l.isFinite,	RoadPackTests	map: a pack way without a limit gives no stretch
+Backroom/Core/History/RoadPack.swift	return hash.isEmpty ? .empty : .pack(hash: hash)	return .pack(hash: hash)	RoadPackTests	map: a covered tile without limits needs no download
+Backroom/Core/History/RoadPack.swift	guard let hash = self.tiles[tile.name] else { return false }	guard let hash = self.tiles[tile.name] else { return true }	RoadPackTests	map: a tile the packs do not cover is not downloaded again from them
+Backroom/Core/History/RoadPack.swift	return have[tile.name] != hash	return true	RoadPackTests	map: a current pack copy is kept
+Backroom/Core/History/RoadPack.swift	guard file.v == RoadPack.version else	guard file.v > 0 else	RoadPackTests	map: a manifest of another version is not read
+Backroom/Core/History/RoadPack.swift	guard let hash = tiles[tile.name] else { return .overpass }	guard let hash = tiles[tile.name] else { return .empty }	RoadPackTests	map: a tile the packs do not cover still asks Overpass
