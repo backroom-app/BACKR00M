@@ -17,6 +17,8 @@ final class ModSettings: ObservableObject {
         static let preloadWifiOnly = "AMRModPreloadWifiOnly"
         static let animatedCovers = "AMRModAnimatedCovers"
         static let fetchOfflineLyrics = "AMRModFetchOfflineLyrics"
+        static let translateLyrics = "AMRModTranslateLyrics"
+        static let romanizeLyrics = "AMRModRomanizeLyrics"
         static let cleanAhead = "AMRModCleanAhead"
         static let playClean = "AMRModPlayClean"
         static let byPlace = "AMRModNameByPlace"
@@ -34,6 +36,12 @@ final class ModSettings: ObservableObject {
     }
     @Published var fetchOfflineLyrics: Bool {
         didSet { defaults.set(fetchOfflineLyrics, forKey: Key.fetchOfflineLyrics) }
+    }
+    @Published var translateLyrics: Bool {
+        didSet { defaults.set(translateLyrics, forKey: Key.translateLyrics) }
+    }
+    @Published var romanizeLyrics: Bool {
+        didSet { defaults.set(romanizeLyrics, forKey: Key.romanizeLyrics) }
     }
     @Published var cleanAhead: Bool {
         didSet { defaults.set(cleanAhead, forKey: Key.cleanAhead) }
@@ -161,6 +169,8 @@ final class ModSettings: ObservableObject {
         animatedCovers = defaults.object(forKey: Key.animatedCovers) as? Bool ?? true
         lockScreenLyrics = defaults.bool(forKey: Key.lockScreenLyrics)
         fetchOfflineLyrics = defaults.object(forKey: Key.fetchOfflineLyrics) as? Bool ?? true
+        translateLyrics = defaults.bool(forKey: Key.translateLyrics)
+        romanizeLyrics = defaults.bool(forKey: Key.romanizeLyrics)
         cleanAhead = defaults.object(forKey: Key.cleanAhead) as? Bool ?? true
         playClean = defaults.object(forKey: Key.playClean) as? Bool ?? true
         sessionPlaces = defaults.object(forKey: Key.byPlace) as? Bool ?? true

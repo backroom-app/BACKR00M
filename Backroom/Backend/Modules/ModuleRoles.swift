@@ -8,7 +8,7 @@ enum ModuleRole: String, CaseIterable, Identifiable {
         switch self {
         case .catalog: ["web", "artistBio", "animatedArtwork", "description"]
         case .streaming: ["search"]
-        case .lyrics: ["lyrics"]
+        case .lyrics: ["lyrics", "translate", "romanize"]
         case .trackers: ["tracker"]
         }
     }

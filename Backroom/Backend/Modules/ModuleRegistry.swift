@@ -422,6 +422,23 @@ final class ModuleRegistry: ObservableObject {
         return nil
     }
 
+    func translatedLines(_ lines: [String], to target: String, from source: String?) async -> (lines: [String], from: String?)? {
+        var query: [String: Any] = ["lines": lines, "to": target]
+        if let source { query["from"] = source }
+        return await firstAnswer(lyricsSources.filter { $0.hasCapability("translate") }, method: "translateLines", args: [query]) { reply in
+            guard let answer = reply as? [String: Any], let said = answer["lines"] as? [String] else { return nil }
+            return (said, answer["from"] as? String)
+        }
+    }
+
+    func romanizedLines(_ lines: [String], language: String?) async -> [String]? {
+        var query: [String: Any] = ["lines": lines]
+        if let language { query["language"] = language }
+        return await firstAnswer(lyricsSources.filter { $0.hasCapability("romanize") }, method: "romanizeLines", args: [query]) { reply in
+            (reply as? [String: Any])?["lines"] as? [String]
+        }
+    }
+
     func meanings(_ query: [String: Any]) async -> [[String: Any]] {
         await firstAnswer(lyricsSources, method: "getMeanings", args: [query]) { reply in
             let rows = ModuleEngine.rows(reply)

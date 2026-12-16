@@ -20,7 +20,7 @@ plant() {
   fi
 }
 plant "a capability asked for with no kind in Core" Backroom/Backend/Modules/ModuleRegistry.swift 'catalogModules(with: "description")' 'catalogModules(with: "karaoke")'
-plant "a role capability with no kind in Core" Backroom/Backend/Modules/ModuleRoles.swift 'case .lyrics: ["lyrics"]' 'case .lyrics: ["lyrics", "karaoke"]'
+plant "a role capability with no kind in Core" Backroom/Backend/Modules/ModuleRoles.swift 'case .lyrics: ["lyrics", "translate", "romanize"]' 'case .lyrics: ["lyrics", "translate", "romanize", "karaoke"]'
 plant "an engine that finds capabilities by itself" Backroom/Backend/Modules/ModuleEngine.swift 'ModuleCapability.of { method in' 'capabilities.append("karaoke"); return ModuleCapability.of { method in'
 plant "an engine that checks a type by itself" Backroom/Backend/Modules/ModuleEngine.swift 'if let problem = ModuleKind.typeProblem(' 'if type == "KARAOKE" { throw ModuleError.loadFailed("x") }
         if let problem = ModuleKind.typeProblem('

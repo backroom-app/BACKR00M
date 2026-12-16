@@ -160,6 +160,14 @@ struct BackendSettingsView: View {
                 settingDescription("Show the Speed and Sleep sliders at the top of Now Playing's ••• menu")
             }
             SettingRow {
+                Toggle("Translate Lyrics", isOn: $mod.translateLyrics)
+                settingDescription("Show each lyric line in your iPhone's language under the line. The Lyrics module sends only the lines to Google Translate or MyMemory; languages downloaded for Apple's Translate app are used when they can't answer")
+            }
+            SettingRow {
+                Toggle("Romanize Lyrics", isOn: $mod.romanizeLyrics)
+                settingDescription("Show lyrics written in other alphabets, like Japanese, Korean or Russian, in Latin letters under each line")
+            }
+            SettingRow {
                 Toggle("Fetch lyrics for offline songs", isOn: $mod.fetchOfflineLyrics)
                 settingDescription("Look up lyrics online for downloaded songs. Off keeps only lyrics already saved, attached or in the file")
             }

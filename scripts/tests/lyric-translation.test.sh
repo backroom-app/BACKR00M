@@ -1,0 +1,36 @@
+#!/bin/zsh
+cd "${0:A:h}/../.."
+tmpdir=$(mktemp -d) || exit 1
+trap 'rm -rf "$tmpdir"' EXIT
+fail=0
+check() {
+  local root=$1 f=0
+  local back=$root/Backroom/Backend/Lyrics/LyricTranslation.swift pane=$root/Backroom/Views/Lyrics/LyricsPane.swift
+  local reg=$root/Backroom/Backend/Modules/ModuleRegistry.swift
+  [[ $(grep -c 'LyricLineAlign.answer(' $back) -ge 3 ]] || { print -r -- "every translation or romanization reply (module, on-device, Latin letters) must go through LyricLineAlign.answer, which drops a reply with other lines"; f=1 }
+  grep -qE 'LyricLineAlign\.answer\(reply\?\.lines, to: ask\)' $back || { print -r -- "the module's translation is used without the line check"; f=1 }
+  grep -qE 'await onDevice\(ask\.lines, from: language, to: target\), to: ask\)' $back || { print -r -- "the on-device fallback is used without the line check"; f=1 }
+  grep -q 'LyricLineAlign.ask(texts, only: LyricLineAlign.needsRomanizing)' $back || { print -r -- "romanization must ask only lines that are not in Latin letters"; f=1 }
+  grep -q 'guard translate || romanize else { return nil }' $back || { print -r -- "lyrics must not be sent anywhere while both switches are off"; f=1 }
+  grep -q 'lyricsSources.filter { $0.hasCapability("translate") }, method: "translateLines"' $reg || { print -r -- "translations come from the user's lyrics modules in their order"; f=1 }
+  grep -q 'lyricsSources.filter { $0.hasCapability("romanize") }, method: "romanizeLines"' $reg || { print -r -- "romanizations come from the user's lyrics modules in their order"; f=1 }
+  grep -q 'await LyricTranslation.annotated(shown, for: track)' $pane || { print -r -- "the lyrics pane must add translations after the meanings, on the same copy"; f=1 }
+  grep -q 'if let romanized = line.romanized' $pane || { print -r -- "the lyrics pane does not show romanized lines"; f=1 }
+  return $f
+}
+check . || { print -r -- "FAIL the real tree fails the lyric translation check"; fail=1 }
+plant() {
+  local why=$1 file=$2 from=$3 to=$4
+  rm -rf $tmpdir/tree && mkdir -p $tmpdir/tree && rsync -a --include='*/' --include='*.swift' --exclude='*' Backroom/ $tmpdir/tree/Backroom/
+  python3 -c 'import sys; p,a,b=sys.argv[1:]; s=open(p).read(); assert a in s, a; open(p,"w").write(s.replace(a,b,1))' "$tmpdir/tree/$file" "$from" "$to" || { print -r -- "FAIL plant text gone ($why)"; fail=1; return }
+  check $tmpdir/tree >/dev/null && { print -r -- "FAIL the check passed $why"; fail=1 }
+}
+back=Backroom/Backend/Lyrics/LyricTranslation.swift
+plant "a module reply used without the line check" $back 'LyricLineAlign.answer(reply?.lines, to: ask)' 'reply?.lines'
+plant "the on-device reply used without the line check" $back 'LyricLineAlign.answer(await onDevice(ask.lines, from: language, to: target), to: ask)' 'await onDevice(ask.lines, from: language, to: target)'
+plant "every line sent for romanizing" $back 'LyricLineAlign.ask(texts, only: LyricLineAlign.needsRomanizing)' 'LyricLineAlign.ask(texts)'
+plant "lyrics sent with both switches off" $back 'guard translate || romanize else { return nil }' 'guard true else { return nil }'
+plant "translations from any module" Backroom/Backend/Modules/ModuleRegistry.swift 'lyricsSources.filter { $0.hasCapability("translate") }, method: "translateLines"' 'registry.installed, method: "translateLines"'
+plant "the pane translating the sheet before its meanings" Backroom/Views/Lyrics/LyricsPane.swift 'await LyricTranslation.annotated(shown, for: track)' 'await LyricTranslation.annotated(sheet, for: track)'
+plant "no romanized lines shown" Backroom/Views/Lyrics/LyricsPane.swift 'if let romanized = line.romanized' 'if let romanized = Optional<String>.none'
+exit $fail
