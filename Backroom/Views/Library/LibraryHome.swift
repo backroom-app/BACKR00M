@@ -410,8 +410,8 @@ struct LibrarySongRow: View {
     private static var artistSize: CGFloat { UIFont.preferredFont(forTextStyle: .caption1).pointSize }
 
     var body: some View {
-        HStack(spacing: 12) {
-            ArtworkView(url: song.artworkURL, size: 48)
+        HStack(spacing: Padding.artToText) {
+            ArtworkView(url: song.artworkURL, size: Padding.rowArt)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     FittedMarquee(text: song.displayTitle, size: Self.titleSize, weight: .regular, color: .white, hugs: true)
@@ -424,7 +424,7 @@ struct LibrarySongRow: View {
                 Text(length).font(.caption).foregroundStyle(Palette.secondaryText)
             }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, Padding.rowVertical)
         .contentShape(Rectangle())
     }
 }

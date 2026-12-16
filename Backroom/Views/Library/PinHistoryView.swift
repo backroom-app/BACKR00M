@@ -74,8 +74,8 @@ struct PinHistoryView: View {
             .buttonStyle(.plain)
             .accessibilityLabel(pinned ? "Unpin \(title(pin))" : "Pin \(title(pin))")
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 4)
+        .padding(.horizontal, Padding.rowSide)
+        .padding(.vertical, Padding.rowVertical)
     }
 
     private func toggle(_ pin: LibraryPin, pinned: Bool) {
@@ -97,12 +97,12 @@ struct PinHistoryView: View {
     private func art(_ pin: LibraryPin) -> some View {
         switch pin.kind {
         case .album:
-            ArtworkView(url: album(pin)?.artworkURL, size: 44, cornerRadius: 6)
+            ArtworkView(url: album(pin)?.artworkURL, size: Padding.rowArt, cornerRadius: 6)
         case .playlist:
-            MosaicArtworkView(items: state.playlistSongs(pin.key), size: 44)
+            MosaicArtworkView(items: state.playlistSongs(pin.key), size: Padding.rowArt)
                 .clipShape(RoundedRectangle(cornerRadius: 6))
         case .artist:
-            ArtistPhotoView(name: pin.key, size: 44)
+            ArtistPhotoView(name: pin.key, size: Padding.rowArt)
         }
     }
 

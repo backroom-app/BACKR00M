@@ -497,7 +497,7 @@ struct LocalArtistCatalogView: View {
                     .padding(.top, 15.21)
                     .padding(.bottom, 15.43667)
                     .padding(.leading, 24)
-                    .padding(.trailing, 26.67)
+                    .padding(.trailing, Padding.rowSide)
 
                     Rectangle()
                         .fill(Palette.separator)

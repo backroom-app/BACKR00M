@@ -139,6 +139,10 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 - [ ] (?) Owner to check on phone: Stats > History shows sessions (list, calendar, graph, artist filter) and Library Changes; Resume picks up the same queue, order and spot without reshuffling; deleting a playlist shows Undo and it comes back; a song moved to another playlist undoes in one tap; playlist menu > History shows versions, Restore and Name This Version.
 - [ ] Not built: undo for tag edits, album merges and cover changes; moving more than one song at once.
 
+## Control room (Dec 16, branch claude/focused-clarke-76x3kc)
+- [ ] (?) Owner to check on phone (written on Linux, not compiled): list padding merges from the padding page (https://claude.ai/artifact/RpnXw8Zc4Jj17Xqp6vKPaz). Library Songs, Library Artists, Add to Playlist, Duplicates and History sessions now sit 20 from the sides; Library Artists and Pin History art is 48; 48-art rows (Library Songs, the Songs shelf, artist Top Songs pages, Pin History) get 8 above and below; Add to Playlist's art-to-text gap is 12; the local artist catalog's track rows end 20 from the edge. Values live in `Views/ControlRoom/Padding.swift`.
+- [ ] `Views/ControlRoom/Button.swift`: the five button kinds (primary = accent fill, secondary = glass, destructive = red, floating, split) and `SplitButton` (Play / Shuffle side by side). Nothing uses SplitButton yet; the album page's button wheel stays in Album. Still to come: Font.swift, Color.swift, Exception.swift.
+
 ## Now Playing (port of Apple's code; state in docs/mcui-notes/HANDOFF-2026-11-23.md)
 - [ ] Finish the big unported pieces: scrubber seek/jump, header title, footer, video watcher, main view, mini player content, controller.
 - [ ] Scrubber glow (part of the Apple port).

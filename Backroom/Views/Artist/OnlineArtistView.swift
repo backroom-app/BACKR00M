@@ -363,7 +363,7 @@ struct OnlineArtistView: View {
             )
             .frame(width: 32, height: 44)
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, Padding.rowVertical)
         .contentShape(Rectangle())
     }
 

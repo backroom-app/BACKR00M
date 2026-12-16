@@ -176,6 +176,7 @@ struct LibrarySongsView: View {
                                 Label("Share…", icon: "square.and.arrow.up")
                             }
                         }
+                        .listRowSides()
                         .listRowBackground(Color.clear)
                     }
                 }
@@ -237,8 +238,8 @@ struct LibraryArtistsView: View {
                         NavigationLink {
                             LocalArtistCatalogView(artistName: row.name)
                         } label: {
-                            HStack(spacing: 12) {
-                                ArtistPhotoView(name: row.name, size: 44)
+                            HStack(spacing: Padding.artToText) {
+                                ArtistPhotoView(name: row.name, size: Padding.rowArt)
                                 Text(row.name).foregroundStyle(.white).lineLimit(1)
                                 Spacer(minLength: 8)
                                 Text("\(row.count)")
@@ -249,6 +250,7 @@ struct LibraryArtistsView: View {
                         }
                         .contextMenu { ArtistMenu(name: row.name) }
                         .plainMenuTint()
+                        .listRowPadded()
                         .listRowBackground(Color.clear)
                     }
                 }

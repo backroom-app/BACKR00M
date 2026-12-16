@@ -326,6 +326,7 @@ struct AddToPlaylistSheet: View {
                             } label: {
                                 playlistRow(id)
                             }
+                            .listRowPadded()
                             .contextMenu {
                                 if moveFrom == nil {
                                     Button("Add to Playlist", icon: "text.badge.plus") { add(to: id) }
@@ -399,8 +400,8 @@ struct AddToPlaylistSheet: View {
 
     private func playlistRow(_ id: UUID) -> some View {
         let songs = state.playlistSongs(id.uuidString)
-        return HStack(spacing: 13) {
-            MosaicArtworkView(items: songs, size: 48)
+        return HStack(spacing: Padding.artToText) {
+            MosaicArtworkView(items: songs, size: Padding.rowArt)
                 .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
                 Text(state.playlistNames[id.uuidString] ?? "")

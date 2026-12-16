@@ -116,6 +116,7 @@ struct DuplicateOverview: View {
             List {
                 ForEach(library.groups.flatMap(\.archive), id: \.self) { id in
                     DuplicateCopyRow(id: id)
+                        .listRowPadded()
                 }
             }
             .listStyle(.plain)

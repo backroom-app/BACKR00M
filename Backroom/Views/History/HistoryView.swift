@@ -334,6 +334,7 @@ struct HistorySessionsView: View {
                 resume(header.id)
             }
         }
+        .listRowPadded()
         .listRowBackground(Color.black)
         .deleteSwipeAction(enabled: !isNow) { history.deleteSession(header.id) }
     }
