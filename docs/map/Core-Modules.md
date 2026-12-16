@@ -307,10 +307,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - MiniBarMenu: `Views/NowPlaying/PlaybackMenuContent.swift:270`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:212`
 
-### keep (9 types)
+### keep (8 types)
 
 - Covers: `Backend/Artwork/Covers.swift:184`, `Backend/Artwork/Covers.swift:192`
-- DownloadHandoff: `Core/Downloads/DownloadHandoff.swift:8`
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:42`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:167`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`

@@ -1,16 +1,15 @@
 # Core-Downloads
 
-Folder `Backroom/Core/Downloads`: 8 files, 19 types, 51 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Downloads`: 7 files, 17 types, 46 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Models (2), Core-Shared (1).
 
-Its types are used from: Backend-Library (11), Views-Album (10), Backend-Downloads (5), Views-QueueTab (3), Backend-State (2), Backend-Playback (1), Backend-Tracker (1), Core-SongState (1), Core-Tracker (1).
+Its types are used from: Backend-Library (10), Views-Album (10), Backend-Downloads (5), Views-QueueTab (3), Backend-State (2), Backend-Playback (1), Backend-Tracker (1), Core-SongState (1), Core-Tracker (1).
 
 ## Files
 
 - `Core/Downloads/AlbumDownloadSummary.swift`: AlbumDownloadPhase, AlbumDownloadSummary, AlbumDownloadTap, DownloadedVideos, TrackDownloadStatus
 - `Core/Downloads/DownloadBatchSnapshot.swift`: DownloadBatchSnapshot
-- `Core/Downloads/DownloadHandoff.swift`: DownloadHandoff, DownloadHandoff.Keep
 - `Core/Downloads/DownloadJobSnapshot.swift`: DownloadFailure, DownloadJobRows, DownloadJobRows.Row, DownloadJobSnapshot, DownloadJobSnapshot.Failure
 - `Core/Downloads/DownloadLanes.swift`: DownloadLanes, DownloadLanes.Link
 - `Core/Downloads/DownloadNames.swift`: DownloadNames
@@ -76,26 +75,6 @@ Uses: DownloadJobRows, DownloadJobSnapshot
 Cases: notFound, outOfSpace
 
 - `static func of(domain: String, code: Int) -> DownloadFailure` (Core/Downloads/DownloadJobSnapshot.swift:7)
-
-### DownloadHandoff (enum)
-
-Declared: `Core/Downloads/DownloadHandoff.swift:3`
-
-Used by 1 files: `Backend/Library/DownloadKeepAlive.swift` 5
-
-- `static let permittedSuffix` (Core/Downloads/DownloadHandoff.swift:6)
-- `static func keep(songs: Int, userStarted: Bool) -> Keep` (Core/Downloads/DownloadHandoff.swift:8)
-- `static func identifier(bundle: String, run: UUID) -> String` (Core/Downloads/DownloadHandoff.swift:12)
-- `static func title(label: String) -> String` (Core/Downloads/DownloadHandoff.swift:16)
-- `static func subtitle(done: Int, of total: Int) -> String` (Core/Downloads/DownloadHandoff.swift:20)
-
-### DownloadHandoff.Keep (enum)
-
-Declared: `Core/Downloads/DownloadHandoff.swift:4`
-
-Used by: no other file.
-
-Cases: continuedTask, backgroundTime
 
 ### DownloadJobRows (enum)
 
@@ -249,7 +228,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - DownloadBatchSnapshot: `Core/Downloads/DownloadBatchSnapshot.swift:7`
 - DuplicateFinder: `Core/Duplicates/DuplicateFinder.swift:21`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:549`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:547`
 
 ### failure (5 types)
 
@@ -273,20 +252,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### isDownloading (2 types)
 
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:692`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:690`
 - TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:17`
-
-### keep (9 types)
-
-- Covers: `Backend/Artwork/Covers.swift:184`, `Backend/Artwork/Covers.swift:192`
-- DownloadHandoff: `Core/Downloads/DownloadHandoff.swift:8`
-- DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:42`
-- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:167`
-- ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
-- Lantern: `Backend/Support/Lantern+Device.swift:161`
-- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:164`
-- SilenceScans: `Backend/AudioFiles/SilenceScans.swift:45`
-- TrackerLinks: `Backend/Tracker/TrackerLinks.swift:26`
 
 ### kind (23 types)
 
@@ -431,28 +398,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanRun: `Core/Clean/CleanRun.swift:112`
 - ImportWindow: `Core/Import/ImportWindow.swift:8`
 - SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:156`
-
-### subtitle (19 types)
-
-- AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:515`
-- ApplePageCard: `Core/Search/ArtistPage.swift:5`
-- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:86`
-- ArtistGroupAlbumChoice: `Views/Library/LocalArtistCatalogView.swift:108`
-- ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:16`
-- ArtworkGridTile: `Views/Shared/StatsLook.swift:241`
-- ContentView: `App/ContentView.swift:555`
-- DownloadHandoff: `Core/Downloads/DownloadHandoff.swift:20`
-- GridTile: `Views/Shared/StatsLook.swift:157`
-- LocalArtistSection: `Views/Artist/LocalArtistSections.swift:8`
-- MCUIFrame.Track: `Views/MCUIHost/MCUIFrame.swift:8`
-- OnlineAlbum: `Backend/Search/SearchProvider.swift:72`
-- OnlineArtist: `Backend/Search/SearchProvider.swift:101`
-- OnlinePlaylist: `Backend/Search/ApplePlaylist.swift:8`
-- PictureCardLook: `Views/Shared/PictureCardLooks.swift:9`
-- SettingsArtRow: `Views/Settings/SettingRow.swift:54`
-- SettingsSongRow: `Views/Settings/SettingRow.swift:23`
-- SocialPageTitle: `Views/Social/SocialProfile.swift:691`
-- TrackerRules: `Backend/Tracker/TrackerRules.swift:19`
 
 ### tap (4 types)
 
