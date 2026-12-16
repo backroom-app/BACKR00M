@@ -4,7 +4,7 @@ Folder `Backroom/Backend/Support`: 13 files, 25 types, 161 members (not private)
 
 Uses types from: Backend-Create (6), Backend-SavedData (6), Core-Support (5), Backend-Library (4), Backend-Work (4), Core-Stats (3), Backend-Store (2), Debug (2), Backend-History (1), Core-Shared (1), Core-Store (1).
 
-Its types are used from: App (4), Backend-Library (4), Backend-Create (3), Backend-Search (3), Backend-Store (3), Debug (3), Views-QueueTab (3), Backend-Artwork (2), Backend-LastFM (2), Backend-Playback (2), Backend-SavedData (2), Views-Social (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-Lyrics (1), Backend-Modules (1), Backend-State (1), Views-Album (1), Views-NowPlaying (1).
+Its types are used from: App (4), Backend-Create (4), Backend-Library (4), Backend-Search (3), Backend-Store (3), Debug (3), Views-QueueTab (3), Backend-Artwork (2), Backend-LastFM (2), Backend-Playback (2), Backend-SavedData (2), Views-Social (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-Lyrics (1), Backend-Modules (1), Backend-State (1), Views-Album (1), Views-NowPlaying (1).
 
 ## Files
 
@@ -187,7 +187,7 @@ Used by 4 files: `Backend/Downloads/AutoLibraryDownloader.swift` 1, `Backend/Lib
 
 Declared: `Backend/Support/KeychainStore.swift:5`
 
-Used by 6 files: `Backend/Create/CreateService.swift` 27, `Backend/LastFM/LastFMClient.swift` 9, `Backend/LastFM/LastFMSettings.swift` 4, `Backend/Modules/ModuleEngine.swift` 10, `Backend/Search/SpotifySettings.swift` 2, `Backend/Support/Lantern+Device.swift` 21
+Used by 7 files: `Backend/Create/CreateService+Links.swift` 6, `Backend/Create/CreateService.swift` 21, `Backend/LastFM/LastFMClient.swift` 9, `Backend/LastFM/LastFMSettings.swift` 4, `Backend/Modules/ModuleEngine.swift` 10, `Backend/Search/SpotifySettings.swift` 2, `Backend/Support/Lantern+Device.swift` 21
 
 Uses: AppDataRegistry, CredentialsFile, DatabaseStore, Locked, SavedFile, SavedFiles, SealedPlace
 
@@ -850,7 +850,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:39`
 - CommentMatchMemory: `Core/Comments/CommentMatch.swift:66`
-- CreateService: `Backend/Create/CreateService.swift:327`
+- CreateService: `Backend/Create/CreateService.swift:276`
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:128`
 - Lantern: `Backend/Support/Lantern+Device.swift:209`
 - LibraryWriter: `Backend/State/LibraryState.swift:40`
@@ -1023,7 +1023,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:29`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:1016`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:965`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:54`

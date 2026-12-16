@@ -19,7 +19,7 @@ enum ModuleLoadMark {
     static func mark(_ moduleID: String, in folder: URL = folder) {
         guard ModuleMoves.isSafeID(moduleID) else { return }
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        FileManager.default.createFile(atPath: file(for: moduleID, in: folder).path, contents: Data())
+        _ = FileManager.default.createFile(atPath: file(for: moduleID, in: folder).path, contents: Data())
     }
 
     static func clear(_ moduleID: String, in folder: URL = folder) {

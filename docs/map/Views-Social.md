@@ -1989,7 +1989,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### people (5 types)
 
 - ChatThreads: `Core/Models/ChatThreads.swift:102`
-- CreateService: `Backend/Create/CreateService.swift:787`
+- CreateService: `Backend/Create/CreateService.swift:736`
 - InboxGroup: `Core/Models/InboxGroups.swift:18`
 - InboxNotices: `Core/Models/InboxNotices.swift:79`
 - SocialFaces: `Views/Social/SocialProfile.swift:646`
@@ -2024,7 +2024,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:118`
 - ListeningSession: `Core/History/ListeningSession.swift:41`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:28`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:1015`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:964`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:14`
 - PlaySession: `Core/History/PlaySessions.swift:6`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:23`
@@ -2075,7 +2075,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### recap (5 types)
 
-- PastRecapRow: `Backend/Create/CreateService.swift:1023`
+- PastRecapRow: `Backend/Create/CreateService.swift:972`
 - PictureCardLook: `Views/Shared/PictureCardLooks.swift:37`
 - SocialRecapCard: `Views/Social/SocialInbox.swift:231`
 - SocialRecapReveal: `Views/Social/SocialRecapReveal.swift:21`
@@ -2084,7 +2084,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### report (6 types)
 
 - CommentsService: `Backend/Comments/CommentsService.swift:106`
-- CreateService: `Backend/Create/CreateService.swift:563`, `Backend/Create/CreateService.swift:567`
+- CreateService: `Backend/Create/CreateService.swift:512`, `Backend/Create/CreateService.swift:516`
 - PlainReason: `Core/Playback/PlainReason.swift:12`
 - SavedFiles: `Backend/SavedData/SavedFile.swift:45`
 - SocialReportStore: `Views/Social/SocialReportStore.swift:19`
@@ -2181,7 +2181,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### send (8 types)
 
 - AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:99`
-- CreateService: `Backend/Create/CreateService.swift:838`
+- CreateService: `Backend/Create/CreateService.swift:787`
 - DropUpload: `Core/Create/DropUpload.swift:5`
 - MessageBar: `Views/Shared/MessageBar.swift:6`
 - SocialChats: `Views/Social/SocialChats.swift:32`
@@ -2227,7 +2227,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### sharePlay (2 types)
 
-- CreateService: `Backend/Create/CreateService.swift:877`
+- CreateService: `Backend/Create/CreateService.swift:826`
 - SocialListening: `Views/Social/SocialProfile.swift:355`
 
 ### sign (4 types)
@@ -2345,7 +2345,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:29`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:1016`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:965`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:54`
@@ -2370,7 +2370,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:667`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
-- CreateService: `Backend/Create/CreateService.swift:596`
+- CreateService: `Backend/Create/CreateService.swift:545`
 - CreateService.Drop: `Backend/Create/CreateService.swift:22`
 - DeezerProfile: `Core/Import/ImportBatch.swift:64`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:20`

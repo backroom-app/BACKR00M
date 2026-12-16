@@ -110,7 +110,7 @@ final class CreateService: ObservableObject {
         }
     }
 
-    private var sessionChanges = 0
+    private(set) var sessionChanges = 0
 
     private func persistSession() {
         guard let session else {
@@ -123,7 +123,7 @@ final class CreateService: ObservableObject {
         }
     }
 
-    private struct Keys {
+    struct Keys {
         let session: String
         let email: String
         let password: String
@@ -143,7 +143,7 @@ final class CreateService: ObservableObject {
         }
     }
 
-    private let key: Keys
+    let key: Keys
     private let http: URLSession
     private let isMainAccount: Bool
 
@@ -183,20 +183,6 @@ final class CreateService: ObservableObject {
         noteLinkRequested(for: email)
     }
 
-    static let pkceLinks = false
-
-    private func linkBody(_ body: [String: Any]) -> [String: Any] {
-        guard Self.pkceLinks else { return body }
-        let verifier = PKCE.verifier(from: (0..<32).map { _ in UInt8.random(in: .min ... .max) })
-        KeychainStore.rawSave(verifier, account: key.linkVerifier)
-        return body.merging(["code_challenge": PKCE.challenge(for: verifier), "code_challenge_method": "s256"]) { $1 }
-    }
-
-    private func takeLinkVerifier() -> String? {
-        defer { KeychainStore.rawDelete(account: key.linkVerifier) }
-        return KeychainStore.rawRead(account: key.linkVerifier)
-    }
-
     static let callback = "backroom://auth-callback"
 
     static func isCallback(_ url: URL) -> Bool {
@@ -207,25 +193,8 @@ final class CreateService: ObservableObject {
     private var inboxActorsAvailable = true
     private var chatSongIDsAvailable = true
 
-    private static let brokenLink: Notice = "That sign-in link didn't work. Send a new one."
-    private static let linkRequestLife: TimeInterval = 3600
-
-    func noteLinkRequested(for email: String, at time: Date = Date()) {
-        KeychainStore.rawSave("\(time.timeIntervalSince1970)\n\(email)", account: key.linkRequest)
-    }
-
-    private func takeLinkRequest() -> String? {
-        defer { KeychainStore.rawDelete(account: key.linkRequest) }
-        return pendingLinkRequest()
-    }
-
-    private func pendingLinkRequest() -> String? {
-        guard let raw = KeychainStore.rawRead(account: key.linkRequest) else { return nil }
-        let parts = raw.split(separator: "\n", maxSplits: 1).map(String.init)
-        guard parts.count == 2, let asked = TimeInterval(parts[0]),
-              (0..<Self.linkRequestLife).contains(Date().timeIntervalSince1970 - asked) else { return nil }
-        return parts[1]
-    }
+    static let brokenLink: Notice = "That sign-in link didn't work. Send a new one."
+    static let linkRequestLife: TimeInterval = 3600
 
     @discardableResult
     func handleCallback(_ url: URL) -> Task<Void, Never>? {
@@ -254,26 +223,6 @@ final class CreateService: ObservableObject {
                                    expiresAt: SocialFriends.expiry(fromAccessToken: access) ?? Date(),
                                    email: email)
             if recovery { self.needsNewPassword = true }
-        }
-    }
-
-    private func exchange(code: String?, tokensInLink: Bool, recovery: Bool) -> Task<Void, Never>? {
-        guard let code, !tokensInLink else {
-            callbackError = Self.brokenLink
-            return nil
-        }
-        guard let requested = takeLinkRequest(), let verifier = takeLinkVerifier() else { return nil }
-        let changes = sessionChanges
-        return Task {
-            do {
-                let data = try await self.call("auth/v1/token?grant_type=pkce",
-                                               body: ["auth_code": code, "code_verifier": verifier], auth: false)
-                guard self.session == nil, self.sessionChanges == changes else { return }
-                try self.store(tokenResponse: data, email: requested)
-                if recovery { self.needsNewPassword = true }
-            } catch {
-                self.callbackError = Self.brokenLink
-            }
         }
     }
 
@@ -712,7 +661,7 @@ final class CreateService: ObservableObject {
         try JSONDecoder().decode(T.self, from: try await call(path, method: method, body: body))
     }
 
-    private func call(_ path: String, method: String = "POST", body: Any?,
+    func call(_ path: String, method: String = "POST", body: Any?,
                       auth: Bool = true, extraHeaders: [String: String] = [:],
                       photo: Data? = nil, retried: Bool = false) async throws -> Data {
         if auth, let s = session, s.expiresAt < Date().addingTimeInterval(60) { try await refresh() }
