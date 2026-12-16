@@ -21,3 +21,6 @@ Next, in order
 - P12: Metal shader recovered from default.metallib (exact). Who creates the Mask (0x1006b3ec4, 0x1006b5290, 0x1006a4ae4, 0x1001c14c8) is not ported. Check on device: MDLMesh plane may lie in XZ.
 - P13: P15 uses `.regularExtended`/`.compactExtended` but P7's `MusicNPLayoutType` has `layout0..3`; P31 subclasses a `final` `MusicNPPassthroughView`; P18 button should adopt `MusicNPHitRectInsetting`; P21 route button should adopt `MusicNPRouteButtonConfiguring`; P13 added a placeholder `MusicNPPlayingItemNavigationStyle`.
 - P29: P6 needs optional `controlsViewController`, `mode: Mode` with `.queue(MusicNPNowPlayingViewControllerQueueModeData)` / `.lyrics(...)` / `.regular`, `animationData: MusicNPNowPlayingViewControllerAnimationData?`. Saves the panel under `AMRMusicNPNowPlayingPanel`; P30 saves it under two other keys: pick one. Opacity delay table DAT_101114a40 and two gradient heights are 0 placeholders.
+- P38: lyric line springs confirmed from the binary (on 1/322/24, off 2/300/50). Not ported: TextLayer layout and progress (0x100e6fef4, 0x100e6e6c4, need TextLayer/TextContainer/Word). Still missing for P37: `MusicNPSBSTextContentLayer`, `targetFrame(forScrollState:)`, `startScrolling(with:)`, `animator`.
+
+Wave 2 finished Dec 16. All units but P2, P39 and the P14 frame calculation are written (parse only).
