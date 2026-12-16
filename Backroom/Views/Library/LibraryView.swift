@@ -156,6 +156,9 @@ private struct LibraryTrailingToolbar: ToolbarContent {
 private struct HomeTopBarButtons: View {
     let page: HomePage
     @ObservedObject var chrome: LibraryChromeState
+    #if DEBUG
+    @ObservedObject private var inbox = SocialInboxState.shared
+    #endif
     let open: (HomePage.TopButton) -> Void
 
     var body: some View {
@@ -174,6 +177,9 @@ private struct HomeTopBarButtons: View {
             TopBarButton(systemName: button.symbol(favorites: LibraryState.shared.favorites.count) ?? "",
                          label: button.label, look: .sliding) { open(button) }
         #if DEBUG
+        case .inbox:
+            TopBarButton(systemName: SocialInboxState.shared.open ? "chevron.down" : "chevron.up",
+                         label: button.label, look: .sliding) { open(button) }
         case .findFriends:
             SocialFindButton()
         case .profile:
@@ -332,6 +338,10 @@ struct LibraryView: View {
         switch button {
         case .favorites: showFavorites = true
         case .settings: showSettings = true
+        case .inbox:
+            #if DEBUG
+            SocialInboxState.shared.toggle()
+            #endif
         case .finishEditing, .findFriends, .profile: break
         }
     }

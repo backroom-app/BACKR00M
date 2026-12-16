@@ -14,10 +14,10 @@ struct FloatingCircleTests {
         #expect(HomePage.TopButton.settings.symbol(favorites: 0) == "gearshape", "Library's Settings button is a gear, not •••")
         #expect(HomePage.TopButton.favorites.symbol(favorites: 3) == "star.fill", "the Favorites star is filled with favorites")
         #expect(HomePage.TopButton.favorites.symbol(favorites: 0) == "star", "the Favorites star is an outline with no favorites")
-        #expect(buttons(.social) == [.findFriends, .profile], "Social has the search button and the picture")
+        #expect(buttons(.social) == [.inbox, .findFriends, .profile], "Social has the Inbox arrow, the search button and the picture (owner, Dec 16: the Inbox arrow belongs in the toolbar)")
         #expect(HomePage.TopButton.findFriends.symbol(favorites: 0) == "magnifyingglass", "Social's search button is the magnifying glass")
 
-        let every: [HomePage.TopButton] = [.finishEditing, .favorites, .settings, .findFriends, .profile]
+        let every: [HomePage.TopButton] = [.finishEditing, .favorites, .settings, .inbox, .findFriends, .profile]
         #expect(every.allSatisfy { !($0.symbol(favorites: 5) ?? "").contains("bell") }, "no top-bar button is a bell")
         #expect(every.allSatisfy { !($0.symbol(favorites: 5) ?? "").contains("ellipsis") }, "no top-bar button on the home pages is •••")
 
@@ -27,10 +27,11 @@ struct FloatingCircleTests {
                       "\(page.title)\(editing ? " while editing pins" : ""): its buttons fit the top bar's fixed slots, so the bar never re-lays out the title when the page changes")
             }
         }
-        #expect(Set(HomePage.shown.map { buttons($0).count }).count == 1, "Library and Social have the same number of top-bar buttons, so the bar keeps its layout while swiping")
+        #expect(HomePage.shown.contains { buttons($0).count == HomePage.topBarSlots },
+                "the fixed slots are as wide as the fullest page, no wider, so the cluster keeps one width while swiping")
 
         #expect(buttons(.library, editing: true) == [.finishEditing], "editing pins puts the checkmark in place of the star and gear")
-        #expect(buttons(.social, editing: true) == [.findFriends, .profile], "editing pins changes only Library's buttons")
+        #expect(buttons(.social, editing: true) == [.inbox, .findFriends, .profile], "editing pins changes only Library's buttons")
         #expect(buttons(.social, scrolled: true).isEmpty && buttons(.library, scrolled: true).isEmpty, "scrolled down, the buttons go away with the title")
         #expect(buttons(.library, editing: true, scrolled: true) == [.finishEditing], "the checkmark stays while pins are edited, even scrolled down")
         #expect(buttons(.library, covered: true).isEmpty && buttons(.social, covered: true).isEmpty, "under Search no top-bar button shows")

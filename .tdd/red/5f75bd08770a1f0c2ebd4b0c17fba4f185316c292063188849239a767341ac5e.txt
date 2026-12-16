@@ -1,0 +1,9 @@
+test: scripts/tests/inbox-arrow.test.sh
+time: 2026-12-16T12:44:05Z
+tree: 0f7c8682f9de6e13a4c9cb327e595290b50243e6
+exit: 1
+failure:
+FAIL the Inbox arrow is not drawn in Social's list; it is a top-bar button (owner, Dec 16: it isn't in the toolbar)
+FAIL Social's top bar holds the Inbox arrow first, then search and your picture (HomePage.socialTopButtons)
+FAIL the Inbox arrow is a TopBarButton like the others, up to open Inbox and down to go back
+FAIL tapping the Inbox arrow opens or closes Inbox

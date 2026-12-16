@@ -244,8 +244,6 @@ struct SocialFeed: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                SocialInboxArrow()
-                    .frame(maxWidth: .infinity)
                 if !notes.isEmpty {
                     SocialNotesRow(notes: notes, onTap: { replying = .note($0) })
                 }
@@ -285,18 +283,6 @@ struct SocialFeed: View {
                               time: SocialFriends.ago(started, now: now))
         }
         liveOwner = me
-    }
-}
-
-struct SocialInboxArrow: View {
-    @ObservedObject private var chrome = LibraryChromeState.shared
-
-    var body: some View {
-        PagerArrow(icon: "chevron.up")
-            .opacity(chrome.hidden ? 0 : 1)
-            .animation(.easeOut(duration: HomeScrollFade.seconds), value: chrome.hidden)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
     }
 }
 
