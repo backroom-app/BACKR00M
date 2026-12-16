@@ -141,6 +141,27 @@ public class FixRectReturns extends GhidraScript {
                     w.println(i.getAddress() + "  " + i + extra);
                 }
             }
+            for (Function c : fn.getCalledFunctions(monitor)) {
+                if (!c.getName().startsWith("FUN_") || c.getParentNamespace() == null || !c.getParentNamespace().getName().equals("objc_stub")) continue;
+                InstructionIterator si = currentProgram.getListing().getInstructions(c.getBody(), true);
+                while (si.hasNext()) {
+                    Instruction i = si.next();
+                    for (Reference ref : i.getReferencesFrom()) {
+                        if (!ref.getReferenceType().isData() && !ref.getReferenceType().isRead()) continue;
+                        try {
+                            Address p = toAddr(getLong(ref.getToAddress()) & 0xffffffffffL);
+                            Data d = getDataAt(p);
+                            String sel = d != null && d.getValue() != null ? d.getValue().toString() : null;
+                            if (sel == null) {
+                                StringBuilder b = new StringBuilder();
+                                for (int k = 0; k < 120; k++) { byte ch = getByte(p.add(k)); if (ch == 0) break; b.append((char) ch); }
+                                sel = b.toString();
+                            }
+                            println("selector " + c.getName() + " = " + sel);
+                        } catch (Exception e) { }
+                    }
+                }
+            }
             println("wrote " + out);
         } finally {
             currentProgram.endTransaction(tx, true);
