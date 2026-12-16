@@ -7,15 +7,16 @@ enum BarAccessoryRoom {
 }
 
 extension View {
-    func barAccessory<Accessory: View>(room: BarAccessoryRoom = .none, holds: Bool = false,
+    func barAccessory<Accessory: View>(room: BarAccessoryRoom = .none, centersOnScreen: Bool = false, holds: Bool = false,
                                        @ViewBuilder _ accessory: () -> Accessory) -> some View {
-        modifier(BarAccessory(room: room, holds: holds, accessory: accessory()))
+        modifier(BarAccessory(room: room, holds: holds, centersOnScreen: centersOnScreen, accessory: accessory()))
     }
 }
 
 private struct BarAccessory<Accessory: View>: ViewModifier {
     let room: BarAccessoryRoom
     let holds: Bool
+    let centersOnScreen: Bool
     let accessory: Accessory
     @ObservedObject private var bar = MiniBarFrame.shared
     @State private var page: CGRect = .null
@@ -26,7 +27,11 @@ private struct BarAccessory<Accessory: View>: ViewModifier {
     func body(content: Content) -> some View {
         let lane = BottomStack.lane(live: bar.lane, held: held, holds: holds)
         let insets = page.isNull ? nil : lane.flatMap { BottomStack.insets(lane: $0, page: page) }
-        let placed = insets ?? BottomStack.unplaced
+        let lanePlace = insets ?? BottomStack.unplaced
+        let placed = centersOnScreen && !page.isNull
+            ? BottomStack.centered(lanePlace, page: page,
+                                   screenWidth: UIApplication.shared.appKeyWindow?.bounds.width ?? page.maxX)
+            : lanePlace
         let aboveHome: CGFloat? = insets == nil ? nil : .zero
         let covered = BarCover.shared.covered
         let reserved = steady.room.room(wanted: BottomStack.room(insets: insets, accessoryHeight: height),

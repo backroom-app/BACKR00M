@@ -118,6 +118,13 @@ enum BottomStack {
         return Insets(leading: lane.minX, trailing: page.width - lane.maxX, bottom: page.maxY - lane.maxY)
     }
 
+    static func centered(_ insets: Insets, page: CGRect, screenWidth: CGFloat) -> Insets {
+        let middle = screenWidth / 2 - page.minX
+        let half = min(middle - insets.leading, page.width - insets.trailing - middle)
+        guard half > 0 else { return insets }
+        return Insets(leading: middle - half, trailing: page.width - middle - half, bottom: insets.bottom)
+    }
+
     static let unplacedRoom: CGFloat = Design.Shared.barAccessoryUnplacedRoom
 
     static func room(insets: Insets?, accessoryHeight: CGFloat) -> CGFloat {
