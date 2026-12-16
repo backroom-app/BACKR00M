@@ -235,3 +235,8 @@ Small: reduce-motion queue literal `0x33` in 0x1006ab080 line 184 (confirm regis
 - queue-1/2 (queue-2 partial present): cell provider and supplementary provider bodies, section snapshot building, `didSelectItemAtIndexPath` 0x1002efb04, context menu 0x1002fe560, compositional layout, headers (0x100614354, 0x1005ea030, 0x10060f1f0, 0x10060ea94), interactive movement, drag/drop. Expect no shuffle/repeat UI and no swipe actions. Likely supplies P32-P35 addresses and header/cell constants (artwork top 10, stack -3/-4, footer 1/displayScale).
 - lyrics-1/2 (partial present): `MusicNowPlayingLyricsViewController` viewDidLoad/layout, line highlight spring (mass 1, stiffness 322, damping 24 INFER; unhighlight 2/300/50), `SyncedLyricsViewController` viewDidLoad 0x100ee6c98, per-frame update 0x100ecff70 (30 fps), scroll snap, timestamp label, 0.2/0.25/3.0 s timings. Still missing: lyrics open/close transition (UIViewControllerTransitioningDelegate methods), word-glow drawing.
 - controls-3 (partial present): audio badge state/image helpers, shuffle/repeat symbol helpers, glissando/swipe wiring possibly, `FUN_1001b33e8`, `FUN_1001b4204`, `FUN_1001bb7bc`; may reveal controls-side AnimationData animators (queue/lyrics transition).
+
+## Owner answers (Dec 16)
+- Open/close: copy Music.app's motion on our own container even if it is a stock iOS transition. "Make sure you're right": decode the mini player tap handlers (FUN_1002a7c8c, 1002a1d8c, 1002a1f7c, 1002a7d4c) and PresentationKind.NowPlayingDestination (FUN_10092d950/970) before calling it stock.
+- Artwork: port still and motion artwork together in the first pass.
+- The new MusicNP folder gets the same lint exemptions as the MediaCoreUI port (literal port of Apple's values).
