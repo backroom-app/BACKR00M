@@ -161,7 +161,7 @@ final class PlayHistoryStore: ObservableObject {
             let secs = entry.heardSeconds
             totalSeconds += secs
 
-            let songKey = "\(entry.item.title.lowercased())|\(entry.item.artistName.lowercased()) + PlayArt.apart(entry.item)
+            let songKey = "\(entry.item.title.lowercased())|\(entry.item.artistName.lowercased())" + PlayArt.apart(entry.item)
             songs[songKey, default: Bucket(first: entry.item)].add(entry.item, seconds: secs)
 
             let rawArtist = entry.item.libraryArtist
