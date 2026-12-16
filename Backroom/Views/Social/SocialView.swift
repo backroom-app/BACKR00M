@@ -174,6 +174,7 @@ struct SocialProfileTap: ViewModifier {
     let person: SocialPerson
     var fromChat = false
     var zoomsFromHere = true
+    var anchorID: String?
     @Environment(\.socialPush) private var pagePush
     @Environment(\.socialZoom) private var zoom
     @State private var anchor = "social-tap-" + UUID().uuidString
@@ -186,23 +187,24 @@ struct SocialProfileTap: ViewModifier {
 
     @ViewBuilder private func anchored(_ content: Content) -> some View {
         if zoomsFromHere, let zoom {
-            content.albumZoomAnchor(id: anchor, in: zoom)
+            content.albumZoomAnchor(id: anchorID ?? anchor, in: zoom)
         } else {
             content
         }
     }
 
     private var push: SocialPush {
-        guard zoomsFromHere, let zoom, zoom.canCover else { return pagePush }
-        return SocialPush { [anchor, person] page in
-            zoom.open(id: anchor, title: person.name, page: SocialPageHost(page: page))
+        guard zoomsFromHere || anchorID != nil, let zoom, zoom.canCover else { return pagePush }
+        return SocialPush { [id = anchorID ?? anchor, person] page in
+            zoom.open(id: id, title: person.name, page: SocialPageHost(page: page))
         }
     }
 }
 
 extension View {
-    func opensProfile(_ person: SocialPerson, fromChat: Bool = false, zoomsFromHere: Bool = true) -> some View {
-        modifier(SocialProfileTap(person: person, fromChat: fromChat, zoomsFromHere: zoomsFromHere))
+    func opensProfile(_ person: SocialPerson, fromChat: Bool = false, zoomsFromHere: Bool = true,
+                      anchor: String? = nil) -> some View {
+        modifier(SocialProfileTap(person: person, fromChat: fromChat, zoomsFromHere: zoomsFromHere, anchorID: anchor))
     }
 
     func pushesSocialPagesFromSheet() -> some View {
@@ -336,16 +338,17 @@ struct SocialNotesRow: View {
 
 struct SocialChatRow: View {
     let chat: SocialChatSummary
+    @State private var anchor = "social-chat-" + UUID().uuidString
 
     var body: some View {
         HStack(spacing: Design.Space.l) {
             SocialAvatar(person: chat.person, side: 52)
-                .opensProfile(chat.person)
+                .opensProfile(chat.person, anchor: anchor)
             VStack(alignment: .leading, spacing: Design.Space.xxs) {
                 Text(chat.person.name)
                     .font(.body)
                     .foregroundStyle(.white)
-                    .opensProfile(chat.person, zoomsFromHere: false)
+                    .opensProfile(chat.person, zoomsFromHere: false, anchor: anchor)
                 Text(chat.preview)
                     .font(.subheadline)
                     .foregroundStyle(Palette.secondaryText)
