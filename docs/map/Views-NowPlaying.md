@@ -2062,8 +2062,7 @@ Extended in: `Views/NowPlaying/QueueListView.swift:527`
 
 Extended in: `Views/NowPlaying/SharedGlassController.swift:346`
 
-- `var musicBarCapsuleInWindow: CGRect?` (Views/NowPlaying/SharedGlassController.swift:347)
-- `var musicBarCapsule: UIView?` (Views/NowPlaying/SharedGlassController.swift:351)
+- `var musicBarCapsule: UIView?` (Views/NowPlaying/SharedGlassController.swift:347)
 
 ### View (a system type)
 
@@ -2456,7 +2455,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppleSignInFlag: `Views/Create/CreateView.swift:34`
 - DotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:58`
 - LaunchHooks: `Debug/LaunchHooks.swift:17`
-- MiniBarTipAnchor: `Views/Onboarding/Tips.swift:388`
+- MiniBarTipAnchor: `Views/Onboarding/Tips.swift:401`
 - NativeMiniPlayerAccessory: `Views/NowPlaying/NativeNowPlaying.swift:106`
 - SongComments: `Views/NowPlaying/SongComments.swift:80`, `Views/NowPlaying/SongComments.swift:82`
 - SwipePager: `Views/Shared/SwipePager.swift:22`
@@ -2523,12 +2522,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchRepeat: `Core/Search/SearchRepeat.swift:22`
 - TourController: `Views/Onboarding/Tour.swift:145`
 
-### follow (15 types)
+### follow (14 types)
 
 - AlbumPageCloser: `Views/Album/AlbumPageLink.swift:5`
 - AlbumPageDismissAction: `Views/Album/AlbumPageLink.swift:35`
 - AlbumPageRetirement: `Views/Album/AlbumPageHost.swift:33`
-- BottomStack: `Core/Shared/BottomStack.swift:94`
 - CleanRun: `Core/Clean/CleanRun.swift:118`
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:9`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:84`
@@ -3368,11 +3366,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - SpeedingMark: `Core/History/Speeding.swift:7`
 - TrailFix: `Core/History/TrailFilter.swift:16`
 - TrailPoint: `Core/History/TrailFilter.swift:7`
-
-### spring (2 types)
-
-- BarWatch.Move: `Core/Shared/BarMotion.swift:42`
-- NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:182`
 
 ### state (11 types)
 

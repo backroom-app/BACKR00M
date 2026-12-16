@@ -493,8 +493,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator+NowPlayingInfo.swift:58`
 - SongCover.Shown: `Core/Artwork/SongCover.swift:16`
 
-### room (4 types)
+### room (5 types)
 
+- BottomStack: `Core/Shared/BottomStack.swift:123`
 - BottomStack.ScrollRoom: `Core/Shared/BottomStack.swift:107`
 - FolderTrim: `Core/Artwork/FolderTrim.swift:21`
 - MapBubble: `Core/History/MapBubble.swift:31`

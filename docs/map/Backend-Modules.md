@@ -562,11 +562,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleSearchSection: `Backend/Modules/ModuleSearchFanout.swift:6`
 - ModuleStreamLinks.Source: `Core/Modules/ModuleMoves.swift:144`
 
-### move (7 types)
+### move (6 types)
 
 - AlbumOrder.Slots: `Core/Library/AlbumOrder.swift:232`
 - ArtistSectionStore: `Views/Artist/ArtistShelves.swift:12`
-- BarWatch: `Core/Shared/BarMotion.swift:47`, `Core/Shared/BarMotion.swift:72`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:58`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:62`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:84`

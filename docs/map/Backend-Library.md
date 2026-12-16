@@ -1183,11 +1183,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArchivedSong: `Core/Library/LibraryArchive.swift:31`
 - LibraryScanner.ArchivedAudioFile: `Backend/Library/LibraryScanner.swift:459`
 
-### move (7 types)
+### move (6 types)
 
 - AlbumOrder.Slots: `Core/Library/AlbumOrder.swift:232`
 - ArtistSectionStore: `Views/Artist/ArtistShelves.swift:12`
-- BarWatch: `Core/Shared/BarMotion.swift:47`, `Core/Shared/BarMotion.swift:72`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:58`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:62`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:84`
@@ -1480,7 +1479,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:119`
 - BackroomWatermark: `Views/Shared/BackroomWatermark.swift:6`
 - CoverColors: `Backend/Library/CoverColors.swift:29`
-- PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:14`
+- PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:9`
 
 ### shelf (5 types)
 

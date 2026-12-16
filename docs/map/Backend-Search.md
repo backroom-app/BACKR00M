@@ -1266,10 +1266,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - NetworkLedger: `Core/History/NetworkLedger.swift:23`
 - SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:88`
 
-### motion (4 types)
+### motion (3 types)
 
 - AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:251`
-- BarWatch: `Core/Shared/BarMotion.swift:59`
 - Covers: `Backend/Artwork/Covers.swift:139`
 - Toast: `Views/Shared/Toast.swift:10`
 

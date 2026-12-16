@@ -248,10 +248,13 @@ final class MiniBarFrame: ObservableObject {
     }
     private var watches: [NSKeyValueObservation] = []
     private var watched: [ObjectIdentifier] = []
+    private var watchedLayers: [CALayer] = []
+    private var link: CADisplayLink?
+    private var track = BarTrack()
 
     private func start() {
         watch()
-        update(.system)
+        moved()
     }
 
     private func watch() {
@@ -260,72 +263,75 @@ final class MiniBarFrame: ObservableObject {
         let ids = layers.map(ObjectIdentifier.init)
         guard ids != watched else { return }
         watched = ids
+        watchedLayers = layers
         watches = layers.flatMap { layer in BarWatch.Fact.allCases.map { observe(layer, $0) } }
     }
 
     private func observe(_ layer: CALayer, _ fact: BarWatch.Fact) -> NSKeyValueObservation {
         switch fact {
-        case .position: return layer.observe(\.position) { [weak self] layer, _ in self?.moved(Self.motion(of: layer)) }
-        case .bounds: return layer.observe(\.bounds) { [weak self] layer, _ in self?.moved(Self.motion(of: layer)) }
-        case .transform: return layer.observe(\.transform) { [weak self] layer, _ in self?.moved(Self.motion(of: layer)) }
-        case .opacity: return layer.observe(\.opacity) { [weak self] layer, _ in self?.moved(Self.motion(of: layer)) }
-        case .hidden: return layer.observe(\.isHidden) { [weak self] layer, _ in self?.moved(Self.motion(of: layer)) }
+        case .position: return layer.observe(\.position) { [weak self] _, _ in self?.layerChanged() }
+        case .bounds: return layer.observe(\.bounds) { [weak self] _, _ in self?.layerChanged() }
+        case .transform: return layer.observe(\.transform) { [weak self] _, _ in self?.layerChanged() }
+        case .opacity: return layer.observe(\.opacity) { [weak self] _, _ in self?.layerChanged() }
+        case .hidden: return layer.observe(\.isHidden) { [weak self] _, _ in self?.layerChanged() }
         }
     }
 
-    nonisolated private func moved(_ found: BarMotion?) {
+    nonisolated private func layerChanged() {
         MainActor.assumeIsolated {
             watch()
-            update(BarMotion.following(found, inheritedSeconds: UIView.inheritedAnimationDuration))
+            moved()
         }
     }
 
-    private func update(_ motion: BarMotion) {
+    private func moved() {
+        track = BarTrack()
+        read()
+        guard link == nil else { return }
+        let link = CADisplayLink(target: FrameTick(self), selector: #selector(FrameTick.tick))
+        link.add(to: .main, forMode: .common)
+        self.link = link
+    }
+
+    fileprivate func tick() {
+        let changed = read()
+        let running = watchedLayers.flatMap { $0.animationKeys() ?? [] }
+        guard !track.keepsTicking(animating: running, changed: changed) else { return }
+        link?.invalidate()
+        link = nil
+        let window = bar?.window ?? tabBar?.window
+        memory.see(window.flatMap { BottomStack.rest(bar: frame, tabBar: tabFrame, screen: $0.bounds) })
+        #if DEBUG
+        if let tabBar { Self.logTabParts(tabBar) }
+        TouchLog.log("bottom stack settled bar=\(frame) tab=\(tabFrame) lane=\(lane.map { "\($0.minX)...\($0.maxX) bottom \($0.maxY)" } ?? "nil")")
+        #endif
+    }
+
+    @discardableResult
+    private func read() -> Bool {
         let target = shownBar
-        guard target != frame || tabMoved else { return }
-        withAnimation(BottomStack.follow(motion, placed: lane).map { Self.animation($0) }) {
-            frame = target
-            refreshStack()
-        }
-    }
-
-    private static func animation(_ motion: BarMotion) -> Animation {
-        switch motion {
-        case .system: .smooth
-        case let .spring(mass, stiffness, damping, velocity):
-            .interpolatingSpring(mass: mass, stiffness: stiffness, damping: damping, initialVelocity: velocity)
-        case let .curve(x1, y1, x2, y2, seconds): .timingCurve(x1, y1, x2, y2, duration: seconds)
-        }
-    }
-
-    nonisolated private static func motion(of layer: CALayer) -> BarMotion? {
-        BarWatch.motion(among: (layer.animationKeys() ?? []).compactMap { key in layer.animation(forKey: key).map { move(key, $0) } })
-    }
-
-    nonisolated private static func move(_ key: String, _ animation: CAAnimation) -> BarWatch.Move {
-        let spring = (animation as? CASpringAnimation).map {
-            BarWatch.Move.Spring(mass: Double($0.mass), stiffness: Double($0.stiffness),
-                                 damping: Double($0.damping), velocity: Double($0.initialVelocity))
-        }
-        return BarWatch.move(key: key, spring: spring, points: animation.timingFunction.map(points) ?? [], seconds: animation.duration)
-    }
-
-    nonisolated private static func points(_ timing: CAMediaTimingFunction) -> [[Double]] {
-        (0..<4).map { index in
-            var point: [Float] = [0, 0]
-            timing.getControlPoint(at: index, values: &point)
-            return point.map { Double($0) }
-        }
+        guard target != frame || tabMoved else { return false }
+        frame = target
+        refreshStack()
+        return true
     }
 
     private var shownBar: CGRect {
         guard let bar, bar.window != nil, BottomStack.shows(Self.layers(of: bar)) else { return .null }
-        return BottomStack.barGlass(view: bar.convert(bar.bounds, to: nil), capsule: bar.musicBarCapsuleInWindow).integral
+        return BottomStack.barGlass(view: Self.onScreen(bar), capsule: bar.musicBarCapsule.map(Self.onScreen))
+    }
+
+    private static func onScreen(_ view: UIView) -> CGRect {
+        guard let window = view.window else { return .null }
+        guard let layer = view.layer.presentation(), let screen = window.layer.presentation() else {
+            return view.convert(view.bounds, to: nil)
+        }
+        return layer.convert(layer.bounds, to: screen)
     }
 
     private var tabMoved: Bool {
         guard let tabBar, tabBar.window != nil else { return !tabFrame.isNull }
-        return tabBar.convert(tabBar.bounds, to: nil).integral != tabFrame
+        return Self.onScreen(tabBar) != tabFrame
     }
 
     private func refreshStack() {
@@ -333,7 +339,7 @@ final class MiniBarFrame: ObservableObject {
         var tab = CGRect.null
         var glass = CGRect.null
         if let tabBar, let window, tabBar.window != nil, BottomStack.shows(Self.layers(of: tabBar)) {
-            let shown = tabBar.convert(tabBar.bounds, to: nil).integral
+            let shown = Self.onScreen(tabBar)
             if shown.minY < window.bounds.maxY {
                 tab = shown
                 glass = BottomStack.glass(parts: Self.glassParts(of: tabBar), tabBar: shown)
@@ -341,18 +347,11 @@ final class MiniBarFrame: ObservableObject {
         }
         if tab != tabFrame {
             tabFrame = tab
-            #if DEBUG
-            if let tabBar { Self.logTabParts(tabBar) }
-            #endif
         }
-        memory.see(window.flatMap { BottomStack.rest(bar: frame, tabBar: tab, screen: $0.bounds) })
         let rest = window.flatMap { memory.rest(width: $0.bounds.width) }
         let next = window.flatMap { BottomStack.lane(bar: frame, tabBar: tab, screen: $0.bounds, remembered: rest, tabGlass: glass) }
         if next != lane {
             lane = next
-            #if DEBUG
-            TouchLog.log("bottom stack bar=\(frame) tab=\(tab) gap=\(rest.map { "\($0.gap)" } ?? "nil") lane=\(next.map { "\($0.minX)...\($0.maxX) bottom \($0.maxY)" } ?? "nil")")
-            #endif
         }
     }
 
@@ -360,7 +359,8 @@ final class MiniBarFrame: ObservableObject {
         var layers: [BottomStack.Layer] = []
         var next: UIView? = view
         while let current = next {
-            layers.append(BottomStack.Layer(hidden: current.isHidden, alpha: current.alpha))
+            let shown = current.layer.presentation() ?? current.layer
+            layers.append(BottomStack.Layer(hidden: current.isHidden, alpha: CGFloat(shown.opacity)))
             next = current.superview
         }
         return layers
@@ -369,7 +369,7 @@ final class MiniBarFrame: ObservableObject {
     private static func glassParts(of view: UIView, depth: Int = 0) -> [CGRect] {
         guard depth < 4 else { return [] }
         return view.subviews.filter { !$0.isHidden && $0.alpha > 0.01 }.flatMap { part in
-            [part.convert(part.bounds, to: nil).integral] + glassParts(of: part, depth: depth + 1)
+            [onScreen(part)] + glassParts(of: part, depth: depth + 1)
         }
     }
 
@@ -381,6 +381,19 @@ final class MiniBarFrame: ObservableObject {
         view.subviews.forEach { logTabParts($0, depth: depth + 1) }
     }
     #endif
+}
+
+@MainActor
+private final class FrameTick: NSObject {
+    private weak var owner: MiniBarFrame?
+
+    init(_ owner: MiniBarFrame) {
+        self.owner = owner
+    }
+
+    @objc func tick() {
+        owner?.tick()
+    }
 }
 
 struct MiniBarTipAnchor: View {
