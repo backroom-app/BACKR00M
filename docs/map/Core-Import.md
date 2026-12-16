@@ -1,10 +1,10 @@
 # Core-Import
 
-Folder `Backroom/Core/Import`: 12 files, 31 types, 162 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Import`: 13 files, 33 types, 166 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Search (2), Core-Models (1), Core-Shared (1).
+Uses types from: Core-Search (2), Core-Shared (2), Core-Models (1).
 
-Its types are used from: Backend-Import (28), Views-Settings (10), Backend-Search (4), Core-Create (2), Backend-Create (1), Views-Social (1).
+Its types are used from: Backend-Import (28), Views-Settings (12), Backend-Search (4), Core-Create (2), Backend-Create (1), Views-Shared (1), Views-Social (1).
 
 ## Files
 
@@ -20,6 +20,7 @@ Its types are used from: Backend-Import (28), Views-Settings (10), Backend-Searc
 - `Core/Import/WebSession/SpotifyLibrary.swift`: SpotifyLibrary, SpotifyLibrary.Page, SpotifyLibrary.Playlist
 - `Core/Import/WebSession/TidalLibrary.swift`: TidalLibrary, TidalLibrary.Page, TidalLibrary.Playlist
 - `Core/Import/WebSession/YouTubeMusicLibrary.swift`: YouTubeMusicLibrary, YouTubeMusicLibrary.Page, YouTubeMusicLibrary.Playlist
+- `Core/Import/WebSignIn.swift`: WebImportSite (extension), WebSignIn, WebSignIn.Stop
 
 ## Types
 
@@ -211,7 +212,7 @@ Cases: spotify, appleMusic, youtubeMusic, tidal, deezer, soundcloud
 
 Declared: `Core/Import/LibraryImportFile.swift:10`
 
-Used by 12 files: `Backend/Import/DeezerClient.swift` 4, `Backend/Import/LibraryImporter.swift` 6, `Backend/Import/WebSessionImport/DeezerSession.swift` 4, `Backend/Import/WebSessionImport/SoundCloudSession.swift` 4, `Backend/Import/WebSessionImport/SpotifySession.swift` 4, `Backend/Import/WebSessionImport/TidalSession.swift` 4, `Backend/Import/WebSessionImport/YouTubeMusicSession.swift` 4, `Backend/Search/SpotifyClient.swift` 3, `Core/Import/ImportBatch.swift` 5, `Core/Import/ImportCapture.swift` 1, `Views/Settings/ExportifyImportView.swift` 4, `Views/Settings/ImportLibraryView.swift` 1
+Used by 12 files: `Backend/Import/DeezerClient.swift` 4, `Backend/Import/LibraryImporter.swift` 6, `Backend/Import/WebSessionImport/DeezerSession.swift` 4, `Backend/Import/WebSessionImport/SoundCloudSession.swift` 4, `Backend/Import/WebSessionImport/SpotifySession.swift` 4, `Backend/Import/WebSessionImport/TidalSession.swift` 4, `Backend/Import/WebSessionImport/YouTubeMusicSession.swift` 4, `Backend/Search/SpotifyClient.swift` 3, `Core/Import/ImportBatch.swift` 5, `Core/Import/ImportCapture.swift` 1, `Views/Settings/ExportifyImportView.swift` 7, `Views/Settings/ImportLibraryView.swift` 1
 
 Uses: ArtistCredit, CatalogMerge, ImportMatch, ImportService, ImportedSong, LibraryImportFile, WebImportSite
 
@@ -416,11 +417,11 @@ Uses: ImportedSong
 
 ### WebImportSite (enum)
 
-Declared: `Core/Import/LibraryImportFile.swift:15`; extended: `Core/Import/SpotifyImportProblem.swift:47`
+Declared: `Core/Import/LibraryImportFile.swift:15`; extended: `Core/Import/SpotifyImportProblem.swift:47`, `Core/Import/WebSignIn.swift:43`
 
 Used by 2 files: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift` 3, `Views/Settings/ExportifyImportView.swift` 2
 
-Uses: ArtistCredit, CatalogMerge, ImportMatch, ImportPace, ImportService, ImportedList, ImportedSong, LibraryImportFile, Notice, SpotifyImportProblem
+Uses: ArtistCredit, CatalogMerge, ImportMatch, ImportPace, ImportService, ImportedList, ImportedSong, LibraryImportFile, Notice, SpotifyImportProblem, WebSignIn, WebSignIn.Stop
 
 Cases: exportify, tuneMyMusic, youtubeMusic, spotify, soundcloud, tidal, deezer
 
@@ -430,6 +431,29 @@ Cases: exportify, tuneMyMusic, youtubeMusic, spotify, soundcloud, tidal, deezer
 - `var tip: String?` (Core/Import/LibraryImportFile.swift:43)
 - `var note: String` (Core/Import/LibraryImportFile.swift:47)
 - `var readFailed: Notice` (Core/Import/SpotifyImportProblem.swift:48)
+- `var before: String` (Core/Import/WebSignIn.swift:44)
+
+### WebSignIn (enum)
+
+Declared: `Core/Import/WebSignIn.swift:3`
+
+Used by 1 files: `Views/Settings/ExportifyImportView.swift` 8
+
+Uses: Notice, WebImportSite
+
+- `static func stop(at url: URL?) -> Stop?` (Core/Import/WebSignIn.swift:13)
+- `static func failedToLoad(domain: String, code: Int) -> Bool` (Core/Import/WebSignIn.swift:22)
+- `static func notice(_ stop: Stop, site: WebImportSite) -> Notice` (Core/Import/WebSignIn.swift:28)
+
+### WebSignIn.Stop (enum)
+
+Declared: `Core/Import/WebSignIn.swift:4`
+
+Used by 2 files: `Views/Settings/ExportifyImportView.swift` 4, `Views/Shared/LoadingRingView.swift` 1
+
+Uses: Notice, WebImportSite
+
+Cases: google, facebook, leavesForApp, didNotLoad
 
 ### YouTubeMusicLibrary (enum)
 
@@ -474,7 +498,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### address (4 types)
 
 - ArtistLogo: `Backend/Search/SearchProvider.swift:124`
-- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:137`
+- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:188`
 - PlayedSource: `Core/Playback/PlayedSource.swift:14`
 - WebImportSite: `Core/Import/LibraryImportFile.swift:19`
 
@@ -492,6 +516,12 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - DeezerGateway: `Core/Import/WebSession/DeezerGateway.swift:45`
 - SoundCloudLibrary: `Core/Import/WebSession/SoundCloudLibrary.swift:75`
+
+### before (3 types)
+
+- PlaylistChangeInput: `Core/History/HistoryModels.swift:140`
+- PlaylistEdit: `Core/Library/PlaylistBook.swift:5`
+- WebImportSite: `Core/Import/WebSignIn.swift:44`
 
 ### checked (3 types)
 
@@ -524,6 +554,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:12`
 - SoundCloudLibrary.PlaylistObject: `Core/Import/WebSession/SoundCloudLibrary.swift:21`
 - ZIPDirectory: `Core/Library/ZIPDirectory.swift:24`
+
+### failedToLoad (2 types)
+
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:13`
+- WebSignIn: `Core/Import/WebSignIn.swift:22`
 
 ### favorites (7 types)
 
@@ -651,13 +686,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - TransitionFrameCapture: `Views/NowPlaying/TransitionFrameCapture.swift:93`
 - WebImportSite: `Core/Import/LibraryImportFile.swift:47`
 
-### notice (6 types)
+### notice (7 types)
 
 - CommentNoticeRow: `Views/Social/CommentNoticeRows.swift:40`
 - DownloadPlan: `Core/Downloads/DownloadPlan.swift:38`
 - InboxFriendRow: `Views/Social/InboxNoticeRows.swift:76`
 - PlayFailureReport: `Core/Playback/PlainReason.swift:6`
 - SpotifyImportProblem: `Core/Import/SpotifyImportProblem.swift:29`
+- WebSignIn: `Core/Import/WebSignIn.swift:28`
 - WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:7`
 
 ### of (19 types)
@@ -822,6 +858,18 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportService: `Core/Import/LibraryImportFile.swift:86`
 - TourController: `Views/Onboarding/Tour.swift:102`
 - TrailFilter: `Core/History/TrailFilter.swift:37`
+
+### stop (9 types)
+
+- BackroomController: `Views/MCUIHost/BackroomController.swift:82`
+- BottomChromeTop: `Views/Album/AlbumEditPanel.swift:337`
+- DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:29`
+- DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:269`
+- FlightFramePump: `Views/NowPlaying/FlightVideo.swift:162`
+- FrameDriver: `Views/Shared/SwipePager.swift:367`
+- MusicFolderWatch: `Backend/Library/MusicFolderWatch.swift:21`
+- PageSlideDriver: `Views/Shared/SwipePager.swift:164`
+- WebSignIn: `Core/Import/WebSignIn.swift:13`
 
 ### storeID (3 types)
 
