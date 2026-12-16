@@ -78,3 +78,5 @@ lyrics-romanize	Backroom/Views/Settings/BackendSettingsView.swift	Toggle("Romani
 stats-controls	Backroom/Views/Stats/RadioView.swift	rankedHeader(layout: shownLayout)
 scrobbling	Backroom/Views/Settings/BackendSettingsView.swift	private var lastFMSection
 scrobbling	Backroom/Backend/LastFM/ModuleScrobbles.swift	final class ModuleScrobbles
+connect-agent	Backroom/Views/Settings/ModulesView.swift	ConnectAgentSection()
+community-modules	Backroom/Views/Settings/ModulesView.swift	communityRow(entry)
