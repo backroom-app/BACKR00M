@@ -11,7 +11,7 @@ protocol MusicNPBottomPlayerLifecycleSource: AnyObject {
 }
 
 extension MusicNPBottomPlayerViewController {
-    static var source: MusicNPBottomPlayerLifecycleSource?
+    static var lifecycleSource: MusicNPBottomPlayerLifecycleSource?
 
     // 0x1002a10b0
     func setUpInitialState() {
@@ -54,7 +54,7 @@ extension MusicNPBottomPlayerViewController {
         let routeButton = AVRoutePickerView(frame: .zero)
         self.routeButton = routeButton
         routeButton.prioritizesVideoDevices = false
-        if let tint = Self.source?.transportTintColor {
+        if let tint = Self.lifecycleSource?.transportTintColor {
             routeButton.tintColor = tint
         }
         view.addSubview(routeButton)
@@ -68,7 +68,7 @@ extension MusicNPBottomPlayerViewController {
         playbackCancellationGesture.delegate = self as? UIGestureRecognizerDelegate
         let routeLabel = UILabel()
         self.routeLabel = routeLabel
-        if let font = Self.source?.routeLabelFont {
+        if let font = Self.lifecycleSource?.routeLabelFont {
             routeLabel.font = font
         }
         routeLabel.textColor = .label
@@ -86,7 +86,7 @@ extension MusicNPBottomPlayerViewController {
         shuffleButton.selectedBackgroundColor = .clear
         shuffleButton.dimmedBackgroundColor = .clear
         shuffleButton.addAction(UIAction { _ in
-            Self.source?.player.toggleShuffle()
+            Self.lifecycleSource?.player.toggleShuffle()
         }, for: .touchUpInside)
         view.addSubview(shuffleButton)
         repeatButton.pointerStyleProvider = capsule
@@ -97,7 +97,7 @@ extension MusicNPBottomPlayerViewController {
         repeatButton.selectedBackgroundColor = .clear
         repeatButton.dimmedBackgroundColor = .clear
         repeatButton.addAction(UIAction { _ in
-            guard let player = Self.source?.player else { return }
+            guard let player = Self.lifecycleSource?.player else { return }
             switch player.repeatMode {
             case .off: player.setRepeatMode(.all)
             case .all: player.setRepeatMode(.one)
@@ -108,24 +108,24 @@ extension MusicNPBottomPlayerViewController {
         let reverseButton = makeTransportButton()
         self.reverseButton = reverseButton
         reverseButton.addAction(UIAction { _ in
-            Self.source?.player.skipToPrevious()
+            Self.lifecycleSource?.player.skipToPrevious()
         }, for: .touchUpInside)
         reverseButton.setContentCompressionResistancePriority(UILayoutPriority(752), for: .horizontal)
         view.addSubview(reverseButton)
         let playPauseButton = makeTransportButton()
         self.playPauseButton = playPauseButton
         playPauseButton.addAction(UIAction { _ in
-            Self.source?.player.togglePlayPause()
+            Self.lifecycleSource?.player.togglePlayPause()
         }, for: .touchUpInside)
         playPauseButton.setContentCompressionResistancePriority(UILayoutPriority(752), for: .horizontal)
         view.addSubview(playPauseButton)
         let skipButton = makeTransportButton()
         self.skipButton = skipButton
         skipButton.addAction(UIAction { _ in
-            Self.source?.player.skipToNext()
+            Self.lifecycleSource?.player.skipToNext()
         }, for: .touchUpInside)
         view.addSubview(skipButton)
-        if let player = Self.source?.player {
+        if let player = Self.lifecycleSource?.player {
             player.$currentTrack
                 .receive(on: DispatchQueue.main)
                 .sink { [weak self] track in
@@ -175,7 +175,7 @@ extension MusicNPBottomPlayerViewController {
         button.wantsHihglightIndicator = false
         button.highlightIndicatorView.isHidden = true
         button.clipsToBounds = true
-        if let tint = Self.source?.transportTintColor {
+        if let tint = Self.lifecycleSource?.transportTintColor {
             button.tintColor = tint
         }
         button.highlightIndicatorWidth = 32.0

@@ -427,6 +427,7 @@ extension MusicNPSources {
     static let playerContent = MusicNPPlayerContentSource()
 
     static func installPlayer() {
+        MusicNPBottomPlayerViewController.lifecycleSource = playerBottom
         MusicNPBottomPlayerViewController.source = playerBottom
         MusicNPPalettePresentation.shared.source = playerPalette
         MusicNPBackgroundHooks.source = playerBackground

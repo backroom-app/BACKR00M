@@ -125,7 +125,7 @@ class MusicNPNowPlayingContentView: UIView {
     var playerPath: AnyObject?
     var deferArtworkUpdates: Bool = false
 
-    var source: any MusicNPNowPlayingContentSource = MusicNPNowPlayingContentDefaultSource.shared
+    var source: any MusicNPNowPlayingContentSource = MusicNPSources.playerContent
 
     private static let log = Logger(subsystem: "com.apple.Music", category: "NowPlayingContentView")
 
