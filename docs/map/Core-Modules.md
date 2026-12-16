@@ -278,7 +278,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:157`
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:292`
-- Lantern: `Backend/Support/Lantern+Device.swift:189`
+- Lantern: `Backend/Support/Lantern+Device.swift:190`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:342`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:73`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:177`
@@ -315,7 +315,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:42`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:167`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
-- Lantern: `Backend/Support/Lantern+Device.swift:161`
+- Lantern: `Backend/Support/Lantern+Device.swift:162`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:164`
 - QueueScrollAnchor: `Core/Playback/QueueScrollAnchor.swift:4`
 - SilenceScans: `Backend/AudioFiles/SilenceScans.swift:45`

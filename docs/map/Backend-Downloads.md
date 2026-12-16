@@ -150,7 +150,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:157`
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:292`
-- Lantern: `Backend/Support/Lantern+Device.swift:189`
+- Lantern: `Backend/Support/Lantern+Device.swift:190`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:342`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:73`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:177`

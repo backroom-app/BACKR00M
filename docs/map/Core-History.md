@@ -1233,10 +1233,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:151`
 - TourStep: `Views/Onboarding/Tour.swift:52`
 
-### active (3 types)
+### active (5 types)
 
 - AlbumOpenClock: `Views/Album/AlbumZoomPush.swift:11`
+- Lantern.Plan: `Backend/Support/LanternPlan.swift:20`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:69`
+- PlanState: `Core/Support/PlanState.swift:20`
 - SessionTracker: `Core/History/ListeningSession.swift:105`
 
 ### add (9 types)
@@ -2080,7 +2082,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:118`
 - ListeningSession: `Core/History/ListeningSession.swift:41`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:28`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:943`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:960`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:14`
 - PlaySession: `Core/History/PlaySessions.swift:6`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:23`
@@ -2108,8 +2110,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - OverpassRoads: `Core/History/RoadLimits.swift:47`
 - RoadPacks: `Backend/History/RoadPacks.swift:44`
 
-### purpose (3 types)
+### purpose (4 types)
 
+- AppAttestRequest: `Core/Support/AppAttestRequest.swift:22`
 - NetworkHost: `Core/History/NetworkLedger.swift:14`
 - NetworkVisit: `Core/History/NetworkLedger.swift:5`
 - RoadPacks: `Backend/History/RoadPacks.swift:31`
@@ -2333,13 +2336,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportBatch: `Core/Import/ImportBatch.swift:21`
 - OperationText: `Core/History/OperationText.swift:8`
 
-### source (7 types)
+### source (8 types)
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:14`
 - AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:15`
 - ImageKey: `Backend/Artwork/ImageStore.swift:41`
 - Lyrics: `Core/Models/MusicModels.swift:175`
 - MediaItem: `Core/Models/MusicModels.swift:30`
+- PlanState: `Core/Support/PlanState.swift:15`
 - RoadManifest: `Core/History/RoadPack.swift:70`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:53`
 
@@ -2434,7 +2438,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:29`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:944`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:961`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:54`
@@ -2489,8 +2493,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryOperation: `Core/History/HistoryModels.swift:98`
 - PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:6`
 
-### version (18 types)
+### version (19 types)
 
+- AppAttestRequest: `Core/Support/AppAttestRequest.swift:4`
 - CoverColors: `Backend/Library/CoverColors.swift:14`
 - DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:59`
 - HistorySchema: `Core/History/HistoryModels.swift:4`

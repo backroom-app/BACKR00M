@@ -335,11 +335,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - TouchLog: `Debug/TouchLog.swift:35`
 - TransitionFrameCapture: `Views/NowPlaying/TransitionFrameCapture.swift:59`
 
-### checked (3 types)
+### checked (4 types)
 
 - CleanText: `Core/Clean/CleanRun.swift:174`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:17`
 - ImportPace: `Core/Import/ImportPace.swift:10`
+- PlanState: `Core/Support/PlanState.swift:16`
 
 ### clear (6 types)
 
@@ -435,7 +436,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### fades (3 types)
 
-- CleanMapRow: `Backend/Create/CreateService.swift:907`
+- CleanMapRow: `Backend/Create/CreateService.swift:924`
 - CleanPlan: `Core/Clean/CleanPlan.swift:31`
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:6`
 
@@ -587,10 +588,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanPrintCompare: `Core/Clean/CleanPrint.swift:61`
 - RecordingPick: `Core/Search/CatalogIdentity.swift:269`
 
-### level (2 types)
+### level (4 types)
 
 - CleanPrint: `Core/Clean/CleanPrint.swift:13`
 - LoudnessBars: `Backend/Playback/SongLoudness.swift:8`
+- PlanState: `Core/Support/PlanState.swift:12`
+- PlanState.Held: `Core/Support/PlanState.swift:48`
 
 ### merged (3 types)
 
@@ -666,11 +669,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayOrigin: `Backend/Playback/StartPlayback.swift:74`
 - SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:156`
 
-### state (11 types)
+### state (12 types)
 
 - CleanRun: `Core/Clean/CleanRun.swift:116`
 - FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:2`
 - HistoryStore: `Backend/History/HistoryStore.swift:198`
+- Lantern.Plan: `Backend/Support/LanternPlan.swift:10`
 - LockScreenSync: `Core/Playback/LockScreenSync.swift:16`
 - NativeMorph: `Views/NowPlaying/NativeNowPlaying.swift:26`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:291`
@@ -694,8 +698,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanRun: `Core/Clean/CleanRun.swift:105`
 - CleanText: `Core/Clean/CleanRun.swift:178`
 
-### version (18 types)
+### version (19 types)
 
+- AppAttestRequest: `Core/Support/AppAttestRequest.swift:4`
 - CoverColors: `Backend/Library/CoverColors.swift:14`
 - DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:59`
 - HistorySchema: `Core/History/HistoryModels.swift:4`
@@ -731,7 +736,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### wordCount (3 types)
 
-- CleanMapRow: `Backend/Create/CreateService.swift:908`
+- CleanMapRow: `Backend/Create/CreateService.swift:925`
 - CleanPlan: `Core/Clean/CleanPlan.swift:32`
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:7`
 

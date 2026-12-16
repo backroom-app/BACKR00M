@@ -29,7 +29,7 @@ declare
                                     'public.community_lyrics_get(text,text,text,integer)', 'public.community_lyrics_put(text,text,text,integer,boolean,text)',
                                     'public.friends_on_repeat()',
                                     'public.my_friend_code()', 'public.reset_friend_code()', 'public.friend_code_lookup(text)',
-                                    'public.autoplay_share_pairs(jsonb)', 'public.autoplay_played_after(text)', 'public.pro_status()'];
+                                    'public.autoplay_share_pairs(jsonb)', 'public.autoplay_played_after(text)', 'public.lantern_status()'];
   server_only text[] := array['public.entitlements', 'public.payments', 'public.expenses', 'public.account_closing', 'public.recaps',
                               'public.school_weeks', 'public.school_tracks', 'public.school_listeners', 'social_private.friend_request_log',
                               'public.apple_transactions', 'public.apple_notices', 'public.lantern_devices', 'public.clean_maps', 'public.clean_map_votes',

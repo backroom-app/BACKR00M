@@ -514,10 +514,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - InboxNoticeRow: `Core/Models/InboxNotices.swift:19`
 - UserPlaylist: `Core/Library/UserPlaylist.swift:7`
 
-### date (3 types)
+### date (4 types)
 
 - CommentAge: `Core/Comments/CommentWire.swift:194`
 - FolderTrim.Entry: `Core/Artwork/FolderTrim.swift:7`
+- PlanState: `Core/Support/PlanState.swift:38`
 - SocialFriends: `Backend/Create/SocialFriends.swift:98`
 
 ### displayName (4 types)
@@ -628,7 +629,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### lengthMs (5 types)
 
-- CleanMapRow: `Backend/Create/CreateService.swift:905`
+- CleanMapRow: `Backend/Create/CreateService.swift:922`
 - CommentRecording: `Core/Comments/CommentVersions.swift:6`
 - CommentVersion: `Core/Comments/CommentVersions.swift:20`
 - PendingComment.NewSong: `Core/Comments/CommentWire.swift:218`
@@ -781,9 +782,9 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:39`
 - CommentMatchMemory: `Core/Comments/CommentMatch.swift:66`
-- CreateService: `Backend/Create/CreateService.swift:276`
+- CreateService: `Backend/Create/CreateService.swift:277`
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:128`
-- Lantern: `Backend/Support/Lantern+Device.swift:209`
+- Lantern: `Backend/Support/Lantern+Device.swift:210`
 - LibraryWriter: `Backend/State/LibraryState.swift:40`
 - WeeklyRecapNotifier: `Backend/Support/WeeklyRecapNotifier.swift:12`
 

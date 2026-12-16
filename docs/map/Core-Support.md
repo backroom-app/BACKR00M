@@ -1,16 +1,18 @@
 # Core-Support
 
-Folder `Backroom/Core/Support`: 7 files, 17 types, 46 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Support`: 9 files, 24 types, 83 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Library (1).
+Uses types from: Core-Library (1), Core-Shared (1).
 
-Its types are used from: Backend-Playback (8), Backend-Search (7), Backend-Artwork (6), Debug (6), Backend-Support (5), Backend-Modules (3), Views-Artist (3), Views-Social (3), App (1), Backend-Downloads (1), Backend-State (1), Backend-Tracker (1), Core-Search (1), Core-Tracker (1), Views-Search (1), Views-Shared (1), Views-Stats (1).
+Its types are used from: Backend-Support (10), Backend-Playback (8), Backend-Search (7), Backend-Artwork (6), Debug (6), Backend-Modules (3), Views-Artist (3), Views-Social (3), App (1), Backend-Create (1), Backend-Downloads (1), Backend-State (1), Backend-Store (1), Backend-Tracker (1), Core-Search (1), Core-Shared (1), Core-Tracker (1), Views-Search (1), Views-Shared (1), Views-Stats (1).
 
 ## Files
 
 - `Core/Support/ActivityItem.swift`: ActivityItem, ActivityItem.Key, ActivityKind, ActivitySubject
 - `Core/Support/AddressCheck.swift`: AddressCheck
+- `Core/Support/AppAttestRequest.swift`: AppAttestRequest, AppAttestRequest.Answer, AppAttestRequest.Challenge
 - `Core/Support/NamedScreen.swift`: NamedScreen, ScreenAction, ScreenCondition, ScreenMark, ScreenRoute, ScreenSettle, ScreenSettle.Answer, ScreenSettle.Tick
+- `Core/Support/PlanState.swift`: PlanState, PlanState.Held, PlanState.Level, PlanState.Source
 - `Core/Support/PushRules.swift`: PushRules
 - `Core/Support/SafeLog.swift`: SafeLog
 - `Core/Support/SwipeMeasure.swift`: SwipeMeasure
@@ -78,6 +80,56 @@ Used by 16 files: `Backend/Artwork/AnimatedArtworkService.swift` 2, `Backend/Art
 - `static func isFile(_ url: URL, inside folder: URL) -> Bool` (Core/Support/AddressCheck.swift:19)
 - `static func isStoreID(_ id: String) -> Bool` (Core/Support/AddressCheck.swift:26)
 
+### AppAttestRequest (enum)
+
+Declared: `Core/Support/AppAttestRequest.swift:3`
+
+Used by 2 files: `Backend/Create/CreateService.swift` 2, `Backend/Support/AppAttest.swift` 15
+
+Uses: Hashing
+
+- `static let version` (Core/Support/AppAttestRequest.swift:4)
+- `static let keyHeader` (Core/Support/AppAttestRequest.swift:5)
+- `static let challengeHeader` (Core/Support/AppAttestRequest.swift:6)
+- `static let assertionHeader` (Core/Support/AppAttestRequest.swift:7)
+- `static let devHeader` (Core/Support/AppAttestRequest.swift:8)
+- `static let functionPath` (Core/Support/AppAttestRequest.swift:9)
+- `static let mostChallenges` (Core/Support/AppAttestRequest.swift:10)
+- `static let challengeLife: TimeInterval` (Core/Support/AppAttestRequest.swift:11)
+- `static let challengeMargin: TimeInterval` (Core/Support/AppAttestRequest.swift:12)
+- `static let quietAfterFailure: TimeInterval` (Core/Support/AppAttestRequest.swift:13)
+- `static func mayAsk(lastFailure: Date?, now: Date) -> Bool` (Core/Support/AppAttestRequest.swift:15)
+- `static let functionPrefix` (Core/Support/AppAttestRequest.swift:20)
+- `static func purpose(forPath path: String, gated: Set<String>) -> String?` (Core/Support/AppAttestRequest.swift:22)
+- `static func validChallenge(_ text: String) -> Bool` (Core/Support/AppAttestRequest.swift:28)
+- `static func attestClientData(challenge: String) -> Data` (Core/Support/AppAttestRequest.swift:34)
+- `static func assertClientData(purpose: String, challenge: String, body: Data) -> Data` (Core/Support/AppAttestRequest.swift:38)
+- `static func clientDataHash(_ clientData: Data) -> Data` (Core/Support/AppAttestRequest.swift:42)
+- `static func answer(status: Int, body: Data) -> Answer?` (Core/Support/AppAttestRequest.swift:50)
+- `static func challenges(from body: Data, at now: Date) -> [Challenge]` (Core/Support/AppAttestRequest.swift:62)
+- `static func usable(_ pool: [Challenge], at now: Date) -> [Challenge]` (Core/Support/AppAttestRequest.swift:70)
+
+### AppAttestRequest.Answer (enum)
+
+Declared: `Core/Support/AppAttestRequest.swift:46`
+
+Used by: not traced (another type has the same name).
+
+Uses: AppAttestRequest.Challenge, Hashing
+
+Cases: register, retry, required
+
+### AppAttestRequest.Challenge (struct)
+
+Declared: `Core/Support/AppAttestRequest.swift:57`
+
+Used by 1 files: `Backend/Support/AppAttest.swift` 1
+
+Uses: Hashing
+
+- `let text: String` (Core/Support/AppAttestRequest.swift:58)
+- `let until: Date` (Core/Support/AppAttestRequest.swift:59)
+
 ### NamedScreen (enum)
 
 Declared: `Core/Support/NamedScreen.swift:6`
@@ -96,6 +148,57 @@ Cases: terms, libraryEmpty, social, settings, inbox
 - `static func requested(in arguments: [String], flag: String) -> NamedScreen?` (Core/Support/NamedScreen.swift:63)
 - `static func readyLine(name: String, top: Double, scale: Double) -> String` (Core/Support/NamedScreen.swift:68)
 - `static func failLine(name: String, reason: String, facts: String) -> String` (Core/Support/NamedScreen.swift:72)
+
+### PlanState (struct)
+
+Declared: `Core/Support/PlanState.swift:3`
+
+Used by 1 files: `Backend/Support/LanternPlan.swift` 11
+
+- `let level: Level` (Core/Support/PlanState.swift:12)
+- `let until: Date?` (Core/Support/PlanState.swift:13)
+- `let sandbox: Bool` (Core/Support/PlanState.swift:14)
+- `let source: Source` (Core/Support/PlanState.swift:15)
+- `let checked: Date?` (Core/Support/PlanState.swift:16)
+- `static let unknown` (Core/Support/PlanState.swift:18)
+- `func active(at now: Date) -> Bool` (Core/Support/PlanState.swift:20)
+- `static func fromServer(_ body: Data, at now: Date) -> PlanState?` (Core/Support/PlanState.swift:28)
+- `static func date(_ text: String) -> Date?` (Core/Support/PlanState.swift:38)
+- `static func fromStore(_ held: [Held], at now: Date) -> PlanState?` (Core/Support/PlanState.swift:54)
+- `static func resolve(server: PlanState?, held: [Held], now: Date) -> PlanState` (Core/Support/PlanState.swift:64)
+
+### PlanState.Held (struct)
+
+Declared: `Core/Support/PlanState.swift:47`
+
+Used by 3 files: `Backend/Store/Cache.swift` 3, `Backend/Support/LanternPlan.swift` 3, `Core/Shared/ClipHold.swift` 3
+
+Uses: PlanState.Level
+
+- `let level: Level` (Core/Support/PlanState.swift:48)
+- `let since: Date` (Core/Support/PlanState.swift:49)
+- `let ends: Date?` (Core/Support/PlanState.swift:50)
+- `let refunded: Bool` (Core/Support/PlanState.swift:51)
+
+### PlanState.Level (enum)
+
+Declared: `Core/Support/PlanState.swift:4`
+
+Used by 1 files: `Backend/Support/LanternPlan.swift` 1
+
+Uses: PlanState.Held
+
+Cases: none, dated, lasting
+
+### PlanState.Source (enum)
+
+Declared: `Core/Support/PlanState.swift:8`
+
+Used by: not traced (another type has the same name).
+
+Uses: PlanState.Held, PlanState.Level
+
+Cases: server, storeKit, unknown
 
 ### PushRules (enum)
 
@@ -235,10 +338,33 @@ Extended in: `Core/Support/TagText.swift:19`
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
+### active (5 types)
+
+- AlbumOpenClock: `Views/Album/AlbumZoomPush.swift:11`
+- Lantern.Plan: `Backend/Support/LanternPlan.swift:20`
+- ModuleRoles: `Backend/Modules/ModuleRoles.swift:69`
+- PlanState: `Core/Support/PlanState.swift:20`
+- SessionTracker: `Core/History/ListeningSession.swift:105`
+
+### answer (5 types)
+
+- AppAttestRequest: `Core/Support/AppAttestRequest.swift:50`
+- ArtistPhotos: `Backend/Search/ArtistPhotos.swift:130`
+- BoundedFetch: `Backend/Support/BoundedFetch.swift:14`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:19`
+- Store: `Backend/Store/Cache.swift:123`
+
 ### changed (2 types)
 
 - PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:113`
 - ScreenSettle.Tick: `Core/Support/NamedScreen.swift:112`
+
+### checked (4 types)
+
+- CleanText: `Core/Clean/CleanRun.swift:174`
+- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:17`
+- ImportPace: `Core/Import/ImportPace.swift:10`
+- PlanState: `Core/Support/PlanState.swift:16`
 
 ### count (21 types)
 
@@ -264,6 +390,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - SwipePager: `Views/Shared/SwipePager.swift:19`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:90`
 
+### date (4 types)
+
+- CommentAge: `Core/Comments/CommentWire.swift:194`
+- FolderTrim.Entry: `Core/Artwork/FolderTrim.swift:7`
+- PlanState: `Core/Support/PlanState.swift:38`
+- SocialFriends: `Backend/Create/SocialFriends.swift:98`
+
 ### detail (13 types)
 
 - ActivityItem: `Core/Support/ActivityItem.swift:34`
@@ -279,6 +412,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongCommentMatchPicker: `Views/NowPlaying/SongCommentsViews.swift:231`
 - StatsRow: `Views/Shared/StatsLook.swift:66`
 - WeeklyRecapData.Sign: `Core/Stats/WeeklyRecapData.swift:26`
+
+### ends (2 types)
+
+- PlanState.Held: `Core/Support/PlanState.swift:50`
+- Toast.Item: `Views/Shared/Toast.swift:23`
 
 ### error (4 types)
 
@@ -343,6 +481,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - TrackJumpPage: `Views/NowPlaying/TrackDestination.swift:84`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:74`
 
+### level (4 types)
+
+- CleanPrint: `Core/Clean/CleanPrint.swift:13`
+- LoudnessBars: `Backend/Playback/SongLoudness.swift:8`
+- PlanState: `Core/Support/PlanState.swift:12`
+- PlanState.Held: `Core/Support/PlanState.swift:48`
+
 ### limit (13 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:17`
@@ -387,15 +532,47 @@ Names declared here that other types declare too. Check whether one of them alre
 - TourController: `Views/Onboarding/Tour.swift:135`
 - YouTubeMusicLibrary.Page: `Core/Import/WebSession/YouTubeMusicLibrary.swift:11`
 
+### purpose (4 types)
+
+- AppAttestRequest: `Core/Support/AppAttestRequest.swift:22`
+- NetworkHost: `Core/History/NetworkLedger.swift:14`
+- NetworkVisit: `Core/History/NetworkLedger.swift:5`
+- RoadPacks: `Backend/History/RoadPacks.swift:31`
+
+### resolve (5 types)
+
+- AlbumArtistTarget: `Core/Search/CatalogIdentity.swift:111`
+- AlbumLookup: `Core/Library/AlbumLookup.swift:4`
+- LibraryState: `Backend/State/LibraryState.swift:273`
+- LockScreenSlot: `Backend/Artwork/LockScreenSlot.swift:7`
+- PlanState: `Core/Support/PlanState.swift:64`
+
 ### route (2 types)
 
 - NamedScreen: `Core/Support/NamedScreen.swift:33`
 - ScreenSettle: `Core/Support/NamedScreen.swift:131`
 
-### sandbox (2 types)
+### sandbox (3 types)
 
+- PlanState: `Core/Support/PlanState.swift:14`
 - PushDevices: `Backend/Support/PushDevices.swift:9`
 - PushRules: `Core/Support/PushRules.swift:19`
+
+### since (2 types)
+
+- PlanState.Held: `Core/Support/PlanState.swift:49`
+- StallWatch: `Core/Playback/StallWatch.swift:14`
+
+### source (8 types)
+
+- ArtworkCache: `Backend/Artwork/ArtworkCache.swift:14`
+- AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:15`
+- ImageKey: `Backend/Artwork/ImageStore.swift:41`
+- Lyrics: `Core/Models/MusicModels.swift:175`
+- MediaItem: `Core/Models/MusicModels.swift:30`
+- PlanState: `Core/Support/PlanState.swift:15`
+- RoadManifest: `Core/History/RoadPack.swift:70`
+- SocialSongFind: `Core/Create/SocialSongFind.swift:53`
 
 ### step (4 types)
 
@@ -437,7 +614,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:29`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:944`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:961`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:54`
@@ -449,3 +626,35 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongComment: `Views/NowPlaying/SongComments.swift:12`
 - SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:88`
 - SongCommentMoment: `Views/NowPlaying/SongComments.swift:60`
+
+### until (2 types)
+
+- AppAttestRequest.Challenge: `Core/Support/AppAttestRequest.swift:59`
+- PlanState: `Core/Support/PlanState.swift:13`
+
+### usable (2 types)
+
+- AppAttestRequest: `Core/Support/AppAttestRequest.swift:70`
+- SongLength: `Core/Shared/SongLength.swift:6`
+
+### version (19 types)
+
+- AppAttestRequest: `Core/Support/AppAttestRequest.swift:4`
+- CoverColors: `Backend/Library/CoverColors.swift:14`
+- DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:59`
+- HistorySchema: `Core/History/HistoryModels.swift:4`
+- LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:4`
+- LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:14`
+- LibraryState: `Backend/State/LibraryState.swift:289`
+- LocalArtistSections: `Views/Artist/LocalArtistSections.swift:24`
+- LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:15`
+- ModuleInfo: `Backend/Modules/ModuleModels.swift:37`
+- PlaylistHistoryModel: `Core/History/PlaylistHistoryModel.swift:43`
+- RoadPack: `Core/History/RoadPack.swift:11`
+- RoadPacks: `Backend/History/RoadPacks.swift:46`
+- ScanDiff.Row: `Core/Library/ScanDiff.swift:6`
+- SongComment: `Views/NowPlaying/SongComments.swift:11`
+- SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:478`
+- StorePolicy: `Backend/Store/Cache.swift:13`
+- TrailStore: `Backend/History/TrailStore.swift:10`
+- WorkSafeWords: `Core/Clean/WorkSafeWords.swift:4`

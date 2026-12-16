@@ -716,7 +716,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:157`
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:292`
-- Lantern: `Backend/Support/Lantern+Device.swift:189`
+- Lantern: `Backend/Support/Lantern+Device.swift:190`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:342`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:73`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:177`
@@ -779,7 +779,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:42`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:167`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
-- Lantern: `Backend/Support/Lantern+Device.swift:161`
+- Lantern: `Backend/Support/Lantern+Device.swift:162`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:164`
 - QueueScrollAnchor: `Core/Playback/QueueScrollAnchor.swift:4`
 - SilenceScans: `Backend/AudioFiles/SilenceScans.swift:45`
@@ -892,7 +892,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CoverPicture: `Backend/Artwork/Covers.swift:6`
 - ImageResult: `Backend/Artwork/ImageStore.swift:80`
-- PastRecapRow: `Backend/Create/CreateService.swift:949`
+- PastRecapRow: `Backend/Create/CreateService.swift:966`
 
 ### pixels (5 types)
 
@@ -931,9 +931,9 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:39`
 - CommentMatchMemory: `Core/Comments/CommentMatch.swift:66`
-- CreateService: `Backend/Create/CreateService.swift:276`
+- CreateService: `Backend/Create/CreateService.swift:277`
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:128`
-- Lantern: `Backend/Support/Lantern+Device.swift:209`
+- Lantern: `Backend/Support/Lantern+Device.swift:210`
 - LibraryWriter: `Backend/State/LibraryState.swift:40`
 - WeeklyRecapNotifier: `Backend/Support/WeeklyRecapNotifier.swift:12`
 
@@ -961,12 +961,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricVideoRenderer: `Backend/Artwork/LyricVideoRenderer.swift:22`
 - NowPlayingArtwork: `Backend/Artwork/NowPlayingArtwork.swift:26`
 
-### resolve (4 types)
+### resolve (5 types)
 
 - AlbumArtistTarget: `Core/Search/CatalogIdentity.swift:111`
 - AlbumLookup: `Core/Library/AlbumLookup.swift:4`
 - LibraryState: `Backend/State/LibraryState.swift:273`
 - LockScreenSlot: `Backend/Artwork/LockScreenSlot.swift:7`
+- PlanState: `Core/Support/PlanState.swift:64`
 
 ### rows (22 types)
 
@@ -1036,13 +1037,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - StorageBreakdown.Row: `Backend/Support/StorageBreakdown.swift:29`
 - ZIPDirectory.Entry: `Core/Library/ZIPDirectory.swift:8`
 
-### source (7 types)
+### source (8 types)
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:14`
 - AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:15`
 - ImageKey: `Backend/Artwork/ImageStore.swift:41`
 - Lyrics: `Core/Models/MusicModels.swift:175`
 - MediaItem: `Core/Models/MusicModels.swift:30`
+- PlanState: `Core/Support/PlanState.swift:15`
 - RoadManifest: `Core/History/RoadPack.swift:70`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:53`
 
@@ -1060,8 +1062,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:394`
 - Covers: `Backend/Artwork/Covers.swift:174`
 
-### version (18 types)
+### version (19 types)
 
+- AppAttestRequest: `Core/Support/AppAttestRequest.swift:4`
 - CoverColors: `Backend/Library/CoverColors.swift:14`
 - DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:59`
 - HistorySchema: `Core/History/HistoryModels.swift:4`

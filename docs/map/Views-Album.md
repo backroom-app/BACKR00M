@@ -1551,10 +1551,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:151`
 - TourStep: `Views/Onboarding/Tour.swift:52`
 
-### active (3 types)
+### active (5 types)
 
 - AlbumOpenClock: `Views/Album/AlbumZoomPush.swift:11`
+- Lantern.Plan: `Backend/Support/LanternPlan.swift:20`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:69`
+- PlanState: `Core/Support/PlanState.swift:20`
 - SessionTracker: `Core/History/ListeningSession.swift:105`
 
 ### albumID (5 types)
@@ -2347,11 +2349,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActionWheel: `Views/Album/AlbumActionRow.swift:227`
 - GlassMorph: `Views/NowPlaying/GlassMorph.swift:39`, `Views/NowPlaying/GlassMorph.swift:44`
 
-### refresh (7 types)
+### refresh (8 types)
 
 - ActivityFeed: `Backend/Support/WorkActivity.swift:215`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:40`
-- Lantern: `Backend/Support/Lantern+Device.swift:119`
+- Lantern: `Backend/Support/Lantern+Device.swift:120`
+- Lantern.Plan: `Backend/Support/LanternPlan.swift:25`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:127`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:51`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:298`
@@ -2462,7 +2465,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### send (8 types)
 
 - AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:99`
-- CreateService: `Backend/Create/CreateService.swift:766`
+- CreateService: `Backend/Create/CreateService.swift:783`
 - DropUpload: `Core/Create/DropUpload.swift:5`
 - MessageBar: `Views/Shared/MessageBar.swift:6`
 - SocialChats: `Views/Social/SocialChats.swift:32`
@@ -2660,7 +2663,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:667`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
-- CreateService: `Backend/Create/CreateService.swift:526`
+- CreateService: `Backend/Create/CreateService.swift:527`
 - CreateService.Drop: `Backend/Create/CreateService.swift:22`
 - DeezerProfile: `Core/Import/ImportBatch.swift:64`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:20`

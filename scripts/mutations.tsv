@@ -826,3 +826,10 @@ Backroom/Core/History/RoadPack.swift	guard let hash = self.tiles[tile.name] else
 Backroom/Core/History/RoadPack.swift	return have[tile.name] != hash	return true	RoadPackTests	map: a current pack copy is kept
 Backroom/Core/History/RoadPack.swift	guard file.v == RoadPack.version else	guard file.v > 0 else	RoadPackTests	map: a manifest of another version is not read
 Backroom/Core/History/RoadPack.swift	guard let hash = tiles[tile.name] else { return .overpass }	guard let hash = tiles[tile.name] else { return .empty }	RoadPackTests	map: a tile the packs do not cover still asks Overpass
+Backroom/Core/Support/AppAttestRequest.swift	\n\(challenge)\n\(Hashing.sha256Hex(body))".utf8)	\n\(challenge)".utf8)	AppAttestRequestTests	attest: the assertion no longer covers the body the server hashes
+Backroom/Core/Support/AppAttestRequest.swift	return now.timeIntervalSince(lastFailure) >= quietAfterFailure || now < lastFailure	return true	AppAttestRequestTests	attest: a server without App Attest is asked on every request
+Backroom/Core/Support/AppAttestRequest.swift	guard status == 403 || status == 503,	guard status >= 400,	AppAttestRequestTests	attest: any refusal is read as an app-check answer
+Backroom/Core/Support/PlanState.swift	case .dated: until.map { $0 > now } ?? false	case .dated: true	PlanStateTests	plan: an ended plan still counts as active
+Backroom/Core/Support/PlanState.swift	return newer ? local : server	return local	PlanStateTests	plan: StoreKit overrides a server that already saw it (refund, another account)
+Backroom/Core/Support/PlanState.swift	let live = held.filter { !$0.refunded }	let live = held	PlanStateTests	plan: a refunded one counts in StoreKit
+Backroom/Core/Support/PlanState.swift	guard let server, server.source == .server else	guard let server else	PlanStateTests	plan: a state that never came from the server wins over StoreKit

@@ -863,8 +863,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogMerge.Merged: `Backend/Search/CatalogMerge.swift:6`
 - SearchService: `Backend/Search/SearchService.swift:348`
 
-### answer (4 types)
+### answer (5 types)
 
+- AppAttestRequest: `Core/Support/AppAttestRequest.swift:50`
 - ArtistPhotos: `Backend/Search/ArtistPhotos.swift:130`
 - BoundedFetch: `Backend/Support/BoundedFetch.swift:14`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:19`
@@ -1599,7 +1600,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:667`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
-- CreateService: `Backend/Create/CreateService.swift:526`
+- CreateService: `Backend/Create/CreateService.swift:527`
 - CreateService.Drop: `Backend/Create/CreateService.swift:22`
 - DeezerProfile: `Core/Import/ImportBatch.swift:64`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:20`

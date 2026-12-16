@@ -870,12 +870,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - StreamAssetLoader: `Backend/Playback/StreamAssetLoader.swift:25`
 - Work.Lane: `Backend/Work/Work.swift:27`
 
-### resolve (4 types)
+### resolve (5 types)
 
 - AlbumArtistTarget: `Core/Search/CatalogIdentity.swift:111`
 - AlbumLookup: `Core/Library/AlbumLookup.swift:4`
 - LibraryState: `Backend/State/LibraryState.swift:273`
 - LockScreenSlot: `Backend/Artwork/LockScreenSlot.swift:7`
+- PlanState: `Core/Support/PlanState.swift:64`
 
 ### rulesVersion (2 types)
 

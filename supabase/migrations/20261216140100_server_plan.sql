@@ -1,7 +1,7 @@
 -- Server-checked Pro (Dec 16, claude/r6-attest-pro). Pro comes only from what the server
 -- recorded (Apple transactions verified by lantern-claim and apple-notifications, or a grant),
--- read through lantern_state. The app reads it with pro_status(); Pro-only server features ask
--- has_pro(). Test: supabase/tests/pro_status.sql.
+-- read through lantern_state. The app reads it with lantern_status() (level none / dated / lasting, so the app never names the plan); Pro-only server features ask
+-- has_pro(). Test: supabase/tests/server_plan.sql.
 
 create function public.has_pro(p_user uuid) returns boolean
 language sql security definer set search_path = '' stable as $$
@@ -9,7 +9,7 @@ language sql security definer set search_path = '' stable as $$
      and coalesce((select s.tier in ('pro', 'lifetime') from public.lantern_state(p_user) s), false)
 $$;
 
-create function public.pro_status() returns table (tier text, until timestamptz, sandbox boolean)
+create function public.lantern_status() returns table (level text, until timestamptz, sandbox boolean)
 language plpgsql security definer set search_path = '' stable as $$
 declare
   me uuid := (select auth.uid());
@@ -17,13 +17,15 @@ begin
   if me is null then
     raise exception 'sign in first' using errcode = '42501';
   end if;
-  return query select s.tier, s.until, s.sandbox from public.lantern_state(me) s;
+  return query
+    select case s.tier when 'lifetime' then 'lasting' when 'pro' then 'dated' else 'none' end, s.until, s.sandbox
+      from public.lantern_state(me) s;
 end
 $$;
 
-revoke execute on function public.has_pro(uuid), public.pro_status() from public, anon, authenticated;
+revoke execute on function public.has_pro(uuid), public.lantern_status() from public, anon, authenticated;
 grant execute on function public.has_pro(uuid) to service_role;
-grant execute on function public.pro_status() to authenticated, service_role;
+grant execute on function public.lantern_status() to authenticated, service_role;
 
 create or replace function public.find_clean_maps(p_isrc text, p_title_key text, p_length_ms integer)
 returns table (id uuid, length_ms integer, print text, fades jsonb, word_count integer,

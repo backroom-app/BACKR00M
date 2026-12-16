@@ -34,8 +34,8 @@ begin
 
   perform set_config('request.jwt.claims', json_build_object('sub', paid, 'role', 'authenticated')::text, true);
   execute 'set local role authenticated';
-  select * into st from public.pro_status();
-  if st.tier <> 'pro' or st.until is null or st.sandbox then raise exception 'FAIL: pro_status for a payer gave %', row_to_json(st); end if;
+  select * into st from public.lantern_status();
+  if st.level <> 'dated' or st.until is null or st.sandbox then raise exception 'FAIL: lantern_status for a payer gave %', row_to_json(st); end if;
   begin
     ok := public.has_pro(paid);
     raise exception 'FAIL: a signed-in user can call has_pro for anyone';
@@ -44,33 +44,33 @@ begin
   execute 'reset role';
   perform set_config('request.jwt.claims', json_build_object('sub', lapsed, 'role', 'authenticated')::text, true);
   execute 'set local role authenticated';
-  select * into st from public.pro_status();
-  if st.tier <> 'free' or st.until is not null then raise exception 'FAIL: pro_status after the subscription ended gave %', row_to_json(st); end if;
+  select * into st from public.lantern_status();
+  if st.level <> 'none' or st.until is not null then raise exception 'FAIL: lantern_status after the subscription ended gave %', row_to_json(st); end if;
   execute 'reset role';
   perform set_config('request.jwt.claims', json_build_object('sub', forever, 'role', 'authenticated')::text, true);
   execute 'set local role authenticated';
-  select * into st from public.pro_status();
-  if st.tier <> 'lifetime' then raise exception 'FAIL: pro_status for lifetime gave %', row_to_json(st); end if;
+  select * into st from public.lantern_status();
+  if st.level <> 'lasting' then raise exception 'FAIL: lantern_status for lifetime gave %', row_to_json(st); end if;
   execute 'reset role';
-  passed := array_append(passed, 'pro_status tells a signed-in user only their own plan'::text);
+  passed := array_append(passed, 'lantern_status tells a signed-in user only their own plan'::text);
 
   perform set_config('request.jwt.claims', '', true);
   execute 'set local role anon';
   begin
-    select * into st from public.pro_status();
-    raise exception 'FAIL: a signed-out visitor can call pro_status';
+    select * into st from public.lantern_status();
+    raise exception 'FAIL: a signed-out visitor can call lantern_status';
   exception when insufficient_privilege then null;
   end;
   execute 'reset role';
   perform set_config('request.jwt.claims', json_build_object('role', 'authenticated')::text, true);
   execute 'set local role authenticated';
   begin
-    select * into st from public.pro_status();
-    raise exception 'FAIL: pro_status answered with no account';
+    select * into st from public.lantern_status();
+    raise exception 'FAIL: lantern_status answered with no account';
   exception when insufficient_privilege then null;
   end;
   execute 'reset role';
-  passed := array_append(passed, 'pro_status needs a signed-in account'::text);
+  passed := array_append(passed, 'lantern_status needs a signed-in account'::text);
 
   perform set_config('request.jwt.claims', json_build_object('sub', free, 'role', 'authenticated')::text, true);
   execute 'set local role authenticated';

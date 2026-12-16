@@ -70,6 +70,7 @@ extension Lantern {
         watchClock()
         logBoot("launch")
         Task { await refresh() }
+        Task { await Plan.shared.refresh() }
     }
 
     private static func logBoot(_ moment: String) {
