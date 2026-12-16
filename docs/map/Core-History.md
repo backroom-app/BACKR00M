@@ -1254,10 +1254,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenPictureBook.Limits: `Debug/ScreenPictureBook.swift:15`
 - ScreenPictureBook.Picture: `Debug/ScreenPictureBook.swift:20`
 
-### center (4 types)
+### center (3 types)
 
 - MapBubblePlace: `Core/History/MapBubble.swift:14`
-- PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:9`
 - StatsGraphHold: `Core/Stats/StatsGraphHold.swift:12`
 - WheelCart: `Views/Album/AlbumActionRow.swift:205`
 
@@ -2030,8 +2029,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryLedger.Forgotten: `Backend/History/LibraryLedger.swift:25`
 - LibraryOperation: `Core/History/HistoryModels.swift:95`
 
-### room (4 types)
+### room (5 types)
 
+- BottomStack: `Core/Shared/BottomStack.swift:123`
 - BottomStack.ScrollRoom: `Core/Shared/BottomStack.swift:107`
 - FolderTrim: `Core/Artwork/FolderTrim.swift:21`
 - MapBubble: `Core/History/MapBubble.swift:31`
@@ -2051,11 +2051,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - ListeningSession: `Core/History/ListeningSession.swift:45`
 - SessionIndex: `Core/History/ListeningSession.swift:83`
 
-### seconds (14 types)
+### seconds (13 types)
 
 - AlbumStats: `Core/Stats/PlayStats.swift:73`
 - ArtistStats: `Core/Stats/PlayStats.swift:57`
-- BarWatch.Move: `Core/Shared/BarMotion.swift:44`
 - HomeScrollFade: `Views/Library/LibraryView.swift:115`
 - MapTop: `Core/History/MapDays.swift:10`
 - PlayShare.Row: `Core/Models/PlayShare.swift:7`

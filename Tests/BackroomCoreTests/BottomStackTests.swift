@@ -24,7 +24,6 @@ struct BottomStackTests {
 
     @Test func placement() {
         let buttonHeight: CGFloat = 50
-        let pill = PageDotsPlacement.pillSize(count: 2)
 
         for d in devices {
             let screen = CGRect(origin: .zero, size: d.size)
@@ -45,8 +44,7 @@ struct BottomStackTests {
             #expect(near(bar.minY - button.maxY, tab.minY - bar.maxY, within: 0.01), "\(d.name): a floating row sits as far above the music bar as the music bar sits above the tab bar (got \(bar.minY - button.maxY) vs \(tab.minY - bar.maxY))")
             #expect(near(button.minX, bar.minX, within: 0.01) && near(button.maxX, bar.maxX, within: 0.01), "\(d.name): a floating row's edges line up with the music bar's (got \(button.minX)...\(button.maxX) vs \(bar.minX)...\(bar.maxX))")
 
-            let flat = PageDotsPlacement.center(container: screen, lane: lane)
-            #expect(near(bar.minY - (flat.y + pill.height / 2), tab.minY - bar.maxY, within: 0.01), "\(d.name): the page dots sit one stack gap above the music bar")
+            #expect(near(bar.minY - (screen.maxY - inset.bottom), tab.minY - bar.maxY, within: 0.01), "\(d.name): every bar accessory, the page dots too, ends one stack gap above the music bar")
 
             let seen = BottomStack.rest(bar: bar, tabBar: tab, screen: screen)
             #expect(seen != nil, "\(d.name): the resting music bar is remembered")
@@ -160,8 +158,8 @@ struct BottomStackTests {
         let homeRest = BottomStack.rest(bar: restingBar, tabBar: homeTab, screen: upright)
         let invisibleLane = BottomStack.lane(bar: seenBar, tabBar: homeTab, screen: upright, remembered: homeRest)
         #expect(invisibleLane == BottomStack.Lane(minX: 21, maxX: 369, maxY: 753), "with the music bar invisible, the bottom row sits one stack gap above the tab bar, not above the invisible bar (got \(String(describing: invisibleLane)))")
-        let invisibleSpot = PageDotsPlacement.center(container: upright, lane: invisibleLane)
-        #expect(abs(invisibleSpot.y + PageDotsPlacement.pillHeight / 2 - (homeTab.minY - 8)) < 0.01, "with the music bar invisible, the page dots sit one stack gap above the tab bar (got bottom \(invisibleSpot.y + PageDotsPlacement.pillHeight / 2))")
+        let invisibleBottom = invisibleLane.flatMap { BottomStack.insets(lane: $0, page: upright) }.map { upright.maxY - $0.bottom }
+        #expect(invisibleBottom.map { abs($0 - (homeTab.minY - 8)) < 0.01 } == true, "with the music bar invisible, the page dots sit one stack gap above the tab bar (got bottom \(String(describing: invisibleBottom)))")
 
         let shownTab = CGRect(x: 0, y: 761, width: 390, height: 83)
         let grownBar = CGRect(x: 21, y: 705, width: 348, height: 48)
@@ -208,19 +206,19 @@ struct BottomStackTests {
                 == BottomStack.Insets(leading: 16, trailing: 16, bottom: BottomStack.sheetGap), "in the Settings sheet Import Audio sits at the bottom, as wide as the list's boxes")
         #expect(BottomStack.sheetInsets(box: .null, page: sheetPage)
                 == BottomStack.Insets(leading: Design.List.side, trailing: Design.List.side, bottom: BottomStack.sheetGap), "before the list's boxes are measured it keeps the list's usual side margin")
-
-        let restLane = BottomStack.Lane(minX: 21, maxX: 369, maxY: 697)
-        let shrunkLane = BottomStack.Lane(minX: 90, maxX: 300, maxY: 753)
-        #expect(BottomStack.follow(.system, placed: nil) == nil, "the first time the music bar is measured the row and dots are placed, not moved from nowhere")
-        #expect(BottomStack.follow(.system, placed: restLane) == .system, "once placed, every change of the music bar (shrinking, growing, hiding, coming back) moves the row and dots in one system-eased motion, never a snap")
-        #expect(BottomStack.follow(.system, placed: shrunkLane) == .system, "growing back from the small bar moves them too")
     }
 
-    @Test func theRowFollowsTheBarsOwnMotionOnceItIsPlaced() {
-        let lane = BottomStack.Lane(minX: 16, maxX: 374, maxY: 700)
-        let spring = BarMotion.spring(mass: 1, stiffness: 300, damping: 30, velocity: 0)
-        #expect(BottomStack.follow(spring, placed: lane) == spring, "once placed, the row moves with the bar's own spring, never an animation of its own (review2-5)")
-        #expect(BottomStack.follow(.system, placed: lane) == .system)
-        #expect(BottomStack.follow(spring, placed: nil) == nil, "the first placement lands without animation instead of sliding in from nowhere")
+    @Test func anAccessoryHoldsItsLaneOnlyWhileAskedTo() {
+        let rest = BottomStack.Lane(minX: 21, maxX: 369, maxY: 697)
+        let flying = BottomStack.Lane(minX: 21, maxX: 369, maxY: 200)
+        #expect(BottomStack.lane(live: flying, held: rest, holds: true) == rest, "while Now Playing opens, a holding accessory keeps its place instead of riding up with the music bar")
+        #expect(BottomStack.lane(live: rest, held: flying, holds: false) == rest, "otherwise every accessory follows the music bar's lane")
+        #expect(BottomStack.lane(live: rest, held: nil, holds: true) == rest, "with nothing held yet, the live lane is used")
+    }
+
+    @Test func theListMakesRoomForTheAccessoryAboveTheBar() {
+        let insets = BottomStack.Insets(leading: 21, trailing: 21, bottom: 147)
+        #expect(BottomStack.room(insets: insets, accessoryHeight: 50) == 147 + 50 + PageDotsPlacement.gap, "a list scrolls its last row clear of the accessory and one gap more")
+        #expect(BottomStack.room(insets: nil, accessoryHeight: 50) == BottomStack.unplacedRoom, "before the music bar is measured the list keeps a fixed room")
     }
 }

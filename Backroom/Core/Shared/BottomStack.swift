@@ -91,8 +91,8 @@ enum BottomStack {
         return Lane(minX: edges.minX, maxX: edges.maxX, maxY: top - edges.gap)
     }
 
-    static func follow(_ motion: BarMotion, placed: Lane?) -> BarMotion? {
-        placed == nil ? nil : motion
+    static func lane(live: Lane?, held: Lane?, holds: Bool) -> Lane? {
+        holds ? held ?? live : live
     }
 
     private static func glassRest(_ glass: CGRect, screen: CGRect) -> Rest? {
@@ -116,6 +116,12 @@ enum BottomStack {
     static func insets(lane: Lane, page: CGRect) -> Insets? {
         guard lane.maxX <= page.width + 0.5, lane.maxY <= page.maxY + 0.5, lane.maxY > page.minY else { return nil }
         return Insets(leading: lane.minX, trailing: page.width - lane.maxX, bottom: page.maxY - lane.maxY)
+    }
+
+    static let unplacedRoom: CGFloat = Design.Shared.barAccessoryUnplacedRoom
+
+    static func room(insets: Insets?, accessoryHeight: CGFloat) -> CGFloat {
+        insets.map { $0.bottom + accessoryHeight + PageDotsPlacement.gap } ?? unplacedRoom
     }
 
     static let sheetGap: CGFloat = Design.Space.ml

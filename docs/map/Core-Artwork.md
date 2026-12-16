@@ -488,8 +488,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongCover: `Core/Artwork/SongCover.swift:72`
 - SongKey: `Core/Library/SongKey.swift:41`
 
-### room (4 types)
+### room (5 types)
 
+- BottomStack: `Core/Shared/BottomStack.swift:123`
 - BottomStack.ScrollRoom: `Core/Shared/BottomStack.swift:107`
 - FolderTrim: `Core/Artwork/FolderTrim.swift:21`
 - MapBubble: `Core/History/MapBubble.swift:31`

@@ -1,8 +1,8 @@
 # Views-Shared
 
-Folder `Backroom/Views/Shared`: 33 files, 121 types, 483 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Views/Shared`: 34 files, 122 types, 483 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (61), Backend-Artwork (4), Backend-Work (4), Core-Library (4), Backend-Settings (3), Core-Models (3), Views-Album (3), Views-Onboarding (3), Backend-Playback (2), Backend-Search (2), Core-Artwork (2), Debug (2), Views-Library (2), Backend-Clean (1), Backend-Create (1), Core-Create (1), Core-History (1), Core-SongState (1), Core-Support (1), Views-Artist (1), Views-NowPlaying (1), Views-Social (1), Views-Stats (1).
+Uses types from: Core-Shared (62), Backend-Artwork (4), Backend-Work (4), Backend-Settings (3), Core-Library (3), Core-Models (3), Views-Album (3), Views-Onboarding (3), Backend-Playback (2), Backend-Search (2), Core-Artwork (2), Debug (2), Views-Library (2), Backend-Clean (1), Backend-Create (1), Core-Create (1), Core-History (1), Core-SongState (1), Core-Support (1), Views-Artist (1), Views-NowPlaying (1), Views-Social (1), Views-Stats (1).
 
 Its types are used from: Views-Social (90), Views-Album (89), Views-NowPlaying (57), Views-Library (55), Views-Settings (37), Views-History (34), Views-Search (29), Views-Artist (28), Views-Stats (26), Debug (18), Views-QueueTab (17), Views-Create (10), Views-Lyrics (10), Views-Trackers (10), Views-MCUIHost (9), App (7), Backend-Playback (5), Views-Onboarding (4), Vitrine (4), Backend-Library (3), Backend-Artwork (1), Backend-Clean (1), Backend-History (1), Backend-Lyrics (1).
 
@@ -13,6 +13,7 @@ Its types are used from: Views-Social (90), Views-Album (89), Views-NowPlaying (
 - `Views/Shared/ArtworkView.swift`: ArtworkBlank, ArtworkLoader, ArtworkView, ArtworkView (extension), BoxRowPlace, CoverPicture (extension), GlassRim, GlassRimRing, PictureBoxRow, PictureCard, PictureCardBackground, PictureCardFill, PictureCardShape, PictureColumnCard, PictureColumnInset, View (extension)
 - `Views/Shared/AvatarImage.swift`: AvatarImage, AvatarPicture, InitialPicture
 - `Views/Shared/BackroomWatermark.swift`: BackroomWatermark
+- `Views/Shared/BarAccessory.swift`: BarAccessoryRoom, View (extension)
 - `Views/Shared/ExplicitBadge.swift`: ExplicitBadge, ExplicitBadge (extension)
 - `Views/Shared/FadingTitleBar.swift`: View (extension)
 - `Views/Shared/FilePicker.swift`: FilePicker, FilePicker.Delegate
@@ -50,7 +51,7 @@ Declared: `Views/Shared/UniversalButton.swift:82`
 
 Used by 2 files: `Debug/CornersView.swift` 1, `Views/Artist/OnlineArtistView+Header.swift` 2
 
-Uses: BottomStack, BottomStack.Insets, BottomStack.ScrollRoom, Design, Design.List, Design.Space, DestructiveButton, GlassPillButtonStyle, ListBoxFrame, ListBoxProbe, MiniBarFrame, ModSettings, PageDotsPlacement, Palette, SolidGlassButtonStyle, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, Work
+Uses: BottomStack, BottomStack.Insets, BottomStack.ScrollRoom, Design, Design.List, Design.Space, DestructiveButton, GlassPillButtonStyle, ListBoxFrame, ListBoxProbe, ModSettings, Palette, SolidGlassButtonStyle, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, Work
 
 - `let action: () -> Void` (Views/Shared/UniversalButton.swift:83)
 - `var body: some View` (Views/Shared/UniversalButton.swift:85)
@@ -148,6 +149,16 @@ Uses: Design, Design.Shared, Palette, TrailingSwipeMarker.View
 - `static let shade` (Views/Shared/BackroomWatermark.swift:6)
 - `var body: some View` (Views/Shared/BackroomWatermark.swift:9)
 
+### BarAccessoryRoom (enum)
+
+Declared: `Views/Shared/BarAccessory.swift:3`
+
+Used by: no other file.
+
+Uses: BottomStack, BottomStack.ScrollRoom, MiniBarFrame, TrailingSwipeMarker.View
+
+Cases: none, scrollContent, content
+
 ### BigIcon (struct)
 
 Declared: `Views/Shared/HandIcons.swift:35`
@@ -178,7 +189,7 @@ Declared: `Views/Shared/PageSwipeLanding.swift:83`
 
 Used by 1 files: `Views/Shared/SwipeDeckCard.swift` 2
 
-Uses: BarWatch.Move.Spring, MeaningPages, PageSlide, PageSwipeDrag, PageSwipeLanding, PageSwipeStart
+Uses: MeaningPages, PageSlide, PageSwipeDrag, PageSwipeLanding, PageSwipeStart
 
 - `static func sideways(_ x: CGFloat, _ y: CGFloat) -> CGFloat` (Views/Shared/PageSwipeLanding.swift:84)
 
@@ -200,7 +211,7 @@ Declared: `Views/Shared/UniversalButton.swift:62`
 
 Used by 7 files: `Debug/CornersView.swift` 1, `Views/Album/AlbumEditPanel.swift` 1, `Views/Album/TagEditorPopoverView.swift` 1, `Views/QueueTab/QueueFileRows.swift` 1, `Views/QueueTab/QueueTabView.swift` 1, `Views/Settings/BackendSettingsView.swift` 2, `Views/Settings/ModulesView.swift` 1
 
-Uses: ArtistPlayButton, BottomStack, BottomStack.Insets, BottomStack.ScrollRoom, Design, Design.List, Design.Space, GlassPillButtonStyle, ListBoxFrame, ListBoxProbe, MiniBarFrame, ModSettings, PageDotsPlacement, Palette, SolidGlassButtonStyle, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, Work
+Uses: ArtistPlayButton, BottomStack, BottomStack.Insets, BottomStack.ScrollRoom, Design, Design.List, Design.Space, GlassPillButtonStyle, ListBoxFrame, ListBoxProbe, ModSettings, Palette, SolidGlassButtonStyle, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, Work
 
 - `let title: String` (Views/Shared/UniversalButton.swift:63)
 - `let action: () -> Void` (Views/Shared/UniversalButton.swift:64)
@@ -348,7 +359,7 @@ Declared: `Views/Shared/UniversalButton.swift:42`
 
 Used by: no other file.
 
-Uses: ArtistPlayButton, BottomStack, BottomStack.Insets, BottomStack.ScrollRoom, Design, Design.List, Design.Space, DestructiveButton, ListBoxFrame, ListBoxProbe, MiniBarFrame, ModSettings, PageDotsPlacement, Palette, SolidGlassButtonStyle, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, Work
+Uses: ArtistPlayButton, BottomStack, BottomStack.Insets, BottomStack.ScrollRoom, Design, Design.List, Design.Space, DestructiveButton, ListBoxFrame, ListBoxProbe, ModSettings, Palette, SolidGlassButtonStyle, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, Work
 
 - `var useFullWidth` (Views/Shared/UniversalButton.swift:43)
 - `func makeBody(configuration: Configuration) -> some View` (Views/Shared/UniversalButton.swift:45)
@@ -488,7 +499,7 @@ Declared: `Views/Shared/UniversalButton.swift:98`
 
 Used by: no other file.
 
-Uses: ArtistPlayButton, BottomStack, BottomStack.Insets, BottomStack.ScrollRoom, Design, Design.List, Design.Space, DestructiveButton, GlassPillButtonStyle, ListBoxProbe, MiniBarFrame, ModSettings, PageDotsPlacement, Palette, SolidGlassButtonStyle, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, Work
+Uses: ArtistPlayButton, BottomStack, BottomStack.Insets, BottomStack.ScrollRoom, Design, Design.List, Design.Space, DestructiveButton, GlassPillButtonStyle, ListBoxProbe, ModSettings, Palette, SolidGlassButtonStyle, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, Work
 
 - `static let shared` (Views/Shared/UniversalButton.swift:99)
 - `private(set) var box: CGRect` (Views/Shared/UniversalButton.swift:100)
@@ -501,7 +512,7 @@ Declared: `Views/Shared/UniversalButton.swift:109`
 
 Used by: no other file.
 
-Uses: ArtistPlayButton, BottomStack, BottomStack.Insets, BottomStack.ScrollRoom, Design, Design.List, Design.Space, DestructiveButton, GlassPillButtonStyle, ListBoxFrame, MiniBarFrame, ModSettings, PageDotsPlacement, Palette, SolidGlassButtonStyle, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, Work
+Uses: ArtistPlayButton, BottomStack, BottomStack.Insets, BottomStack.ScrollRoom, Design, Design.List, Design.Space, DestructiveButton, GlassPillButtonStyle, ListBoxFrame, ModSettings, Palette, SolidGlassButtonStyle, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, Work
 
 - `func makeUIView(context: Context) -> ProbeView` (Views/Shared/UniversalButton.swift:110)
 - `func updateUIView(_ uiView: ProbeView, context: Context)` (Views/Shared/UniversalButton.swift:112)
@@ -512,7 +523,7 @@ Declared: `Views/Shared/UniversalButton.swift:114`
 
 Used by: not traced (another type has the same name).
 
-Uses: ArtistPlayButton, BottomStack, BottomStack.Insets, BottomStack.ScrollRoom, Design, Design.List, Design.Space, DestructiveButton, GlassPillButtonStyle, ListBoxFrame, MiniBarFrame, ModSettings, PageDotsPlacement, Palette, SolidGlassButtonStyle, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, Work
+Uses: ArtistPlayButton, BottomStack, BottomStack.Insets, BottomStack.ScrollRoom, Design, Design.List, Design.Space, DestructiveButton, GlassPillButtonStyle, ListBoxFrame, ModSettings, Palette, SolidGlassButtonStyle, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, Work
 
 - `override func didMoveToWindow()` (Views/Shared/UniversalButton.swift:115)
 - `override func layoutSubviews()` (Views/Shared/UniversalButton.swift:120)
@@ -559,7 +570,7 @@ Declared: `Views/Shared/PageSwipeLanding.swift:182`
 
 Used by 1 files: `Views/Lyrics/LyricsPane.swift` 2
 
-Uses: BarWatch.Move.Spring, CardSwipe, PageSlide, PageSwipeDrag, PageSwipeLanding, PageSwipeStart
+Uses: CardSwipe, PageSlide, PageSwipeDrag, PageSwipeLanding, PageSwipeStart
 
 - `static func lines(_ meanings: [String?]) -> [Int]` (Views/Shared/PageSwipeLanding.swift:183)
 - `static func page(of line: Int, in meanings: [String?]) -> Int?` (Views/Shared/PageSwipeLanding.swift:190)
@@ -645,7 +656,7 @@ Declared: `Views/Shared/PageSwipeLanding.swift:3`
 
 Used by: no other file.
 
-Uses: BarWatch.Move.Spring, CardSwipe, MeaningPages, PageSwipeDrag, PageSwipeLanding, PageSwipeStart
+Uses: CardSwipe, MeaningPages, PageSwipeDrag, PageSwipeLanding, PageSwipeStart
 
 - `var from: CGFloat` (Views/Shared/PageSwipeLanding.swift:4)
 - `var to: CGFloat` (Views/Shared/PageSwipeLanding.swift:5)
@@ -673,7 +684,7 @@ Declared: `Views/Shared/PageSwipeLanding.swift:89`
 
 Used by 5 files: `Views/Album/AlbumActionRow.swift` 2, `Views/Search/SearchView.swift` 1, `Views/Shared/SwipeDeckCard.swift` 2, `Views/Shared/SwipePager.swift` 3, `Views/Social/SocialChatPage.swift` 2
 
-Uses: BarWatch.Move.Spring, CardSwipe, MeaningPages, PageSlide, PageSwipeLanding, PageSwipeStart
+Uses: CardSwipe, MeaningPages, PageSlide, PageSwipeLanding, PageSwipeStart
 
 - `var dragX: CGFloat` (Views/Shared/PageSwipeLanding.swift:90)
 - `var pageWidth: CGFloat` (Views/Shared/PageSwipeLanding.swift:91)
@@ -707,7 +718,7 @@ Declared: `Views/Shared/PageSwipeLanding.swift:24`
 
 Used by 6 files: `Views/Album/AlbumActionRow.swift` 1, `Views/Onboarding/Tour.swift` 1, `Views/Shared/SwipeDeckCard.swift` 3, `Views/Social/SocialChatPage.swift` 1, `Views/Social/SocialPictureOpen.swift` 2, `Views/Social/SocialView.swift` 1
 
-Uses: BarWatch.Move.Spring, CardSwipe, MeaningPages, PageSlide, PageSwipeDrag, PageSwipeStart
+Uses: CardSwipe, MeaningPages, PageSlide, PageSwipeDrag, PageSwipeStart
 
 - `static let flickSpeed: CGFloat` (Views/Shared/PageSwipeLanding.swift:25)
 - `static let backSpeed: CGFloat` (Views/Shared/PageSwipeLanding.swift:26)
@@ -736,7 +747,7 @@ Declared: `Views/Shared/PageSwipeLanding.swift:46`
 
 Used by 2 files: `Views/Shared/SwipePager.swift` 1, `Views/Stats/HorizontalPageSwipe.swift` 11
 
-Uses: BarWatch.Move.Spring, CardSwipe, MeaningPages, PageSlide, PageSwipeDrag, PageSwipeLanding
+Uses: CardSwipe, MeaningPages, PageSlide, PageSwipeDrag, PageSwipeLanding
 
 - `static func pagerTakes(along: CGFloat, across: CGFloat, onRowWithTrailingActions: Bool) -> Bool` (Views/Shared/PageSwipeLanding.swift:47)
 - `static func innerScrollerTakes(speed: CGFloat, offset: CGFloat, content: CGFloat, visible: CGFloat, leading: CGFloat = 0, trailing: CGFloat = 0) -> Bool` (Views/Shared/PageSwipeLanding.swift:52)
@@ -1118,7 +1129,7 @@ Declared: `Views/Shared/UniversalButton.swift:7`
 
 Used by 1 files: `Views/Create/CreateView.swift` 3
 
-Uses: ArtistPlayButton, BottomStack, BottomStack.Insets, BottomStack.ScrollRoom, Design, Design.List, Design.Space, DestructiveButton, GlassPillButtonStyle, ListBoxFrame, ListBoxProbe, MiniBarFrame, ModSettings, PageDotsPlacement, Palette, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, Work
+Uses: ArtistPlayButton, BottomStack, BottomStack.Insets, BottomStack.ScrollRoom, Design, Design.List, Design.Space, DestructiveButton, GlassPillButtonStyle, ListBoxFrame, ListBoxProbe, ModSettings, Palette, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, Work
 
 - `var fill: Color` (Views/Shared/UniversalButton.swift:8)
 - `var text: Color` (Views/Shared/UniversalButton.swift:9)
@@ -1612,7 +1623,7 @@ Uses: Design, Design.Control, Design.Shared, Design.Space, GlassField, GlassFiel
 
 Declared: `Views/Shared/ToolbarChrome.swift:67`
 
-Used by 186 files: `App/BackroomApp.swift` 2, `App/ContentView.swift` 8, `Debug/CornersView.swift` 10, `Debug/FreezeLog.swift` 2, `Debug/MenuLabView.swift` 2, `Debug/ScreenPictureSections.swift` 2, `Views/Album/AlbumActionMenu.swift` 27, `Views/Album/AlbumActionRow.swift` 22, `Views/Album/AlbumArtistsPopover.swift` 2, `Views/Album/AlbumBackdrop.swift` 5, `Views/Album/AlbumDetailPieces.swift` 11, `Views/Album/AlbumDetailView+AlbumMenu.swift` 1, `Views/Album/AlbumDetailView+Artists.swift` 2, `Views/Album/AlbumDetailView+DockFlight.swift` 6, `Views/Album/AlbumDetailView+Duplicates.swift` 1, `Views/Album/AlbumDetailView+Footer.swift` 2, `Views/Album/AlbumDetailView+Header.swift` 7, `Views/Album/AlbumDetailView+LightPage.swift` 2, `Views/Album/AlbumDetailView+Popular.swift` 2, `Views/Album/AlbumDetailView+Row.swift` 1, `Views/Album/AlbumDetailView+RowMenu.swift` 5, `Views/Album/AlbumDetailView+Sections.swift` 2, `Views/Album/AlbumDetailView+SongList.swift` 3, `Views/Album/AlbumDetailView+Subtitle.swift` 3, `Views/Album/AlbumDetailView+Wheel.swift` 2, `Views/Album/AlbumDetailView.swift` 4, `Views/Album/AlbumDrawClock.swift` 3, `Views/Album/AlbumEditPanel.swift` 10, `Views/Album/AlbumEditPieces.swift` 3, `Views/Album/AlbumMergerView.swift` 9, `Views/Album/AlbumPageLink.swift` 6, `Views/Album/AlbumRowDownloads.swift` 27, `Views/Album/AlbumSongRow.swift` 7, `Views/Album/AlbumZoomPush.swift` 15, `Views/Album/LocalAlbumView.swift` 12, `Views/Album/OnlineAlbumView.swift` 8, `Views/Album/SongVideoSwitch.swift` 3, `Views/Album/TagEditorPopoverView.swift` 2, `Views/Artist/AppleSeeAllViews.swift` 8, `Views/Artist/ArtistMotionHeader.swift` 2, `Views/Artist/ArtistPhotoView.swift` 2, `Views/Artist/ArtistSectionHeader.swift` 5, `Views/Artist/ArtistShelves.swift` 4, `Views/Artist/OnlineArtistView+About.swift` 2, `Views/Artist/OnlineArtistView+Albums.swift` 12, `Views/Artist/OnlineArtistView+Header.swift` 9, `Views/Artist/OnlineArtistView+Similar.swift` 2, `Views/Artist/OnlineArtistView+TopSongs.swift` 3, `Views/Artist/OnlineArtistView+Videos.swift` 3, `Views/Artist/OnlineArtistView.swift` 2, `Views/Create/CreateView.swift` 22, `Views/Create/ReportSheet.swift` 2, `Views/History/HistoryMapPieces.swift` 17, `Views/History/HistoryMapView.swift` 2, `Views/History/HistoryPieces.swift` 7, `Views/History/HistorySessionPlays.swift` 5, `Views/History/HistorySongSection.swift` 3, `Views/History/LibraryChangesView.swift` 10, `Views/History/PlaylistHistoryView.swift` 11, `Views/History/SessionDetailView.swift` 9, `Views/History/SessionsHeader.swift` 5, `Views/Library/FavoritesView.swift` 3, `Views/Library/LibraryAlbumOrdering.swift` 12, `Views/Library/LibraryHome.swift` 37, `Views/Library/LibraryJump.swift` 1, `Views/Library/LibraryListsView.swift` 12, `Views/Library/LibraryPins.swift` 8, `Views/Library/LibraryView.swift` 14, `Views/Library/LocalArtistCatalogView.swift` 11, `Views/Library/OnlinePlaylistView.swift` 2, `Views/Library/PinHistoryView.swift` 5, `Views/Library/PlaylistsView.swift` 15, `Views/Library/SongListPage.swift` 2, `Views/Lyrics/AttachLyricsSheet.swift` 2, `Views/Lyrics/LyricsPane.swift` 10, `Views/Lyrics/LyricsPopovers.swift` 9, `Views/MCUIHost/BackroomAccessories.swift` 9, `Views/MCUIHost/BackroomController.swift` 2, `Views/MCUIHost/MCUIMount.swift` 1, `Views/NowPlaying/AnimatedArtworkBackground.swift` 2, `Views/NowPlaying/ChoreographedBackdrop.swift` 2, `Views/NowPlaying/CleanSongSheet.swift` 8, `Views/NowPlaying/ListFadeMask.swift` 2, `Views/NowPlaying/MarqueeText.swift` 2, `Views/NowPlaying/NativeBackdrop.swift` 2, `Views/NowPlaying/NativeNowPlaying.swift` 6, `Views/NowPlaying/NowPlayingHost.swift` 1, `Views/NowPlaying/NowPlayingProgressBars.swift` 10, `Views/NowPlaying/NowPlayingView+Art.swift` 3, `Views/NowPlaying/NowPlayingView+ArtFlight.swift` 1, `Views/NowPlaying/NowPlayingView+BottomRow.swift` 5, `Views/NowPlaying/NowPlayingView+DragBar.swift` 1, `Views/NowPlaying/NowPlayingView+Layout.swift` 3, `Views/NowPlaying/NowPlayingView+SongSwap.swift` 1, `Views/NowPlaying/NowPlayingView+Title.swift` 4, `Views/NowPlaying/NowPlayingView+TitleActions.swift` 1, `Views/NowPlaying/NowPlayingView+Transport.swift` 1, `Views/NowPlaying/NowPlayingView+Volume.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 2, `Views/NowPlaying/PlaybackMenuContent.swift` 4, `Views/NowPlaying/PopupBar.swift` 4, `Views/NowPlaying/PressStyles.swift` 6, `Views/NowPlaying/QueueListView.swift` 10, `Views/NowPlaying/SongCommentsViews.swift` 29, `Views/NowPlaying/TrackDestination.swift` 1, `Views/NowPlaying/TrackInfoPopoverView.swift` 4, `Views/NowPlaying/TransitionVisibility.swift` 5, `Views/NowPlaying/UpNextList.swift` 9, `Views/Onboarding/OnboardingView.swift` 23, `Views/Onboarding/Tips.swift` 11, `Views/Onboarding/Tour.swift` 7, `Views/QueueTab/DuplicatesView.swift` 19, `Views/QueueTab/QueueFileRows.swift` 5, `Views/QueueTab/QueueTabView.swift` 13, `Views/Search/PullDownToOpen.swift` 2, `Views/Search/SearchView+FeatureRow.swift` 4, `Views/Search/SearchView+Genres.swift` 2, `Views/Search/SearchView+Glass.swift` 2, `Views/Search/SearchView+Library.swift` 3, `Views/Search/SearchView+Lyrics.swift` 1, `Views/Search/SearchView+Recents.swift` 1, `Views/Search/SearchView+ResultsList.swift` 5, `Views/Search/SearchView+Rows.swift` 7, `Views/Search/SearchView.swift` 3, `Views/Settings/ArchiveView.swift` 5, `Views/Settings/ArtworkManagerView.swift` 5, `Views/Settings/BackendSettingsView.swift` 16, `Views/Settings/DirectoryListingView.swift` 2, `Views/Settings/ExportifyImportView.swift` 2, `Views/Settings/ImportLibraryView.swift` 10, `Views/Settings/LegalView.swift` 4, `Views/Settings/ModuleReviewSheet.swift` 2, `Views/Settings/ModuleServersAsk.swift` 3, `Views/Settings/ModulesView.swift` 11, `Views/Settings/RoadmapView.swift` 3, `Views/Settings/SettingRow.swift` 13, `Views/Settings/TrimManagerView.swift` 7, `Views/Shared/AnimatedCover.swift` 5, `Views/Shared/ArrowPopover.swift` 8, `Views/Shared/ArtworkView.swift` 19, `Views/Shared/AvatarImage.swift` 6, `Views/Shared/BackroomWatermark.swift` 2, `Views/Shared/ExplicitBadge.swift` 2, `Views/Shared/FadingTitleBar.swift` 6, `Views/Shared/HandIcons.swift` 3, `Views/Shared/IconBox.swift` 4, `Views/Shared/LoadingRingView.swift` 11, `Views/Shared/MessageBar.swift` 3, `Views/Shared/PagerArrow.swift` 2, `Views/Shared/ScreenMark.swift` 3, `Views/Shared/SheetHeights.swift` 14, `Views/Shared/SongMenu.swift` 4, `Views/Shared/SongPages.swift` 3, `Views/Shared/StatsLook.swift` 24, `Views/Shared/SwipeDeckCard.swift` 4, `Views/Shared/SwipePager.swift` 18, `Views/Shared/TabBarStripBlocker.swift` 1, `Views/Shared/Theme.swift` 2, `Views/Shared/Toast.swift` 8, `Views/Shared/TrailingFade.swift` 2, `Views/Shared/UniversalButton.swift` 19, `Views/Shared/VideoHoldMenu.swift` 2, `Views/Social/CommentNoticeRows.swift` 4, `Views/Social/InboxNoticeRows.swift` 6, `Views/Social/PastRecapSync.swift` 2, `Views/Social/SocialChatPage.swift` 11, `Views/Social/SocialInbox.swift` 11, `Views/Social/SocialPictureOpen.swift` 6, `Views/Social/SocialProfile.swift` 57, `Views/Social/SocialProfileCode.swift` 19, `Views/Social/SocialRecapReveal.swift` 12, `Views/Social/SocialReportStore.swift` 2, `Views/Social/SocialSample.swift` 6, `Views/Social/SocialSchoolSearch.swift` 4, `Views/Social/SocialSettings.swift` 4, `Views/Social/SocialView.swift` 20, `Views/Social/SocialZoom.swift` 5, `Views/Social/SongShareSheet.swift` 14, `Views/Stats/HorizontalPageSwipe.swift` 3, `Views/Stats/RadioView.swift` 29, `Views/Stats/StatsGraph.swift` 7, `Views/Stats/StatsPageDots.swift` 3, `Views/Trackers/ArtistCatalogView.swift` 13, `Views/Trackers/HomeExploreView.swift` 6, `Vitrine/VitrineFullscreenPlayer.swift` 5, `Vitrine/VitrineNowPlayingAdapter.swift` 2
+Used by 187 files: `App/BackroomApp.swift` 2, `App/ContentView.swift` 8, `Debug/CornersView.swift` 10, `Debug/FreezeLog.swift` 2, `Debug/MenuLabView.swift` 2, `Debug/ScreenPictureSections.swift` 2, `Views/Album/AlbumActionMenu.swift` 27, `Views/Album/AlbumActionRow.swift` 22, `Views/Album/AlbumArtistsPopover.swift` 2, `Views/Album/AlbumBackdrop.swift` 5, `Views/Album/AlbumDetailPieces.swift` 11, `Views/Album/AlbumDetailView+AlbumMenu.swift` 1, `Views/Album/AlbumDetailView+Artists.swift` 2, `Views/Album/AlbumDetailView+DockFlight.swift` 6, `Views/Album/AlbumDetailView+Duplicates.swift` 1, `Views/Album/AlbumDetailView+Footer.swift` 2, `Views/Album/AlbumDetailView+Header.swift` 7, `Views/Album/AlbumDetailView+LightPage.swift` 2, `Views/Album/AlbumDetailView+Popular.swift` 2, `Views/Album/AlbumDetailView+Row.swift` 1, `Views/Album/AlbumDetailView+RowMenu.swift` 5, `Views/Album/AlbumDetailView+Sections.swift` 2, `Views/Album/AlbumDetailView+SongList.swift` 3, `Views/Album/AlbumDetailView+Subtitle.swift` 3, `Views/Album/AlbumDetailView+Wheel.swift` 2, `Views/Album/AlbumDetailView.swift` 4, `Views/Album/AlbumDrawClock.swift` 3, `Views/Album/AlbumEditPanel.swift` 10, `Views/Album/AlbumEditPieces.swift` 3, `Views/Album/AlbumMergerView.swift` 9, `Views/Album/AlbumPageLink.swift` 6, `Views/Album/AlbumRowDownloads.swift` 27, `Views/Album/AlbumSongRow.swift` 7, `Views/Album/AlbumZoomPush.swift` 15, `Views/Album/LocalAlbumView.swift` 12, `Views/Album/OnlineAlbumView.swift` 8, `Views/Album/SongVideoSwitch.swift` 3, `Views/Album/TagEditorPopoverView.swift` 2, `Views/Artist/AppleSeeAllViews.swift` 8, `Views/Artist/ArtistMotionHeader.swift` 2, `Views/Artist/ArtistPhotoView.swift` 2, `Views/Artist/ArtistSectionHeader.swift` 5, `Views/Artist/ArtistShelves.swift` 4, `Views/Artist/OnlineArtistView+About.swift` 2, `Views/Artist/OnlineArtistView+Albums.swift` 12, `Views/Artist/OnlineArtistView+Header.swift` 9, `Views/Artist/OnlineArtistView+Similar.swift` 2, `Views/Artist/OnlineArtistView+TopSongs.swift` 3, `Views/Artist/OnlineArtistView+Videos.swift` 3, `Views/Artist/OnlineArtistView.swift` 2, `Views/Create/CreateView.swift` 22, `Views/Create/ReportSheet.swift` 2, `Views/History/HistoryMapPieces.swift` 17, `Views/History/HistoryMapView.swift` 2, `Views/History/HistoryPieces.swift` 7, `Views/History/HistorySessionPlays.swift` 5, `Views/History/HistorySongSection.swift` 3, `Views/History/LibraryChangesView.swift` 10, `Views/History/PlaylistHistoryView.swift` 11, `Views/History/SessionDetailView.swift` 9, `Views/History/SessionsHeader.swift` 5, `Views/Library/FavoritesView.swift` 3, `Views/Library/LibraryAlbumOrdering.swift` 12, `Views/Library/LibraryHome.swift` 37, `Views/Library/LibraryJump.swift` 1, `Views/Library/LibraryListsView.swift` 12, `Views/Library/LibraryPins.swift` 8, `Views/Library/LibraryView.swift` 14, `Views/Library/LocalArtistCatalogView.swift` 11, `Views/Library/OnlinePlaylistView.swift` 2, `Views/Library/PinHistoryView.swift` 5, `Views/Library/PlaylistsView.swift` 15, `Views/Library/SongListPage.swift` 2, `Views/Lyrics/AttachLyricsSheet.swift` 2, `Views/Lyrics/LyricsPane.swift` 10, `Views/Lyrics/LyricsPopovers.swift` 9, `Views/MCUIHost/BackroomAccessories.swift` 9, `Views/MCUIHost/BackroomController.swift` 2, `Views/MCUIHost/MCUIMount.swift` 1, `Views/NowPlaying/AnimatedArtworkBackground.swift` 2, `Views/NowPlaying/ChoreographedBackdrop.swift` 2, `Views/NowPlaying/CleanSongSheet.swift` 8, `Views/NowPlaying/ListFadeMask.swift` 2, `Views/NowPlaying/MarqueeText.swift` 2, `Views/NowPlaying/NativeBackdrop.swift` 2, `Views/NowPlaying/NativeNowPlaying.swift` 6, `Views/NowPlaying/NowPlayingHost.swift` 1, `Views/NowPlaying/NowPlayingProgressBars.swift` 10, `Views/NowPlaying/NowPlayingView+Art.swift` 3, `Views/NowPlaying/NowPlayingView+ArtFlight.swift` 1, `Views/NowPlaying/NowPlayingView+BottomRow.swift` 5, `Views/NowPlaying/NowPlayingView+DragBar.swift` 1, `Views/NowPlaying/NowPlayingView+Layout.swift` 3, `Views/NowPlaying/NowPlayingView+SongSwap.swift` 1, `Views/NowPlaying/NowPlayingView+Title.swift` 4, `Views/NowPlaying/NowPlayingView+TitleActions.swift` 1, `Views/NowPlaying/NowPlayingView+Transport.swift` 1, `Views/NowPlaying/NowPlayingView+Volume.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 2, `Views/NowPlaying/PlaybackMenuContent.swift` 4, `Views/NowPlaying/PopupBar.swift` 4, `Views/NowPlaying/PressStyles.swift` 6, `Views/NowPlaying/QueueListView.swift` 10, `Views/NowPlaying/SongCommentsViews.swift` 29, `Views/NowPlaying/TrackDestination.swift` 1, `Views/NowPlaying/TrackInfoPopoverView.swift` 4, `Views/NowPlaying/TransitionVisibility.swift` 5, `Views/NowPlaying/UpNextList.swift` 9, `Views/Onboarding/OnboardingView.swift` 23, `Views/Onboarding/Tips.swift` 11, `Views/Onboarding/Tour.swift` 7, `Views/QueueTab/DuplicatesView.swift` 19, `Views/QueueTab/QueueFileRows.swift` 5, `Views/QueueTab/QueueTabView.swift` 13, `Views/Search/PullDownToOpen.swift` 2, `Views/Search/SearchView+FeatureRow.swift` 4, `Views/Search/SearchView+Genres.swift` 2, `Views/Search/SearchView+Glass.swift` 2, `Views/Search/SearchView+Library.swift` 3, `Views/Search/SearchView+Lyrics.swift` 1, `Views/Search/SearchView+Recents.swift` 1, `Views/Search/SearchView+ResultsList.swift` 5, `Views/Search/SearchView+Rows.swift` 7, `Views/Search/SearchView.swift` 3, `Views/Settings/ArchiveView.swift` 5, `Views/Settings/ArtworkManagerView.swift` 5, `Views/Settings/BackendSettingsView.swift` 16, `Views/Settings/DirectoryListingView.swift` 2, `Views/Settings/ExportifyImportView.swift` 2, `Views/Settings/ImportLibraryView.swift` 10, `Views/Settings/LegalView.swift` 4, `Views/Settings/ModuleReviewSheet.swift` 2, `Views/Settings/ModuleServersAsk.swift` 3, `Views/Settings/ModulesView.swift` 11, `Views/Settings/RoadmapView.swift` 3, `Views/Settings/SettingRow.swift` 13, `Views/Settings/TrimManagerView.swift` 7, `Views/Shared/AnimatedCover.swift` 5, `Views/Shared/ArrowPopover.swift` 8, `Views/Shared/ArtworkView.swift` 19, `Views/Shared/AvatarImage.swift` 6, `Views/Shared/BackroomWatermark.swift` 2, `Views/Shared/BarAccessory.swift` 6, `Views/Shared/ExplicitBadge.swift` 2, `Views/Shared/FadingTitleBar.swift` 6, `Views/Shared/HandIcons.swift` 3, `Views/Shared/IconBox.swift` 4, `Views/Shared/LoadingRingView.swift` 11, `Views/Shared/MessageBar.swift` 3, `Views/Shared/PagerArrow.swift` 2, `Views/Shared/ScreenMark.swift` 3, `Views/Shared/SheetHeights.swift` 14, `Views/Shared/SongMenu.swift` 4, `Views/Shared/SongPages.swift` 3, `Views/Shared/StatsLook.swift` 24, `Views/Shared/SwipeDeckCard.swift` 4, `Views/Shared/SwipePager.swift` 18, `Views/Shared/TabBarStripBlocker.swift` 1, `Views/Shared/Theme.swift` 2, `Views/Shared/Toast.swift` 8, `Views/Shared/TrailingFade.swift` 2, `Views/Shared/UniversalButton.swift` 21, `Views/Shared/VideoHoldMenu.swift` 2, `Views/Social/CommentNoticeRows.swift` 4, `Views/Social/InboxNoticeRows.swift` 6, `Views/Social/PastRecapSync.swift` 2, `Views/Social/SocialChatPage.swift` 11, `Views/Social/SocialInbox.swift` 11, `Views/Social/SocialPictureOpen.swift` 6, `Views/Social/SocialProfile.swift` 57, `Views/Social/SocialProfileCode.swift` 19, `Views/Social/SocialRecapReveal.swift` 12, `Views/Social/SocialReportStore.swift` 2, `Views/Social/SocialSample.swift` 6, `Views/Social/SocialSchoolSearch.swift` 4, `Views/Social/SocialSettings.swift` 4, `Views/Social/SocialView.swift` 20, `Views/Social/SocialZoom.swift` 5, `Views/Social/SongShareSheet.swift` 14, `Views/Stats/HorizontalPageSwipe.swift` 3, `Views/Stats/RadioView.swift` 29, `Views/Stats/StatsGraph.swift` 7, `Views/Stats/StatsPageDots.swift` 3, `Views/Trackers/ArtistCatalogView.swift` 13, `Views/Trackers/HomeExploreView.swift` 6, `Vitrine/VitrineFullscreenPlayer.swift` 5, `Vitrine/VitrineNowPlayingAdapter.swift` 2
 
 Uses: Design, Design.Control, Design.Shared, Design.Space, GlassField, GlassFieldBox, GlassSearchField, GlassSwitcher, HomePage, HomePage.TopButton, ModSettings, Palette, PlainMenuTintModifier, SettingsTopBarButton, SongSwipeAdd, TopBarButton, TopBarCheckmark, TopBarLook, TopBarMenu, TopBarSize, TouchlessRepresentable, TouchlessView
 
@@ -1710,7 +1721,7 @@ Extended in: `Views/Shared/HandIcons.swift:92`
 
 ### View (a system type)
 
-Extended in: `Views/Shared/AnimatedCover.swift:13`, `Views/Shared/ArrowPopover.swift:3`, `Views/Shared/ArtworkView.swift:113`, `Views/Shared/ArtworkView.swift:119`, `Views/Shared/FadingTitleBar.swift:3`, `Views/Shared/IconBox.swift:28`, `Views/Shared/LoadingRingView.swift:99`, `Views/Shared/ScreenMark.swift:3`, `Views/Shared/SheetHeights.swift:3`, `Views/Shared/SongMenu.swift:22`, `Views/Shared/SwipeDeckCard.swift:3`, `Views/Shared/SwipePager.swift:267`, `Views/Shared/SwipePager.swift:516`, `Views/Shared/Theme.swift:57`, `Views/Shared/Toast.swift:253`, `Views/Shared/ToolbarChrome.swift:9`, `Views/Shared/ToolbarChrome.swift:78`, `Views/Shared/ToolbarChrome.swift:207`, `Views/Shared/UniversalButton.swift:136`, `Views/Shared/VideoHoldMenu.swift:3`
+Extended in: `Views/Shared/AnimatedCover.swift:13`, `Views/Shared/ArrowPopover.swift:3`, `Views/Shared/ArtworkView.swift:113`, `Views/Shared/ArtworkView.swift:119`, `Views/Shared/BarAccessory.swift:9`, `Views/Shared/FadingTitleBar.swift:3`, `Views/Shared/IconBox.swift:28`, `Views/Shared/LoadingRingView.swift:99`, `Views/Shared/ScreenMark.swift:3`, `Views/Shared/SheetHeights.swift:3`, `Views/Shared/SongMenu.swift:22`, `Views/Shared/SwipeDeckCard.swift:3`, `Views/Shared/SwipePager.swift:267`, `Views/Shared/SwipePager.swift:516`, `Views/Shared/Theme.swift:57`, `Views/Shared/Toast.swift:253`, `Views/Shared/ToolbarChrome.swift:9`, `Views/Shared/ToolbarChrome.swift:78`, `Views/Shared/ToolbarChrome.swift:207`, `Views/Shared/UniversalButton.swift:136`, `Views/Shared/VideoHoldMenu.swift:3`
 
 - `func animatedCover(album: String?, artist: String?, side: CGFloat, fit: PictureFit = .alone, fetch: Bool = false, active: Bool = true, paused: Bool = false, nowPlaying: Bool = false, storeID: String? = nil) -> some View` (Views/Shared/AnimatedCover.swift:21)
 - `func arrowPopoverStyle(width: CGFloat? = nil, padding: CGFloat = 16) -> some View` (Views/Shared/ArrowPopover.swift:8)
@@ -1719,6 +1730,7 @@ Extended in: `Views/Shared/AnimatedCover.swift:13`, `Views/Shared/ArrowPopover.s
 - `func pictureBoxRow(_ look: PictureCardLook, _ place: BoxRowPlace, trailing: CGFloat = Design.List.side) -> some View` (Views/Shared/ArtworkView.swift:114)
 - `func picture(_ side: CGFloat, _ fit: PictureFit = .alone) -> some View` (Views/Shared/ArtworkView.swift:120)
 - `func picture(width: CGFloat, height: CGFloat, _ fit: PictureFit = .alone) -> some View` (Views/Shared/ArtworkView.swift:124)
+- `func barAccessory<Accessory: View>(room: BarAccessoryRoom = .none, holds: Bool = false, _ accessory: () -> Accessory) -> some View` (Views/Shared/BarAccessory.swift:10)
 - `func fadingTitleBar(_ title: String) -> some View` (Views/Shared/FadingTitleBar.swift:4)
 - `func fadingTitleBar<Trailing: View>(_ title: String, trailing: (Bool) -> Trailing) -> some View` (Views/Shared/FadingTitleBar.swift:8)
 - `func tapZone(growBy grow: CGFloat) -> some View` (Views/Shared/IconBox.swift:29)
@@ -1986,7 +1998,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppleSignInFlag: `Views/Create/CreateView.swift:22`
 - DotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:58`
 - LaunchHooks: `Debug/LaunchHooks.swift:17`
-- MiniBarTipAnchor: `Views/Onboarding/Tips.swift:388`
+- MiniBarTipAnchor: `Views/Onboarding/Tips.swift:401`
 - NativeMiniPlayerAccessory: `Views/NowPlaying/NativeNowPlaying.swift:106`
 - SongComments: `Views/NowPlaying/SongComments.swift:80`, `Views/NowPlaying/SongComments.swift:82`
 - SwipePager: `Views/Shared/SwipePager.swift:22`
@@ -2039,12 +2051,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialAvatar: `Views/Social/SocialSample.swift:297`
 - SocialCover: `Views/Social/SocialSample.swift:309`
 
-### follow (15 types)
+### follow (14 types)
 
 - AlbumPageCloser: `Views/Album/AlbumPageLink.swift:5`
 - AlbumPageDismissAction: `Views/Album/AlbumPageLink.swift:35`
 - AlbumPageRetirement: `Views/Album/AlbumPageHost.swift:33`
-- BottomStack: `Core/Shared/BottomStack.swift:94`
 - CleanRun: `Core/Clean/CleanRun.swift:118`
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:9`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:84`
@@ -2292,7 +2303,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### listFirstBoxTop (2 types)
 
-- Design.Shared: `Core/Shared/Design.swift:503`
+- Design.Shared: `Core/Shared/Design.swift:504`
 - GlassField: `Views/Shared/ToolbarChrome.swift:228`
 
 ### load (17 types)
@@ -2347,10 +2358,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SpeedTick: `Views/History/HistoryMapPieces.swift:299`
 - ToastPlacement: `Views/Shared/Toast.swift:164`, `Views/Shared/Toast.swift:168`
 
-### motion (4 types)
+### motion (3 types)
 
 - AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:251`
-- BarWatch: `Core/Shared/BarMotion.swift:59`
 - Covers: `Backend/Artwork/Covers.swift:139`
 - Toast: `Views/Shared/Toast.swift:10`
 
@@ -2724,7 +2734,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:119`
 - BackroomWatermark: `Views/Shared/BackroomWatermark.swift:6`
 - CoverColors: `Backend/Library/CoverColors.swift:29`
-- PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:14`
+- PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:9`
 
 ### shape (3 types)
 
@@ -2981,9 +2991,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - VersionedMemo: `Core/Library/VersionedMemo.swift:8`
 - Work: `Backend/Work/Work.swift:114`
 
-### velocity (3 types)
+### velocity (2 types)
 
-- BarWatch.Move.Spring: `Core/Shared/BarMotion.swift:31`
 - MCUIMiniSwipe.Transition: `Views/MCUIHost/MCUIMount.swift:100`
 - PageSlide: `Views/Shared/PageSwipeLanding.swift:8`
 

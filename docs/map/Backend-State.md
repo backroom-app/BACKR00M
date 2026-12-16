@@ -514,11 +514,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkStore: `Backend/Artwork/ArtworkStore.swift:107`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:23`
 
-### holds (3 types)
+### holds (4 types)
 
 - LibraryState: `Backend/State/LibraryState.swift:297`
 - NewestAnswer: `Core/Work/Newest.swift:20`
 - NewestAnswerByKey: `Core/Work/Newest.swift:48`
+- PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:14`
 
 ### importFiles (2 types)
 

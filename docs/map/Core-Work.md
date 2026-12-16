@@ -105,11 +105,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SilenceScans: `Backend/AudioFiles/SilenceScans.swift:53`
 - TrackerLinks: `Backend/Tracker/TrackerLinks.swift:31`
 
-### holds (3 types)
+### holds (4 types)
 
 - LibraryState: `Backend/State/LibraryState.swift:297`
 - NewestAnswer: `Core/Work/Newest.swift:20`
 - NewestAnswerByKey: `Core/Work/Newest.swift:48`
+- PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:14`
 
 ### latest (5 types)
 

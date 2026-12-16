@@ -1,10 +1,10 @@
 # Core-Library
 
-Folder `Backroom/Core/Library`: 27 files, 59 types, 242 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Library`: 27 files, 59 types, 241 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Models (10), Core-Shared (6), Core-History (1).
+Uses types from: Core-Models (10), Core-Shared (5), Core-History (1).
 
-Its types are used from: Backend-Library (33), Backend-State (28), Views-Library (24), Views-Album (6), Backend-History (4), Views-Shared (4), Views-Social (4), Backend-Albums (2), Backend-Artwork (2), Backend-Playback (2), Backend-Search (2), Core-History (2), Core-Stats (2), Debug (2), Views-History (2), Views-NowPlaying (2), Views-Search (2), Views-Stats (2), App (1), Backend-Downloads (1), Backend-SavedData (1), Core-SongState (1), Core-Support (1), Views-Onboarding (1), Views-QueueTab (1), Views-Settings (1).
+Its types are used from: Backend-Library (33), Backend-State (28), Views-Library (24), Views-Album (6), Backend-History (4), Views-Social (4), Views-Shared (3), Backend-Albums (2), Backend-Artwork (2), Backend-Playback (2), Backend-Search (2), Core-History (2), Core-Stats (2), Debug (2), Views-History (2), Views-NowPlaying (2), Views-Search (2), Views-Stats (2), App (1), Backend-Downloads (1), Backend-SavedData (1), Core-Shared (1), Core-SongState (1), Core-Support (1), Views-Onboarding (1), Views-QueueTab (1), Views-Settings (1).
 
 ## Files
 
@@ -569,18 +569,17 @@ Uses: MusicFolderChange
 
 Declared: `Core/Library/PageDotsPlacement.swift:3`
 
-Used by 2 files: `Views/Shared/UniversalButton.swift` 1, `Views/Stats/StatsPageDots.swift` 5
+Used by 2 files: `Core/Shared/BottomStack.swift` 1, `Views/Stats/StatsPageDots.swift` 4
 
-Uses: BottomStack, Design, Design.Library, Design.Space
+Uses: Design, Design.Library, Design.Space
 
 - `static let gap: CGFloat` (Core/Library/PageDotsPlacement.swift:4)
 - `static let pillHeight: CGFloat` (Core/Library/PageDotsPlacement.swift:5)
 - `static let fadeAfter: CGFloat` (Core/Library/PageDotsPlacement.swift:7)
-- `static func center(container: CGRect, lane: BottomStack.Lane?) -> CGPoint` (Core/Library/PageDotsPlacement.swift:9)
-- `static func shade(openProgress: CGFloat, popupOpen: Bool) -> CGFloat` (Core/Library/PageDotsPlacement.swift:14)
-- `static func lane(live: BottomStack.Lane?, held: BottomStack.Lane?, shade: CGFloat) -> BottomStack.Lane?` (Core/Library/PageDotsPlacement.swift:19)
-- `static func pillSize(count: Int) -> CGSize` (Core/Library/PageDotsPlacement.swift:23)
-- `static func activeDot(page: Int, dragX: CGFloat, pageWidth: CGFloat, count: Int) -> CGFloat` (Core/Library/PageDotsPlacement.swift:27)
+- `static func shade(openProgress: CGFloat, popupOpen: Bool) -> CGFloat` (Core/Library/PageDotsPlacement.swift:9)
+- `static func holds(shade: CGFloat) -> Bool` (Core/Library/PageDotsPlacement.swift:14)
+- `static func pillSize(count: Int) -> CGSize` (Core/Library/PageDotsPlacement.swift:18)
+- `static func activeDot(page: Int, dragX: CGFloat, pageWidth: CGFloat, count: Int) -> CGFloat` (Core/Library/PageDotsPlacement.swift:22)
 
 ### PlayCount (enum)
 
@@ -907,13 +906,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryPinList: `Core/Library/LibraryPinList.swift:45`
 - LibraryPins: `Views/Library/LibraryPins.swift:19`
 
-### center (4 types)
-
-- MapBubblePlace: `Core/History/MapBubble.swift:14`
-- PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:9`
-- StatsGraphHold: `Core/Stats/StatsGraphHold.swift:12`
-- WheelCart: `Views/Album/AlbumActionRow.swift:205`
-
 ### contents (2 types)
 
 - EmptiedFolder: `Core/Library/LibraryArchive.swift:10`
@@ -1093,6 +1085,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsChromeState: `Views/Stats/RadioView.swift:11`
 - ToastTopBarHiding: `Views/Shared/Toast.swift:224`
 
+### holds (4 types)
+
+- LibraryState: `Backend/State/LibraryState.swift:297`
+- NewestAnswer: `Core/Work/Newest.swift:20`
+- NewestAnswerByKey: `Core/Work/Newest.swift:48`
+- PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:14`
+
 ### home (2 types)
 
 - AlbumDockFlight: `Views/Album/AlbumRowDownloads.swift:154`
@@ -1216,12 +1215,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsGraphView: `Views/Stats/StatsGraph.swift:9`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:74`
 
-### lane (3 types)
-
-- BottomStack: `Core/Shared/BottomStack.swift:81`
-- MiniBarFrame: `Views/Onboarding/Tips.swift:245`
-- PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:19`
-
 ### limit (13 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:65`
@@ -1299,11 +1292,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArchivedSong: `Core/Library/LibraryArchive.swift:31`
 - LibraryScanner.ArchivedAudioFile: `Backend/Library/LibraryScanner.swift:459`
 
-### move (7 types)
+### move (6 types)
 
 - AlbumOrder.Slots: `Core/Library/AlbumOrder.swift:232`
 - ArtistSectionStore: `Views/Artist/ArtistShelves.swift:12`
-- BarWatch: `Core/Shared/BarMotion.swift:47`, `Core/Shared/BarMotion.swift:72`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:58`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:62`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:84`
@@ -1588,7 +1580,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:119`
 - BackroomWatermark: `Views/Shared/BackroomWatermark.swift:6`
 - CoverColors: `Backend/Library/CoverColors.swift:29`
-- PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:14`
+- PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:9`
 
 ### shortest (2 types)
 

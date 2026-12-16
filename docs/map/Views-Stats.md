@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Stats`: 4 files, 8 types, 37 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (26), Core-Shared (14), Core-Stats (10), Views-History (4), Views-Onboarding (4), Debug (3), Views-Artist (3), Views-Library (3), Backend-History (2), Core-Library (2), Backend-LastFM (1), Backend-Library (1), Backend-Playback (1), Backend-Settings (1), Backend-State (1), Core-Models (1), Core-Support (1), Views-Album (1), Views-NowPlaying (1), Views-Settings (1).
+Uses types from: Views-Shared (26), Core-Shared (13), Core-Stats (10), Views-History (4), Views-Artist (3), Views-Library (3), Views-Onboarding (3), Backend-History (2), Core-Library (2), Debug (2), Backend-LastFM (1), Backend-Library (1), Backend-Playback (1), Backend-Settings (1), Backend-State (1), Core-Models (1), Core-Support (1), Views-Album (1), Views-NowPlaying (1), Views-Settings (1).
 
 Its types are used from: Views-Album (2), App (1), Views-Shared (1).
 
@@ -118,12 +118,12 @@ Declared: `Views/Stats/StatsPageDots.swift:5`
 
 Used by 2 files: `Views/Shared/SwipePager.swift` 1, `Views/Stats/RadioView.swift` 1
 
-Uses: AppRouter, BottomStack, Design, Design.Stats, MiniBarFrame, PageDotsPlacement, PageSwipeState, PopupTransitionProgress, TouchLog, TrailingSwipeMarker.View
+Uses: AppRouter, Design, Design.Stats, PageDotsPlacement, PageSwipeState, PopupTransitionProgress, TrailingSwipeMarker.View
 
 - `let count: Int` (Views/Stats/StatsPageDots.swift:6)
 - `let index: Int` (Views/Stats/StatsPageDots.swift:7)
 - `let swipe: PageSwipeState` (Views/Stats/StatsPageDots.swift:8)
-- `var body: some View` (Views/Stats/StatsPageDots.swift:18)
+- `var body: some View` (Views/Stats/StatsPageDots.swift:16)
 
 ## Extensions here of types from elsewhere
 
