@@ -1,0 +1,8 @@
+test: scripts/tests/history-map.test.sh
+time: 2026-12-16T06:17:27Z
+tree: a66b3f95e05b8631a3b19ba104e3a92f7dad31d2
+exit: 1
+failure:
+FAIL the location background mode is on: iOS shows the blue navigation pill while you only listen (owner, Dec 16)
+FAIL the trail keeps location running in the background, which shows iOS's blue pill (owner, Dec 16)
+FAIL the trail records while the app is closed (it must record only while music plays with the app open; owner, Dec 16)

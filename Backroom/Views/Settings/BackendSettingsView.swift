@@ -190,7 +190,7 @@ struct BackendSettingsView: View {
             }
             SettingRow {
                 Toggle("Keep a Listening Map", isOn: $mod.mapTrail)
-                settingDescription("While music plays, keeps a rough path of where you listened (about 100 m) for the map in Stats. It stays on this iPhone and stops when the music stops.")
+                settingDescription("While music plays with Backroom open, keeps a rough path of where you listened (about 100 m) for the map in Stats. It stays on this iPhone and stops when the music stops or you leave the app.")
             }
             .onChange(of: mod.mapTrail) { _, _ in TrailRecorder.shared.settingChanged() }
             SettingRow(title: "Map Colors") {

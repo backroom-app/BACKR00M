@@ -20,13 +20,12 @@
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Backroom listens to a song on your iPhone to find explicit words when you make a clean version. Nothing leaves your phone.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Backroom names each listening session after where it started and ended, and with Keep a Listening Map on draws a rough path of where you listened, and how fast you went, while music plays, also with the screen locked. Both stay on your iPhone; a place is only sent to Apple for a more exact town name if you allow it.</string>
+	<string>Backroom names each listening session after where it started and ended, and with Keep a Listening Map on draws a rough path of where you listened, and how fast you went, while music plays with the app open. Both stay on your iPhone; a place is only sent to Apple for a more exact town name if you allow it.</string>
 	<key>NSAppleMusicUsageDescription</key>
 	<string>Backroom reads your Music app playlists and songs when you import your library from Apple Music. Nothing leaves your phone except song names looked up in Apple's catalog.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>
-		<string>location</string>
 	</array>
 	<!-- Show the app's Documents folder in the Files app so audio files can be
 	     dropped into it (UIFileSharingEnabled), edit in place there, and claim

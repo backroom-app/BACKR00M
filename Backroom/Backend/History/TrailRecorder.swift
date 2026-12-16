@@ -10,12 +10,9 @@ final class TrailRecorder: NSObject, CLLocationManagerDelegate {
     private var filter: TrailFilter?
     private var running = false
     private var playing = false
-    private var activity: CLBackgroundActivitySession?
+    private var open = UIApplication.shared.applicationState == .active
 
     nonisolated static let speedSlack = 5.0
-
-    private static let keepsRunningLocked = (Bundle.main.object(forInfoDictionaryKey: "UIBackgroundModes") as? [String])?
-        .contains("location") ?? false
 
     init(store: TrailStore) {
         self.store = store
@@ -24,6 +21,9 @@ final class TrailRecorder: NSObject, CLLocationManagerDelegate {
         manager.desiredAccuracy = kCLLocationAccuracyHundredMeters
         manager.distanceFilter = TrailFilter.spacing
         manager.pausesLocationUpdatesAutomatically = true
+        let center = NotificationCenter.default
+        center.addObserver(self, selector: #selector(opened), name: UIApplication.didBecomeActiveNotification, object: nil)
+        center.addObserver(self, selector: #selector(closed), name: UIApplication.willResignActiveNotification, object: nil)
         Task { [weak self] in
             let newest = await store.newest()
             guard let self, filter == nil else { return }
@@ -55,25 +55,24 @@ final class TrailRecorder: NSObject, CLLocationManagerDelegate {
         update()
     }
 
+    @objc private func opened() {
+        open = true
+        update()
+    }
+
+    @objc private func closed() {
+        open = false
+        update()
+    }
+
     private func update() {
-        let wanted = playing && ModSettings.shared.mapTrail && allowed
+        let wanted = playing && open && ModSettings.shared.mapTrail && allowed
         guard wanted != running else { return }
         running = wanted
         if wanted {
-            if Self.keepsRunningLocked {
-                manager.allowsBackgroundLocationUpdates = true
-                manager.showsBackgroundLocationIndicator = true
-            }
-            if activity == nil, UIApplication.shared.applicationState == .active {
-                activity = CLBackgroundActivitySession()
-            }
             manager.startUpdatingLocation()
         } else {
             manager.stopUpdatingLocation()
-            if !ModSettings.shared.mapTrail || !allowed {
-                activity?.invalidate()
-                activity = nil
-            }
         }
     }
 

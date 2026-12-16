@@ -32,7 +32,7 @@ for span in month year all; do
   grep -qE "\\.$span: \"[a-z.]+\"" $pieces || { print -r -- "FAIL the range menu has no icon for .$span"; fail=1 }
 done
 grep -qF 'filter.take($0)' $recorder || { print -r -- "FAIL location fixes are kept without TrailFilter (vague, made-up and impossible VPN-style places)"; fail=1 }
-grep -qF 'let wanted = playing && ModSettings.shared.mapTrail && allowed' $recorder || { print -r -- "FAIL the trail is recorded while nothing plays or with Keep a Listening Map off"; fail=1 }
+
 grep -qF 'manager.stopUpdatingLocation()' $recorder || { print -r -- "FAIL location updates never stop when the music stops"; fail=1 }
 grep -qE 'CLGeocoder|reverseGeocode|URLSession|requestAlwaysAuthorization' $recorder $store $view $pieces && { print -r -- "FAIL the map sends the trail off the phone or asks for Always location"; fail=1 }
 grep -qF 'TrailRecorder.shared.heard(playing: player.isPlaying)' $app/Backend/History/SessionRecorder.swift || { print -r -- "FAIL the recorder is not told when music plays and stops"; fail=1 }
@@ -45,7 +45,9 @@ grep -rlF 'mapColorBy = ' $app/Views --include='*.swift' | grep -q . && { print 
 packs=$app/Backend/History/RoadPacks.swift
 [[ -f $packs ]] || { print -r -- "FAIL RoadPacks.swift is missing: no speed limits for the map (owner's Listening Map mockup)"; exit 1 }
 grep -qF 'location.speedAccuracy >= 0 && location.speedAccuracy < TrailRecorder.speedSlack ? location.speed : -1' $recorder || { print -r -- "FAIL the trail keeps no speed, or keeps a speed the phone is unsure of"; fail=1 }
-grep -A3 -F '<key>UIBackgroundModes</key>' $PWD/Info.plist | grep -qF '<string>location</string>' || { print -r -- "FAIL no location background mode: the path stops growing while the phone is locked (owner OK, Dec 15)"; fail=1 }
+grep -A3 -F '<key>UIBackgroundModes</key>' $PWD/Info.plist | grep -qF '<string>location</string>' && { print -r -- "FAIL the location background mode is on: iOS shows the blue navigation pill while you only listen (owner, Dec 16)"; fail=1 }
+grep -qE 'CLBackgroundActivitySession|allowsBackgroundLocationUpdates|showsBackgroundLocationIndicator' $recorder && { print -r -- "FAIL the trail keeps location running in the background, which shows iOS's blue pill (owner, Dec 16)"; fail=1 }
+grep -qF 'let wanted = playing && open && ModSettings.shared.mapTrail && allowed' $recorder || { print -r -- "FAIL the trail records while the app is closed (it must record only while music plays with the app open; owner, Dec 16)"; fail=1 }
 grep -qF 'if mod.mapTilesAllowed { showMap = true } else { askingMapTiles = true }' $stats && grep -qF '.alert("Maps Load from Apple", isPresented: $askingMapTiles)' $stats || { print -r -- "FAIL the map opens without asking once before Apple map pictures load (owner OK, Dec 15)"; fail=1 }
 grep -qF 'static let host = "overpass-api.de"' $packs && grep -qF 'URL(string: "https://\(Self.host)/api/interpreter")' $packs || { print -r -- "FAIL speed limits come from somewhere other than the public Overpass server (no own hosting)"; fail=1 }
 grep -qF 'guard onCellular || NetworkPath.mayPreload(wifiOnly: true) else { return }' $packs || { print -r -- "FAIL speed limits download by themselves on cellular or in Low Data Mode"; fail=1 }
