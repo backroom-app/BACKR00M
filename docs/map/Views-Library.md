@@ -1004,8 +1004,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:16`
 - SameRecordings: `Core/Albums/VersionDuplicates.swift:87`
 
-### held (3 types)
+### held (4 types)
 
+- ArtToy: `Core/Album/ArtToy.swift:10`
 - ArtworkStore.CoverHolders: `Backend/Artwork/ArtworkStore.swift:477`
 - PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:93`
 - ReorderLock: `Views/Library/LibraryAlbumOrdering.swift:49`

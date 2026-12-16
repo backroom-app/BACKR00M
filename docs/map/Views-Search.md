@@ -456,10 +456,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchView: `Views/Search/SearchView.swift:45`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:26`
 
-### release (7 types)
+### release (8 types)
 
 - AlbumPageCloser: `Views/Album/AlbumPageLink.swift:6`
 - AlbumPageDismissAction: `Views/Album/AlbumPageLink.swift:37`
+- ArtToy: `Core/Album/ArtToy.swift:53`
 - ClipRelease: `Core/Shared/ClipRelease.swift:12`, `Core/Shared/ClipRelease.swift:29`
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:219`
 - MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:676`

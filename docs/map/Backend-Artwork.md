@@ -724,14 +724,16 @@ Names declared here that other types declare too. Check whether one of them alre
 - SilenceScans: `Backend/AudioFiles/SilenceScans.swift:53`
 - TrackerLinks: `Backend/Tracker/TrackerLinks.swift:31`
 
-### held (3 types)
+### held (4 types)
 
+- ArtToy: `Core/Album/ArtToy.swift:10`
 - ArtworkStore.CoverHolders: `Backend/Artwork/ArtworkStore.swift:477`
 - PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:93`
 - ReorderLock: `Views/Library/LibraryAlbumOrdering.swift:49`
 
-### hold (2 types)
+### hold (3 types)
 
+- ArtToy: `Core/Album/ArtToy.swift:32`
 - ArtworkStore: `Backend/Artwork/ArtworkStore.swift:107`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:23`
 

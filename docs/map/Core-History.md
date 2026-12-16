@@ -2424,13 +2424,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:6`
 - SessionCalendar: `Core/History/ListeningSession.swift:270`
 
-### x (2 types)
+### x (3 types)
 
+- ArtToy: `Core/Album/ArtToy.swift:6`
 - LoadingRing.Point: `Core/Shared/LoadingRing.swift:11`
 - MapXY: `Core/History/MapBubble.swift:4`
 
-### y (3 types)
+### y (4 types)
 
+- ArtToy: `Core/Album/ArtToy.swift:7`
 - LoadingRing.Point: `Core/Shared/LoadingRing.swift:12`
 - MapXY: `Core/History/MapBubble.swift:5`
 - ToastTop: `Core/Shared/ToastTop.swift:4`

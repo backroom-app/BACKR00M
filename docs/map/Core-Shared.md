@@ -1963,10 +1963,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - ClipRelease: `Core/Shared/ClipRelease.swift:37`
 - RowUnclip.UnclipView: `Views/Album/AlbumActionRow.swift:471`
 
-### release (7 types)
+### release (8 types)
 
 - AlbumPageCloser: `Views/Album/AlbumPageLink.swift:6`
 - AlbumPageDismissAction: `Views/Album/AlbumPageLink.swift:37`
+- ArtToy: `Core/Album/ArtToy.swift:53`
 - ClipRelease: `Core/Shared/ClipRelease.swift:12`, `Core/Shared/ClipRelease.swift:29`
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:219`
 - MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:676`
@@ -2089,6 +2090,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - Design.Control: `Core/Shared/Design.swift:20`
 - Design.Corner: `Core/Shared/Design.swift:46`
 
+### spin (2 types)
+
+- ArtToy: `Core/Album/ArtToy.swift:5`
+- LoadingRing.Pose: `Core/Shared/LoadingRing.swift:5`
+
 ### state (11 types)
 
 - CleanRun: `Core/Clean/CleanRun.swift:116`
@@ -2178,13 +2184,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:6`
 - SessionCalendar: `Core/History/ListeningSession.swift:270`
 
-### x (2 types)
+### x (3 types)
 
+- ArtToy: `Core/Album/ArtToy.swift:6`
 - LoadingRing.Point: `Core/Shared/LoadingRing.swift:11`
 - MapXY: `Core/History/MapBubble.swift:4`
 
-### y (3 types)
+### y (4 types)
 
+- ArtToy: `Core/Album/ArtToy.swift:7`
 - LoadingRing.Point: `Core/Shared/LoadingRing.swift:12`
 - MapXY: `Core/History/MapBubble.swift:5`
 - ToastTop: `Core/Shared/ToastTop.swift:4`

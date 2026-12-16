@@ -163,6 +163,7 @@ extension AlbumDetailView {
         }
         .animation(.smooth(duration: 0.3), value: editCart?.editingCover == true)
         .shadow(color: .black.opacity(0.4), radius: 30, y: 10)
+        .modifier(HeaderArtToy(enabled: !light && editCart?.editingCover != true))
         #if DEBUG
         .opacity(snapFlash ? 0.3 : 1)
         .onTapGesture(count: 3) { snapArtwork() }

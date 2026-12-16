@@ -809,3 +809,9 @@ Backroom/Core/Playback/PlaybackRules.swift	return target > position ? .forward :
 Backroom/Core/Playback/PlaybackRules.swift	guard !list.isEmpty, list == listOrder, 	guard !list.isEmpty, 	BarSlideTests	music bar: a song from another list switches at once
 Backroom/Core/Playback/PlaybackRules.swift	, queue[position] != id,	,	BarSlideTests	music bar: tapping the playing song does not slide
 Backroom/Core/Playback/PlaybackRules.swift	let target = queue.firstIndex(of: id) else	let target = list.firstIndex(of: id) else	BarSlideTests	music bar: shuffled, the slide goes by queue order
+Backroom/Core/Album/ArtToy.swift	if hypot(wx, wy) >= Self.flingSpeed, abs(outward) >= abs(across) {	if hypot(wx, wy) >= Self.flingSpeed {	ArtToyTests	art toy flings a sideways flick
+Backroom/Core/Album/ArtToy.swift	guard held, !reduceMotion else { return }	guard held else { return }	ArtToyTests	art toy turns under the finger with Reduce Motion on
+Backroom/Core/Album/ArtToy.swift	spin *= exp(-Self.friction * step)	spin *= exp(Self.friction * step)	ArtToyTests	art toy spin speeds up instead of slowing
+Backroom/Core/Album/ArtToy.swift	vx += (-Self.homeStiffness * x - Self.homeDamping * vx) * step	vx += (-Self.homeDamping * vx) * step	ArtToyTests	art toy never springs back from a fling
+Backroom/Core/Album/ArtToy.swift	guard !held, seconds > 0 else { return }	guard seconds > 0 else { return }	ArtToyTests	art toy moves while the finger holds it
+Backroom/Core/Album/ArtToy.swift	spin = min(max(across / distance, -Self.maxSpin), Self.maxSpin)	spin = across / distance	ArtToyTests	art toy spins with no top speed

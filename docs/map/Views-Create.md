@@ -70,10 +70,11 @@ Extended in: `Views/Create/CreateView.swift:559`
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### enabled (8 types)
+### enabled (9 types)
 
 - AppleSignInFlag: `Views/Create/CreateView.swift:34`
 - DotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:58`
+- HeaderArtToy: `Views/Album/HeaderArtToy.swift:4`
 - LaunchHooks: `Debug/LaunchHooks.swift:17`
 - MiniBarTipAnchor: `Views/Onboarding/Tips.swift:401`
 - NativeMiniPlayerAccessory: `Views/NowPlaying/NativeNowPlaying.swift:106`
