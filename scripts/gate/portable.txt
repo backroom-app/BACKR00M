@@ -303,6 +303,7 @@ scripts/tests/album-dock-flight.test.sh
 scripts/tests/album-open-safety.test.sh
 scripts/tests/album-shelf.test.sh
 scripts/tests/album-description-see-through.test.sh
+scripts/tests/album-steady-insets.test.sh
 scripts/tests/video-row-number.test.sh
 scripts/tests/album-dock-morph.test.sh
 scripts/tip-anchor-one-path.sh

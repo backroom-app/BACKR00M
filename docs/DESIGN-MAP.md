@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Core/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-579 values, 1554 uses.
+580 values, 1555 uses.
 
 ## Shared values
 
@@ -79,7 +79,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 ### Album
 
-93 values of its own (`Design.Album`).
+94 values of its own (`Design.Album`).
 
 **AlbumDownloadControl** (`Album/AlbumActionMenu.swift`)
 
@@ -261,8 +261,9 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - padding 20: `Design.Page.side` (line 88)
 - padding 22.3: `Design.Album.descriptionTop` (line 89)
 - padding 8.33: `Design.Album.albumScrollContentTop` (line 111)
-- size 1: `Design.Line.hairline` (line 127)
-- padding 20: `Design.Page.side` (line 128)
+- padding 160: `Design.Album.listBottomRoom` (line 112)
+- size 1: `Design.Line.hairline` (line 129)
+- padding 20: `Design.Page.side` (line 130)
 
 **AlbumDetailView** (`Album/AlbumDetailView+Subtitle.swift`)
 
