@@ -95,7 +95,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - DownloadBatchSnapshot: `Core/Downloads/DownloadBatchSnapshot.swift:7`
 - DuplicateFinder: `Core/Duplicates/DuplicateFinder.swift:21`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:549`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:547`
 
 ### bitrate (3 types)
 
@@ -183,10 +183,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateFinder.Copy: `Core/Duplicates/DuplicateFinder.swift:6`
 - DuplicateLibrary.Info: `Backend/Duplicates/DuplicateLibrary.swift:11`
 
-### keep (9 types)
+### keep (8 types)
 
 - Covers: `Backend/Artwork/Covers.swift:184`, `Backend/Artwork/Covers.swift:192`
-- DownloadHandoff: `Core/Downloads/DownloadHandoff.swift:8`
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:42`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:167`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
