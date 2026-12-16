@@ -130,3 +130,12 @@ extension MusicNPBottomPlayerViewController: UIGestureRecognizerDelegate, UICont
         }
     }
 }
+
+extension MusicNPBottomPlayerViewController {
+    @MainActor final class RouteButtonWorkaround: NSObject, UIGestureRecognizerDelegate {
+        // 0x1002a3dd4
+        func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+            !(gestureRecognizer is UITapGestureRecognizer)
+        }
+    }
+}
