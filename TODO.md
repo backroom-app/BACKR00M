@@ -288,6 +288,9 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 
 - [ ] (?) "Floating buttons don't always sit above the tab bar" (owner via the manager, Dec 16): the weekly recap's Share button floated through its own bottom overlay and padding, so on the pushed recap page it could sit on the music bar; it now rides the shared lane (`.floatingRowOverContent`). Every other floating button already went through `.barAccessory`; the DMCA page's "Email a Takedown Notice" was not on build-dec14 yet, and `scripts/tests/floating-button-on-lane.test.sh` now refuses any button floated by its own bottom overlay, inset or bottom-aligned stack (Now Playing and onboarding exempt). Written on Linux, not compiled. Owner to check on phone: Inbox › Your Week, the Share button one gap above the music bar.
 
+## Own-server modules (Dec 16, branch claude/adoring-gauss-bjfufw; docs/MODULES.md)
+- [ ] Play Ogg and Opus files (owner, Dec 16: "Ogg or Opus files" to the todo): iPhone's player can't open them, so the Music Folder and Soulseek modules skip `.ogg` and `.opus` today (their `AUDIO` lists). Needs a decoder in the app (or the share script converting on the computer), then add both back to the two lists and to `TrackDownloader.audioExtensions`.
+
 ## Trackers catalog (owner, Dec 16, IPA 2d1ccb5ad)
 - [ ] (?) "I see 2 loading rings still" and "Artist catalog don't list": fixed in code (claude/r3-bugs-v2, `tracker-catalog-load.test.sh`): the ring shows only on the tapped row (rows sharing one link all matched before), and a cancelled or failed tracker load shows a message with Try Again instead of a blank page. Why the load ended on the phone is not proven; the touch log's "tracker catalog load failed" line will say. Owner to check (docs/maintainability-map/mac-owed.md).
 
