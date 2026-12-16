@@ -90,7 +90,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SilenceScans: `Backend/AudioFiles/SilenceScans.swift:53`
 - TrackerLinks: `Backend/Tracker/TrackerLinks.swift:31`
 
-### keep (8 types)
+### keep (9 types)
 
 - Covers: `Backend/Artwork/Covers.swift:184`, `Backend/Artwork/Covers.swift:192`
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:42`
@@ -98,6 +98,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
 - Lantern: `Backend/Support/Lantern+Device.swift:161`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:164`
+- QueueScrollAnchor: `Core/Playback/QueueScrollAnchor.swift:4`
 - SilenceScans: `Backend/AudioFiles/SilenceScans.swift:45`
 - TrackerLinks: `Backend/Tracker/TrackerLinks.swift:26`
 

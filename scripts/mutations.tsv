@@ -776,3 +776,5 @@ Backroom/Core/NowPlaying/SkipSwipeZone.swift	return windowY >= scrubberTop	retur
 Backroom/Core/NowPlaying/SkipSwipeZone.swift	guard let scrubberTop else { return false }	guard let scrubberTop else { return true }	SkipSwipeZoneTests	Now Playing: before the scrubber is measured the title band still swipes
 Backroom/Core/NowPlaying/TrackJump.swift	return storeID?.isEmpty == false ? .openThenLookUp : .nothing	return .nothing	TrackJumpTests	Go to Album on a catalog song opens the page at once, the page looks the album up
 Backroom/Core/NowPlaying/TrackJump.swift	return trimmed.isEmpty ? .nothing : .byName(trimmed)	return .nothing	TrackJumpTests	Go to Artist on a song with no store id opens the artist page by name
+Backroom/Core/Playback/QueueScrollAnchor.swift	if kept.contains(topVisible) { return topVisible }		QueueScrollAnchorTests	Now Playing queue: the row at the top stays put when rows above it go or come (owner, Dec 16)
+Backroom/Core/Playback/QueueScrollAnchor.swift	return new.first	return nil	QueueScrollAnchorTests	Now Playing queue: when the top row and every row after it are gone, the list holds the new first row

@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/NowPlaying`: 61 files, 111 types, 984 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (63), Views-Shared (58), Backend-Playback (26), Core-Comments (13), Core-Models (10), Backend-State (9), Core-NowPlaying (8), Debug (8), Views-Onboarding (8), Backend-Work (7), Backend-Artwork (6), Views-Album (5), Backend-Clean (4), Backend-Search (4), Core-Clean (4), Views-Library (4), Backend-Library (3), Views-MCUIHost (3), Backend-Lyrics (2), Backend-Settings (2), Core-Library (2), Core-Playback (2), Core-SongState (2), Views-Artist (2), App (1), Backend-AudioFiles (1), Backend-Comments (1), Backend-History (1), Backend-Support (1), Views-Lyrics (1), Vitrine (1).
+Uses types from: Core-Shared (63), Views-Shared (58), Backend-Playback (26), Core-Comments (13), Core-Models (10), Backend-State (9), Core-NowPlaying (8), Debug (8), Views-Onboarding (8), Backend-Work (7), Backend-Artwork (6), Views-Album (5), Backend-Clean (4), Backend-Search (4), Core-Clean (4), Core-Playback (4), Views-Library (4), Backend-Library (3), Views-MCUIHost (3), Backend-Lyrics (2), Backend-Settings (2), Core-Library (2), Core-SongState (2), Views-Artist (2), App (1), Backend-AudioFiles (1), Backend-Comments (1), Backend-History (1), Backend-Support (1), Views-Lyrics (1), Vitrine (1).
 
 Its types are used from: App (14), Views-MCUIHost (7), Views-Library (6), Debug (4), Views-Lyrics (2), Backend-Playback (1), Views-Album (1), Views-QueueTab (1), Views-Search (1), Views-Shared (1), Views-Social (1), Views-Stats (1).
 
@@ -1469,11 +1469,11 @@ Uses: AudioEnvelope, Design, Design.Control, Design.TextSize, Palette, PlaybackB
 
 ### QueueHeaderOverlay (struct)
 
-Declared: `Views/NowPlaying/QueueListView.swift:43`; extended: `Views/NowPlaying/QueueListView.swift:323`
+Declared: `Views/NowPlaying/QueueListView.swift:43`; extended: `Views/NowPlaying/QueueListView.swift:325`
 
 Used by 1 files: `Views/NowPlaying/NowPlayingView.swift` 1
 
-Uses: AddToPlaylist, Design, Design.Control, Design.Space, Design.TextSize, FavoriteSymbol, LibraryState, ListFadeMask, LyricsPane, MediaItem, MusicBackend, Palette, PlayHistoryEntry, PlaybackClock, PlaybackRules, PlayerDotMenuButton, SongCommentCountButton, SongCommentsPane, TileLabel, TrailingSwipeMarker.View, UpNextList, UpNextRow
+Uses: AddToPlaylist, Design, Design.Control, Design.Space, Design.TextSize, FavoriteSymbol, LibraryState, ListFadeMask, LyricsPane, MediaItem, MusicBackend, Palette, PlayHistoryEntry, PlaybackClock, PlaybackRules, PlayerDotMenuButton, QueueScrollAnchor, SongCommentCountButton, SongCommentsPane, TileLabel, TrailingSwipeMarker.View, UpNextList, UpNextRow
 
 - `let song: Song` (Views/NowPlaying/QueueListView.swift:44)
 - `let artists: String` (Views/NowPlaying/QueueListView.swift:45)
@@ -1493,7 +1493,7 @@ Uses: AddToPlaylist, Design, Design.Control, Design.Space, Design.TextSize, Favo
 - `var onComments: () -> Void` (Views/NowPlaying/QueueListView.swift:74)
 - `var onOpenFullHistory: (() -> Void)?` (Views/NowPlaying/QueueListView.swift:75)
 - `var onArtSlot: (CGRect) -> Void` (Views/NowPlaying/QueueListView.swift:76)
-- `var body: some View` (Views/NowPlaying/QueueListView.swift:97)
+- `var body: some View` (Views/NowPlaying/QueueListView.swift:99)
 
 ### QueueTab (enum)
 
@@ -1501,7 +1501,7 @@ Declared: `Views/NowPlaying/QueueListView.swift:36`
 
 Used by: not traced (another type has the same name).
 
-Uses: AddToPlaylist, Design, Design.Control, Design.Space, Design.TextSize, FavoriteSymbol, LibraryState, ListFadeMask, LyricsPane, MediaItem, MusicBackend, Palette, PlayHistoryEntry, PlaybackClock, PlaybackRules, PlayerDotMenuButton, QueueHeaderOverlay, SongCommentCountButton, SongCommentsPane, TileLabel, TrailingSwipeMarker.View, UpNextList, UpNextRow
+Uses: AddToPlaylist, Design, Design.Control, Design.Space, Design.TextSize, FavoriteSymbol, LibraryState, ListFadeMask, LyricsPane, MediaItem, MusicBackend, Palette, PlayHistoryEntry, PlaybackClock, PlaybackRules, PlayerDotMenuButton, QueueHeaderOverlay, QueueScrollAnchor, SongCommentCountButton, SongCommentsPane, TileLabel, TrailingSwipeMarker.View, UpNextList, UpNextRow
 
 Cases: queue, history, lyrics, comments
 
@@ -2049,25 +2049,25 @@ Declared: `Views/NowPlaying/UpNextList.swift:4`
 
 Used by 2 files: `Views/MCUIHost/BackroomAccessories.swift` 1, `Views/NowPlaying/QueueListView.swift` 2
 
-Uses: ArtworkView, Design, Design.Corner, Design.Space, Design.TextSize, LibraryState, MediaItem, MusicBackend, PlaybackRules, QueueSwipeTip, SongSwipe, TrailingSwipeMarker.View, UpNextRow
+Uses: ArtworkView, Design, Design.Corner, Design.Space, Design.TextSize, LibraryState, MediaItem, MusicBackend, PlaybackRules, QueueScrollAnchor, QueueSwipeTip, SongSwipe, TrailingSwipeMarker.View, UpNextRow
 
 - `var onPlayUpNext: (Int) -> Void` (Views/NowPlaying/UpNextList.swift:5)
 - `var onEdges: (Bool, Bool) -> Void` (Views/NowPlaying/UpNextList.swift:6)
-- `static func artistsText(for item: MediaItem) -> String` (Views/NowPlaying/UpNextList.swift:15)
-- `var body: some View` (Views/NowPlaying/UpNextList.swift:21)
+- `static func artistsText(for item: MediaItem) -> String` (Views/NowPlaying/UpNextList.swift:16)
+- `var body: some View` (Views/NowPlaying/UpNextList.swift:22)
 
 ### UpNextRow (struct)
 
-Declared: `Views/NowPlaying/UpNextList.swift:226`
+Declared: `Views/NowPlaying/UpNextList.swift:237`
 
 Used by 2 files: `Debug/CornersView.swift` 1, `Views/NowPlaying/QueueListView.swift` 1
 
-Uses: ArtworkView, Design, Design.Corner, Design.Space, Design.TextSize, LibraryState, MediaItem, MusicBackend, PlaybackRules, QueueSwipeTip, SongSwipe, TrailingSwipeMarker.View, UpNextList
+Uses: ArtworkView, Design, Design.Corner, Design.Space, Design.TextSize, LibraryState, MediaItem, MusicBackend, PlaybackRules, QueueScrollAnchor, QueueSwipeTip, SongSwipe, TrailingSwipeMarker.View, UpNextList
 
-- `let item: MediaItem` (Views/NowPlaying/UpNextList.swift:227)
-- `let artists: String` (Views/NowPlaying/UpNextList.swift:228)
-- `var showSwipeTip: Bool` (Views/NowPlaying/UpNextList.swift:229)
-- `var body: some View` (Views/NowPlaying/UpNextList.swift:231)
+- `let item: MediaItem` (Views/NowPlaying/UpNextList.swift:238)
+- `let artists: String` (Views/NowPlaying/UpNextList.swift:239)
+- `var showSwipeTip: Bool` (Views/NowPlaying/UpNextList.swift:240)
+- `var body: some View` (Views/NowPlaying/UpNextList.swift:242)
 
 ## Extensions here of types from elsewhere
 
@@ -2079,12 +2079,12 @@ Extended in: `Views/NowPlaying/NativeNowPlaying.swift:29`
 
 ### LibraryState (from Backend-State)
 
-Extended in: `Views/NowPlaying/QueueListView.swift:531`
+Extended in: `Views/NowPlaying/QueueListView.swift:540`
 
-- `var queueSongs: [MediaItem]` (Views/NowPlaying/QueueListView.swift:532)
-- `var upNextSongs: [MediaItem]` (Views/NowPlaying/QueueListView.swift:536)
-- `var hasUpNext: Bool` (Views/NowPlaying/QueueListView.swift:541)
-- `var barSongs: [MediaItem]` (Views/NowPlaying/QueueListView.swift:545)
+- `var queueSongs: [MediaItem]` (Views/NowPlaying/QueueListView.swift:541)
+- `var upNextSongs: [MediaItem]` (Views/NowPlaying/QueueListView.swift:545)
+- `var hasUpNext: Bool` (Views/NowPlaying/QueueListView.swift:550)
+- `var barSongs: [MediaItem]` (Views/NowPlaying/QueueListView.swift:554)
 
 ### UIView (a system type)
 
@@ -2094,14 +2094,14 @@ Extended in: `Views/NowPlaying/SharedGlassController.swift:346`
 
 ### View (a system type)
 
-Extended in: `Views/NowPlaying/PressStyles.swift:57`, `Views/NowPlaying/SongCommentsViews.swift:731`, `Views/NowPlaying/TransitionVisibility.swift:18`, `Views/NowPlaying/UpNextList.swift:189`
+Extended in: `Views/NowPlaying/PressStyles.swift:57`, `Views/NowPlaying/SongCommentsViews.swift:731`, `Views/NowPlaying/TransitionVisibility.swift:18`, `Views/NowPlaying/UpNextList.swift:200`
 
 - `func playerGlass<S: Shape>(in shape: S, on: Bool = false) -> some View` (Views/NowPlaying/PressStyles.swift:58)
 - `func playerGlyph<S: Shape>(in shape: S) -> some View` (Views/NowPlaying/PressStyles.swift:62)
 - `func hiddenDuringTransition() -> some View` (Views/NowPlaying/TransitionVisibility.swift:20)
 - `func hiddenPastDismissLanding() -> some View` (Views/NowPlaying/TransitionVisibility.swift:27)
-- `func scrollCollapseDetector(onCollapseChange: (Bool) -> Void) -> some View` (Views/NowPlaying/UpNextList.swift:190)
-- `func scrollEdgeTracker(onEdgeChange: (Bool, Bool) -> Void) -> some View` (Views/NowPlaying/UpNextList.swift:200)
+- `func scrollCollapseDetector(onCollapseChange: (Bool) -> Void) -> some View` (Views/NowPlaying/UpNextList.swift:201)
+- `func scrollEdgeTracker(onEdgeChange: (Bool, Bool) -> Void) -> some View` (Views/NowPlaying/UpNextList.swift:211)
 
 ## Same name in several places
 
@@ -2168,13 +2168,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - Song: `Backend/Models/Models.swift:51`
 - StatsDay: `Core/Stats/PlayStats.swift:104`
 - SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:18`
-- UpNextRow: `Views/NowPlaying/UpNextList.swift:228`
+- UpNextRow: `Views/NowPlaying/UpNextList.swift:239`
 - WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:31`
 
 ### artistsText (2 types)
 
 - AlbumDetailView: `Views/Album/AlbumDetailView+Artists.swift:17`
-- UpNextList: `Views/NowPlaying/UpNextList.swift:15`
+- UpNextList: `Views/NowPlaying/UpNextList.swift:16`
 
 ### artworkMean (2 types)
 
@@ -2737,7 +2737,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongShareSheet: `Views/Social/SongShareSheet.swift:6`
 - Toast: `Views/Shared/Toast.swift:26`
 - TrackerSongs: `Views/Trackers/TrackerSongs.swift:10`
-- UpNextRow: `Views/NowPlaying/UpNextList.swift:227`
+- UpNextRow: `Views/NowPlaying/UpNextList.swift:238`
 - WeeklyRecapData.Track: `Core/Stats/WeeklyRecapData.swift:14`
 
 ### kind (24 types)
@@ -3318,7 +3318,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### showSwipeTip (2 types)
 
 - SongRow: `Views/Album/AlbumSongRow.swift:23`
-- UpNextRow: `Views/NowPlaying/UpNextList.swift:229`
+- UpNextRow: `Views/NowPlaying/UpNextList.swift:240`
 
 ### showsComments (2 types)
 

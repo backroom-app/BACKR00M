@@ -91,6 +91,8 @@ struct QueueHeaderOverlay: View {
     // top/bottom — the last row's artist no longer sits in a permanent fade.
     @State private var listAtTop = true
     @State private var listAtBottom = false
+    @State private var listMoving = false
+    @State private var historyTopID: UUID?
 
     private var hasUpNext: Bool { LibraryState.shared.hasUpNext }
 
@@ -433,7 +435,8 @@ extension QueueHeaderOverlay {
             // FIX(lyrics-collapse): only the queue pane's own scroll folds
             // the header — the outgoing pane's detector firing mid-transition
             // is what carried a hidden header into lyrics.
-            .scrollCollapseDetector(onCollapseChange: { if tab == .queue { self.collapsed = $0 } })
+            .onScrollPhaseChange { _, phase in listMoving = phase != .idle }
+            .scrollCollapseDetector(onCollapseChange: { if tab == .queue, listMoving { self.collapsed = $0 } })
             .mask(ListFadeMask(atTop: listAtTop, atBottom: listAtBottom))
         }
     }
@@ -483,7 +486,12 @@ extension QueueHeaderOverlay {
                             .buttonStyle(.plain)
                         }
                     }
+                    .scrollTargetLayout()
                     .padding(.top, Design.NowPlaying.upNextListTop)
+                }
+                .scrollPosition(id: $historyTopID, anchor: .top)
+                .onChange(of: history.map(\.id)) { old, new in
+                    historyTopID = QueueScrollAnchor.keep(old: old, new: new, topVisible: historyTopID)
                 }
                 // FIX(queue-collapse): bottom-ANCHORED growth. Collapsing
             // frees 72 (header) + 15 (pills gap) + 62.3 (subheads) = 149.3pt,
@@ -495,7 +503,8 @@ extension QueueHeaderOverlay {
             // header never leaks into the lyrics pane mid-transition.
             .frame(maxHeight: collapsed ? 413 : 264)
                 .animation(.easeOut(duration: 0.22), value: collapsed)
-                .scrollCollapseDetector(onCollapseChange: { if tab == .history { self.collapsed = $0 } })
+                .onScrollPhaseChange { _, phase in listMoving = phase != .idle }
+                .scrollCollapseDetector(onCollapseChange: { if tab == .history, listMoving { self.collapsed = $0 } })
                 .scrollEdgeTracker(onEdgeChange: { top, bottom in
                     self.listAtTop = top
                     self.listAtBottom = bottom

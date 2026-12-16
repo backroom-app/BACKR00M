@@ -1,10 +1,10 @@
 # Core-Playback
 
-Folder `Backroom/Core/Playback`: 9 files, 23 types, 62 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Playback`: 10 files, 24 types, 63 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Shared (2), Core-Models (1).
 
-Its types are used from: Backend-Playback (34), Backend-Search (2), Views-NowPlaying (2), Backend-LastFM (1), Backend-Modules (1), Views-Album (1), Views-Library (1).
+Its types are used from: Backend-Playback (34), Views-NowPlaying (4), Backend-Search (2), Backend-LastFM (1), Backend-Modules (1), Views-Album (1), Views-Library (1).
 
 ## Files
 
@@ -15,6 +15,7 @@ Its types are used from: Backend-Playback (34), Backend-Search (2), Views-NowPla
 - `Core/Playback/PlainReason.swift`: ListenerFacingError, PlainReason, PlayFailureReport
 - `Core/Playback/PlaybackRules.swift`: LoadingSong, PlaybackRules, PlaybackRules.Engine, PlaybackRules.SleepEnding
 - `Core/Playback/PlayedSource.swift`: PlayedSource, PlayedSource.Kind, PreviewAudio, PreviewRefused
+- `Core/Playback/QueueScrollAnchor.swift`: QueueScrollAnchor
 - `Core/Playback/SourceBlock.swift`: SourceBlock, SourceBlock.Blocked
 - `Core/Playback/StallWatch.swift`: StallError, StallWatch, StallWatch.Step
 
@@ -228,6 +229,14 @@ Uses: ListenerFacingError, PlayedSource, PreviewAudio
 
 - `var errorDescription: String?` (Core/Playback/PlayedSource.swift:51)
 
+### QueueScrollAnchor (enum)
+
+Declared: `Core/Playback/QueueScrollAnchor.swift:3`
+
+Used by 2 files: `Views/NowPlaying/QueueListView.swift` 1, `Views/NowPlaying/UpNextList.swift` 1
+
+- `static func keep<ID: Hashable>(old: [ID], new: [ID], topVisible: ID?) -> ID?` (Core/Playback/QueueScrollAnchor.swift:4)
+
 ### SourceBlock (enum)
 
 Declared: `Core/Playback/SourceBlock.swift:3`
@@ -327,6 +336,18 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - PlainReason: `Core/Playback/PlainReason.swift:27`
 - Song: `Backend/Models/Models.swift:61`
+
+### keep (9 types)
+
+- Covers: `Backend/Artwork/Covers.swift:184`, `Backend/Artwork/Covers.swift:192`
+- DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:42`
+- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:167`
+- ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
+- Lantern: `Backend/Support/Lantern+Device.swift:161`
+- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:164`
+- QueueScrollAnchor: `Core/Playback/QueueScrollAnchor.swift:4`
+- SilenceScans: `Backend/AudioFiles/SilenceScans.swift:45`
+- TrackerLinks: `Backend/Tracker/TrackerLinks.swift:26`
 
 ### kind (24 types)
 

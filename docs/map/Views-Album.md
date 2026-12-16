@@ -1578,13 +1578,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - Song: `Backend/Models/Models.swift:51`
 - StatsDay: `Core/Stats/PlayStats.swift:104`
 - SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:18`
-- UpNextRow: `Views/NowPlaying/UpNextList.swift:228`
+- UpNextRow: `Views/NowPlaying/UpNextList.swift:239`
 - WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:31`
 
 ### artistsText (2 types)
 
 - AlbumDetailView: `Views/Album/AlbumDetailView+Artists.swift:17`
-- UpNextList: `Views/NowPlaying/UpNextList.swift:15`
+- UpNextList: `Views/NowPlaying/UpNextList.swift:16`
 
 ### attach (4 types)
 
@@ -1919,7 +1919,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongShareSheet: `Views/Social/SongShareSheet.swift:6`
 - Toast: `Views/Shared/Toast.swift:26`
 - TrackerSongs: `Views/Trackers/TrackerSongs.swift:10`
-- UpNextRow: `Views/NowPlaying/UpNextList.swift:227`
+- UpNextRow: `Views/NowPlaying/UpNextList.swift:238`
 - WeeklyRecapData.Track: `Core/Stats/WeeklyRecapData.swift:14`
 
 ### items (21 types)
@@ -2444,7 +2444,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### showSwipeTip (2 types)
 
 - SongRow: `Views/Album/AlbumSongRow.swift:23`
-- UpNextRow: `Views/NowPlaying/UpNextList.swift:229`
+- UpNextRow: `Views/NowPlaying/UpNextList.swift:240`
 
 ### shownByID (2 types)
 

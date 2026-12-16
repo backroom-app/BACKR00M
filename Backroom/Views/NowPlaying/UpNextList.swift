@@ -11,6 +11,7 @@ struct UpNextList: View {
     @State private var dragCurrentIndex: Int?
     @State private var openRowID: UUID?
     @State private var dragBaseY: CGFloat = 0
+    @State private var topRowID: UUID?
 
     static func artistsText(for item: MediaItem) -> String {
         if !item.artistName.isEmpty { return item.artistName }
@@ -60,8 +61,10 @@ struct UpNextList: View {
                     .zIndex(draggedRowID == row.uid ? 10 : 0)
                 }
             }
+            .scrollTargetLayout()
             .padding(.top, Design.NowPlaying.upNextListTop)
         }
+        .scrollPosition(id: $topRowID, anchor: .top)
         .scrollDisabled(draggedRowID != nil)
         .onAppear { syncQueueRows() }
         .onChange(of: UpNextSource.current) { _, _ in syncQueueRows() }
@@ -83,7 +86,15 @@ struct UpNextList: View {
                 fresh.append(QueueRow(item: item))
             }
         }
-        if fresh != queueRows { queueRows = fresh }
+        if fresh != queueRows {
+            let hold = QueueScrollAnchor.keep(old: queueRows.map(\.uid), new: fresh.map(\.uid), topVisible: topRowID)
+            var still = Transaction()
+            still.disablesAnimations = true
+            withTransaction(still) {
+                queueRows = fresh
+                topRowID = hold
+            }
+        }
         if let open = openRowID, !fresh.contains(where: { $0.uid == open }) {
             openRowID = nil
         }
