@@ -351,10 +351,10 @@ Naming: `unaff_x20` is treated as Swift self. Field names below are the Apple of
 - Unsure: the meaning of the raw content-mode values and the exact weight enum names.
 
 ## 0x1001aec18 accessibility image for audio badge (FUN_1001aec18)
-- Does: Returns a SF Symbol UIImage for the audio badge by switching on an audio-trait byte. Cases: 0 → "apple.haptics.and.music.note"; 1 → "music.note.slash" (string "d.music.note.slash", with a leading character mismatch in the decompile); 2 → "Hi-Res Lossless" image (unresolved symbol); 3 → "detail.label.dolby.atmos" image (localized, `DAT_10143bd90`); 4 → "detail.label.dolby.audio"; 5 and 6 → "detail.label.dolby.atmos" (localized); 7 → nil; default → "d.exclamationmark.triangle".
+- Does: Returns a UIImage for the audio badge by switching on a byte. Case 0 → image named "apple.haptics.and.music.note" (shown as a C literal in the decompile). Case 1 → image name "music.note.slash" (pointer string "d.music.note.slash" as shown; the leading "d." is a decompile artifact of the length-prefixed constant, inferred). Case 2 → image from the C string `s_Hi_Res_Lossless` (name not decoded further). Cases 3 and 4 → localized images through `DAT_10143bd90` and the strings "detail.label.dolby.atmos" / "detail.label.dolby.audio" (inferred from the pointer labels). Cases 5 and 6 → image built with `FUN_10101d460` and a localized prefix. Case 7 → nil. Default → "d.exclamationmark.triangle" (inferred name with the same artifact).
 - Calls out: `UIImage.systemImageNamed:` (`_systemImageNamed:`), `FUN_10101d460`, `swift_once` (DAT_10143bd90).
 - Values: none numeric.
-- Unsure: the exact string constants for cases 2, 3, 4 (only partially decoded); whether the 'd.' prefix is a decompile artifact.
+- Unsure: the exact strings for the cases marked inferred, and the leading "d." artifacts.
 
 ## 0x1001ad730 audio trait state (FUN_1001ad730)
 - Does: Returns the current audio-trait byte for the badge. It checks the trait collection's user-interface idiom, the tracklist's playing item and duration, and the haptics state (`hapticsState`, a value other than 3), and returns `hapticsState` or the stored `_playingItemAudioTrait`.
@@ -369,7 +369,7 @@ Naming: `unaff_x20` is treated as Swift self. Field names below are the Apple of
 - Does: Lazy `swift_once` accessors that return the static accessibility identifier strings for the audio-badge buttons. The identifier text is not in this file.
 
 ## 0x1001aedec audio badge accessibility label (FUN_1001aedec)
-- Does: Returns a localized accessibility label by switching on a byte. Case 0 is a 19-byte string literal (0xd000000000000013 with 0x800000010107dc00, not decoded). Case 1 is "Music Haptics" (0x614820636973754d / 0xed00007363697470). Case 2 is "Haptics Paused" (0x2073636974706148 / 0xee00646573756150). The result is passed to `LocalizationValue` and `localized(table:bundle:locale:comment:)`. Cases 3 and up are not handled here (return without a value).
+- Does: Returns a localized accessibility label by switching on a byte. Case 0 is a 19-byte string literal (0xd000000000000013 with 0x800000010107dc00, not decoded). Case 1 is "Music Haptics" (0x614820636973754d / 0xed00007363697470). Case 2 is "Haptics Paused" (0x2073636974706148 / 0xee00646573756150). Case 5 is a 18-byte literal (0x1000000000000012 with 0x800000010107dc20, not decoded). Case 6 is "Lossless" (0x7373656c73736f4c). Case 7 returns without a value. Case 8 and above is "Spatial Audio" (0x206c616974617053 / 0xed00006f69647541). Cases 3 and 4 return without a value. The result is passed to `LocalizationValue` and `localized(table:bundle:locale:comment:)`.
 - Calls out: `Locale.current`, `LocalizationValue(stringLiteral:)`, `String.localized(table:bundle:locale:comment:)`.
 - Unsure: the decoded strings are partial. Only the case split is confident.
 

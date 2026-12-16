@@ -160,6 +160,12 @@ Source: /home/user/ghidra-out/batches/lyrics-2.c (8256 lines). Notes are written
 - Does: writes a byte field at `self + *param_2` (after beginAccess), then calls the callback with the old value. Used by MusicJSCore lyricsMode and mode setters (JSNowPlayingViewModel).
 - Calls out: `_swift_beginAccess`.
 
+## 0x10029bde8 MusicNowPlayingLyricsViewController tap-to-radar visibility (FUN_10029bde8, level 2)
+- Does: updates the `tapToRadarButton` hidden state. The button is hidden unless the defaults flag (FUN_1002997f0) is on, `nowPlaying` exists, and the playing item (tracklist.playingItem) exists with `hasStoreLyrics` true. In that case hidden is set to `!supportsLyrics` (the item's `supportsLyrics` value, inverted).
+- Fields: r tapToRadarButton, nowPlaying.
+- Calls out: `standardUserDefaults`, `tracklist`, `playingItem`, `MPCPlayerResponseItem hasStoreLyrics` / `supportsLyrics`, `setHidden:`.
+- Values: none.
+
 ## 0x100290db8 MusicNowPlayingLyricsViewController translation-button refresh (FUN_100290db8, level 2)
 - Does: refreshes the translation / transliteration button (`translationButton`, a `MusicNowPlayingLyricsTranslationButton`). In one state (`state` enum case with tag 2, payload 0) it clears the button's `availableOptions` set, disables the button, tints it, and returns. Otherwise, with no lyrics, it hides the button. With lyrics, it compares the lyric line's translation and transliteration values against the current `currentTranslation` / `currentTransliteration` values and builds a Swift `Set` of available options (translation and transliteration, each hashed by a Bool flag). It stores that set in `availableOptions`, un-hides and enables the button, and calls the synced-lyrics view controller's update methods (vtable 0x298 and 0x2b0) when the values differ.
 - Fields: r state (payload + tag byte), lyrics, translationButton, syncedLyricsViewController, didAppearOnce (r), MusicNowPlayingLyricsTranslationButton.availableOptions (r/w); r/w LyricsX.Translation and LyricsX.Transliteration compared with the value-witness equality (`__derived_struct_equals`).
@@ -243,19 +249,11 @@ Source: /home/user/ghidra-out/batches/lyrics-2.c (8256 lines). Notes are written
 - Values: visibleDuration reset to 0.
 - Unsure: the body of FUN_10029c16c after the language-code step (the rest of the function is in the next chunk).
 
-## 0x10029bde8 MusicNowPlayingLyricsViewController tap-to-radar visibility (FUN_10029bde8, level 2)
-
-## 0x10029bde8 MusicNowPlayingLyricsViewController tap-to-radar visibility (FUN_10029bde8, level 2)
-- Does: updates the `tapToRadarButton` hidden state. It is hidden unless the defaults flag (FUN_1002997f0) is on, `nowPlaying` exists, and the playing item (tracklist.playingItem) exists with store lyrics. Then the button is hidden when the item does not support lyrics.
-- Fields: r tapToRadarButton, nowPlaying.
-- Calls out: `standardUserDefaults`, `tracklist`, `playingItem`, `MPCPlayerResponseItem hasStoreLyrics` / `supportsLyrics`, `setHidden:`.
-- Values: none.
-
 ## 0x10028a398 MusicNowPlayingLyricsViewController lyrics gradient-mask layout (FUN_10028a398, level 2)
 - Does: sizes and positions the lyrics fade mask. It takes the idiom-based size (21.0 or 11.5, times containerSize.height / 100), and when the state flag is set (and not state 2) and the synced view controller reports true (vtable 0x1d0), it uses height * 7.5 and then height / 100. Otherwise it sizes from the static text view (FUN_10102eda0). It then builds the `gradientMaskLayer` locations as a 4-element NSNumber array (`dVar7 / in_d3`, `1 - dVar8 / in_d3`, `1.0`, ...) and sets the mask frame from the view bounds.
 - Fields: r containerSize, state, syncedLyricsViewController, gradientMaskLayer, view bounds; w gradientMaskLayer.locations, frame.
 - Calls out: `setLocations:`, `setFrame:`, `bounds`, FUN_10102c080 (layout helper, unsure), `CGFloat` bridging.
-- Values: 21.0, 11.5, 100.0, 7.5 (height multiplier, inferred from 0x401e000000000000 path), 4 locations, 1.0 (0x3ff0000000000000), 0x4059000000000000 = 100.0.
+- Values: 21.0, 11.5, 100.0 (divisor), 7.5 (literal multiplier in the source, applied to the size on the synced-controller branch), 4 locations, 1.0 (0x3ff0000000000000), 0x4059000000000000 = 100.0 (passed as a frame value).
 - Unsure: the exact location values (depend on in_d3, not visible in this file).
 
 ## 0x100296c14 MPCPlayerResponseItem.hasStoreLyrics getter (_$sSo21MPCPlayerResponseItemC5MusicE14hasStoreLyricsSbvg, level 2)
@@ -301,7 +299,7 @@ Source: /home/user/ghidra-out/batches/lyrics-2.c (8256 lines). Notes are written
 ## 0x10043e298 MusicLyricsBackgroundView gradient view (FUN_10043e298, level 2)
 - Does: lazily creates `gradientView`, a `MusicCoreUI.Gradient.View` built from `Gradient(kind: 2?, colors: [c0, c1], locations: [0.5, 0.5, 0.5, 1.0], interpolations: nil, startPoint/endPoint)`. Colours are made with `UIColor` init (FUN_10101f160 with arguments (0, 0) and (0, 1.0)), so the colours go from a clear colour to an opaque one (inferred from alpha 0 and 1.0; the base colour is probably black).
 - Fields: r/w ___lazy_storage___gradientView.
-- Values: locations 0.5 (0x3fe0000000000000) x3 and 1.0 (0x3ff0000000000000). Count 5 in the array header (inferred).
+- Values: locations 0.5 (0x3fe0000000000000) three times and 1.0 (0x3ff0000000000000).
 
 ## 0x10043f8a8 metadata helper (FUN_10043f8a8)
 - Does: returns a fixed class object (trivial).
@@ -352,7 +350,7 @@ Source: /home/user/ghidra-out/batches/lyrics-2.c (8256 lines). Notes are written
 - Does: lays out the text of a lyric line (`SBS_TextContentLayer.TextLayer`, named in the decompile as `...TextLayer`). It first rebuilds the word-level data when the text changed. It removes the newline character (0x0a) from the text (replacingOccurrences of "\n" with ""), and if the text is unchanged and the transliteration is unchanged it returns early. Otherwise it rebuilds `textLayoutDiffMetadata` and the `lineBreakAdjustmentCountMap` (empty dictionary through FUN_100eb9380) and walks the words, measuring each one (FUN_1005be0b0) and storing its frame and progress range (fields at +0x50 to +0x68 of each word record). It then calls the layout helper (FUN_100e75220) and the line-layout helpers (FUN_100e775cc per word), and when `alignment == 2` (right) it adjusts each word's progress offset by the width difference. Finally it stores the layout result in `textContainer` and calls `setNeedsLayout` on the layer.
 - Fields: r text, transliteratedText, transliteratedWords, alignment, direction, renderedDirection, textContainer, textLayoutDiffMetadata, lineBreakAdjustmentCountMap, adjustedText; w textContainer, textLayoutDiffMetadata, lineBreakAdjustmentCountMap.
 - Calls out: `replacingOccurrences(of:with:options:range:)`, `String` comparison, `CGRectEqualToRect`, `CGRectGetMaxX`, `CGRectGetHeight`, `CGRectGetMaxY`, `Int.seconds` (MusicUtilities, value hidden because argument is 0), `setNeedsLayout`, `setFont`-like helper FUN_10102fb00 (inferred), FUN_1010210a0 (inferred per-segment lookup), FUN_100d389f8 (release helper).
-- Values: newline character 10 removed; empty-string replacement; progress threshold for a word when `dVar12 - dVar11 < 0.5` only in the caller (see FUN_100ecff70). Right alignment (2) adjusts word offsets by `max(width, measured)`.
+- Values: newline character 10 removed; empty-string replacement; right alignment (2) adjusts word offsets by the width difference (`max(line width, measured width)`, inferred).
 - Unsure: most of the per-word math and FUN_100e775cc / FUN_100e75220 internals (they are in other batches).
 
 ## Summary
@@ -361,7 +359,7 @@ Source: /home/user/ghidra-out/batches/lyrics-2.c (8256 lines). Notes are written
 - Highlight and progress: a `UIUpdateLink` display link at 30.0 fps (0x403e000000000000) calls `SyncedLyricsVisualExperienceManager.update` each frame (FUN_100ecff70). For each line it computes the progress as the manager's time (field +0x58 closure) minus `spatialOffset` (only when the spatial flag +0x50 is set), and writes it to `textLayer.progress` and `backgroundTextLayer.progress` when they differ. The per-word glow and line scale/blur are not visible in this file; the file only sets the progress numbers that the layers read.
 - Scroll and snap: on drag start (FUN_100ef3900) the manager flag +0x3c8 is set (idiom branch) and a 0.2 s animation runs. On drag end (FUN_100ef3c20) a 3.0 s one-shot NSTimer is armed to re-enable auto-advance (`allowAnimateToNextLineAfterScrollTimer`). On will-end-dragging (FUN_100ef3d58) the target offset snaps to the line whose midpoint is closest to the centre (skipping songwriter lines), and a `SyncedLyricsTimestampLabel` (a pill with a "play.fill" glyph) is moved there and faded in over 0.2 s (repositionTimestamp FUN_100eeca10).
 - Open and close: `viewDidAppear` (0x100ee8574) creates the display link and resumes the manager; `viewDidDisappear` (0x100ee8dac) marks `isBackgrounded` when the view has no window. Lyrics load on song change in the now-playing controller (FUN_10028a69c, MusicKit ShowLyricsAction, with an activity indicator). Visible time accumulates in `lyricsVisibilityStart` / `visibleDuration` (FUN_10029bf00) and is reported as a PAF event with the "now_playing" surface (FUN_10029c16c). Full-screen tap handling uses `bottomTapAreaHeight` (FUN_100ef3798, FUN_100ee80c0).
-- Timings found in this file: 0.1 s (focus re-enable, FUN_100eed428), 0.2 s (drag-start and timestamp fade), 0.25 s (FUN_10029..., menu handler), 3.0 s (scroll-idle timer), 30.0 fps (display link).
+- Timings found in this file: 0.1 s (focus re-enable, FUN_100eed428), 0.2 s (drag-start FUN_100ef3900 and timestamp fade FUN_100ef3d58), 0.25 s (FUN_100ef3378 menu handler UIView animation), 3.0 s (scroll-idle timer, FUN_100ef3c20), 30.0 fps (display link, FUN_100ee8574).
 
 ### Most important functions
 1. 0x100ee6c98 `SyncedLyricsViewController.viewDidLoad`: view and scroll setup, gestures, traits, notifications.
@@ -380,5 +378,3 @@ Source: /home/user/ghidra-out/batches/lyrics-2.c (8256 lines). Notes are written
 Top three addresses for the report: 0x100ee6c98, 0x100ecff70, 0x100ef3d58.
 
 Function count (sections in this file): see the count in the final report.
-
-
