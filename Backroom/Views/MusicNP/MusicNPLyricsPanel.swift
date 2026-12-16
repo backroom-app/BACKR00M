@@ -3,7 +3,7 @@ import os
 
 @MainActor
 protocol MusicNPLyricsPanelSource: AnyObject {
-    func playingItemSupportsShowLyrics(_ item: AnyObject) -> Bool
+    func playingItemSupportsShowLyrics(_ item: MediaItem) -> Bool
     var lyricsOptionNineEnabled: Bool { get }
     func usesAlternateLyricLook() -> Bool
     func updateMotionArtwork(controlsMode: UInt8)
@@ -28,10 +28,10 @@ protocol MusicNPLyricsPanelSource: AnyObject {
     func setLyricsBottomInset(_ lyrics: MusicNPMusicNowPlayingLyricsViewController, _ inset: CGFloat)
     func lyricsContainerSizeDidChange(_ lyrics: MusicNPMusicNowPlayingLyricsViewController)
     func lyricsArtworkFrameDidChange(_ lyrics: MusicNPMusicNowPlayingLyricsViewController)
-    func makeAnimationData(view: UIView, previousMode: MusicNPNowPlayingViewControllerMode) -> MusicNPNowPlayingViewControllerAnimationData
-    func makeDismissAnimationData(view: UIView, flag: Bool) -> MusicNPNowPlayingViewControllerAnimationData?
+    func makeAnimationData(view: UIView, previousMode: MusicNPNowPlayingViewController.Mode) -> MusicNPNowPlayingViewController.AnimationData
+    func makeDismissAnimationData(view: UIView, flag: Bool) -> MusicNPNowPlayingViewController.AnimationData?
     func startAnimationData()
-    func reverse(_ data: MusicNPNowPlayingViewControllerAnimationData)
+    func reverse(_ data: MusicNPNowPlayingViewController.AnimationData)
     func presentLyricsReversalDidComplete()
     func motionBackgroundUnavailable() -> Bool
     func motionBoundsAreEmpty(_ bounds: CGRect) -> Bool
@@ -42,8 +42,8 @@ protocol MusicNPLyricsPanelSource: AnyObject {
     func motionBackgroundAnimations(_ content: MusicNPNowPlayingContentView, flag: Bool, scale: CGFloat, radius: CGFloat)
     func contentTraitValue(_ traits: UITraitCollection) -> UInt8
     func placeBelowBackdrop(_ view: UIView, constraints: [NSLayoutConstraint])
-    func placeQueueBelowBackdrop(previousMode: MusicNPNowPlayingViewControllerMode)
-    func dismissQueueSteps(previousMode: MusicNPNowPlayingViewControllerMode, animated: Bool)
+    func placeQueueBelowBackdrop(previousMode: MusicNPNowPlayingViewController.Mode)
+    func dismissQueueSteps(previousMode: MusicNPNowPlayingViewController.Mode, animated: Bool)
     func presentQueue()
 }
 
@@ -115,7 +115,7 @@ extension MusicNPNowPlayingViewController {
         }
         controls.addChild(lyrics)
         lyrics.didMove(toParent: controls)
-        let container = MusicNPNowPlayingViewControllerCustomMarginView()
+        let container = CustomMarginView()
         container.overrideLeadingMargin = layout != 1 ? 38.0 : nil
         container.preservesSuperviewLayoutMargins = true
         container.translatesAutoresizingMaskIntoConstraints = false
@@ -142,13 +142,13 @@ extension MusicNPNowPlayingViewController {
         let contentHeight = controls.contentLayoutGuide.layoutFrame.height
         source?.setLyricsBottomInset(lyrics, controlsHeight - contentHeight)
         let previous = mode
-        mode = .lyrics(lyrics, container, containerConstraints)
+        mode = .lyrics(ModeData(viewController: lyrics, containerView: container, constraints: containerConstraints))
         applyMode(previous: previous)
         lyrics.containerSize = controlsView.frame.size
         source?.lyricsContainerSizeDidChange(lyrics)
         if animated, let source {
             let data = source.makeAnimationData(view: lyrics.view, previousMode: previous)
-            data.mode = .lyrics(lyrics, container, containerConstraints)
+            data.mode = .lyrics(ModeData(viewController: lyrics, containerView: container, constraints: containerConstraints))
             animationData = data
             source.startAnimationData()
         }
@@ -164,7 +164,7 @@ extension MusicNPNowPlayingViewController {
     }
 
     // 0x1006b6a98
-    func dismissLyrics(_ lyrics: MusicNPMusicNowPlayingLyricsViewController, container: MusicNPNowPlayingViewControllerCustomMarginView, constraints: [NSLayoutConstraint], animated: Bool) {
+    func dismissLyrics(_ lyrics: MusicNPMusicNowPlayingLyricsViewController, container: CustomMarginView, constraints: [NSLayoutConstraint], animated: Bool) {
         let source = MusicNPLyricsPanelHooks.source
         if animated && UIAccessibility.isReduceMotionEnabled {
             guard let controlsView = controlsViewController?.view else { return }
@@ -199,7 +199,7 @@ extension MusicNPNowPlayingViewController {
         }
         guard let data = source?.makeDismissAnimationData(view: lyrics.view, flag: true) else { return }
         MusicNPLyricsPanelHooks.log.log("dismissLyrics")
-        data.mode = .lyrics(lyrics, container, constraints)
+        data.mode = .lyrics(ModeData(viewController: lyrics, containerView: container, constraints: constraints))
         data.completionBlocks.append { finish() }
         animationData = data
         source?.startAnimationData()
@@ -249,7 +249,7 @@ extension MusicNPNowPlayingViewController {
     }
 
     // 0x1006b26c0
-    func applyMode(previous: MusicNPNowPlayingViewControllerMode) {
+    func applyMode(previous: MusicNPNowPlayingViewController.Mode) {
         let source = MusicNPLyricsPanelHooks.source
         var panel = 0
         var isLyrics = false
@@ -271,7 +271,7 @@ extension MusicNPNowPlayingViewController {
             source?.applyFeatureThirteenLayout()
         }
         var behind = false
-        if case .lyrics(let lyrics, _, _) = mode, let state = source?.lyricsState(of: lyrics), state.isSet {
+        if case .lyrics(let data) = mode, let lyrics = data.viewController as? MusicNPMusicNowPlayingLyricsViewController, let state = source?.lyricsState(of: lyrics), state.isSet {
             behind = state.value != 2
             source?.releaseLyricsState(of: lyrics)
         }
@@ -288,7 +288,7 @@ extension MusicNPNowPlayingViewController {
                 source?.placeQueueBelowBackdrop(previousMode: previous)
             }
         }
-        mode = .none
+        mode = .regular
         applyMode(previous: previous)
         source?.setControlsMode(0, animated: animated)
         controlsViewController?.queueButton?.isSelected = false
@@ -307,17 +307,17 @@ extension MusicNPNowPlayingViewController {
         let previous = mode
         if animated {
             updateMotionBackgroundForPanel()
-            if layoutType.rawValue == 3, case .lyrics(let lyrics, _, let constraints) = previous {
-                source?.placeBelowBackdrop(lyrics.view, constraints: constraints)
+            if layoutType.rawValue == 3, case .lyrics(let data) = previous {
+                source?.placeBelowBackdrop(data.viewController.view, constraints: data.constraints)
             }
         }
-        mode = .none
+        mode = .regular
         applyMode(previous: previous)
         source?.setControlsMode(0, animated: animated)
         controlsViewController?.lyricsButton?.isSelected = false
         source?.controlsRefreshLyricsButton()
-        if case .lyrics(let lyrics, let container, let constraints) = previous {
-            dismissLyrics(lyrics, container: container, constraints: constraints, animated: animated)
+        if case .lyrics(let data) = previous, let lyrics = data.viewController as? MusicNPMusicNowPlayingLyricsViewController, let container = data.containerView as? CustomMarginView {
+            dismissLyrics(lyrics, container: container, constraints: data.constraints, animated: animated)
         }
     }
 
