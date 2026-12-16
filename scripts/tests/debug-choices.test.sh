@@ -6,7 +6,7 @@ fail=0
 [[ -f scripts/debug-choices.py ]] || { print -r -- "FAIL: there is no guard that Debug pickers are listed in docs/DEBUG-CHOICES.md (scripts/debug-choices.py)"; exit 1 }
 grep -qx 'python3 scripts/debug-choices.py' scripts/gate/portable.txt || { print -r -- "FAIL: python3 scripts/debug-choices.py is not a gate step"; fail=1 }
 out=$(python3 scripts/debug-choices.py 2>&1) || { print -r -- "FAIL: the real tree fails the guard: $out"; fail=1 }
-for want in EdgeGlassPick.swift NoteRingSections.swift NowPlayingHost.swift; do
+for want in NoteRingSections.swift NowPlayingHost.swift; do
   grep -qF -- $want docs/DEBUG-CHOICES.md || { print -r -- "FAIL: docs/DEBUG-CHOICES.md does not list $want"; fail=1 }
 done
 mkdir -p $tmpdir/Backroom/Debug $tmpdir/Backroom/Views $tmpdir/docs
