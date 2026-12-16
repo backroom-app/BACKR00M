@@ -1,10 +1,10 @@
 # Core-Playback
 
-Folder `Backroom/Core/Playback`: 9 files, 23 types, 62 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Playback`: 10 files, 25 types, 63 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Shared (2), Core-Models (1).
 
-Its types are used from: Backend-Playback (34), Backend-Search (2), Views-NowPlaying (2), Backend-LastFM (1), Backend-Modules (1), Views-Album (1), Views-Library (1).
+Its types are used from: Backend-Playback (35), Backend-Search (2), Views-NowPlaying (2), Backend-LastFM (1), Backend-Modules (1), Views-Album (1), Views-Library (1).
 
 ## Files
 
@@ -13,6 +13,7 @@ Its types are used from: Backend-Playback (34), Backend-Search (2), Views-NowPla
 - `Core/Playback/LockScreenSync.swift`: LockScreenSync, LockScreenSync.Command, LockScreenSync.State
 - `Core/Playback/OfflineCopyHint.swift`: OfflineCopyHint
 - `Core/Playback/PlainReason.swift`: ListenerFacingError, PlainReason, PlayFailureReport
+- `Core/Playback/PlayNextChain.swift`: PlayNextChain, PlayNextChain.Step
 - `Core/Playback/PlaybackRules.swift`: LoadingSong, PlaybackRules, PlaybackRules.Engine, PlaybackRules.SleepEnding
 - `Core/Playback/PlayedSource.swift`: PlayedSource, PlayedSource.Kind, PreviewAudio, PreviewRefused
 - `Core/Playback/SourceBlock.swift`: SourceBlock, SourceBlock.Blocked
@@ -137,6 +138,22 @@ Uses: ListenerFacingError, Notice, PlainReason, SourceBlock, SourceBlock.Blocked
 - `let notice: Notice` (Core/Playback/PlainReason.swift:6)
 - `let waitsForNetwork: Bool` (Core/Playback/PlainReason.swift:7)
 - `var opensModules` (Core/Playback/PlainReason.swift:8)
+
+### PlayNextChain (struct)
+
+Declared: `Core/Playback/PlayNextChain.swift:3`
+
+Used by 1 files: `Backend/Playback/PlaybackCoordinator.swift` 1
+
+- `mutating func step(currentID: String?, position: Int, queueCount: Int, adding: Int) -> Step` (Core/Playback/PlayNextChain.swift:9)
+
+### PlayNextChain.Step (enum)
+
+Declared: `Core/Playback/PlayNextChain.swift:4`
+
+Used by: not traced (another type has the same name).
+
+Cases: start, insert
 
 ### PlaybackRules (enum)
 
@@ -436,9 +453,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialFriends: `Backend/Create/SocialFriends.swift:211`
 - SongCommentVersionSwipe: `Views/NowPlaying/SongCommentsViews.swift:151`
 
-### step (3 types)
+### step (4 types)
 
 - LoudnessBars: `Backend/Playback/SongLoudness.swift:5`
+- PlayNextChain: `Core/Playback/PlayNextChain.swift:9`
 - StallWatch: `Core/Playback/StallWatch.swift:20`
 - SwipeMeasure: `Core/Support/SwipeMeasure.swift:6`
 
