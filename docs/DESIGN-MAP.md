@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Core/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-580 values, 1553 uses.
+580 values, 1555 uses.
 
 ## Shared values
 
@@ -47,7 +47,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 | `Design.Space.m` | 8 | 91 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.ml` | 10 | 40 | Album, Artist, Create, History, Library, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.l` | 12 | 108 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
-| `Design.Space.xl` | 16 | 30 | Album, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Settings, Shared, Social |
+| `Design.Space.xl` | 16 | 31 | Album, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Settings, Shared, Social |
 | `Design.Space.xxl` | 20 | 3 | Artist, Social |
 | `Design.Space.xxxl` | 24 | 20 | Create, Library, NowPlaying, Onboarding, Settings, Shared, Social |
 
@@ -71,7 +71,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 | `Design.TextSize.callout` | 16 | 9 | Album, Artist, Library, Trackers |
 | `Design.TextSize.body` | 17 | 11 | Library, Lyrics, NowPlaying, Search, Trackers |
 | `Design.TextSize.title3` | 20 | 3 | Album, Artist, Trackers |
-| `Design.TextSize.title2` | 22 | 5 | Album, Artist, Trackers |
+| `Design.TextSize.title2` | 22 | 6 | Album, Artist, NowPlaying, Trackers |
 | `Design.TextSize.title` | 28 | 1 | Stats |
 | `Design.TextSize.largeTitle` | 34 | 0 | unused |
 
@@ -1326,6 +1326,11 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 - padding 8: `Design.Space.m` (line 737)
 - size 22: `Design.NowPlaying.commentBadgeHeight` (line 738)
+
+**TrackJumpPage** (`NowPlaying/TrackDestination.swift`)
+
+- spacing 16: `Design.Space.xl` (line 95)
+- font 22: `Design.TextSize.title2` (line 100)
 
 **TrackInfoBody** (`NowPlaying/TrackInfoPopoverView.swift`)
 

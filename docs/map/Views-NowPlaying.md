@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/NowPlaying`: 61 files, 111 types, 985 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (63), Views-Shared (58), Backend-Playback (26), Core-Comments (13), Core-Models (10), Backend-State (9), Core-NowPlaying (8), Debug (8), Views-Onboarding (8), Backend-Work (7), Backend-Artwork (6), Views-Album (5), Backend-Clean (4), Backend-Search (4), Core-Clean (4), Core-Playback (4), Views-Library (4), Backend-Library (3), Views-MCUIHost (3), Backend-Lyrics (2), Backend-Settings (2), Core-Library (2), Core-SongState (2), Views-Artist (2), App (1), Backend-AudioFiles (1), Backend-Comments (1), Backend-History (1), Backend-Support (1), Core-Artwork (1), Views-Lyrics (1), Vitrine (1).
+Uses types from: Core-Shared (66), Views-Shared (58), Backend-Playback (26), Core-Comments (13), Core-Models (10), Backend-State (9), Core-NowPlaying (8), Debug (8), Views-Onboarding (8), Backend-Work (7), Backend-Artwork (6), Views-Album (5), Backend-Clean (4), Backend-Search (4), Core-Clean (4), Core-Playback (4), Views-Library (4), Backend-Library (3), Views-MCUIHost (3), Backend-Lyrics (2), Backend-Settings (2), Core-Library (2), Core-SongState (2), Views-Artist (2), App (1), Backend-AudioFiles (1), Backend-Comments (1), Backend-History (1), Backend-Support (1), Core-Artwork (1), Views-Lyrics (1), Vitrine (1).
 
 Its types are used from: App (14), Views-MCUIHost (7), Views-Library (6), Debug (4), Views-Lyrics (2), Backend-Playback (1), Views-Album (1), Views-QueueTab (1), Views-Search (1), Views-Shared (1), Views-Social (1), Views-Stats (1).
 
@@ -1967,7 +1967,7 @@ Declared: `Views/NowPlaying/TrackDestination.swift:5`
 
 Used by 2 files: `Views/Library/LibraryJump.swift` 2, `Views/MCUIHost/BackroomAccessories.swift` 2
 
-Uses: ArtistPageView, LibraryState, LoadingRingView, LocalAlbum, LocalAlbumView, MediaItem, OnlineAlbum, OnlineAlbumView, OnlineArtist, OnlineArtistView, TrackJump, TrackJumpPage, TrailingSwipeMarker.View
+Uses: ArtistPageView, ArtworkView, Design, Design.Space, Design.TextSize, LibraryState, LocalAlbum, LocalAlbumView, MediaItem, OnlineAlbum, OnlineAlbumView, OnlineArtist, OnlineArtistView, TrackJump, TrackJumpPage, TrailingSwipeMarker.View
 
 Cases: localAlbum, onlineAlbum, localArtist, onlineArtist, lookingUp
 
@@ -1986,7 +1986,7 @@ Declared: `Views/NowPlaying/TrackDestination.swift:12`
 
 Used by: no other file.
 
-Uses: ArtistPageView, LibraryState, LoadingRingView, LocalAlbum, LocalAlbumView, MediaItem, OnlineAlbum, OnlineAlbumView, OnlineArtist, OnlineArtistView, TrackJump, TrackJumpPage, TrailingSwipeMarker.View
+Uses: ArtistPageView, ArtworkView, Design, Design.Space, Design.TextSize, LibraryState, LocalAlbum, LocalAlbumView, MediaItem, OnlineAlbum, OnlineAlbumView, OnlineArtist, OnlineArtistView, TrackJump, TrackJumpPage, TrailingSwipeMarker.View
 
 Cases: album, artist
 
@@ -2018,7 +2018,7 @@ Declared: `Views/NowPlaying/TrackDestination.swift:82`
 
 Used by: no other file.
 
-Uses: ArtistPageView, LibraryState, LoadingRingView, LocalAlbum, LocalAlbumView, MediaItem, OnlineAlbum, OnlineAlbumView, OnlineArtist, OnlineArtistView, TrackDestination, TrackDestination.LookUp, TrackJump, TrailingSwipeMarker.View
+Uses: ArtistPageView, ArtworkView, Design, Design.Space, Design.TextSize, LibraryState, LocalAlbum, LocalAlbumView, MediaItem, OnlineAlbum, OnlineAlbumView, OnlineArtist, OnlineArtistView, TrackDestination, TrackDestination.LookUp, TrackJump, TrailingSwipeMarker.View
 
 - `let track: MediaItem` (Views/NowPlaying/TrackDestination.swift:83)
 - `let kind: TrackDestination.LookUp` (Views/NowPlaying/TrackDestination.swift:84)

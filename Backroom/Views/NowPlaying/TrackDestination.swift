@@ -92,7 +92,13 @@ struct TrackJumpPage: View {
             } else if missed {
                 Text(kind == .album ? "Couldn't find this album." : "Couldn't find this artist.")
             } else {
-                LoadingRingView()
+                VStack(spacing: Design.Space.xl) {
+                    if kind == .album {
+                        ArtworkView(url: track.artworkURL, size: ArtworkView.albumHeaderSide)
+                    }
+                    Text(kind == .album ? track.albumTitle ?? "" : track.artistName)
+                        .font(.system(size: Design.TextSize.title2, weight: .bold))
+                }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
