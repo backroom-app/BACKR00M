@@ -55,3 +55,5 @@ Unreleased	Lyrics	lyrics-chroma	no	A new lyrics look: the sung line glows and ri
 1.0	Files and Storage	file-tools	no	Browse your files, manage album artwork, merge split albums, and recover deleted songs.
 1.0	Settings	settings-search	no	Search Settings.
 1.0	Settings	network-activity	no	Network Activity shows which servers the app talked to and how much it sent.
+Unreleased	Modules	connect-agent	no	Connect Your Agent at the bottom of Modules sends you the Agents page, so your coding agent can turn any platform or GitHub repo into a module.
+Unreleased	Modules	community-modules	no	Modules made by people on GitHub show under Made by People, ready to add.

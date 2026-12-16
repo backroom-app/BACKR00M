@@ -12,6 +12,7 @@ struct ModulesView: View {
 
 struct ModulesScreen: View {
     @ObservedObject private var registry = ModuleRegistry.shared
+    @ObservedObject private var community = CommunityModuleSearch.shared
     @State private var customURL = ""
     @State private var installingURL: URL?
     @State private var message: String?
@@ -36,6 +37,11 @@ struct ModulesScreen: View {
 
     private var libraryEntries: [ModuleRegistry.CatalogEntry] {
         ModuleRegistry.catalog.filter { entry in !registry.installed.contains { $0.sourceURL == entry.url } }
+    }
+
+    private var communityEntries: [CommunityModules.Entry] {
+        CommunityModules.notInstalled(community.entries, installed: registry.installed.map(\.sourceURL)
+            + ModuleRegistry.catalog.map(\.url))
     }
 
     var body: some View {
@@ -74,6 +80,21 @@ struct ModulesScreen: View {
                     libraryRow(entry)
                 }
             }
+
+            Section {
+                ForEach(communityEntries) { entry in
+                    communityRow(entry)
+                }
+                if communityEntries.isEmpty, let note = community.note {
+                    descriptionText(note)
+                }
+            } header: {
+                Text(CommunityModules.title)
+            } footer: {
+                Text(CommunityModules.unverified)
+            }
+
+            ConnectAgentSection()
         }
         .listBoxGap()
         .contentMargins(.top, onContentHeight == nil ? nil : GlassField.inset - GlassField.listFirstBoxTop, for: .scrollContent)
@@ -91,6 +112,7 @@ struct ModulesScreen: View {
             ModuleReviewSheet(module: module) { confirm(module) }
         }
         .onAppear { registry.warmUp() }
+        .task { await community.load() }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 EditButton()
@@ -147,6 +169,24 @@ struct ModulesScreen: View {
                 ProgressView()
             } else {
                 Button("Get") { install(entry.url) }
+                    .font(.subheadline.weight(.semibold))
+                    .buttonStyle(.universalCompact)
+                    .disabled(installingURL != nil || registry.isBusy)
+            }
+        }
+    }
+
+    private func communityRow(_ entry: CommunityModules.Entry) -> some View {
+        HStack(spacing: Design.Space.l) {
+            VStack(alignment: .leading, spacing: Design.Space.xxs) {
+                Text(entry.name)
+                descriptionText(entry.description.isEmpty ? entry.owner : "\(entry.owner) · \(entry.description)")
+            }
+            Spacer(minLength: Design.Space.m)
+            if installingURL == entry.moduleURL {
+                ProgressView()
+            } else {
+                Button("Get") { install(entry.moduleURL) }
                     .font(.subheadline.weight(.semibold))
                     .buttonStyle(.universalCompact)
                     .disabled(installingURL != nil || registry.isBusy)

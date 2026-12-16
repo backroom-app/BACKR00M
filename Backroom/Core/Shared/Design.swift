@@ -514,6 +514,9 @@ enum Design {
 
     enum Settings {
         static let accountAvatarSize: CGFloat = 60
+        static let agentTile: CGFloat = 34
+        static let agentWheelFade: CGFloat = 28
+        static let agentWheelRadius: CGFloat = 82
         static let accountGap: CGFloat = 14
         static let artworkTileSize: CGFloat = 100
         static let directoryRowInsetV: CGFloat = 4.33

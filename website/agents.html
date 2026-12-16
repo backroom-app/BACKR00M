@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Backroom - Agents</title>
+  <meta name="description" content="Point your own coding agent at Backroom's module format and it turns any platform or GitHub repo into a Backroom module.">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <meta property="og:site_name" content="Backroom">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://joinbackroom.app/img/share.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:title" content="Backroom - Agents">
+  <meta property="og:description" content="Point your own coding agent at Backroom's module format and it turns any platform or GitHub repo into a Backroom module.">
+  <link rel="stylesheet" href="styles.css?v=113a65da">
+</head>
+<body ondragstart="return false">
+  <div class="top-blur" aria-hidden="true"><div></div><div></div><div></div><div></div></div>
+  <header class="site-header">
+    <div class="site-header-wrap">
+      <div class="site-header-bar">
+        <div class="site-header-row">
+          <a class="wordmark" href="index.html"><img class="wordmark-icon" src="img/icon.webp" alt="" width="28" height="28">Backroom</a>
+          <nav class="nav-center" aria-label="Main">
+            <ul class="nav-list">
+              <li><a href="features.html">Features</a></li>
+              <li><a href="agents.html" aria-current="page">Agents</a></li>
+            </ul>
+          </nav>
+          <div class="nav-actions">
+            <a class="action-pill action-download action-compact" href="#download" aria-label="Download"><svg aria-hidden="true"><use href="img/icons.svg?v=722ce498#appstore"/></svg><span>Download</span></a>
+            <a class="action-pill action-discord action-compact" href="https://discord.gg/NNmT28P62" aria-label="Join Discord"><svg aria-hidden="true"><use href="img/icons.svg?v=722ce498#discord"/></svg><span>Join Discord</span></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page agents-page">
+    <h1>Connect Your Agent</h1>
+    <p class="lead-soft">Your coding agent can turn any platform, API or GitHub repo into a Backroom module. Pick your agent, copy the prompt, and tell it what to build.</p>
+
+    <h2>What a module is</h2>
+    <p>A module is one JavaScript file that adds something to Backroom: songs to search and play, lyrics, album covers, moving covers, scrobbling, or playlists to import. Backroom downloads it from GitHub and runs it on your iPhone in a sandbox.</p>
+    <ul>
+      <li>Every module lists the servers it talks to. Backroom blocks every other server.</li>
+      <li>Before a module is added, Backroom shows who made it and which servers it talks to.</li>
+      <li>Keys you give a module stay sealed on your iPhone. Modules never get your library, history, location, messages or Backroom account.</li>
+    </ul>
+
+    <h2>Build one with your agent</h2>
+    <div class="tabs agent-tabs" role="tablist" aria-label="Agents">
+          <button class="tab agent-tab" type="button" role="tab" id="agent-tab-claude" aria-controls="agent-panel" aria-selected="true" data-agent="claude" data-name="Claude Code" data-how="Open an empty folder in a terminal, run claude, and paste the prompt.">Claude</button>
+          <button class="tab agent-tab" type="button" role="tab" id="agent-tab-codex" aria-controls="agent-panel" aria-selected="false" data-agent="codex" data-name="Codex" data-how="Open an empty folder in the Codex app or run codex in a terminal, and paste the prompt. To keep it for later turns, save it as AGENTS.md.">Codex</button>
+          <button class="tab agent-tab" type="button" role="tab" id="agent-tab-antigravity" aria-controls="agent-panel" aria-selected="false" data-agent="antigravity" data-name="Antigravity" data-how="Open an empty workspace, start a new agent task, and paste the prompt.">Antigravity</button>
+          <button class="tab agent-tab" type="button" role="tab" id="agent-tab-opencode" aria-controls="agent-panel" aria-selected="false" data-agent="opencode" data-name="OpenCode" data-how="Open an empty folder in a terminal, run opencode, and paste the prompt.">OpenCode</button>
+          <button class="tab agent-tab" type="button" role="tab" id="agent-tab-pi" aria-controls="agent-panel" aria-selected="false" data-agent="pi" data-name="Pi" data-how="Open an empty folder in a terminal, run pi, and paste the prompt.">Pi</button>
+          <button class="tab agent-tab" type="button" role="tab" id="agent-tab-devin" aria-controls="agent-panel" aria-selected="false" data-agent="devin" data-name="Devin" data-how="Start a new session with access to your GitHub account, and paste the prompt.">Devin</button>
+          <button class="tab agent-tab" type="button" role="tab" id="agent-tab-cursor" aria-controls="agent-panel" aria-selected="false" data-agent="cursor" data-name="Cursor" data-how="Open an empty folder, open the Agent panel, and paste the prompt.">Cursor</button>
+    </div>
+    <section class="agent-panel" id="agent-panel" role="tabpanel" aria-labelledby="agent-tab-claude">
+      <p class="agent-how" id="agent-how">Open an empty folder in a terminal, run claude, and paste the prompt.</p>
+      <div class="prompt-box">
+        <button class="tab prompt-copy" type="button" id="prompt-copy">Copy Prompt</button>
+        <pre class="prompt" id="agent-prompt" tabindex="0">Build a Backroom module in a new GitHub repository.
+
+Backroom is an iPhone music app. A module is one JavaScript file that Backroom downloads from an https address and runs on the phone in a sandbox. The source I want to turn into a module: &lt;PLATFORM, API OR GITHUB REPO&gt;.
+
+THE REPOSITORY
+- module.js at the root: the module itself. Backroom installs it from
+  https://raw.githubusercontent.com/&lt;owner&gt;/&lt;repo&gt;/&lt;default branch&gt;/module.js
+- README.md: what the module does, which servers it talks to, and the install address above.
+- test-offline.mjs: a Node test that loads module.js with a fake fetch and sample replies, and checks every method. No live network in the test.
+- LICENSE.
+- Add the GitHub topic backroom-module to the repository (Settings &gt; Topics, or: gh repo edit --add-topic backroom-module). Backroom lists public repositories with that topic under Modules &gt; Made by People.
+
+THE FILE FORMAT
+module.js is the body of a function: plain JavaScript (no import, no require, no npm packages), helper functions at the top, and it ends with one return statement that hands back the module object:
+
+  /* @8spine-meta
+   * type: COVERS
+   * category: modules
+   */
+  async function getCovers(input) { ... }
+  return {
+      id: &#x27;my-covers&#x27;,
+      name: &#x27;My Covers&#x27;,
+      version: &#x27;1.0.0&#x27;,
+      author: &#x27;&lt;your name&gt;&#x27;,
+      description: &#x27;One line about what it does.&#x27;,
+      type: &#x27;COVERS&#x27;,
+      hosts: [&#x27;api.example.com&#x27;],
+      getCovers: getCovers,
+  };
+
+Required fields:
+- id: letters, numbers, dots, dashes and underscores only. Keep it the same forever.
+- hosts: every server the module fetches, as exact host names (api.example.com). No wildcards, no IP addresses, no ports, no http. Backroom blocks every request and redirect to a server not on this list, and a module without hosts does not load.
+- At least one method from the list below. If you set type, the module must export that type&#x27;s method.
+Optional: name, version, author, description, settings.
+
+What the sandbox has: fetch (https only, to the hosts above), setTimeout, setInterval, console, atob, btoa, TextEncoder, TextDecoder, URL, URLSearchParams, Headers, FormData, AbortController, crypto, and AsyncStorage (getItem, setItem, removeItem: small strings, kept per module). Nothing else: no DOM, no file system, no Node APIs. The file must stay under 4 MB.
+
+Settings (shown in Backroom under the module):
+  settings: {
+      token: { label: &#x27;API token&#x27;, type: &#x27;password&#x27;, description: &#x27;From example.com/settings&#x27;, sendsTo: [&#x27;api.example.com&#x27;] },
+      region: { label: &#x27;Region&#x27;, type: &#x27;selector&#x27;, defaultValue: &#x27;us&#x27;,
+                options: [{ label: &#x27;US&#x27;, value: &#x27;us&#x27; }, { label: &#x27;UK&#x27;, value: &#x27;uk&#x27; }] },
+  }
+Types: selector, toggle, text, password. A password setting reaches the module only as a stand-in; Backroom puts the real value only into requests to the sendsTo servers (which must be in hosts). Every method gets one extra last argument, context: read a setting as context.settings.&lt;key&gt;.value (a string; toggles are true or false).
+
+METHODS (export only the ones your source can do; every method may be async)
+- searchTracks(query, limit) -&gt; { tracks: [{ id, title, artist, album, albumArtist, duration (seconds), artwork (https address) }] }
+  type MODULE. Add getTrackStreamUrl(trackId, quality) -&gt; { streamUrl } to make songs playable.
+- getLyrics({ title, artist, album, duration, isrc }) -&gt; [{ body, format: &#x27;lrc&#x27; | &#x27;ttml&#x27; | &#x27;plain&#x27;, source }]   type LYRICS
+- getCovers({ album, artist, year }) -&gt; [{ url, thumb, kind, release, source }]   type COVERS
+- getAnimatedArtwork({ album, artist }) -&gt; moving cover address   type ARTWORK
+- scrobble({ target, plays: [{ title, artist, album, duration, playedAt }] }) -&gt; answer per play   type SCROBBLE (also scrobbleTargets and nowPlaying)
+- readPage / readFile: playlist imports   type IMPORT (no network of its own: Backroom makes the requests)
+- getAlbum, getArtist, getPlaylist, getDescription, getArtistBio, getMeanings, translateLines, romanizeLines, resolveLinks: see the modules Backroom itself publishes at github.com/backroom-app (streaming, lyrics, web-catalog, trackers) and copy their shapes exactly.
+Addresses a method hands back (artwork, streams, covers) must be on the module&#x27;s own hosts.
+
+RULES
+- Use only official APIs, public data or data the user owns. Respect the source&#x27;s terms and rate limits; send a User-Agent naming the module.
+- Never ask for or store the user&#x27;s password for another service. Keys go in a password setting.
+- Return empty lists, not errors, when nothing is found. Time out slow requests.
+- No minified or obfuscated code: people read a module before they add it.
+
+WHEN YOU ARE DONE
+1. Run node test-offline.mjs and make it pass.
+2. Push to the default branch of a public GitHub repository and add the topic backroom-module.
+3. Tell me the install address (the raw module.js link above). In Backroom: Settings &gt; Modules, paste it in the address field and tap Add Module, or find it under Made by People.</pre>
+      </div>
+      <p class="meta">Replace &lt;PLATFORM, API OR GITHUB REPO&gt; with what you want, for example "the Bandcamp tracks I bought" or "github.com/someone/lyrics-api".</p>
+    </section>
+
+    <h2>Add it to Backroom</h2>
+    <ol>
+      <li>Your agent pushes the module to a public GitHub repository with the topic <code>backroom-module</code>.</li>
+      <li>In Backroom, open Settings &gt; Modules. Modules people built show under Made by People; tap Get.</li>
+      <li>Or paste the module's address (<code>https://raw.githubusercontent.com/you/repo/main/module.js</code>) and tap Add Module.</li>
+    </ol>
+    <p>Only add modules you trust. A module from anyone but Backroom is marked Unverified.</p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="foot-wrap">
+      <div class="foot-grid">
+        <div class="foot-a">
+          <span class="wordmark">Backroom</span>
+          <p class="copy">&copy; 2026 Backroom. All rights reserved.</p>
+        </div>
+        <div class="foot-b">
+          <h2>Legal</h2>
+          <ul>
+            <li><a href="terms.html">Terms of Use</a></li>
+            <li><a href="privacy.html">Privacy Policy</a></li>
+            <li><a href="copyright.html">Copyright</a></li>
+            <li><a href="guidelines.html">Community Guidelines</a></li>
+            <li><a href="mailto:support@joinbackroom.app">Contact</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </footer>
+  <script src="site.js?v=dc70269d"></script>
+</body>
+</html>

@@ -958,3 +958,10 @@ Backroom/Core/Lyrics/LyricLook.swift	if blank {	if !blank {	LyricLookTests	chrom
 Backroom/Core/Lyrics/LyricLook.swift	if firstTime >= breakLeast {	if false {	LyricLookTests	chroma lyrics: no break before a long intro
 Backroom/Core/Lyrics/LyricLook.swift	let lit = min(max(progress * Double(breakDots) - Double(place), 0), 1)	let lit = min(max(progress, 0), 1)	LyricLookTests	chroma lyrics: the break dots fill together
 Backroom/Core/Lyrics/LyricLook.swift	guard now >= gap.from, now < gap.to, gap.to > gap.from else { return nil }	guard now >= gap.from, gap.to > gap.from else { return nil }	LyricLookTests	chroma lyrics: the break dots stay after the next line starts
+Backroom/Core/Modules/AgentWheel.swift	let passed = lap * slotCount + (slotCount - 1 - index)	let passed = lap * slotCount + index	AgentWheelTests	review: agent icons around the wheel out of order
+Backroom/Core/Modules/AgentWheel.swift	let lap = Int(((position - 180) / 360).rounded(.down))	let lap = Int((position / 360).rounded(.down))	AgentWheelTests	review: an agent icon swaps in sight at the top of the wheel
+Backroom/Core/Modules/AgentWheel.swift	radius * (2 * cutShare - 1)	radius * cutShare	AgentWheelTests	review: the wheel's cut is not three fifths down
+Backroom/Core/Modules/CommunityModules.swift	if status == 429 || (status == 403 && header("x-ratelimit-remaining") == "0") {	if status == 429 {	CommunityModulesTests	review: GitHub's 403 rate limit read as a failure, not a wait
+Backroom/Core/Modules/CommunityModules.swift	seen.insert(entry.fullName.lowercased()).inserted	seen.insert(entry.fullName).inserted	CommunityModulesTests	review: one repository listed twice in Made by People
+Backroom/Core/Modules/CommunityModules.swift	guard item["private"] as? Bool != true, item["archived"] as? Bool != true,	guard item["private"] as? Bool != true,	CommunityModulesTests	review: archived repositories offered as modules
+Backroom/Core/Modules/CommunityModules.swift	URLQueryItem(name: "q", value: "topic:\(topic)")	URLQueryItem(name: "q", value: topic)	CommunityModulesTests	review: Made by People searched every repository naming the topic, not the topic
