@@ -1,0 +1,26 @@
+test: Tests/BackroomCoreTests/RingClaimsTests.swift
+time: 2026-12-16T13:41:31Z
+tree: c3de2d2c180146f66136bd5bf6fe497d4228608f
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-16 13:41:28.989
+Test Suite 'Selected tests' passed at 2026-12-16 13:41:29.237
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite RingClaimsTests started.
+◇ Test aRingNeverDrawsWithoutAClaim() started.
+◇ Test onlyOneRingDrawsAtOnce() started.
+✘ Test aRingNeverDrawsWithoutAClaim() recorded an issue at RingClaimsTests.swift:26:9: Expectation failed: (claims.shows(7) → true) && (!claims.shows(8) → false)
+↳ two music bar rings draw at once
+✘ Test aRingNeverDrawsWithoutAClaim() failed after 0.001 seconds with 1 issue.
+✘ Test onlyOneRingDrawsAtOnce() recorded an issue at RingClaimsTests.swift:11:9: Expectation failed: !((claims → RingClaims(held: [BackroomCore.RingClaims.(unknown context at $561e26f6603c).Claim(id: 1, place: BackroomCore.RingClaims.Place.bar), BackroomCore.RingClaims.(unknown context at $561e26f6603c).Claim(id: 2, place: BackroomCore.RingClaims.Place.row)])).shows(1) → true)
+↳ the music bar draws a second ring beside the row's
+✘ Test onlyOneRingDrawsAtOnce() recorded an issue at RingClaimsTests.swift:13:9: Expectation failed: (claims.shows(2) → true) && (!claims.shows(3) → false)
+↳ two rows draw a ring for the same song
+✘ Test onlyOneRingDrawsAtOnce() recorded an issue at RingClaimsTests.swift:15:9: Expectation failed: (claims.shows(3) → true) && (!claims.shows(1) → false)
+↳ the ring does not move to the row still on screen
+✘ Test onlyOneRingDrawsAtOnce() failed after 0.003 seconds with 3 issues.
+✘ Suite RingClaimsTests failed after 0.004 seconds with 4 issues.
+✘ Test run with 2 tests in 1 suite failed after 0.004 seconds with 4 issues.
