@@ -251,3 +251,134 @@ Source: /home/user/ghidra-out/batches/lyrics-2.c (8256 lines). Notes are written
 - Calls out: `standardUserDefaults`, `tracklist`, `playingItem`, `MPCPlayerResponseItem hasStoreLyrics` / `supportsLyrics`, `setHidden:`.
 - Values: none.
 
+## 0x10028a398 MusicNowPlayingLyricsViewController lyrics gradient-mask layout (FUN_10028a398, level 2)
+- Does: sizes and positions the lyrics fade mask. It takes the idiom-based size (21.0 or 11.5, times containerSize.height / 100), and when the state flag is set (and not state 2) and the synced view controller reports true (vtable 0x1d0), it uses height * 7.5 and then height / 100. Otherwise it sizes from the static text view (FUN_10102eda0). It then builds the `gradientMaskLayer` locations as a 4-element NSNumber array (`dVar7 / in_d3`, `1 - dVar8 / in_d3`, `1.0`, ...) and sets the mask frame from the view bounds.
+- Fields: r containerSize, state, syncedLyricsViewController, gradientMaskLayer, view bounds; w gradientMaskLayer.locations, frame.
+- Calls out: `setLocations:`, `setFrame:`, `bounds`, FUN_10102c080 (layout helper, unsure), `CGFloat` bridging.
+- Values: 21.0, 11.5, 100.0, 7.5 (height multiplier, inferred from 0x401e000000000000 path), 4 locations, 1.0 (0x3ff0000000000000), 0x4059000000000000 = 100.0.
+- Unsure: the exact location values (depend on in_d3, not visible in this file).
+
+## 0x100296c14 MPCPlayerResponseItem.hasStoreLyrics getter (_$sSo21MPCPlayerResponseItemC5MusicE14hasStoreLyricsSbvg, level 2)
+- Does: returns whether the item has store lyrics. It takes the item's metadata object, its innermost model object, casts it to `MPModelSong`, and returns the song's flag (FUN_1010213c0 then FUN_10101cf20). Returns false when any step is nil.
+- Calls out: `metadataObject`, `innermostModelObject`, `_swift_dynamicCastObjCClass` (MPModelSong), FUN_1010213c0, FUN_10101cf20.
+
+## 0x100c52a70 / 0x100c51000 SequentialVocalCommandsFilter metadata and init (MusicCore, level 2)
+- Does: `SequentialVocalCommandsFilter` metadata accessor (0x100c52a70, returns the class object) and its `init(playbackController:)` (0x100c51000). The init allocates the object, initialises the default actor, zeroes state words at +0x78, +0x7c, +0x80, +0x84, sets byte flags at +0x7e and +0x86 to 1, and stores the playback controller at +0x70.
+- Fields: w playbackController (+0x70) and internal state.
+
+## 0x100e13fdc MusicKit.Library.SupportedStatus.isSupported getter (level 2)
+- Does: returns true when the enum value equals the `supported` case (compares a witness-table tag to a stored case value).
+
+## 0x10045f8c4 metadata accessor (FUN_10045f8c4, level 2)
+- Does: returns a fixed class object (trivial).
+
+## 0x100334844, 0x1003340c0, 0x10033459c value-witness helpers (FUN_100334844, FUN_1003340c0, FUN_10033459c)
+- Does: generic destroy, copy and store helpers for value types (trivial).
+
+## 0x100ea6c8c LyricsX Logger accessor (_$s2os6LoggerV7LyricsXE6lyricsACvau, level 2)
+- Does: `swift_once` accessor for `Logger.lyrics`. Trivial.
+
+## 0x1003301e8 StaticLyricsViewController lyrics-visibility accumulator (FUN_1003301e8, level 2)
+- Does: the same logic as FUN_10029bf00 for `StaticLyricsViewController` (Music module). It adds `Date.timeIntervalSinceNow` to `visibleDuration` and clears `lyricsVisibilityStart`.
+- Fields: r/w _TtC5Music26StaticLyricsViewController::lyricsVisibilityStart, visibleDuration.
+
+## 0x100ebb234 LyricsX.Translation metadata accessor (_$s7LyricsX0A0C11TranslationVMa, level 2)
+- Does: returns the metadata for `LyricsX.Translation` (trivial).
+
+## 0x10003913c DispatchQueue metadata lazy init (FUN_10003913c, level 2)
+- Does: caches the ObjC class metadata for `OS_dispatch_queue` (trivial).
+
+## 0x10043f1b0 MusicLyricsBackgroundView metal view and backdrop setup (FUN_10043f1b0, level 2)
+- Does: lazily creates the background Metal view (`metalView`, an MTKView) when `metalView` is nil. It gets the shared `MetalContext`, creates the MTKView with the context device, sets autoresizing 0x12 (FlexibleWidth | FlexibleHeight), turns off the layer setting (FUN_1010260c0), sets paused from `isPaused`, and on devices that support BGRA and have an extended colour display, sets the colour pixel format. It then creates a `Backdrop.CompositeRenderer` (with `context` and a view configuration), sets its observer, placeholder colour and framebuffer pixel format, stores `defaultDuration` from `crossfadeDuration` (Float) and `renderer`, and adds the view.
+- Fields: r/w metalView, renderer, defaultDuration (Float), isPaused (r).
+- Calls out: `MetalContext.shared`, `MetalContext.device`, `supportsBGRA`, `DeviceCapabilities.hasExtendedColorDisplay` (accessor), `MTKView init`, `setDelegate:`, `addSubview:`, `CompositeRenderer.setPlaceholderColor(_:animated:)`, `framebufferPixelFormat`, `crossfadeDuration`, FUN_101026ec0 (setColorPixelFormat, inferred).
+- Values: pixel format 0x228 = 552 (MTLPixelFormatBGRA10_XR, inferred) when the extended-colour check passes. Placeholder colour is a `UIColor` (black or white, unsure). setPlaceholderColor animated: false.
+- Unsure: which pixel format is the fallback (not in this function).
+
+## 0x10043fa9c witness table helper (FUN_10043fa9c)
+- Does: lazily caches a protocol witness table (trivial).
+
+## 0x10043e298 MusicLyricsBackgroundView gradient view (FUN_10043e298, level 2)
+- Does: lazily creates `gradientView`, a `MusicCoreUI.Gradient.View` built from `Gradient(kind: 2?, colors: [c0, c1], locations: [0.5, 0.5, 0.5, 1.0], interpolations: nil, startPoint/endPoint)`. Colours are made with `UIColor` init (FUN_10101f160 with arguments (0, 0) and (0, 1.0)), so the colours go from a clear colour to an opaque one (inferred from alpha 0 and 1.0; the base colour is probably black).
+- Fields: r/w ___lazy_storage___gradientView.
+- Values: locations 0.5 (0x3fe0000000000000) x3 and 1.0 (0x3ff0000000000000). Count 5 in the array header (inferred).
+
+## 0x10043f8a8 metadata helper (FUN_10043f8a8)
+- Does: returns a fixed class object (trivial).
+
+## 0x100cbe1fc AccessibilityIdentifier.translationButton accessor (level 2)
+- Does: `swift_once` accessor for the translation button's accessibility identifier. Trivial.
+
+## 0x10073b7d0 accessibility-contrast colour pair (FUN_10073b7d0, level 2)
+- Does: returns two colours from the view's `accessibilityContrast`. When contrast is high (value 1), the first colour is white and the second is `MusicCoreUI.Tint.normal` at alpha 0.2 (0x3fc999999999999a). Otherwise the first colour is black, and the second is white at alpha 0.5 (0x3fe0000000000000) with a further white at alpha 0.18 (0x3fc70a3d70a3d70a) used as the third value (inferred for the two-colour return).
+- Calls out: `accessibilityContrast`, `UIColor.whiteColor`, `UIColor.blackColor`, `colorWithAlphaComponent:`, `MusicCoreUI.Tint.normal`.
+
+## 0x10073a8b8 blurred backdrop view (FUN_10073a8b8, level 2)
+- Does: creates a `UIVisualEffectView` with a `UIBlurEffect` built by FUN_10101b820 with argument 0x4024000000000000 (= 10.0, the blur parameter, inferred), sets the layer's corner curve to continuous, sets a layer flag (FUN_101029280(layer, 1), likely masksToBounds, inferred), and disables user interaction on the view and its contentView.
+- Calls out: `UIBlurEffect`, `UIVisualEffectView init(effect:)`, `setCornerCurve:` (kCACornerCurveContinuous), `setUserInteractionEnabled:`, `contentView`, `MusicUtilities forAutolayout`.
+- Values: 10.0 (0x4024000000000000), blur effect parameter.
+
+## 0x10092c448 StaticLyricsContentViewController.textView getter (FUN_10092c448, level 2)
+- Does: lazily creates the `UITextView` (`___lazy_storage___textView`). Trivial.
+
+## 0x100ec94e0 LyricsX.Specs.static accessor (_$s7LyricsX0A5SpecsV6staticACvau, level 2)
+- Does: `swift_once` accessor for `Specs.static`. Trivial.
+
+## 0x1002a0880 Specs value-witness copy (FUN_1002a0880, level 2)
+- Does: copies a `LyricsX.Specs` value with `initWithCopy` (trivial).
+
+## 0x10092c4b4 StaticLyricsContentViewController.reportConcernButton getter (FUN_10092c4b4, level 2)
+- Does: lazily creates the report-concern button (`___lazy_storage___reportConcernButton`) through FUN_10092c518. Trivial.
+
+## 0x100e6ca58 value-witness copy (FUN_100e6ca58, level 2)
+- Does: copies a value through `initWithCopy` (trivial).
+
+## 0x100ef6320 LineProgressGradientLayer padding update (FUN_100ef6320, level 2)
+- Does: updates the horizontal padding sublayer of `LineProgressGradientLayer`. It compares the stored `outerPadding` (two doubles) and a flag byte (+0x10) with the new values and returns early if nothing changed. Otherwise it sets the flag, and either removes the padding layer (when the flag is 1) or creates a `CALayer` with `backgroundColor = color`, adds it as a sublayer, and calls `setNeedsLayout` on the layer.
+- Fields: r outerPadding, color, horizontalPaddingLayer; w horizontalPaddingLayer.
+- Calls out: FUN_101029280 (layer setter, inferred masksToBounds or hidden), `addSublayer:`, `removeFromSuperlayer`, `setBackgroundColor:`, `setNeedsLayout`.
+
+## 0x100e83c24 singleton metadata helper (FUN_100e83c24, level 2)
+- Does: caches the singleton class metadata (trivial).
+
+## 0x100eb9380 line-break adjustment dictionary copy (FUN_100eb9380, level 2)
+- Does: builds a new `Dictionary` (storage allocation with capacity equal to the element count) from an array of 0x40-byte entries, hashing each key with FUN_100ec3a2c. Used to produce the `lineBreakAdjustmentCountMap` of a text layer.
+- Calls out: `_DictionaryStorage.allocate(capacity:)`, `swift_bridgeObjectRetain`.
+
+## 0x100e89a5c witness helper (FUN_100e89a5c, level 2)
+- Does: a value-witness store helper (trivial).
+
+## 0x100e761fc SyncedLyricsLineLayer.TextLayer layout (FUN_100e761fc, level 2)
+- Does: lays out the text of a lyric line (`SBS_TextContentLayer.TextLayer`, named in the decompile as `...TextLayer`). It first rebuilds the word-level data when the text changed. It removes the newline character (0x0a) from the text (replacingOccurrences of "\n" with ""), and if the text is unchanged and the transliteration is unchanged it returns early. Otherwise it rebuilds `textLayoutDiffMetadata` and the `lineBreakAdjustmentCountMap` (empty dictionary through FUN_100eb9380) and walks the words, measuring each one (FUN_1005be0b0) and storing its frame and progress range (fields at +0x50 to +0x68 of each word record). It then calls the layout helper (FUN_100e75220) and the line-layout helpers (FUN_100e775cc per word), and when `alignment == 2` (right) it adjusts each word's progress offset by the width difference. Finally it stores the layout result in `textContainer` and calls `setNeedsLayout` on the layer.
+- Fields: r text, transliteratedText, transliteratedWords, alignment, direction, renderedDirection, textContainer, textLayoutDiffMetadata, lineBreakAdjustmentCountMap, adjustedText; w textContainer, textLayoutDiffMetadata, lineBreakAdjustmentCountMap.
+- Calls out: `replacingOccurrences(of:with:options:range:)`, `String` comparison, `CGRectEqualToRect`, `CGRectGetMaxX`, `CGRectGetHeight`, `CGRectGetMaxY`, `Int.seconds` (MusicUtilities, value hidden because argument is 0), `setNeedsLayout`, `setFont`-like helper FUN_10102fb00 (inferred), FUN_1010210a0 (inferred per-segment lookup), FUN_100d389f8 (release helper).
+- Values: newline character 10 removed; empty-string replacement; progress threshold for a word when `dVar12 - dVar11 < 0.5` only in the caller (see FUN_100ecff70). Right alignment (2) adjusts word offsets by `max(width, measured)`.
+- Unsure: most of the per-word math and FUN_100e775cc / FUN_100e75220 internals (they are in other batches).
+
+## Summary
+
+- Layout: `SyncedLyricsViewController` owns `containerView` and a custom `ScrollView` (scrollView) inside its view, both auto-resizing (mask 0x12). Each lyric line is a `SyncedLyricsLineView` with a `SyncedLyricsLineLayer` (fields `line`, `contentLayer`, `alignment`). The text is drawn by `SBS_TextContentLayer.TextLayer` (`textLayer` and `backgroundTextLayer`) with per-word layout data (FUN_100e761fc). The layout specs (`LyricsX.Specs`: static, alternative, iPad, default) are chosen in FUN_100289448 from the trait collection and the playing item's time-synced flag. The size base is 21.0 (11.5 on the second idiom branch) times `containerSize.height / 100`.
+- Highlight and progress: a `UIUpdateLink` display link at 30.0 fps (0x403e000000000000) calls `SyncedLyricsVisualExperienceManager.update` each frame (FUN_100ecff70). For each line it computes the progress as the manager's time (field +0x58 closure) minus `spatialOffset` (only when the spatial flag +0x50 is set), and writes it to `textLayer.progress` and `backgroundTextLayer.progress` when they differ. The per-word glow and line scale/blur are not visible in this file; the file only sets the progress numbers that the layers read.
+- Scroll and snap: on drag start (FUN_100ef3900) the manager flag +0x3c8 is set (idiom branch) and a 0.2 s animation runs. On drag end (FUN_100ef3c20) a 3.0 s one-shot NSTimer is armed to re-enable auto-advance (`allowAnimateToNextLineAfterScrollTimer`). On will-end-dragging (FUN_100ef3d58) the target offset snaps to the line whose midpoint is closest to the centre (skipping songwriter lines), and a `SyncedLyricsTimestampLabel` (a pill with a "play.fill" glyph) is moved there and faded in over 0.2 s (repositionTimestamp FUN_100eeca10).
+- Open and close: `viewDidAppear` (0x100ee8574) creates the display link and resumes the manager; `viewDidDisappear` (0x100ee8dac) marks `isBackgrounded` when the view has no window. Lyrics load on song change in the now-playing controller (FUN_10028a69c, MusicKit ShowLyricsAction, with an activity indicator). Visible time accumulates in `lyricsVisibilityStart` / `visibleDuration` (FUN_10029bf00) and is reported as a PAF event with the "now_playing" surface (FUN_10029c16c). Full-screen tap handling uses `bottomTapAreaHeight` (FUN_100ef3798, FUN_100ee80c0).
+- Timings found in this file: 0.1 s (focus re-enable, FUN_100eed428), 0.2 s (drag-start and timestamp fade), 0.25 s (FUN_10029..., menu handler), 3.0 s (scroll-idle timer), 30.0 fps (display link).
+
+### Most important functions
+1. 0x100ee6c98 `SyncedLyricsViewController.viewDidLoad`: view and scroll setup, gestures, traits, notifications.
+2. 0x100ecff70 `SyncedLyricsVisualExperienceManager` per-frame update: progress for each line, drives the manager.
+3. 0x100ef3d58 `scrollViewWillEndDragging`: snap target, timestamp label placement and fade.
+4. 0x100ef3900 `scrollViewWillBeginDragging`: drag-start state and 0.2 s animation.
+5. 0x100ef3c20 `scrollViewDidEndDragging`: 3.0 s idle timer.
+6. 0x100eeca10 `repositionTimestamp`: timestamp label geometry from the current line's alignment.
+7. 0x100ee8574 `viewDidAppear`: display link creation at 30 fps.
+8. 0x100eedb14 `init(nibName:bundle:)` and 0x100eedec8 `init(coder:)`: field defaults and the 0x370-byte specs struct.
+9. 0x100289448 specs selection (static / alternative / iPad / default by idiom and container size).
+10. 0x100e761fc `SyncedLyricsLineLayer.TextLayer` layout (per-word measuring, alignment, newline stripping).
+11. 0x10028a69c lyric load for the song change (MusicKit ShowLyricsAction, activity indicator).
+12. 0x10029c16c PAF "now_playing" reporting of visible lyric time.
+
+Top three addresses for the report: 0x100ee6c98, 0x100ecff70, 0x100ef3d58.
+
+Function count (sections in this file): see the count in the final report.
+
+
