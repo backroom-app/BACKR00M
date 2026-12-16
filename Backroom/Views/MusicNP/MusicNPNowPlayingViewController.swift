@@ -175,7 +175,7 @@ final class MusicNPNowPlayingViewController: UIViewController {
         let controls = MusicNPMusicNowPlayingControlsViewController()
         controlsViewController = controls
         if needsUpdateArtworkTransitionData {
-            fn_10069d53c()
+            updateArtworkTransitionData()
             needsUpdateArtworkTransitionData = false
         }
         if let finalSize {
@@ -269,7 +269,7 @@ final class MusicNPNowPlayingViewController: UIViewController {
             }
         }
         if !presented, savedPanelPreference() == 2 {
-            fn_1006ad080(false)
+            _ = presentLyrics(animated: false)
             controls.lyricsButton?.isSelected = true
             controls.queueButton?.isSelected = false
             controls.fn_1001be738()
@@ -289,8 +289,8 @@ final class MusicNPNowPlayingViewController: UIViewController {
             state.shrinkFactor = 1
             morphingMotionArtworkContainer.state = state
         }
-        if controls.fn_100198444() {
-            fn_1006a1d30()
+        if controls.motionArtworkAllowsSquareMotion() {
+            updateMotionKeyframeObservation()
         }
 
         NotificationCenter.default.addObserver(self, selector: #selector(environmentMonitorDidChangeThermalLevel(_:)), name: ProcessInfo.thermalStateDidChangeNotification, object: nil)
@@ -347,7 +347,7 @@ final class MusicNPNowPlayingViewController: UIViewController {
                 morphingMotionLayoutGuide.heightAnchor.constraint(equalTo: view.heightAnchor),
             ]
         }
-        fn_1006a31f0()
+        updateMorphingMotionLayoutGuideConstraints()
     }
 
     // 0x1006af73c
@@ -361,12 +361,12 @@ final class MusicNPNowPlayingViewController: UIViewController {
             containerView?.frame = view.bounds
             containerView?.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         }
-        fn_10069dcec(4.0)
+        startLyricsFullScreenTimer(interval: 4.0)
         guard let controls = controlsViewController else { return }
         controls.artworkDidChangeHandler = { [weak self] in self?.unread_1006c803c() }
         if let artworkView = controls.artworkView {
             artworkView.artworkCachingReference = artworkCachingReference
-            artworkView.fn_10004716c()
+            artworkView.updateCornerConfiguration()
         }
         controls.artworkView?.setNeedsLayout()
         if let source = Self.source {

@@ -20,6 +20,9 @@ enum NowPlayingClose {
         if NowPlayingHost.current == .native {
             NativeNowPlayingPresenter.shared.collapse()
         }
+        if NowPlayingHost.current == .musicNP {
+            MusicNPSession.shared.setOpen(false)
+        }
         #if MCUI_LIVE
         if NowPlayingHost.current == .mcui {
             MCUISession.shared.setOpen(false)

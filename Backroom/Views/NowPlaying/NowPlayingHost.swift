@@ -15,6 +15,7 @@ struct LaunchSwitch {
 
 enum NowPlayingHost: String {
     case lnPopup, native, mcui
+    case musicNP = "musicnp"
 
     static let current: NowPlayingHost = {
         #if DEBUG
@@ -43,6 +44,14 @@ struct NowPlayingHostMount: ViewModifier {
     let skipGate: LNPopupSkipGate
 
     @ViewBuilder func body(content: Content) -> some View {
+        if host == .musicNP {
+            content.modifier(MusicNPMount(player: player))
+        } else {
+            mcuiBody(content: content)
+        }
+    }
+
+    @ViewBuilder private func mcuiBody(content: Content) -> some View {
         #if MCUI_LIVE
         if host == .mcui {
             content.modifier(MCUIMount(player: player))
