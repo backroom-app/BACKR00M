@@ -127,7 +127,7 @@ enum ModuleHostConsent {
     }
 
     static func reviews(asks: [String], codeChanged: Bool, verified: Bool) -> Bool {
-        !asks.isEmpty
+        !asks.isEmpty || (codeChanged && !verified)
     }
 
     static func reachable(declared: [String], allowed: [String]?) -> [String] {

@@ -175,7 +175,10 @@ final class ModuleRegistry: ObservableObject {
         let module = try await review(from: given)
         let asks = ModuleHostConsent.asks(declared: module.info.hosts, allowed: allowedHosts(module.url),
                                           verified: module.review.verified, automatic: automatic)
-        if !asks.isEmpty, !(await askHosts(module)) {
+        let saved = loadScript(id: module.info.moduleID)
+        let codeChanged = saved != nil && saved != module.script
+        if ModuleHostConsent.reviews(asks: asks, codeChanged: codeChanged, verified: module.review.verified),
+           !(await askHosts(module)) {
             cancel(module)
             throw ModuleError.loadFailed("\(ModuleReview.shownName(module.info.name)) wasn't added: its servers weren't allowed.")
         }
