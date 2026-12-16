@@ -13,3 +13,5 @@ The rule for the next round: the compiler finds the problems, not the helpers.
 5. Readers: Haiku only for raw decompile reading, at most 2000 lines each. No reader is needed for code that is already ported.
 
 No new porting units until the app builds.
+
+Blocker (manager, Dec 16): GitHub Actions on backroom-app/BACKR00M is stopped by billing, so step 2 cannot run there. The only build being set up is gliddd4/backroom-build, which waits on the owner. Until a compiler is reachable, only step 1 (wiring, done by hand) can go ahead; the fix rounds wait.
