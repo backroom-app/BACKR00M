@@ -123,6 +123,7 @@ struct ExportifyImportSheet: View {
                             Text(found.count == 1 ? "1 playlist found" : "\(found.count) playlists found")
                         }
                     }
+                    .listBoxGap()
                 } else {
                 VStack(spacing: 0) {
                     if let problem {
