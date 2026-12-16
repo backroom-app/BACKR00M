@@ -68,3 +68,13 @@ settings-search	Backroom/Views/Settings/BackendSettingsView.swift	prompt: "Searc
 network-activity	Backroom/Views/Settings/BackendSettingsView.swift	LabeledContent("Network Activity"
 default-modules	Backroom/Core/Modules/DefaultModules.swift	Module(id: "youtube-music-direct"
 default-modules	Backroom/Backend/Modules/ModuleRegistry.swift	await DefaultModules.install(
+equalizer	Backroom/Views/Settings/BackendSettingsView.swift	PageLink { EqualizerScreen() }
+equalizer	Backroom/Views/Settings/Equalizer/EqualizerScreen.swift	struct EqualizerScreen
+equalizer	Backroom/Backend/Playback/Equalizer.swift	EQGate.unlocked(debug: false) { Lantern.allows(.extras) }
+other-covers	Backroom/Views/Album/AlbumEditPieces.swift	pill("Other Covers"
+other-covers	Backroom/Views/Album/OtherCoversSheet.swift	Text("Other Covers")
+lyrics-translate	Backroom/Views/Settings/BackendSettingsView.swift	Toggle("Translate Lyrics"
+lyrics-romanize	Backroom/Views/Settings/BackendSettingsView.swift	Toggle("Romanize Lyrics"
+stats-controls	Backroom/Views/Stats/RadioView.swift	rankedHeader(layout: shownLayout)
+scrobbling	Backroom/Views/Settings/BackendSettingsView.swift	private var lastFMSection
+scrobbling	Backroom/Backend/LastFM/ModuleScrobbles.swift	final class ModuleScrobbles

@@ -12,6 +12,7 @@ version	area	key	plan	text
 1.0	Albums and Artists	song-video	no	Switch a song to its music video.
 1.0	Albums and Artists	artist-page	no	Artist pages with Top Songs, Albums, Singles and EPs, Music Videos, About and Similar Artists.
 1.0	Albums and Artists	artist-sections	no	Reorder or hide an artist page's sections.
+1.0	Albums and Artists	other-covers	no	Other Covers picks an album's cover from a cover art module.
 1.0	Now Playing	now-playing	no	Full-screen Now Playing with a scrubber and volume; swipe the title to skip.
 1.0	Now Playing	motion-art	no	Moving album covers, on Now Playing and the lock screen.
 1.0	Now Playing	music-video	no	Watch a song's music video full screen.
@@ -23,6 +24,8 @@ version	area	key	plan	text
 1.0	Lyrics	lyrics-offset	no	Nudge the lyrics' timing when they run early or late.
 1.0	Lyrics	attach-lyrics	no	Attach lyrics from a file, by pasting them, or with a search online.
 1.0	Lyrics	lockscreen-lyrics	no	Lockscreen lyrics show the words over the moving cover on the lock screen.
+1.0	Lyrics	lyrics-translate	no	Translate Lyrics shows each line in your iPhone's language under it.
+1.0	Lyrics	lyrics-romanize	no	Romanize Lyrics shows lyrics in other alphabets in Latin letters.
 1.0	Search	search	no	Search the catalog, your library and your lyrics, swiping between them.
 1.0	Search	search-genres	no	Browse your genres and pick up recent searches.
 1.0	Search	search-open	no	Pull down on Library, or tap the Library tab again, to search.
@@ -30,6 +33,7 @@ version	area	key	plan	text
 1.0	Downloads and Playback	auto-download	no	Auto Download Library keeps every streamed song in your library downloaded.
 1.0	Downloads and Playback	preload	no	Next songs load ahead of time, on Wi-Fi only if you like.
 1.0	Downloads and Playback	resume	no	Playback picks up where you left off.
+1.0	Downloads and Playback	equalizer	yes	Equalizer with presets, a curve you drag, parametric and graphic modes, AutoEQ headphone profiles, and a preset per output.
 1.0	Import	import-library	no	Import Library brings your playlists and saved songs from Spotify, Apple Music, YouTube Music, Tidal, Deezer and SoundCloud as Backroom playlists.
 1.0	Modules	default-modules	no	YouTube Music, Apple's catalog, lyrics and the trackers come set up as modules on first launch.
 1.0	Modules	modules	no	Add modules by link, see which servers each one talks to before installing, reorder them and change their settings.
@@ -41,6 +45,8 @@ version	area	key	plan	text
 1.0	History and Stats	session-places	no	Name Sessions by Place names each session after the town where it started, worked out on your iPhone.
 1.0	History and Stats	listening-map	no	Keep a Listening Map draws where you listened on a map, colored by artist or album.
 1.0	History and Stats	library-changes	no	Library Changes keeps a timeline of what changed in your library.
+1.0	History and Stats	stats-controls	no	The List or Grid and period controls stay put while you swipe between Artists, Albums and Songs.
+1.0	History and Stats	scrobbling	no	Scrobble your plays to Last.fm, and to other services through scrobble modules.
 1.0	Create	account	no	Create an account with email and password or an email code, and reset a forgotten password in the app.
 1.0	Create	drops	no	Make drops, upload your own tracks into them, and play or shuffle them.
 1.0	Create	drop-edit	no	Rename a drop and share its track list.
