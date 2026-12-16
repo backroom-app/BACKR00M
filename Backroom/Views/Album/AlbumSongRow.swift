@@ -279,10 +279,11 @@ struct EqualizerBars: View {
     let playing: Bool
     @ObservedObject private var player = MusicBackend.shared.player
     private let loudness = SongLoudness.shared
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         let moving = playing && player.isPlaying
-        TimelineView(.animation(minimumInterval: nil, paused: !moving)) { context in
+        TimelineView(.animation(minimumInterval: nil, paused: !moving || scenePhase != .active)) { context in
             let levels = moving ? loudness.bars(at: playhead(at: context.date)) : nil
             // 5 bars of 2 with 1pt gaps = 14.00, the number column's own
             // width. At 3/2 the bars measured 23 wide, so the column grew
