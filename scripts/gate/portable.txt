@@ -448,3 +448,5 @@ scripts/tests/needs-swiftc.test.sh
 scripts/tests/tdd-start.test.sh
 scripts/swift6-sil.sh
 scripts/tests/swift6-sil.test.sh
+python3 scripts/debug-choices.py
+scripts/tests/debug-choices.test.sh

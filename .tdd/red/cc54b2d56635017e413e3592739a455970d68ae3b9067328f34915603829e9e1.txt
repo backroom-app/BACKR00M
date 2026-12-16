@@ -1,0 +1,6 @@
+test: scripts/tests/debug-choices.test.sh
+time: 2026-12-16T08:30:31Z
+tree: 4ed0abf2e8b13a54999e0d80813e0dc1615784fa
+exit: 1
+failure:
+FAIL: there is no guard that Debug pickers are listed in docs/DEBUG-CHOICES.md (scripts/debug-choices.py)
