@@ -303,7 +303,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:211`, `Backend/SavedData/AppDataRegistry.swift:288`
 - ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:115`
-- LanternShop: `Backend/Support/Lantern+Shop.swift:26`
+- LanternShop: `Backend/Support/Lantern+Shop.swift:25`
 - LibraryChangesView.ChangeDay: `Views/History/LibraryChangesView.swift:28`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:107`, `Backend/History/LibraryLedger.swift:111`
 - ModuleReview: `Core/Modules/ModuleReview.swift:36`
@@ -517,7 +517,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:56`
 - BottomStack: `Core/Shared/BottomStack.swift:51`
 - CommentVersionShelf: `Core/Comments/CommentVersions.swift:88`
-- LanternAsk: `Core/Support/LanternOffer.swift:51`
+- LanternAsk: `Core/Support/LanternOffer.swift:31`
 - LoadingSong: `Core/Playback/PlaybackRules.swift:122`
 - LyricReload: `Core/Lyrics/LyricReload.swift:31`
 - OfflineCopyHint: `Core/Playback/OfflineCopyHint.swift:4`

@@ -47,34 +47,34 @@ Uses: ArtworkView, Covers, Design, Design.List, Design.Space, LibraryState, Medi
 
 ### AudioImportPicker (struct)
 
-Declared: `Views/Settings/BackendSettingsView.swift:498`
+Declared: `Views/Settings/BackendSettingsView.swift:499`
 
 Used by 1 files: `Views/Library/LibraryView.swift` 1
 
 Uses: AccountStorage, AvatarImage, BackendSettingsView, BuildStamp, CleanJobs, CleanLibrary, CleanSongs, CornersView, Covers, CreateService, CreateView, Design, Design.Space, DestructiveButton, EdgeGlassSections, ErrorNotice, FreezeLogSections, ImportLibrarySheet, InitialLetter, InitialPicture, Lantern, LanternShop, LastFMClient, LastFMSettings, LegalListView, LibraryState, ListActionSection, MapColorBy, ModSettings, ModulesScreen, MusicBackend, NetworkActivity, NetworkActivityView, NetworkLedger, NoteRingSections, OwnAvatar, PictureCardLook, RoadmapView, RowChevron, ScreenPictureSections, SearchService.Section, SessionPlaceFinder, SettingRow, SettingsSearch, SocialFriends, SocialFriends.Person, SocialSettingsSections, SpotifyClient, SpotifySettings, TrailRecorder, TrailingSwipeMarker.View, UnlockSheet
 
-- `var isPresented: Bool` (Views/Settings/BackendSettingsView.swift:499)
-- `func body(content: Content) -> some View` (Views/Settings/BackendSettingsView.swift:502)
+- `var isPresented: Bool` (Views/Settings/BackendSettingsView.swift:500)
+- `func body(content: Content) -> some View` (Views/Settings/BackendSettingsView.swift:503)
 
 ### BackendSettingsView (struct)
 
-Declared: `Views/Settings/BackendSettingsView.swift:11`; extended: `Views/Settings/BackendSettingsView.swift:396`
+Declared: `Views/Settings/BackendSettingsView.swift:11`; extended: `Views/Settings/BackendSettingsView.swift:397`
 
 Used by 3 files: `Views/Library/LibraryView.swift` 1, `Views/Stats/RadioView.swift` 1, `Views/Trackers/HomeExploreView.swift` 1
 
 Uses: AccountStorage, AudioImportPicker, AvatarImage, BuildStamp, CleanJobs, CleanLibrary, CleanSongs, CornersView, Covers, CreateService, CreateView, Design, Design.Space, DestructiveButton, EdgeGlassSections, ErrorNotice, FreezeLogSections, ImportLibrarySheet, InitialLetter, InitialPicture, Lantern, LanternShop, LastFMClient, LastFMSettings, LegalListView, LibraryState, ListActionSection, MapColorBy, ModSettings, ModulesScreen, MusicBackend, NetworkActivity, NetworkActivityView, NetworkLedger, NoteRingSections, OwnAvatar, PictureCardLook, RoadmapView, RowChevron, ScreenPictureSections, SearchService.Section, SessionPlaceFinder, SettingRow, SettingsSearch, SocialFriends, SocialFriends.Person, SocialSettingsSections, SpotifyClient, SpotifySettings, TrailRecorder, TrailingSwipeMarker.View, UnlockSheet
 
-- `var body: some View` (Views/Settings/BackendSettingsView.swift:32)
+- `var body: some View` (Views/Settings/BackendSettingsView.swift:33)
 
 ### CleanSongs (enum)
 
-Declared: `Views/Settings/BackendSettingsView.swift:526`
+Declared: `Views/Settings/BackendSettingsView.swift:527`
 
 Used by: no other file.
 
 Uses: AccountStorage, AudioImportPicker, AvatarImage, BackendSettingsView, BuildStamp, CleanJobs, CleanLibrary, CornersView, Covers, CreateService, CreateView, Design, Design.Space, DestructiveButton, EdgeGlassSections, ErrorNotice, FreezeLogSections, ImportLibrarySheet, InitialLetter, InitialPicture, Lantern, LanternShop, LastFMClient, LastFMSettings, LegalListView, LibraryState, ListActionSection, MapColorBy, ModSettings, ModulesScreen, MusicBackend, NetworkActivity, NetworkActivityView, NetworkLedger, NoteRingSections, OwnAvatar, PictureCardLook, RoadmapView, RowChevron, ScreenPictureSections, SearchService.Section, SessionPlaceFinder, SettingRow, SettingsSearch, SocialFriends, SocialFriends.Person, SocialSettingsSections, SpotifyClient, SpotifySettings, TrailRecorder, TrailingSwipeMarker.View, UnlockSheet
 
-- `static func playAll(clean: Bool)` (Views/Settings/BackendSettingsView.swift:527)
+- `static func playAll(clean: Bool)` (Views/Settings/BackendSettingsView.swift:528)
 
 ### DirectoryListingView (struct)
 
@@ -297,14 +297,14 @@ Uses: ArtworkView, BoxRowPlace, Design, Design.Space, ModSettings, Palette, Pict
 
 ### SettingsSearch (enum)
 
-Declared: `Views/Settings/BackendSettingsView.swift:539`
+Declared: `Views/Settings/BackendSettingsView.swift:540`
 
 Used by: no other file.
 
 Uses: AccountStorage, AudioImportPicker, AvatarImage, BackendSettingsView, BuildStamp, CleanJobs, CleanLibrary, CleanSongs, CornersView, Covers, CreateService, CreateView, Design, Design.Space, DestructiveButton, EdgeGlassSections, ErrorNotice, FreezeLogSections, ImportLibrarySheet, InitialLetter, InitialPicture, Lantern, LanternShop, LastFMClient, LastFMSettings, LegalListView, LibraryState, ListActionSection, MapColorBy, ModSettings, ModulesScreen, MusicBackend, NetworkActivity, NetworkActivityView, NetworkLedger, NoteRingSections, OwnAvatar, PictureCardLook, RoadmapView, RowChevron, ScreenPictureSections, SearchService.Section, SessionPlaceFinder, SettingRow, SocialFriends, SocialFriends.Person, SocialSettingsSections, SpotifyClient, SpotifySettings, TrailRecorder, TrailingSwipeMarker.View, UnlockSheet
 
-- `static let pages: [String: [String]]` (Views/Settings/BackendSettingsView.swift:540)
-- `static func matches(_ query: String, page: String) -> Bool` (Views/Settings/BackendSettingsView.swift:554)
+- `static let pages: [String: [String]]` (Views/Settings/BackendSettingsView.swift:541)
+- `static func matches(_ query: String, page: String) -> Bool` (Views/Settings/BackendSettingsView.swift:555)
 
 ### SettingsSongRow (struct)
 
@@ -347,14 +347,14 @@ Cases: analyzing, ready, trimming, trimmed, failed
 
 ### UnlockCompareView (struct)
 
-Declared: `Views/Settings/UnlockSheet.swift:229`
+Declared: `Views/Settings/UnlockSheet.swift:231`
 
 Used by: no other file.
 
 Uses: Design, Design.Space, Design.Unlock, FileDefaults, Haptics, HostedSheet, Lantern, Lantern.Offer, LanternAsk, LanternOfferText, LanternPlan, LanternShop, Notice, Palette, SelectionMark, SheetBottomStack, TrailingSwipeMarker.View, UnlockMoment, UnlockSheet, UnlockSheetKey
 
-- `let column: String` (Views/Settings/UnlockSheet.swift:230)
-- `var body: some View` (Views/Settings/UnlockSheet.swift:250)
+- `let column: String` (Views/Settings/UnlockSheet.swift:232)
+- `var body: some View` (Views/Settings/UnlockSheet.swift:252)
 
 ### UnlockSheet (struct)
 
@@ -364,8 +364,8 @@ Used by 3 files: `Views/Create/CreateView.swift` 2, `Views/NowPlaying/CleanSongS
 
 Uses: Design, Design.Space, Design.Unlock, FileDefaults, Haptics, HostedSheet, Lantern, Lantern.Offer, LanternAsk, LanternOfferText, LanternPlan, LanternShop, Notice, Palette, SelectionMark, SheetBottomStack, TrailingSwipeMarker.View, UnlockCompareView, UnlockMoment, UnlockSheetKey
 
-- `static func show(_ moment: UnlockMoment)` (Views/Settings/UnlockSheet.swift:16)
-- `var body: some View` (Views/Settings/UnlockSheet.swift:23)
+- `static func show(_ moment: UnlockMoment)` (Views/Settings/UnlockSheet.swift:17)
+- `var body: some View` (Views/Settings/UnlockSheet.swift:25)
 
 ### UnlockSheetKey (enum)
 
@@ -481,7 +481,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryLedger: `Backend/History/LibraryLedger.swift:181`
 - LibraryTwin: `Core/Search/CatalogIdentity.swift:220`
 - LyricSearchIndex: `Core/Lyrics/LyricMatch.swift:31`
-- SettingsSearch: `Views/Settings/BackendSettingsView.swift:554`
+- SettingsSearch: `Views/Settings/BackendSettingsView.swift:555`
 
 ### module (3 types)
 
@@ -507,7 +507,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### pages (3 types)
 
 - ScreenFacts: `Debug/ScreenFacts.swift:8`
-- SettingsSearch: `Views/Settings/BackendSettingsView.swift:540`
+- SettingsSearch: `Views/Settings/BackendSettingsView.swift:541`
 - SongPages: `Views/Shared/SongPages.swift:8`
 
 ### place (13 types)
@@ -543,7 +543,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:143`
 - SongComments: `Views/NowPlaying/SongComments.swift:231`
 - Toast: `Views/Shared/Toast.swift:31`, `Views/Shared/Toast.swift:35`
-- UnlockSheet: `Views/Settings/UnlockSheet.swift:16`
+- UnlockSheet: `Views/Settings/UnlockSheet.swift:17`
 
 ### site (4 types)
 

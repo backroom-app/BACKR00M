@@ -926,7 +926,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
 - ImageStore: `Backend/Artwork/ImageStore.swift:211`
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:24`
-- LanternShop: `Backend/Support/Lantern+Shop.swift:40`
+- LanternShop: `Backend/Support/Lantern+Shop.swift:39`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:112`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:70`
@@ -1214,7 +1214,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:56`
 - BottomStack: `Core/Shared/BottomStack.swift:51`
 - CommentVersionShelf: `Core/Comments/CommentVersions.swift:88`
-- LanternAsk: `Core/Support/LanternOffer.swift:51`
+- LanternAsk: `Core/Support/LanternOffer.swift:31`
 - LoadingSong: `Core/Playback/PlaybackRules.swift:122`
 - LyricReload: `Core/Lyrics/LyricReload.swift:31`
 - OfflineCopyHint: `Core/Playback/OfflineCopyHint.swift:4`

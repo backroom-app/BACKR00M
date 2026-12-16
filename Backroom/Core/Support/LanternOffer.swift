@@ -12,26 +12,6 @@ enum UnlockFeature: CaseIterable, Sendable {
     case cleanSongs
 }
 
-struct LanternHeld: Equatable, Sendable {
-    let plan: LanternPlan?
-    let expires: Date?
-    let revoked: Bool
-    let upgraded: Bool
-}
-
-enum LanternHolds {
-    static func live(_ held: [LanternHeld], now: Date) -> Bool {
-        held.contains { live($0, now: now) }
-    }
-
-    private static func live(_ holding: LanternHeld, now: Date) -> Bool {
-        guard let plan = holding.plan, !holding.revoked, !holding.upgraded else { return false }
-        guard plan.renews else { return true }
-        guard let expires = holding.expires else { return false }
-        return expires > now
-    }
-}
-
 enum UnlockMoment: Equatable, Sendable {
     case signedUp
     case settings

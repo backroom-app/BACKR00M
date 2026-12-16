@@ -1,8 +1,8 @@
 # Backend-Support
 
-Folder `Backroom/Backend/Support`: 16 files, 29 types, 189 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Support`: 16 files, 29 types, 188 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Support (20), Backend-Create (8), Backend-SavedData (6), Backend-Library (4), Backend-Work (4), Core-Stats (3), Backend-Store (2), Core-Shared (2), Debug (2), Core-Store (1).
+Uses types from: Core-Support (18), Backend-Create (8), Backend-SavedData (6), Backend-Library (4), Backend-Work (4), Core-Stats (3), Backend-Store (2), Core-Shared (2), Debug (2), Core-Store (1).
 
 Its types are used from: Views-Settings (5), App (4), Backend-Create (4), Backend-Library (4), Backend-Search (3), Backend-Store (3), Debug (3), Views-QueueTab (3), Backend-Artwork (2), Backend-LastFM (2), Backend-Playback (2), Backend-SavedData (2), Views-Social (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-Lyrics (1), Backend-Modules (1), Backend-State (1), Views-Album (1), Views-NowPlaying (1).
 
@@ -232,9 +232,9 @@ Uses: AppDataRegistry, CredentialsFile, DatabaseStore, Locked, SavedFile, SavedF
 
 Declared: `Backend/Support/Lantern.swift:8`; extended: `Backend/Support/Lantern+Device.swift:3`, `Backend/Support/Lantern+Shop.swift:5`, `Backend/Support/Lantern+Store.swift:4`, `Backend/Support/LanternPlan.swift:5`
 
-Used by 6 files: `App/BackroomApp.swift` 1, `App/ContentView.swift` 1, `Backend/Clean/CleanLibrary.swift` 2, `Backend/Create/CreateService.swift` 4, `Views/Settings/BackendSettingsView.swift` 1, `Views/Settings/UnlockSheet.swift` 5
+Used by 6 files: `App/BackroomApp.swift` 1, `App/ContentView.swift` 1, `Backend/Clean/CleanLibrary.swift` 2, `Backend/Create/CreateService.swift` 4, `Views/Settings/BackendSettingsView.swift` 2, `Views/Settings/UnlockSheet.swift` 7
 
-Uses: CreateService, CreateService.APIError, KeychainStore, LanternAsk, LanternBuy, LanternHeld, LanternHolds, LanternOfferText, LanternPeriod, LanternPlan, LanternShop, Notice, PlanState, PlanState.Held, PlanState.Level, SafeLog, TouchLog
+Uses: CreateService, CreateService.APIError, KeychainStore, LanternAsk, LanternBuy, LanternOfferText, LanternPeriod, LanternPlan, LanternShop, Notice, PlanState, PlanState.Held, PlanState.Level, SafeLog, TouchLog
 
 - `static let leftoverAccounts` (Backend/Support/Lantern+Device.swift:14)
 - `static let askGap: TimeInterval` (Backend/Support/Lantern+Device.swift:16)
@@ -335,7 +335,7 @@ Declared: `Backend/Support/Lantern+Shop.swift:6`
 
 Used by 1 files: `Views/Settings/UnlockSheet.swift` 2
 
-Uses: LanternAsk, LanternBuy, LanternHeld, LanternHolds, LanternOfferText, LanternPeriod, LanternPlan, LanternShop, Notice, SafeLog
+Uses: LanternAsk, LanternBuy, LanternOfferText, LanternPeriod, LanternPlan, LanternShop, Notice, SafeLog
 
 - `let plan: LanternPlan` (Backend/Support/Lantern+Shop.swift:7)
 - `let name: String` (Backend/Support/Lantern+Shop.swift:8)
@@ -380,20 +380,19 @@ Declared: `Backend/Support/Lantern+Shop.swift:19`
 
 Used by 2 files: `Views/Settings/BackendSettingsView.swift` 1, `Views/Settings/UnlockSheet.swift` 1
 
-Uses: Lantern, Lantern.Offer, LanternAsk, LanternBuy, LanternHeld, LanternHolds, LanternOfferText, LanternPeriod, LanternPlan, Notice, SafeLog
+Uses: Lantern, Lantern.Offer, LanternAsk, LanternBuy, LanternOfferText, LanternPeriod, LanternPlan, Notice, SafeLog
 
 - `static let shared` (Backend/Support/Lantern+Shop.swift:20)
 - `private(set) var offers: [Lantern.Offer]` (Backend/Support/Lantern+Shop.swift:22)
 - `private(set) var group` (Backend/Support/Lantern+Shop.swift:23)
 - `private(set) var failed` (Backend/Support/Lantern+Shop.swift:24)
-- `private(set) var holdsLive` (Backend/Support/Lantern+Shop.swift:25)
-- `private(set) var changes` (Backend/Support/Lantern+Shop.swift:26)
-- `func offer(_ plan: LanternPlan) -> Lantern.Offer?` (Backend/Support/Lantern+Shop.swift:32)
-- `func changed()` (Backend/Support/Lantern+Shop.swift:36)
-- `func load() async` (Backend/Support/Lantern+Shop.swift:40)
-- `func buy(_ plan: LanternPlan) async -> LanternBuy` (Backend/Support/Lantern+Shop.swift:60)
-- `func restore() async -> Notice?` (Backend/Support/Lantern+Shop.swift:68)
-- `func manage() async` (Backend/Support/Lantern+Shop.swift:81)
+- `private(set) var changes` (Backend/Support/Lantern+Shop.swift:25)
+- `func offer(_ plan: LanternPlan) -> Lantern.Offer?` (Backend/Support/Lantern+Shop.swift:31)
+- `func changed()` (Backend/Support/Lantern+Shop.swift:35)
+- `func load() async` (Backend/Support/Lantern+Shop.swift:39)
+- `func buy(_ plan: LanternPlan) async -> LanternBuy` (Backend/Support/Lantern+Shop.swift:59)
+- `func restore() async -> Notice?` (Backend/Support/Lantern+Shop.swift:67)
+- `func manage() async` (Backend/Support/Lantern+Shop.swift:80)
 
 ### PrivateSymbol (enum)
 
@@ -515,7 +514,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### allows (4 types)
 
 - Lantern: `Backend/Support/Lantern+Device.swift:49`
-- LanternAsk: `Core/Support/LanternOffer.swift:59`
+- LanternAsk: `Core/Support/LanternOffer.swift:39`
 - ModuleHosts: `Core/Modules/ModuleHosts.swift:45`
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:67`
 
@@ -571,7 +570,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### buy (2 types)
 
 - Lantern: `Backend/Support/Lantern+Store.swift:31`
-- LanternShop: `Backend/Support/Lantern+Shop.swift:60`
+- LanternShop: `Backend/Support/Lantern+Shop.swift:59`
 
 ### cached (10 types)
 
@@ -593,7 +592,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### changed (3 types)
 
-- LanternShop: `Backend/Support/Lantern+Shop.swift:36`
+- LanternShop: `Backend/Support/Lantern+Shop.swift:35`
 - PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:113`
 - ScreenSettle.Tick: `Core/Support/NamedScreen.swift:112`
 
@@ -601,7 +600,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:211`, `Backend/SavedData/AppDataRegistry.swift:288`
 - ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:115`
-- LanternShop: `Backend/Support/Lantern+Shop.swift:26`
+- LanternShop: `Backend/Support/Lantern+Shop.swift:25`
 - LibraryChangesView.ChangeDay: `Views/History/LibraryChangesView.swift:28`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:107`, `Backend/History/LibraryLedger.swift:111`
 - ModuleReview: `Core/Modules/ModuleReview.swift:36`
@@ -726,11 +725,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - SoundCloudLibrary.PlaylistObject: `Core/Import/WebSession/SoundCloudLibrary.swift:21`
 - ZIPDirectory: `Core/Library/ZIPDirectory.swift:24`
 
-### expires (2 types)
-
-- Lantern.Pass: `Backend/Support/Lantern.swift:20`
-- LanternHeld: `Core/Support/LanternOffer.swift:17`
-
 ### failed (9 types)
 
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:8`
@@ -774,7 +768,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### freeDays (2 types)
 
 - Lantern.Offer: `Backend/Support/Lantern+Shop.swift:13`
-- LanternOfferText: `Core/Support/LanternOffer.swift:90`
+- LanternOfferText: `Core/Support/LanternOffer.swift:70`
 
 ### gap (8 types)
 
@@ -902,7 +896,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
 - ImageStore: `Backend/Artwork/ImageStore.swift:211`
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:24`
-- LanternShop: `Backend/Support/Lantern+Shop.swift:40`
+- LanternShop: `Backend/Support/Lantern+Shop.swift:39`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:112`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:70`
@@ -931,7 +925,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### offer (2 types)
 
 - EmptiedFolderPrompt: `Views/Album/AlbumActionMenu.swift:192`, `Views/Album/AlbumActionMenu.swift:196`
-- LanternShop: `Backend/Support/Lantern+Shop.swift:32`
+- LanternShop: `Backend/Support/Lantern+Shop.swift:31`
 
 ### outcome (6 types)
 
@@ -942,7 +936,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricsService: `Backend/Lyrics/LyricsService.swift:40`
 - SignUpReply: `Core/Create/AccountForm.swift:52`
 
-### plan (9 types)
+### plan (8 types)
 
 - CleanMapJoin: `Core/Clean/CleanPlan.swift:37`
 - CleanPlanner: `Core/Clean/CleanPlan.swift:47`
@@ -950,7 +944,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - DefaultModules: `Core/Modules/DefaultModules.swift:43`
 - DeluxeFold: `Core/Albums/DeluxeFold.swift:10`
 - Lantern.Offer: `Backend/Support/Lantern+Shop.swift:7`
-- LanternHeld: `Core/Support/LanternOffer.swift:16`
 - ScanDiff: `Core/Library/ScanDiff.swift:15`
 - WeeklyRecapNotice: `Core/Stats/WeeklyRecapNotice.swift:16`
 
@@ -1020,7 +1013,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CoverPlayhead: `Views/Shared/AnimatedCover.swift:146`
 - HistoryStore: `Backend/History/HistoryStore.swift:417`
 - Lantern: `Backend/Support/Lantern+Store.swift:61`
-- LanternShop: `Backend/Support/Lantern+Shop.swift:68`
+- LanternShop: `Backend/Support/Lantern+Shop.swift:67`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:97`
 - SessionRecorder: `Backend/History/SessionRecorder.swift:159`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:14`

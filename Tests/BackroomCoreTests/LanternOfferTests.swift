@@ -5,31 +5,9 @@ import Testing
 struct LanternOfferTests {
     let now = Date(timeIntervalSince1970: 1_800_000_000)
 
-    func held(_ plan: LanternPlan?, expires: TimeInterval? = 86400, revoked: Bool = false, upgraded: Bool = false) -> LanternHeld {
-        LanternHeld(plan: plan, expires: expires.map { now.addingTimeInterval($0) }, revoked: revoked, upgraded: upgraded)
-    }
-
     @Test func plansThatRenew() {
         #expect(LanternPlan.month.renews && LanternPlan.year.renews, "monthly and yearly are auto-renewable")
         #expect(!LanternPlan.keep.renews, "lifetime is a one-time payment")
-    }
-
-    @Test func aLiveHoldingCounts() {
-        #expect(LanternHolds.live([held(.month)], now: now), "a monthly plan that has not ended counts")
-        #expect(LanternHolds.live([held(.year)], now: now), "a yearly plan that has not ended counts")
-        #expect(LanternHolds.live([held(.keep, expires: nil)], now: now), "lifetime never ends")
-    }
-
-    @Test func anEndedRefundedOrForeignHoldingDoesNot() {
-        #expect(!LanternHolds.live([], now: now), "nothing held")
-        #expect(!LanternHolds.live([held(.month, expires: -1)], now: now), "an ended plan")
-        #expect(!LanternHolds.live([held(.month, expires: 0)], now: now), "a plan ending right now")
-        #expect(!LanternHolds.live([held(.month, expires: nil)], now: now), "a renewing plan with no end date is not trusted")
-        #expect(!LanternHolds.live([held(.year, revoked: true)], now: now), "a refunded plan")
-        #expect(!LanternHolds.live([held(.keep, expires: nil, revoked: true)], now: now), "a refunded lifetime")
-        #expect(!LanternHolds.live([held(.month, upgraded: true)], now: now), "a plan upgraded away does not count by itself")
-        #expect(!LanternHolds.live([held(nil, expires: nil)], now: now), "another product")
-        #expect(LanternHolds.live([held(.month, upgraded: true), held(.year)], now: now), "the plan it was upgraded to counts")
     }
 
     @Test func theSheetShowsOnceAfterSignUp() {

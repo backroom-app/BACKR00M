@@ -382,7 +382,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### button (2 types)
 
 - BackroomSelectLog: `Views/MCUIHost/BackroomAccessories.swift:90`
-- LanternOfferText: `Core/Support/LanternOffer.swift:107`
+- LanternOfferText: `Core/Support/LanternOffer.swift:87`
 
 ### content (10 types)
 

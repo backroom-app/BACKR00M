@@ -1861,10 +1861,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialChartSong: `Views/Social/SocialSample.swift:167`
 - SocialSchoolArtist: `Views/Social/SocialSample.swift:182`
 
-### live (4 types)
+### live (3 types)
 
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:18`
-- LanternHolds: `Core/Support/LanternOffer.swift:23`
 - SealedPlace: `Core/Store/SealedPlace.swift:6`
 - SocialPerson: `Views/Social/SocialSample.swift:31`
 
@@ -1932,7 +1931,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentNoticeRow: `Views/Social/CommentNoticeRows.swift:40`
 - DownloadPlan: `Core/Downloads/DownloadPlan.swift:38`
 - InboxFriendRow: `Views/Social/InboxNoticeRows.swift:76`
-- LanternAsk: `Core/Support/LanternOffer.swift:63`
+- LanternAsk: `Core/Support/LanternOffer.swift:43`
 - PlayFailureReport: `Core/Playback/PlainReason.swift:6`
 - SourceBlock.Blocked: `Core/Playback/SourceBlock.swift:7`
 - SpotifyImportProblem: `Core/Import/SpotifyImportProblem.swift:29`

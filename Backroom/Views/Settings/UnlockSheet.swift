@@ -6,6 +6,7 @@ enum UnlockSheetKey {
 
 struct UnlockSheet: View {
     @ObservedObject private var shop = LanternShop.shared
+    @ObservedObject private var plan = Lantern.Plan.shared
     @State private var yearly = true
     @State private var picked: LanternPlan = .year
     @State private var busy = false
@@ -15,7 +16,8 @@ struct UnlockSheet: View {
     @MainActor
     static func show(_ moment: UnlockMoment) {
         let asked = FileDefaults.shared.bool(forKey: UnlockSheetKey.askedAfterSignUp)
-        guard LanternAsk.shows(moment, unlocked: Lantern.allows(.extras), askedAfterSignUp: asked) else { return }
+        let unlocked = Lantern.allows(.extras) || Lantern.Plan.shared.active
+        guard LanternAsk.shows(moment, unlocked: unlocked, askedAfterSignUp: asked) else { return }
         if moment == .signedUp { FileDefaults.shared.set(true, forKey: UnlockSheetKey.askedAfterSignUp) }
         HostedSheet.present(UnlockSheet())
     }
@@ -28,7 +30,7 @@ struct UnlockSheet: View {
                         header
                         if Lantern.allows(.extras) {
                             unlockedRow("Everything is unlocked for this account.")
-                        } else if shop.holdsLive {
+                        } else if plan.active {
                             unlockedRow("Your plan is active. Backroom unlocks as soon as it reaches its server.")
                         } else {
                             periodSwitch
@@ -171,7 +173,7 @@ struct UnlockSheet: View {
     @ViewBuilder
     private var footer: some View {
         VStack(spacing: Design.Space.m) {
-            if Lantern.allows(.extras) || shop.holdsLive {
+            if Lantern.allows(.extras) || plan.active {
                 Button("Manage Plan") { Task { await shop.manage() } }
                     .buttonStyle(.glassPill)
             } else if let chosen = shop.offer(picked) {

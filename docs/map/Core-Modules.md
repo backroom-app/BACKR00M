@@ -245,7 +245,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### allows (4 types)
 
 - Lantern: `Backend/Support/Lantern+Device.swift:49`
-- LanternAsk: `Core/Support/LanternOffer.swift:59`
+- LanternAsk: `Core/Support/LanternOffer.swift:39`
 - ModuleHosts: `Core/Modules/ModuleHosts.swift:45`
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:67`
 
@@ -258,7 +258,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:211`, `Backend/SavedData/AppDataRegistry.swift:288`
 - ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:115`
-- LanternShop: `Backend/Support/Lantern+Shop.swift:26`
+- LanternShop: `Backend/Support/Lantern+Shop.swift:25`
 - LibraryChangesView.ChangeDay: `Views/History/LibraryChangesView.swift:28`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:107`, `Backend/History/LibraryLedger.swift:111`
 - ModuleReview: `Core/Modules/ModuleReview.swift:36`
@@ -445,7 +445,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryLists: `Core/Library/LibraryLists.swift:45`
 - ModuleRank: `Core/Modules/ModuleRank.swift:11`
 
-### plan (9 types)
+### plan (8 types)
 
 - CleanMapJoin: `Core/Clean/CleanPlan.swift:37`
 - CleanPlanner: `Core/Clean/CleanPlan.swift:47`
@@ -453,7 +453,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - DefaultModules: `Core/Modules/DefaultModules.swift:43`
 - DeluxeFold: `Core/Albums/DeluxeFold.swift:10`
 - Lantern.Offer: `Backend/Support/Lantern+Shop.swift:7`
-- LanternHeld: `Core/Support/LanternOffer.swift:16`
 - ScanDiff: `Core/Library/ScanDiff.swift:15`
 - WeeklyRecapNotice: `Core/Stats/WeeklyRecapNotice.swift:16`
 

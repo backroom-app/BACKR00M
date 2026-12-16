@@ -14,6 +14,7 @@ struct BackendSettingsView: View {
     @ObservedObject private var spotify = SpotifySettings.shared
     @ObservedObject private var spotifyClient = SpotifyClient.shared
     @ObservedObject private var mod = ModSettings.shared
+    @ObservedObject private var plan = Lantern.Plan.shared
 
 
     @State private var username = ""
@@ -40,7 +41,7 @@ struct BackendSettingsView: View {
                 if shows("Plans") {
                     Button { UnlockSheet.show(.settings) } label: {
                         HStack(spacing: 0) {
-                            settingsTile("Plans", icon: "sparkles", detail: Lantern.allows(.extras) ? "Unlocked" : "Free")
+                            settingsTile("Plans", icon: "sparkles", detail: Lantern.allows(.extras) ? "Unlocked" : plan.active ? "Active" : "Free")
                             RowChevron()
                         }
                         .contentShape(Rectangle())

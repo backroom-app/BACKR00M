@@ -759,7 +759,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### pages (3 types)
 
 - ScreenFacts: `Debug/ScreenFacts.swift:8`
-- SettingsSearch: `Views/Settings/BackendSettingsView.swift:540`
+- SettingsSearch: `Views/Settings/BackendSettingsView.swift:541`
 - SongPages: `Views/Shared/SongPages.swift:8`
 
 ### present (7 types)

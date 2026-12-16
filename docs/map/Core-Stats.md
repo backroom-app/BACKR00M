@@ -474,7 +474,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentNoticeRow: `Views/Social/CommentNoticeRows.swift:40`
 - DownloadPlan: `Core/Downloads/DownloadPlan.swift:38`
 - InboxFriendRow: `Views/Social/InboxNoticeRows.swift:76`
-- LanternAsk: `Core/Support/LanternOffer.swift:63`
+- LanternAsk: `Core/Support/LanternOffer.swift:43`
 - PlayFailureReport: `Core/Playback/PlainReason.swift:6`
 - SourceBlock.Blocked: `Core/Playback/SourceBlock.swift:7`
 - SpotifyImportProblem: `Core/Import/SpotifyImportProblem.swift:29`
@@ -504,7 +504,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:13`
 - WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:34`
 
-### plan (9 types)
+### plan (8 types)
 
 - CleanMapJoin: `Core/Clean/CleanPlan.swift:37`
 - CleanPlanner: `Core/Clean/CleanPlan.swift:47`
@@ -512,7 +512,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - DefaultModules: `Core/Modules/DefaultModules.swift:43`
 - DeluxeFold: `Core/Albums/DeluxeFold.swift:10`
 - Lantern.Offer: `Backend/Support/Lantern+Shop.swift:7`
-- LanternHeld: `Core/Support/LanternOffer.swift:16`
 - ScanDiff: `Core/Library/ScanDiff.swift:15`
 - WeeklyRecapNotice: `Core/Stats/WeeklyRecapNotice.swift:16`
 

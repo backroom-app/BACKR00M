@@ -776,9 +776,6 @@ Backroom/Core/Playback/PlainReason.swift	if let blocked = error as? SourceBlock.
 Backroom/Core/Playback/ListBackdrop.swift	guard let origin, origin.list == list, let playingID else { return false }	guard let origin, let playingID else { return false }	ListBackdropTests	playlist backdrop follows a song started from another list
 Backroom/Core/Playback/ListBackdrop.swift	return origin.songIDs.contains(playingID) && listIDs.contains(playingID)	return listIDs.contains(playingID)	ListBackdropTests	playlist backdrop follows a song its start did not queue
 Backroom/Core/Playback/ListBackdrop.swift	return origin.songIDs.contains(playingID) && listIDs.contains(playingID)	return origin.songIDs.contains(playingID)	ListBackdropTests	playlist backdrop follows a song taken out of the list
-Backroom/Core/Support/LanternOffer.swift	guard plan.renews else { return true }	guard plan.renews else { return false }	LanternOfferTests	lifetime holding not counted
-Backroom/Core/Support/LanternOffer.swift	return expires > now	return expires >= now	LanternOfferTests	a plan ending right now still counts
-Backroom/Core/Support/LanternOffer.swift	guard let plan = holding.plan, !holding.revoked, !holding.upgraded else { return false }	guard let plan = holding.plan, !holding.upgraded else { return false }	LanternOfferTests	refunded plan still counts
 Backroom/Core/Support/LanternOffer.swift	case .signedUp: !unlocked && !askedAfterSignUp	case .signedUp: !unlocked	LanternOfferTests	plans shown after every sign-up, not once
 Backroom/Core/Support/LanternOffer.swift	case .feature: !unlocked	case .feature: true	LanternOfferTests	gated feature asks unlocked users to pay
 Backroom/Core/Support/LanternOffer.swift	debug || unlocked()	true	LanternOfferTests	locked users can use gated features

@@ -382,7 +382,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CoverPlayhead: `Views/Shared/AnimatedCover.swift:146`
 - HistoryStore: `Backend/History/HistoryStore.swift:417`
 - Lantern: `Backend/Support/Lantern+Store.swift:61`
-- LanternShop: `Backend/Support/Lantern+Shop.swift:68`
+- LanternShop: `Backend/Support/Lantern+Shop.swift:67`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:97`
 - SessionRecorder: `Backend/History/SessionRecorder.swift:159`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:14`

@@ -1445,7 +1445,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Design.Create: `Core/Shared/Design.swift:191`
 - PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:5`
 
-### plan (9 types)
+### plan (8 types)
 
 - CleanMapJoin: `Core/Clean/CleanPlan.swift:37`
 - CleanPlanner: `Core/Clean/CleanPlan.swift:47`
@@ -1453,7 +1453,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - DefaultModules: `Core/Modules/DefaultModules.swift:43`
 - DeluxeFold: `Core/Albums/DeluxeFold.swift:10`
 - Lantern.Offer: `Backend/Support/Lantern+Shop.swift:7`
-- LanternHeld: `Core/Support/LanternOffer.swift:16`
 - ScanDiff: `Core/Library/ScanDiff.swift:15`
 - WeeklyRecapNotice: `Core/Stats/WeeklyRecapNotice.swift:16`
 
@@ -1590,7 +1589,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CoverPlayhead: `Views/Shared/AnimatedCover.swift:146`
 - HistoryStore: `Backend/History/HistoryStore.swift:417`
 - Lantern: `Backend/Support/Lantern+Store.swift:61`
-- LanternShop: `Backend/Support/Lantern+Shop.swift:68`
+- LanternShop: `Backend/Support/Lantern+Shop.swift:67`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:97`
 - SessionRecorder: `Backend/History/SessionRecorder.swift:159`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:14`
@@ -1617,7 +1616,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:143`
 - SongComments: `Views/NowPlaying/SongComments.swift:231`
 - Toast: `Views/Shared/Toast.swift:31`, `Views/Shared/Toast.swift:35`
-- UnlockSheet: `Views/Settings/UnlockSheet.swift:16`
+- UnlockSheet: `Views/Settings/UnlockSheet.swift:17`
 
 ### size (24 types)
 

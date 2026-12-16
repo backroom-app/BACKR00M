@@ -1332,7 +1332,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:143`
 - SongComments: `Views/NowPlaying/SongComments.swift:231`
 - Toast: `Views/Shared/Toast.swift:31`, `Views/Shared/Toast.swift:35`
-- UnlockSheet: `Views/Settings/UnlockSheet.swift:16`
+- UnlockSheet: `Views/Settings/UnlockSheet.swift:17`
 
 ### size (24 types)
 

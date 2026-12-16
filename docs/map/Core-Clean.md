@@ -617,7 +617,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanFade: `Core/Clean/CleanPlan.swift:21`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:63`
 
-### plan (9 types)
+### plan (8 types)
 
 - CleanMapJoin: `Core/Clean/CleanPlan.swift:37`
 - CleanPlanner: `Core/Clean/CleanPlan.swift:47`
@@ -625,7 +625,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - DefaultModules: `Core/Modules/DefaultModules.swift:43`
 - DeluxeFold: `Core/Albums/DeluxeFold.swift:10`
 - Lantern.Offer: `Backend/Support/Lantern+Shop.swift:7`
-- LanternHeld: `Core/Support/LanternOffer.swift:16`
 - ScanDiff: `Core/Library/ScanDiff.swift:15`
 - WeeklyRecapNotice: `Core/Stats/WeeklyRecapNotice.swift:16`
 

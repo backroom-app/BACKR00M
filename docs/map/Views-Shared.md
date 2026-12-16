@@ -1893,7 +1893,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### changed (3 types)
 
-- LanternShop: `Backend/Support/Lantern+Shop.swift:36`
+- LanternShop: `Backend/Support/Lantern+Shop.swift:35`
 - PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:113`
 - ScreenSettle.Tick: `Core/Support/NamedScreen.swift:112`
 
@@ -2385,7 +2385,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
 - ImageStore: `Backend/Artwork/ImageStore.swift:211`
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:24`
-- LanternShop: `Backend/Support/Lantern+Shop.swift:40`
+- LanternShop: `Backend/Support/Lantern+Shop.swift:39`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:112`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:70`
@@ -2580,7 +2580,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### pages (3 types)
 
 - ScreenFacts: `Debug/ScreenFacts.swift:8`
-- SettingsSearch: `Views/Settings/BackendSettingsView.swift:540`
+- SettingsSearch: `Views/Settings/BackendSettingsView.swift:541`
 - SongPages: `Views/Shared/SongPages.swift:8`
 
 ### parent (4 types)
@@ -2722,7 +2722,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CoverPlayhead: `Views/Shared/AnimatedCover.swift:146`
 - HistoryStore: `Backend/History/HistoryStore.swift:417`
 - Lantern: `Backend/Support/Lantern+Store.swift:61`
-- LanternShop: `Backend/Support/Lantern+Shop.swift:68`
+- LanternShop: `Backend/Support/Lantern+Shop.swift:67`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:97`
 - SessionRecorder: `Backend/History/SessionRecorder.swift:159`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:14`
@@ -2839,7 +2839,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:143`
 - SongComments: `Views/NowPlaying/SongComments.swift:231`
 - Toast: `Views/Shared/Toast.swift:31`, `Views/Shared/Toast.swift:35`
-- UnlockSheet: `Views/Settings/UnlockSheet.swift:16`
+- UnlockSheet: `Views/Settings/UnlockSheet.swift:17`
 
 ### size (24 types)
 

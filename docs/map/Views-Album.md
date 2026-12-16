@@ -2034,7 +2034,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
 - ImageStore: `Backend/Artwork/ImageStore.swift:211`
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:24`
-- LanternShop: `Backend/Support/Lantern+Shop.swift:40`
+- LanternShop: `Backend/Support/Lantern+Shop.swift:39`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:112`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:70`
@@ -2093,7 +2093,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### offer (2 types)
 
 - EmptiedFolderPrompt: `Views/Album/AlbumActionMenu.swift:192`, `Views/Album/AlbumActionMenu.swift:196`
-- LanternShop: `Backend/Support/Lantern+Shop.swift:32`
+- LanternShop: `Backend/Support/Lantern+Shop.swift:31`
 
 ### onAddToPlaylist (7 types)
 
@@ -2504,7 +2504,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:143`
 - SongComments: `Views/NowPlaying/SongComments.swift:231`
 - Toast: `Views/Shared/Toast.swift:31`, `Views/Shared/Toast.swift:35`
-- UnlockSheet: `Views/Settings/UnlockSheet.swift:16`
+- UnlockSheet: `Views/Settings/UnlockSheet.swift:17`
 
 ### showSwipeTip (2 types)
 

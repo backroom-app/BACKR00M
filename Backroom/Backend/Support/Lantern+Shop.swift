@@ -22,7 +22,6 @@ final class LanternShop: ObservableObject {
     @Published private(set) var offers: [Lantern.Offer] = []
     @Published private(set) var group = ""
     @Published private(set) var failed = false
-    @Published private(set) var holdsLive = false
     @Published private(set) var changes = 0
 
     private var products: [LanternPlan: Product] = [:]
@@ -54,13 +53,13 @@ final class LanternShop: ObservableObject {
         } catch {
             failed = offers.isEmpty
         }
-        await readHeld()
+        await Lantern.Plan.shared.refresh()
     }
 
     func buy(_ plan: LanternPlan) async -> LanternBuy {
         guard let product = products[plan] else { return .failed(URLError(.resourceUnavailable)) }
         let outcome = await Lantern.buying(product)
-        await readHeld()
+        await Lantern.Plan.shared.refresh()
         changed()
         return outcome
     }
@@ -69,11 +68,11 @@ final class LanternShop: ObservableObject {
         do {
             try await Lantern.restore()
         } catch {
-            await readHeld()
+            await Lantern.Plan.shared.refresh()
             changed()
             return Notice.error(error)
         }
-        await readHeld()
+        await Lantern.Plan.shared.refresh()
         changed()
         return LanternAsk.restoreNotice(unlocked: Lantern.allows(.extras))
     }
@@ -88,15 +87,6 @@ final class LanternShop: ObservableObject {
         changed()
     }
 
-    private func readHeld() async {
-        var held: [LanternHeld] = []
-        for await result in Transaction.currentEntitlements {
-            guard case .verified(let transaction) = result else { continue }
-            held.append(LanternHeld(plan: Lantern.plans[transaction.productID], expires: transaction.expirationDate,
-                                    revoked: transaction.revocationDate != nil, upgraded: transaction.isUpgraded))
-        }
-        holdsLive = LanternHolds.live(held, now: Date())
-    }
 
     private static func offer(_ plan: LanternPlan, _ product: Product) async -> Lantern.Offer {
         var days: Int?

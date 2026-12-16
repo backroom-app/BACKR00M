@@ -468,7 +468,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### allows (4 types)
 
 - Lantern: `Backend/Support/Lantern+Device.swift:49`
-- LanternAsk: `Core/Support/LanternOffer.swift:59`
+- LanternAsk: `Core/Support/LanternOffer.swift:39`
 - ModuleHosts: `Core/Modules/ModuleHosts.swift:45`
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:67`
 
@@ -778,7 +778,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryLedger: `Backend/History/LibraryLedger.swift:181`
 - LibraryTwin: `Core/Search/CatalogIdentity.swift:220`
 - LyricSearchIndex: `Core/Lyrics/LyricMatch.swift:31`
-- SettingsSearch: `Views/Settings/BackendSettingsView.swift:554`
+- SettingsSearch: `Views/Settings/BackendSettingsView.swift:555`
 
 ### members (2 types)
 

@@ -58,9 +58,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenPictures: `Debug/ScreenPictures.swift:7`
 - SealedPlace: `Core/Store/SealedPlace.swift:4`
 
-### live (4 types)
+### live (3 types)
 
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:18`
-- LanternHolds: `Core/Support/LanternOffer.swift:23`
 - SealedPlace: `Core/Store/SealedPlace.swift:6`
 - SocialPerson: `Views/Social/SocialSample.swift:31`
