@@ -17,7 +17,7 @@ check() {
   grep -qF 'let asks = ModuleHostConsent.asks(declared: module.info.hosts, allowed: allowedHosts(module.url),' $r || { print -r -- "installing a module does not ask about new servers"; bad=1 }
   grep -qF 'if ModuleHostConsent.reviews(asks: asks, codeChanged: codeChanged, verified: module.review.verified),' $r || { print -r -- "a module installs without the ask its new servers or new code need"; bad=1 }
   grep -qF 'FileDefaults.shared.set(info.hosts, forKey: ModuleHostConsent.key(for: url.absoluteString))' $r || { print -r -- "installing does not record the servers allowed"; bad=1 }
-  grep -qF 'review: .of(sourceURL: url.absoluteString, hosts: info.hosts, previous: previous))' $r || { print -r -- "the review does not show the module's servers"; bad=1 }
+  grep -qF 'review: .of(sourceURL: url.absoluteString, hosts: info.hosts, previous: previous,' $r || { print -r -- "the review does not show the module's servers"; bad=1 }
   grep -qF '.flatMap { ModuleHosts.allows($0, hosts: hosts) ? $0 : nil }' $r || { print -r -- "tracker addresses are not checked against the module's servers"; bad=1 }
   grep -qF 'let server = try? ModuleServer.read(typed).get()' $e || { print -r -- "a module's server setting is not read through ModuleServer"; bad=1 }
   grep -qF 'let typed = Self.saved(setting.key, in: namespace) ?? ""' $e || { print -r -- "a module's own default could name the server it reaches"; bad=1 }

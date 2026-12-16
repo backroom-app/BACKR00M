@@ -79,6 +79,8 @@ scripts/tests/module-help.test.sh
 scripts/tests/module-secrets-wiring.test.sh
 scripts/tests/lyric-translation.test.sh
 scripts/tests/covers-module.test.sh
+scripts/tests/music-folder-module.test.sh
+scripts/tests/soulseek-module.test.sh
 scripts/tests/other-covers.test.sh
 scripts/tests/scrobble-module.test.sh
 scripts/tests/module-scrobble.test.sh

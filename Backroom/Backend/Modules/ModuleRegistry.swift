@@ -229,7 +229,8 @@ final class ModuleRegistry: ObservableObject {
         let previous = Self.recordsFile.value?.first { $0.moduleID == info.moduleID }
             .map { ModuleReview.Previous(url: $0.url, hosts: URL(string: $0.url).flatMap(allowedHosts)) }
         return PendingModule(url: url, script: script, prepared: prepared,
-                             review: .of(sourceURL: url.absoluteString, hosts: info.hosts, previous: previous))
+                             review: .of(sourceURL: url.absoluteString, hosts: info.hosts, previous: previous,
+                                         asksForServer: info.settings.contains { ModuleServer.isServer(type: $0.type) }))
     }
 
     func cancel(_ pending: PendingModule) {

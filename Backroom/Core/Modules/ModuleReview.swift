@@ -35,15 +35,19 @@ struct ModuleReview: Equatable, Sendable {
     let lines: [String]
     let changes: [String]
 
-    static func of(sourceURL: String, hosts: [String], previous: Previous?) -> ModuleReview {
+    static let ownServer = "Also talks to the server you type into its settings, and no other."
+
+    static func of(sourceURL: String, hosts: [String], previous: Previous?, asksForServer: Bool = false) -> ModuleReview {
         let verified = ModuleHostConsent.verified(sourceURL)
         let who = verified ? "Made by Backroom." : "Unverified: Backroom didn't make or check this module."
         let changes = previous.map { changed(from: $0, to: hosts, sourceURL: sourceURL) } ?? []
-        return ModuleReview(verified: verified, lines: [who, servers(hosts), gets] + changes, changes: changes)
+        let own = asksForServer ? [ownServer] : []
+        return ModuleReview(verified: verified, lines: [who, servers(hosts, own: asksForServer)] + own + [gets] + changes, changes: changes)
     }
 
-    private static func servers(_ hosts: [String]) -> String {
-        hosts.isEmpty ? "Doesn't connect to any server." : "Talks to: \(ModuleHosts.talksTo(hosts))."
+    private static func servers(_ hosts: [String], own: Bool) -> String {
+        if hosts.isEmpty { return own ? "Talks to no server of its own." : "Doesn't connect to any server." }
+        return "Talks to: \(ModuleHosts.talksTo(hosts))."
     }
 
     private static func changed(from previous: Previous, to hosts: [String], sourceURL: String) -> [String] {

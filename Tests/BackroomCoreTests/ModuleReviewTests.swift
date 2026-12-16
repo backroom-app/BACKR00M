@@ -43,4 +43,14 @@ struct ModuleReviewTests {
         #expect(moved.changes == ["Replaces the copy installed from raw.githubusercontent.com, and starts with empty settings."], "a module with the same name from another address says it replaces the installed one")
         #expect(moved.lines.suffix(1) == moved.changes[...], "changes come last")
     }
+
+    @Test func aModuleThatAsksForYourServerSaysSo() {
+        let theirs = "https://raw.githubusercontent.com/someone/soulseek/main/soulseek.js"
+        let lines = ModuleReview.of(sourceURL: theirs, hosts: [], previous: nil, asksForServer: true).lines
+        #expect(lines.contains(ModuleReview.ownServer), "a module with a server setting says it reaches the server you type")
+        #expect(!lines.contains("Doesn't connect to any server."), "and never that it connects to none")
+        #expect(lines.contains("Talks to no server of its own."))
+        #expect(ModuleReview.of(sourceURL: theirs, hosts: ["a.example"], previous: nil, asksForServer: true).lines
+            .contains("Talks to: a.example."), "its listed servers are still named")
+    }
 }
