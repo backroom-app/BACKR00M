@@ -1644,11 +1644,11 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 - padding 12: `Design.Space.l` (line 110)
 - padding 8: `Design.Space.m` (line 111)
-- padding 6: `Design.Space.s` (line 130)
-- padding 12: `Design.Space.l` (line 130)
-- padding 6: `Design.Space.s` (line 132)
-- padding 12: `Design.Space.l` (line 138)
-- padding 6: `Design.Space.s` (line 139)
+- padding 6: `Design.Space.s` (line 131)
+- padding 12: `Design.Space.l` (line 131)
+- padding 6: `Design.Space.s` (line 133)
+- padding 12: `Design.Space.l` (line 139)
+- padding 6: `Design.Space.s` (line 140)
 
 **ImportServiceIcon** (`Settings/ImportLibraryView.swift`)
 

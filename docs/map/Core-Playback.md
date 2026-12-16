@@ -320,7 +320,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### address (4 types)
 
 - ArtistLogo: `Backend/Search/SearchProvider.swift:124`
-- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:188`
+- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:189`
 - PlayedSource: `Core/Playback/PlayedSource.swift:14`
 - WebImportSite: `Core/Import/LibraryImportFile.swift:19`
 

@@ -7,6 +7,7 @@ fail=0
 python3 $check $app || fail=1
 mkdir -p $tmpdir/good/Core/Playback $tmpdir/good/Backend/Playback $tmpdir/good/Backend/Modules
 for f in Core/Playback/PlainReason.swift Core/Playback/PlayedSource.swift Core/Playback/StallWatch.swift \
+  Core/Playback/SourceBlock.swift Core/Playback/OfflineCopyHint.swift \
   Backend/Playback/PlaybackCoordinator.swift Backend/Playback/PlayedSources.swift Backend/Modules/ModuleEngine.swift; do
   cp $app/$f $tmpdir/good/$f
 done
