@@ -2304,7 +2304,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialReport: `Core/Models/SocialReport.swift:19`
 - SocialReportMenu: `Views/Social/SocialReportStore.swift:56`
 
-### subtitle (18 types)
+### subtitle (19 types)
 
 - AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:515`
 - ApplePageCard: `Core/Search/ArtistPage.swift:5`
@@ -2313,6 +2313,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:16`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:241`
 - ContentView: `App/ContentView.swift:555`
+- DownloadHandoff: `Core/Downloads/DownloadHandoff.swift:18`
 - GridTile: `Views/Shared/StatsLook.swift:157`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:8`
 - MCUIFrame.Track: `Views/MCUIHost/MCUIFrame.swift:8`
