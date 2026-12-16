@@ -4,7 +4,7 @@ Folder `Backroom/Views/Settings`: 13 files, 26 types, 76 members (not private). 
 
 Uses types from: Views-Shared (37), Core-Shared (35), Backend-Search (12), Core-Import (10), Backend-Modules (9), Backend-Import (8), Views-Album (6), Backend-Create (5), Backend-Settings (5), Backend-State (5), Backend-AudioFiles (3), Backend-History (3), Backend-Library (3), Backend-Work (3), Core-Models (3), Debug (3), Backend-Artwork (2), Backend-Clean (2), Backend-LastFM (2), Backend-Playback (2), Core-History (2), App (1), Core-Library (1), Core-Modules (1), Views-Create (1), Views-History (1), Views-Social (1).
 
-Its types are used from: Views-QueueTab (4), Views-Library (3), Debug (2), Views-Album (2), Views-Onboarding (2), Backend-Library (1), Backend-Playback (1), Views-Create (1), Views-Stats (1), Views-Trackers (1).
+Its types are used from: Views-QueueTab (4), Views-Library (3), Debug (2), Views-Album (2), Views-Onboarding (2), Backend-Library (1), Backend-Playback (1), Views-Stats (1), Views-Trackers (1).
 
 ## Files
 
@@ -48,7 +48,7 @@ Uses: ArtworkView, Covers, Design, Design.List, Design.Space, LibraryState, Medi
 
 Declared: `Views/Settings/BackendSettingsView.swift:485`
 
-Used by 2 files: `Views/Create/CreateView.swift` 1, `Views/Library/LibraryView.swift` 1
+Used by 1 files: `Views/Library/LibraryView.swift` 1
 
 Uses: AccountStorage, AvatarImage, BackendSettingsView, BuildStamp, CleanJobs, CleanLibrary, CleanSongs, ClipRelease.Link, CornersView, Covers, CreateService, CreateView, Design, Design.Space, DestructiveButton, ErrorNotice, FreezeLogSections, ImportLibrarySheet, InitialLetter, InitialPicture, LastFMClient, LastFMSettings, LegalListView, LibraryState, ListActionSection, MapColorBy, ModSettings, ModulesScreen, MusicBackend, NetworkActivity, NetworkActivityView, NetworkLedger, OwnAvatar, PictureCardLook, RoadmapView, RowChevron, ScreenPictureSections, SearchService.Section, SessionPlaceFinder, SettingRow, SettingsSearch, SocialFriends, SocialFriends.Person, SocialSettingsSections, SpotifyClient, SpotifySettings, TrailRecorder, TrailingSwipeMarker.View
 

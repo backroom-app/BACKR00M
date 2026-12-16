@@ -340,6 +340,7 @@ scripts/tests/inbox-arrow.test.sh
 scripts/tests/link-over-sheet.test.sh
 scripts/tests/inbox-live.test.sh
 scripts/tests/social-chat-live.test.sh
+scripts/tests/create-actions-one-list.test.sh
 scripts/tests/social-settings-menus.test.sh
 scripts/tests/social-report.test.sh
 scripts/tests/profile-colors.test.sh
