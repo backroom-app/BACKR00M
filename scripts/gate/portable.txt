@@ -468,3 +468,4 @@ scripts/tests/debug-choices.test.sh
 scripts/tests/create-sign-up.test.sh
 scripts/tests/equalizer-wiring.test.sh
 scripts/tests/equalizer-screen.test.sh
+scripts/tests/equalizer-pro.test.sh

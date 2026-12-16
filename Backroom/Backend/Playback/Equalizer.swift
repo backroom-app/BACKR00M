@@ -3,11 +3,13 @@ import Combine
 import Foundation
 
 enum EqualizerAccess {
-    static let free = true
-
     @MainActor
     static var allowed: Bool {
-        free || LanternAsk.allows(debug: false) { Lantern.allows(.extras) }
+        #if DEBUG
+        LanternAsk.allows(debug: true) { Lantern.allows(.extras) }
+        #else
+        LanternAsk.allows(debug: false) { Lantern.allows(.extras) }
+        #endif
     }
 }
 
@@ -38,16 +40,26 @@ final class Equalizer: ObservableObject {
         send()
     }
 
-    var playing: Bool { state.on && EqualizerAccess.allowed }
+    var unlocked: Bool { EqualizerAccess.allowed }
+    var playing: Bool { state.on && unlocked }
 
     func attach(_ item: AVPlayerItem) -> AVPlayerItem {
         held.removeAll { $0.item == nil }
         held.append(Held(item: item, tapped: false))
+        send()
         if playing { tapHeld() }
         return item
     }
 
-    func update(_ change: (inout EQState) -> Void) {
+    func edit(_ change: (inout EQState) -> Void) {
+        guard EQAccess.edits(unlocked: unlocked) else {
+            UnlockSheet.show(.feature)
+            return
+        }
+        update(change)
+    }
+
+    private func update(_ change: (inout EQState) -> Void) {
         var next = state
         change(&next)
         guard next != state else { return }
@@ -59,11 +71,19 @@ final class Equalizer: ObservableObject {
 
     func compare(_ on: Bool) {
         guard comparing != on else { return }
+        guard !on || EQAccess.edits(unlocked: unlocked) else {
+            UnlockSheet.show(.feature)
+            return
+        }
         comparing = on
         send()
     }
 
     func importText(_ text: String) -> EQPresetText.Read? {
+        guard EQAccess.edits(unlocked: unlocked) else {
+            UnlockSheet.show(.feature)
+            return nil
+        }
         guard let read = EQPresetText.read(text) else { return nil }
         update { $0.edit(read.settings) }
         return read
@@ -72,7 +92,7 @@ final class Equalizer: ObservableObject {
     var exportText: String { EQPresetText.written(state.settings) }
 
     private func send() {
-        EqualizerTap.source.set(EQPlan(state.settings, on: playing && !comparing))
+        EqualizerTap.source.set(EQAccess.plays(state, unlocked: unlocked, comparing: comparing))
     }
 
     private func tapHeld() {

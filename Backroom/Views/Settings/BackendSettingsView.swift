@@ -53,7 +53,7 @@ struct BackendSettingsView: View {
                 if shows("General") { settingsPage("General", icon: "paintpalette.fill") { modSettingsSection; appearanceSection } }
                 if shows("Equalizer") {
                     NavigationLink { EqualizerScreen() } label: {
-                        settingsTile("Equalizer", icon: "slider.vertical.3", detail: equalizer.state.on ? equalizer.state.presetName : "Off")
+                        settingsTile("Equalizer", icon: "slider.vertical.3", detail: equalizer.playing ? equalizer.state.presetName : "Off")
                     }
                 }
                 if shows("Modules") { NavigationLink { ModulesScreen() } label: { settingsTile("Modules", icon: "puzzlepiece.extension.fill") } }

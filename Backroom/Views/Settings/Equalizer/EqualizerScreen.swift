@@ -13,12 +13,13 @@ struct EqualizerScreen: View {
         Form {
             Section {
                 SettingRow {
-                    Toggle("Equalizer", isOn: Binding(get: { eq.state.on }, set: { on in eq.update { $0.on = on } }))
+                    Toggle("Equalizer", isOn: Binding(get: { eq.state.on }, set: { on in eq.edit { $0.on = on } }))
                     note("Shapes every song as it plays: downloads, files on your iPhone and streams. Music videos play as they are.")
                 }
             }
             Section {
                 EqualizerCurve(settings: settings, selected: $selected) { edit($0) }
+                    .lockedTap(!eq.unlocked)
                     .listRowInsets(EdgeInsets())
                 LabeledContent(eq.state.presetName, value: EQText.headroom(EQHeadroom(settings)))
                     .foregroundStyle(.secondary)
@@ -38,6 +39,7 @@ struct EqualizerScreen: View {
                     Text("Graphic").tag(EQMode.graphic)
                 }
                 .pickerStyle(.segmented)
+                .lockedTap(!eq.unlocked)
             }
             if settings.mode == .graphic {
                 EqualizerGraphicBands(settings: settings) { edit($0) }
@@ -61,6 +63,10 @@ struct EqualizerScreen: View {
             }
             ListActionSection {
                 Button("Save as Preset", icon: "square.and.arrow.down") {
+                    guard eq.unlocked else {
+                        UnlockSheet.show(.feature)
+                        return
+                    }
                     name = ""
                     naming = true
                 }
@@ -75,28 +81,31 @@ struct EqualizerScreen: View {
         .alert("Save Preset", isPresented: $naming) {
             TextField("Name", text: $name)
             Button("Cancel", role: .cancel) {}
-            Button("Save") { eq.update { $0.saveAs(name, id: "user.\(UUID().uuidString)") } }
+            Button("Save") { eq.edit { $0.saveAs(name, id: "user.\(UUID().uuidString)") } }
         }
     }
 
     private var levelSection: some View {
         Section("Level") {
-            SettingRow {
-                LabeledContent("Preamp", value: EQText.gain(settings.preamp))
-                Slider(value: setting(\.preamp), in: -EQLimits.mostPreamp...EQLimits.mostPreamp, step: 0.5)
+            Group {
+                SettingRow {
+                    LabeledContent("Preamp", value: EQText.gain(settings.preamp))
+                    Slider(value: setting(\.preamp), in: -EQLimits.mostPreamp...EQLimits.mostPreamp, step: 0.5)
+                }
+                SettingRow {
+                    Toggle("Auto Headroom", isOn: setting(\.autoHeadroom))
+                    note("Lowers the level by the curve's biggest boost, so boosting never clips.")
+                }
+                SettingRow {
+                    Toggle("Soft Limiter", isOn: setting(\.limiter))
+                    note("Rounds off peaks just under full level instead of clipping them.")
+                }
+                SettingRow {
+                    LabeledContent("Balance", value: balanceText)
+                    Slider(value: setting(\.balance), in: -1...1, step: 0.05)
+                }
             }
-            SettingRow {
-                Toggle("Auto Headroom", isOn: setting(\.autoHeadroom))
-                note("Lowers the level by the curve's biggest boost, so boosting never clips.")
-            }
-            SettingRow {
-                Toggle("Soft Limiter", isOn: setting(\.limiter))
-                note("Rounds off peaks just under full level instead of clipping them.")
-            }
-            SettingRow {
-                LabeledContent("Balance", value: balanceText)
-                Slider(value: setting(\.balance), in: -1...1, step: 0.05)
-            }
+            .lockedTap(!eq.unlocked)
         }
     }
 
@@ -122,7 +131,7 @@ struct EqualizerScreen: View {
     }
 
     private func edit(_ next: EQSettings) {
-        eq.update { $0.edit(next) }
+        eq.edit { $0.edit(next) }
     }
 
     private func addBand() {
@@ -155,6 +164,7 @@ struct EqualizerGraphicBands: View {
                         .frame(width: Design.Equalizer.gainLabelWidth, alignment: .trailing)
                 }
                 .accessibilityElement(children: .combine)
+                .lockedTap(!Equalizer.shared.unlocked)
             }
         }
     }
@@ -168,7 +178,7 @@ struct EqualizerBands: View {
     var body: some View {
         ForEach(Array(settings.bands.enumerated()), id: \.offset) { index, band in
             Section {
-                EqualizerBandRows(band: band) { next in
+                EqualizerBandRows(band: band, locked: !Equalizer.shared.unlocked) { next in
                     var all = settings
                     guard all.bands.indices.contains(index) else { return }
                     all.bands[index] = next
@@ -192,9 +202,14 @@ struct EqualizerBands: View {
 
 struct EqualizerBandRows: View {
     let band: EQBand
+    let locked: Bool
     let change: (EQBand) -> Void
 
     var body: some View {
+        rows.lockedTap(locked)
+    }
+
+    private var rows: some View {
         Group {
             Toggle("On", isOn: Binding(get: { band.on }, set: { on in var next = band; next.on = on; change(next) }))
             Picker("Type", selection: Binding(get: { band.kind }, set: { kind in var next = band; next.kind = kind; change(next) })) {
@@ -227,5 +242,30 @@ struct EqualizerBandRows: View {
                 }), in: log(EQLimits.lowestQ)...log(EQLimits.highestQ))
             }
         }
+    }
+}
+
+extension View {
+    func lockedTap(_ locked: Bool) -> some View {
+        modifier(EqualizerLock(locked: locked))
+    }
+}
+
+private struct EqualizerLock: ViewModifier {
+    let locked: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .allowsHitTesting(!locked)
+            .overlay {
+                if locked {
+                    Rectangle()
+                        .fill(.clear)
+                        .contentShape(Rectangle())
+                        .onTapGesture { UnlockSheet.show(.feature) }
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityLabel("Unlock Equalizer")
+                }
+            }
     }
 }

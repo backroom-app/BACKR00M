@@ -18,11 +18,10 @@ taps=$(grep -rln 'MTAudioProcessingTapCreate\|audioTapProcessor' $app --include=
 [[ -z $taps ]] || { print -r -- "FAIL: audio taps are made only in $tap: $taps"; fail=1 }
 sends=$(grep -rn 'EqualizerTap.source.set' $app --include='*.swift' | grep -v "^$eq:")
 [[ -z $sends ]] || { print -r -- "FAIL: only Equalizer sends the tap its plan: $sends"; fail=1 }
-grep -q 'EQPlan(state.settings, on: playing && !comparing)' $eq || { print -r -- "FAIL: the plan sent to the tap is off while the EQ is off, not allowed, or bypassed for comparing"; fail=1 }
+grep -q 'EQAccess.plays(state, unlocked: unlocked, comparing: comparing)' $eq || { print -r -- "FAIL: the plan sent to the tap is off while the EQ is off, not allowed, or bypassed for comparing"; fail=1 }
 grep -q 'SavedFile<EQState>("Equalizer.json", format: .json)' $eq || { print -r -- "FAIL: the equalizer is saved through SavedFile in Equalizer.json"; fail=1 }
 gates=$(grep -rn 'EqualizerAccess.allowed' $app --include='*.swift' | grep -v "^$eq:")
-[[ -z $gates ]] || { print -r -- "FAIL: whether the EQ is free or Pro is read in one place (Equalizer.playing): $gates"; fail=1 }
-grep -q 'static let free = true' $eq || { print -r -- "FAIL: the EQ is free until the owner says otherwise (EqualizerAccess.free)"; fail=1 }
+[[ -z $gates ]] || { print -r -- "FAIL: whether the EQ is unlocked is read in one place (Equalizer.unlocked): $gates"; fail=1 }
 process=$(awk '/private static func process\(/ {on=1} on {print} on && /^    }$/ {exit}' $tap)
 [[ $process == *'source.newer(than: state.seen)'* ]] || { print -r -- "FAIL: the audio thread reads a new plan only through RealtimeValue.newer, which never waits for a lock"; fail=1 }
 for slow in 'withLock {' 'Task' 'await' 'print(' 'Logger' 'DispatchQueue' 'NotificationCenter' 'Equalizer.shared'; do
