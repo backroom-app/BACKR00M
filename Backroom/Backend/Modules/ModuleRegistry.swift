@@ -266,16 +266,15 @@ final class ModuleRegistry: ObservableObject {
     }
 
     private func frozeLoading(_ moduleID: String) -> Bool {
-        FileManager.default.fileExists(atPath: ModuleLoadMark.file(for: moduleID, in: Self.scriptsFolder).path)
+        ModuleLoadMark.froze(moduleID, in: Self.scriptsFolder)
     }
 
     private func markLoading(_ moduleID: String) {
-        try? FileManager.default.createDirectory(at: Self.scriptsFolder, withIntermediateDirectories: true)
-        FileManager.default.createFile(atPath: ModuleLoadMark.file(for: moduleID, in: Self.scriptsFolder).path, contents: Data())
+        ModuleLoadMark.mark(moduleID, in: Self.scriptsFolder)
     }
 
     private func loaded(_ moduleID: String) {
-        try? FileManager.default.removeItem(at: ModuleLoadMark.file(for: moduleID, in: Self.scriptsFolder))
+        ModuleLoadMark.clear(moduleID, in: Self.scriptsFolder)
     }
 
     func uninstall(moduleID: String) {

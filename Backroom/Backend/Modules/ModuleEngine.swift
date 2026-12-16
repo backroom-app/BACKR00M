@@ -541,9 +541,12 @@ final class ModuleEngine {
         )
     }
 
-    private func awaitJS(_ method: JSValue, args: [Any], runtime: ModuleRuntime?) async throws -> JSValue {
+    private func awaitJS(_ method: JSValue, args: [Any], runtime: ModuleRuntime?, moduleID: String) async throws -> JSValue {
         runtime?.lastException = nil
-        guard let promise = method.call(withArguments: args) else {
+        ModuleLoadMark.mark(moduleID)
+        let answer = method.call(withArguments: args)
+        ModuleLoadMark.clear(moduleID)
+        guard let promise = answer else {
             throw ModuleError.callFailed("method returned nothing")
         }
         if promise.isUndefined {
@@ -593,7 +596,7 @@ final class ModuleEngine {
         guard let method = object.objectForKeyedSubscript(name), !method.isUndefined else {
             throw ModuleError.methodMissing(name)
         }
-        return try await awaitJS(method, args: args + [callContext(moduleID)], runtime: runtimes[moduleID])
+        return try await awaitJS(method, args: args + [callContext(moduleID)], runtime: runtimes[moduleID], moduleID: moduleID)
     }
 
     func searchTracks(moduleID: String, query: String, limit: Int = 25) async throws -> [ModuleTrack] {
