@@ -1052,7 +1052,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - other 249.33: `Design.NowPlaying.artSlotSide` (line 64)
 - other 342: `Design.NowPlaying.artPlayingSide` (line 65)
 - other 249.33: `Design.NowPlaying.artSlotSide` (line 70)
-- other 249.33: `Design.NowPlaying.artSlotSide` (line 84)
+- other 249.33: `Design.NowPlaying.artSlotSide` (line 86)
 
 **NowPlayingView** (`NowPlaying/NowPlayingView+ArtFlight.swift`)
 
@@ -1604,10 +1604,10 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **SearchView** (`Search/SearchView.swift`)
 
-- padding 2: `Design.Search.searchScopeInset` (line 77)
-- padding 2: `Design.Search.searchScopeInset` (line 77)
-- padding 20: `Design.Page.side` (line 93)
-- padding 12: `Design.Search.searchBarSide` (line 111)
+- padding 2: `Design.Search.searchScopeInset` (line 78)
+- padding 2: `Design.Search.searchScopeInset` (line 78)
+- padding 20: `Design.Page.side` (line 94)
+- padding 12: `Design.Search.searchBarSide` (line 112)
 
 ### Settings
 

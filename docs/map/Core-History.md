@@ -1867,8 +1867,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryChangeDetailView.Side: `Views/History/LibraryChangesView.swift:233`
 - OperationSummary: `Core/History/HistoryModels.swift:80`
 
-### opacity (2 types)
+### opacity (3 types)
 
+- Dissolve.Look: `Core/Shared/Dissolve.swift:5`
 - LoadingRing.Light: `Core/Shared/LoadingRing.swift:17`
 - MapBubblePlace: `Core/History/MapBubble.swift:17`
 

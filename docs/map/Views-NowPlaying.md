@@ -1,8 +1,8 @@
 # Views-NowPlaying
 
-Folder `Backroom/Views/NowPlaying`: 61 files, 111 types, 984 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Views/NowPlaying`: 61 files, 111 types, 985 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (63), Views-Shared (58), Backend-Playback (26), Core-Comments (13), Core-Models (10), Backend-State (9), Core-NowPlaying (8), Debug (8), Views-Onboarding (8), Backend-Work (7), Backend-Artwork (6), Views-Album (5), Backend-Clean (4), Backend-Search (4), Core-Clean (4), Core-Playback (4), Views-Library (4), Backend-Library (3), Views-MCUIHost (3), Backend-Lyrics (2), Backend-Settings (2), Core-Library (2), Core-SongState (2), Views-Artist (2), App (1), Backend-AudioFiles (1), Backend-Comments (1), Backend-History (1), Backend-Support (1), Views-Lyrics (1), Vitrine (1).
+Uses types from: Core-Shared (63), Views-Shared (58), Backend-Playback (26), Core-Comments (13), Core-Models (10), Backend-State (9), Core-NowPlaying (8), Debug (8), Views-Onboarding (8), Backend-Work (7), Backend-Artwork (6), Views-Album (5), Backend-Clean (4), Backend-Search (4), Core-Clean (4), Core-Playback (4), Views-Library (4), Backend-Library (3), Views-MCUIHost (3), Backend-Lyrics (2), Backend-Settings (2), Core-Library (2), Core-SongState (2), Views-Artist (2), App (1), Backend-AudioFiles (1), Backend-Comments (1), Backend-History (1), Backend-Support (1), Core-Artwork (1), Views-Lyrics (1), Vitrine (1).
 
 Its types are used from: App (14), Views-MCUIHost (7), Views-Library (6), Debug (4), Views-Lyrics (2), Backend-Playback (1), Views-Album (1), Views-History (1), Views-QueueTab (1), Views-Search (1), Views-Shared (1), Views-Social (1), Views-Stats (1).
 
@@ -1020,7 +1020,7 @@ Declared: `Views/NowPlaying/NowPlayingView.swift:12`; extended: `Views/NowPlayin
 
 Used by 1 files: `Views/NowPlaying/NativeNowPlaying.swift` 1
 
-Uses: AddToPlaylist, AirPlayRoutePicker, AppRouter, ArtistMenuTip, ArtworkView, BigIcon, CenteredIconTipStyle, ChoreographedBackdrop, CleanLibrary, CleanSongSheet, Covers, Design, Design.Control, Design.Space, DimPressStyle, DotMenuButton, ExplicitBadge, FavoriteSymbol, FrameVideoSource, FrameVideoView, IconBox, LNPopupSkipGate, LibraryState, LyricsService, MarqueeText, MediaItem, ModSettings, MusicBackend, MusicVideoScreen, NativeMorph, NowPlayingClose, NowPlayingPlacement, NowPlayingSwipeTip, PlayCirclePressStyle, PlayHistoryEntry, PlaybackBarRow, PlaybackClock, PopupTransitionProgress, ProgressBarView, QueueHeaderOverlay, SkipSwipeAnchor, SongCommentCountButton, SongComments, SongLoading, SongShown, SongSwipeBar, SwipePreview, TallCoverKey, TapMenuButton, TrackInfoPopoverView, TrackNavMenuRows, TrailingSwipeMarker.View, VitrineNowPlayingHost
+Uses: AddToPlaylist, AirPlayRoutePicker, AppRouter, ArtistMenuTip, ArtworkView, BigIcon, CenteredIconTipStyle, ChoreographedBackdrop, CleanLibrary, CleanSongSheet, Covers, Design, Design.Control, Design.Space, DimPressStyle, DotMenuButton, ExplicitBadge, FavoriteSymbol, FrameVideoSource, FrameVideoView, IconBox, LNPopupSkipGate, LibraryState, LyricsService, MarqueeText, MediaItem, ModSettings, MusicBackend, MusicVideoScreen, NativeMorph, NowPlayingClose, NowPlayingPlacement, NowPlayingSwipeTip, PictureAddress, PlayCirclePressStyle, PlayHistoryEntry, PlaybackBarRow, PlaybackClock, PopupTransitionProgress, ProgressBarView, QueueHeaderOverlay, SkipSwipeAnchor, SongCommentCountButton, SongComments, SongLoading, SongShown, SongSwipeBar, SwipePreview, TallCoverKey, TapMenuButton, TrackInfoPopoverView, TrackNavMenuRows, TrailingSwipeMarker.View, VitrineNowPlayingHost
 
 - `var queueArtShift: CGSize` (Views/NowPlaying/NowPlayingView+Art.swift:8)
 - `var fullBleedActive: Bool` (Views/NowPlaying/NowPlayingView+Art.swift:9)
@@ -1028,8 +1028,8 @@ Uses: AddToPlaylist, AirPlayRoutePicker, AppRouter, ArtistMenuTip, ArtworkView, 
 - `var nativeMorphActive: Bool` (Views/NowPlaying/NowPlayingView+Art.swift:38)
 - `var artScaleFactor: CGFloat` (Views/NowPlaying/NowPlayingView+Art.swift:43)
 - `var artSlot: some View` (Views/NowPlaying/NowPlayingView+Art.swift:48)
-- `var nativeArtSource: some View` (Views/NowPlaying/NowPlayingView+Art.swift:91)
-- `var nativeArtFollower: some View` (Views/NowPlaying/NowPlayingView+Art.swift:102)
+- `var nativeArtSource: some View` (Views/NowPlaying/NowPlayingView+Art.swift:94)
+- `var nativeArtFollower: some View` (Views/NowPlaying/NowPlayingView+Art.swift:105)
 - `var artFlight: some View` (Views/NowPlaying/NowPlayingView+ArtFlight.swift:11)
 - `func bottomRow(compact: Bool = false) -> some View` (Views/NowPlaying/NowPlayingView+BottomRow.swift:106)
 - `var dragBar: some View` (Views/NowPlaying/NowPlayingView+DragBar.swift:19)
@@ -1115,27 +1115,28 @@ Uses: AddToPlaylist, AirPlayRoutePicker, AppRouter, ArtistMenuTip, ArtworkView, 
 - `var transition` (Views/NowPlaying/NowPlayingView.swift:133)
 - `var dragBarReleaseP: CGFloat` (Views/NowPlaying/NowPlayingView.swift:135)
 - `var nativeMorph` (Views/NowPlaying/NowPlayingView.swift:139)
-- `var isLandscapeNP: Bool` (Views/NowPlaying/NowPlayingView.swift:143)
-- `var queueCollapsed` (Views/NowPlaying/NowPlayingView.swift:146)
-- `var shownTitle` (Views/NowPlaying/NowPlayingView.swift:152)
-- `var shownArtists` (Views/NowPlaying/NowPlayingView.swift:153)
-- `var oldSlide: CGFloat` (Views/NowPlaying/NowPlayingView.swift:157)
-- `var commitPreview: SwipePreview?` (Views/NowPlaying/NowPlayingView.swift:162)
-- `var commitInFlight` (Views/NowPlaying/NowPlayingView.swift:164)
-- `var poseWaitsForLoad` (Views/NowPlaying/NowPlayingView.swift:165)
-- `var barRowWidth: CGFloat` (Views/NowPlaying/NowPlayingView.swift:166)
-- `var restClock` (Views/NowPlaying/NowPlayingView.swift:167)
-- `var retreating` (Views/NowPlaying/NowPlayingView.swift:172)
-- `var songFavorited: Bool` (Views/NowPlaying/NowPlayingView.swift:174)
-- `var currentShown: SongShown?` (Views/NowPlaying/NowPlayingView.swift:179)
-- `let spring` (Views/NowPlaying/NowPlayingView.swift:183)
-- `var pulsePrev` (Views/NowPlaying/NowPlayingView.swift:192)
-- `var pulsePlay` (Views/NowPlaying/NowPlayingView.swift:193)
-- `var pulseNext` (Views/NowPlaying/NowPlayingView.swift:194)
-- `var shadowLanded` (Views/NowPlaying/NowPlayingView.swift:198)
-- `var shadowTask: Task<Void, Never>?` (Views/NowPlaying/NowPlayingView.swift:199)
-- `static let coverSwap` (Views/NowPlaying/NowPlayingView.swift:203)
-- `var body: some View` (Views/NowPlaying/NowPlayingView.swift:205)
+- `var reduceMotion` (Views/NowPlaying/NowPlayingView.swift:140)
+- `var isLandscapeNP: Bool` (Views/NowPlaying/NowPlayingView.swift:144)
+- `var queueCollapsed` (Views/NowPlaying/NowPlayingView.swift:147)
+- `var shownTitle` (Views/NowPlaying/NowPlayingView.swift:153)
+- `var shownArtists` (Views/NowPlaying/NowPlayingView.swift:154)
+- `var oldSlide: CGFloat` (Views/NowPlaying/NowPlayingView.swift:158)
+- `var commitPreview: SwipePreview?` (Views/NowPlaying/NowPlayingView.swift:163)
+- `var commitInFlight` (Views/NowPlaying/NowPlayingView.swift:165)
+- `var poseWaitsForLoad` (Views/NowPlaying/NowPlayingView.swift:166)
+- `var barRowWidth: CGFloat` (Views/NowPlaying/NowPlayingView.swift:167)
+- `var restClock` (Views/NowPlaying/NowPlayingView.swift:168)
+- `var retreating` (Views/NowPlaying/NowPlayingView.swift:173)
+- `var songFavorited: Bool` (Views/NowPlaying/NowPlayingView.swift:175)
+- `var currentShown: SongShown?` (Views/NowPlaying/NowPlayingView.swift:180)
+- `let spring` (Views/NowPlaying/NowPlayingView.swift:184)
+- `var pulsePrev` (Views/NowPlaying/NowPlayingView.swift:193)
+- `var pulsePlay` (Views/NowPlaying/NowPlayingView.swift:194)
+- `var pulseNext` (Views/NowPlaying/NowPlayingView.swift:195)
+- `var shadowLanded` (Views/NowPlaying/NowPlayingView.swift:199)
+- `var shadowTask: Task<Void, Never>?` (Views/NowPlaying/NowPlayingView.swift:200)
+- `static let coverSwap` (Views/NowPlaying/NowPlayingView.swift:204)
+- `var body: some View` (Views/NowPlaying/NowPlayingView.swift:206)
 
 ### PanacheDirect (enum)
 
@@ -3264,8 +3265,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackdropUniforms: `Views/NowPlaying/BackdropEngine.swift:17`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:40`
 
-### scale (2 types)
+### scale (3 types)
 
+- Dissolve.Look: `Core/Shared/Dissolve.swift:6`
 - PageCard: `Views/Shared/SwipePager.swift:285`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:43`
 

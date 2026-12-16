@@ -4,7 +4,7 @@ Folder `Backroom/Core/Artwork`: 7 files, 15 types, 97 members (not private). Wri
 
 Uses types from: Core-Models (1), Core-Shared (1).
 
-Its types are used from: Backend-Artwork (23), Views-Shared (2), App (1), Backend-Playback (1), Backend-State (1), Views-History (1), Views-Library (1), Views-MCUIHost (1), Views-Social (1).
+Its types are used from: Backend-Artwork (23), Views-Shared (2), App (1), Backend-Playback (1), Backend-State (1), Views-History (1), Views-Library (1), Views-MCUIHost (1), Views-NowPlaying (1), Views-Social (1).
 
 ## Files
 
@@ -150,7 +150,7 @@ Used by: not traced (another type has the same name).
 
 Declared: `Core/Artwork/PictureAddress.swift:3`
 
-Used by 5 files: `App/ContentView.swift` 1, `Backend/Artwork/ArtworkCache.swift` 6, `Backend/Artwork/Covers.swift` 1, `Core/Artwork/SongCover.swift` 4, `Views/Shared/ArtworkView.swift` 1
+Used by 6 files: `App/ContentView.swift` 1, `Backend/Artwork/ArtworkCache.swift` 6, `Backend/Artwork/Covers.swift` 1, `Core/Artwork/SongCover.swift` 4, `Views/NowPlaying/NowPlayingView+Art.swift` 2, `Views/Shared/ArtworkView.swift` 1
 
 - `static func same(_ url: URL) -> URL` (Core/Artwork/PictureAddress.swift:4)
 - `static func identity(_ url: URL?) -> String` (Core/Artwork/PictureAddress.swift:9)

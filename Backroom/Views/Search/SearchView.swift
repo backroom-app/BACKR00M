@@ -67,6 +67,7 @@ struct SearchView: View {
     @State var edgeOffset: CGFloat = 0
     @State var tapGuardBox = SearchTapGuardBox()
     @State var dissolving = true
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State var keyboardUpBeforeEdge = false
     @State var edgeHeldGlass: SearchGlassInput?
     @State var resultsAtBottom = true
@@ -115,9 +116,7 @@ struct SearchView: View {
                 }
             .frame(maxWidth: .infinity, alignment: .top)
             .offset(x: edgeOffset, y: pullOffset)
-            .opacity(dissolving ? 0 : 1)
-            .scaleEffect(dissolving ? 1.25 : 1)
-            .blur(radius: dissolving ? 24 : 0)
+            .dissolved(dissolving, reduceMotion: reduceMotion)
                 }
                 .overlay(alignment: .top) {
             scopeSwitcher
@@ -249,7 +248,7 @@ struct SearchView: View {
             TouchLog.log("search view appear first=\(dissolving)")
             readMiniBarTop()
             guard dissolving else { return }
-            withAnimation(.easeOut(duration: 0.4)) { dissolving = false }
+            withAnimation(.dissolve) { dissolving = false }
             if let top = KeyboardPeek.shared.keyboardTop { keyboardTop = top }
             searchFocused = true
             Work.onMain { searchFocused = true }
