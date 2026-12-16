@@ -188,7 +188,7 @@ struct UnlockSheet: View {
                 Button("Try Again") { Task { await shop.load() } }
                     .buttonStyle(.glassPill)
             }
-            NavigationLink {
+            PageLink {
                 UnlockCompareView(column: shop.offer(.year)?.name ?? "Plan")
             } label: {
                 Text("Compare Features")

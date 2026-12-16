@@ -22,7 +22,7 @@ struct PlaylistHistoryView: View {
             if !snapshots.isEmpty {
                 Section("Named Versions") {
                     ForEach(Array(snapshots.enumerated()), id: \.element.id) { offset, snapshot in
-                        NavigationLink {
+                        PageLink {
                             RevisionDetailView(revisionID: snapshot.revision, label: snapshot.name)
                         } label: {
                             VersionRow(icon: "tag", title: snapshot.name, line: snapshotLine(snapshot))
@@ -45,7 +45,7 @@ struct PlaylistHistoryView: View {
                         VersionRow(icon: "trash", title: "Deleted",
                                    line: PlaylistHistoryModel.deletedLine(at: revision.at), dimmed: true)
                     } else {
-                        NavigationLink {
+                        PageLink {
                             RevisionDetailView(revisionID: revision.id, label: nil)
                         } label: {
                             revisionRow(revision, isCurrent: offset == 0)

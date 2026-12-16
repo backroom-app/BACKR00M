@@ -197,7 +197,7 @@ struct OnlineArtistView: View {
                 .plainMenuTint()
             }
         }
-        .navigationDestination(isPresented: $showsAll) { LocalArtistCatalogView(artistName: artist.name, apple: appleReleases) }
+        .pageDestination(isPresented: $showsAll) { LocalArtistCatalogView(artistName: artist.name, apple: appleReleases) }
         .sheet(isPresented: $editingSections) { ArtistSectionsSheet() }
         .albumDeleteAlerts($pendingDelete)
         .task(id: "\(state.contentVersion)|\(artist.name)") {
@@ -208,7 +208,7 @@ struct OnlineArtistView: View {
         // it, and the search list's rows do too. Album cards push through
         // closure links instead (see `pageAlbumCell`): a `navigationDestination`
         // declared on this pushed screen duplicates it on iOS 18+.
-        .navigationDestination(item: $openAlbum) { OnlineAlbumVersionsPage(album: $0) }
+        .pageDestination(item: $openAlbum) { OnlineAlbumVersionsPage(album: $0) }
         .task { await load() }
         .task(id: logoFile) { await loadLogoImage() }
         .hidesToolbarBackground()

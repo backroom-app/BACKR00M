@@ -58,10 +58,10 @@ struct HomeExploreView: View {
                 SettingsTopBarButton { showSettings = true }
             }
             .hidesToolbarBackground()
-            .navigationDestination(isPresented: $showSettings) {
+            .pageDestination(isPresented: $showSettings) {
                 BackendSettingsView()
             }
-            .navigationDestination(item: $pushed) { artist in
+            .pageDestination(item: $pushed) { artist in
                 ArtistCatalogView(artist: artist)
             }
             .albumZoomProbe(zoomGrid)

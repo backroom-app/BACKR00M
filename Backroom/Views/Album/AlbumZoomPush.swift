@@ -262,6 +262,7 @@ struct AlbumPageNavigator {
         #endif
         AlbumPageRetirement.shared.follow(nav)
         noteAlbumDraw("push start")
+        PushedPage.prepare(host)
         nav.pushViewController(host, animated: true)
         noteAlbumDraw("push returned")
     }

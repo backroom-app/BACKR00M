@@ -90,7 +90,7 @@ struct SocialSettingsSections: View {
                     rankings = on ? "on" : "off"
                     saveSettings { rankings = before }
                 })
-                NavigationLink { SocialSchoolSearchPage(school: $school) } label: {
+                PageLink { SocialSchoolSearchPage(school: $school) } label: {
                     LabeledContent("School", value: school.isEmpty ? "None" : school)
                 }
             } footer: {
@@ -115,10 +115,10 @@ struct SocialSettingsSections: View {
                 }
                 .pickerStyle(.menu)
                 .tint(.white)
-                NavigationLink { SocialBlockedPage() } label: {
+                PageLink { SocialBlockedPage() } label: {
                     LabeledContent("Blocked", value: blocks.blocked.isEmpty ? "None" : "\(blocks.blocked.count)")
                 }
-                NavigationLink { SocialFavoriteFourPage(saved: Binding(get: { favorites }) { favorites = $0; saveProfile(favorites: $0) }) } label: {
+                PageLink { SocialFavoriteFourPage(saved: Binding(get: { favorites }) { favorites = $0; saveProfile(favorites: $0) }) } label: {
                     LabeledContent("Favorite four", value: "Edit")
                 }
             }

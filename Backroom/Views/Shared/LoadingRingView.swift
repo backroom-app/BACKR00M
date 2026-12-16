@@ -2,11 +2,11 @@ import SwiftUI
 
 struct LoadingRingView: View {
     var side: CGFloat = Design.Shared.loadingRing
-    @FileStorage(NoteMorph.settingKey) private var wholeNote = false
+    @FileStorage(NoteMorph.settingKey) private var wholeNoteRaw = ""
 
     private var showsNote: Bool {
         #if DEBUG
-        wholeNote
+        wholeNoteRaw == "on"
         #else
         false
         #endif

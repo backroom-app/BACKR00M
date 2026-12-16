@@ -101,7 +101,6 @@ struct HistoryMapView: View {
         }
         .navigationTitle("Map")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.hidden, for: .tabBar)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 TopBarMenu(systemName: "ellipsis", label: "Map Options") {
@@ -119,7 +118,7 @@ struct HistoryMapView: View {
                 }
             }
         }
-        .navigationDestination(isPresented: $showActivity) { NetworkActivityView() }
+        .pageDestination(isPresented: $showActivity) { NetworkActivityView() }
         .onChange(of: packs.problem) { _, problem in
             switch problem {
             case .busy?: Toast.show("The speed limit server is busy. Try again later.")

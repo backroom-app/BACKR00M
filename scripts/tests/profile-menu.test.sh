@@ -17,7 +17,7 @@ print -r -- "$menu" | grep -q 'account.endFriendship(live)' || no "Remove Friend
 print -r -- "$menu" | grep -q 'SocialBlockStore.shared.block(' || no "Block goes through SocialBlockStore"
 grep -q 'rest/v1/blocks' Backroom/Backend/Create/CreateService+Social.swift || no "a block is a row in the server's blocks table"
 grep -q 'rest/v1/rpc/blocked_people' Backroom/Backend/Create/CreateService+Social.swift || no "the Unblock list reads rpc/blocked_people"
-grep -q 'NavigationLink { SocialBlockedPage() }' Backroom/Views/Social/SocialSettings.swift || no "Settings › Social lists blocked people to unblock"
+grep -q 'PageLink { SocialBlockedPage() }' Backroom/Views/Social/SocialSettings.swift || no "Settings › Social lists blocked people to unblock"
 grep -q 'store.unblock(person)' Backroom/Views/Social/SocialBlocks.swift || no "the Blocked page unblocks"
 
 grep -q '!reports.hides(person) && !blocks.hides(person)' Backroom/Views/Social/SocialView.swift || no "Social hides blocked people like reported ones"

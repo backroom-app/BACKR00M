@@ -17,3 +17,11 @@ Writer: chrome. Manager session: session_017c3W6sNFaCHC3JTbrvgDv9. Base: origin/
 
 ## Earlier round
 - docs/HANDOFF-2026-12-15-fix-chrome.md (claude/fix-chrome).
+
+## Music bar on pushed pages (done Dec 16, 4401391 test, 3114560 fix; not compiled)
+- Before: only HistoryMapView hid the tab bar; every other push kept the tab bar, so the music bar stayed above it.
+- After: every push goes through Views/Shared/PushedPage.swift (`PageLink`, `.pageDestination(isPresented:/item:/for:)`, `PushedPage.prepare(host)` before the album zoom's `pushViewController`), which hides the tab bar like a UIKit push. The vendored LNPopup (`_ln_hideLogicWithTransition`, transition 1 = push) settles the bar into the tab bar's spot alongside the push and back, interactive swipe included. Accessories ride the lane already.
+- Gate: scripts/tests/one-pushed-page.test.sh (guard in its folder): no raw NavigationLink (value links allowed), .navigationDestination, bare pushViewController / setViewControllers, or `for: .tabBar` outside PushedPage.swift.
+- Not covered: Search (a full-screen cover over everything, not a push); Now Playing and its sheets.
+- Unknown until the phone: that SwiftUI's `.toolbar(.hidden, for: .tabBar)` on iOS 26 runs through UIKit's push hide (so LNPopup moves the bar with the page). If the bar jumps instead, set `hidesBottomBarWhenPushed` on SwiftUI's hosting controllers through one probe in PushedPage.
+- Pre-existing gate failures from build-dec14 (same on the base): library-load-off-main, tests-leave-app-tree-alone.

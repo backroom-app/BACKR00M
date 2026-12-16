@@ -4,15 +4,6 @@ Every Debug-only picker, toggle or launch switch that shows the owner more than 
 
 ## Picks (one of several looks or behaviors)
 
-### Picture edge: `EdgeGlassPick.swift`
-
-Settings › Debug › Picture edge swaps the rim over every picture for one of five Liquid Glass rims (owner, Dec 16; CLAUDE.md's picture row says "temporary until the owner picks"). Release always draws `GlassRim`'s stock rim (1, "Clear glass, ring up to 2 pt").
-
-Once the owner picks:
-- If 1 (today): delete `Backroom/Debug/EdgeGlassPick.swift`, the `EdgeGlassSections()` line in `Backroom/Views/Settings/BackendSettingsView.swift`, and the `#if DEBUG EdgeGlassPickRim(...) #else ... #endif` in `GlassRim` (`Backroom/Views/Shared/ArtworkView.swift`), keeping the `#else` body.
-- If 2-5: move that rim's drawing from `EdgeGlassPickRim` into `GlassRim` as its only body, then the same deletes. Update `scripts/tests/one-picture.test.sh` if it pins the rim's shape, and `Design.Shared.pictureGlassRim` if the width changes (3 is 3 pt).
-- Both: drop "temporary until the owner picks (Dec 16): Debug builds let Settings › Debug › Picture edge ..." from the picture row of CLAUDE.md. The saved key `amr.debug.pictureEdge` in settings.json can stay (nothing reads it).
-
 ### Whole Note loading ring: `NoteRingSections.swift`
 
 Settings › Debug › Loading ring shows the ring that morphs into a whole note, and its switch (Whole Note Loading Ring, key `AMRWholeNoteLoadingRing`) turns every loading ring into it, in Debug only (TODO, "Whole note loading ring", Dec 16).

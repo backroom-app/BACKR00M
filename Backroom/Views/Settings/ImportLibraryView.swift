@@ -18,7 +18,7 @@ struct ImportLibraryView: View {
             ImportStatusSections()
             Section {
                 ForEach(ImportService.allCases) { service in
-                    NavigationLink { ImportServiceView(service: service) } label: {
+                    PageLink { ImportServiceView(service: service) } label: {
                         Label {
                             Text(service.rawValue)
                         } icon: {

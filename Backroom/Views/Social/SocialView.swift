@@ -143,7 +143,7 @@ struct SocialRouteDestination: ViewModifier {
     @ObservedObject private var route = SocialRoute.shared
 
     func body(content: Content) -> some View {
-        content.navigationDestination(item: $route.page) { SocialPageHost(page: $0) }
+        content.pageDestination(item: $route.page) { SocialPageHost(page: $0) }
     }
 }
 

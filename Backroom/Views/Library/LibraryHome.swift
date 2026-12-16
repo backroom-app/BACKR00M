@@ -20,7 +20,7 @@ struct LibrarySectionHeader<Destination: View>: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
             if let destination {
-                NavigationLink { destination() } label: { titleText }
+                PageLink { destination() } label: { titleText }
                     .buttonStyle(.plain)
             } else {
                 titleText
@@ -31,7 +31,7 @@ struct LibrarySectionHeader<Destination: View>: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel("New Playlist")
             } else if let destination {
-                NavigationLink { destination() } label: { glyph("chevron.right") }
+                PageLink { destination() } label: { glyph("chevron.right") }
                     .buttonStyle(.plain)
                     .accessibilityLabel("See All")
             }
@@ -230,7 +230,7 @@ struct LibraryHome: View {
     }
 
     private func playlistLink(_ id: String, side: CGFloat, titleOnly: Bool = false) -> some View {
-        NavigationLink { PlaylistDetailView(playlistID: UUID(uuidString: id) ?? UUID()) } label: {
+        PageLink { PlaylistDetailView(playlistID: UUID(uuidString: id) ?? UUID()) } label: {
             LibraryPlaylistTile(id: id, side: side, titleOnly: titleOnly)
         }
         .buttonStyle(.plain)
@@ -239,7 +239,7 @@ struct LibraryHome: View {
     }
 
     private func artistLink(_ name: String, side: CGFloat) -> some View {
-        NavigationLink { ArtistPageView(name: name) } label: {
+        PageLink { ArtistPageView(name: name) } label: {
             ArtistPhotoView(name: name, size: side)
                 .accessibilityLabel(name)
         }
@@ -269,7 +269,7 @@ struct LibraryHome: View {
     }
 
     private func favoritesLink(side: CGFloat) -> some View {
-        NavigationLink { FavoritesView() } label: {
+        PageLink { FavoritesView() } label: {
             LibraryFavoritesTile(side: side)
         }
         .buttonStyle(.plain)
@@ -371,7 +371,7 @@ struct PinnedTile: View {
             .onTapGesture { tapped() }
             .contextMenu { menu }
             .plainMenuTint()
-            .navigationDestination(isPresented: $opened) { destination }
+            .pageDestination(isPresented: $opened) { destination }
     }
 
     @ViewBuilder

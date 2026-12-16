@@ -49,7 +49,7 @@ struct LibraryChangesView: View {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 12) {
                             ForEach(deleted) { tombstone in
-                                NavigationLink {
+                                PageLink {
                                     PlaylistHistoryView(playlistID: tombstone.playlistID)
                                 } label: {
                                     deletedCard(tombstone)
@@ -67,7 +67,7 @@ struct LibraryChangesView: View {
             ForEach(groups ?? [], id: \.day) { group in
                 Section(HistoryText.day(group.day)) {
                     ForEach(group.changes) { change in
-                        NavigationLink {
+                        PageLink {
                             LibraryChangeDetailView(operationID: change.id)
                         } label: {
                             changeRow(change)
@@ -269,7 +269,7 @@ struct LibraryChangeDetailView: View {
                             .foregroundStyle(.secondary)
                     }
                     if let target = operation.undoes, let original = history.ledger.operation(target) {
-                        NavigationLink("Undid: \(OperationText.describe(original))") {
+                        PageLink("Undid: \(OperationText.describe(original))") {
                             LibraryChangeDetailView(operationID: target)
                         }
                     }
@@ -309,7 +309,7 @@ struct LibraryChangeDetailView: View {
                 }
             }
         }
-        .navigationDestination(item: $historyOf) { PlaylistHistoryView(playlistID: $0) }
+        .pageDestination(item: $historyOf) { PlaylistHistoryView(playlistID: $0) }
         .overlay {
             if operation == nil, searched {
                 ContentUnavailableView("Change Unavailable", icon: "exclamationmark.triangle",

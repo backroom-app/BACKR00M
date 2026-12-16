@@ -50,23 +50,22 @@ struct BackendSettingsView: View {
                 }
                 if shows("Credentials") { settingsPage("Credentials", icon: "key.fill") { lastFMSection; spotifySection } }
                 if shows("General") { settingsPage("General", icon: "paintpalette.fill") { modSettingsSection; appearanceSection } }
-                if shows("Modules") { NavigationLink { ModulesScreen() } label: { settingsTile("Modules", icon: "puzzlepiece.extension.fill") } }
+                if shows("Modules") { PageLink { ModulesScreen() } label: { settingsTile("Modules", icon: "puzzlepiece.extension.fill") } }
                 #if DEBUG
                 if shows("Social") { settingsPage("Social", icon: "person.2.fill") { SocialSettingsSections() } }
                 if shows("Debug") {
                     settingsPage("Debug", icon: "timer") {
                         FreezeLogSections()
                         ScreenPictureSections()
-                        EdgeGlassSections()
                         NoteRingSections()
                     }
                 }
-                if shows("Corners") { NavigationLink { CornersView() } label: { settingsTile("Corners", icon: "square.on.square") } }
+                if shows("Corners") { PageLink { CornersView() } label: { settingsTile("Corners", icon: "square.on.square") } }
                 #endif
             }
             Section {
-                if shows("Changelog") { NavigationLink { RoadmapView() } label: { settingsTile("Changelog", icon: "list.bullet.rectangle.fill") } }
-                if shows("Legal") { NavigationLink { LegalListView() } label: { settingsTile("Legal", icon: "doc.text.fill") } }
+                if shows("Changelog") { PageLink { RoadmapView() } label: { settingsTile("Changelog", icon: "list.bullet.rectangle.fill") } }
+                if shows("Legal") { PageLink { LegalListView() } label: { settingsTile("Legal", icon: "doc.text.fill") } }
                 if shows("Suggest a feature/change"), let url = URL(string: "mailto:support@joinbackroom.app?subject=Feedback") {
                     Link(destination: url) { settingsTile("Suggest a feature/change", icon: "envelope.fill") }
                 }
@@ -215,7 +214,7 @@ struct BackendSettingsView: View {
                 .pickerStyle(.segmented)
                 settingDescription("Each day's path on the map takes the color of its most-listened artist or album.")
             }
-            NavigationLink {
+            PageLink {
                 NetworkActivityView()
             } label: {
                 LabeledContent("Network Activity",
@@ -252,7 +251,7 @@ struct BackendSettingsView: View {
     }
 
     private func settingsPage<Content: View>(_ title: String, icon: String, @ViewBuilder content: @escaping () -> Content) -> some View {
-        NavigationLink {
+        PageLink {
             Form { content() }
                 .listBoxGap()
                 .navigationTitle(title)

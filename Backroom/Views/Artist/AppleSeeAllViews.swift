@@ -41,7 +41,7 @@ struct TopSongsSeeAllView: View {
         .navigationTitle(artistName)
         .navigationBarTitleDisplayMode(.inline)
         .hidesToolbarBackground()
-        .navigationDestination(item: $openAlbum) { OnlineAlbumVersionsPage(album: $0) }
+        .pageDestination(item: $openAlbum) { OnlineAlbumVersionsPage(album: $0) }
     }
 
     /// The rail's row, at the full width a list gives it: 48 art on a 56 pitch,

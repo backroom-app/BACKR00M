@@ -14,14 +14,10 @@ struct GlassRim: View {
     var side: CGFloat = .infinity
 
     var body: some View {
-        stock
-    }
-
-    @ViewBuilder var stock: some View {
         let width = Picture.rim(side, base: Design.Shared.pictureGlassRim)
         if width > 0 {
             Color.clear
-                .glassEffect(.clear, in: RoundedRectangle(cornerRadius: corner, style: .continuous))
+                .glassEffect(.clear.tint(.white.opacity(Design.Shared.pictureGlassRimWhite)), in: RoundedRectangle(cornerRadius: corner, style: .continuous))
                 .mask { GlassRimRing(corner: corner, width: width).fill(style: FillStyle(eoFill: true)) }
                 .allowsHitTesting(false)
         }

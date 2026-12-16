@@ -22,7 +22,7 @@ struct DirectoryListingView: View {
             if !subdirectories.isEmpty {
                 Section("Folders") {
                     ForEach(subdirectories, id: \.path) { folderURL in
-                        NavigationLink {
+                        PageLink {
                             DirectoryListingView(directoryURL: folderURL, isRoot: false)
                         } label: {
                             HStack(spacing: Design.Space.l) {

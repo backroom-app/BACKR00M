@@ -30,8 +30,8 @@ if [[ -f $shared ]]; then
   [[ $pic == *glassEffect* || $pic == *'.background'* ]] && why+=("no glass on the image itself and nothing behind it")
   [[ $pic == *'.overlay { GlassRim(corner: Picture.corner(side, fit), side: min(width, height)) }'* ]] || why+=(".picture(width:height:) lays GlassRim over the picture's edge, told the picture's side")
   [[ $rim == *'Picture.rim(side, base: Design.Shared.pictureGlassRim)'* && $rim == *'GlassRimRing(corner: corner, width: width)'* ]] || why+=("GlassRim's ring width comes from Picture.rim, so small art gets a thin rim or none (owner, Dec 16: far too thick on a playlist's row art)")
-  [[ $rim == *'.glassEffect(.clear, in: RoundedRectangle(cornerRadius: corner, style: .continuous))'* && $rim == *'.mask { GlassRimRing('* ]] || why+=("GlassRim is the stock clear glass masked to a rim (GlassRimRing), so the image stays sharp")
-  print -r -- "$rim" | grep -qE 'stroke|Gradient|border|shadow|tint' && why+=("no drawn line, shadow or tint on the rim")
+  [[ $rim == *'.glassEffect(.clear.tint(.white.opacity(Design.Shared.pictureGlassRimWhite)), in: RoundedRectangle(cornerRadius: corner, style: .continuous))'* && $rim == *'.mask { GlassRimRing('* ]] || why+=("GlassRim is the stock clear glass tinted white (owner, Dec 16: more white on the edge, less reflection) masked to a rim (GlassRimRing), so the image stays sharp")
+  print -r -- "$rim" | grep -qE 'stroke|Gradient|border|shadow' && why+=("no drawn line or shadow on the rim")
   (( ${#why} )) && current=$(print -r -- "$current"; print -r -- "$shared	picture glass	every picture is sharp with Apple's own Liquid Glass rim over its edge, like the cards in the owner's Dec 15 screenshot: no glass over the whole image, no shadow plate, no drawn line: ${(j:; :)why}")
 fi
 if [[ "$mode" == write ]]; then
