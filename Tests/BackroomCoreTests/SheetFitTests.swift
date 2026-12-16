@@ -80,6 +80,22 @@ struct SheetFitTests {
         #expect(card.heights == .fits(180), "a sheet that now fills its room with no list keeps its height")
     }
 
+    @Test func aSheetThatFillsItsRoomKeepsHalfAndFull() {
+        var page = SheetFit.Fitter()
+        page.own(426, screen: screen)
+        page.room(426, screen: screen)
+        #expect(page.heights == .measuring, "a page that fills whatever room it gets (Create's sign-in) keeps half and full")
+        page.own(600, screen: screen)
+        #expect(page.heights == .measuring, "dragged toward full, the page grows a beat before its room is measured: it keeps half and full, never one height mid-drag (owner, Dec 16: janky, and can't go back to half)")
+        page.room(600, screen: screen)
+        page.own(300, screen: screen)
+        #expect(page.heights == .measuring, "the keyboard shrinking the page a beat before its room keeps half and full")
+        page.room(300, screen: screen)
+        #expect(page.heights == .measuring, "once both are measured again it still keeps half and full")
+        page.list(300, screen: screen)
+        #expect(page.heights == .fits(300), "a list that reports its height later still fits the sheet to it")
+    }
+
     @Test func aListAndItsReplyBarFitTogether() {
         var replied = SheetFit.Fitter()
         replied.footer(.measured(80), screen: screen)
