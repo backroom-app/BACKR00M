@@ -237,19 +237,19 @@ Names declared here that other types declare too. Check whether one of them alre
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:59`
 - LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
 - MapTop: `Core/History/MapDays.swift:9`
-- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:524`
+- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:535`
 - PlayArt.Cover: `Core/History/PlayArt.swift:19`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:120`
 - SocialSentSongCard: `Views/Social/SongShareSheet.swift:263`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:41`, `Core/Create/SocialSongFind.swift:76`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:23`
-- Song: `Backend/Models/Models.swift:64`
+- Song: `Backend/Models/Models.swift:65`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:218`
 - SongShareSheet: `Views/Social/SongShareSheet.swift:6`
 - Toast: `Views/Shared/Toast.swift:26`
 - TrackerSongs: `Views/Trackers/TrackerSongs.swift:10`
-- UpNextRow: `Views/NowPlaying/UpNextList.swift:227`
+- UpNextRow: `Views/NowPlaying/UpNextList.swift:238`
 - WeeklyRecapData.Track: `Core/Stats/WeeklyRecapData.swift:14`
 
 ### latest (5 types)
@@ -288,7 +288,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### rowID (2 types)
 
-- Song: `Backend/Models/Models.swift:63`
+- Song: `Backend/Models/Models.swift:64`
 - TrackerSongs: `Views/Trackers/TrackerSongs.swift:26`
 
 ### rows (22 types)
@@ -299,7 +299,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkStore.ArtworkCandidate: `Backend/Artwork/ArtworkStore.swift:20`
 - ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:399`
 - ArtworkStore.CoverHolders: `Backend/Artwork/ArtworkStore.swift:473`
-- CacheBook: `Backend/Support/WorkActivity.swift:233`
+- CacheBook: `Backend/Support/WorkActivity.swift:185`
 - CatalogMerge.Merged: `Backend/Search/CatalogMerge.swift:5`
 - CatalogRegroup: `Views/Trackers/ArtistCatalogRegroup.swift:34`
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:14`
@@ -312,11 +312,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SchoolFinder: `Views/Social/SocialSchoolSearch.swift:7`
 - SchoolSearch: `Core/Models/SchoolSearch.swift:23`
 - SearchService: `Backend/Search/SearchService.swift:28`
-- Song: `Backend/Models/Models.swift:66`
+- Song: `Backend/Models/Models.swift:67`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:41`
 - TrackNavMenuRows: `Views/MCUIHost/BackroomAccessories.swift:5`
 
-### track (17 types)
+### track (18 types)
 
 - ArtistCatalogView.CatalogRow: `Views/Trackers/ArtistCatalogView.swift:73`
 - AttachLyricsSheet: `Views/Lyrics/AttachLyricsSheet.swift:9`
@@ -334,6 +334,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScrobbleItem: `Core/Models/MusicModels.swift:182`
 - SearchView.LyricHit: `Views/Search/SearchView+Lyrics.swift:7`
 - SongStats: `Core/Stats/PlayStats.swift:62`
+- TrackJumpPage: `Views/NowPlaying/TrackDestination.swift:83`
 - VitrineNowPlayingHost: `Vitrine/VitrineNowPlayingAdapter.swift:74`
 
 ### versionGroups (2 types)

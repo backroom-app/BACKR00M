@@ -151,17 +151,17 @@ Names declared here that other types declare too. Check whether one of them alre
 ### download (6 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:59`
-- ExportifyWebView.Catcher: `Views/Settings/ExportifyImportView.swift:270`, `Views/Settings/ExportifyImportView.swift:289`
+- ExportifyWebView.Catcher: `Views/Settings/ExportifyImportView.swift:271`, `Views/Settings/ExportifyImportView.swift:290`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:318`
 - RangedDownload: `Backend/Playback/RangedDownload.swift:72`
-- RoadPacks: `Backend/History/RoadPacks.swift:73`
+- RoadPacks: `Backend/History/RoadPacks.swift:90`
 - SongShown: `Core/SongState/SongState.swift:43`
 
 ### favorites (7 types)
 
 - LibraryHomeShelves: `Core/Library/LibraryPinList.swift:105`
 - LibraryState: `Backend/State/LibraryState.swift:240`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:540`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:549`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:13`
 - SocialProfile: `Views/Social/SocialSample.swift:138`
 - SongShown.State: `Core/SongState/SongState.swift:23`

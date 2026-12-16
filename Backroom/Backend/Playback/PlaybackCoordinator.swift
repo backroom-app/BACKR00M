@@ -96,6 +96,7 @@ final class PlaybackCoordinator: ObservableObject {
     static let sessionCap = 60
     @Published var queue: [MediaItem] = []
     @Published var queuePosition = 0
+    var swipeChain = PlayNextChain()
 
     let scrobbles: ScrobbleService
     private let playHistory = PlayHistoryStore.shared

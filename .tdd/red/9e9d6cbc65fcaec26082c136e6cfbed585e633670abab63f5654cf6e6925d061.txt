@@ -1,0 +1,12 @@
+test: scripts/tests/module-download-own-session.test.sh
+time: 2026-12-16T08:14:56Z
+tree: 4defd053f40f62721cbe434bf02b9cc4ebe2ae3b
+exit: 1
+failure:
+FAIL module code is downloaded through URLSession.shared: it shares the app's cookies and cache, so an old cached copy of a module can be installed; use ModuleRegistry.scriptSession
+FAIL module code is not downloaded through ModuleRegistry.scriptSession
+FAIL a module file of any size is read into memory and run: refuse one over ModuleMoves.longestScript
+FAIL scriptSession lacks URLSessionConfiguration.ephemeral
+FAIL scriptSession lacks urlCache = nil
+FAIL scriptSession lacks httpCookieStorage = nil
+FAIL scriptSession lacks reloadIgnoringLocalAndRemoteCacheData

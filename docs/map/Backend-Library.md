@@ -1,8 +1,8 @@
 # Backend-Library
 
-Folder `Backroom/Backend/Library`: 16 files, 35 types, 341 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Library`: 17 files, 36 types, 344 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Library (33), Backend-SavedData (14), Backend-State (12), Backend-Work (11), Backend-Artwork (8), Core-Downloads (8), Core-Models (8), Core-Stats (7), Backend-Albums (6), Backend-Downloads (6), Backend-Playback (5), Core-Albums (5), Core-Shared (5), Backend-Settings (4), Core-History (4), Core-Search (4), Debug (4), Backend-Store (3), Backend-Support (3), Views-Shared (3), Backend-Modules (2), App (1), Backend-Clean (1), Backend-Duplicates (1), Backend-History (1), Backend-Lyrics (1), Backend-Search (1), Core-AudioFiles (1), Core-Tracker (1), Views-Settings (1), Views-Trackers (1).
+Uses types from: Core-Library (33), Backend-SavedData (14), Backend-State (12), Backend-Work (11), Core-Downloads (10), Backend-Artwork (8), Core-Models (8), Core-Stats (7), Backend-Albums (6), Backend-Downloads (6), Backend-Playback (5), Core-Albums (5), Core-Shared (5), Backend-Settings (4), Backend-Support (4), Core-History (4), Core-Search (4), Debug (4), Backend-Store (3), Views-Shared (3), Backend-Modules (2), App (1), Backend-Clean (1), Backend-Duplicates (1), Backend-History (1), Backend-Lyrics (1), Backend-Search (1), Core-AudioFiles (1), Core-Tracker (1), Views-Settings (1), Views-Trackers (1).
 
 Its types are used from: Backend-State (27), Views-Album (18), Backend-Artwork (8), Backend-Downloads (8), Views-Library (7), Backend-History (6), Backend-Albums (4), Backend-Search (4), Backend-Support (4), Backend-Playback (3), Debug (3), Views-NowPlaying (3), Views-Settings (3), Backend-Clean (2), Backend-Create (2), Backend-SavedData (2), Views-Artist (2), Views-QueueTab (2), Views-Search (2), App (1), Backend-Duplicates (1), Backend-Lyrics (1), Backend-Models (1), Backend-Store (1), Views-History (1), Views-Social (1), Views-Stats (1).
 
@@ -10,6 +10,7 @@ Its types are used from: Backend-State (27), Views-Album (18), Backend-Artwork (
 
 - `Backend/Library/CoverColors.swift`: CoverColors, CoverColorsVersion
 - `Backend/Library/DatabaseStore.swift`: DatabaseStore, DatabaseStore.MergeMember, DatabaseStore.MergeRecord, DatabaseStore.StoredEntry, DatabaseStore.TagOverride, MediaItem (extension)
+- `Backend/Library/DownloadHostGate.swift`: DownloadHostGate
 - `Backend/Library/FavoritesStore.swift`: FavoritesFile (extension), FavoritesStore
 - `Backend/Library/LibraryAlbumIndex.swift`: LibraryAlbumIndex
 - `Backend/Library/LibraryDisk.swift`: LibraryFiles (extension)
@@ -33,7 +34,7 @@ Declared: `Backend/Library/OfflineDownloadManager.swift:5`
 
 Used by: no other file.
 
-Uses: AlbumDownloads, AlbumEditionKey, AutoLibraryDownloader, CacheMisses, Covers, DatabaseStore, DatabaseStore.StoredEntry, DatabaseStore.TagOverride, DownloadDestination, DownloadFailure, DownloadNames, DownloadPlan, DownloadReuse, DownloadedVideos, FavoriteMove, FileDefaults, HostedSheet, LibraryState, LibraryTwin, LocalAlbum, Locked, LyricsService, MediaItem, MediaLibrary, ModSettings, ModuleRegistry, ModuleRoles, ModulesView, MusicBackend, NetworkPath, OfflineDownloadManager, OfflineDownloadManager.DownloadBatchWrites, OfflineDownloadManager.DownloadBatchWrites.PendingRepair, OfflineDownloadManager.JobProgress, OfflineDownloadManager.PendingBatch, PreloadStore, RangedDownload, SameRecording, SavedFile, SavedMoveLog, StreamAssetLoader, Toast, Toast.Action, TouchLog, TrackerTakes, Work
+Uses: Activity, AlbumDownloads, AlbumEditionKey, AutoLibraryDownloader, CacheMisses, Covers, DatabaseStore, DatabaseStore.StoredEntry, DatabaseStore.TagOverride, DownloadDestination, DownloadFailure, DownloadHostGate, DownloadLanes, DownloadNames, DownloadPlan, DownloadReuse, DownloadedVideos, FavoriteMove, FileDefaults, HostedSheet, LibraryState, LibraryTwin, LocalAlbum, Locked, LyricsService, MediaItem, MediaLibrary, ModSettings, ModuleRegistry, ModuleRoles, ModulesView, MusicBackend, NetworkPath, OfflineDownloadManager, OfflineDownloadManager.DownloadBatchWrites, OfflineDownloadManager.DownloadBatchWrites.PendingRepair, OfflineDownloadManager.JobProgress, OfflineDownloadManager.PendingBatch, PreloadStore, RangedDownload, SameRecording, SavedFile, SavedMoveLog, StreamAssetLoader, Toast, Toast.Action, TouchLog, TrackerTakes, Work
 
 - `mutating func set(_ line: String?, for batch: UUID)` (Backend/Library/OfflineDownloadManager.swift:9)
 - `var shown: String?` (Backend/Library/OfflineDownloadManager.swift:15)
@@ -188,9 +189,21 @@ Declared: `Backend/Library/OfflineDownloadManager.swift:18`
 
 Used by 1 files: `Backend/Downloads/Downloads.swift` 1
 
-Uses: AlbumDownloads, AlbumEditionKey, AutoLibraryDownloader, BatchStatusLines, CacheMisses, Covers, DatabaseStore, DatabaseStore.StoredEntry, DatabaseStore.TagOverride, DownloadFailure, DownloadNames, DownloadPlan, DownloadReuse, DownloadedVideos, FavoriteMove, FileDefaults, HostedSheet, LibraryState, LibraryTwin, LocalAlbum, Locked, LyricsService, MediaItem, MediaLibrary, ModSettings, ModuleRegistry, ModuleRoles, ModulesView, MusicBackend, NetworkPath, OfflineDownloadManager, OfflineDownloadManager.DownloadBatchWrites, OfflineDownloadManager.DownloadBatchWrites.PendingRepair, OfflineDownloadManager.JobProgress, OfflineDownloadManager.PendingBatch, PreloadStore, RangedDownload, SameRecording, SavedFile, SavedMoveLog, StreamAssetLoader, Toast, Toast.Action, TouchLog, TrackerTakes, Work
+Uses: Activity, AlbumDownloads, AlbumEditionKey, AutoLibraryDownloader, BatchStatusLines, CacheMisses, Covers, DatabaseStore, DatabaseStore.StoredEntry, DatabaseStore.TagOverride, DownloadFailure, DownloadHostGate, DownloadLanes, DownloadNames, DownloadPlan, DownloadReuse, DownloadedVideos, FavoriteMove, FileDefaults, HostedSheet, LibraryState, LibraryTwin, LocalAlbum, Locked, LyricsService, MediaItem, MediaLibrary, ModSettings, ModuleRegistry, ModuleRoles, ModulesView, MusicBackend, NetworkPath, OfflineDownloadManager, OfflineDownloadManager.DownloadBatchWrites, OfflineDownloadManager.DownloadBatchWrites.PendingRepair, OfflineDownloadManager.JobProgress, OfflineDownloadManager.PendingBatch, PreloadStore, RangedDownload, SameRecording, SavedFile, SavedMoveLog, StreamAssetLoader, Toast, Toast.Action, TouchLog, TrackerTakes, Work
 
 Cases: library, favorites
+
+### DownloadHostGate (class)
+
+Declared: `Backend/Library/DownloadHostGate.swift:4`
+
+Used by 1 files: `Backend/Library/OfflineDownloadManager.swift` 2
+
+Uses: DownloadLanes
+
+- `init(limit: Int)` (Backend/Library/DownloadHostGate.swift:9)
+- `func enter(_ host: String?) async` (Backend/Library/DownloadHostGate.swift:13)
+- `func leave(_ host: String?)` (Backend/Library/DownloadHostGate.swift:22)
 
 ### FavoritesStore (class)
 
@@ -374,7 +387,7 @@ Uses: CatalogRegroup.Output, LibraryHit, LocalAlbum, LocalSearchIndex, MediaItem
 
 Declared: `Backend/Library/MediaLibrary.swift:4`; extended: `Backend/Models/SourceState.swift:28`
 
-Used by 39 files: `App/ContentView.swift` 1, `Backend/Albums/AlbumMergeSuggestions.swift` 3, `Backend/Albums/AlbumVersions.swift` 24, `Backend/Artwork/Covers.swift` 1, `Backend/Library/DatabaseStore.swift` 1, `Backend/Library/LibraryAlbumIndex.swift` 16, `Backend/Library/LibraryFirstScreen.swift` 7, `Backend/Library/LocalSearchIndex.swift` 10, `Backend/Library/OfflineDownloadManager.swift` 1, `Backend/Search/AlbumFactsStore.swift` 3, `Backend/State/LibraryArtistIndex.swift` 3, `Backend/State/LibraryChange.swift` 1, `Backend/State/LibraryFiles.swift` 6, `Backend/State/LibraryState.swift` 18, `Backend/State/LibraryStateAlbums.swift` 2, `Backend/State/LibraryStateFiles.swift` 1, `Backend/State/LibraryStateLists.swift` 4, `Debug/CornersView.swift` 2, `Debug/LaunchHooks.swift` 1, `Views/Album/AlbumActionMenu.swift` 9, `Views/Album/AlbumEditOpen.swift` 1, `Views/Album/AlbumEditPanel.swift` 4, `Views/Album/AlbumMergerView.swift` 6, `Views/Album/AlbumZoomPush.swift` 7, `Views/Album/LocalAlbumView.swift` 19, `Views/Album/OnlineAlbumView.swift` 2, `Views/Album/TagEditorPopoverView.swift` 1, `Views/Artist/LocalArtistSections.swift` 1, `Views/Artist/OnlineArtistView.swift` 1, `Views/Library/LibraryHome.swift` 8, `Views/Library/LibraryListsView.swift` 4, `Views/Library/LibraryView.swift` 1, `Views/Library/LocalArtistCatalogView.swift` 2, `Views/Library/PinHistoryView.swift` 1, `Views/NowPlaying/TrackDestination.swift` 1, `Views/QueueTab/QueueFileRows.swift` 2, `Views/Search/SearchView+Library.swift` 1, `Views/Search/SearchView.swift` 1, `Views/Stats/RadioView.swift` 3
+Used by 39 files: `App/ContentView.swift` 1, `Backend/Albums/AlbumMergeSuggestions.swift` 3, `Backend/Albums/AlbumVersions.swift` 30, `Backend/Artwork/Covers.swift` 1, `Backend/Library/DatabaseStore.swift` 1, `Backend/Library/LibraryAlbumIndex.swift` 16, `Backend/Library/LibraryFirstScreen.swift` 7, `Backend/Library/LocalSearchIndex.swift` 10, `Backend/Library/OfflineDownloadManager.swift` 1, `Backend/Search/AlbumFactsStore.swift` 3, `Backend/State/LibraryArtistIndex.swift` 3, `Backend/State/LibraryChange.swift` 1, `Backend/State/LibraryFiles.swift` 6, `Backend/State/LibraryState.swift` 18, `Backend/State/LibraryStateAlbums.swift` 2, `Backend/State/LibraryStateFiles.swift` 1, `Backend/State/LibraryStateLists.swift` 4, `Debug/CornersView.swift` 2, `Debug/LaunchHooks.swift` 1, `Views/Album/AlbumActionMenu.swift` 9, `Views/Album/AlbumEditOpen.swift` 1, `Views/Album/AlbumEditPanel.swift` 4, `Views/Album/AlbumMergerView.swift` 6, `Views/Album/AlbumZoomPush.swift` 7, `Views/Album/LocalAlbumView.swift` 20, `Views/Album/OnlineAlbumView.swift` 2, `Views/Album/TagEditorPopoverView.swift` 1, `Views/Artist/LocalArtistSections.swift` 1, `Views/Artist/OnlineArtistView.swift` 1, `Views/Library/LibraryHome.swift` 8, `Views/Library/LibraryListsView.swift` 4, `Views/Library/LibraryView.swift` 1, `Views/Library/LocalArtistCatalogView.swift` 2, `Views/Library/PinHistoryView.swift` 1, `Views/NowPlaying/TrackDestination.swift` 1, `Views/QueueTab/QueueFileRows.swift` 2, `Views/Search/SearchView+Library.swift` 1, `Views/Search/SearchView.swift` 1, `Views/Stats/RadioView.swift` 3
 
 Uses: Activity, AlbumDownloads, AlbumEditions, AlbumOrder, AlbumQualityScanner, AlbumVersions, ArtistCredits, CatalogMerge, Covers, DatabaseStore, DatabaseStore.TagOverride, DownloadNames, DownloadedVideos, FirstScan, LaunchProbe, LibraryAlbumIndex, LibraryFirstScreen, LibraryLists, LibraryScanner, LibraryState, Locked, MediaItem, MediaLibrary, MediaLibrary.DuplicateCandidates, Notice, SameRecording, SameRecordings, ScanProgressList, ScanQueue, SourceState, TagOverrideMatch, TouchLog, TrackOrder, VersionDuplicates, Work
 
@@ -492,7 +505,7 @@ Declared: `Backend/Library/OfflineDownloadManager.swift:24`
 
 Used by 11 files: `Backend/Clean/CleanPipeline.swift` 1, `Backend/Downloads/AutoLibraryDownloader.swift` 4, `Backend/Downloads/Downloads.swift` 28, `Backend/Downloads/OwnCopies.swift` 6, `Backend/Library/FavoritesStore.swift` 1, `Backend/Library/LibraryDisk.swift` 2, `Backend/Playback/PlaybackCoordinator+MissingTracks.swift` 2, `Backend/State/LibraryFiles.swift` 1, `Backend/State/LibraryMirrors.swift` 1, `Backend/State/LibraryState.swift` 1, `Backend/State/LibraryStateFiles.swift` 4
 
-Uses: AlbumDownloads, AlbumEditionKey, AutoLibraryDownloader, BatchStatusLines, CacheMisses, Covers, DatabaseStore, DatabaseStore.StoredEntry, DatabaseStore.TagOverride, DownloadDestination, DownloadFailure, DownloadNames, DownloadPlan, DownloadReuse, DownloadedVideos, FavoriteMove, FileDefaults, HostedSheet, LibraryState, LibraryTwin, LocalAlbum, Locked, LyricsService, MediaItem, MediaLibrary, ModSettings, ModuleRegistry, ModuleRoles, ModulesView, MusicBackend, NetworkPath, PreloadStore, RangedDownload, SameRecording, SavedFile, SavedMoveLog, StreamAssetLoader, Toast, Toast.Action, TouchLog, TrackerTakes, Work
+Uses: Activity, AlbumDownloads, AlbumEditionKey, AutoLibraryDownloader, BatchStatusLines, CacheMisses, Covers, DatabaseStore, DatabaseStore.StoredEntry, DatabaseStore.TagOverride, DownloadDestination, DownloadFailure, DownloadHostGate, DownloadLanes, DownloadNames, DownloadPlan, DownloadReuse, DownloadedVideos, FavoriteMove, FileDefaults, HostedSheet, LibraryState, LibraryTwin, LocalAlbum, Locked, LyricsService, MediaItem, MediaLibrary, ModSettings, ModuleRegistry, ModuleRoles, ModulesView, MusicBackend, NetworkPath, PreloadStore, RangedDownload, SameRecording, SavedFile, SavedMoveLog, StreamAssetLoader, Toast, Toast.Action, TouchLog, TrackerTakes, Work
 
 - `static let shared` (Backend/Library/OfflineDownloadManager.swift:25)
 - `private(set) var jobs: [String: JobProgress]` (Backend/Library/OfflineDownloadManager.swift:35)
@@ -520,47 +533,47 @@ Uses: AlbumDownloads, AlbumEditionKey, AutoLibraryDownloader, BatchStatusLines, 
 - `nonisolated static func reserveDownloadFile(_ url: URL) -> URL` (Backend/Library/OfflineDownloadManager.swift:299)
 - `nonisolated static func releaseDownloadFile(_ url: URL)` (Backend/Library/OfflineDownloadManager.swift:307)
 - `func download(_ item: MediaItem, to destination: DownloadDestination = .library, resolvedStreamURL: URL? = nil, refreshAfter: Bool = true, writes: DownloadBatchWrites? = nil) async -> URL?` (Backend/Library/OfflineDownloadManager.swift:318)
-- `nonisolated static func remainingBatch(_ saved: PendingBatch, failedIDs: Set<String>, online: Bool = true) -> PendingBatch?` (Backend/Library/OfflineDownloadManager.swift:545)
-- `nonisolated static func pendingBatches(file: SavedFile<[PendingBatch]> = pendingBatchesFile, defaults: FileDefaults = .shared) -> [PendingBatch]` (Backend/Library/OfflineDownloadManager.swift:556)
-- `nonisolated static func isRemovedFromLibrary(_ id: String) -> Bool` (Backend/Library/OfflineDownloadManager.swift:608)
-- `static func userAskedFor(ids: [String])` (Backend/Library/OfflineDownloadManager.swift:612)
-- `nonisolated static func cancelDownloads(ids: Set<String>)` (Backend/Library/OfflineDownloadManager.swift:617)
-- `func cancel(ids: Set<String>)` (Backend/Library/OfflineDownloadManager.swift:630)
-- `nonisolated static func uncancel(ids: [String])` (Backend/Library/OfflineDownloadManager.swift:637)
-- `nonisolated static func resumable(_ batches: [PendingBatch]) -> [PendingBatch]` (Backend/Library/OfflineDownloadManager.swift:647)
-- `func resumePendingBatches() async` (Backend/Library/OfflineDownloadManager.swift:653)
-- `static func discardAutomaticBatches()` (Backend/Library/OfflineDownloadManager.swift:677)
-- `func isDownloading(_ id: String) -> Bool` (Backend/Library/OfflineDownloadManager.swift:681)
-- `func downloadSong(_ item: MediaItem, to destination: DownloadDestination = .library, resolvedStreamURL: URL? = nil, resuming resumeID: UUID? = nil) async -> URL?` (Backend/Library/OfflineDownloadManager.swift:687)
-- `func downloadBatch(_ items: [MediaItem], resolvedURLs: [String: URL] = [:], label: String, refreshAfter: Bool = true, keepLatestOnly: Bool = true, resuming resumeID: UUID? = nil, automatic: Bool = false) async` (Backend/Library/OfflineDownloadManager.swift:706)
-- `nonisolated static func makeRepairedItem(savedURL: URL, cleanTitle: String, item: MediaItem, repairedAlbum: String?, repairedArt: URL?, existing: MediaItem?) -> (item: MediaItem, modified: TimeInterval)?` (Backend/Library/OfflineDownloadManager.swift:773)
-- `static func flushBatchWrites(repairs: [OfflineDownloadManager.DownloadBatchWrites.PendingRepair], retiredIDs: Set<String>, reapplyingTagEdits: Bool = false)` (Backend/Library/OfflineDownloadManager.swift:804)
-- `nonisolated static func applyingBatchWrites(to entries: [String: DatabaseStore.StoredEntry], repairs: [DownloadBatchWrites.PendingRepair], retiredIDs: Set<String>, overrides: [String: DatabaseStore.TagOverride]? = nil, isCancelled: (String) -> Bool) -> [String: DatabaseStore.StoredEntry]` (Backend/Library/OfflineDownloadManager.swift:821)
+- `nonisolated static func remainingBatch(_ saved: PendingBatch, failedIDs: Set<String>, online: Bool = true) -> PendingBatch?` (Backend/Library/OfflineDownloadManager.swift:554)
+- `nonisolated static func pendingBatches(file: SavedFile<[PendingBatch]> = pendingBatchesFile, defaults: FileDefaults = .shared) -> [PendingBatch]` (Backend/Library/OfflineDownloadManager.swift:565)
+- `nonisolated static func isRemovedFromLibrary(_ id: String) -> Bool` (Backend/Library/OfflineDownloadManager.swift:617)
+- `static func userAskedFor(ids: [String])` (Backend/Library/OfflineDownloadManager.swift:621)
+- `nonisolated static func cancelDownloads(ids: Set<String>)` (Backend/Library/OfflineDownloadManager.swift:626)
+- `func cancel(ids: Set<String>)` (Backend/Library/OfflineDownloadManager.swift:639)
+- `nonisolated static func uncancel(ids: [String])` (Backend/Library/OfflineDownloadManager.swift:646)
+- `nonisolated static func resumable(_ batches: [PendingBatch]) -> [PendingBatch]` (Backend/Library/OfflineDownloadManager.swift:656)
+- `func resumePendingBatches() async` (Backend/Library/OfflineDownloadManager.swift:662)
+- `static func discardAutomaticBatches()` (Backend/Library/OfflineDownloadManager.swift:686)
+- `func isDownloading(_ id: String) -> Bool` (Backend/Library/OfflineDownloadManager.swift:690)
+- `func downloadSong(_ item: MediaItem, to destination: DownloadDestination = .library, resolvedStreamURL: URL? = nil, resuming resumeID: UUID? = nil) async -> URL?` (Backend/Library/OfflineDownloadManager.swift:696)
+- `func downloadBatch(_ items: [MediaItem], resolvedURLs: [String: URL] = [:], label: String, refreshAfter: Bool = true, keepLatestOnly: Bool = true, resuming resumeID: UUID? = nil, automatic: Bool = false) async` (Backend/Library/OfflineDownloadManager.swift:715)
+- `nonisolated static func makeRepairedItem(savedURL: URL, cleanTitle: String, item: MediaItem, repairedAlbum: String?, repairedArt: URL?, existing: MediaItem?) -> (item: MediaItem, modified: TimeInterval)?` (Backend/Library/OfflineDownloadManager.swift:807)
+- `static func flushBatchWrites(repairs: [OfflineDownloadManager.DownloadBatchWrites.PendingRepair], retiredIDs: Set<String>, reapplyingTagEdits: Bool = false)` (Backend/Library/OfflineDownloadManager.swift:838)
+- `nonisolated static func applyingBatchWrites(to entries: [String: DatabaseStore.StoredEntry], repairs: [DownloadBatchWrites.PendingRepair], retiredIDs: Set<String>, overrides: [String: DatabaseStore.TagOverride]? = nil, isCancelled: (String) -> Bool) -> [String: DatabaseStore.StoredEntry]` (Backend/Library/OfflineDownloadManager.swift:855)
 
 ### OfflineDownloadManager.DownloadBatchWrites (class)
 
-Declared: `Backend/Library/OfflineDownloadManager.swift:520`
+Declared: `Backend/Library/OfflineDownloadManager.swift:531`
 
 Used by 2 files: `Backend/State/LibraryFiles.swift` 1, `Backend/State/LibraryState.swift` 1
 
-Uses: AlbumDownloads, AlbumEditionKey, AutoLibraryDownloader, BatchStatusLines, CacheMisses, Covers, DatabaseStore, DatabaseStore.StoredEntry, DatabaseStore.TagOverride, DownloadDestination, DownloadFailure, DownloadNames, DownloadPlan, DownloadReuse, DownloadedVideos, FavoriteMove, FileDefaults, HostedSheet, LibraryState, LibraryTwin, LocalAlbum, Locked, LyricsService, MediaItem, MediaLibrary, ModSettings, ModuleRegistry, ModuleRoles, ModulesView, MusicBackend, NetworkPath, OfflineDownloadManager.JobProgress, OfflineDownloadManager.PendingBatch, PreloadStore, RangedDownload, SameRecording, SavedFile, SavedMoveLog, StreamAssetLoader, Toast, Toast.Action, TouchLog, TrackerTakes, Work
+Uses: Activity, AlbumDownloads, AlbumEditionKey, AutoLibraryDownloader, BatchStatusLines, CacheMisses, Covers, DatabaseStore, DatabaseStore.StoredEntry, DatabaseStore.TagOverride, DownloadDestination, DownloadFailure, DownloadHostGate, DownloadLanes, DownloadNames, DownloadPlan, DownloadReuse, DownloadedVideos, FavoriteMove, FileDefaults, HostedSheet, LibraryState, LibraryTwin, LocalAlbum, Locked, LyricsService, MediaItem, MediaLibrary, ModSettings, ModuleRegistry, ModuleRoles, ModulesView, MusicBackend, NetworkPath, OfflineDownloadManager.JobProgress, OfflineDownloadManager.PendingBatch, PreloadStore, RangedDownload, SameRecording, SavedFile, SavedMoveLog, StreamAssetLoader, Toast, Toast.Action, TouchLog, TrackerTakes, Work
 
-- `var repairs: [PendingRepair]` (Backend/Library/OfflineDownloadManager.swift:528)
-- `var retiredIDs: Set<String>` (Backend/Library/OfflineDownloadManager.swift:529)
+- `var repairs: [PendingRepair]` (Backend/Library/OfflineDownloadManager.swift:539)
+- `var retiredIDs: Set<String>` (Backend/Library/OfflineDownloadManager.swift:540)
 
 ### OfflineDownloadManager.DownloadBatchWrites.PendingRepair (struct)
 
-Declared: `Backend/Library/OfflineDownloadManager.swift:521`
+Declared: `Backend/Library/OfflineDownloadManager.swift:532`
 
 Used by 2 files: `Backend/State/LibraryFiles.swift` 1, `Backend/State/LibraryState.swift` 1
 
-Uses: AlbumDownloads, AlbumEditionKey, AutoLibraryDownloader, BatchStatusLines, CacheMisses, Covers, DatabaseStore, DatabaseStore.StoredEntry, DatabaseStore.TagOverride, DownloadDestination, DownloadFailure, DownloadNames, DownloadPlan, DownloadReuse, DownloadedVideos, FavoriteMove, FileDefaults, HostedSheet, LibraryState, LibraryTwin, LocalAlbum, Locked, LyricsService, MediaItem, MediaLibrary, ModSettings, ModuleRegistry, ModuleRoles, ModulesView, MusicBackend, NetworkPath, OfflineDownloadManager.JobProgress, OfflineDownloadManager.PendingBatch, PreloadStore, RangedDownload, SameRecording, SavedFile, SavedMoveLog, StreamAssetLoader, Toast, Toast.Action, TouchLog, TrackerTakes, Work
+Uses: Activity, AlbumDownloads, AlbumEditionKey, AutoLibraryDownloader, BatchStatusLines, CacheMisses, Covers, DatabaseStore, DatabaseStore.StoredEntry, DatabaseStore.TagOverride, DownloadDestination, DownloadFailure, DownloadHostGate, DownloadLanes, DownloadNames, DownloadPlan, DownloadReuse, DownloadedVideos, FavoriteMove, FileDefaults, HostedSheet, LibraryState, LibraryTwin, LocalAlbum, Locked, LyricsService, MediaItem, MediaLibrary, ModSettings, ModuleRegistry, ModuleRoles, ModulesView, MusicBackend, NetworkPath, OfflineDownloadManager.JobProgress, OfflineDownloadManager.PendingBatch, PreloadStore, RangedDownload, SameRecording, SavedFile, SavedMoveLog, StreamAssetLoader, Toast, Toast.Action, TouchLog, TrackerTakes, Work
 
-- `let savedURL: URL` (Backend/Library/OfflineDownloadManager.swift:522)
-- `let cleanTitle: String` (Backend/Library/OfflineDownloadManager.swift:523)
-- `let item: MediaItem` (Backend/Library/OfflineDownloadManager.swift:524)
-- `let repairedAlbum: String?` (Backend/Library/OfflineDownloadManager.swift:525)
-- `let repairedArt: URL?` (Backend/Library/OfflineDownloadManager.swift:526)
+- `let savedURL: URL` (Backend/Library/OfflineDownloadManager.swift:533)
+- `let cleanTitle: String` (Backend/Library/OfflineDownloadManager.swift:534)
+- `let item: MediaItem` (Backend/Library/OfflineDownloadManager.swift:535)
+- `let repairedAlbum: String?` (Backend/Library/OfflineDownloadManager.swift:536)
+- `let repairedArt: URL?` (Backend/Library/OfflineDownloadManager.swift:537)
 
 ### OfflineDownloadManager.JobProgress (struct)
 
@@ -568,7 +581,7 @@ Declared: `Backend/Library/OfflineDownloadManager.swift:27`
 
 Used by 1 files: `Backend/Downloads/Downloads.swift` 1
 
-Uses: AlbumDownloads, AlbumEditionKey, AutoLibraryDownloader, BatchStatusLines, CacheMisses, Covers, DatabaseStore, DatabaseStore.StoredEntry, DatabaseStore.TagOverride, DownloadDestination, DownloadFailure, DownloadNames, DownloadPlan, DownloadReuse, DownloadedVideos, FavoriteMove, FileDefaults, HostedSheet, LibraryState, LibraryTwin, LocalAlbum, Locked, LyricsService, MediaItem, MediaLibrary, ModSettings, ModuleRegistry, ModuleRoles, ModulesView, MusicBackend, NetworkPath, OfflineDownloadManager.DownloadBatchWrites, OfflineDownloadManager.DownloadBatchWrites.PendingRepair, OfflineDownloadManager.PendingBatch, PreloadStore, RangedDownload, SameRecording, SavedFile, SavedMoveLog, StreamAssetLoader, Toast, Toast.Action, TouchLog, TrackerTakes, Work
+Uses: Activity, AlbumDownloads, AlbumEditionKey, AutoLibraryDownloader, BatchStatusLines, CacheMisses, Covers, DatabaseStore, DatabaseStore.StoredEntry, DatabaseStore.TagOverride, DownloadDestination, DownloadFailure, DownloadHostGate, DownloadLanes, DownloadNames, DownloadPlan, DownloadReuse, DownloadedVideos, FavoriteMove, FileDefaults, HostedSheet, LibraryState, LibraryTwin, LocalAlbum, Locked, LyricsService, MediaItem, MediaLibrary, ModSettings, ModuleRegistry, ModuleRoles, ModulesView, MusicBackend, NetworkPath, OfflineDownloadManager.DownloadBatchWrites, OfflineDownloadManager.DownloadBatchWrites.PendingRepair, OfflineDownloadManager.PendingBatch, PreloadStore, RangedDownload, SameRecording, SavedFile, SavedMoveLog, StreamAssetLoader, Toast, Toast.Action, TouchLog, TrackerTakes, Work
 
 - `var progress: Double` (Backend/Library/OfflineDownloadManager.swift:28)
 - `var isCompleted: Bool` (Backend/Library/OfflineDownloadManager.swift:29)
@@ -578,18 +591,18 @@ Uses: AlbumDownloads, AlbumEditionKey, AutoLibraryDownloader, BatchStatusLines, 
 
 ### OfflineDownloadManager.PendingBatch (struct)
 
-Declared: `Backend/Library/OfflineDownloadManager.swift:534`
+Declared: `Backend/Library/OfflineDownloadManager.swift:543`
 
 Used by: no other file.
 
-Uses: AlbumDownloads, AlbumEditionKey, AutoLibraryDownloader, BatchStatusLines, CacheMisses, Covers, DatabaseStore, DatabaseStore.StoredEntry, DatabaseStore.TagOverride, DownloadDestination, DownloadFailure, DownloadNames, DownloadPlan, DownloadReuse, DownloadedVideos, FavoriteMove, FileDefaults, HostedSheet, LibraryState, LibraryTwin, LocalAlbum, Locked, LyricsService, MediaItem, MediaLibrary, ModSettings, ModuleRegistry, ModuleRoles, ModulesView, MusicBackend, NetworkPath, OfflineDownloadManager.DownloadBatchWrites, OfflineDownloadManager.DownloadBatchWrites.PendingRepair, OfflineDownloadManager.JobProgress, PreloadStore, RangedDownload, SameRecording, SavedFile, SavedMoveLog, StreamAssetLoader, Toast, Toast.Action, TouchLog, TrackerTakes, Work
+Uses: Activity, AlbumDownloads, AlbumEditionKey, AutoLibraryDownloader, BatchStatusLines, CacheMisses, Covers, DatabaseStore, DatabaseStore.StoredEntry, DatabaseStore.TagOverride, DownloadDestination, DownloadFailure, DownloadHostGate, DownloadLanes, DownloadNames, DownloadPlan, DownloadReuse, DownloadedVideos, FavoriteMove, FileDefaults, HostedSheet, LibraryState, LibraryTwin, LocalAlbum, Locked, LyricsService, MediaItem, MediaLibrary, ModSettings, ModuleRegistry, ModuleRoles, ModulesView, MusicBackend, NetworkPath, OfflineDownloadManager.DownloadBatchWrites, OfflineDownloadManager.DownloadBatchWrites.PendingRepair, OfflineDownloadManager.JobProgress, PreloadStore, RangedDownload, SameRecording, SavedFile, SavedMoveLog, StreamAssetLoader, Toast, Toast.Action, TouchLog, TrackerTakes, Work
 
-- `let id: UUID` (Backend/Library/OfflineDownloadManager.swift:535)
-- `let label: String` (Backend/Library/OfflineDownloadManager.swift:536)
-- `let items: [MediaItem]` (Backend/Library/OfflineDownloadManager.swift:537)
-- `var automatic: Bool?` (Backend/Library/OfflineDownloadManager.swift:538)
-- `var attempts: Int?` (Backend/Library/OfflineDownloadManager.swift:539)
-- `var favorites: Bool?` (Backend/Library/OfflineDownloadManager.swift:540)
+- `let id: UUID` (Backend/Library/OfflineDownloadManager.swift:544)
+- `let label: String` (Backend/Library/OfflineDownloadManager.swift:545)
+- `let items: [MediaItem]` (Backend/Library/OfflineDownloadManager.swift:546)
+- `var automatic: Bool?` (Backend/Library/OfflineDownloadManager.swift:547)
+- `var attempts: Int?` (Backend/Library/OfflineDownloadManager.swift:548)
+- `var favorites: Bool?` (Backend/Library/OfflineDownloadManager.swift:549)
 
 ### PlayHistoryStore (class)
 
@@ -733,7 +746,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:82`
 - ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:62`
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:38`
-- CacheBook: `Backend/Support/WorkActivity.swift:228`
+- CacheBook: `Backend/Support/WorkActivity.swift:180`
 - CommentOutbox: `Core/Comments/CommentWire.swift:253`
 - PlayArt.Cover: `Core/History/PlayArt.swift:26`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:50`
@@ -827,7 +840,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - DownloadBatchSnapshot: `Core/Downloads/DownloadBatchSnapshot.swift:7`
 - DuplicateFinder: `Core/Duplicates/DuplicateFinder.swift:21`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:538`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:547`
 
 ### byteSize (2 types)
 
@@ -841,11 +854,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - Debounce: `Core/Work/Debounce.swift:31`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:98`
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:241`
-- LibraryImporter: `Backend/Import/LibraryImporter.swift:76`
+- LibraryImporter: `Backend/Import/LibraryImporter.swift:77`
 - LyricVideoRenderer.CancellationHandle: `Backend/Artwork/LyricVideoRenderer.swift:700`
 - LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:468`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:208`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:630`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:227`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:639`
 
 ### clear (6 types)
 
@@ -899,16 +912,16 @@ Names declared here that other types declare too. Check whether one of them alre
 ### download (6 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:59`
-- ExportifyWebView.Catcher: `Views/Settings/ExportifyImportView.swift:270`, `Views/Settings/ExportifyImportView.swift:289`
+- ExportifyWebView.Catcher: `Views/Settings/ExportifyImportView.swift:271`, `Views/Settings/ExportifyImportView.swift:290`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:318`
 - RangedDownload: `Backend/Playback/RangedDownload.swift:72`
-- RoadPacks: `Backend/History/RoadPacks.swift:73`
+- RoadPacks: `Backend/History/RoadPacks.swift:90`
 - SongShown: `Core/SongState/SongState.swift:43`
 
 ### downloadSong (2 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:64`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:687`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:696`
 
 ### duplicateCopies (2 types)
 
@@ -925,7 +938,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:57`
 - PlaybackBarRow: `Views/NowPlaying/NowPlayingProgressBars.swift:181`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:31`
-- PopupBarProgressSink: `Views/NowPlaying/PopupBar.swift:129`
+- PopupBarProgressSink: `Views/NowPlaying/PopupBar.swift:145`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:275`
 - ScrobbleItem: `Core/Models/MusicModels.swift:186`
 - SilenceScans.Saved: `Backend/AudioFiles/SilenceScans.swift:8`
@@ -945,7 +958,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### entries (7 types)
 
 - AlbumShelf: `Core/Album/AlbumShelf.swift:4`
-- CacheRow: `Backend/Support/WorkActivity.swift:214`
+- CacheRow: `Backend/Support/WorkActivity.swift:166`
 - MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:684`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:31`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:12`
@@ -971,19 +984,20 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - LibraryHomeShelves: `Core/Library/LibraryPinList.swift:105`
 - LibraryState: `Backend/State/LibraryState.swift:240`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:540`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:549`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:13`
 - SocialProfile: `Views/Social/SocialSample.swift:138`
 - SongShown.State: `Core/SongState/SongState.swift:23`
 - TidalLibrary: `Core/Import/WebSession/TidalLibrary.swift:57`
 
-### file (7 types)
+### file (8 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:69`
 - AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:9`
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:5`
 - FreezeLog: `Debug/FreezeLog.swift:9`
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:64`
+- ModuleLoadMark: `Core/Modules/ModuleLoadMark.swift:6`
 - SongCover.Shown: `Core/Artwork/SongCover.swift:15`
 - SongDownload: `Backend/Playback/RangedDownload.swift:133`
 
@@ -1014,7 +1028,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### folder (8 types)
 
-- ActivityScan: `Backend/Support/WorkActivity.swift:53`
+- ActivityScan: `Backend/Support/WorkActivity.swift:5`
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:74`
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:19`
 - DatabaseStore: `Backend/Library/DatabaseStore.swift:6`
@@ -1049,7 +1063,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### hits (5 types)
 
-- CacheRow: `Backend/Support/WorkActivity.swift:215`
+- CacheRow: `Backend/Support/WorkActivity.swift:167`
 - LibrarySearch: `Backend/Library/LocalSearchIndex.swift:89`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:43`
 - ModuleSearchSection: `Backend/Modules/ModuleSearchFanout.swift:8`
@@ -1077,7 +1091,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### isDownloading (2 types)
 
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:681`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:690`
 - TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:17`
 
 ### isRunning (3 types)
@@ -1103,19 +1117,19 @@ Names declared here that other types declare too. Check whether one of them alre
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:59`
 - LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
 - MapTop: `Core/History/MapDays.swift:9`
-- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:524`
+- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:535`
 - PlayArt.Cover: `Core/History/PlayArt.swift:19`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:120`
 - SocialSentSongCard: `Views/Social/SongShareSheet.swift:263`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:41`, `Core/Create/SocialSongFind.swift:76`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:23`
-- Song: `Backend/Models/Models.swift:64`
+- Song: `Backend/Models/Models.swift:65`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:218`
 - SongShareSheet: `Views/Social/SongShareSheet.swift:6`
 - Toast: `Views/Shared/Toast.swift:26`
 - TrackerSongs: `Views/Trackers/TrackerSongs.swift:10`
-- UpNextRow: `Views/NowPlaying/UpNextList.swift:227`
+- UpNextRow: `Views/NowPlaying/UpNextList.swift:238`
 - WeeklyRecapData.Track: `Core/Stats/WeeklyRecapData.swift:14`
 
 ### items (21 types)
@@ -1128,12 +1142,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryStore: `Backend/History/HistoryStore.swift:370`
 - LibraryLedger.Recorded: `Backend/History/LibraryLedger.swift:9`
 - MosaicArtworkView: `Views/Library/PlaylistsView.swift:219`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:537`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:546`
 - PickListPopover: `Views/Shared/ArrowPopover.swift:43`
 - PlaylistState: `Core/History/HistoryModels.swift:9`
 - ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:79`
 - ShareKit: `Views/Shared/ShareKit.swift:59`
-- ShelfPager: `Views/Album/OnlineAlbumView.swift:291`
+- ShelfPager: `Views/Album/OnlineAlbumView.swift:316`
 - SongListPage: `Views/Library/SongListPage.swift:7`
 - SongPages: `Views/Shared/SongPages.swift:4`
 - SoundCloudLibrary.Page: `Core/Import/WebSession/SoundCloudLibrary.swift:10`
@@ -1191,9 +1205,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArchivedSong: `Core/Library/LibraryArchive.swift:31`
 - LibraryScanner.ArchivedAudioFile: `Backend/Library/LibraryScanner.swift:459`
 
-### move (6 types)
+### move (7 types)
 
 - AlbumOrder.Slots: `Core/Library/AlbumOrder.swift:232`
+- ArtToy: `Core/Album/ArtToy.swift:42`
 - ArtistSectionStore: `Views/Artist/ArtistShelves.swift:12`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:58`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:62`
@@ -1244,7 +1259,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:118`
 - ListeningSession: `Core/History/ListeningSession.swift:41`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:28`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:936`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:993`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:14`
 - PlaySession: `Core/History/PlaySessions.swift:6`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:23`
@@ -1270,7 +1285,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:76`
 - PopupTransitionProgress: `Views/NowPlaying/PopupTransition.swift:59`
 - ProgressBarView: `Views/NowPlaying/NowPlayingProgressBars.swift:12`
-- RoadPacks: `Backend/History/RoadPacks.swift:41`
+- RoadPacks: `Backend/History/RoadPacks.swift:43`
 - RowDownloadRing: `Views/Album/AlbumActionMenu.swift:135`
 
 ### ranked (3 types)
@@ -1295,9 +1310,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:69`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
 - TidalSession: `Backend/Import/WebSessionImport/TidalSession.swift:38`
-- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:122`
+- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:129`
 - Work.Lane: `Backend/Work/Work.swift:56`
-- YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:180`
+- YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:187`
 
 ### ready (5 types)
 
@@ -1315,10 +1330,10 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### recent (4 types)
 
-- Activity.Snapshot: `Backend/Support/WorkActivity.swift:70`
-- ActivityFeed: `Backend/Support/WorkActivity.swift:244`
+- Activity.Snapshot: `Backend/Support/WorkActivity.swift:22`
+- ActivityFeed: `Backend/Support/WorkActivity.swift:196`
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:16`
-- NetworkActivityView: `Views/History/HistoryMapPieces.swift:295`
+- NetworkActivityView: `Views/History/HistoryMapPieces.swift:283`
 
 ### recentAlbums (2 types)
 
@@ -1343,20 +1358,22 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongCopies: `Backend/Duplicates/SongCopies.swift:5`
 - VersionDuplicates: `Core/Albums/VersionDuplicates.swift:43`
 
-### refresh (7 types)
+### refresh (8 types)
 
-- ActivityFeed: `Backend/Support/WorkActivity.swift:263`
+- ActivityFeed: `Backend/Support/WorkActivity.swift:215`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:40`
-- Lantern: `Backend/Support/Lantern+Device.swift:119`
-- LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:124`
+- Lantern: `Backend/Support/Lantern+Device.swift:120`
+- Lantern.Plan: `Backend/Support/LanternPlan.swift:25`
+- LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:127`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:51`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:298`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:19`
 
-### release (7 types)
+### release (8 types)
 
 - AlbumPageCloser: `Views/Album/AlbumPageLink.swift:6`
 - AlbumPageDismissAction: `Views/Album/AlbumPageLink.swift:37`
+- ArtToy: `Core/Album/ArtToy.swift:53`
 - ClipRelease: `Core/Shared/ClipRelease.swift:12`, `Core/Shared/ClipRelease.swift:29`
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:219`
 - MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:676`
@@ -1367,9 +1384,9 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:39`
 - CommentMatchMemory: `Core/Comments/CommentMatch.swift:66`
-- CreateService: `Backend/Create/CreateService.swift:269`
+- CreateService: `Backend/Create/CreateService.swift:291`
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:128`
-- Lantern: `Backend/Support/Lantern+Device.swift:209`
+- Lantern: `Backend/Support/Lantern+Device.swift:210`
 - LibraryWriter: `Backend/State/LibraryState.swift:40`
 - WeeklyRecapNotifier: `Backend/Support/WeeklyRecapNotifier.swift:12`
 
@@ -1423,7 +1440,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### resume (4 types)
 
 - AlbumPageActivity: `Views/Album/AlbumPageHost.swift:13`
-- LibraryImporter: `Backend/Import/LibraryImporter.swift:71`
+- LibraryImporter: `Backend/Import/LibraryImporter.swift:72`
 - MusicFolderWatch: `Backend/Library/MusicFolderWatch.swift:10`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator+Session.swift:73`
 
@@ -1460,7 +1477,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryFiles: `Backend/State/LibraryFiles.swift:31`
 - LibraryState: `Backend/State/LibraryState.swift:890`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:35`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:404`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:437`
 - MusicBackend: `Backend/Playback/MusicBackend.swift:9`
 - SchoolFinder: `Views/Social/SocialSchoolSearch.swift:20`
 - SearchProvider: `Backend/Search/SearchProvider.swift:156`
@@ -1478,7 +1495,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Locked: `Backend/Work/Locked.swift:18`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:114`, `Views/NowPlaying/PanacheDirect.swift:124`
 - SocialInboxState: `Views/Social/SocialView.swift:14`
-- SongLoading: `Backend/Playback/StartPlayback.swift:92`
+- SongLoading: `Backend/Playback/StartPlayback.swift:93`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:58`
 
 ### shade (5 types)
@@ -1494,7 +1511,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:55`
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:27`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:6`
-- ShelfItem: `Views/Album/OnlineAlbumView.swift:279`
+- ShelfItem: `Views/Album/OnlineAlbumView.swift:304`
 - SongComments: `Views/NowPlaying/SongComments.swift:87`
 
 ### songIDs (3 types)
@@ -1503,11 +1520,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryLists: `Core/Library/LibraryLists.swift:27`
 - ListPlayOrigin: `Core/Playback/ListBackdrop.swift:5`
 
-### state (11 types)
+### state (12 types)
 
 - CleanRun: `Core/Clean/CleanRun.swift:116`
 - FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:2`
 - HistoryStore: `Backend/History/HistoryStore.swift:198`
+- Lantern.Plan: `Backend/Support/LanternPlan.swift:10`
 - LockScreenSync: `Core/Playback/LockScreenSync.swift:16`
 - NativeMorph: `Views/NowPlaying/NativeNowPlaying.swift:26`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:291`
@@ -1529,6 +1547,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - PageSlideDriver: `Views/Shared/SwipePager.swift:164`
 - WebSignIn: `Core/Import/WebSignIn.swift:13`
 
+### tiles (2 types)
+
+- LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:15`
+- RoadManifest: `Core/History/RoadPack.swift:56`
+
 ### toParse (2 types)
 
 - LibraryScanner.ScanPlan: `Backend/Library/LibraryScanner.swift:244`
@@ -1541,7 +1564,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialInboxState: `Views/Social/SocialView.swift:10`
 - SongVideoChoice: `Views/Album/SongVideoSwitch.swift:25`
 
-### track (17 types)
+### track (18 types)
 
 - ArtistCatalogView.CatalogRow: `Views/Trackers/ArtistCatalogView.swift:73`
 - AttachLyricsSheet: `Views/Lyrics/AttachLyricsSheet.swift:9`
@@ -1559,6 +1582,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScrobbleItem: `Core/Models/MusicModels.swift:182`
 - SearchView.LyricHit: `Views/Search/SearchView+Lyrics.swift:7`
 - SongStats: `Core/Stats/PlayStats.swift:62`
+- TrackJumpPage: `Views/NowPlaying/TrackDestination.swift:83`
 - VitrineNowPlayingHost: `Vitrine/VitrineNowPlayingAdapter.swift:74`
 
 ### trackNumber (4 types)
@@ -1570,10 +1594,10 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### tracks (21 types)
 
-- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:651`
+- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:667`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
-- CreateService: `Backend/Create/CreateService.swift:519`
+- CreateService: `Backend/Create/CreateService.swift:560`
 - CreateService.Drop: `Backend/Create/CreateService.swift:22`
 - DeezerProfile: `Core/Import/ImportBatch.swift:64`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:20`
@@ -1581,8 +1605,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel.Snapshot: `Views/Album/LocalAlbumView.swift:17`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:10`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:25`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:400`
-- OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:249`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:433`
+- OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:274`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
 - SearchService: `Backend/Search/SearchService.swift:366`
 - SearchView.LyricIndex: `Views/Search/SearchView+Lyrics.swift:13`
@@ -1612,8 +1636,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - VersionedMemo: `Core/Library/VersionedMemo.swift:8`
 - Work: `Backend/Work/Work.swift:114`
 
-### version (17 types)
+### version (19 types)
 
+- AppAttestRequest: `Core/Support/AppAttestRequest.swift:4`
 - CoverColors: `Backend/Library/CoverColors.swift:14`
 - DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:59`
 - HistorySchema: `Core/History/HistoryModels.swift:4`
@@ -1624,7 +1649,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:15`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:37`
 - PlaylistHistoryModel: `Core/History/PlaylistHistoryModel.swift:43`
-- RoadPacks: `Backend/History/RoadPacks.swift:44`
+- RoadPack: `Core/History/RoadPack.swift:11`
+- RoadPacks: `Backend/History/RoadPacks.swift:46`
 - ScanDiff.Row: `Core/Library/ScanDiff.swift:6`
 - SongComment: `Views/NowPlaying/SongComments.swift:11`
 - SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:478`

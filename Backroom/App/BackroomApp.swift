@@ -190,7 +190,7 @@ struct BackroomApp: App {
                     #if DEBUG
                     if SocialLinkOpener.shared.open(url) { return }
                     #endif
-                    guard url.scheme == "backroom" else { return }
+                    guard CreateService.isCallback(url) else { return }
                     AppRouter.shared.tab = .create
                     CreateService.shared.handleCallback(url)
                 }

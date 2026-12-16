@@ -1,0 +1,26 @@
+test: Tests/BackroomCoreTests/SkipSwipeZoneTests.swift
+time: 2026-12-16T07:07:23Z
+tree: 284324fbe9168dc3c8c71778f5e296f9b78485cd
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-16 07:07:21.925
+Test Suite 'Selected tests' passed at 2026-12-16 07:07:21.927
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite SkipSwipeZoneTests started.
+◇ Test aDragStartingOnTheScrubberNeverSwitchesSongs() started.
+◇ Test theTitleAreaStillSwipes() started.
+✔ Test theTitleAreaStillSwipes() passed after 0.001 seconds.
+✘ Test aDragStartingOnTheScrubberNeverSwitchesSongs() recorded an issue at SkipSwipeZoneTests.swift:9:13: Expectation failed: SkipSwipeZone.leavesToScrubber(windowY: (y → 505.0), scrubberTop: (commentsWaveTop → 505.0))
+↳ a touch at y 505.0, on or below the scrubber's top 505.0, is the scrubber's: it seeks, never swipes songs
+✘ Test aDragStartingOnTheScrubberNeverSwitchesSongs() recorded an issue at SkipSwipeZoneTests.swift:9:13: Expectation failed: SkipSwipeZone.leavesToScrubber(windowY: (y → 510.0), scrubberTop: (commentsWaveTop → 505.0))
+↳ a touch at y 510.0, on or below the scrubber's top 505.0, is the scrubber's: it seeks, never swipes songs
+✘ Test aDragStartingOnTheScrubberNeverSwitchesSongs() recorded an issue at SkipSwipeZoneTests.swift:9:13: Expectation failed: SkipSwipeZone.leavesToScrubber(windowY: (y → 521.9), scrubberTop: (commentsWaveTop → 505.0))
+↳ a touch at y 521.9, on or below the scrubber's top 505.0, is the scrubber's: it seeks, never swipes songs
+✘ Test aDragStartingOnTheScrubberNeverSwitchesSongs() recorded an issue at SkipSwipeZoneTests.swift:9:13: Expectation failed: SkipSwipeZone.leavesToScrubber(windowY: (y → 600.0), scrubberTop: (commentsWaveTop → 505.0))
+↳ a touch at y 600.0, on or below the scrubber's top 505.0, is the scrubber's: it seeks, never swipes songs
+✘ Test aDragStartingOnTheScrubberNeverSwitchesSongs() failed after 0.001 seconds with 4 issues.
+✘ Suite SkipSwipeZoneTests failed after 0.001 seconds with 4 issues.
+✘ Test run with 2 tests in 1 suite failed after 0.002 seconds with 4 issues.

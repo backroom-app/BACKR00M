@@ -209,7 +209,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumPageRetirement: `Views/Album/AlbumPageHost.swift:33`
 - CleanRun: `Core/Clean/CleanRun.swift:118`
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:9`
-- LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:84`
+- LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:87`
 - LyricLockScreenService: `Backend/Lyrics/LyricLockScreenService.swift:20`
 - MusicVideoScreen: `Views/NowPlaying/MusicVideoScreen.swift:22`
 - PageTitleSwipe: `Views/Shared/SwipePager.swift:417`
@@ -227,7 +227,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricIndexEntry: `Backend/Lyrics/LyricsService.swift:6`
 - Lyrics: `Core/Models/MusicModels.swift:172`
 - MeaningPages: `Views/Shared/PageSwipeLanding.swift:183`
-- ModuleReview: `Core/Modules/ModuleReview.swift:12`
+- ModuleReview: `Core/Modules/ModuleReview.swift:35`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:129`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:16`
 
@@ -244,21 +244,24 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricsService.GeniusMeanings.Referent: `Backend/Lyrics/LyricsService.swift:525`
 - MeaningContent: `Views/Lyrics/LyricsPopovers.swift:79`
 
-### outcome (5 types)
+### outcome (6 types)
 
 - ArtworkDownload: `Backend/Artwork/ArtworkDownload.swift:8`
 - BoundedFetch.Answer: `Backend/Support/BoundedFetch.swift:5`
 - CommentOutbox: `Core/Comments/CommentWire.swift:274`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:46`
 - LyricsService: `Backend/Lyrics/LyricsService.swift:40`
+- SignUpReply: `Core/Create/AccountForm.swift:52`
 
-### parse (7 types)
+### parse (9 types)
 
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:76`
 - AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:203`, `Backend/Search/AppleSearchRanking.swift:207`
 - FLACTags: `Core/AudioFiles/FLACTags.swift:58`
 - LRCParser: `Core/Lyrics/LRCParser.swift:4`
 - OverpassRoads: `Core/History/RoadLimits.swift:75`
+- RoadManifest: `Core/History/RoadPack.swift:64`
+- RoadPack: `Core/History/RoadPack.swift:28`
 - SpeedLimit: `Core/History/RoadLimits.swift:7`
 - TTMLParser: `Backend/Lyrics/TTMLParser.swift:4`
 
@@ -285,9 +288,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:69`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
 - TidalSession: `Backend/Import/WebSessionImport/TidalSession.swift:38`
-- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:122`
+- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:129`
 - Work.Lane: `Backend/Work/Work.swift:56`
-- YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:180`
+- YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:187`
 
 ### revision (3 types)
 
@@ -303,7 +306,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkStore.ArtworkCandidate: `Backend/Artwork/ArtworkStore.swift:20`
 - ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:399`
 - ArtworkStore.CoverHolders: `Backend/Artwork/ArtworkStore.swift:473`
-- CacheBook: `Backend/Support/WorkActivity.swift:233`
+- CacheBook: `Backend/Support/WorkActivity.swift:185`
 - CatalogMerge.Merged: `Backend/Search/CatalogMerge.swift:5`
 - CatalogRegroup: `Views/Trackers/ArtistCatalogRegroup.swift:34`
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:14`
@@ -316,7 +319,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SchoolFinder: `Views/Social/SocialSchoolSearch.swift:7`
 - SchoolSearch: `Core/Models/SchoolSearch.swift:23`
 - SearchService: `Backend/Search/SearchService.swift:28`
-- Song: `Backend/Models/Models.swift:66`
+- Song: `Backend/Models/Models.swift:67`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:41`
 - TrackNavMenuRows: `Views/MCUIHost/BackroomAccessories.swift:5`
 
@@ -350,7 +353,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:22`
 - MeaningSheet: `Views/Lyrics/LyricsPopovers.swift:4`
 
-### track (17 types)
+### track (18 types)
 
 - ArtistCatalogView.CatalogRow: `Views/Trackers/ArtistCatalogView.swift:73`
 - AttachLyricsSheet: `Views/Lyrics/AttachLyricsSheet.swift:9`
@@ -368,4 +371,5 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScrobbleItem: `Core/Models/MusicModels.swift:182`
 - SearchView.LyricHit: `Views/Search/SearchView+Lyrics.swift:7`
 - SongStats: `Core/Stats/PlayStats.swift:62`
+- TrackJumpPage: `Views/NowPlaying/TrackDestination.swift:83`
 - VitrineNowPlayingHost: `Vitrine/VitrineNowPlayingAdapter.swift:74`

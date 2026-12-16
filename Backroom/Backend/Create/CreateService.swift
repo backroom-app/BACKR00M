@@ -39,6 +39,7 @@ final class CreateService: ObservableObject {
         var status: Int?
         var serverText: String?
         var code: String?
+        var reason: AuthReason?
         var errorDescription: String? { message }
 
         static let signInFirst = APIError(message: "Sign in first.")
@@ -53,6 +54,7 @@ final class CreateService: ObservableObject {
             let parsed = try? JSONDecoder().decode(Body.self, from: body)
             var failure = httpFailure(status: status, serverText: parsed?.error)
             failure.code = parsed?.error_code
+            failure.reason = AuthReason.of(status: status, body: body)
             return failure
         }
 
@@ -69,24 +71,33 @@ final class CreateService: ObservableObject {
         }
     }
 
-    enum AuthAction { case signIn, signUp, reset }
+    enum AuthAction { case signIn, signUp, reset, newPassword }
 
     static func friendlyMessage(for error: Error, action: AuthAction) -> Notice? {
         if error.isCancellation { return nil }
-        if let api = error as? APIError, api.status == nil { return Notice.error(api) }
-        let status = (error as? APIError)?.status
-        switch (error as? APIError)?.code {
-        case "invalid_credentials": return "Wrong email or password."
-        case "otp_expired": return "That code has expired or is wrong. Send a new one."
-        case "weak_password": return "That password is too short. Use at least 6 characters."
-        default: break
+        guard let api = error as? APIError else {
+            return error is URLError ? "Couldn't reach Backroom. Check your connection, then send it again." : Notice.error(error)
         }
-        if status == 429 { return "Too many attempts. Try again in a few minutes." }
-        if action == .signIn, status == 400 { return "Wrong email or password." }
-        switch action {
-        case .signIn: return "Couldn't sign in. Try again."
-        case .signUp: return "Couldn't create the account. Try again."
-        case .reset: return "Couldn't send the email. Try again."
+        guard let reason = api.reason else { return Notice.error(api) }
+        switch reason {
+        case .wrongPassword: return "Wrong email or password."
+        case .codeExpired: return "That code has expired or is wrong. Send a new one."
+        case .passwordTooShort(let least): return "That password is too short. Use at least \(least) characters."
+        case .passwordKnown: return "That password is on a list of known passwords. Pick another one."
+        case .passwordNeedsMix: return "Use letters, numbers and symbols in your password."
+        case .samePassword: return "Pick a password you haven't used before."
+        case .alreadyRegistered: return "That email already has an account. Enter its password to sign in."
+        case .notConfirmed: return "Confirm your email first: open the link in the email we sent."
+        case .rateLimited: return "Too many attempts. Wait a few minutes, then send it again."
+        case .invalidEmail: return "That email address can't be used. Check it for typos."
+        case .signupsOff: return "New accounts are closed right now."
+        case .server(let status):
+            switch action {
+            case .signIn: return "The server couldn't sign you in (error \(status))."
+            case .signUp: return "The server couldn't create the account (error \(status))."
+            case .reset: return "The server couldn't send the email (error \(status))."
+            case .newPassword: return "The server couldn't change the password (error \(status))."
+            }
         }
     }
 
@@ -95,6 +106,7 @@ final class CreateService: ObservableObject {
             sessionChanges += 1
             persistSession()
             if isMainAccount, oldValue == nil, session != nil { Task { await Lantern.refresh() } }
+            if isMainAccount, (oldValue == nil) != (session == nil) { Task { await Lantern.Plan.shared.refresh() } }
             if oldValue == nil, session != nil { PushDevices.start() }
         }
     }
@@ -171,6 +183,10 @@ final class CreateService: ObservableObject {
     }
 
     static let callback = "backroom://auth-callback"
+
+    static func isCallback(_ url: URL) -> Bool {
+        url.scheme == "backroom" && url.host == URL(string: callback)?.host
+    }
     @Published var callbackError: Notice?
     @Published private(set) var avatarsAvailable = true
     private var inboxActorsAvailable = true
@@ -185,6 +201,10 @@ final class CreateService: ObservableObject {
 
     private func takeLinkRequest() -> String? {
         defer { KeychainStore.rawDelete(account: key.linkRequest) }
+        return pendingLinkRequest()
+    }
+
+    private func pendingLinkRequest() -> String? {
         guard let raw = KeychainStore.rawRead(account: key.linkRequest) else { return nil }
         let parts = raw.split(separator: "\n", maxSplits: 1).map(String.init)
         guard parts.count == 2, let asked = TimeInterval(parts[0]),
@@ -194,8 +214,7 @@ final class CreateService: ObservableObject {
 
     @discardableResult
     func handleCallback(_ url: URL) -> Task<Void, Never>? {
-        guard url.host == URL(string: Self.callback)?.host, session == nil,
-              let requested = takeLinkRequest() else { return nil }
+        guard Self.isCallback(url), session == nil, pendingLinkRequest() != nil else { return nil }
         var f = URLComponents()
         f.query = url.fragment
         let v = { (k: String) in f.queryItems?.first(where: { $0.name == k })?.value
@@ -204,7 +223,9 @@ final class CreateService: ObservableObject {
             callbackError = Self.brokenLink
             return nil
         }
+        guard let requested = takeLinkRequest() else { return nil }
         guard markLinkUsed(refresh) else { return nil }
+        let recovery = v("type") == "recovery"
         let changes = sessionChanges
         return Task {
             let email = try? await self.serverEmail(accessToken: access)
@@ -216,6 +237,7 @@ final class CreateService: ObservableObject {
             self.session = Session(accessToken: access, refreshToken: refresh,
                                    expiresAt: SocialFriends.expiry(fromAccessToken: access) ?? Date(),
                                    email: email)
+            if recovery { self.needsNewPassword = true }
         }
     }
 
@@ -243,9 +265,9 @@ final class CreateService: ObservableObject {
 
     private static let usedLinksKept = 50
 
-    func verify(email: String, code: String) async throws {
+    func verify(email: String, code: String, type: String = "email") async throws {
         let token = code.trimmingCharacters(in: .whitespacesAndNewlines)
-        let data = try await call("auth/v1/verify", body: ["type": "email", "email": email, "token": token], auth: false)
+        let data = try await call("auth/v1/verify", body: ["type": type, "email": email, "token": token], auth: false)
         try store(tokenResponse: data, email: email)
         remember(email: email)
     }
@@ -273,18 +295,36 @@ final class CreateService: ObservableObject {
         #endif
     }
 
-    func signUp(email: String, password: String) async throws {
-        let data = try await call("auth/v1/signup", body: ["email": email, "password": password], auth: false)
+    @discardableResult
+    func signUp(email: String, password: String) async throws -> SignUpReply {
+        let data = try await call("auth/v1/signup?redirect_to=\(Self.callback)",
+                                  body: ["email": email, "password": password], auth: false)
         struct Reply: Decodable { let access_token: String? }
-        guard try JSONDecoder().decode(Reply.self, from: data).access_token != nil else {
-            throw APIError(message: "Check your email to confirm the account, then sign in.")
-        }
-        try store(tokenResponse: data, email: email)
+        let reply = SignUpReply.outcome(hasSession: try JSONDecoder().decode(Reply.self, from: data).access_token != nil)
         remember(email: email, password: password)
+        switch reply {
+        case .signedIn: try store(tokenResponse: data, email: email)
+        case .confirmEmail: noteLinkRequested(for: email)
+        }
+        return reply
     }
 
+    @Published var needsNewPassword = false
+
     func sendPasswordReset(to email: String) async throws {
-        _ = try await call("auth/v1/recover", body: ["email": email], auth: false)
+        _ = try await call("auth/v1/recover?redirect_to=\(Self.callback)", body: ["email": email], auth: false)
+        noteLinkRequested(for: email)
+    }
+
+    func verifyReset(email: String, code: String) async throws {
+        try await verify(email: email, code: code, type: "recovery")
+        needsNewPassword = true
+    }
+
+    func setPassword(_ password: String) async throws {
+        _ = try await call("auth/v1/user", method: "PUT", body: ["password": password])
+        if let email = session?.email { remember(email: email, password: password) }
+        needsNewPassword = false
     }
 
     func signOut(purge: Bool = true, everywhere: Bool = false) {
@@ -294,6 +334,7 @@ final class CreateService: ObservableObject {
             if let token = PushDevices.token { Task { await self.removePushDevice(token, accessToken: ended.accessToken) } }
         }
         session = nil
+        needsNewPassword = false
         if isMainAccount { Lantern.forget() }
         Task { await self.endServerSessions() }
         if purge { purgeLocalCreateData() }
@@ -593,6 +634,16 @@ final class CreateService: ObservableObject {
         return try JSONDecoder().decode(Reply.self, from: data).pass
     }
 
+    static let attestedFunctions: Set<String> = ["sign-upload", "finish-upload", "sign-play", "lantern", "lantern-claim"]
+
+    func appAttest(_ body: [String: Any]) async throws -> Data {
+        try await call(AppAttestRequest.functionPath, body: body)
+    }
+
+    func planStatus() async throws -> Data {
+        try await call("rest/v1/rpc/lantern_status", body: [String: Any]())
+    }
+
     func playURL(trackID: String) async throws -> URL {
         struct Play: Decodable { let play_url: URL }
         let data = try await call("functions/v1/sign-play", body: ["track_id": trackID])
@@ -635,7 +686,7 @@ final class CreateService: ObservableObject {
 
     private func call(_ path: String, method: String = "POST", body: Any?,
                       auth: Bool = true, extraHeaders: [String: String] = [:],
-                      photo: Data? = nil, retried: Bool = false) async throws -> Data {
+                      photo: Data? = nil, retried: Bool = false, attestRetried: Bool = false) async throws -> Data {
         if auth, let s = session, s.expiresAt < Date().addingTimeInterval(60) { try await refresh() }
         let bearer: String
         if auth {
@@ -656,12 +707,18 @@ final class CreateService: ObservableObject {
             req.setValue("image/jpeg", forHTTPHeaderField: "Content-Type")
             req.httpBody = photo
         }
+        for (k, v) in await AppAttest.headers(path: path, body: req.httpBody) { req.setValue(v, forHTTPHeaderField: k) }
         let (data, response) = try await send(req)
         let status = Self.status(of: response)
         if status == 401, auth, !retried {
             try await refresh()
             return try await call(path, method: method, body: body, auth: auth,
-                                  extraHeaders: extraHeaders, photo: photo, retried: true)
+                                  extraHeaders: extraHeaders, photo: photo, retried: true, attestRetried: attestRetried)
+        }
+        if !attestRetried, let answer = AppAttestRequest.answer(status: status, body: data), answer != .required {
+            if answer == .register { AppAttest.forgetKey() }
+            return try await call(path, method: method, body: body, auth: auth,
+                                  extraHeaders: extraHeaders, photo: photo, retried: retried, attestRetried: true)
         }
         guard Self.isSuccess(response) else {
             throw APIError.httpFailure(status: status, body: data)

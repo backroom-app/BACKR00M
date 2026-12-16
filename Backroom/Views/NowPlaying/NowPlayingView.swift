@@ -137,6 +137,7 @@ struct NowPlayingView: View {
     /// Native Now Playing morph (nil on the LNPopup path): the art is drawn ONCE as a
     /// follower and this layout only holds its slot. docs/NOW-PLAYING-FLIGHT-SPEC.md
     @Environment(\.nativeMorph) var nativeMorph
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
     /// iPhone landscape (compact height): Now Playing splits into
     /// art-left / controls-right. Queue state keeps the portrait stack
     /// (its header-slot choreography has no landscape mapping).

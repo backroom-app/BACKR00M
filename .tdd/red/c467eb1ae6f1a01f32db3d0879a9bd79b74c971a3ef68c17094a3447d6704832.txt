@@ -1,0 +1,7 @@
+test: scripts/tests/history-map.test.sh
+time: 2026-12-16T07:15:19Z
+tree: 1470582b09f5f53e7fd70c897371c0d8b621a840
+exit: 1
+failure:
+FAIL speed limit downloads do not name the app, its version and a contact (Overpass asks clients to identify themselves; a generic User-Agent gets 406 or a ban; unproven as the phone's cause, Dec 16)
+FAIL one speed limit download asks Overpass for more than 8 tiles (the interim polite limit until our own packs, Dec 16)

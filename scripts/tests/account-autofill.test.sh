@@ -1,7 +1,8 @@
-#!/bin/sh
-cd "$(dirname "$0")/../.." || exit 1
+#!/bin/zsh
+cd "${0:A:h}/../.." || exit 1
+source scripts/tests/lib/probe-tree.sh
 fail=0
-file=Backroom/Views/Create/CreateView.swift
+file=$probe_root/Backroom/Views/Create/CreateView.swift
 say() { echo "FAIL: $1"; fail=1; }
 [ -f "$file" ] || { echo "FAIL: $file is missing"; exit 1; }
 python3 - "$file" <<'PY' || fail=1
@@ -33,5 +34,5 @@ if [ -f "$aasa" ]; then
 else
   say "$aasa is missing (Saved Passwords and strong passwords need webcredentials)"
 fi
-[ $fail = 0 ] && echo "account-autofill: ok"
+[[ $fail = 0 ]] && echo "account-autofill: ok"
 exit $fail

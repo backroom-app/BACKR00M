@@ -1,0 +1,24 @@
+test: Tests/BackroomCoreTests/MapKnobTests.swift
+time: 2026-12-16T07:07:37Z
+tree: 934325fb15756952df68d134bf6697874a3583f2
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-16 07:07:36.185
+Test Suite 'Selected tests' passed at 2026-12-16 07:07:36.186
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite MapKnobTests started.
+◇ Test theKnobAtNowStillShowsTheLastDay() started.
+◇ Test theKnobPicksHowFarBackAndTheTrailRunsToNow() started.
+✔ Test theKnobPicksHowFarBackAndTheTrailRunsToNow() passed after 0.001 seconds.
+✘ Test theKnobAtNowStillShowsTheLastDay() recorded an issue at MapKnobTests.swift:28:9: Expectation failed: (scrub.cut(year) → 2033-05-10 03:33:20 +0000 to 2033-05-18 03:33:20 +0000) == (DateInterval(start: Self.now.addingTimeInterval(-Self.day), end: Self.now) → 2033-05-17 03:33:20 +0000 to 2033-05-18 03:33:20 +0000)
+↳ the knob dragged to now shows the last day, whatever the bar covers
+✘ Test theKnobAtNowStillShowsTheLastDay() recorded an issue at MapKnobTests.swift:31:9: Expectation failed: (scrub.cut(Self.range(days: 3000)).duration → 5184000.0) == (Self.day → 86400.0)
+↳ an All Time bar keeps one day too
+✘ Test theKnobAtNowStillShowsTheLastDay() recorded an issue at MapKnobTests.swift:32:9: Expectation failed: (scrub.cut(Self.range(days: 0.5)) → 2033-05-18 03:18:56 +0000 to 2033-05-18 03:33:20 +0000) == (Self.range(days: 0.5) → 2033-05-17 15:33:20 +0000 to 2033-05-18 03:33:20 +0000)
+↳ a bar shorter than a day shows whole
+✘ Test theKnobAtNowStillShowsTheLastDay() failed after 0.001 seconds with 3 issues.
+✘ Suite MapKnobTests failed after 0.002 seconds with 3 issues.
+✘ Test run with 2 tests in 1 suite failed after 0.002 seconds with 3 issues.

@@ -90,21 +90,28 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistChangeInput: `Core/History/HistoryModels.swift:141`
 - PlaylistEdit: `Core/Library/PlaylistBook.swift:6`
 
+### fold (2 types)
+
+- AlbumVersions: `Backend/Albums/AlbumVersions.swift:121`
+- LyricMatch: `Core/Lyrics/LyricMatch.swift:4`
+
 ### matches (5 types)
 
 - ArtistCredit: `Core/Search/ArtistCredit.swift:28`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:181`
 - LibraryTwin: `Core/Search/CatalogIdentity.swift:220`
 - LyricSearchIndex: `Core/Lyrics/LyricMatch.swift:31`
-- SettingsSearch: `Views/Settings/BackendSettingsView.swift:553`
+- SettingsSearch: `Views/Settings/BackendSettingsView.swift:554`
 
-### parse (7 types)
+### parse (9 types)
 
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:76`
 - AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:203`, `Backend/Search/AppleSearchRanking.swift:207`
 - FLACTags: `Core/AudioFiles/FLACTags.swift:58`
 - LRCParser: `Core/Lyrics/LRCParser.swift:4`
 - OverpassRoads: `Core/History/RoadLimits.swift:75`
+- RoadManifest: `Core/History/RoadPack.swift:64`
+- RoadPack: `Core/History/RoadPack.swift:28`
 - SpeedLimit: `Core/History/RoadLimits.swift:7`
 - TTMLParser: `Backend/Lyrics/TTMLParser.swift:4`
 
@@ -114,10 +121,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - BottomStack: `Core/Shared/BottomStack.swift:51`
 - CommentVersionShelf: `Core/Comments/CommentVersions.swift:88`
 - LanternAsk: `Core/Support/LanternOffer.swift:51`
-- LoadingSong: `Core/Playback/PlaybackRules.swift:111`
+- LoadingSong: `Core/Playback/PlaybackRules.swift:122`
 - LyricReload: `Core/Lyrics/LyricReload.swift:31`
 - OfflineCopyHint: `Core/Playback/OfflineCopyHint.swift:4`
-- SongLoading: `Backend/Playback/StartPlayback.swift:104`
+- SongLoading: `Backend/Playback/StartPlayback.swift:105`
 
 ### symbol (4 types)
 

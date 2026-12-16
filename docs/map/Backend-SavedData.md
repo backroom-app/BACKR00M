@@ -144,7 +144,7 @@ Uses: Activity, AppDataFile, AppDataRegistry, DatabaseStore, Locked, SavedFile, 
 
 Declared: `Backend/SavedData/SavedFolder.swift:3`
 
-Used by 6 files: `Backend/History/HistoryChunks.swift` 3, `Backend/History/HistoryStore.swift` 3, `Backend/History/RoadPacks.swift` 2, `Backend/History/TrailStore.swift` 2, `Backend/Library/LibraryScanner.swift` 1, `Backend/Lyrics/LyricsService.swift` 1
+Used by 6 files: `Backend/History/HistoryChunks.swift` 3, `Backend/History/HistoryStore.swift` 3, `Backend/History/RoadPacks.swift` 4, `Backend/History/TrailStore.swift` 2, `Backend/Library/LibraryScanner.swift` 1, `Backend/Lyrics/LyricsService.swift` 1
 
 Uses: Activity, Locked, SavedFileFormat, SavedFiles, Work
 
@@ -199,7 +199,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LanternShop: `Backend/Support/Lantern+Shop.swift:26`
 - LibraryChangesView.ChangeDay: `Views/History/LibraryChangesView.swift:28`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:107`, `Backend/History/LibraryLedger.swift:111`
-- ModuleReview: `Core/Modules/ModuleReview.swift:13`
+- ModuleReview: `Core/Modules/ModuleReview.swift:36`
 
 ### exists (2 types)
 
@@ -215,7 +215,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### folder (8 types)
 
-- ActivityScan: `Backend/Support/WorkActivity.swift:53`
+- ActivityScan: `Backend/Support/WorkActivity.swift:5`
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:74`
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:19`
 - DatabaseStore: `Backend/Library/DatabaseStore.swift:6`
@@ -229,9 +229,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentSource: `Core/Comments/CommentWire.swift:7`
 - SavedFileFormat: `Backend/SavedData/SavedFile.swift:10`, `Backend/SavedData/SavedFile.swift:17`
 
-### kind (23 types)
+### kind (24 types)
 
-- ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
+- ActivityItem.Key: `Core/Support/ActivityItem.swift:28`
 - AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
 - AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:83`
 - ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:12`
@@ -253,6 +253,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchSwipeModel: `Core/Search/SearchSwipeModel.swift:10`
 - SessionOrigin: `Core/History/ListeningSession.swift:6`
 - StatsGraphView: `Views/Stats/StatsGraph.swift:9`
+- TrackJumpPage: `Views/NowPlaying/TrackDestination.swift:84`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:74`
 
 ### live (4 types)
@@ -286,7 +287,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### log (5 types)
 
 - FreezeLog.Saved: `Debug/FreezeLog.swift:19`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:310`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:311`
 - SavedFiles: `Backend/SavedData/SavedFile.swift:43`
 - SavedMoveLog: `Backend/SavedData/SavedFile.swift:34`
 - TouchLog: `Debug/TouchLog.swift:49`
@@ -318,9 +319,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:69`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
 - TidalSession: `Backend/Import/WebSessionImport/TidalSession.swift:38`
-- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:122`
+- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:129`
 - Work.Lane: `Backend/Work/Work.swift:56`
-- YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:180`
+- YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:187`
 
 ### reload (3 types)
 
@@ -355,7 +356,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:92`
 - LRUCache: `Core/Shared/LRUCache.swift:55`, `Core/Shared/LRUCache.swift:61`
-- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:182`
+- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:184`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:153`
 - Shelf: `Backend/Store/Cache.swift:365`, `Backend/Store/Cache.swift:373`
 - StoreDisk: `Backend/Store/StoreDisk.swift:60`
@@ -363,7 +364,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### report (6 types)
 
 - CommentsService: `Backend/Comments/CommentsService.swift:106`
-- CreateService: `Backend/Create/CreateService.swift:486`, `Backend/Create/CreateService.swift:490`
+- CreateService: `Backend/Create/CreateService.swift:527`, `Backend/Create/CreateService.swift:531`
 - PlainReason: `Core/Playback/PlainReason.swift:12`
 - SavedFiles: `Backend/SavedData/SavedFile.swift:45`
 - SocialReportStore: `Views/Social/SocialReportStore.swift:19`
@@ -392,7 +393,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:215`, `Backend/SavedData/AppDataRegistry.swift:289`
 - AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:72`, `Backend/Search/AppleSearchRanking.swift:184`
-- LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:32`
+- LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:33`
 - MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:23`
 
 ### tracked (2 types)
@@ -428,14 +429,14 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### watch (8 types)
 
-- ActivityFeed: `Backend/Support/WorkActivity.swift:252`
+- ActivityFeed: `Backend/Support/WorkActivity.swift:204`
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:204`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:66`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:27`, `Backend/State/LibraryState.swift:16`, `Backend/State/LibraryState.swift:22`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:30`, `Backend/State/LibraryShelf.swift:38`
 - LibraryState: `Backend/State/LibraryState.swift:471`
-- PopupBarMinimizationWatch: `Views/NowPlaying/PopupBar.swift:99`
-- PopupCloseProbe: `Views/NowPlaying/LNPopupSkipInstaller.swift:235`
+- PopupBarMinimizationWatch: `Views/NowPlaying/PopupBar.swift:115`
+- PopupCloseProbe: `Views/NowPlaying/LNPopupSkipInstaller.swift:237`
 
 ### write (4 types)
 

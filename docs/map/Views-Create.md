@@ -1,40 +1,41 @@
 # Views-Create
 
-Folder `Backroom/Views/Create`: 2 files, 4 types, 7 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Views/Create`: 3 files, 5 types, 8 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (10), Core-Shared (9), Backend-Create (5), Views-Album (5), Backend-Playback (2), Backend-Search (2), Core-Create (2), Backend-Settings (1), Core-Models (1), Views-Onboarding (1), Views-Settings (1).
+Uses types from: Views-Shared (14), Core-Shared (12), Backend-Create (7), Core-Create (7), Views-Album (5), Backend-Playback (2), Backend-Search (2), Backend-Settings (1), Core-Models (1), Views-Onboarding (1), Views-Settings (1).
 
 Its types are used from: App (1), Views-Settings (1).
 
 ## Files
 
 - `Views/Create/CreateView.swift`: AppleSignInFlag, CreateAction, CreateView, DropUpload (extension)
+- `Views/Create/NewPasswordSheet.swift`: NewPasswordSheet
 - `Views/Create/ReportSheet.swift`: ReportSheet
 
 ## Types
 
 ### AppleSignInFlag (enum)
 
-Declared: `Views/Create/CreateView.swift:33`
+Declared: `Views/Create/CreateView.swift:38`
 
 Used by: no other file.
 
-Uses: AlbumDetailView, AlbumEditCart, AlbumMenuAction, AlbumPresentation, AlbumZoomGrid, ArtworkView, CreateAction, CreateService, CreateService.AuthAction, CreateService.Drop, CreateView, Design, Design.Corner, Design.Create, Design.List, Design.Space, Design.TextSize, DropUpload, EmailCode, FilePicker, IconBox, LegalAgreementText, MediaItem, ModSettings, MusicBackend, Notice, OwnAvatar, Palette, PausingClock, ReportSheet, SearchService.Section, ShareKit, ShareText, SheetBottomStack, SolidGlassButtonStyle, StartPlayback, TopBarMenu, TrailingSwipeMarker.View, UnlockSheet
+Uses: AccountEmail, AccountField, AccountFlow, AlbumDetailView, AlbumEditCart, AlbumMenuAction, AlbumPresentation, AlbumZoomGrid, ArtworkView, CreateAction, CreateService, CreateService.APIError, CreateService.AuthAction, CreateService.Drop, CreateView, Design, Design.Corner, Design.Create, Design.List, Design.Space, Design.TextSize, DropUpload, EmailCode, FilePicker, IconBox, LegalAgreementText, MediaItem, ModSettings, MusicBackend, NewPasswordSheet, Notice, OwnAvatar, Palette, PasswordRule, PausingClock, ReportSheet, SearchService.Section, ShareKit, ShareText, SheetBottomStack, SolidGlassButtonStyle, StartPlayback, Toast, Toast.Action, TopBarMenu, TrailingSwipeMarker.View, UnlockSheet
 
-- `static let enabled` (Views/Create/CreateView.swift:34)
+- `static let enabled` (Views/Create/CreateView.swift:39)
 
 ### CreateAction (enum)
 
-Declared: `Views/Create/CreateView.swift:21`
+Declared: `Views/Create/CreateView.swift:26`
 
 Used by: no other file.
 
-Uses: AlbumDetailView, AlbumEditCart, AlbumMenuAction, AlbumPresentation, AlbumZoomGrid, AppleSignInFlag, ArtworkView, CreateService, CreateService.AuthAction, CreateService.Drop, CreateView, Design, Design.Corner, Design.Create, Design.List, Design.Space, Design.TextSize, DropUpload, EmailCode, FilePicker, IconBox, LegalAgreementText, MediaItem, ModSettings, MusicBackend, Notice, OwnAvatar, Palette, PausingClock, ReportSheet, SearchService.Section, ShareKit, ShareText, SheetBottomStack, SolidGlassButtonStyle, StartPlayback, TopBarMenu, TrailingSwipeMarker.View, UnlockSheet
+Uses: AccountEmail, AccountField, AccountFlow, AlbumDetailView, AlbumEditCart, AlbumMenuAction, AlbumPresentation, AlbumZoomGrid, AppleSignInFlag, ArtworkView, CreateService, CreateService.APIError, CreateService.AuthAction, CreateService.Drop, CreateView, Design, Design.Corner, Design.Create, Design.List, Design.Space, Design.TextSize, DropUpload, EmailCode, FilePicker, IconBox, LegalAgreementText, MediaItem, ModSettings, MusicBackend, NewPasswordSheet, Notice, OwnAvatar, Palette, PasswordRule, PausingClock, ReportSheet, SearchService.Section, ShareKit, ShareText, SheetBottomStack, SolidGlassButtonStyle, StartPlayback, Toast, Toast.Action, TopBarMenu, TrailingSwipeMarker.View, UnlockSheet
 
 Cases: newDrop
 
-- `var id: Self` (Views/Create/CreateView.swift:24)
-- `var title: String` (Views/Create/CreateView.swift:26)
+- `var id: Self` (Views/Create/CreateView.swift:29)
+- `var title: String` (Views/Create/CreateView.swift:31)
 
 ### CreateView (struct)
 
@@ -42,10 +43,20 @@ Declared: `Views/Create/CreateView.swift:9`
 
 Used by 2 files: `App/ContentView.swift` 1, `Views/Settings/BackendSettingsView.swift` 1
 
-Uses: AlbumDetailView, AlbumEditCart, AlbumMenuAction, AlbumPresentation, AlbumZoomGrid, AppleSignInFlag, ArtworkView, CreateAction, CreateService, CreateService.AuthAction, CreateService.Drop, Design, Design.Corner, Design.Create, Design.List, Design.Space, Design.TextSize, DropUpload, EmailCode, FilePicker, IconBox, LegalAgreementText, MediaItem, ModSettings, MusicBackend, Notice, OwnAvatar, Palette, PausingClock, ReportSheet, SearchService.Section, ShareKit, ShareText, SheetBottomStack, SolidGlassButtonStyle, StartPlayback, TopBarMenu, TrailingSwipeMarker.View, UnlockSheet
+Uses: AccountEmail, AccountField, AccountFlow, AlbumDetailView, AlbumEditCart, AlbumMenuAction, AlbumPresentation, AlbumZoomGrid, AppleSignInFlag, ArtworkView, CreateAction, CreateService, CreateService.APIError, CreateService.AuthAction, CreateService.Drop, Design, Design.Corner, Design.Create, Design.List, Design.Space, Design.TextSize, DropUpload, EmailCode, FilePicker, IconBox, LegalAgreementText, MediaItem, ModSettings, MusicBackend, NewPasswordSheet, Notice, OwnAvatar, Palette, PasswordRule, PausingClock, ReportSheet, SearchService.Section, ShareKit, ShareText, SheetBottomStack, SolidGlassButtonStyle, StartPlayback, Toast, Toast.Action, TopBarMenu, TrailingSwipeMarker.View, UnlockSheet
 
 - `var inSheet` (Views/Create/CreateView.swift:10)
 - `var body: some View` (Views/Create/CreateView.swift:13)
+
+### NewPasswordSheet (struct)
+
+Declared: `Views/Create/NewPasswordSheet.swift:4`
+
+Used by 1 files: `Views/Create/CreateView.swift` 1
+
+Uses: CreateService, Design, Design.Create, Design.Space, PasswordRule, Toast, TrailingSwipeMarker.View
+
+- `var body: some View` (Views/Create/NewPasswordSheet.swift:11)
 
 ### ReportSheet (struct)
 
@@ -62,18 +73,19 @@ Uses: CreateService, Notice, SearchService.Section, TrailingSwipeMarker.View
 
 ### DropUpload (from Core-Create)
 
-Extended in: `Views/Create/CreateView.swift:537`
+Extended in: `Views/Create/CreateView.swift:659`
 
-- `static let types: [UTType]` (Views/Create/CreateView.swift:538)
+- `static let types: [UTType]` (Views/Create/CreateView.swift:660)
 
 ## Same name in several places
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### enabled (8 types)
+### enabled (9 types)
 
-- AppleSignInFlag: `Views/Create/CreateView.swift:34`
+- AppleSignInFlag: `Views/Create/CreateView.swift:39`
 - DotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:58`
+- HeaderArtToy: `Views/Album/HeaderArtToy.swift:4`
 - LaunchHooks: `Debug/LaunchHooks.swift:17`
 - MiniBarTipAnchor: `Views/Onboarding/Tips.swift:401`
 - NativeMiniPlayerAccessory: `Views/NowPlaying/NativeNowPlaying.swift:106`
@@ -86,7 +98,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CreateView: `Views/Create/CreateView.swift:10`
 - DuplicateOverview: `Views/QueueTab/DuplicatesView.swift:56`
 
-### track (17 types)
+### track (18 types)
 
 - ArtistCatalogView.CatalogRow: `Views/Trackers/ArtistCatalogView.swift:73`
 - AttachLyricsSheet: `Views/Lyrics/AttachLyricsSheet.swift:9`
@@ -104,4 +116,5 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScrobbleItem: `Core/Models/MusicModels.swift:182`
 - SearchView.LyricHit: `Views/Search/SearchView+Lyrics.swift:7`
 - SongStats: `Core/Stats/PlayStats.swift:62`
+- TrackJumpPage: `Views/NowPlaying/TrackDestination.swift:83`
 - VitrineNowPlayingHost: `Vitrine/VitrineNowPlayingAdapter.swift:74`

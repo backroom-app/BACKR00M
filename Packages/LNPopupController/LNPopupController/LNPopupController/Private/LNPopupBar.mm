@@ -260,6 +260,9 @@ __attribute__((objc_direct_members))
 	BOOL _animatesItemSetter;
 	
 	UINavigationBar* _layoutBar;
+	
+	NSString* _amrSlideTitle;
+	BOOL _amrSlideForward;
 }
 
 static BOOL __animatesItemSetter = NO;
@@ -1686,9 +1689,51 @@ static char LNPopupBarAMRCapsuleStrippedKey;
 		return;
 	}
 	
+	NSAttributedString* previousTitle = _attributedTitle;
 	_attributedTitle = [attributedTitle copy];
 	
+	NSString* armed = _amrSlideTitle;
+	_amrSlideTitle = nil;
+	if(armed != nil && [attributedTitle.string isEqualToString:armed])
+	{
+		[self _amrTurnTitlesPageFrom:previousTitle forward:_amrSlideForward];
+	}
+	
 	[self _setNeedsTitleLayoutByRemovingLabels:NO];
+}
+
+- (void)ln_amrSlideWhenTitleBecomes:(NSString*)title forward:(BOOL)forward
+{
+	_amrSlideTitle = [title copy];
+	_amrSlideForward = forward;
+}
+
+- (void)_amrTurnTitlesPageFrom:(NSAttributedString*)previousTitle forward:(BOOL)forward
+{
+	_LNPopupTitlesController* current = self.titlesController;
+	if(current == nil || previousTitle.length == 0 || self.window == nil)
+	{
+		return;
+	}
+	
+	LNPopupItem* leaving = [LNPopupItem new];
+	leaving.attributedTitle = previousTitle;
+	leaving.attributedSubtitle = _attributedSubtitle;
+	_LNPopupTitlesController* outgoing = [[_LNPopupTitlesController alloc] initWithPopupBar:self popupItem:leaving];
+	outgoing.spacing = current.spacing;
+	outgoing.marqueePaused = YES;
+	[outgoing setNeedsTitleLayoutRemovingLabels:NO];
+	
+	_LNPopupTitlesController* incoming = [[_LNPopupTitlesController alloc] initWithPopupBar:self];
+	incoming.spacing = current.spacing;
+	incoming.marqueePaused = current.marqueePaused;
+	self.titlesController = incoming;
+	
+	UIPageViewControllerNavigationDirection direction = forward ? UIPageViewControllerNavigationDirectionForward : UIPageViewControllerNavigationDirectionReverse;
+	[UIView performWithoutAnimation:^{
+		[self.titlePagingController setViewControllers:@[outgoing] direction:direction animated:NO completion:nil];
+	}];
+	[self.titlePagingController setViewControllers:@[incoming] direction:direction animated:YES completion:nil];
 }
 
 - (void)setAttributedSubtitle:(NSAttributedString *)attributedSubtitle

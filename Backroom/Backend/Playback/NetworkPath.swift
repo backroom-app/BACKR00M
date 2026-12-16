@@ -43,6 +43,11 @@ enum NetworkPath {
         return online.current
     }
 
+    static var isMetered: Bool? {
+        _ = watching
+        return expensive.current
+    }
+
     static var isConstrained: Bool? {
         _ = watching
         return lowData.current

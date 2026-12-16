@@ -79,6 +79,22 @@ enum MiniBarLoading {
     }
 }
 
+@MainActor
+enum MiniBarSlide {
+    private static weak var bar: LNPopupBar?
+
+    static func install(on bar: LNPopupBar) {
+        Self.bar = bar
+    }
+
+    static func arm(for item: MediaItem, in list: [MediaItem], player: PlaybackCoordinator) {
+        guard let bar, let slide = PlaybackRules.barSlide(playingFrom: player.listOrder.map(\.id),
+                                                          queue: player.queue.map(\.id), at: player.queuePosition,
+                                                          tappedIn: list.map(\.id), tapped: item.id) else { return }
+        bar.ln_amrSlide(whenTitleBecomes: item.title, forward: slide == .forward)
+    }
+}
+
 /// Watches the popup bar's minimization state for the toolbar (tight
 /// layout + no fast-forward while docked into the tab bar). Reads the
 /// framework's own signal: the `popupBarEnvironment` trait override the

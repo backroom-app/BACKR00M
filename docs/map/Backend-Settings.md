@@ -4,7 +4,7 @@ Folder `Backroom/Backend/Settings`: 2 files, 4 types, 65 members (not private). 
 
 Uses types from: Backend-SavedData (3), Core-History (2), Core-Models (1).
 
-Its types are used from: Backend-Playback (6), Views-Settings (6), Views-Social (6), Views-Album (5), Views-Library (5), Backend-Library (4), Views-History (4), Backend-Artwork (3), Backend-History (3), Backend-Lyrics (3), Backend-Modules (3), Views-Onboarding (3), Views-Shared (3), App (2), Backend-Downloads (2), Backend-Search (2), Debug (2), Views-Artist (2), Views-NowPlaying (2), Backend-Albums (1), Backend-Clean (1), Backend-Duplicates (1), Views-Create (1), Views-Search (1), Views-Stats (1), Views-Trackers (1).
+Its types are used from: Backend-Playback (6), Views-Settings (6), Views-Social (6), Views-Album (5), Views-Library (5), Backend-Library (4), Views-History (4), Views-Shared (4), Backend-Artwork (3), Backend-History (3), Backend-Lyrics (3), Backend-Modules (3), Debug (3), Views-Onboarding (3), App (2), Backend-Downloads (2), Backend-Search (2), Views-Artist (2), Views-NowPlaying (2), Backend-Albums (1), Backend-Clean (1), Backend-Duplicates (1), Views-Create (1), Views-Search (1), Views-Stats (1), Views-Trackers (1).
 
 ## Files
 
@@ -41,7 +41,7 @@ Uses: FileStorage, SavedFile, SavedFileFormat, SavedFileUnreadable
 
 Declared: `Backend/Settings/FileDefaults.swift:82`
 
-Used by 4 files: `Views/Library/LibraryListsView.swift` 2, `Views/Search/SearchView.swift` 3, `Views/Social/SocialProfile.swift` 2, `Views/Social/SocialSettings.swift` 6
+Used by 6 files: `Debug/NoteRingSections.swift` 1, `Views/Library/LibraryListsView.swift` 2, `Views/Search/SearchView.swift` 3, `Views/Shared/LoadingRingView.swift` 1, `Views/Social/SocialProfile.swift` 2, `Views/Social/SocialSettings.swift` 6
 
 Uses: FileDefaults, SavedFile, SavedFileFormat, SavedFileUnreadable
 
@@ -53,7 +53,7 @@ Uses: FileDefaults, SavedFile, SavedFileFormat, SavedFileUnreadable
 
 Declared: `Backend/Settings/ModSettings.swift:6`
 
-Used by 41 files: `App/ContentView.swift` 2, `Backend/Artwork/AnimatedArtworkService.swift` 4, `Backend/Artwork/LyricVideoStore.swift` 6, `Backend/Clean/CleanJobs.swift` 1, `Backend/Downloads/AutoLibraryDownloader.swift` 3, `Backend/History/PlaceLookupStore.swift` 2, `Backend/History/SessionPlaceFinder.swift` 9, `Backend/History/TrailRecorder.swift` 2, `Backend/Library/OfflineDownloadManager.swift` 1, `Backend/Lyrics/LyricLockScreenService.swift` 3, `Backend/Lyrics/LyricsService.swift` 2, `Backend/Playback/PlaybackCoordinator+Preload.swift` 3, `Backend/Playback/PlaybackCoordinator+QueueNeighbours.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 2, `Views/Album/AlbumDetailView.swift` 2, `Views/Album/AlbumMergerView.swift` 1, `Views/Album/AlbumSongRow.swift` 1, `Views/Album/SongVideoSwitch.swift` 1, `Views/Artist/OnlineArtistView+About.swift` 2, `Views/Create/CreateView.swift` 3, `Views/History/HistoryMapView.swift` 1, `Views/History/HistoryPieces.swift` 1, `Views/History/HistorySessionPlays.swift` 1, `Views/History/SessionDetailView.swift` 1, `Views/Library/LibraryHome.swift` 2, `Views/Library/PlaylistsView.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 1, `Views/NowPlaying/PlaybackMenuContent.swift` 1, `Views/Onboarding/Tips.swift` 1, `Views/Settings/ArchiveView.swift` 1, `Views/Settings/ArtworkManagerView.swift` 1, `Views/Settings/BackendSettingsView.swift` 4, `Views/Settings/ModulesView.swift` 2, `Views/Settings/SettingRow.swift` 1, `Views/Shared/Theme.swift` 1, `Views/Shared/ToolbarChrome.swift` 1, `Views/Shared/UniversalButton.swift` 3, `Views/Social/SocialChatPage.swift` 1, `Views/Social/SongShareSheet.swift` 1, `Views/Stats/RadioView.swift` 1, `Views/Trackers/ArtistCatalogView.swift` 2
+Used by 41 files: `App/ContentView.swift` 2, `Backend/Artwork/AnimatedArtworkService.swift` 4, `Backend/Artwork/LyricVideoStore.swift` 6, `Backend/Clean/CleanJobs.swift` 1, `Backend/Downloads/AutoLibraryDownloader.swift` 3, `Backend/History/PlaceLookupStore.swift` 2, `Backend/History/SessionPlaceFinder.swift` 9, `Backend/History/TrailRecorder.swift` 2, `Backend/Library/OfflineDownloadManager.swift` 1, `Backend/Lyrics/LyricLockScreenService.swift` 3, `Backend/Lyrics/LyricsService.swift` 2, `Backend/Playback/PlaybackCoordinator+Preload.swift` 3, `Backend/Playback/PlaybackCoordinator+QueueNeighbours.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 2, `Views/Album/AlbumDetailView.swift` 2, `Views/Album/AlbumMergerView.swift` 1, `Views/Album/AlbumSongRow.swift` 1, `Views/Album/SongVideoSwitch.swift` 1, `Views/Artist/OnlineArtistView+About.swift` 2, `Views/Create/CreateView.swift` 2, `Views/History/HistoryMapView.swift` 1, `Views/History/HistoryPieces.swift` 1, `Views/History/HistorySessionPlays.swift` 1, `Views/History/SessionDetailView.swift` 1, `Views/Library/LibraryHome.swift` 2, `Views/Library/PlaylistsView.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 1, `Views/NowPlaying/PlaybackMenuContent.swift` 1, `Views/Onboarding/Tips.swift` 1, `Views/Settings/ArchiveView.swift` 1, `Views/Settings/ArtworkManagerView.swift` 1, `Views/Settings/BackendSettingsView.swift` 4, `Views/Settings/ModulesView.swift` 2, `Views/Settings/SettingRow.swift` 1, `Views/Shared/Theme.swift` 1, `Views/Shared/ToolbarChrome.swift` 1, `Views/Shared/UniversalButton.swift` 3, `Views/Social/SocialChatPage.swift` 1, `Views/Social/SongShareSheet.swift` 1, `Views/Stats/RadioView.swift` 1, `Views/Trackers/ArtistCatalogView.swift` 2
 
 Uses: FileDefaults, MapColorBy, MediaItem, PlaceLookup
 
@@ -256,7 +256,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Locked: `Backend/Work/Locked.swift:18`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:114`, `Views/NowPlaying/PanacheDirect.swift:124`
 - SocialInboxState: `Views/Social/SocialView.swift:14`
-- SongLoading: `Backend/Playback/StartPlayback.swift:92`
+- SongLoading: `Backend/Playback/StartPlayback.swift:93`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:58`
 
 ### speedAndSleep (2 types)

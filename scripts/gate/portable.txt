@@ -71,6 +71,7 @@ scripts/tests/icon-lab-receive.test.sh
 scripts/tests/ota-serve.test.sh
 scripts/tests/edge-functions.test.sh
 scripts/tests/function-deploy.test.sh
+scripts/tests/app-attest-gated.test.sh
 scripts/tests/module-origin.test.sh
 scripts/tests/default-modules-wiring.test.sh
 scripts/tests/module-settings.test.sh
@@ -108,6 +109,11 @@ scripts/tests/sealed-store-not-in-documents.test.sh
 scripts/tests/sealed-place.test.sh
 scripts/no-secret-in-settings.sh
 scripts/tests/no-secret-in-settings.test.sh
+scripts/app-network-guard.sh
+scripts/tests/app-network-guard.test.sh
+scripts/tests/auth-callback-keeps-request.test.sh
+scripts/tests/module-load-freeze.test.sh
+scripts/tests/module-download-own-session.test.sh
 scripts/create-own-session.sh
 scripts/tests/create-own-session.test.sh
 scripts/tests/module-server-lock.test.sh
@@ -273,6 +279,7 @@ scripts/tests/sheet-fit-settles.test.sh
 scripts/tests/new-playlist-one-sheet.test.sh
 scripts/tests/favorites-pinned-playlist.test.sh
 scripts/tests/song-list-page.test.sh
+scripts/tests/header-art-toy.test.sh
 python3 scripts/menu-icons.py
 scripts/tests/menu-icons.test.sh
 scripts/tests/legal-text.test.sh
@@ -284,6 +291,7 @@ scripts/tests/session-places.test.sh
 scripts/tests/play-share.test.sh
 scripts/tests/unlock-sheet.test.sh
 scripts/tests/history-map.test.sh
+scripts/tests/road-tiler.test.sh
 scripts/tests/place-lookup-rules.test.sh
 scripts/tests/place-lookup-consent.test.sh
 scripts/tests/place-names-list.test.sh
@@ -304,6 +312,7 @@ scripts/tests/album-dock-flight.test.sh
 scripts/tests/album-open-safety.test.sh
 scripts/tests/album-shelf.test.sh
 scripts/tests/album-description-see-through.test.sh
+scripts/tests/album-steady-insets.test.sh
 scripts/tests/video-row-number.test.sh
 scripts/tests/album-dock-morph.test.sh
 scripts/tip-anchor-one-path.sh
@@ -360,6 +369,7 @@ scripts/tests/play-tap.test.sh
 scripts/one-start-path.sh
 scripts/tests/one-start-path.test.sh
 scripts/tests/song-loading.test.sh
+scripts/tests/queue-now-downloads.test.sh
 scripts/tests/history-only-song.test.sh
 scripts/tests/scrub-snap.test.sh
 scripts/tests/artist-song-source.test.sh
@@ -441,3 +451,4 @@ scripts/tests/artist-about-link-accent.test.sh
 scripts/tests/import-sign-in-only.test.sh
 scripts/tests/module-reorder.test.sh
 scripts/tests/account-autofill.test.sh
+scripts/tests/create-sign-up.test.sh

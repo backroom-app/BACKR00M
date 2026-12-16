@@ -20,6 +20,9 @@ grep -qF '.toolbar(.hidden, for: .tabBar)' $view || { print -r -- "FAIL the map 
 grep -qF '.fullScreenCover' $view && { print -r -- "FAIL the map opens as a new fullScreenCover (pushed instead, like Settings)"; fail=1 }
 bar=$(awk '/barAccessory|safeAreaInset\(edge: \.bottom\)/ {on=1} on {print} on && /^        }$/ {exit}' $view)
 [[ $bar == *'.barAccessory(holds: true) {'*'HistoryMapBar('* && $bar != *'.padding('* ]] || { print -r -- "FAIL the map's floating panel is not on the music bar's lane (owner, Dec 16: always the music bar's width, moving with it): wrap HistoryMapBar in .barAccessory(holds: true) with no padding of its own"; fail=1 }
+packs=$app/Backend/History/RoadPacks.swift
+grep -qF 'request.setValue("Backroom/\(version) (+https://joinbackroom.app; support@joinbackroom.app)", forHTTPHeaderField: "User-Agent")' $packs || { print -r -- "FAIL speed limit downloads do not name the app, its version and a contact (Overpass asks clients to identify themselves; a generic User-Agent gets 406 or a ban; unproven as the phone's cause, Dec 16)"; fail=1 }
+grep -qF 'static let mostAsked = 8' $app/Core/History/RoadLimits.swift && grep -qF '== .overpass }.prefix(RoadTile.mostAsked)' $packs || { print -r -- "FAIL one speed limit download asks Overpass for more than 8 tiles (the interim polite limit until our own packs, Dec 16)"; fail=1 }
 grep -qF 'MapPolyline(coordinates: stroke.coordinates)' $view || { print -r -- "FAIL the map draws no path"; fail=1 }
 grep -qF 'let cut = scrub.cut(whole)' $view && grep -qF 'PlayHistory.shared.mapDays(points, in: cut, by: mod.mapColorBy)' $view || { print -r -- "FAIL the map's days, gaps and colors do not come from MapDays (through PlayHistory.mapDays) cut by the range bar, colored by the Map Colors setting"; fail=1 }
 grep -qF 'span.interval(now: Date(),' $view || { print -r -- "FAIL the range bar does not end right now (MapSpan.interval)"; fail=1 }
@@ -29,7 +32,8 @@ grep -qF 'AlbumBackdropBlur.load(url)' $view || { print -r -- "FAIL path colors 
 grep -qF 'MapBubble.declutter(places)' $pieces && grep -qF 'MapBubble.place(path)' $pieces || { print -r -- "FAIL art bubbles are not placed by MapBubble"; fail=1 }
 grep -qF 'PictureCard(look: .mapBubble)' $pieces || { print -r -- "FAIL the art bubble is not a picture card (PictureCardLook.mapBubble)"; fail=1 }
 grep -qF '.glassEffect(.regular, in: RoundedRectangle(cornerRadius: Design.Map.barCorner, style: .continuous))' $pieces || { print -r -- "FAIL the range bar is not floating glass"; fail=1 }
-grep -qF 'scrub.drag(which, to:' $pieces || { print -r -- "FAIL the range bar's ends do not undraw the path through MapScrub"; fail=1 }
+grep -qF 'set: { scrub.drag(.start, to: Double($0)) }' $pieces && grep -qF 'ProgressBarView(progress:' $pieces || { print -r -- "FAIL the map's time slider is not Now Playing's ProgressBarView (owner, Dec 16: reused, one knob) setting how far back the path shows through MapScrub"; fail=1 }
+grep -qE 'struct (ProgressBar|Scrub|Knob)[A-Za-z]*' $pieces $view && { print -r -- "FAIL the map draws its own slider instead of reusing ProgressBarView"; fail=1 }
 for span in month year all; do
   grep -qE "\\.$span: \"[a-z.]+\"" $pieces || { print -r -- "FAIL the range menu has no icon for .$span"; fail=1 }
 done
@@ -55,7 +59,7 @@ grep -qF 'static let host = "overpass-api.de"' $packs && grep -qF 'URL(string: "
 grep -qF 'guard onCellular || NetworkPath.mayPreload(wifiOnly: true) else { return }' $packs || { print -r -- "FAIL speed limits download by themselves on cellular or in Low Data Mode"; fail=1 }
 grep -qF 'let recent = points.filter { month.contains($0.at) }' $view || { print -r -- "FAIL the map does not fetch the past month's speed limits by itself (Wi-Fi only)"; fail=1 }
 grep -qF 'Button { downloadShownArea() } label: {' $view && grep -qF 'Label("Download Speed Limits Here", menuIcon: DownloadMenuSymbol.name)' $view || { print -r -- "FAIL there is no way to download a region's speed limits ahead"; fail=1 }
-grep -qF 'NetworkActivity.shared.record(host: Self.host, purpose: Self.purpose, requests: sent, bytes: bytes,' $packs || { print -r -- "FAIL speed limit downloads are not counted in Network Activity"; fail=1 }
+grep -qF 'NetworkActivity.shared.record(host: host, purpose: Self.purpose, requests: use.requests, bytes: use.bytes,' $packs && grep -qF 'sent[RoadPack.host, default: (0, 0)].requests += 1' $packs && grep -qF 'sent[Self.host, default: (0, 0)].requests += 1' $packs || { print -r -- "FAIL speed limit downloads are not counted in Network Activity, per server (our packs and Overpass)"; fail=1 }
 grep -qF 'NetworkActivity.shared.record(host: "Apple", purpose: NetworkLedger.placeNames)' $app/Backend/History/PlaceLookupStore.swift || { print -r -- "FAIL Apple place lookups are not counted in Network Activity"; fail=1 }
 grep -qF 'HistoryMapSpeedingCallout(mark: worst, miles: Self.miles)' $view && grep -qF 'Text(Speeding.text(mark, miles: miles))' $pieces || { print -r -- "FAIL the map has no \"82 in a 55\" callout (owner's mockup)"; fail=1 }
 grep -qF 'Toggle("Speeding", isOn: $speeding)' $pieces || { print -r -- "FAIL the range bar has no Speeding switch (owner's mockup)"; fail=1 }

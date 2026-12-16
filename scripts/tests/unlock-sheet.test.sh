@@ -25,11 +25,11 @@ print -r -- "$show" | grep -qF 'if moment == .signedUp { FileDefaults.shared.set
 built=$(grep -rn 'UnlockSheet()' $app --include='*.swift' | grep -v "^$sheet:")
 [[ -z $built ]] || { print -r -- "FAIL the plans sheet opens past UnlockSheet.show:"; print -r -- "$built"; fail=1 }
 password=$(awk '/    private func submitPassword\(\) \{/,/^    }$/' $create)
-print -r -- "$password" | grep -A1 -F 'try await service.signUp(email: address, password: password)' | grep -qF 'UnlockSheet.show(.signedUp)' \
+print -r -- "$password" | grep -A3 -F 'switch try await service.signUp(email: address, password: password)' | grep -qF 'UnlockSheet.show(.signedUp)' \
   || { print -r -- "FAIL a password sign-up does not offer the plans"; fail=1 }
-verify=$(awk '/    private func verify\(_ code: String\) \{/,/^    }$/' $create)
-print -r -- "$verify" | grep -qF 'askPlansAfterCode = !signingIn' || { print -r -- "FAIL an email-code sign-up does not offer the plans"; fail=1 }
-grep -qF '.sheet(isPresented: $showCode, onDismiss: askPlansAfterSignUp)' $create || { print -r -- "FAIL the code sign-up offers the plans before its code sheet has gone"; fail=1 }
+verify=$(awk '/    private func verify\(_ digits: String, for purpose: CodePurpose\) \{/,/^    }$/' $create)
+print -r -- "$verify" | grep -qF 'askPlansAfterCode = purpose == .confirm || (purpose == .signIn && !signingIn)' || { print -r -- "FAIL an email-code or confirmed sign-up does not offer the plans"; fail=1 }
+grep -qF '.sheet(item: $code, onDismiss: askPlansAfterSignUp)' $create || { print -r -- "FAIL the code sign-up offers the plans before its code sheet has gone"; fail=1 }
 grep -qF 'UnlockSheet.show(.settings)' $settings || { print -r -- "FAIL Settings has no Plans row"; fail=1 }
 grep -qF '"Plans": [' $settings || { print -r -- "FAIL Settings search does not find Plans"; fail=1 }
 access=$(awk '/^enum CleanAccess \{/,/^}$/' $clean)

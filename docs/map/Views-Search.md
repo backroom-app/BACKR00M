@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Search`: 17 files, 12 types, 135 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (29), Views-Shared (29), Backend-Search (21), Debug (12), Backend-State (7), Core-Models (7), Core-Search (4), Views-Album (4), Backend-Modules (3), Backend-Work (3), Views-Library (3), Backend-Library (2), Core-Library (2), Core-Lyrics (2), Core-SongState (2), Views-Artist (2), Backend-Downloads (1), Backend-Import (1), Backend-Lyrics (1), Backend-Playback (1), Backend-Settings (1), Core-Support (1), Views-NowPlaying (1).
+Uses types from: Views-Shared (29), Core-Shared (28), Backend-Search (21), Debug (12), Backend-State (7), Core-Models (7), Core-Search (4), Views-Album (4), Backend-Modules (3), Backend-Work (3), Views-Library (3), Backend-Library (2), Core-Library (2), Core-Lyrics (2), Core-SongState (2), Views-Artist (2), Backend-Downloads (1), Backend-Import (1), Backend-Lyrics (1), Backend-Playback (1), Backend-Settings (1), Core-Support (1), Views-NowPlaying (1).
 
 Its types are used from: Views-Library (3).
 
@@ -134,7 +134,7 @@ Declared: `Views/Search/SearchView.swift:20`; extended: `Views/Search/SearchView
 
 Used by 1 files: `Views/Library/LibraryView.swift` 1
 
-Uses: AddToPlaylist, AddressCheck, AlbumDownloads, AlbumPageDismiss, AlbumPresentation, AlbumZoomGrid, AppleSearchRanking, AppleSearchRanking.CatalogItem, ArtistMenu, ArtistPhotoView, ArtworkView, ClipRelease.Link, Design, Design.Control, Design.Corner, Design.List, Design.Search, Design.Space, Design.TextSize, ExplicitBadge, FileStorage, FrameHitchMeter, GlassField, GlassFieldBox, GlassRim, GlassSwitcher, KeyboardPeek, LastTouch, LibraryHit, LibraryState, ListFadeMask, LocalAlbum, LyricSearchIndex, LyricsService, MediaItem, ModuleRegistry, ModuleSearchSection, NativeDotsMenu, Notice, OnlineAlbum, OnlineAlbumVersionsPage, OnlineArtist, OnlineArtistView, OnlinePlaylist, OnlinePlaylistView, PageSwipeDrag, Palette, RecentSearches, SearchGenres, SearchGlassInput, SearchGlassModel, SearchGlassPhase, SearchQuery, SearchRepeat, SearchService, SearchService.SearchRow, SearchService.Section, SearchSession, SearchSwipeModel, SearchTapGuardBox, ShareKit, ShareText, SongShown, StartPlayback, TopBarButton, TopBarSize, TouchLog, TrailingSwipeMarker.View, Work
+Uses: AddToPlaylist, AddressCheck, AlbumDownloads, AlbumPageDismiss, AlbumPresentation, AlbumZoomGrid, AppleSearchRanking, AppleSearchRanking.CatalogItem, ArtistMenu, ArtistPhotoView, ArtworkView, Design, Design.Control, Design.Corner, Design.List, Design.Search, Design.Space, Design.TextSize, ExplicitBadge, FileStorage, FrameHitchMeter, GlassField, GlassFieldBox, GlassRim, GlassSwitcher, KeyboardPeek, LastTouch, LibraryHit, LibraryState, ListFadeMask, LocalAlbum, LyricSearchIndex, LyricsService, MediaItem, ModuleRegistry, ModuleSearchSection, NativeDotsMenu, Notice, OnlineAlbum, OnlineAlbumVersionsPage, OnlineArtist, OnlineArtistView, OnlinePlaylist, OnlinePlaylistView, PageSwipeDrag, Palette, RecentSearches, SearchGenres, SearchGlassInput, SearchGlassModel, SearchGlassPhase, SearchQuery, SearchRepeat, SearchService, SearchService.SearchRow, SearchService.Section, SearchSession, SearchSwipeModel, SearchTapGuardBox, ShareKit, ShareText, SongShown, StartPlayback, TopBarButton, TopBarSize, TouchLog, TrailingSwipeMarker.View, Work
 
 - `func dumpRowsIfAsked()` (Views/Search/SearchView+DebugRows.swift:8)
 - `func reposeSnapshotRowsIfPosed()` (Views/Search/SearchView+DebugRows.swift:28)
@@ -205,30 +205,30 @@ Uses: AddToPlaylist, AddressCheck, AlbumDownloads, AlbumPageDismiss, AlbumPresen
 - `var edgeOffset: CGFloat` (Views/Search/SearchView.swift:67)
 - `var tapGuardBox` (Views/Search/SearchView.swift:68)
 - `var dissolving` (Views/Search/SearchView.swift:69)
-- `var keyboardUpBeforeEdge` (Views/Search/SearchView.swift:70)
-- `var edgeHeldGlass: SearchGlassInput?` (Views/Search/SearchView.swift:71)
-- `var resultsAtBottom` (Views/Search/SearchView.swift:72)
-- `var miniBarTop: Double` (Views/Search/SearchView.swift:73)
-- `var contentTop: Double` (Views/Search/SearchView.swift:74)
-- `var scopeDrag` (Views/Search/SearchView.swift:75)
-- `let fieldHeight` (Views/Search/SearchView.swift:76)
-- `static let rowInsets` (Views/Search/SearchView.swift:77)
-- `var keyboardTop: Double` (Views/Search/SearchView.swift:78)
-- `var lyricIndex: LyricIndex?` (Views/Search/SearchView.swift:79)
-- `var lyricHits: [LyricHit]` (Views/Search/SearchView.swift:81)
-- `var typingPaused` (Views/Search/SearchView.swift:82)
-- `var availableWidth: CGFloat` (Views/Search/SearchView.swift:83)
-- `var shownPhase: SearchGlassPhase` (Views/Search/SearchView.swift:84)
-- `var switcherHeight: Double` (Views/Search/SearchView.swift:85)
-- `var morphing` (Views/Search/SearchView.swift:86)
-- `var queryIsNew` (Views/Search/SearchView.swift:87)
-- `var availableHeight: CGFloat` (Views/Search/SearchView.swift:88)
-- `var body: some View` (Views/Search/SearchView.swift:96)
-- `var recentOnlineRaw` (Views/Search/SearchView.swift:311)
-- `var recentLibraryRaw` (Views/Search/SearchView.swift:312)
-- `var recentLyricsRaw` (Views/Search/SearchView.swift:313)
-- `var editingRecents` (Views/Search/SearchView.swift:314)
-- `var genreCards: [SearchGenres.Card]` (Views/Search/SearchView.swift:315)
+- `var keyboardUpBeforeEdge` (Views/Search/SearchView.swift:71)
+- `var edgeHeldGlass: SearchGlassInput?` (Views/Search/SearchView.swift:72)
+- `var resultsAtBottom` (Views/Search/SearchView.swift:73)
+- `var miniBarTop: Double` (Views/Search/SearchView.swift:74)
+- `var contentTop: Double` (Views/Search/SearchView.swift:75)
+- `var scopeDrag` (Views/Search/SearchView.swift:76)
+- `let fieldHeight` (Views/Search/SearchView.swift:77)
+- `static let rowInsets` (Views/Search/SearchView.swift:78)
+- `var keyboardTop: Double` (Views/Search/SearchView.swift:79)
+- `var lyricIndex: LyricIndex?` (Views/Search/SearchView.swift:80)
+- `var lyricHits: [LyricHit]` (Views/Search/SearchView.swift:82)
+- `var typingPaused` (Views/Search/SearchView.swift:83)
+- `var availableWidth: CGFloat` (Views/Search/SearchView.swift:84)
+- `var shownPhase: SearchGlassPhase` (Views/Search/SearchView.swift:85)
+- `var switcherHeight: Double` (Views/Search/SearchView.swift:86)
+- `var morphing` (Views/Search/SearchView.swift:87)
+- `var queryIsNew` (Views/Search/SearchView.swift:88)
+- `var availableHeight: CGFloat` (Views/Search/SearchView.swift:89)
+- `var body: some View` (Views/Search/SearchView.swift:97)
+- `var recentOnlineRaw` (Views/Search/SearchView.swift:310)
+- `var recentLibraryRaw` (Views/Search/SearchView.swift:311)
+- `var recentLyricsRaw` (Views/Search/SearchView.swift:312)
+- `var editingRecents` (Views/Search/SearchView.swift:313)
+- `var genreCards: [SearchGenres.Card]` (Views/Search/SearchView.swift:314)
 
 ### SearchView.LyricHit (struct)
 
@@ -297,7 +297,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### availableHeight (2 types)
 
 - SearchGlassInput: `Views/Search/SearchGlassModel.swift:26`
-- SearchView: `Views/Search/SearchView.swift:88`
+- SearchView: `Views/Search/SearchView.swift:89`
 
 ### barHeight (3 types)
 
@@ -312,11 +312,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - Debounce: `Core/Work/Debounce.swift:31`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:98`
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:241`
-- LibraryImporter: `Backend/Import/LibraryImporter.swift:76`
+- LibraryImporter: `Backend/Import/LibraryImporter.swift:77`
 - LyricVideoRenderer.CancellationHandle: `Backend/Artwork/LyricVideoRenderer.swift:700`
 - LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:468`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:208`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:630`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:227`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:639`
 
 ### catalog (3 types)
 
@@ -334,10 +334,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialInboxState: `Views/Social/SocialView.swift:24`
 - SongShareSheet: `Views/Social/SongShareSheet.swift:7`
 
-### count (20 types)
+### count (21 types)
 
-- ActivityItem: `Backend/Support/WorkActivity.swift:36`
-- ActivityRow: `Backend/Support/WorkActivity.swift:207`
+- ActivityItem: `Core/Support/ActivityItem.swift:35`
+- ActivityRow: `Backend/Support/WorkActivity.swift:159`
 - CacheMisses: `Core/Shared/StoreLookup.swift:59`
 - CreateService.Drop.Count: `Backend/Create/CreateService.swift:23`
 - FreezeEntry: `Debug/FreezeEntry.swift:21`
@@ -346,6 +346,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LRUCache: `Core/Shared/LRUCache.swift:23`
 - LibraryArtistRow: `Core/Library/LibraryLists.swift:22`
 - LoudnessBars: `Backend/Playback/SongLoudness.swift:4`
+- NoteMorph: `Core/Shared/NoteMorph.swift:11`
 - RevisionHeader: `Core/History/HistoryModels.swift:67`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
 - SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
@@ -366,7 +367,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### genreCards (2 types)
 
 - Palette: `Views/Shared/Theme.swift:39`
-- SearchView: `Views/Search/SearchView.swift:315`
+- SearchView: `Views/Search/SearchView.swift:314`
 
 ### keyboardOverlap (2 types)
 
@@ -376,7 +377,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### keyboardTop (2 types)
 
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:119`
-- SearchView: `Views/Search/SearchView.swift:78`
+- SearchView: `Views/Search/SearchView.swift:79`
 
 ### line (7 types)
 
@@ -451,16 +452,17 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### query (5 types)
 
-- RoadTile: `Core/History/RoadLimits.swift:170`
+- RoadTile: `Core/History/RoadLimits.swift:171`
 - SchoolSearch: `Core/Models/SchoolSearch.swift:14`
 - SearchSession: `Views/Search/SearchView.swift:9`
 - SearchView: `Views/Search/SearchView.swift:45`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:26`
 
-### release (7 types)
+### release (8 types)
 
 - AlbumPageCloser: `Views/Album/AlbumPageLink.swift:6`
 - AlbumPageDismissAction: `Views/Album/AlbumPageLink.swift:37`
+- ArtToy: `Core/Album/ArtToy.swift:53`
 - ClipRelease: `Core/Shared/ClipRelease.swift:12`, `Core/Shared/ClipRelease.swift:29`
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:219`
 - MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:676`
@@ -478,7 +480,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryFiles: `Backend/State/LibraryFiles.swift:31`
 - LibraryState: `Backend/State/LibraryState.swift:890`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:35`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:404`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:437`
 - MusicBackend: `Backend/Playback/MusicBackend.swift:9`
 - SchoolFinder: `Views/Social/SocialSchoolSearch.swift:20`
 - SearchProvider: `Backend/Search/SearchProvider.swift:156`
@@ -492,10 +494,10 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### suggestionRowHeight (2 types)
 
-- Design.Search: `Core/Shared/Design.swift:491`
+- Design.Search: `Core/Shared/Design.swift:493`
 - SearchGlassModel: `Views/Search/SearchGlassModel.swift:30`
 
-### track (17 types)
+### track (18 types)
 
 - ArtistCatalogView.CatalogRow: `Views/Trackers/ArtistCatalogView.swift:73`
 - AttachLyricsSheet: `Views/Lyrics/AttachLyricsSheet.swift:9`
@@ -513,14 +515,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScrobbleItem: `Core/Models/MusicModels.swift:182`
 - SearchView.LyricHit: `Views/Search/SearchView+Lyrics.swift:7`
 - SongStats: `Core/Stats/PlayStats.swift:62`
+- TrackJumpPage: `Views/NowPlaying/TrackDestination.swift:83`
 - VitrineNowPlayingHost: `Vitrine/VitrineNowPlayingAdapter.swift:74`
 
 ### tracks (21 types)
 
-- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:651`
+- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:667`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
-- CreateService: `Backend/Create/CreateService.swift:519`
+- CreateService: `Backend/Create/CreateService.swift:560`
 - CreateService.Drop: `Backend/Create/CreateService.swift:22`
 - DeezerProfile: `Core/Import/ImportBatch.swift:64`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:20`
@@ -528,8 +531,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel.Snapshot: `Views/Album/LocalAlbumView.swift:17`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:10`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:25`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:400`
-- OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:249`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:433`
+- OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:274`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
 - SearchService: `Backend/Search/SearchService.swift:366`
 - SearchView.LyricIndex: `Views/Search/SearchView+Lyrics.swift:13`

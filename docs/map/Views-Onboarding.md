@@ -438,7 +438,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### configure (2 types)
 
 - AppTips: `Views/Onboarding/Tips.swift:221`
-- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:96`
+- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:102`
 
 ### current (19 types)
 
@@ -449,9 +449,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryPins: `Views/Library/LibraryPins.swift:21`
 - ListeningSession: `Core/History/ListeningSession.swift:49`
 - Locked: `Backend/Work/Locked.swift:14`
-- ModuleMoves: `Core/Modules/ModuleMoves.swift:40`
+- ModuleMoves: `Core/Modules/ModuleMoves.swift:42`
 - NowPlayingHost: `Views/NowPlaying/NowPlayingHost.swift:19`
-- PlayOrigin: `Backend/Playback/StartPlayback.swift:71`
+- PlayOrigin: `Backend/Playback/StartPlayback.swift:72`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:25`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:97`
 - ScreenFacts: `Debug/ScreenFacts+Current.swift:6`
@@ -467,10 +467,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:4`
 - TermsAcceptance: `Views/Onboarding/OnboardingView.swift:370`
 
-### enabled (8 types)
+### enabled (9 types)
 
-- AppleSignInFlag: `Views/Create/CreateView.swift:34`
+- AppleSignInFlag: `Views/Create/CreateView.swift:39`
 - DotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:58`
+- HeaderArtToy: `Views/Album/HeaderArtToy.swift:4`
 - LaunchHooks: `Debug/LaunchHooks.swift:17`
 - MiniBarTipAnchor: `Views/Onboarding/Tips.swift:401`
 - NativeMiniPlayerAccessory: `Views/NowPlaying/NativeNowPlaying.swift:106`
@@ -583,8 +584,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - TourStep: `Views/Onboarding/Tour.swift:47`
 - TrackSwipeTip: `Views/Onboarding/Tips.swift:86`
 
-### next (11 types)
+### next (12 types)
 
+- AccountFlow: `Core/Create/AccountForm.swift:35`
 - DeezerProfile.Page: `Core/Import/ImportBatch.swift:33`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:87`
 - ImportModuleTurn: `Core/Import/ImportModuleTurn.swift:13`, `Core/Import/ImportModuleTurn.swift:17`
@@ -670,7 +672,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### top (8 types)
 
 - AlbumLightLayout: `Views/Album/AlbumLight.swift:15`
-- Design.Unlock: `Core/Shared/Design.swift:467`
+- Design.Unlock: `Core/Shared/Design.swift:469`
 - MapDay: `Core/History/MapDays.swift:16`
 - MapDays: `Core/History/MapDays.swift:47`
 - ScreenFacts: `Debug/ScreenFacts.swift:9`

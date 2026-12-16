@@ -113,6 +113,7 @@ extension Lantern {
             let reply = try await CreateService.shared.lanternClaim(jws: result.jwsRepresentation, device: device, nonce: ask.nonce)
             keep(reply, for: user, asked: ask)
             await transaction.finish()
+            await Plan.shared.refresh()
             return reply != nil
         } catch let refusal as CreateService.APIError where refusal.status == 409 {
             await transaction.finish()

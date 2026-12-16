@@ -1,13 +1,14 @@
 # Backend-Support
 
-Folder `Backroom/Backend/Support`: 14 files, 31 types, 192 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Support`: 16 files, 29 types, 189 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Support (12), Backend-Create (6), Backend-SavedData (6), Backend-Library (4), Backend-Work (4), Core-Stats (3), Backend-Store (2), Core-Shared (2), Debug (2), Core-Store (1).
+Uses types from: Core-Support (20), Backend-Create (8), Backend-SavedData (6), Backend-Library (4), Backend-Work (4), Core-Stats (3), Backend-Store (2), Core-Shared (2), Debug (2), Core-Store (1).
 
-Its types are used from: Views-Settings (5), App (4), Backend-Artwork (3), Backend-Create (3), Backend-Library (3), Backend-Search (3), Backend-Store (3), Debug (3), Views-QueueTab (3), Backend-LastFM (2), Backend-Playback (2), Backend-SavedData (2), Backend-State (2), Views-Social (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-Lyrics (1), Backend-Modules (1), Views-Album (1), Views-NowPlaying (1).
+Its types are used from: Views-Settings (5), App (4), Backend-Create (4), Backend-Library (4), Backend-Search (3), Backend-Store (3), Debug (3), Views-QueueTab (3), Backend-Artwork (2), Backend-LastFM (2), Backend-Playback (2), Backend-SavedData (2), Views-Social (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-Lyrics (1), Backend-Modules (1), Backend-State (1), Views-Album (1), Views-NowPlaying (1).
 
 ## Files
 
+- `Backend/Support/AppAttest.swift`: AppAttest
 - `Backend/Support/BoundedFetch.swift`: BoundedFetch, BoundedFetch.Answer
 - `Backend/Support/DebugSnapshot.swift`: DebugSnapshot
 - `Backend/Support/DiskSpace.swift`: DiskSpace
@@ -17,142 +18,106 @@ Its types are used from: Views-Settings (5), App (4), Backend-Artwork (3), Backe
 - `Backend/Support/Lantern+Shop.swift`: Lantern (extension), Lantern.Offer, LanternShop
 - `Backend/Support/Lantern+Store.swift`: Lantern (extension)
 - `Backend/Support/Lantern.swift`: Lantern, Lantern.Feature, Lantern.Mark, Lantern.Pass
+- `Backend/Support/LanternPlan.swift`: Lantern (extension), Lantern.Plan
 - `Backend/Support/PrivateSymbol.swift`: PrivateSymbol
 - `Backend/Support/PushDevices.swift`: PushDevices
 - `Backend/Support/StorageBreakdown.swift`: AppStorageSizes, StorageBreakdown, StorageBreakdown.Row, StorageCategory
 - `Backend/Support/WeeklyRecapNotifier.swift`: WeeklyRecapNotifier
-- `Backend/Support/WorkActivity.swift`: Activity, Activity.Snapshot, ActivityFeed, ActivityItem, ActivityItem.Key, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheBook, CacheRow
+- `Backend/Support/WorkActivity.swift`: Activity, Activity.Snapshot, ActivityFeed, ActivityRow, ActivityScan, CacheBook, CacheRow
 
 ## Types
 
 ### Activity (enum)
 
-Declared: `Backend/Support/WorkActivity.swift:64`
+Declared: `Backend/Support/WorkActivity.swift:16`
 
-Used by 9 files: `Backend/Albums/AlbumQuality.swift` 3, `Backend/Artwork/ImageStore.swift` 2, `Backend/Library/LibraryScanner.swift` 2, `Backend/Library/MediaLibrary.swift` 2, `Backend/Lyrics/LyricsService.swift` 1, `Backend/SavedData/SavedFile.swift` 2, `Backend/SavedData/SavedFolder.swift` 2, `Backend/State/LibraryState.swift` 1, `Backend/Store/Cache.swift` 2
+Used by 10 files: `Backend/Albums/AlbumQuality.swift` 3, `Backend/Artwork/ImageStore.swift` 2, `Backend/Library/LibraryScanner.swift` 2, `Backend/Library/MediaLibrary.swift` 2, `Backend/Library/OfflineDownloadManager.swift` 2, `Backend/Lyrics/LyricsService.swift` 1, `Backend/SavedData/SavedFile.swift` 2, `Backend/SavedData/SavedFolder.swift` 2, `Backend/State/LibraryState.swift` 1, `Backend/Store/Cache.swift` 2
 
 Uses: ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheBook, CacheRow, Locked
 
-- `static let limit` (Backend/Support/WorkActivity.swift:65)
-- `static let publishEvery: TimeInterval` (Backend/Support/WorkActivity.swift:66)
-- `static func begin(_ kind: ActivityKind, _ tag: String = "", _ subject: ActivitySubject) -> UInt64` (Backend/Support/WorkActivity.swift:113)
-- `static func end(_ token: UInt64, detail: String? = nil)` (Backend/Support/WorkActivity.swift:124)
-- `static func note(_ kind: ActivityKind, _ tag: String = "", _ subject: ActivitySubject, detail: String? = nil)` (Backend/Support/WorkActivity.swift:136)
-- `static func during<T>(_ kind: ActivityKind, _ tag: String = "", _ subject: ActivitySubject, _ body: () throws -> T) rethrows -> T` (Backend/Support/WorkActivity.swift:141)
-- `static func scanStarted()` (Backend/Support/WorkActivity.swift:148)
-- `static func scanPlanned(total: Int)` (Backend/Support/WorkActivity.swift:152)
-- `static func scanned(_ path: String)` (Backend/Support/WorkActivity.swift:156)
-- `static func scanEnded()` (Backend/Support/WorkActivity.swift:173)
+- `static let limit` (Backend/Support/WorkActivity.swift:17)
+- `static let publishEvery: TimeInterval` (Backend/Support/WorkActivity.swift:18)
+- `static func begin(_ kind: ActivityKind, _ tag: String = "", _ subject: ActivitySubject) -> UInt64` (Backend/Support/WorkActivity.swift:65)
+- `static func end(_ token: UInt64, detail: String? = nil)` (Backend/Support/WorkActivity.swift:76)
+- `static func note(_ kind: ActivityKind, _ tag: String = "", _ subject: ActivitySubject, detail: String? = nil)` (Backend/Support/WorkActivity.swift:88)
+- `static func during<T>(_ kind: ActivityKind, _ tag: String = "", _ subject: ActivitySubject, _ body: () throws -> T) rethrows -> T` (Backend/Support/WorkActivity.swift:93)
+- `static func scanStarted()` (Backend/Support/WorkActivity.swift:100)
+- `static func scanPlanned(total: Int)` (Backend/Support/WorkActivity.swift:104)
+- `static func scanned(_ path: String)` (Backend/Support/WorkActivity.swift:108)
+- `static func scanEnded()` (Backend/Support/WorkActivity.swift:125)
 
 ### Activity.Snapshot (struct)
 
-Declared: `Backend/Support/WorkActivity.swift:68`
+Declared: `Backend/Support/WorkActivity.swift:20`
 
 Used by: not traced (another type has the same name).
 
 Uses: ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheBook, CacheRow, Locked
 
-- `var running: [ActivityItem]` (Backend/Support/WorkActivity.swift:69)
-- `var recent: [ActivityItem]` (Backend/Support/WorkActivity.swift:70)
-- `var scan: ActivityScan?` (Backend/Support/WorkActivity.swift:71)
-- `var scanFinished: Date?` (Backend/Support/WorkActivity.swift:72)
+- `var running: [ActivityItem]` (Backend/Support/WorkActivity.swift:21)
+- `var recent: [ActivityItem]` (Backend/Support/WorkActivity.swift:22)
+- `var scan: ActivityScan?` (Backend/Support/WorkActivity.swift:23)
+- `var scanFinished: Date?` (Backend/Support/WorkActivity.swift:24)
 
 ### ActivityFeed (class)
 
-Declared: `Backend/Support/WorkActivity.swift:240`
+Declared: `Backend/Support/WorkActivity.swift:192`
 
 Used by 1 files: `Views/QueueTab/QueueTabView.swift` 4
 
 Uses: Activity, ActivityItem, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheBook, CacheRow, Locked
 
-- `static let shared` (Backend/Support/WorkActivity.swift:241)
-- `private(set) var running: [ActivityRow]` (Backend/Support/WorkActivity.swift:243)
-- `private(set) var recent: [ActivityRow]` (Backend/Support/WorkActivity.swift:244)
-- `private(set) var scan: ActivityScan?` (Backend/Support/WorkActivity.swift:245)
-- `private(set) var scanFinished: Date?` (Backend/Support/WorkActivity.swift:246)
-- `private(set) var caches: [CacheRow]` (Backend/Support/WorkActivity.swift:247)
-- `func watch()` (Backend/Support/WorkActivity.swift:252)
-- `func unwatch()` (Backend/Support/WorkActivity.swift:258)
-- `func refresh()` (Backend/Support/WorkActivity.swift:263)
-
-### ActivityItem (struct)
-
-Declared: `Backend/Support/WorkActivity.swift:27`
-
-Used by: no other file.
-
-Uses: Activity, ActivityFeed, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheBook, CacheRow, Locked
-
-- `let key: Key` (Backend/Support/WorkActivity.swift:34)
-- `var detail: String?` (Backend/Support/WorkActivity.swift:35)
-- `var count` (Backend/Support/WorkActivity.swift:36)
-- `var time: Date` (Backend/Support/WorkActivity.swift:37)
-- `func title(running: Bool) -> String` (Backend/Support/WorkActivity.swift:39)
-
-### ActivityItem.Key (struct)
-
-Declared: `Backend/Support/WorkActivity.swift:28`
-
-Used by: not traced (another type has the same name).
-
-Uses: Activity, ActivityFeed, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheBook, CacheRow, Locked
-
-- `let kind: ActivityKind` (Backend/Support/WorkActivity.swift:29)
-- `let tag: String` (Backend/Support/WorkActivity.swift:30)
-- `let subject: ActivitySubject` (Backend/Support/WorkActivity.swift:31)
-
-### ActivityKind (enum)
-
-Declared: `Backend/Support/WorkActivity.swift:4`
-
-Used by: no other file.
-
-Uses: Activity, ActivityFeed, ActivityItem, ActivityRow, ActivityScan, ActivitySubject, CacheBook, CacheRow, Locked
-
-Cases: scan, cache, artwork, saving, library, lyrics
+- `static let shared` (Backend/Support/WorkActivity.swift:193)
+- `private(set) var running: [ActivityRow]` (Backend/Support/WorkActivity.swift:195)
+- `private(set) var recent: [ActivityRow]` (Backend/Support/WorkActivity.swift:196)
+- `private(set) var scan: ActivityScan?` (Backend/Support/WorkActivity.swift:197)
+- `private(set) var scanFinished: Date?` (Backend/Support/WorkActivity.swift:198)
+- `private(set) var caches: [CacheRow]` (Backend/Support/WorkActivity.swift:199)
+- `func watch()` (Backend/Support/WorkActivity.swift:204)
+- `func unwatch()` (Backend/Support/WorkActivity.swift:210)
+- `func refresh()` (Backend/Support/WorkActivity.swift:215)
 
 ### ActivityRow (struct)
 
-Declared: `Backend/Support/WorkActivity.swift:203`
+Declared: `Backend/Support/WorkActivity.swift:155`
 
 Used by: no other file.
 
 Uses: Activity, ActivityFeed, ActivityItem, ActivityKind, ActivityScan, ActivitySubject, CacheBook, CacheRow, Locked
 
-- `var id: String` (Backend/Support/WorkActivity.swift:204)
-- `let title: String` (Backend/Support/WorkActivity.swift:205)
-- `var detail: String?` (Backend/Support/WorkActivity.swift:206)
-- `var count: Int` (Backend/Support/WorkActivity.swift:207)
-- `var time: Date` (Backend/Support/WorkActivity.swift:208)
+- `var id: String` (Backend/Support/WorkActivity.swift:156)
+- `let title: String` (Backend/Support/WorkActivity.swift:157)
+- `var detail: String?` (Backend/Support/WorkActivity.swift:158)
+- `var count: Int` (Backend/Support/WorkActivity.swift:159)
+- `var time: Date` (Backend/Support/WorkActivity.swift:160)
 
 ### ActivityScan (struct)
 
-Declared: `Backend/Support/WorkActivity.swift:52`
+Declared: `Backend/Support/WorkActivity.swift:4`
 
 Used by: no other file.
 
 Uses: Activity, ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivitySubject, CacheBook, CacheRow, Locked
 
-- `var folder: String?` (Backend/Support/WorkActivity.swift:53)
-- `var album: String?` (Backend/Support/WorkActivity.swift:54)
-- `var albumSongs` (Backend/Support/WorkActivity.swift:55)
-- `var done` (Backend/Support/WorkActivity.swift:56)
-- `var total` (Backend/Support/WorkActivity.swift:57)
-- `var started` (Backend/Support/WorkActivity.swift:58)
-- `var title: String` (Backend/Support/WorkActivity.swift:60)
-- `var detail: String?` (Backend/Support/WorkActivity.swift:61)
+- `var folder: String?` (Backend/Support/WorkActivity.swift:5)
+- `var album: String?` (Backend/Support/WorkActivity.swift:6)
+- `var albumSongs` (Backend/Support/WorkActivity.swift:7)
+- `var done` (Backend/Support/WorkActivity.swift:8)
+- `var total` (Backend/Support/WorkActivity.swift:9)
+- `var started` (Backend/Support/WorkActivity.swift:10)
+- `var title: String` (Backend/Support/WorkActivity.swift:12)
+- `var detail: String?` (Backend/Support/WorkActivity.swift:13)
 
-### ActivitySubject (enum)
+### AppAttest (enum)
 
-Declared: `Backend/Support/WorkActivity.swift:8`
+Declared: `Backend/Support/AppAttest.swift:7`
 
-Used by 2 files: `Backend/Artwork/ImageStore.swift` 1, `Backend/State/LibraryState.swift` 1
+Used by 1 files: `Backend/Create/CreateService.swift` 2
 
-Uses: Activity, ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivityScan, CacheBook, CacheRow, Locked
+Uses: AppAttestRequest, AppAttestRequest.Challenge, CreateService, KeychainStore
 
-Cases: text, url, artwork
-
-- `var text: String` (Backend/Support/WorkActivity.swift:13)
+- `static func headers(path: String, body: Data?) async -> [String: String]` (Backend/Support/AppAttest.swift:14)
+- `static func forgetKey()` (Backend/Support/AppAttest.swift:43)
 
 ### AppStorageSizes (enum)
 
@@ -190,28 +155,28 @@ Uses: BoundedIntake, Locked
 
 ### CacheBook (enum)
 
-Declared: `Backend/Support/WorkActivity.swift:220`
+Declared: `Backend/Support/WorkActivity.swift:172`
 
 Used by 1 files: `Backend/Store/Cache.swift` 2
 
 Uses: Activity, ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheRow, Locked
 
-- `static func add(_ owner: AnyObject, _ row: () -> CacheRow)` (Backend/Support/WorkActivity.swift:228)
-- `static var rows: [CacheRow]` (Backend/Support/WorkActivity.swift:233)
+- `static func add(_ owner: AnyObject, _ row: () -> CacheRow)` (Backend/Support/WorkActivity.swift:180)
+- `static var rows: [CacheRow]` (Backend/Support/WorkActivity.swift:185)
 
 ### CacheRow (struct)
 
-Declared: `Backend/Support/WorkActivity.swift:211`
+Declared: `Backend/Support/WorkActivity.swift:163`
 
 Used by 1 files: `Backend/Store/Cache.swift` 4
 
 Uses: Activity, ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheBook, Locked
 
-- `var id: String` (Backend/Support/WorkActivity.swift:212)
-- `let name: String` (Backend/Support/WorkActivity.swift:213)
-- `let entries: Int` (Backend/Support/WorkActivity.swift:214)
-- `let hits: Int` (Backend/Support/WorkActivity.swift:215)
-- `let misses: Int` (Backend/Support/WorkActivity.swift:216)
+- `var id: String` (Backend/Support/WorkActivity.swift:164)
+- `let name: String` (Backend/Support/WorkActivity.swift:165)
+- `let entries: Int` (Backend/Support/WorkActivity.swift:166)
+- `let hits: Int` (Backend/Support/WorkActivity.swift:167)
+- `let misses: Int` (Backend/Support/WorkActivity.swift:168)
 
 ### DebugSnapshot (enum)
 
@@ -236,7 +201,7 @@ Used by 4 files: `Backend/Downloads/AutoLibraryDownloader.swift` 1, `Backend/Lib
 
 Declared: `Backend/Support/KeychainStore.swift:5`
 
-Used by 6 files: `Backend/Create/CreateService.swift` 24, `Backend/LastFM/LastFMClient.swift` 9, `Backend/LastFM/LastFMSettings.swift` 4, `Backend/Modules/ModuleEngine.swift` 10, `Backend/Search/SpotifySettings.swift` 2, `Backend/Support/Lantern+Device.swift` 21
+Used by 7 files: `Backend/Create/CreateService.swift` 24, `Backend/LastFM/LastFMClient.swift` 9, `Backend/LastFM/LastFMSettings.swift` 4, `Backend/Modules/ModuleEngine.swift` 10, `Backend/Search/SpotifySettings.swift` 2, `Backend/Support/AppAttest.swift` 4, `Backend/Support/Lantern+Device.swift` 21
 
 Uses: AppDataRegistry, CredentialsFile, DatabaseStore, Locked, SavedFile, SavedFiles, SealedPlace
 
@@ -265,11 +230,11 @@ Uses: AppDataRegistry, CredentialsFile, DatabaseStore, Locked, SavedFile, SavedF
 
 ### Lantern (enum)
 
-Declared: `Backend/Support/Lantern.swift:8`; extended: `Backend/Support/Lantern+Device.swift:3`, `Backend/Support/Lantern+Shop.swift:5`, `Backend/Support/Lantern+Store.swift:4`
+Declared: `Backend/Support/Lantern.swift:8`; extended: `Backend/Support/Lantern+Device.swift:3`, `Backend/Support/Lantern+Shop.swift:5`, `Backend/Support/Lantern+Store.swift:4`, `Backend/Support/LanternPlan.swift:5`
 
-Used by 6 files: `App/BackroomApp.swift` 1, `App/ContentView.swift` 1, `Backend/Clean/CleanLibrary.swift` 2, `Backend/Create/CreateService.swift` 3, `Views/Settings/BackendSettingsView.swift` 1, `Views/Settings/UnlockSheet.swift` 5
+Used by 6 files: `App/BackroomApp.swift` 1, `App/ContentView.swift` 1, `Backend/Clean/CleanLibrary.swift` 2, `Backend/Create/CreateService.swift` 4, `Views/Settings/BackendSettingsView.swift` 1, `Views/Settings/UnlockSheet.swift` 5
 
-Uses: CreateService, CreateService.APIError, KeychainStore, LanternAsk, LanternBuy, LanternHeld, LanternHolds, LanternOfferText, LanternPeriod, LanternPlan, LanternShop, Notice, SafeLog, TouchLog
+Uses: CreateService, CreateService.APIError, KeychainStore, LanternAsk, LanternBuy, LanternHeld, LanternHolds, LanternOfferText, LanternPeriod, LanternPlan, LanternShop, Notice, PlanState, PlanState.Held, PlanState.Level, SafeLog, TouchLog
 
 - `static let leftoverAccounts` (Backend/Support/Lantern+Device.swift:14)
 - `static let askGap: TimeInterval` (Backend/Support/Lantern+Device.swift:16)
@@ -283,16 +248,16 @@ Uses: CreateService, CreateService.APIError, KeychainStore, LanternAsk, LanternB
 - `static var gap: TimeInterval` (Backend/Support/Lantern+Device.swift:44)
 - `static func allows(_ feature: Feature) -> Bool` (Backend/Support/Lantern+Device.swift:49)
 - `static func start()` (Backend/Support/Lantern+Device.swift:68)
-- `static func refresh(force: Bool = false) async` (Backend/Support/Lantern+Device.swift:119)
-- `static func keep(_ token: String?, for user: String, asked: Ask? = nil)` (Backend/Support/Lantern+Device.swift:161)
-- `static func forget()` (Backend/Support/Lantern+Device.swift:189)
-- `static func endQuiet()` (Backend/Support/Lantern+Device.swift:196)
-- `static func refusedLately(_ id: UInt64, for user: String) -> Bool` (Backend/Support/Lantern+Device.swift:204)
-- `static func remember(refused id: UInt64, for user: String)` (Backend/Support/Lantern+Device.swift:209)
-- `static func device() -> String?` (Backend/Support/Lantern+Device.swift:235)
-- `static func sinceBoot() -> TimeInterval` (Backend/Support/Lantern+Device.swift:248)
-- `static func bootTime() -> TimeInterval` (Backend/Support/Lantern+Device.swift:256)
-- `static func currentBootID() -> String?` (Backend/Support/Lantern+Device.swift:268)
+- `static func refresh(force: Bool = false) async` (Backend/Support/Lantern+Device.swift:120)
+- `static func keep(_ token: String?, for user: String, asked: Ask? = nil)` (Backend/Support/Lantern+Device.swift:162)
+- `static func forget()` (Backend/Support/Lantern+Device.swift:190)
+- `static func endQuiet()` (Backend/Support/Lantern+Device.swift:197)
+- `static func refusedLately(_ id: UInt64, for user: String) -> Bool` (Backend/Support/Lantern+Device.swift:205)
+- `static func remember(refused id: UInt64, for user: String)` (Backend/Support/Lantern+Device.swift:210)
+- `static func device() -> String?` (Backend/Support/Lantern+Device.swift:236)
+- `static func sinceBoot() -> TimeInterval` (Backend/Support/Lantern+Device.swift:249)
+- `static func bootTime() -> TimeInterval` (Backend/Support/Lantern+Device.swift:257)
+- `static func currentBootID() -> String?` (Backend/Support/Lantern+Device.swift:269)
 - `static let plans: [String: LanternPlan]` (Backend/Support/Lantern+Store.swift:5)
 - `static var productIDs: Set<String>` (Backend/Support/Lantern+Store.swift:11)
 - `private(set) static var claimsSent` (Backend/Support/Lantern+Store.swift:17)
@@ -395,6 +360,19 @@ Uses: Lantern.Feature, Lantern.Mark
 - `let issued: TimeInterval` (Backend/Support/Lantern.swift:19)
 - `let expires: TimeInterval` (Backend/Support/Lantern.swift:20)
 - `let nonce: String?` (Backend/Support/Lantern.swift:21)
+
+### Lantern.Plan (class)
+
+Declared: `Backend/Support/LanternPlan.swift:7`
+
+Used by: not traced (another type has the same name).
+
+Uses: CreateService, PlanState, PlanState.Held, PlanState.Level
+
+- `static let shared` (Backend/Support/LanternPlan.swift:8)
+- `private(set) var state` (Backend/Support/LanternPlan.swift:10)
+- `var active: Bool` (Backend/Support/LanternPlan.swift:20)
+- `func refresh() async -> PlanState` (Backend/Support/LanternPlan.swift:25)
 
 ### LanternShop (class)
 
@@ -514,12 +492,20 @@ Extended in: `Backend/Support/KeyWindow.swift:3`
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
+### active (5 types)
+
+- AlbumOpenClock: `Views/Album/AlbumZoomPush.swift:11`
+- Lantern.Plan: `Backend/Support/LanternPlan.swift:20`
+- ModuleRoles: `Backend/Modules/ModuleRoles.swift:69`
+- PlanState: `Core/Support/PlanState.swift:20`
+- SessionTracker: `Core/History/ListeningSession.swift:105`
+
 ### add (9 types)
 
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:82`
 - ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:62`
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:38`
-- CacheBook: `Backend/Support/WorkActivity.swift:228`
+- CacheBook: `Backend/Support/WorkActivity.swift:180`
 - CommentOutbox: `Core/Comments/CommentWire.swift:253`
 - PlayArt.Cover: `Core/History/PlayArt.swift:26`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:50`
@@ -533,8 +519,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleHosts: `Core/Modules/ModuleHosts.swift:45`
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:67`
 
-### answer (4 types)
+### answer (5 types)
 
+- AppAttestRequest: `Core/Support/AppAttestRequest.swift:50`
 - ArtistPhotos: `Backend/Search/ArtistPhotos.swift:130`
 - BoundedFetch: `Backend/Support/BoundedFetch.swift:14`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:19`
@@ -558,7 +545,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionPlace: `Core/History/ListeningSession.swift:25`
 - SessionPlay: `Core/History/ListeningSession.swift:17`
 - SocialReport: `Core/Models/SocialReport.swift:21`
-- SpeedTick: `Views/History/HistoryMapPieces.swift:300`
+- SpeedTick: `Views/History/HistoryMapPieces.swift:288`
 - SpeedingMark: `Core/History/Speeding.swift:4`
 - TrailFix: `Core/History/TrailFilter.swift:15`
 - TrailPoint: `Core/History/TrailFilter.swift:6`
@@ -566,7 +553,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### begin (9 types)
 
-- Activity: `Backend/Support/WorkActivity.swift:113`
+- Activity: `Backend/Support/WorkActivity.swift:65`
 - ArtMorphController: `Views/NowPlaying/ArtMorphController.swift:53`
 - CleanBook: `Core/Clean/CleanRun.swift:46`
 - DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:249`
@@ -617,17 +604,17 @@ Names declared here that other types declare too. Check whether one of them alre
 - LanternShop: `Backend/Support/Lantern+Shop.swift:26`
 - LibraryChangesView.ChangeDay: `Views/History/LibraryChangesView.swift:28`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:107`, `Backend/History/LibraryLedger.swift:111`
-- ModuleReview: `Core/Modules/ModuleReview.swift:13`
+- ModuleReview: `Core/Modules/ModuleReview.swift:36`
 
 ### check (2 types)
 
 - Lantern: `Backend/Support/Lantern.swift:85`
-- SameRecording: `Backend/Albums/AlbumVersions.swift:180`
+- SameRecording: `Backend/Albums/AlbumVersions.swift:238`
 
-### count (20 types)
+### count (21 types)
 
-- ActivityItem: `Backend/Support/WorkActivity.swift:36`
-- ActivityRow: `Backend/Support/WorkActivity.swift:207`
+- ActivityItem: `Core/Support/ActivityItem.swift:35`
+- ActivityRow: `Backend/Support/WorkActivity.swift:159`
 - CacheMisses: `Core/Shared/StoreLookup.swift:59`
 - CreateService.Drop.Count: `Backend/Create/CreateService.swift:23`
 - FreezeEntry: `Debug/FreezeEntry.swift:21`
@@ -636,6 +623,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LRUCache: `Core/Shared/LRUCache.swift:23`
 - LibraryArtistRow: `Core/Library/LibraryLists.swift:22`
 - LoudnessBars: `Backend/Playback/SongLoudness.swift:4`
+- NoteMorph: `Core/Shared/NoteMorph.swift:11`
 - RevisionHeader: `Core/History/HistoryModels.swift:67`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
 - SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
@@ -656,9 +644,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryPins: `Views/Library/LibraryPins.swift:21`
 - ListeningSession: `Core/History/ListeningSession.swift:49`
 - Locked: `Backend/Work/Locked.swift:14`
-- ModuleMoves: `Core/Modules/ModuleMoves.swift:40`
+- ModuleMoves: `Core/Modules/ModuleMoves.swift:42`
 - NowPlayingHost: `Views/NowPlaying/NowPlayingHost.swift:19`
-- PlayOrigin: `Backend/Playback/StartPlayback.swift:71`
+- PlayOrigin: `Backend/Playback/StartPlayback.swift:72`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:25`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:97`
 - ScreenFacts: `Debug/ScreenFacts+Current.swift:6`
@@ -687,9 +675,9 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### detail (14 types)
 
-- ActivityItem: `Backend/Support/WorkActivity.swift:35`
-- ActivityRow: `Backend/Support/WorkActivity.swift:206`
-- ActivityScan: `Backend/Support/WorkActivity.swift:61`
+- ActivityItem: `Core/Support/ActivityItem.swift:34`
+- ActivityRow: `Backend/Support/WorkActivity.swift:158`
+- ActivityScan: `Backend/Support/WorkActivity.swift:13`
 - AlbumQuality.Row: `Backend/Albums/AlbumQuality.swift:7`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:9`
 - HistorySongLine: `Views/History/HistorySongSection.swift:5`
@@ -705,22 +693,21 @@ Names declared here that other types declare too. Check whether one of them alre
 ### device (3 types)
 
 - BackdropRenderer: `Views/NowPlaying/BackdropEngine.swift:53`
-- Lantern: `Backend/Support/Lantern+Device.swift:235`
+- Lantern: `Backend/Support/Lantern+Device.swift:236`
 - Lantern.Pass: `Backend/Support/Lantern.swift:17`
 
 ### done (2 types)
 
-- ActivityScan: `Backend/Support/WorkActivity.swift:56`
+- ActivityScan: `Backend/Support/WorkActivity.swift:8`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:88`
 
-### end (13 types)
+### end (12 types)
 
-- Activity: `Backend/Support/WorkActivity.swift:124`
+- Activity: `Backend/Support/WorkActivity.swift:76`
 - CleanFade: `Core/Clean/CleanPlan.swift:19`
 - DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:254`
 - HeardWord: `Core/Clean/CleanPlan.swift:6`
 - LyricWord: `Core/Models/MusicModels.swift:157`
-- MapScrub: `Core/History/MapSpan.swift:35`
 - PlaySession: `Core/History/PlaySessions.swift:8`
 - SearchSwipeModel: `Core/Search/SearchSwipeModel.swift:20`
 - SessionPlaceSteps.Wait: `Core/History/SessionPlaceSteps.swift:25`
@@ -732,7 +719,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### entries (7 types)
 
 - AlbumShelf: `Core/Album/AlbumShelf.swift:4`
-- CacheRow: `Backend/Support/WorkActivity.swift:214`
+- CacheRow: `Backend/Support/WorkActivity.swift:166`
 - MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:684`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:31`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:12`
@@ -758,7 +745,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### folder (8 types)
 
-- ActivityScan: `Backend/Support/WorkActivity.swift:53`
+- ActivityScan: `Backend/Support/WorkActivity.swift:5`
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:74`
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:19`
 - DatabaseStore: `Backend/Library/DatabaseStore.swift:6`
@@ -771,10 +758,10 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:157`
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:292`
-- Lantern: `Backend/Support/Lantern+Device.swift:189`
+- Lantern: `Backend/Support/Lantern+Device.swift:190`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:342`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:73`
-- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:177`
+- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:179`
 - NewestAnswerByKey: `Core/Work/Newest.swift:53`
 - SilenceScans: `Backend/AudioFiles/SilenceScans.swift:53`
 - TrackerLinks: `Backend/Tracker/TrackerLinks.swift:31`
@@ -812,9 +799,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaySessions: `Core/History/PlaySessions.swift:63`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:50`
 
+### headers (2 types)
+
+- AppAttest: `Backend/Support/AppAttest.swift:14`
+- LibraryLedger.Recorded: `Backend/History/LibraryLedger.swift:8`
+
 ### hits (5 types)
 
-- CacheRow: `Backend/Support/WorkActivity.swift:215`
+- CacheRow: `Backend/Support/WorkActivity.swift:167`
 - LibrarySearch: `Backend/Library/LocalSearchIndex.swift:89`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:43`
 - ModuleSearchSection: `Backend/Modules/ModuleSearchFanout.swift:8`
@@ -866,46 +858,21 @@ Names declared here that other types declare too. Check whether one of them alre
 - TipCard: `Views/Onboarding/Tips.swift:181`
 - TrackSwipeTip: `Views/Onboarding/Tips.swift:87`
 
-### keep (8 types)
+### keep (9 types)
 
 - Covers: `Backend/Artwork/Covers.swift:184`, `Backend/Artwork/Covers.swift:192`
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:42`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:167`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
-- Lantern: `Backend/Support/Lantern+Device.swift:161`
-- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:164`
+- Lantern: `Backend/Support/Lantern+Device.swift:162`
+- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:166`
+- QueueScrollAnchor: `Core/Playback/QueueScrollAnchor.swift:4`
 - SilenceScans: `Backend/AudioFiles/SilenceScans.swift:45`
 - TrackerLinks: `Backend/Tracker/TrackerLinks.swift:26`
 
-### kind (23 types)
-
-- ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
-- AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
-- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:83`
-- ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:12`
-- ChatLine: `Core/Models/ChatThreads.swift:28`
-- CommentNotice: `Core/Comments/CommentNotice.swift:11`
-- DownloadJobSnapshot.Failure: `Core/Downloads/DownloadJobSnapshot.swift:19`
-- InboxEvent: `Core/Models/InboxGroups.swift:9`
-- InboxGroup: `Core/Models/InboxGroups.swift:16`
-- InboxNotice: `Core/Models/InboxNotices.swift:40`
-- InboxNoticeRow: `Core/Models/InboxNotices.swift:18`
-- LibraryEditOffer: `Backend/State/LibraryFiles.swift:5`
-- LibraryEditUndo: `Core/History/LibraryEditUndo.swift:20`
-- LibraryOperation: `Core/History/HistoryModels.swift:93`
-- LibraryPin: `Core/Library/LibraryPinList.swift:16`
-- ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:68`
-- PlayedSource: `Core/Playback/PlayedSource.swift:13`
-- PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:5`
-- PlaylistHistoryModel.VersionLine: `Core/History/PlaylistHistoryModel.swift:8`
-- SearchSwipeModel: `Core/Search/SearchSwipeModel.swift:10`
-- SessionOrigin: `Core/History/ListeningSession.swift:6`
-- StatsGraphView: `Views/Stats/StatsGraph.swift:9`
-- WorkSafeWords: `Core/Clean/WorkSafeWords.swift:74`
-
 ### limit (13 types)
 
-- Activity: `Backend/Support/WorkActivity.swift:65`
+- Activity: `Backend/Support/WorkActivity.swift:17`
 - ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:88`
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:4`
 - CacheMisses: `Core/Shared/StoreLookup.swift:30`
@@ -952,7 +919,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### note (8 types)
 
-- Activity: `Backend/Support/WorkActivity.swift:136`
+- Activity: `Backend/Support/WorkActivity.swift:88`
 - ArtworkDiary: `Backend/Artwork/ArtworkCache.swift:111`
 - DescriptionSource: `Core/Search/DescriptionSource.swift:23`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:60`
@@ -966,20 +933,22 @@ Names declared here that other types declare too. Check whether one of them alre
 - EmptiedFolderPrompt: `Views/Album/AlbumActionMenu.swift:192`, `Views/Album/AlbumActionMenu.swift:196`
 - LanternShop: `Backend/Support/Lantern+Shop.swift:32`
 
-### outcome (5 types)
+### outcome (6 types)
 
 - ArtworkDownload: `Backend/Artwork/ArtworkDownload.swift:8`
 - BoundedFetch.Answer: `Backend/Support/BoundedFetch.swift:5`
 - CommentOutbox: `Core/Comments/CommentWire.swift:274`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:46`
 - LyricsService: `Backend/Lyrics/LyricsService.swift:40`
+- SignUpReply: `Core/Create/AccountForm.swift:52`
 
-### plan (8 types)
+### plan (9 types)
 
 - CleanMapJoin: `Core/Clean/CleanPlan.swift:37`
 - CleanPlanner: `Core/Clean/CleanPlan.swift:47`
 - CleanPrune: `Core/Clean/CleanPlan.swift:151`
 - DefaultModules: `Core/Modules/DefaultModules.swift:43`
+- DeluxeFold: `Core/Albums/DeluxeFold.swift:10`
 - Lantern.Offer: `Backend/Support/Lantern+Shop.swift:7`
 - LanternHeld: `Core/Support/LanternOffer.swift:16`
 - ScanDiff: `Core/Library/ScanDiff.swift:15`
@@ -1006,23 +975,24 @@ Names declared here that other types declare too. Check whether one of them alre
 - SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:69`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
 - TidalSession: `Backend/Import/WebSessionImport/TidalSession.swift:38`
-- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:122`
+- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:129`
 - Work.Lane: `Backend/Work/Work.swift:56`
-- YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:180`
+- YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:187`
 
 ### recent (4 types)
 
-- Activity.Snapshot: `Backend/Support/WorkActivity.swift:70`
-- ActivityFeed: `Backend/Support/WorkActivity.swift:244`
+- Activity.Snapshot: `Backend/Support/WorkActivity.swift:22`
+- ActivityFeed: `Backend/Support/WorkActivity.swift:196`
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:16`
-- NetworkActivityView: `Views/History/HistoryMapPieces.swift:295`
+- NetworkActivityView: `Views/History/HistoryMapPieces.swift:283`
 
-### refresh (7 types)
+### refresh (8 types)
 
-- ActivityFeed: `Backend/Support/WorkActivity.swift:263`
+- ActivityFeed: `Backend/Support/WorkActivity.swift:215`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:40`
-- Lantern: `Backend/Support/Lantern+Device.swift:119`
-- LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:124`
+- Lantern: `Backend/Support/Lantern+Device.swift:120`
+- Lantern.Plan: `Backend/Support/LanternPlan.swift:25`
+- LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:127`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:51`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:298`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:19`
@@ -1031,9 +1001,9 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:39`
 - CommentMatchMemory: `Core/Comments/CommentMatch.swift:66`
-- CreateService: `Backend/Create/CreateService.swift:269`
+- CreateService: `Backend/Create/CreateService.swift:291`
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:128`
-- Lantern: `Backend/Support/Lantern+Device.swift:209`
+- Lantern: `Backend/Support/Lantern+Device.swift:210`
 - LibraryWriter: `Backend/State/LibraryState.swift:40`
 - WeeklyRecapNotifier: `Backend/Support/WeeklyRecapNotifier.swift:12`
 
@@ -1064,7 +1034,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkStore.ArtworkCandidate: `Backend/Artwork/ArtworkStore.swift:20`
 - ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:399`
 - ArtworkStore.CoverHolders: `Backend/Artwork/ArtworkStore.swift:473`
-- CacheBook: `Backend/Support/WorkActivity.swift:233`
+- CacheBook: `Backend/Support/WorkActivity.swift:185`
 - CatalogMerge.Merged: `Backend/Search/CatalogMerge.swift:5`
 - CatalogRegroup: `Views/Trackers/ArtistCatalogRegroup.swift:34`
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:14`
@@ -1077,18 +1047,19 @@ Names declared here that other types declare too. Check whether one of them alre
 - SchoolFinder: `Views/Social/SocialSchoolSearch.swift:7`
 - SchoolSearch: `Core/Models/SchoolSearch.swift:23`
 - SearchService: `Backend/Search/SearchService.swift:28`
-- Song: `Backend/Models/Models.swift:66`
+- Song: `Backend/Models/Models.swift:67`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:41`
 - TrackNavMenuRows: `Views/MCUIHost/BackroomAccessories.swift:5`
 
 ### running (3 types)
 
-- Activity.Snapshot: `Backend/Support/WorkActivity.swift:69`
-- ActivityFeed: `Backend/Support/WorkActivity.swift:243`
+- Activity.Snapshot: `Backend/Support/WorkActivity.swift:21`
+- ActivityFeed: `Backend/Support/WorkActivity.swift:195`
 - ImageStore: `Backend/Artwork/ImageStore.swift:187`
 
-### sandbox (2 types)
+### sandbox (3 types)
 
+- PlanState: `Core/Support/PlanState.swift:14`
 - PushDevices: `Backend/Support/PushDevices.swift:9`
 - PushRules: `Core/Support/PushRules.swift:19`
 
@@ -1121,14 +1092,14 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### scan (3 types)
 
-- Activity.Snapshot: `Backend/Support/WorkActivity.swift:71`
-- ActivityFeed: `Backend/Support/WorkActivity.swift:245`
+- Activity.Snapshot: `Backend/Support/WorkActivity.swift:23`
+- ActivityFeed: `Backend/Support/WorkActivity.swift:197`
 - AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:54`
 
 ### scanFinished (2 types)
 
-- Activity.Snapshot: `Backend/Support/WorkActivity.swift:72`
-- ActivityFeed: `Backend/Support/WorkActivity.swift:246`
+- Activity.Snapshot: `Backend/Support/WorkActivity.swift:24`
+- ActivityFeed: `Backend/Support/WorkActivity.swift:198`
 
 ### sent (3 types)
 
@@ -1136,11 +1107,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialReport: `Core/Models/SocialReport.swift:22`
 - SongOutbox: `Views/Social/SongShareSheet.swift:244`
 
-### share (5 types)
+### share (6 types)
 
 - BackroomCodeImage: `Views/Social/SocialProfileCode.swift:123`
 - BackroomCodeSheetBody: `Views/Social/SocialProfileCode.swift:101`
 - MapBubble: `Core/History/MapBubble.swift:29`
+- NoteMorph: `Core/Shared/NoteMorph.swift:34`
 - StatsShareBar: `Views/Shared/StatsLook.swift:107`
 - StorageBreakdown.Row: `Backend/Support/StorageBreakdown.swift:30`
 
@@ -1173,12 +1145,27 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### started (6 types)
 
-- ActivityScan: `Backend/Support/WorkActivity.swift:58`
+- ActivityScan: `Backend/Support/WorkActivity.swift:10`
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:74`
 - CleanRun: `Core/Clean/CleanRun.swift:112`
 - ImportWindow: `Core/Import/ImportWindow.swift:8`
-- PlayOrigin: `Backend/Playback/StartPlayback.swift:73`
+- PlayOrigin: `Backend/Playback/StartPlayback.swift:74`
 - SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:156`
+
+### state (12 types)
+
+- CleanRun: `Core/Clean/CleanRun.swift:116`
+- FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:2`
+- HistoryStore: `Backend/History/HistoryStore.swift:198`
+- Lantern.Plan: `Backend/Support/LanternPlan.swift:10`
+- LockScreenSync: `Core/Playback/LockScreenSync.swift:16`
+- NativeMorph: `Views/NowPlaying/NativeNowPlaying.swift:26`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:291`
+- OnlineArtistView: `Views/Artist/OnlineArtistView.swift:65`
+- PageSwipeShift: `Views/Shared/SwipePager.swift:253`
+- SocialFriendButton: `Views/Social/SocialProfile.swift:50`
+- SocialFriends: `Backend/Create/SocialFriends.swift:211`
+- SongCommentVersionSwipe: `Views/NowPlaying/SongCommentsViews.swift:151`
 
 ### status (8 types)
 
@@ -1191,24 +1178,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - RowDownloadMark: `Views/Album/AlbumRowDownloads.swift:257`
 - SocialFriends.Friendship: `Backend/Create/SocialFriends.swift:44`
 
-### subject (6 types)
-
-- ActivityItem.Key: `Backend/Support/WorkActivity.swift:31`
-- ImageSource: `Backend/Artwork/ImageStore.swift:22`
-- InboxEvent: `Core/Models/InboxGroups.swift:10`
-- InboxGroup: `Core/Models/InboxGroups.swift:17`
-- SocialReport: `Core/Models/SocialReport.swift:19`
-- SocialReportMenu: `Views/Social/SocialReportStore.swift:56`
-
-### tag (2 types)
-
-- ActivityItem.Key: `Backend/Support/WorkActivity.swift:30`
-- SongCover: `Core/Artwork/SongCover.swift:113`
-
 ### time (23 types)
 
-- ActivityItem: `Backend/Support/WorkActivity.swift:37`
-- ActivityRow: `Backend/Support/WorkActivity.swift:208`
+- ActivityItem: `Core/Support/ActivityItem.swift:36`
+- ActivityRow: `Backend/Support/WorkActivity.swift:160`
 - BackdropUniforms: `Views/NowPlaying/BackdropEngine.swift:14`
 - ChatLine: `Core/Models/ChatThreads.swift:31`
 - ChatSummary: `Core/Models/ChatThreads.swift:41`
@@ -1218,7 +1191,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:29`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:937`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:994`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:54`
@@ -1238,7 +1211,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### total (6 types)
 
-- ActivityScan: `Backend/Support/WorkActivity.swift:57`
+- ActivityScan: `Backend/Support/WorkActivity.swift:9`
 - LibraryImport: `Core/Library/LibraryArchive.swift:35`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:12`
 - NetworkLedger: `Core/History/NetworkLedger.swift:68`
@@ -1256,15 +1229,15 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - Lantern: `Backend/Support/Lantern.swift:90`
 - ModuleHostConsent: `Core/Modules/ModuleHosts.swift:105`
-- ModuleReview: `Core/Modules/ModuleReview.swift:11`
+- ModuleReview: `Core/Modules/ModuleReview.swift:34`
 
 ### watch (8 types)
 
-- ActivityFeed: `Backend/Support/WorkActivity.swift:252`
+- ActivityFeed: `Backend/Support/WorkActivity.swift:204`
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:204`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:66`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:27`, `Backend/State/LibraryState.swift:16`, `Backend/State/LibraryState.swift:22`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:30`, `Backend/State/LibraryShelf.swift:38`
 - LibraryState: `Backend/State/LibraryState.swift:471`
-- PopupBarMinimizationWatch: `Views/NowPlaying/PopupBar.swift:99`
-- PopupCloseProbe: `Views/NowPlaying/LNPopupSkipInstaller.swift:235`
+- PopupBarMinimizationWatch: `Views/NowPlaying/PopupBar.swift:115`
+- PopupCloseProbe: `Views/NowPlaying/LNPopupSkipInstaller.swift:237`

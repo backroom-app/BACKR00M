@@ -1,10 +1,10 @@
 # Views-NowPlaying
 
-Folder `Backroom/Views/NowPlaying`: 61 files, 109 types, 978 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Views/NowPlaying`: 61 files, 112 types, 987 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (63), Views-Shared (57), Backend-Playback (26), Core-Comments (13), Core-Models (10), Backend-State (9), Debug (8), Views-Onboarding (8), Backend-Work (7), Backend-Artwork (6), Core-NowPlaying (6), Backend-Clean (5), Views-Album (5), Backend-Search (4), Core-Clean (4), Views-Library (4), Backend-Library (3), Views-MCUIHost (3), Backend-Lyrics (2), Backend-Settings (2), Core-Library (2), Core-Playback (2), Core-SongState (2), Views-Artist (2), App (1), Backend-AudioFiles (1), Backend-Comments (1), Backend-History (1), Backend-Support (1), Views-Lyrics (1), Views-Settings (1), Vitrine (1).
+Uses types from: Core-Shared (66), Views-Shared (58), Backend-Playback (26), Core-Comments (13), Core-Models (11), Backend-State (9), Core-NowPlaying (8), Debug (8), Views-Onboarding (8), Backend-Work (7), Backend-Artwork (6), Backend-Clean (5), Core-Playback (5), Views-Album (5), Backend-Search (4), Core-Clean (4), Views-Library (4), Backend-Library (3), Views-MCUIHost (3), Backend-Lyrics (2), Backend-Settings (2), Core-Library (2), Core-SongState (2), Views-Artist (2), App (1), Backend-AudioFiles (1), Backend-Comments (1), Backend-History (1), Backend-Support (1), Core-Artwork (1), Views-Lyrics (1), Views-Settings (1), Vitrine (1).
 
-Its types are used from: App (14), Views-MCUIHost (7), Views-Library (6), Debug (4), Views-Lyrics (2), Backend-Playback (1), Views-Album (1), Views-QueueTab (1), Views-Search (1), Views-Shared (1), Views-Social (1), Views-Stats (1).
+Its types are used from: App (15), Views-MCUIHost (7), Views-Library (6), Debug (4), Backend-Playback (2), Views-Lyrics (2), Views-Album (1), Views-History (1), Views-QueueTab (1), Views-Search (1), Views-Shared (1), Views-Social (1), Views-Stats (1).
 
 ## Files
 
@@ -48,7 +48,7 @@ Its types are used from: App (14), Views-MCUIHost (7), Views-Library (6), Debug 
 - `Views/NowPlaying/NowPlayingView.swift`: NowPlayingView
 - `Views/NowPlaying/PanacheDirect.swift`: PanacheDirect, PanacheField, PanacheUniformBuffer
 - `Views/NowPlaying/PlaybackMenuContent.swift`: AccessoryCircle, DotMenuButton, DotMenuButton.Coordinator, MenuSlidersView, MiniBarMenu, PlayerDotMenuButton, SliderMenuBuilder, SpeedPitchMenuContent, TapMenuButton, TapMenuButton.Coordinator, TrackInfoPresenter
-- `Views/NowPlaying/PopupBar.swift`: MiniBarLoading, PopupBarMinimizationWatch, PopupBarProgressSink, PopupBarTransport
+- `Views/NowPlaying/PopupBar.swift`: MiniBarLoading, MiniBarSlide, PopupBarMinimizationWatch, PopupBarProgressSink, PopupBarTransport
 - `Views/NowPlaying/PopupTransition+ContentView.swift`: PopupTransitionProgress (extension)
 - `Views/NowPlaying/PopupTransition+EarlyAnnounce.swift`: PopupTransitionProgress (extension)
 - `Views/NowPlaying/PopupTransition+FlightLog.swift`: PopupTransitionProgress (extension)
@@ -64,7 +64,7 @@ Its types are used from: App (14), Views-MCUIHost (7), Views-Library (6), Debug 
 - `Views/NowPlaying/SharedGlassController.swift`: SharedGlassController, UIView (extension)
 - `Views/NowPlaying/SongComments.swift`: SongComment, SongCommentFocus, SongCommentMoment, SongCommentReplyTarget, SongCommentSamples, SongCommentSort, SongComments
 - `Views/NowPlaying/SongCommentsViews.swift`: SongCommentAvatar, SongCommentBubble, SongCommentBubbleLane, SongCommentCountButton, SongCommentMatchPicker, SongCommentRow, SongCommentTail, SongCommentTimeButton, SongCommentVersionSwipe, SongCommentsPane, View (extension)
-- `Views/NowPlaying/TrackDestination.swift`: TrackDestination
+- `Views/NowPlaying/TrackDestination.swift`: TrackDestination, TrackDestination.LookUp, TrackJumpPage
 - `Views/NowPlaying/TrackInfoPopoverView.swift`: TrackInfoPopoverView
 - `Views/NowPlaying/TransitionFrameCapture.swift`: TransitionFrameCapture
 - `Views/NowPlaying/TransitionVisibility.swift`: HiddenDuringTransition, HiddenPastDismissLanding, View (extension)
@@ -663,21 +663,22 @@ Declared: `Views/NowPlaying/LNPopupSkipInstaller.swift:26`
 
 Used by 5 files: `App/ContentView.swift` 1, `Debug/LaunchHooks.swift` 1, `Views/NowPlaying/NativeNowPlaying.swift` 6, `Views/NowPlaying/NowPlayingHost.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 2
 
-Uses: AppRouter, PopupCloseProbe, SkipAnchorView, SkipDragRecognizer, SkipSwipeAnchor, SkipTapTarget, SongComments, SongShown, SwipeArmDirection, SwipePreview, TouchLog
+Uses: AppRouter, PopupCloseProbe, SkipAnchorView, SkipDragRecognizer, SkipSwipeAnchor, SkipSwipeZone, SkipTapTarget, SongComments, SongShown, SwipeArmDirection, SwipePreview, TouchLog
 
 - `var isEnabled` (Views/NowPlaying/LNPopupSkipInstaller.swift:27)
 - `var tapRects: [SkipTapTarget: CGRect]` (Views/NowPlaying/LNPopupSkipInstaller.swift:28)
-- `func passesThrough(_ windowPoint: CGPoint) -> Bool` (Views/NowPlaying/LNPopupSkipInstaller.swift:30)
-- `static let swipeBandBottom: CGFloat` (Views/NowPlaying/LNPopupSkipInstaller.swift:34)
-- `static let artBandBottom: CGFloat` (Views/NowPlaying/LNPopupSkipInstaller.swift:36)
-- `static let titleBandRight: CGFloat` (Views/NowPlaying/LNPopupSkipInstaller.swift:39)
-- `var dragX: CGFloat` (Views/NowPlaying/LNPopupSkipInstaller.swift:41)
-- `var dragging` (Views/NowPlaying/LNPopupSkipInstaller.swift:42)
-- `var dragDirection: SwipeArmDirection?` (Views/NowPlaying/LNPopupSkipInstaller.swift:45)
-- `var lastArmedDirection: SwipeArmDirection?` (Views/NowPlaying/LNPopupSkipInstaller.swift:49)
-- `var commitToken` (Views/NowPlaying/LNPopupSkipInstaller.swift:51)
-- `static let armDistance: CGFloat` (Views/NowPlaying/LNPopupSkipInstaller.swift:54)
-- `static let slideDistance: CGFloat` (Views/NowPlaying/LNPopupSkipInstaller.swift:56)
+- `var scrubberTop: CGFloat?` (Views/NowPlaying/LNPopupSkipInstaller.swift:29)
+- `func passesThrough(_ windowPoint: CGPoint) -> Bool` (Views/NowPlaying/LNPopupSkipInstaller.swift:31)
+- `static let swipeBandBottom: CGFloat` (Views/NowPlaying/LNPopupSkipInstaller.swift:35)
+- `static let artBandBottom: CGFloat` (Views/NowPlaying/LNPopupSkipInstaller.swift:37)
+- `static let titleBandRight: CGFloat` (Views/NowPlaying/LNPopupSkipInstaller.swift:40)
+- `var dragX: CGFloat` (Views/NowPlaying/LNPopupSkipInstaller.swift:42)
+- `var dragging` (Views/NowPlaying/LNPopupSkipInstaller.swift:43)
+- `var dragDirection: SwipeArmDirection?` (Views/NowPlaying/LNPopupSkipInstaller.swift:46)
+- `var lastArmedDirection: SwipeArmDirection?` (Views/NowPlaying/LNPopupSkipInstaller.swift:50)
+- `var commitToken` (Views/NowPlaying/LNPopupSkipInstaller.swift:52)
+- `static let armDistance: CGFloat` (Views/NowPlaying/LNPopupSkipInstaller.swift:55)
+- `static let slideDistance: CGFloat` (Views/NowPlaying/LNPopupSkipInstaller.swift:57)
 
 ### LaunchSwitch (struct)
 
@@ -762,7 +763,7 @@ Declared: `Views/NowPlaying/PopupBar.swift:65`
 
 Used by 1 files: `App/ContentView.swift` 1
 
-Uses: Design, Design.Control, Design.Space, PlaybackClock, PlaybackCoordinator, PopupBarMinimizationWatch, PopupBarProgressSink, PopupBarTransport, TouchLog, TrailingSwipeMarker.View
+Uses: Design, Design.Control, Design.Space, MediaItem, MiniBarSlide, PlaybackClock, PlaybackCoordinator, PlaybackRules, PopupBarMinimizationWatch, PopupBarProgressSink, PopupBarTransport, TouchLog, TrailingSwipeMarker.View
 
 - `static func install(on bar: LNPopupBar)` (Views/NowPlaying/PopupBar.swift:68)
 
@@ -778,6 +779,17 @@ Uses: AccessoryCircle, AddToPlaylist, Design, Design.Control, Design.TextSize, D
 - `init(player: PlaybackCoordinator)` (Views/NowPlaying/PlaybackMenuContent.swift:266)
 - `static func install(on bar: UIView)` (Views/NowPlaying/PlaybackMenuContent.swift:270)
 - `func contextMenuInteraction(_ interaction: UIContextMenuInteraction, configurationForMenuAtLocation location: CGPoint) -> UIContextMenuConfiguration?` (Views/NowPlaying/PlaybackMenuContent.swift:275)
+
+### MiniBarSlide (enum)
+
+Declared: `Views/NowPlaying/PopupBar.swift:83`
+
+Used by 2 files: `App/ContentView.swift` 1, `Backend/Playback/StartPlayback.swift` 1
+
+Uses: Design, Design.Control, Design.Space, MediaItem, MiniBarLoading, PlaybackClock, PlaybackCoordinator, PlaybackRules, PopupBarMinimizationWatch, PopupBarProgressSink, PopupBarTransport, TouchLog, TrailingSwipeMarker.View
+
+- `static func install(on bar: LNPopupBar)` (Views/NowPlaying/PopupBar.swift:86)
+- `static func arm(for item: MediaItem, in list: [MediaItem], player: PlaybackCoordinator)` (Views/NowPlaying/PopupBar.swift:90)
 
 ### MiniPlayerSlot (struct)
 
@@ -1019,7 +1031,7 @@ Declared: `Views/NowPlaying/NowPlayingView.swift:12`; extended: `Views/NowPlayin
 
 Used by 1 files: `Views/NowPlaying/NativeNowPlaying.swift` 1
 
-Uses: AddToPlaylist, AirPlayRoutePicker, AppRouter, ArtistMenuTip, ArtworkView, BigIcon, CenteredIconTipStyle, ChoreographedBackdrop, CleanLibrary, CleanSongSheet, Covers, Design, Design.Control, Design.Space, DimPressStyle, DotMenuButton, ExplicitBadge, FavoriteSymbol, FrameVideoSource, FrameVideoView, IconBox, LNPopupSkipGate, LibraryState, LyricsService, MarqueeText, MediaItem, ModSettings, MusicBackend, MusicVideoScreen, NativeMorph, NowPlayingClose, NowPlayingPlacement, NowPlayingSwipeTip, PlayCirclePressStyle, PlayHistoryEntry, PlaybackBarRow, PlaybackClock, PopupTransitionProgress, ProgressBarView, QueueHeaderOverlay, SkipSwipeAnchor, SongCommentCountButton, SongComments, SongLoading, SongShown, SongSwipeBar, SwipePreview, TallCoverKey, TapMenuButton, TrackInfoPopoverView, TrackNavMenuRows, TrailingSwipeMarker.View, VitrineNowPlayingHost
+Uses: AddToPlaylist, AirPlayRoutePicker, AppRouter, ArtistMenuTip, ArtworkView, BigIcon, CenteredIconTipStyle, ChoreographedBackdrop, CleanLibrary, CleanSongSheet, Covers, Design, Design.Control, Design.Space, DimPressStyle, DotMenuButton, ExplicitBadge, FavoriteSymbol, FrameVideoSource, FrameVideoView, IconBox, LNPopupSkipGate, LibraryState, LyricsService, MarqueeText, MediaItem, ModSettings, MusicBackend, MusicVideoScreen, NativeMorph, NowPlayingClose, NowPlayingPlacement, NowPlayingSwipeTip, PictureAddress, PlayCirclePressStyle, PlayHistoryEntry, PlaybackBarRow, PlaybackClock, PopupTransitionProgress, ProgressBarView, QueueHeaderOverlay, SkipSwipeAnchor, SongCommentCountButton, SongComments, SongLoading, SongShown, SongSwipeBar, SwipePreview, TallCoverKey, TapMenuButton, TrackInfoPopoverView, TrackNavMenuRows, TrailingSwipeMarker.View, VitrineNowPlayingHost
 
 - `var queueArtShift: CGSize` (Views/NowPlaying/NowPlayingView+Art.swift:8)
 - `var fullBleedActive: Bool` (Views/NowPlaying/NowPlayingView+Art.swift:9)
@@ -1027,14 +1039,14 @@ Uses: AddToPlaylist, AirPlayRoutePicker, AppRouter, ArtistMenuTip, ArtworkView, 
 - `var nativeMorphActive: Bool` (Views/NowPlaying/NowPlayingView+Art.swift:38)
 - `var artScaleFactor: CGFloat` (Views/NowPlaying/NowPlayingView+Art.swift:43)
 - `var artSlot: some View` (Views/NowPlaying/NowPlayingView+Art.swift:48)
-- `var nativeArtSource: some View` (Views/NowPlaying/NowPlayingView+Art.swift:90)
-- `var nativeArtFollower: some View` (Views/NowPlaying/NowPlayingView+Art.swift:101)
+- `var nativeArtSource: some View` (Views/NowPlaying/NowPlayingView+Art.swift:94)
+- `var nativeArtFollower: some View` (Views/NowPlaying/NowPlayingView+Art.swift:105)
 - `var artFlight: some View` (Views/NowPlaying/NowPlayingView+ArtFlight.swift:11)
 - `func bottomRow(compact: Bool = false) -> some View` (Views/NowPlaying/NowPlayingView+BottomRow.swift:106)
 - `var dragBar: some View` (Views/NowPlaying/NowPlayingView+DragBar.swift:19)
 - `var portraitStack: some View` (Views/NowPlaying/NowPlayingView+Layout.swift:9)
-- `var landscapeStack: some View` (Views/NowPlaying/NowPlayingView+Layout.swift:84)
-- `var tallCoverLayer: some View` (Views/NowPlaying/NowPlayingView+Layout.swift:139)
+- `var landscapeStack: some View` (Views/NowPlaying/NowPlayingView+Layout.swift:85)
+- `var tallCoverLayer: some View` (Views/NowPlaying/NowPlayingView+Layout.swift:140)
 - `var songComments: SongComments` (Views/NowPlaying/NowPlayingView+Panes.swift:8)
 - `var commentsKey: String` (Views/NowPlaying/NowPlayingView+Panes.swift:9)
 - `var commentsOpen: Bool` (Views/NowPlaying/NowPlayingView+Panes.swift:10)
@@ -1114,27 +1126,28 @@ Uses: AddToPlaylist, AirPlayRoutePicker, AppRouter, ArtistMenuTip, ArtworkView, 
 - `var transition` (Views/NowPlaying/NowPlayingView.swift:133)
 - `var dragBarReleaseP: CGFloat` (Views/NowPlaying/NowPlayingView.swift:135)
 - `var nativeMorph` (Views/NowPlaying/NowPlayingView.swift:139)
-- `var isLandscapeNP: Bool` (Views/NowPlaying/NowPlayingView.swift:143)
-- `var queueCollapsed` (Views/NowPlaying/NowPlayingView.swift:146)
-- `var shownTitle` (Views/NowPlaying/NowPlayingView.swift:152)
-- `var shownArtists` (Views/NowPlaying/NowPlayingView.swift:153)
-- `var oldSlide: CGFloat` (Views/NowPlaying/NowPlayingView.swift:157)
-- `var commitPreview: SwipePreview?` (Views/NowPlaying/NowPlayingView.swift:162)
-- `var commitInFlight` (Views/NowPlaying/NowPlayingView.swift:164)
-- `var poseWaitsForLoad` (Views/NowPlaying/NowPlayingView.swift:165)
-- `var barRowWidth: CGFloat` (Views/NowPlaying/NowPlayingView.swift:166)
-- `var restClock` (Views/NowPlaying/NowPlayingView.swift:167)
-- `var retreating` (Views/NowPlaying/NowPlayingView.swift:172)
-- `var songFavorited: Bool` (Views/NowPlaying/NowPlayingView.swift:174)
-- `var currentShown: SongShown?` (Views/NowPlaying/NowPlayingView.swift:179)
-- `let spring` (Views/NowPlaying/NowPlayingView.swift:183)
-- `var pulsePrev` (Views/NowPlaying/NowPlayingView.swift:192)
-- `var pulsePlay` (Views/NowPlaying/NowPlayingView.swift:193)
-- `var pulseNext` (Views/NowPlaying/NowPlayingView.swift:194)
-- `var shadowLanded` (Views/NowPlaying/NowPlayingView.swift:198)
-- `var shadowTask: Task<Void, Never>?` (Views/NowPlaying/NowPlayingView.swift:199)
-- `static let coverSwap` (Views/NowPlaying/NowPlayingView.swift:203)
-- `var body: some View` (Views/NowPlaying/NowPlayingView.swift:205)
+- `var reduceMotion` (Views/NowPlaying/NowPlayingView.swift:140)
+- `var isLandscapeNP: Bool` (Views/NowPlaying/NowPlayingView.swift:144)
+- `var queueCollapsed` (Views/NowPlaying/NowPlayingView.swift:147)
+- `var shownTitle` (Views/NowPlaying/NowPlayingView.swift:153)
+- `var shownArtists` (Views/NowPlaying/NowPlayingView.swift:154)
+- `var oldSlide: CGFloat` (Views/NowPlaying/NowPlayingView.swift:158)
+- `var commitPreview: SwipePreview?` (Views/NowPlaying/NowPlayingView.swift:163)
+- `var commitInFlight` (Views/NowPlaying/NowPlayingView.swift:165)
+- `var poseWaitsForLoad` (Views/NowPlaying/NowPlayingView.swift:166)
+- `var barRowWidth: CGFloat` (Views/NowPlaying/NowPlayingView.swift:167)
+- `var restClock` (Views/NowPlaying/NowPlayingView.swift:168)
+- `var retreating` (Views/NowPlaying/NowPlayingView.swift:173)
+- `var songFavorited: Bool` (Views/NowPlaying/NowPlayingView.swift:175)
+- `var currentShown: SongShown?` (Views/NowPlaying/NowPlayingView.swift:180)
+- `let spring` (Views/NowPlaying/NowPlayingView.swift:184)
+- `var pulsePrev` (Views/NowPlaying/NowPlayingView.swift:193)
+- `var pulsePlay` (Views/NowPlaying/NowPlayingView.swift:194)
+- `var pulseNext` (Views/NowPlaying/NowPlayingView.swift:195)
+- `var shadowLanded` (Views/NowPlaying/NowPlayingView.swift:199)
+- `var shadowTask: Task<Void, Never>?` (Views/NowPlaying/NowPlayingView.swift:200)
+- `static let coverSwap` (Views/NowPlaying/NowPlayingView.swift:204)
+- `var body: some View` (Views/NowPlaying/NowPlayingView.swift:206)
 
 ### PanacheDirect (enum)
 
@@ -1313,27 +1326,27 @@ Uses: Design, DimPressStyle, PlayCirclePressStyle, TrailingSwipeMarker.View
 
 ### PopupBarMinimizationWatch (class)
 
-Declared: `Views/NowPlaying/PopupBar.swift:91`
+Declared: `Views/NowPlaying/PopupBar.swift:107`
 
 Used by 1 files: `App/ContentView.swift` 1
 
-Uses: Design, Design.Control, Design.Space, MiniBarLoading, PlaybackClock, PlaybackCoordinator, PopupBarProgressSink, PopupBarTransport, TouchLog, TrailingSwipeMarker.View
+Uses: Design, Design.Control, Design.Space, MediaItem, MiniBarLoading, MiniBarSlide, PlaybackClock, PlaybackCoordinator, PlaybackRules, PopupBarProgressSink, PopupBarTransport, TouchLog, TrailingSwipeMarker.View
 
-- `var minimized` (Views/NowPlaying/PopupBar.swift:92)
-- `var currentBar: LNPopupBar?` (Views/NowPlaying/PopupBar.swift:96)
-- `func watch(_ bar: LNPopupBar)` (Views/NowPlaying/PopupBar.swift:99)
+- `var minimized` (Views/NowPlaying/PopupBar.swift:108)
+- `var currentBar: LNPopupBar?` (Views/NowPlaying/PopupBar.swift:112)
+- `func watch(_ bar: LNPopupBar)` (Views/NowPlaying/PopupBar.swift:115)
 
 ### PopupBarProgressSink (struct)
 
-Declared: `Views/NowPlaying/PopupBar.swift:127`
+Declared: `Views/NowPlaying/PopupBar.swift:143`
 
 Used by 1 files: `App/ContentView.swift` 1
 
-Uses: Design, Design.Control, Design.Space, MiniBarLoading, PlaybackClock, PlaybackCoordinator, PopupBarMinimizationWatch, PopupBarTransport, TouchLog, TrailingSwipeMarker.View
+Uses: Design, Design.Control, Design.Space, MediaItem, MiniBarLoading, MiniBarSlide, PlaybackClock, PlaybackCoordinator, PlaybackRules, PopupBarMinimizationWatch, PopupBarTransport, TouchLog, TrailingSwipeMarker.View
 
-- `var clock: PlaybackClock` (Views/NowPlaying/PopupBar.swift:128)
-- `let duration: TimeInterval` (Views/NowPlaying/PopupBar.swift:129)
-- `var body: some View` (Views/NowPlaying/PopupBar.swift:131)
+- `var clock: PlaybackClock` (Views/NowPlaying/PopupBar.swift:144)
+- `let duration: TimeInterval` (Views/NowPlaying/PopupBar.swift:145)
+- `var body: some View` (Views/NowPlaying/PopupBar.swift:147)
 
 ### PopupBarTransport (struct)
 
@@ -1341,7 +1354,7 @@ Declared: `Views/NowPlaying/PopupBar.swift:15`
 
 Used by 1 files: `App/ContentView.swift` 1
 
-Uses: Design, Design.Control, Design.Space, MiniBarLoading, PlaybackClock, PlaybackCoordinator, PopupBarMinimizationWatch, PopupBarProgressSink, TouchLog, TrailingSwipeMarker.View
+Uses: Design, Design.Control, Design.Space, MediaItem, MiniBarLoading, MiniBarSlide, PlaybackClock, PlaybackCoordinator, PlaybackRules, PopupBarMinimizationWatch, PopupBarProgressSink, TouchLog, TrailingSwipeMarker.View
 
 - `let minimized: PopupBarMinimizationWatch` (Views/NowPlaying/PopupBar.swift:16)
 - `var player: PlaybackCoordinator` (Views/NowPlaying/PopupBar.swift:17)
@@ -1349,14 +1362,14 @@ Uses: Design, Design.Control, Design.Space, MiniBarLoading, PlaybackClock, Playb
 
 ### PopupCloseProbe (class)
 
-Declared: `Views/NowPlaying/LNPopupSkipInstaller.swift:231`
+Declared: `Views/NowPlaying/LNPopupSkipInstaller.swift:233`
 
 Used by 1 files: `App/ContentView.swift` 1
 
-Uses: AppRouter, LNPopupSkipGate, SkipAnchorView, SkipDragRecognizer, SkipSwipeAnchor, SkipTapTarget, SongComments, SongShown, SwipeArmDirection, SwipePreview, TouchLog
+Uses: AppRouter, LNPopupSkipGate, SkipAnchorView, SkipDragRecognizer, SkipSwipeAnchor, SkipSwipeZone, SkipTapTarget, SongComments, SongShown, SwipeArmDirection, SwipePreview, TouchLog
 
-- `static let shared` (Views/NowPlaying/LNPopupSkipInstaller.swift:232)
-- `func watch(_ contentView: LNPopupContentView)` (Views/NowPlaying/LNPopupSkipInstaller.swift:235)
+- `static let shared` (Views/NowPlaying/LNPopupSkipInstaller.swift:234)
+- `func watch(_ contentView: LNPopupContentView)` (Views/NowPlaying/LNPopupSkipInstaller.swift:237)
 
 ### PopupTransitionProgress (class)
 
@@ -1451,7 +1464,7 @@ Uses: ArtMorphController, ArtworkLoader, ChoreographedBackdrop, Design, Design.S
 
 Declared: `Views/NowPlaying/NowPlayingProgressBars.swift:11`
 
-Used by 1 files: `Views/NowPlaying/NowPlayingView+Volume.swift` 1
+Used by 2 files: `Views/History/HistoryMapPieces.swift` 1, `Views/NowPlaying/NowPlayingView+Volume.swift` 1
 
 Uses: AudioEnvelope, Design, Design.Control, Design.TextSize, Palette, PlaybackBarRow, PlaybackClock, ScrubSnap, SongCommentBubble, SongCommentBubbleLane, SongCommentTail, SongCommentVersionSwipe, SongComments, SongLength, SongLoudness, TrailingSwipeMarker.View, WaveformBars, Work
 
@@ -1468,11 +1481,11 @@ Uses: AudioEnvelope, Design, Design.Control, Design.TextSize, Palette, PlaybackB
 
 ### QueueHeaderOverlay (struct)
 
-Declared: `Views/NowPlaying/QueueListView.swift:43`; extended: `Views/NowPlaying/QueueListView.swift:323`
+Declared: `Views/NowPlaying/QueueListView.swift:43`; extended: `Views/NowPlaying/QueueListView.swift:325`
 
 Used by 1 files: `Views/NowPlaying/NowPlayingView.swift` 1
 
-Uses: AddToPlaylist, Design, Design.Control, Design.Space, Design.TextSize, FavoriteSymbol, LibraryState, ListFadeMask, LyricsPane, MediaItem, MusicBackend, Palette, PlayHistoryEntry, PlaybackClock, PlaybackRules, PlayerDotMenuButton, SongCommentCountButton, SongCommentsPane, TileLabel, TrailingSwipeMarker.View, UpNextList, UpNextRow
+Uses: AddToPlaylist, Design, Design.Control, Design.Space, Design.TextSize, FavoriteSymbol, LibraryState, ListFadeMask, LyricsPane, MediaItem, MusicBackend, Palette, PlayHistoryEntry, PlaybackClock, PlaybackRules, PlayerDotMenuButton, QueueScrollAnchor, SongCommentCountButton, SongCommentsPane, TileLabel, TrailingSwipeMarker.View, UpNextList, UpNextRow
 
 - `let song: Song` (Views/NowPlaying/QueueListView.swift:44)
 - `let artists: String` (Views/NowPlaying/QueueListView.swift:45)
@@ -1492,7 +1505,7 @@ Uses: AddToPlaylist, Design, Design.Control, Design.Space, Design.TextSize, Favo
 - `var onComments: () -> Void` (Views/NowPlaying/QueueListView.swift:74)
 - `var onOpenFullHistory: (() -> Void)?` (Views/NowPlaying/QueueListView.swift:75)
 - `var onArtSlot: (CGRect) -> Void` (Views/NowPlaying/QueueListView.swift:76)
-- `var body: some View` (Views/NowPlaying/QueueListView.swift:97)
+- `var body: some View` (Views/NowPlaying/QueueListView.swift:99)
 
 ### QueueTab (enum)
 
@@ -1500,7 +1513,7 @@ Declared: `Views/NowPlaying/QueueListView.swift:36`
 
 Used by: not traced (another type has the same name).
 
-Uses: AddToPlaylist, Design, Design.Control, Design.Space, Design.TextSize, FavoriteSymbol, LibraryState, ListFadeMask, LyricsPane, MediaItem, MusicBackend, Palette, PlayHistoryEntry, PlaybackClock, PlaybackRules, PlayerDotMenuButton, QueueHeaderOverlay, SongCommentCountButton, SongCommentsPane, TileLabel, TrailingSwipeMarker.View, UpNextList, UpNextRow
+Uses: AddToPlaylist, Design, Design.Control, Design.Space, Design.TextSize, FavoriteSymbol, LibraryState, ListFadeMask, LyricsPane, MediaItem, MusicBackend, Palette, PlayHistoryEntry, PlaybackClock, PlaybackRules, PlayerDotMenuButton, QueueHeaderOverlay, QueueScrollAnchor, SongCommentCountButton, SongCommentsPane, TileLabel, TrailingSwipeMarker.View, UpNextList, UpNextRow
 
 Cases: queue, history, lyrics, comments
 
@@ -1559,56 +1572,56 @@ Uses: ArtMorphController, GlassMorph, NativeMorphDriver, PopupTransitionProgress
 
 ### SkipAnchorView (class)
 
-Declared: `Views/NowPlaying/LNPopupSkipInstaller.swift:65`
+Declared: `Views/NowPlaying/LNPopupSkipInstaller.swift:66`
 
 Used by: no other file.
 
-Uses: AppRouter, LNPopupSkipGate, PopupCloseProbe, SkipDragRecognizer, SkipSwipeAnchor, SkipTapTarget, SongComments, SongShown, SwipeArmDirection, SwipePreview, TouchLog
+Uses: AppRouter, LNPopupSkipGate, PopupCloseProbe, SkipDragRecognizer, SkipSwipeAnchor, SkipSwipeZone, SkipTapTarget, SongComments, SongShown, SwipeArmDirection, SwipePreview, TouchLog
 
-- `weak var coordinator: SkipSwipeAnchor.Coordinator?` (Views/NowPlaying/LNPopupSkipInstaller.swift:66)
-- `override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView?` (Views/NowPlaying/LNPopupSkipInstaller.swift:68)
+- `weak var coordinator: SkipSwipeAnchor.Coordinator?` (Views/NowPlaying/LNPopupSkipInstaller.swift:67)
+- `override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView?` (Views/NowPlaying/LNPopupSkipInstaller.swift:69)
 
 ### SkipDragRecognizer (class)
 
-Declared: `Views/NowPlaying/LNPopupSkipInstaller.swift:93`
+Declared: `Views/NowPlaying/LNPopupSkipInstaller.swift:95`
 
 Used by: no other file.
 
-Uses: AppRouter, LNPopupSkipGate, PopupCloseProbe, SkipAnchorView, SkipSwipeAnchor, SkipTapTarget, SongComments, SongShown, SwipeArmDirection, SwipePreview, TouchLog
+Uses: AppRouter, LNPopupSkipGate, PopupCloseProbe, SkipAnchorView, SkipSwipeAnchor, SkipSwipeZone, SkipTapTarget, SongComments, SongShown, SwipeArmDirection, SwipePreview, TouchLog
 
-- `weak var gate: LNPopupSkipGate?` (Views/NowPlaying/LNPopupSkipInstaller.swift:94)
-- `var canSkipNext` (Views/NowPlaying/LNPopupSkipInstaller.swift:95)
-- `var canSkipPrevious` (Views/NowPlaying/LNPopupSkipInstaller.swift:96)
-- `override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent)` (Views/NowPlaying/LNPopupSkipInstaller.swift:100)
-- `override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent)` (Views/NowPlaying/LNPopupSkipInstaller.swift:111)
-- `override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent)` (Views/NowPlaying/LNPopupSkipInstaller.swift:161)
-- `override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent)` (Views/NowPlaying/LNPopupSkipInstaller.swift:183)
+- `weak var gate: LNPopupSkipGate?` (Views/NowPlaying/LNPopupSkipInstaller.swift:96)
+- `var canSkipNext` (Views/NowPlaying/LNPopupSkipInstaller.swift:97)
+- `var canSkipPrevious` (Views/NowPlaying/LNPopupSkipInstaller.swift:98)
+- `override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent)` (Views/NowPlaying/LNPopupSkipInstaller.swift:102)
+- `override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent)` (Views/NowPlaying/LNPopupSkipInstaller.swift:113)
+- `override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent)` (Views/NowPlaying/LNPopupSkipInstaller.swift:163)
+- `override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent)` (Views/NowPlaying/LNPopupSkipInstaller.swift:185)
 
 ### SkipSwipeAnchor (struct)
 
-Declared: `Views/NowPlaying/LNPopupSkipInstaller.swift:193`
+Declared: `Views/NowPlaying/LNPopupSkipInstaller.swift:195`
 
 Used by 2 files: `Views/NowPlaying/NowPlayingView+Layout.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 1
 
-Uses: AppRouter, LNPopupSkipGate, PopupCloseProbe, SkipAnchorView, SkipDragRecognizer, SkipTapTarget, SongComments, SongShown, SwipeArmDirection, SwipePreview, TouchLog
+Uses: AppRouter, LNPopupSkipGate, PopupCloseProbe, SkipAnchorView, SkipDragRecognizer, SkipSwipeZone, SkipTapTarget, SongComments, SongShown, SwipeArmDirection, SwipePreview, TouchLog
 
-- `let gate: LNPopupSkipGate` (Views/NowPlaying/LNPopupSkipInstaller.swift:194)
-- `var canSkipNext` (Views/NowPlaying/LNPopupSkipInstaller.swift:195)
-- `var canSkipPrevious` (Views/NowPlaying/LNPopupSkipInstaller.swift:196)
-- `func makeCoordinator() -> Coordinator` (Views/NowPlaying/LNPopupSkipInstaller.swift:198)
-- `func makeUIView(context: Context) -> UIView` (Views/NowPlaying/LNPopupSkipInstaller.swift:200)
-- `func updateUIView(_ uiView: UIView, context: Context)` (Views/NowPlaying/LNPopupSkipInstaller.swift:210)
+- `let gate: LNPopupSkipGate` (Views/NowPlaying/LNPopupSkipInstaller.swift:196)
+- `var canSkipNext` (Views/NowPlaying/LNPopupSkipInstaller.swift:197)
+- `var canSkipPrevious` (Views/NowPlaying/LNPopupSkipInstaller.swift:198)
+- `func makeCoordinator() -> Coordinator` (Views/NowPlaying/LNPopupSkipInstaller.swift:200)
+- `func makeUIView(context: Context) -> UIView` (Views/NowPlaying/LNPopupSkipInstaller.swift:202)
+- `func updateUIView(_ uiView: UIView, context: Context)` (Views/NowPlaying/LNPopupSkipInstaller.swift:212)
 
 ### SkipSwipeAnchor.Coordinator (class)
 
-Declared: `Views/NowPlaying/LNPopupSkipInstaller.swift:225`
+Declared: `Views/NowPlaying/LNPopupSkipInstaller.swift:227`
 
 Used by: not traced (another type has the same name).
 
-Uses: AppRouter, LNPopupSkipGate, PopupCloseProbe, SkipAnchorView, SkipDragRecognizer, SkipTapTarget, SongComments, SongShown, SwipeArmDirection, SwipePreview, TouchLog
+Uses: AppRouter, LNPopupSkipGate, PopupCloseProbe, SkipAnchorView, SkipDragRecognizer, SkipSwipeZone, SkipTapTarget, SongComments, SongShown, SwipeArmDirection, SwipePreview, TouchLog
 
-- `var gate: LNPopupSkipGate?` (Views/NowPlaying/LNPopupSkipInstaller.swift:226)
-- `weak var recognizer: SkipDragRecognizer?` (Views/NowPlaying/LNPopupSkipInstaller.swift:227)
+- `var gate: LNPopupSkipGate?` (Views/NowPlaying/LNPopupSkipInstaller.swift:228)
+- `weak var recognizer: SkipDragRecognizer?` (Views/NowPlaying/LNPopupSkipInstaller.swift:229)
 
 ### SkipTapTarget (enum)
 
@@ -1616,7 +1629,7 @@ Declared: `Views/NowPlaying/LNPopupSkipInstaller.swift:11`
 
 Used by: no other file.
 
-Uses: AppRouter, LNPopupSkipGate, PopupCloseProbe, SkipAnchorView, SkipDragRecognizer, SkipSwipeAnchor, SongComments, SongShown, SwipeArmDirection, SwipePreview, TouchLog
+Uses: AppRouter, LNPopupSkipGate, PopupCloseProbe, SkipAnchorView, SkipDragRecognizer, SkipSwipeAnchor, SkipSwipeZone, SongComments, SongShown, SwipeArmDirection, SwipePreview, TouchLog
 
 Cases: artist, badge, titleActions
 
@@ -1916,7 +1929,7 @@ Declared: `Views/NowPlaying/LNPopupSkipInstaller.swift:6`
 
 Used by: no other file.
 
-Uses: AppRouter, LNPopupSkipGate, PopupCloseProbe, SkipAnchorView, SkipDragRecognizer, SkipSwipeAnchor, SkipTapTarget, SongComments, SongShown, SwipePreview, TouchLog
+Uses: AppRouter, LNPopupSkipGate, PopupCloseProbe, SkipAnchorView, SkipDragRecognizer, SkipSwipeAnchor, SkipSwipeZone, SkipTapTarget, SongComments, SongShown, SwipePreview, TouchLog
 
 Cases: next, previous
 
@@ -1926,7 +1939,7 @@ Declared: `Views/NowPlaying/LNPopupSkipInstaller.swift:16`
 
 Used by 3 files: `Views/NowPlaying/NativeNowPlaying.swift` 2, `Views/NowPlaying/NowPlayingView+Title.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 3
 
-Uses: AppRouter, LNPopupSkipGate, PopupCloseProbe, SkipAnchorView, SkipDragRecognizer, SkipSwipeAnchor, SkipTapTarget, SongComments, SongShown, SwipeArmDirection, TouchLog
+Uses: AppRouter, LNPopupSkipGate, PopupCloseProbe, SkipAnchorView, SkipDragRecognizer, SkipSwipeAnchor, SkipSwipeZone, SkipTapTarget, SongComments, SongShown, SwipeArmDirection, TouchLog
 
 - `let title: String` (Views/NowPlaying/LNPopupSkipInstaller.swift:17)
 - `let artists: String` (Views/NowPlaying/LNPopupSkipInstaller.swift:18)
@@ -1965,16 +1978,28 @@ Declared: `Views/NowPlaying/TrackDestination.swift:5`
 
 Used by 2 files: `Views/Library/LibraryJump.swift` 2, `Views/MCUIHost/BackroomAccessories.swift` 2
 
-Uses: ArtistPageView, LibraryState, LocalAlbum, LocalAlbumView, MediaItem, OnlineAlbum, OnlineAlbumView, OnlineArtist, OnlineArtistView, TrailingSwipeMarker.View
+Uses: ArtistPageView, ArtworkView, Design, Design.Space, Design.TextSize, LibraryState, LocalAlbum, LocalAlbumView, MediaItem, OnlineAlbum, OnlineAlbumView, OnlineArtist, OnlineArtistView, TrackJump, TrackJumpPage, TrailingSwipeMarker.View
 
-Cases: localAlbum, onlineAlbum, localArtist, onlineArtist
+Cases: localAlbum, onlineAlbum, localArtist, onlineArtist, lookingUp
 
-- `var id: String` (Views/NowPlaying/TrackDestination.swift:11)
-- `static func == (a: Self, b: Self) -> Bool` (Views/NowPlaying/TrackDestination.swift:20)
-- `func hash(into hasher: inout Hasher)` (Views/NowPlaying/TrackDestination.swift:21)
-- `var page: some View` (Views/NowPlaying/TrackDestination.swift:23)
-- `static func album(for track: MediaItem) async -> TrackDestination?` (Views/NowPlaying/TrackDestination.swift:32)
-- `static func artist(for track: MediaItem) async -> TrackDestination?` (Views/NowPlaying/TrackDestination.swift:44)
+- `var id: String` (Views/NowPlaying/TrackDestination.swift:14)
+- `static func == (a: Self, b: Self) -> Bool` (Views/NowPlaying/TrackDestination.swift:24)
+- `func hash(into hasher: inout Hasher)` (Views/NowPlaying/TrackDestination.swift:25)
+- `var page: some View` (Views/NowPlaying/TrackDestination.swift:27)
+- `static func album(for track: MediaItem) -> TrackDestination?` (Views/NowPlaying/TrackDestination.swift:37)
+- `static func artist(for track: MediaItem) -> TrackDestination?` (Views/NowPlaying/TrackDestination.swift:46)
+- `static func lookUpAlbum(for track: MediaItem) async -> TrackDestination?` (Views/NowPlaying/TrackDestination.swift:56)
+- `static func lookUpArtist(for track: MediaItem) async -> TrackDestination?` (Views/NowPlaying/TrackDestination.swift:65)
+
+### TrackDestination.LookUp (enum)
+
+Declared: `Views/NowPlaying/TrackDestination.swift:12`
+
+Used by: no other file.
+
+Uses: ArtistPageView, ArtworkView, Design, Design.Space, Design.TextSize, LibraryState, LocalAlbum, LocalAlbumView, MediaItem, OnlineAlbum, OnlineAlbumView, OnlineArtist, OnlineArtistView, TrackJump, TrackJumpPage, TrailingSwipeMarker.View
+
+Cases: album, artist
 
 ### TrackInfoPopoverView (struct)
 
@@ -1997,6 +2022,18 @@ Uses: AccessoryCircle, AddToPlaylist, Design, Design.Control, Design.TextSize, D
 
 - `static func trackInfo(_ track: MediaItem, from view: UIView?)` (Views/NowPlaying/PlaybackMenuContent.swift:245)
 - `static func present(_ controller: UIViewController, from view: UIView?)` (Views/NowPlaying/PlaybackMenuContent.swift:254)
+
+### TrackJumpPage (struct)
+
+Declared: `Views/NowPlaying/TrackDestination.swift:82`
+
+Used by: no other file.
+
+Uses: ArtistPageView, ArtworkView, Design, Design.Space, Design.TextSize, LibraryState, LocalAlbum, LocalAlbumView, MediaItem, OnlineAlbum, OnlineAlbumView, OnlineArtist, OnlineArtistView, TrackDestination, TrackDestination.LookUp, TrackJump, TrailingSwipeMarker.View
+
+- `let track: MediaItem` (Views/NowPlaying/TrackDestination.swift:83)
+- `let kind: TrackDestination.LookUp` (Views/NowPlaying/TrackDestination.swift:84)
+- `var body: some View` (Views/NowPlaying/TrackDestination.swift:88)
 
 ### TransitionFrameCapture (class)
 
@@ -2024,25 +2061,25 @@ Declared: `Views/NowPlaying/UpNextList.swift:4`
 
 Used by 2 files: `Views/MCUIHost/BackroomAccessories.swift` 1, `Views/NowPlaying/QueueListView.swift` 2
 
-Uses: ArtworkView, Design, Design.Corner, Design.Space, Design.TextSize, LibraryState, MediaItem, MusicBackend, PlaybackRules, QueueSwipeTip, SongSwipe, TrailingSwipeMarker.View, UpNextRow
+Uses: ArtworkView, Design, Design.Corner, Design.Space, Design.TextSize, LibraryState, MediaItem, MusicBackend, PlaybackRules, QueueScrollAnchor, QueueSwipeTip, SongSwipe, TrailingSwipeMarker.View, UpNextRow
 
 - `var onPlayUpNext: (Int) -> Void` (Views/NowPlaying/UpNextList.swift:5)
 - `var onEdges: (Bool, Bool) -> Void` (Views/NowPlaying/UpNextList.swift:6)
-- `static func artistsText(for item: MediaItem) -> String` (Views/NowPlaying/UpNextList.swift:15)
-- `var body: some View` (Views/NowPlaying/UpNextList.swift:21)
+- `static func artistsText(for item: MediaItem) -> String` (Views/NowPlaying/UpNextList.swift:16)
+- `var body: some View` (Views/NowPlaying/UpNextList.swift:22)
 
 ### UpNextRow (struct)
 
-Declared: `Views/NowPlaying/UpNextList.swift:226`
+Declared: `Views/NowPlaying/UpNextList.swift:237`
 
 Used by 2 files: `Debug/CornersView.swift` 1, `Views/NowPlaying/QueueListView.swift` 1
 
-Uses: ArtworkView, Design, Design.Corner, Design.Space, Design.TextSize, LibraryState, MediaItem, MusicBackend, PlaybackRules, QueueSwipeTip, SongSwipe, TrailingSwipeMarker.View, UpNextList
+Uses: ArtworkView, Design, Design.Corner, Design.Space, Design.TextSize, LibraryState, MediaItem, MusicBackend, PlaybackRules, QueueScrollAnchor, QueueSwipeTip, SongSwipe, TrailingSwipeMarker.View, UpNextList
 
-- `let item: MediaItem` (Views/NowPlaying/UpNextList.swift:227)
-- `let artists: String` (Views/NowPlaying/UpNextList.swift:228)
-- `var showSwipeTip: Bool` (Views/NowPlaying/UpNextList.swift:229)
-- `var body: some View` (Views/NowPlaying/UpNextList.swift:231)
+- `let item: MediaItem` (Views/NowPlaying/UpNextList.swift:238)
+- `let artists: String` (Views/NowPlaying/UpNextList.swift:239)
+- `var showSwipeTip: Bool` (Views/NowPlaying/UpNextList.swift:240)
+- `var body: some View` (Views/NowPlaying/UpNextList.swift:242)
 
 ## Extensions here of types from elsewhere
 
@@ -2054,12 +2091,12 @@ Extended in: `Views/NowPlaying/NativeNowPlaying.swift:29`
 
 ### LibraryState (from Backend-State)
 
-Extended in: `Views/NowPlaying/QueueListView.swift:531`
+Extended in: `Views/NowPlaying/QueueListView.swift:540`
 
-- `var queueSongs: [MediaItem]` (Views/NowPlaying/QueueListView.swift:532)
-- `var upNextSongs: [MediaItem]` (Views/NowPlaying/QueueListView.swift:536)
-- `var hasUpNext: Bool` (Views/NowPlaying/QueueListView.swift:541)
-- `var barSongs: [MediaItem]` (Views/NowPlaying/QueueListView.swift:545)
+- `var queueSongs: [MediaItem]` (Views/NowPlaying/QueueListView.swift:541)
+- `var upNextSongs: [MediaItem]` (Views/NowPlaying/QueueListView.swift:545)
+- `var hasUpNext: Bool` (Views/NowPlaying/QueueListView.swift:550)
+- `var barSongs: [MediaItem]` (Views/NowPlaying/QueueListView.swift:554)
 
 ### UIView (a system type)
 
@@ -2069,14 +2106,14 @@ Extended in: `Views/NowPlaying/SharedGlassController.swift:346`
 
 ### View (a system type)
 
-Extended in: `Views/NowPlaying/PressStyles.swift:57`, `Views/NowPlaying/SongCommentsViews.swift:731`, `Views/NowPlaying/TransitionVisibility.swift:18`, `Views/NowPlaying/UpNextList.swift:189`
+Extended in: `Views/NowPlaying/PressStyles.swift:57`, `Views/NowPlaying/SongCommentsViews.swift:731`, `Views/NowPlaying/TransitionVisibility.swift:18`, `Views/NowPlaying/UpNextList.swift:200`
 
 - `func playerGlass<S: Shape>(in shape: S, on: Bool = false) -> some View` (Views/NowPlaying/PressStyles.swift:58)
 - `func playerGlyph<S: Shape>(in shape: S) -> some View` (Views/NowPlaying/PressStyles.swift:62)
 - `func hiddenDuringTransition() -> some View` (Views/NowPlaying/TransitionVisibility.swift:20)
 - `func hiddenPastDismissLanding() -> some View` (Views/NowPlaying/TransitionVisibility.swift:27)
-- `func scrollCollapseDetector(onCollapseChange: (Bool) -> Void) -> some View` (Views/NowPlaying/UpNextList.swift:190)
-- `func scrollEdgeTracker(onEdgeChange: (Bool, Bool) -> Void) -> some View` (Views/NowPlaying/UpNextList.swift:200)
+- `func scrollCollapseDetector(onCollapseChange: (Bool) -> Void) -> some View` (Views/NowPlaying/UpNextList.swift:201)
+- `func scrollEdgeTracker(onEdgeChange: (Bool, Bool) -> Void) -> some View` (Views/NowPlaying/UpNextList.swift:211)
 
 ## Same name in several places
 
@@ -2129,7 +2166,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### artists (16 types)
 
-- Album: `Backend/Models/Models.swift:79`
+- Album: `Backend/Models/Models.swift:80`
 - AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView+Footer.swift:28`
 - LibraryState: `Backend/State/LibraryStateLists.swift:44`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:215`
@@ -2143,13 +2180,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - Song: `Backend/Models/Models.swift:51`
 - StatsDay: `Core/Stats/PlayStats.swift:104`
 - SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:18`
-- UpNextRow: `Views/NowPlaying/UpNextList.swift:228`
+- UpNextRow: `Views/NowPlaying/UpNextList.swift:239`
 - WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:31`
 
 ### artistsText (2 types)
 
 - AlbumDetailView: `Views/Album/AlbumDetailView+Artists.swift:17`
-- UpNextList: `Views/NowPlaying/UpNextList.swift:15`
+- UpNextList: `Views/NowPlaying/UpNextList.swift:16`
 
 ### artworkMean (2 types)
 
@@ -2188,6 +2225,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchGlassInput: `Views/Search/SearchGlassModel.swift:23`
 - SharedGlassController: `Views/NowPlaying/SharedGlassController.swift:63`
 
+### barSlide (2 types)
+
+- NowPlayingView: `Views/NowPlaying/NowPlayingView+SongSwap.swift:29`
+- PlaybackRules: `Core/Playback/PlaybackRules.swift:110`
+
 ### bars (3 types)
 
 - CommentWave: `Core/Comments/CommentVersions.swift:103`
@@ -2196,7 +2238,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### begin (9 types)
 
-- Activity: `Backend/Support/WorkActivity.swift:113`
+- Activity: `Backend/Support/WorkActivity.swift:65`
 - ArtMorphController: `Views/NowPlaying/ArtMorphController.swift:53`
 - CleanBook: `Core/Clean/CleanRun.swift:46`
 - DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:249`
@@ -2239,14 +2281,14 @@ Names declared here that other types declare too. Check whether one of them alre
 ### canSkipNext (3 types)
 
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator+QueueNeighbours.swift:55`
-- SkipDragRecognizer: `Views/NowPlaying/LNPopupSkipInstaller.swift:95`
-- SkipSwipeAnchor: `Views/NowPlaying/LNPopupSkipInstaller.swift:195`
+- SkipDragRecognizer: `Views/NowPlaying/LNPopupSkipInstaller.swift:97`
+- SkipSwipeAnchor: `Views/NowPlaying/LNPopupSkipInstaller.swift:197`
 
 ### canSkipPrevious (3 types)
 
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator+QueueNeighbours.swift:61`
-- SkipDragRecognizer: `Views/NowPlaying/LNPopupSkipInstaller.swift:96`
-- SkipSwipeAnchor: `Views/NowPlaying/LNPopupSkipInstaller.swift:196`
+- SkipDragRecognizer: `Views/NowPlaying/LNPopupSkipInstaller.swift:98`
+- SkipSwipeAnchor: `Views/NowPlaying/LNPopupSkipInstaller.swift:198`
 
 ### children (4 types)
 
@@ -2269,7 +2311,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:51`
 - PlaybackBarRow: `Views/NowPlaying/NowPlayingProgressBars.swift:180`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:29`
-- PopupBarProgressSink: `Views/NowPlaying/PopupBar.swift:128`
+- PopupBarProgressSink: `Views/NowPlaying/PopupBar.swift:144`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:68`
 - SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:477`
 - SongCommentsPane: `Views/NowPlaying/SongCommentsViews.swift:241`
@@ -2303,12 +2345,12 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### commentWaveExpandedHeight (2 types)
 
-- Design.NowPlaying: `Core/Shared/Design.swift:306`
+- Design.NowPlaying: `Core/Shared/Design.swift:308`
 - PlaybackBarRow: `Views/NowPlaying/NowPlayingProgressBars.swift:217`
 
 ### commentWaveHeight (2 types)
 
-- Design.NowPlaying: `Core/Shared/Design.swift:307`
+- Design.NowPlaying: `Core/Shared/Design.swift:309`
 - PlaybackBarRow: `Views/NowPlaying/NowPlayingProgressBars.swift:216`
 
 ### comments (2 types)
@@ -2318,7 +2360,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### commentsOpenDrop (2 types)
 
-- Design.NowPlaying: `Core/Shared/Design.swift:305`
+- Design.NowPlaying: `Core/Shared/Design.swift:307`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:125`
 
 ### commit (3 types)
@@ -2332,10 +2374,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - PictureNest: `Core/Shared/Picture.swift:16`
 - SharedGlassController: `Views/NowPlaying/SharedGlassController.swift:22`
 
-### count (20 types)
+### count (21 types)
 
-- ActivityItem: `Backend/Support/WorkActivity.swift:36`
-- ActivityRow: `Backend/Support/WorkActivity.swift:207`
+- ActivityItem: `Core/Support/ActivityItem.swift:35`
+- ActivityRow: `Backend/Support/WorkActivity.swift:159`
 - CacheMisses: `Core/Shared/StoreLookup.swift:59`
 - CreateService.Drop.Count: `Backend/Create/CreateService.swift:23`
 - FreezeEntry: `Debug/FreezeEntry.swift:21`
@@ -2344,6 +2386,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LRUCache: `Core/Shared/LRUCache.swift:23`
 - LibraryArtistRow: `Core/Library/LibraryLists.swift:22`
 - LoudnessBars: `Backend/Playback/SongLoudness.swift:4`
+- NoteMorph: `Core/Shared/NoteMorph.swift:11`
 - RevisionHeader: `Core/History/HistoryModels.swift:67`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
 - SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
@@ -2364,9 +2407,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryPins: `Views/Library/LibraryPins.swift:21`
 - ListeningSession: `Core/History/ListeningSession.swift:49`
 - Locked: `Backend/Work/Locked.swift:14`
-- ModuleMoves: `Core/Modules/ModuleMoves.swift:40`
+- ModuleMoves: `Core/Modules/ModuleMoves.swift:42`
 - NowPlayingHost: `Views/NowPlaying/NowPlayingHost.swift:19`
-- PlayOrigin: `Backend/Playback/StartPlayback.swift:71`
+- PlayOrigin: `Backend/Playback/StartPlayback.swift:72`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:25`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:97`
 - ScreenFacts: `Debug/ScreenFacts+Current.swift:6`
@@ -2403,9 +2446,9 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### detail (14 types)
 
-- ActivityItem: `Backend/Support/WorkActivity.swift:35`
-- ActivityRow: `Backend/Support/WorkActivity.swift:206`
-- ActivityScan: `Backend/Support/WorkActivity.swift:61`
+- ActivityItem: `Core/Support/ActivityItem.swift:34`
+- ActivityRow: `Backend/Support/WorkActivity.swift:158`
+- ActivityScan: `Backend/Support/WorkActivity.swift:13`
 - AlbumQuality.Row: `Backend/Albums/AlbumQuality.swift:7`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:9`
 - HistorySongLine: `Views/History/HistorySongSection.swift:5`
@@ -2421,7 +2464,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### device (3 types)
 
 - BackdropRenderer: `Views/NowPlaying/BackdropEngine.swift:53`
-- Lantern: `Backend/Support/Lantern+Device.swift:235`
+- Lantern: `Backend/Support/Lantern+Device.swift:236`
 - Lantern.Pass: `Backend/Support/Lantern.swift:17`
 
 ### diameter (2 types)
@@ -2431,12 +2474,12 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### dragX (2 types)
 
-- LNPopupSkipGate: `Views/NowPlaying/LNPopupSkipInstaller.swift:41`
+- LNPopupSkipGate: `Views/NowPlaying/LNPopupSkipInstaller.swift:42`
 - PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:90`
 
 ### dragging (3 types)
 
-- LNPopupSkipGate: `Views/NowPlaying/LNPopupSkipInstaller.swift:42`
+- LNPopupSkipGate: `Views/NowPlaying/LNPopupSkipInstaller.swift:43`
 - PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:94`
 - PageSwipeState: `Views/Shared/SwipePager.swift:194`
 
@@ -2450,16 +2493,17 @@ Names declared here that other types declare too. Check whether one of them alre
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:57`
 - PlaybackBarRow: `Views/NowPlaying/NowPlayingProgressBars.swift:181`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:31`
-- PopupBarProgressSink: `Views/NowPlaying/PopupBar.swift:129`
+- PopupBarProgressSink: `Views/NowPlaying/PopupBar.swift:145`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:275`
 - ScrobbleItem: `Core/Models/MusicModels.swift:186`
 - SilenceScans.Saved: `Backend/AudioFiles/SilenceScans.swift:8`
 - SilenceTrimmer.TrimResult: `Backend/AudioFiles/SilenceTrimmer.swift:14`
 
-### enabled (8 types)
+### enabled (9 types)
 
-- AppleSignInFlag: `Views/Create/CreateView.swift:34`
+- AppleSignInFlag: `Views/Create/CreateView.swift:39`
 - DotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:58`
+- HeaderArtToy: `Views/Album/HeaderArtToy.swift:4`
 - LaunchHooks: `Debug/LaunchHooks.swift:17`
 - MiniBarTipAnchor: `Views/Onboarding/Tips.swift:401`
 - NativeMiniPlayerAccessory: `Views/NowPlaying/NativeNowPlaying.swift:106`
@@ -2467,14 +2511,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - SwipePager: `Views/Shared/SwipePager.swift:22`
 - TransitionFrameCapture: `Views/NowPlaying/TransitionFrameCapture.swift:17`
 
-### end (13 types)
+### end (12 types)
 
-- Activity: `Backend/Support/WorkActivity.swift:124`
+- Activity: `Backend/Support/WorkActivity.swift:76`
 - CleanFade: `Core/Clean/CleanPlan.swift:19`
 - DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:254`
 - HeardWord: `Core/Clean/CleanPlan.swift:6`
 - LyricWord: `Core/Models/MusicModels.swift:157`
-- MapScrub: `Core/History/MapSpan.swift:35`
 - PlaySession: `Core/History/PlaySessions.swift:8`
 - SearchSwipeModel: `Core/Search/SearchSwipeModel.swift:20`
 - SessionPlaceSteps.Wait: `Core/History/SessionPlaceSteps.swift:25`
@@ -2535,7 +2578,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumPageRetirement: `Views/Album/AlbumPageHost.swift:33`
 - CleanRun: `Core/Clean/CleanRun.swift:118`
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:9`
-- LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:84`
+- LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:87`
 - LyricLockScreenService: `Backend/Lyrics/LyricLockScreenService.swift:20`
 - MusicVideoScreen: `Views/NowPlaying/MusicVideoScreen.swift:22`
 - PageTitleSwipe: `Views/Shared/SwipePager.swift:417`
@@ -2557,9 +2600,9 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### gate (3 types)
 
-- SkipDragRecognizer: `Views/NowPlaying/LNPopupSkipInstaller.swift:94`
-- SkipSwipeAnchor: `Views/NowPlaying/LNPopupSkipInstaller.swift:194`
-- SkipSwipeAnchor.Coordinator: `Views/NowPlaying/LNPopupSkipInstaller.swift:226`
+- SkipDragRecognizer: `Views/NowPlaying/LNPopupSkipInstaller.swift:96`
+- SkipSwipeAnchor: `Views/NowPlaying/LNPopupSkipInstaller.swift:196`
+- SkipSwipeAnchor.Coordinator: `Views/NowPlaying/LNPopupSkipInstaller.swift:228`
 
 ### height (5 types)
 
@@ -2580,17 +2623,18 @@ Names declared here that other types declare too. Check whether one of them alre
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:74`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:56`
 
-### host (7 types)
+### host (8 types)
 
 - NetworkHost: `Core/History/NetworkLedger.swift:13`
 - NetworkVisit: `Core/History/NetworkLedger.swift:4`
 - NowPlayingHostMount: `Views/NowPlaying/NowPlayingHost.swift:41`
+- RoadPack: `Core/History/RoadPack.swift:10`
 - RoadPacks: `Backend/History/RoadPacks.swift:30`
 - SoundCloudLibrary: `Core/Import/WebSession/SoundCloudLibrary.swift:28`
 - SpotifyLibrary: `Core/Import/WebSession/SpotifyLibrary.swift:15`
 - TidalLibrary: `Core/Import/WebSession/TidalLibrary.swift:15`
 
-### install (7 types)
+### install (8 types)
 
 - DefaultModules: `Core/Modules/DefaultModules.swift:37`
 - DefaultModules.Plan: `Core/Modules/DefaultModules.swift:10`
@@ -2598,7 +2642,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIMiniSwipe: `Views/MCUIHost/MCUIMount.swift:126`
 - MiniBarLoading: `Views/NowPlaying/PopupBar.swift:68`
 - MiniBarMenu: `Views/NowPlaying/PlaybackMenuContent.swift:270`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:212`
+- MiniBarSlide: `Views/NowPlaying/PopupBar.swift:86`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:231`
 
 ### isActive (5 types)
 
@@ -2701,20 +2746,47 @@ Names declared here that other types declare too. Check whether one of them alre
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:59`
 - LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
 - MapTop: `Core/History/MapDays.swift:9`
-- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:524`
+- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:535`
 - PlayArt.Cover: `Core/History/PlayArt.swift:19`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:120`
 - SocialSentSongCard: `Views/Social/SongShareSheet.swift:263`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:41`, `Core/Create/SocialSongFind.swift:76`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:23`
-- Song: `Backend/Models/Models.swift:64`
+- Song: `Backend/Models/Models.swift:65`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:218`
 - SongShareSheet: `Views/Social/SongShareSheet.swift:6`
 - Toast: `Views/Shared/Toast.swift:26`
 - TrackerSongs: `Views/Trackers/TrackerSongs.swift:10`
-- UpNextRow: `Views/NowPlaying/UpNextList.swift:227`
+- UpNextRow: `Views/NowPlaying/UpNextList.swift:238`
 - WeeklyRecapData.Track: `Core/Stats/WeeklyRecapData.swift:14`
+
+### kind (24 types)
+
+- ActivityItem.Key: `Core/Support/ActivityItem.swift:28`
+- AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
+- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:83`
+- ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:12`
+- ChatLine: `Core/Models/ChatThreads.swift:28`
+- CommentNotice: `Core/Comments/CommentNotice.swift:11`
+- DownloadJobSnapshot.Failure: `Core/Downloads/DownloadJobSnapshot.swift:19`
+- InboxEvent: `Core/Models/InboxGroups.swift:9`
+- InboxGroup: `Core/Models/InboxGroups.swift:16`
+- InboxNotice: `Core/Models/InboxNotices.swift:40`
+- InboxNoticeRow: `Core/Models/InboxNotices.swift:18`
+- LibraryEditOffer: `Backend/State/LibraryFiles.swift:5`
+- LibraryEditUndo: `Core/History/LibraryEditUndo.swift:20`
+- LibraryOperation: `Core/History/HistoryModels.swift:93`
+- LibraryPin: `Core/Library/LibraryPinList.swift:16`
+- ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:68`
+- PlayedSource: `Core/Playback/PlayedSource.swift:13`
+- PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:5`
+- PlaylistHistoryModel.VersionLine: `Core/History/PlaylistHistoryModel.swift:8`
+- SearchSwipeModel: `Core/Search/SearchSwipeModel.swift:10`
+- SessionOrigin: `Core/History/ListeningSession.swift:6`
+- StatsGraphView: `Views/Stats/StatsGraph.swift:9`
+- TrackJumpPage: `Views/NowPlaying/TrackDestination.swift:84`
+- WorkSafeWords: `Core/Clean/WorkSafeWords.swift:74`
 
 ### landing (2 types)
 
@@ -2747,13 +2819,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongComments: `Views/NowPlaying/SongComments.swift:187`
 - SoundCloudLibrary: `Core/Import/WebSession/SoundCloudLibrary.swift:79`
 
-### link (12 types)
+### link (13 types)
 
 - BackroomCodeCard: `Views/Social/SocialProfileCode.swift:31`
 - BackroomCodeSheetBody: `Views/Social/SocialProfileCode.swift:98`
 - CommentsService: `Backend/Comments/CommentsService.swift:34`
+- DownloadLanes: `Core/Downloads/DownloadLanes.swift:6`
 - LegalDoc: `Views/Settings/LegalView.swift:18`
-- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:151`
+- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:153`
 - Palette: `Views/Shared/Theme.swift:5`
 - SheetSpike: `Debug/LaunchHooks.swift:400`
 - SocialLinkBar: `Views/Social/SocialProfileCode.swift:182`
@@ -2814,7 +2887,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### minimized (2 types)
 
-- PopupBarMinimizationWatch: `Views/NowPlaying/PopupBar.swift:92`
+- PopupBarMinimizationWatch: `Views/NowPlaying/PopupBar.swift:108`
 - PopupBarTransport: `Views/NowPlaying/PopupBar.swift:16`
 
 ### modSettings (2 types)
@@ -2847,7 +2920,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### note (8 types)
 
-- Activity: `Backend/Support/WorkActivity.swift:136`
+- Activity: `Backend/Support/WorkActivity.swift:88`
 - ArtworkDiary: `Backend/Artwork/ArtworkCache.swift:111`
 - DescriptionSource: `Core/Search/DescriptionSource.swift:23`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:60`
@@ -2970,7 +3043,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialPageHost: `Views/Social/SocialView.swift:151`
 - SocialRoute: `Views/Social/SocialView.swift:135`
 - SwipePager: `Views/Shared/SwipePager.swift:20`
-- TrackDestination: `Views/NowPlaying/TrackDestination.swift:23`
+- TrackDestination: `Views/NowPlaying/TrackDestination.swift:27`
 
 ### paneBottom (2 types)
 
@@ -2983,12 +3056,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongCommentReplyTarget: `Views/NowPlaying/SongComments.swift:65`
 - SongCommentRow: `Views/NowPlaying/SongCommentsViews.swift:509`
 
-### path (10 types)
+### path (11 types)
 
 - AvatarImage: `Views/Shared/AvatarImage.swift:4`
 - GlassRimRing: `Views/Shared/ArtworkView.swift:159`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:13`
 - PictureCardShape: `Views/Shared/ArtworkView.swift:38`
+- RoadPack: `Core/History/RoadPack.swift:16`
 - SidesOnlyClip: `Views/Shared/SwipePager.swift:315`
 - SongCommentTail: `Views/NowPlaying/SongCommentsViews.swift:71`
 - SongKey.Place: `Core/Library/SongKey.swift:37`
@@ -3019,11 +3093,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialFlow: `Views/Social/SocialProfile.swift:935`
 - SongCommentBubbleLane: `Views/NowPlaying/SongCommentsViews.swift:52`
 
-### plain (3 types)
+### plain (4 types)
 
+- AccountEmail: `Core/Create/AccountForm.swift:13`
 - DotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:63`
 - HTMLText: `Core/Search/HTMLText.swift:8`
-- ShelfItem: `Views/Album/OnlineAlbumView.swift:283`
+- ShelfItem: `Views/Album/OnlineAlbumView.swift:308`
 
 ### player (17 types)
 
@@ -3097,7 +3172,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:76`
 - PopupTransitionProgress: `Views/NowPlaying/PopupTransition.swift:59`
 - ProgressBarView: `Views/NowPlaying/NowPlayingProgressBars.swift:12`
-- RoadPacks: `Backend/History/RoadPacks.swift:41`
+- RoadPacks: `Backend/History/RoadPacks.swift:43`
 - RowDownloadRing: `Views/Album/AlbumActionMenu.swift:135`
 
 ### put (5 types)
@@ -3149,9 +3224,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:69`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
 - TidalSession: `Backend/Import/WebSessionImport/TidalSession.swift:38`
-- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:122`
+- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:129`
 - Work.Lane: `Backend/Work/Work.swift:56`
-- YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:180`
+- YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:187`
 
 ### recordingID (6 types)
 
@@ -3186,7 +3261,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### report (6 types)
 
 - CommentsService: `Backend/Comments/CommentsService.swift:106`
-- CreateService: `Backend/Create/CreateService.swift:486`, `Backend/Create/CreateService.swift:490`
+- CreateService: `Backend/Create/CreateService.swift:527`, `Backend/Create/CreateService.swift:531`
 - PlainReason: `Core/Playback/PlainReason.swift:12`
 - SavedFiles: `Backend/SavedData/SavedFile.swift:45`
 - SocialReportStore: `Views/Social/SocialReportStore.swift:19`
@@ -3206,7 +3281,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Retry: `Core/Work/Retry.swift:6`
 - SongMenu: `Views/Shared/SongMenu.swift:10`
 - Toast.Action: `Views/Shared/Toast.swift:14`
-- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:109`
+- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:116`
 
 ### saturation (3 types)
 
@@ -3214,10 +3289,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackdropUniforms: `Views/NowPlaying/BackdropEngine.swift:17`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:40`
 
-### scale (2 types)
+### scale (4 types)
 
+- Dissolve.Look: `Core/Shared/Dissolve.swift:6`
 - PageCard: `Views/Shared/SwipePager.swift:285`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:43`
+- RoadPack: `Core/History/RoadPack.swift:12`
 
 ### score (2 types)
 
@@ -3240,7 +3317,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Locked: `Backend/Work/Locked.swift:18`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:114`, `Views/NowPlaying/PanacheDirect.swift:124`
 - SocialInboxState: `Views/Social/SocialView.swift:14`
-- SongLoading: `Backend/Playback/StartPlayback.swift:92`
+- SongLoading: `Backend/Playback/StartPlayback.swift:93`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:58`
 
 ### shape (3 types)
@@ -3254,14 +3331,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:55`
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:27`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:6`
-- ShelfItem: `Views/Album/OnlineAlbumView.swift:279`
+- ShelfItem: `Views/Album/OnlineAlbumView.swift:304`
 - SongComments: `Views/NowPlaying/SongComments.swift:87`
 
 ### show (6 types)
 
 - HomeChrome: `Core/Library/HomePage.swift:97`
 - LibraryChromeState: `Views/Library/LibraryView.swift:68`
-- LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:140`
+- LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:143`
 - SongComments: `Views/NowPlaying/SongComments.swift:231`
 - Toast: `Views/Shared/Toast.swift:31`, `Views/Shared/Toast.swift:35`
 - UnlockSheet: `Views/Settings/UnlockSheet.swift:16`
@@ -3269,7 +3346,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### showSwipeTip (2 types)
 
 - SongRow: `Views/Album/AlbumSongRow.swift:23`
-- UpNextRow: `Views/NowPlaying/UpNextList.swift:229`
+- UpNextRow: `Views/NowPlaying/UpNextList.swift:240`
 
 ### showsComments (2 types)
 
@@ -3339,11 +3416,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialRecap: `Views/Social/SocialSample.swift:94`
 - SocialRecapTrack: `Views/Social/SocialSample.swift:77`
 - SocialRepliedCard: `Views/Social/SocialChatPage.swift:210`
-- SongLoading: `Backend/Playback/StartPlayback.swift:89`
+- SongLoading: `Backend/Playback/StartPlayback.swift:90`
 - SongRow: `Views/Album/AlbumSongRow.swift:9`
 - SongVideoSwitchButton: `Views/Album/SongVideoSwitch.swift:33`
 - SpeedingMark: `Core/History/Speeding.swift:9`
-- StartPlayback: `Backend/Playback/StartPlayback.swift:17`, `Backend/Playback/StartPlayback.swift:28`
+- StartPlayback: `Backend/Playback/StartPlayback.swift:17`, `Backend/Playback/StartPlayback.swift:29`
 
 ### songID (7 types)
 
@@ -3377,11 +3454,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - TrailFix: `Core/History/TrailFilter.swift:16`
 - TrailPoint: `Core/History/TrailFilter.swift:7`
 
-### state (11 types)
+### state (12 types)
 
 - CleanRun: `Core/Clean/CleanRun.swift:116`
 - FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:2`
 - HistoryStore: `Backend/History/HistoryStore.swift:198`
+- Lantern.Plan: `Backend/Support/LanternPlan.swift:10`
 - LockScreenSync: `Core/Playback/LockScreenSync.swift:16`
 - NativeMorph: `Views/NowPlaying/NativeNowPlaying.swift:26`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:291`
@@ -3405,7 +3483,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### swipeTextGap (2 types)
 
-- Design.NowPlaying: `Core/Shared/Design.swift:374`
+- Design.NowPlaying: `Core/Shared/Design.swift:376`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView+Title.swift:14`
 
 ### tab (4 types)
@@ -3422,8 +3500,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - Design.Control: `Core/Shared/Design.swift:19`
 - SongComments: `Views/NowPlaying/SongComments.swift:417`
 
-### tick (4 types)
+### tick (5 types)
 
+- ArtToy: `Core/Album/ArtToy.swift:25`
 - MapCameraClock: `Views/History/HistoryMapView.swift:208`
 - PageSwipeHaptic: `Views/Shared/SwipePager.swift:335`
 - PopupTransitionProgress: `Views/NowPlaying/PopupTransition+Tick.swift:25`
@@ -3431,8 +3510,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### time (23 types)
 
-- ActivityItem: `Backend/Support/WorkActivity.swift:37`
-- ActivityRow: `Backend/Support/WorkActivity.swift:208`
+- ActivityItem: `Core/Support/ActivityItem.swift:36`
+- ActivityRow: `Backend/Support/WorkActivity.swift:160`
 - BackdropUniforms: `Views/NowPlaying/BackdropEngine.swift:14`
 - ChatLine: `Core/Models/ChatThreads.swift:31`
 - ChatSummary: `Core/Models/ChatThreads.swift:41`
@@ -3442,7 +3521,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:29`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:937`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:994`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:54`
@@ -3463,7 +3542,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### top (8 types)
 
 - AlbumLightLayout: `Views/Album/AlbumLight.swift:15`
-- Design.Unlock: `Core/Shared/Design.swift:467`
+- Design.Unlock: `Core/Shared/Design.swift:469`
 - MapDay: `Core/History/MapDays.swift:16`
 - MapDays: `Core/History/MapDays.swift:47`
 - ScreenFacts: `Debug/ScreenFacts.swift:9`
@@ -3471,7 +3550,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - TipArea: `Views/Onboarding/Tips.swift:139`
 - Toast: `Views/Shared/Toast.swift:27`
 
-### track (17 types)
+### track (18 types)
 
 - ArtistCatalogView.CatalogRow: `Views/Trackers/ArtistCatalogView.swift:73`
 - AttachLyricsSheet: `Views/Lyrics/AttachLyricsSheet.swift:9`
@@ -3489,6 +3568,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScrobbleItem: `Core/Models/MusicModels.swift:182`
 - SearchView.LyricHit: `Views/Search/SearchView+Lyrics.swift:7`
 - SongStats: `Core/Stats/PlayStats.swift:62`
+- TrackJumpPage: `Views/NowPlaying/TrackDestination.swift:83`
 - VitrineNowPlayingHost: `Vitrine/VitrineNowPlayingAdapter.swift:74`
 
 ### transition (3 types)
@@ -3535,8 +3615,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongComment: `Views/NowPlaying/SongComments.swift:5`
 - SongCommentReplyTarget: `Views/NowPlaying/SongComments.swift:67`
 
-### version (17 types)
+### version (19 types)
 
+- AppAttestRequest: `Core/Support/AppAttestRequest.swift:4`
 - CoverColors: `Backend/Library/CoverColors.swift:14`
 - DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:59`
 - HistorySchema: `Core/History/HistoryModels.swift:4`
@@ -3547,7 +3628,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:15`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:37`
 - PlaylistHistoryModel: `Core/History/PlaylistHistoryModel.swift:43`
-- RoadPacks: `Backend/History/RoadPacks.swift:44`
+- RoadPack: `Core/History/RoadPack.swift:11`
+- RoadPacks: `Backend/History/RoadPacks.swift:46`
 - ScanDiff.Row: `Core/Library/ScanDiff.swift:6`
 - SongComment: `Views/NowPlaying/SongComments.swift:11`
 - SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:478`
@@ -3590,14 +3672,14 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### watch (8 types)
 
-- ActivityFeed: `Backend/Support/WorkActivity.swift:252`
+- ActivityFeed: `Backend/Support/WorkActivity.swift:204`
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:204`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:66`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:27`, `Backend/State/LibraryState.swift:16`, `Backend/State/LibraryState.swift:22`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:30`, `Backend/State/LibraryShelf.swift:38`
 - LibraryState: `Backend/State/LibraryState.swift:471`
-- PopupBarMinimizationWatch: `Views/NowPlaying/PopupBar.swift:99`
-- PopupCloseProbe: `Views/NowPlaying/LNPopupSkipInstaller.swift:235`
+- PopupBarMinimizationWatch: `Views/NowPlaying/PopupBar.swift:115`
+- PopupCloseProbe: `Views/NowPlaying/LNPopupSkipInstaller.swift:237`
 
 ### weight (3 types)
 

@@ -118,6 +118,64 @@ enum AlbumVersions {
         return kept
     }
 
+    static func fold(_ deluxe: LocalAlbum, into regular: LocalAlbum) -> DeluxeFold.Plan {
+        guard deluxe.id != regular.id else { return .swipe }
+        if DeluxeFold.onlyExtras(standard: regular.tracks.map { songKey($0.title) },
+                                 deluxe: deluxe.tracks.map { songKey($0.title) }) {
+            return .oneAlbum(extras: deluxe.tracks.map(\.id))
+        }
+        let pairs = foldPairs(deluxe, regular)
+        return DeluxeFold.plan(standard: regular.tracks.map(\.id), deluxe: deluxe.tracks.map(\.id)) { standard, song in
+            guard let pair = pairs[song], pair.candidates.contains(standard) else { return false }
+            return SameRecording.known(song, standard, titleIsNew: pair.titleIsNew)
+        }
+    }
+
+    static func loadFold(_ deluxe: LocalAlbum, into regular: LocalAlbum) async -> DeluxeFold.Plan {
+        let first = fold(deluxe, into: regular)
+        guard first == .waiting else { return first }
+        let ready = await Work.background(.utility) { complete(deluxe) && complete(regular) }
+        guard ready else { return fold(deluxe, into: regular) }
+        let pairs = foldPairs(deluxe, regular)
+        for song in deluxe.tracks {
+            guard let url = song.source.localFileURL, let pair = pairs[song.id] else { continue }
+            for other in regular.tracks where pair.candidates.contains(other.id) {
+                guard !Task.isCancelled else { return .waiting }
+                guard SameRecording.known(song.id, other.id, titleIsNew: pair.titleIsNew) == nil,
+                      let otherURL = other.source.localFileURL else { continue }
+                _ = await SameRecording.check(song.id, url, other.id, otherURL, titleIsNew: pair.titleIsNew)
+            }
+            if case .swipe = fold(deluxe, into: regular) { return .swipe }
+        }
+        return fold(deluxe, into: regular)
+    }
+
+    private struct FoldPair {
+        let candidates: Set<String>
+        let titleIsNew: Bool
+    }
+
+    private static func foldPairs(_ deluxe: LocalAlbum, _ regular: LocalAlbum) -> [String: FoldPair] {
+        let regularTitles = Set(regular.tracks.map { songKey($0.title) })
+        var pairs: [String: FoldPair] = [:]
+        for song in deluxe.tracks where song.source.localFileURL != nil && pairs[song.id] == nil {
+            pairs[song.id] = FoldPair(candidates: Set(candidates(for: song, in: regular).map(\.id)),
+                                      titleIsNew: !regularTitles.contains(songKey(song.title)))
+        }
+        return pairs
+    }
+
+    nonisolated static func catalogFold(standard: [MediaItem], deluxe: [MediaItem]) -> DeluxeFold.Plan {
+        let byID = Dictionary(standard.map { ($0.id, $0) } + deluxe.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return DeluxeFold.plan(standard: standard.map(\.id), deluxe: deluxe.map(\.id)) { a, b in
+            guard let left = byID[a], let right = byID[b] else { return false }
+            if let one = left.isrc, let two = right.isrc, !one.isEmpty, !two.isEmpty { return one == two }
+            guard CatalogMerge.folded(left.title) == CatalogMerge.folded(right.title) else { return false }
+            return !RecordingPick.otherVersion(
+                RecordingPick.Song(title: left.title, artist: left.artistName, album: left.albumTitle, duration: left.duration),
+                RecordingPick.Song(title: right.title, artist: right.artistName, album: right.albumTitle, duration: right.duration))
+        }
+    }
 }
 
 @MainActor
