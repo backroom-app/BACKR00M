@@ -95,7 +95,7 @@ struct ModulesScreen: View {
                 EditButton()
             }
             ToolbarItem(placement: .topBarTrailing) {
-                TopBarButton(systemName: "questionmark.circle", label: "What the icons mean") { showIcons = true }
+                TopBarButton(systemName: "list.bullet.rectangle", label: "What the icons mean") { showIcons = true }
                 .popover(isPresented: $showIcons) {
                     VStack(alignment: .leading, spacing: Design.Space.s) {
                         Text("What the icons mean")

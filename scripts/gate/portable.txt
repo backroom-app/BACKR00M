@@ -375,6 +375,7 @@ python3 scripts/selection-border-only.py
 scripts/tests/selection-border-only.test.sh
 scripts/tests/menu-repeats-tap.test.sh
 scripts/tests/one-settings-button.test.sh
+scripts/tests/top-bar-no-circle.test.sh
 scripts/tests/recap-screen.test.sh
 scripts/tests/reaction-sheet.test.sh
 scripts/tests/play-failure-toast.test.sh

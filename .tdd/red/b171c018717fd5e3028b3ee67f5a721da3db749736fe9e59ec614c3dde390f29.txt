@@ -1,0 +1,9 @@
+test: scripts/tests/top-bar-no-circle.test.sh
+time: 2026-12-16T06:07:32Z
+tree: a47cba11572d3b047bdd48d0764a6c42dc529b05
+exit: 1
+failure:
+FAIL a top-bar button or menu uses a symbol's circle variant (owner, Dec 16: ellipsis, not ellipsis.circle; clock.arrow.circlepath is fine):
+Backroom/Views/History/HistoryMapView.swift:109:                TopBarMenu(systemName: "ellipsis.circle", label: "Map Options") {
+Backroom/Views/Settings/ModulesView.swift:98:                TopBarButton(systemName: "questionmark.circle", label: "What the icons mean") { showIcons = true }
+Backroom/Views/Create/CreateView.swift:442:        TopBarMenu(systemName: "person.crop.circle", label: "Account") {

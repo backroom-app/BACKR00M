@@ -106,7 +106,7 @@ struct HistoryMapView: View {
         .toolbar(.hidden, for: .tabBar)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                TopBarMenu(systemName: "ellipsis.circle", label: "Map Options") {
+                TopBarMenu(systemName: "ellipsis", label: "Map Options") {
                     Button { downloadShownArea() } label: {
                         Label("Download Speed Limits Here", menuIcon: DownloadMenuSymbol.name)
                     }
