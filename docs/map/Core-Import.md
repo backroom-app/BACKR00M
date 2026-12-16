@@ -243,7 +243,7 @@ Uses: ArtistCredit, CatalogMerge, ImportMatch, ImportService, ImportedSong, Libr
 
 Declared: `Core/Import/LibraryImportFile.swift:3`
 
-Used by 14 files: `Backend/Create/SocialSongFinder.swift` 3, `Backend/Import/LibraryImporter.swift` 4, `Backend/Import/WebSessionImport/DeezerSession.swift` 1, `Backend/Import/WebSessionImport/SoundCloudSession.swift` 2, `Backend/Import/WebSessionImport/YouTubeMusicSession.swift` 2, `Backend/Search/SpotifyClient.swift` 2, `Core/Create/SocialSongFind.swift` 14, `Core/Import/ImportBatch.swift` 3, `Core/Import/WebSession/DeezerGateway.swift` 2, `Core/Import/WebSession/SoundCloudLibrary.swift` 8, `Core/Import/WebSession/SpotifyLibrary.swift` 3, `Core/Import/WebSession/TidalLibrary.swift` 5, `Core/Import/WebSession/YouTubeMusicLibrary.swift` 4, `Views/Social/SocialSample.swift` 2
+Used by 14 files: `Backend/Create/SocialSongFinder.swift` 3, `Backend/Import/LibraryImporter.swift` 5, `Backend/Import/WebSessionImport/DeezerSession.swift` 1, `Backend/Import/WebSessionImport/SoundCloudSession.swift` 2, `Backend/Import/WebSessionImport/YouTubeMusicSession.swift` 2, `Backend/Search/SpotifyClient.swift` 2, `Core/Create/SocialSongFind.swift` 14, `Core/Import/ImportBatch.swift` 3, `Core/Import/WebSession/DeezerGateway.swift` 2, `Core/Import/WebSession/SoundCloudLibrary.swift` 8, `Core/Import/WebSession/SpotifyLibrary.swift` 3, `Core/Import/WebSession/TidalLibrary.swift` 5, `Core/Import/WebSession/YouTubeMusicLibrary.swift` 4, `Views/Social/SocialSample.swift` 2
 
 Uses: ArtistCredit, CatalogMerge, ImportMatch, ImportService, ImportedList, LibraryImportFile, WebImportSite
 

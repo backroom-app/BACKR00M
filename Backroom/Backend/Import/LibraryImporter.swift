@@ -29,6 +29,7 @@ final class LibraryImporter: ObservableObject {
     private var total = 0
     private var done = 0
     private var running: Task<Void, Never>?
+    private var lookups: [Int: Task<MediaItem??, Never>] = [:]
     private var modules: [String: ModuleInfo] = [:]
     private var turn = ImportModuleTurn(order: [])
     private var paces: [String: ImportPace] = [:]
@@ -77,6 +78,7 @@ final class LibraryImporter: ObservableObject {
         guard isWorking else { return }
         running?.cancel()
         running = nil
+        stopLookups()
         wakeAll()
         saveFound()
         phase = .stopped(left: total - done, reason: "Import cancelled. The songs found so far are in the playlist.")
@@ -177,38 +179,29 @@ final class LibraryImporter: ObservableObject {
             }
             let songs = list.songs
             var window = ImportWindow(count: songs.count)
-            var answers: [Int: MediaItem?] = [:]
-            let finished = await withTaskGroup(of: (Int, MediaItem??).self) { group -> Bool in
-                for index in window.start() {
-                    group.addTask { @MainActor in (index, await self.item(for: songs[index])) }
+            startLookups(window.start(), of: songs)
+            var next = 0
+            while next < songs.count {
+                guard let lookup = lookups.removeValue(forKey: next) else { return }
+                let answer = await lookup.value
+                guard let found = answer, isWorking else {
+                    stopLookups()
+                    return
                 }
-                while let landed = await group.next() {
-                    let (index, answer) = landed
-                    guard let found = answer else {
-                        group.cancelAll()
-                        return false
-                    }
-                    answers[index] = found
-                    for ready in window.land(index) {
-                        let song = songs[ready]
-                        if let item = answers.removeValue(forKey: ready) ?? nil {
-                            target.keep(item)
-                            summary.found += 1
-                        } else {
-                            summary.missed.append(song)
-                        }
-                        list.songs.removeFirst()
-                        pending[0] = list
-                        done += 1
-                        show()
-                    }
-                    for next in window.start() {
-                        group.addTask { @MainActor in (next, await self.item(for: songs[next])) }
-                    }
+                _ = window.land(next)
+                if let item = found {
+                    target.keep(item)
+                    summary.found += 1
+                } else {
+                    summary.missed.append(songs[next])
                 }
-                return window.isDone
+                list.songs.removeFirst()
+                pending[0] = list
+                done += 1
+                next += 1
+                show()
+                startLookups(window.start(), of: songs)
             }
-            guard finished, isWorking else { return }
             saveFound()
             pending.removeFirst()
             target.close()
@@ -216,6 +209,18 @@ final class LibraryImporter: ObservableObject {
         summary.total = total
         phase = .finished(summary)
         running = nil
+    }
+
+    private func startLookups(_ indices: [Int], of songs: [ImportedSong]) {
+        for index in indices {
+            let song = songs[index]
+            lookups[index] = Task { await self.item(for: song) }
+        }
+    }
+
+    private func stopLookups() {
+        for lookup in lookups.values { lookup.cancel() }
+        lookups = [:]
     }
 
     private func saveFound() {

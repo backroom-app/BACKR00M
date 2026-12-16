@@ -62,11 +62,11 @@ Uses: CatalogMerge, ImportMatch, ImportModuleTurn, ImportPace, ImportPlaylist, I
 
 - `static let shared` (Backend/Import/LibraryImporter.swift:7)
 - `private(set) var phase` (Backend/Import/LibraryImporter.swift:23)
-- `var isWorking: Bool` (Backend/Import/LibraryImporter.swift:51)
-- `func start(_ lists: [ImportedList])` (Backend/Import/LibraryImporter.swift:56)
-- `func resume()` (Backend/Import/LibraryImporter.swift:71)
-- `func cancel()` (Backend/Import/LibraryImporter.swift:76)
-- `func phoneLists() async -> [ImportedList]?` (Backend/Import/LibraryImporter.swift:261)
+- `var isWorking: Bool` (Backend/Import/LibraryImporter.swift:52)
+- `func start(_ lists: [ImportedList])` (Backend/Import/LibraryImporter.swift:57)
+- `func resume()` (Backend/Import/LibraryImporter.swift:72)
+- `func cancel()` (Backend/Import/LibraryImporter.swift:77)
+- `func phoneLists() async -> [ImportedList]?` (Backend/Import/LibraryImporter.swift:266)
 
 ### LibraryImporter.Phase (enum)
 
@@ -202,7 +202,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Debounce: `Core/Work/Debounce.swift:31`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:98`
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:241`
-- LibraryImporter: `Backend/Import/LibraryImporter.swift:76`
+- LibraryImporter: `Backend/Import/LibraryImporter.swift:77`
 - LyricVideoRenderer.CancellationHandle: `Backend/Artwork/LyricVideoRenderer.swift:700`
 - LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:468`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:208`
@@ -307,7 +307,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### resume (4 types)
 
 - AlbumPageActivity: `Views/Album/AlbumPageHost.swift:13`
-- LibraryImporter: `Backend/Import/LibraryImporter.swift:71`
+- LibraryImporter: `Backend/Import/LibraryImporter.swift:72`
 - MusicFolderWatch: `Backend/Library/MusicFolderWatch.swift:10`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator+Session.swift:73`
 
