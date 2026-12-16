@@ -1,6 +1,6 @@
 # Core-Import
 
-Folder `Backroom/Core/Import`: 13 files, 33 types, 166 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Import`: 14 files, 34 types, 177 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Search (2), Core-Shared (2), Core-Models (1).
 
@@ -13,6 +13,7 @@ Its types are used from: Backend-Import (28), Views-Settings (12), Backend-Searc
 - `Core/Import/ImportModuleTurn.swift`: ImportModuleTurn
 - `Core/Import/ImportPace.swift`: ImportPace
 - `Core/Import/ImportPlaylist.swift`: ImportPlaylist
+- `Core/Import/ImportWindow.swift`: ImportWindow
 - `Core/Import/LibraryImportFile.swift`: ImportMatch, ImportService, ImportedList, ImportedSong, LibraryImportFile, WebImportSite
 - `Core/Import/SpotifyImportProblem.swift`: LibraryImportFile (extension), SpotifyImportProblem, WebImportSite (extension)
 - `Core/Import/WebSession/DeezerGateway.swift`: DeezerGateway, DeezerGateway.Playlist
@@ -207,6 +208,24 @@ Cases: spotify, appleMusic, youtubeMusic, tidal, deezer, soundcloud
 - `var readsExportFile: Bool` (Core/Import/LibraryImportFile.swift:134)
 - `var readsDeezerProfile: Bool` (Core/Import/LibraryImportFile.swift:135)
 - `var readsPhone: Bool` (Core/Import/LibraryImportFile.swift:136)
+
+### ImportWindow (struct)
+
+Declared: `Core/Import/ImportWindow.swift:3`
+
+Used by: no other file.
+
+- `static let songsAtOnce` (Core/Import/ImportWindow.swift:4)
+- `let count: Int` (Core/Import/ImportWindow.swift:6)
+- `let width: Int` (Core/Import/ImportWindow.swift:7)
+- `private(set) var started` (Core/Import/ImportWindow.swift:8)
+- `private(set) var handedOut` (Core/Import/ImportWindow.swift:9)
+- `private(set) var landed: Set<Int>` (Core/Import/ImportWindow.swift:10)
+- `init(count: Int, width: Int = songsAtOnce)` (Core/Import/ImportWindow.swift:12)
+- `var inFlight: Int` (Core/Import/ImportWindow.swift:17)
+- `var isDone: Bool` (Core/Import/ImportWindow.swift:21)
+- `mutating func start() -> [Int]` (Core/Import/ImportWindow.swift:25)
+- `mutating func land(_ index: Int) -> [Int]` (Core/Import/ImportWindow.swift:34)
 
 ### ImportedList (struct)
 
@@ -545,6 +564,29 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialInboxState: `Views/Social/SocialView.swift:24`
 - SongShareSheet: `Views/Social/SongShareSheet.swift:7`
 
+### count (20 types)
+
+- ActivityItem: `Backend/Support/WorkActivity.swift:36`
+- ActivityRow: `Backend/Support/WorkActivity.swift:207`
+- CacheMisses: `Core/Shared/StoreLookup.swift:59`
+- CreateService.Drop.Count: `Backend/Create/CreateService.swift:23`
+- FreezeEntry: `Debug/FreezeEntry.swift:21`
+- HomeUnread: `Views/Library/LibraryView.swift:199`
+- ImportWindow: `Core/Import/ImportWindow.swift:6`
+- LRUCache: `Core/Shared/LRUCache.swift:23`
+- LibraryArtistRow: `Core/Library/LibraryLists.swift:22`
+- LoudnessBars: `Backend/Playback/SongLoudness.swift:4`
+- RevisionHeader: `Core/History/HistoryModels.swift:67`
+- ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
+- SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
+- Shelf: `Backend/Store/Cache.swift:377`
+- ShowAllButton: `Views/History/HistoryPieces.swift:80`
+- SongComments: `Views/NowPlaying/SongComments.swift:119`
+- StatsPageDots: `Views/Stats/StatsPageDots.swift:6`
+- StereoAudio: `Backend/Clean/CleanAudio.swift:11`
+- SwipePager: `Views/Shared/SwipePager.swift:19`
+- WorkSafeWords: `Core/Clean/WorkSafeWords.swift:90`
+
 ### entries (7 types)
 
 - AlbumShelf: `Core/Album/AlbumShelf.swift:4`
@@ -580,6 +622,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SpotifyLibrary: `Core/Import/WebSession/SpotifyLibrary.swift:15`
 - TidalLibrary: `Core/Import/WebSession/TidalLibrary.swift:15`
 
+### isDone (2 types)
+
+- ImportWindow: `Core/Import/ImportWindow.swift:21`
+- PlayHistoryStore.Landing: `Backend/Library/PlayHistoryStore.swift:27`
+
 ### items (21 types)
 
 - AddToPlaylistSheet: `Views/Library/PlaylistsView.swift:280`
@@ -614,6 +661,18 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:164`
 - SilenceScans: `Backend/AudioFiles/SilenceScans.swift:45`
 - TrackerLinks: `Backend/Tracker/TrackerLinks.swift:26`
+
+### land (2 types)
+
+- ImportWindow: `Core/Import/ImportWindow.swift:34`
+- PlayHistoryList: `Core/Library/PlayHistoryList.swift:49`
+
+### landed (4 types)
+
+- AlbumDetailView: `Views/Album/AlbumDetailView+LightPage.swift:9`
+- ImportWindow: `Core/Import/ImportWindow.swift:10`
+- PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:164`
+- SocialRecapAlbum: `Views/Social/SocialRecapReveal.swift:88`
 
 ### likedName (3 types)
 
@@ -852,6 +911,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportBatch: `Core/Import/ImportBatch.swift:21`
 - OperationText: `Core/History/OperationText.swift:8`
 
+### started (5 types)
+
+- ActivityScan: `Backend/Support/WorkActivity.swift:58`
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:74`
+- CleanRun: `Core/Clean/CleanRun.swift:112`
+- ImportWindow: `Core/Import/ImportWindow.swift:8`
+- SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:156`
+
 ### steps (4 types)
 
 - CleanRun: `Core/Clean/CleanRun.swift:102`
@@ -948,6 +1015,18 @@ Names declared here that other types declare too. Check whether one of them alre
 - CacheMisses: `Core/Shared/StoreLookup.swift:83`
 - SpotifyImportProblem: `Core/Import/SpotifyImportProblem.swift:22`
 - Work.Latch: `Backend/Work/Work.swift:21`
+
+### width (9 types)
+
+- BackdropBlurMask: `Views/NowPlaying/BackdropBlurMask.swift:35`
+- BackroomCodeCard: `Views/Social/SocialProfileCode.swift:37`
+- ExplicitBadge: `Views/Shared/ExplicitBadge.swift:6`
+- GlassRimRing: `Views/Shared/ArtworkView.swift:145`
+- ImportWindow: `Core/Import/ImportWindow.swift:7`
+- LibraryAlbumCell: `Views/Library/LibraryListsView.swift:250`
+- ProgressBarView: `Views/NowPlaying/NowPlayingProgressBars.swift:15`
+- SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:10`
+- TrailingFade: `Views/Shared/TrailingFade.swift:4`
 
 ### window (5 types)
 

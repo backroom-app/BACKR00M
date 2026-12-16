@@ -1053,11 +1053,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryMapBar: `Views/History/HistoryMapPieces.swift:108`
 - PlayHistory: `Backend/History/PlayHistory.swift:79`
 
-### started (4 types)
+### started (5 types)
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:58`
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:74`
 - CleanRun: `Core/Clean/CleanRun.swift:112`
+- ImportWindow: `Core/Import/ImportWindow.swift:8`
 - SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:156`
 
 ### state (11 types)

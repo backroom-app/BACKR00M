@@ -1900,7 +1900,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - GlassRimRing: `Views/Shared/ArtworkView.swift:144`
 - Picture: `Core/Shared/Picture.swift:20`
 
-### count (19 types)
+### count (20 types)
 
 - ActivityItem: `Backend/Support/WorkActivity.swift:36`
 - ActivityRow: `Backend/Support/WorkActivity.swift:207`
@@ -1908,6 +1908,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CreateService.Drop.Count: `Backend/Create/CreateService.swift:23`
 - FreezeEntry: `Debug/FreezeEntry.swift:21`
 - HomeUnread: `Views/Library/LibraryView.swift:199`
+- ImportWindow: `Core/Import/ImportWindow.swift:6`
 - LRUCache: `Core/Shared/LRUCache.swift:23`
 - LibraryArtistRow: `Core/Library/LibraryLists.swift:22`
 - LoudnessBars: `Backend/Playback/SongLoudness.swift:4`
@@ -2242,9 +2243,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - UserPlaylist: `Core/Library/UserPlaylist.swift:6`
 - YouTubeMusicLibrary.Page: `Core/Import/WebSession/YouTubeMusicLibrary.swift:10`
 
-### landed (3 types)
+### landed (4 types)
 
 - AlbumDetailView: `Views/Album/AlbumDetailView+LightPage.swift:9`
+- ImportWindow: `Core/Import/ImportWindow.swift:10`
 - PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:164`
 - SocialRecapAlbum: `Views/Social/SocialRecapReveal.swift:88`
 
@@ -2989,12 +2991,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIMiniSwipe.Transition: `Views/MCUIHost/MCUIMount.swift:100`
 - PageSlide: `Views/Shared/PageSwipeLanding.swift:8`
 
-### width (8 types)
+### width (9 types)
 
 - BackdropBlurMask: `Views/NowPlaying/BackdropBlurMask.swift:35`
 - BackroomCodeCard: `Views/Social/SocialProfileCode.swift:37`
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:6`
 - GlassRimRing: `Views/Shared/ArtworkView.swift:145`
+- ImportWindow: `Core/Import/ImportWindow.swift:7`
 - LibraryAlbumCell: `Views/Library/LibraryListsView.swift:250`
 - ProgressBarView: `Views/NowPlaying/NowPlayingProgressBars.swift:15`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:10`

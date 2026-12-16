@@ -1068,6 +1068,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - DownloadJobSnapshot: `Core/Downloads/DownloadJobSnapshot.swift:24`
 - OfflineDownloadManager.JobProgress: `Backend/Library/OfflineDownloadManager.swift:29`
 
+### isDone (2 types)
+
+- ImportWindow: `Core/Import/ImportWindow.swift:21`
+- PlayHistoryStore.Landing: `Backend/Library/PlayHistoryStore.swift:27`
+
 ### isDownloading (2 types)
 
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:681`

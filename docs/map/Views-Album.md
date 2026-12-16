@@ -1946,9 +1946,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - UserPlaylist: `Core/Library/UserPlaylist.swift:6`
 - YouTubeMusicLibrary.Page: `Core/Import/WebSession/YouTubeMusicLibrary.swift:10`
 
-### landed (3 types)
+### landed (4 types)
 
 - AlbumDetailView: `Views/Album/AlbumDetailView+LightPage.swift:9`
+- ImportWindow: `Core/Import/ImportWindow.swift:10`
 - PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:164`
 - SocialRecapAlbum: `Views/Social/SocialRecapReveal.swift:88`
 
