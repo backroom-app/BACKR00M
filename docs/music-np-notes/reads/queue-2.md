@@ -145,4 +145,90 @@ Source: /home/user/ghidra-out/batches/queue-2.c (6050 lines). Notes are in file 
 - Values: none concrete (the badge frame constants are in lazy globals).
 - Unsure: the badge frame calculation.
 
+## 0x10060c5d8 NowPlayingHistoryHeaderView initWithFrame: (FUN_10060c5d8)
+- Does: builds the history header. It zeroes `clearButton` and `sizeCategoryObserver`, creates `gradientView` (`BackdropView`), and zeroes `clearButtonAction`. It creates a `titleLabel` ("History", localized, `UIFontTextStyleHeadline`, `adjustsFontForContentSizeCategory`, max content size category ExtraExtraExtraLarge), then calls super `initWithFrame:`. It builds the `clearButton` (`UIButton.Configuration.plain()`, title localized from "Clear", content insets zero, clear background, font regular weight, `buttonWithType`-style primary action), adds it with a `ControlEventHandling.on(_, handler)` closure for touch-up (event mask `0x40`, `FUN_10060d7e8`), and adds `titleLabel`, `clearButton` and `gradientView` as subviews. When `FeatureFlags.MediaPlayer` is enabled it sets `gradientView.gradientMaskType = 1` and adds `gradientView`. It then constrains title and clear button (top, leading, trailing, bottom) and a `NotificationObserver` for the content size category change (`FUN_10060d7f0`). It calls `FUN_10060d494` (theme update) and returns self.
+- Fields: w `clearButton`, `sizeCategoryObserver`, `gradientView`, `clearButtonAction` (2 words), `titleLabel` (via lazy storage), constraint arrays. r `clearButton`, `gradientView`, `sizeCategoryObserver`.
+- Calls out: `UIButton.Configuration.plain()`, `UIButton.Configuration.contentInsets` setter/getter, `UIBackgroundConfiguration.clear()`, `Locale.current`, `LocalizationValue(stringLiteral:)`, `String.localized(table:bundle:locale:comment:)`, `ControlEventHandling.on(_:handler:)`, `NotificationObserver(name:object:dispatchOnMainThread:usesLocalCenter:handler:)`, `UIView.withAccessibilityIdentifier`, `UIFont` (`preferredFont(forTextStyle:)`, `UIFontTextStyleHeadline`), `UIFontWeightRegular`, `setMaximumContentSizeCategory:`, `setAdjustsFontForContentSizeCategory:`, `NSLayoutConstraint` (topAnchor, leadingAnchor, trailingAnchor, bottomAnchor, `constraintEqualToAnchor:`, `activateConstraints:`), `_swift_unknownObjectWeakInit`. Music.app FUN_: `FUN_100482d88`, `FUN_10048284c` (BackdropView create), `FUN_100482468` (gradient mask), `FUN_10060d7e8`, `FUN_10060d7f0`, `FUN_10060d494`, `FUN_10060d6dc`, `FUN_100176a0c` (feature flags), `FUN_10102f000`, `FUN_10101c620`, `FUN_101023440`.
+- Values:
+  - Strings: "History" (`0x79726f74736948`, 7 bytes), "Clear" (`0x7261656c43`, 5 bytes).
+  - Title font `UIFontTextStyleHeadline`; clear-button font `UIFontWeightRegular`; max content size category `UIContentSizeCategoryExtraExtraExtraLarge`.
+  - Touch-up control event mask `0x40` (`.touchUpInside`).
+  - Accessibility identifier name lengths `0x24` (36) for title, `0x2a` (42, `&DAT_d00000000000002a`) for clear button.
+  - `FUN_101027420(view, 3)` applied to the title (inferred: content hugging/compression axis 3); `setTranslatesAutoresizingMaskIntoConstraints:` false.
+  - `gradientMaskType` set to `1` when the MediaPlayer feature flag is on.
+  - Notification observer dispatch flags `dispatchOnMainThread=1`, `usesLocalCenter=1`.
+- Unsure: exact constraint constants (none appear as literal doubles in this function beyond the generic `param_4`), and the role of `FUN_100612b10`.
+
+## 0x10060d700 NowPlayingHistoryHeaderView initWithCoder: (FUN_10060d700)
+- Does: zeroes `clearButton`, `sizeCategoryObserver`, `clearButtonAction`, creates `gradientView`, then `fatalError` at `Music/NowPlayingHistoryHeaderView.swift`, line 0x27 (39), column 0x5b (91). Inferred: `init(coder:)` is unimplemented.
+
+## 0x10060d6dc (FUN_10060d6dc)
+- Does: trivial getter returning the class reference `0x1013feed0`. Inferred: `NowPlayingHistoryHeaderView` metadata.
+
+## 0x10060e9b8 (FUN_10060e9b8)
+- Does: reads a Bool stored as an associated object on a view, with a lazy key (`DAT_10143c530`, once-initialized by `FUN_10060fe7c`). It returns `false` when there is no value, otherwise it bridges the `Any` to `Bool` with `_swift_dynamicCast`. Used by the headers' `applyLayoutAttributes:` (inferred: a "pinned" or "hidden" flag).
+- Calls out: `objc_getAssociatedObject`, `_swift_dynamicCast`, `_$ss018_bridgeAnyObjectToB0yypyXlSgF`.
+- Values: returns 0 or 1.
+
+## 0x10060d324 NowPlayingHistoryHeaderView layoutSubviews (FUN_10060d324)
+- Does: calls super `layoutSubviews`. If the `FeatureFlags.MediaPlayer` flag is enabled, it sets a frame on the gradient view: x 0, y = max-y of the gradient view's bounds, width = width of the header bounds, height 5.0 (inferred: a bottom gradient strip). Returns 0.
+- Fields: r `gradientView`.
+- Calls out: `bounds`, `CGRectGetMaxY`, `CGRectGetWidth`, `setFrame:`, `_objc_msgSendSuper2 layoutSubviews`, `FUN_100176a0c`, `FeatureFlags.MediaPlayer.isEnabled`.
+- Values: height `0x4014000000000000` = 5.0.
+- Unsure: which view receives the frame (the decompile reuses the flag variable as `self`).
+
+## 0x10060d494 NowPlayingHistoryHeaderView theme refresh (FUN_10060d494)
+- Does: called from init and `traitCollectionDidChange:`. It reads a Bool from the trait collection (`UITraitCollection` lookup with `DAT_10131a360`). If `userInterfaceIdiom != 6` (inferred: not vision), it sets the header background to `clearColor` when the trait is true, otherwise to `systemBackgroundColor`. It sets the clear button's tint: when the trait is true it uses the global color `DAT_1014d2da8` (lazy once `FUN_1005c45b8`), otherwise nil. It also sets `layer.compositingFilter` to the layer when the trait is true, otherwise nil (inferred).
+- Fields: r `clearButton`, `gradientView` via layer. w background color.
+- Calls out: `traitCollection`, `userInterfaceIdiom`, `systemBackgroundColor`, `clearColor`, `setBackgroundColor:`, `setTintColor:`, `layer`, `setCompositingFilter:`.
+- Values: idiom compare `6`; color tokens: `UIColor.systemBackgroundColor`, `UIColor.clear`, `DAT_1014d2da8` (not in file).
+- Unsure: which trait the Bool reads (probably accessibility or dark-mode flag, inferred).
+
+## 0x10060d7f8 NowPlayingAutoPlayHeaderView initWithFrame: (FUN_10060d7f8)
+- Does: builds the AutoPlay header. It creates `backdropView` and `bottomGradientView` (`BackdropView`). It creates `titleLabel` ("AutoPlay", localized) with `UIFontTextStyleHeadline`, `adjustsFontForContentSizeCategory`, max category ExtraExtraExtraLarge, and `FUN_101029ac0(label, 1)`, `FUN_10102b740(label, 1)`, `FUN_1010161a0(label, 1)`. It creates `subtitleLabel` (localized, 31-char key, `UIFontTextStyleFootnote`, `secondaryLabelColor`, `adjustsFontForContentSizeCategory`, max category XXXL, `FUN_101029ac0(label, 0)`). It creates `autoplayImageView`, a `UIImageView` from `UIImage(systemName: "infinity", withConfiguration:)`, tinted with `labelColor`, `contentMode = center`. It calls super `initWithFrame:`, sets `layer.allowsGroupBlending = false`, sets `bottomGradientView.gradientMaskType = 1`, adds `backdropView`, adds `bottomGradientView` when the MediaPlayer flag is on, adds `titleLabel`, `subtitleLabel` and `autoplayImageView`, and activates constraints. It finally registers trait-change handlers (`FUN_10060e8f8` on `DAT_10131a360`, `FUN_10060e91c` on `DAT_10131a380`) and sets `hidden` from `FUN_10069c590` (inferred: trait-based visibility).
+- Fields: w `backdropView`, `bottomGradientView`, `titleLabel`, `subtitleLabel`, `autoplayImageView`. r `backdropView`, `bottomGradientView`, `titleLabel`, `subtitleLabel`, `autoplayImageView`.
+- Calls out: `UIImage(systemName:withConfiguration:)`, `UIImageSymbolConfiguration` (`FUN_101019300`), `UIImageView.init(image:)`, `UIColor.labelColor`, `UIColor.secondaryLabelColor`, `UIFont` (`preferredFont`), `setContentMode:`, `setAllowsGroupBlending:`, `setTintColor:`, `setHidden:`, `NSLayoutConstraint` anchors, `activateConstraints:`, `FUN_10027db04` (constraint array), `FUN_10060e618`, `FUN_10060e8d4`, `FUN_10069c590`, `FUN_100039dfc`, `FUN_100039e50`.
+- Values:
+  - Strings: "AutoPlay" (`0x79616c506f747541`, 8 bytes), "infinity" (`0x7974696e69666e69`, 8 bytes, SF Symbol name), subtitle key length `0x1f` (31) with a literal, accessibility id name lengths `0x25`/`0x28`/`0x25`.
+  - Fonts: `UIFontTextStyleHeadline` (title), `UIFontTextStyleFootnote` (subtitle), max content size category `ExtraExtraExtraLarge`.
+  - Symbol configuration point size `0x402e000000000000` = 15.0 with an enum argument `7` (inferred: weight/scale; unsure).
+  - `contentMode` `4` = `.center` (inferred from UIViewContentMode).
+  - Constraints (21 entries): image leading == self leading; image centerY (`FUN_10101cfe0`) == `FUN_101030340`; title centerY (`FUN_101018980`) == self centerY; title top == self top + `0x403b000000000000` = 27.0; title leading == image trailing + `0x4000000000000000` = 2.0; title trailing == self trailing; subtitle leading == self leading; subtitle top == title bottom + `0x3ff0000000000000` = 1.0; subtitle trailing == title trailing; subtitle bottom == self bottom - `0xc020000000000000` = -8.0 with priority `0x443b8000` = 748.0 (inferred).
+  - `gradientMaskType = 1`.
+- Unsure: which anchors `FUN_101018980`/`FUN_10101c400`/`FUN_101020e20` return (centerY, firstBaseline, layout margins; inferred), and the meaning of the `FUN_10060e8f8`/`FUN_10060e91c` trait handlers.
+
+## 0x10060e8d4 (FUN_10060e8d4)
+- Does: trivial getter returning the class reference `0x1013ff008`. Inferred: `NowPlayingAutoPlayHeaderView` metadata.
+
+## 0x10060e50c NowPlayingAutoPlayHeaderView layoutSubviews (FUN_10060e50c)
+- Does: calls super `layoutSubviews`, sets `backdropView`'s frame to the view's bounds, then sets the `bottomGradientView` frame to x 0, y = max-y of `backdropView`'s frame, width = bounds width, height 5.0 (`0x4014000000000000`). Returns 0.
+- Fields: r `backdropView`, `bottomGradientView`.
+- Calls out: `bounds`, `frame`, `setFrame:`, `CGRectGetMaxY`, `CGRectGetWidth`, `_objc_msgSendSuper2 layoutSubviews`.
+- Values: height 5.0.
+
+## 0x10060ea94 CompositionalLayout supplementary header adjustment (FUN_10060ea94)
+- Does: for a supplementary header view (`param_5`), it looks up the header's section through the diffable data source snapshot `sectionIdentifiers` and checks the layout section kind (`thunk_FUN_10087e114(5, ...)`). It stores a Bool (`minY <= nextMinY`) as an associated object, sets `alpha = 1.0`, and nudges the header frame so it does not overlap the next header (set via `setFrame:`). It also sets the view's `zPosition` to `Int.max` (`FUN_10102cb60(view, 0x7fffffffffffffff)`, inferred).
+- Fields: r `dataSource`. Uses the associated-object key `DAT_10143c530`.
+- Calls out: `IndexPath._unconditionallyBridgeFromObjectiveC`, `IndexPath.section`, `IndexPath(item:section:)`, `NSDiffableDataSourceSnapshot.sectionIdentifiers`, `UICollectionViewDiffableDataSource.snapshot()`, `objc_setAssociatedObject`, `setAlpha:`, `setFrame:`, `CGRectGetMinY`, `CGRectGetMaxY`, `CGRectGetHeight`. Music.app FUN_: `FUN_10101d6e0`, `FUN_101015660`, `FUN_101020d20`, `FUN_10102cb60`, `FUN_10060fe7c`, `thunk_FUN_10087e114`.
+- Values: alpha `0x3ff0000000000000` = 1.0. zPosition `0x7fffffffffffffff` (Int.max, inferred). Associated-object policy `3` (`OBJC_ASSOCIATION_RETAIN_NONATOMIC`, inferred from the enum value).
+- Unsure: the exact frame-nudge rule (it looks like "push the header up when the next section's header is close", inferred).
+
+## 0x10060fe58 (FUN_10060fe58)
+- Does: trivial getter returning class reference `0x1013ff168`. Inferred: `CompositionalLayout` metadata.
+
+## 0x10060f1f0 CompositionalLayout layoutAttributesForElementsInRect: (FUN_10060f1f0)
+- Does: calls super `layoutAttributesForElementsInRect:`. If it gets attributes, it checks the diffable data source for each section and whether a section header (kind compared against `UICollectionElementKindSectionHeader`, via `_stringCompareWithSmolCheck`) is already present in the array. Where a header is missing for a section that has items, it creates new header attributes (`IndexPath(item:section:)`, `objc_stub::FUN_101020d20`, `FUN_10102cb60`), appends them, and runs `FUN_10060ea94` on the header. It returns the resulting array.
+- Fields: r `dataSource`.
+- Calls out: `objc_msgSendSuper2 layoutAttributesForElementsInRect:`, `UICollectionViewLayoutAttributes` metadata (`FUN_10060feac`), `FUN_1009a30fc` (array subscript), `FUN_101024ba0` (kind), `FUN_10101d6e0`, `FUN_101020d20`, `FUN_10102cb60`, `thunk_FUN_10087e114`, array append helpers `_$sSa37_appendElementAssumeUniqueAndCapacity`.
+- Values: kind `UICollectionElementKindSectionHeader` (global `PTR___UICollectionViewListLayoutElementKindSectionHeader_101397580`).
+
+## 0x10060feac (FUN_10060feac)
+- Does: lazy metadata for `UICollectionViewLayoutAttributes` (`DAT_10143c5a8`).
+
+## 0x10060fc58 CompositionalLayout initWithSection:sectionProvider:configuration: (FUN_10060fc58)
+- Does: zeroes `upNextHeaderMaxY` and `dataSource`, wraps the optional `sectionProvider` closure in a stack block (`FUN_10065e9a8`), and calls super `initWithSection:sectionProvider:configuration:` (the selector string in the decompile). If the closure is nil, it passes a nil block.
+- Fields: w `upNextHeaderMaxY` (0), `dataSource` (0).
+- Calls out: `__Block_copy`/`__Block_release`, `FUN_100033874` (retain closure), `FUN_10002d600` (release), `_objc_msgSendSuper2`.
+- Values: block flags `0x42000000` (ABI).
+
 <!--END-->
