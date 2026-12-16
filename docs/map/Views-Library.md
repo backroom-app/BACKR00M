@@ -749,7 +749,7 @@ Declared: `Views/Library/SongListPage.swift:3`
 
 Used by 2 files: `Views/Library/FavoritesView.swift` 1, `Views/Library/PlaylistsView.swift` 1
 
-Uses: AddToPlaylist, AlbumDetailView, AlbumDownloads, AlbumMenuAction, AlbumPresentation, Covers, LibraryPin, LibraryState, ListBackdrop, MediaItem, PlayOrigin, PlayingMark, ShareKit, ShareText, StartPlayback, TrackInfoPopoverView, TrailingSwipeMarker.View
+Uses: AddToPlaylist, AlbumDetailView, AlbumDownloads, AlbumMenuAction, AlbumPresentation, Covers, LibraryPin, LibraryState, ListBackdrop, MediaItem, PlayingMark, ShareKit, ShareText, StartPlayback, StartPlayback.PlayOrigin, TrackInfoPopoverView, TrailingSwipeMarker.View
 
 - `let name: String` (Views/Library/SongListPage.swift:4)
 - `let listKey: String` (Views/Library/SongListPage.swift:5)
@@ -906,12 +906,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - Locked: `Backend/Work/Locked.swift:14`
 - ModuleMoves: `Core/Modules/ModuleMoves.swift:40`
 - NowPlayingHost: `Views/NowPlaying/NowPlayingHost.swift:19`
-- PlayOrigin: `Backend/Playback/StartPlayback.swift:71`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:25`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:97`
 - ScreenFacts: `Debug/ScreenFacts+Current.swift:6`
 - SheetSpike: `Debug/LaunchHooks.swift:397`
 - SocialGhost: `Views/Social/SocialProfile.swift:298`
+- StartPlayback.PlayOrigin: `Backend/Playback/StartPlayback.swift:77`
 - StoreLoad: `Backend/Store/Cache.swift:45`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:46`
 - TourController: `Views/Onboarding/Tour.swift:114`
@@ -1387,11 +1387,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialRecap: `Views/Social/SocialSample.swift:94`
 - SocialRecapTrack: `Views/Social/SocialSample.swift:77`
 - SocialRepliedCard: `Views/Social/SocialChatPage.swift:210`
-- SongLoading: `Backend/Playback/StartPlayback.swift:89`
 - SongRow: `Views/Album/AlbumSongRow.swift:9`
 - SongVideoSwitchButton: `Views/Album/SongVideoSwitch.swift:33`
 - SpeedingMark: `Core/History/Speeding.swift:9`
-- StartPlayback: `Backend/Playback/StartPlayback.swift:17`, `Backend/Playback/StartPlayback.swift:28`
+- StartPlayback: `Backend/Playback/StartPlayback.swift:18`
+- StartPlayback.SongLoading: `Backend/Playback/StartPlayback.swift:95`
 
 ### spacing (4 types)
 
@@ -1420,7 +1420,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistGroupAlbumChoice: `Views/Library/LocalArtistCatalogView.swift:108`
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:16`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:241`
-- ContentView: `App/ContentView.swift:555`
+- ContentView: `App/ContentView.swift:556`
 - GridTile: `Views/Shared/StatsLook.swift:157`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:8`
 - MCUIFrame.Track: `Views/MCUIHost/MCUIFrame.swift:8`

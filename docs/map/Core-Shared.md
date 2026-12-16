@@ -1603,7 +1603,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:51`
 - PlaybackBarRow: `Views/NowPlaying/NowPlayingProgressBars.swift:180`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:29`
-- PopupBarProgressSink: `Views/NowPlaying/PopupBar.swift:128`
+- PopupBarProgressSink: `Views/NowPlaying/PopupBar.swift:144`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:68`
 - SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:477`
 - SongCommentsPane: `Views/NowPlaying/SongCommentsViews.swift:241`
@@ -1705,13 +1705,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SheetFit.BottomButtons: `Core/Shared/SheetFit.swift:22`
 - SheetFit.Fitter: `Core/Shared/SheetFit.swift:71`
 
-### found (7 types)
+### found (6 types)
 
 - CacheMisses: `Core/Shared/StoreLookup.swift:75`
 - CleanText: `Core/Clean/CleanRun.swift:166`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:31`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:11`
-- StartPlayback: `Backend/Playback/StartPlayback.swift:36`
 - TabBarControllerProbe: `Views/Shared/TabBarStripBlocker.swift:5`
 - TabBarControllerProbe.ProbeView: `Views/Shared/TabBarStripBlocker.swift:16`
 
@@ -2044,7 +2043,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Locked: `Backend/Work/Locked.swift:18`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:114`, `Views/NowPlaying/PanacheDirect.swift:124`
 - SocialInboxState: `Views/Social/SocialView.swift:14`
-- SongLoading: `Backend/Playback/StartPlayback.swift:92`
+- StartPlayback.SongLoading: `Backend/Playback/StartPlayback.swift:98`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:58`
 
 ### shows (7 types)
@@ -2052,10 +2051,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:56`
 - BottomStack: `Core/Shared/BottomStack.swift:51`
 - CommentVersionShelf: `Core/Comments/CommentVersions.swift:88`
-- LoadingSong: `Core/Playback/PlaybackRules.swift:111`
+- LoadingSong: `Core/Playback/PlaybackRules.swift:122`
 - LyricReload: `Core/Lyrics/LyricReload.swift:31`
 - OfflineCopyHint: `Core/Playback/OfflineCopyHint.swift:4`
-- SongLoading: `Backend/Playback/StartPlayback.swift:104`
+- StartPlayback.SongLoading: `Backend/Playback/StartPlayback.swift:110`
 
 ### size (24 types)
 

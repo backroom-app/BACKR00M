@@ -22,6 +22,7 @@ enum StartPlayback {
             return
         }
         PlayOrigin.shared.started(origin, list)
+        MiniBarSlide.arm(for: item, in: list, player: MusicBackend.shared.player)
         start(item, queue: list, shuffle: nil, onError: onError)
     }
 

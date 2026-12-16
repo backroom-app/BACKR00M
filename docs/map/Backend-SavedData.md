@@ -432,7 +432,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:27`, `Backend/State/LibraryState.swift:16`, `Backend/State/LibraryState.swift:22`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:30`, `Backend/State/LibraryShelf.swift:38`
 - LibraryState: `Backend/State/LibraryState.swift:471`
-- PopupBarMinimizationWatch: `Views/NowPlaying/PopupBar.swift:99`
+- PopupBarMinimizationWatch: `Views/NowPlaying/PopupBar.swift:115`
 - PopupCloseProbe: `Views/NowPlaying/LNPopupSkipInstaller.swift:237`
 
 ### write (4 types)

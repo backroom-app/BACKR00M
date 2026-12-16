@@ -1,10 +1,10 @@
 # Core-Playback
 
-Folder `Backroom/Core/Playback`: 11 files, 26 types, 64 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Playback`: 11 files, 27 types, 65 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Shared (2), Core-Models (1).
 
-Its types are used from: Backend-Playback (35), Views-NowPlaying (4), Backend-Search (2), Backend-LastFM (1), Backend-Modules (1), Views-Album (1), Views-Library (1).
+Its types are used from: Backend-Playback (35), Views-NowPlaying (5), Backend-Search (2), Backend-LastFM (1), Backend-Modules (1), Views-Album (1), Views-Library (1).
 
 ## Files
 
@@ -14,7 +14,7 @@ Its types are used from: Backend-Playback (35), Views-NowPlaying (4), Backend-Se
 - `Core/Playback/OfflineCopyHint.swift`: OfflineCopyHint
 - `Core/Playback/PlainReason.swift`: ListenerFacingError, PlainReason, PlayFailureReport
 - `Core/Playback/PlayNextChain.swift`: PlayNextChain, PlayNextChain.Step
-- `Core/Playback/PlaybackRules.swift`: LoadingSong, PlaybackRules, PlaybackRules.Engine, PlaybackRules.SleepEnding
+- `Core/Playback/PlaybackRules.swift`: LoadingSong, PlaybackRules, PlaybackRules.BarSlide, PlaybackRules.Engine, PlaybackRules.SleepEnding
 - `Core/Playback/PlayedSource.swift`: PlayedSource, PlayedSource.Kind, PreviewAudio, PreviewRefused
 - `Core/Playback/QueueScrollAnchor.swift`: QueueScrollAnchor
 - `Core/Playback/SourceBlock.swift`: SourceBlock, SourceBlock.Blocked
@@ -65,16 +65,16 @@ Uses: Notice, PlainReason, PlayFailureReport, SourceBlock, SourceBlock.Blocked
 
 ### LoadingSong (struct)
 
-Declared: `Core/Playback/PlaybackRules.swift:107`
+Declared: `Core/Playback/PlaybackRules.swift:118`
 
 Used by 3 files: `Backend/Playback/PlaybackCoordinator+Engine.swift` 3, `Backend/Playback/PlaybackCoordinator.swift` 1, `Backend/Playback/StartPlayback.swift` 3
 
-Uses: MediaItem, PlaybackRules, PlaybackRules.Engine, PlaybackRules.SleepEnding
+Uses: MediaItem, PlaybackRules, PlaybackRules.BarSlide, PlaybackRules.Engine, PlaybackRules.SleepEnding
 
-- `let id: String?` (Core/Playback/PlaybackRules.swift:108)
-- `let key: String` (Core/Playback/PlaybackRules.swift:109)
-- `func shows(rowID: String?, rowKey: String?) -> Bool` (Core/Playback/PlaybackRules.swift:111)
-- `static func barShows(_ song: LoadingSong?, rowsShowing: Int) -> Bool` (Core/Playback/PlaybackRules.swift:116)
+- `let id: String?` (Core/Playback/PlaybackRules.swift:119)
+- `let key: String` (Core/Playback/PlaybackRules.swift:120)
+- `func shows(rowID: String?, rowKey: String?) -> Bool` (Core/Playback/PlaybackRules.swift:122)
+- `static func barShows(_ song: LoadingSong?, rowsShowing: Int) -> Bool` (Core/Playback/PlaybackRules.swift:127)
 
 ### LockScreenSync (enum)
 
@@ -160,7 +160,7 @@ Cases: hold, insert
 
 Declared: `Core/Playback/PlaybackRules.swift:3`; extended: `Backend/Playback/PlaybackRules+RepeatMode.swift:3`
 
-Used by 13 files: `Backend/LastFM/ScrobbleService.swift` 1, `Backend/Playback/NetworkPath.swift` 1, `Backend/Playback/PlaybackCoordinator+Interruptions.swift` 1, `Backend/Playback/PlaybackCoordinator+Preload.swift` 1, `Backend/Playback/PlaybackCoordinator+QueueEdits.swift` 2, `Backend/Playback/PlaybackCoordinator+QueueNeighbours.swift` 1, `Backend/Playback/PlaybackCoordinator+RateAndSleep.swift` 1, `Backend/Playback/PlaybackCoordinator+Ticker.swift` 2, `Backend/Playback/PlaybackCoordinator.swift` 3, `Backend/Playback/StartPlayback.swift` 1, `Core/Playback/StallWatch.swift` 1, `Views/NowPlaying/QueueListView.swift` 1, `Views/NowPlaying/UpNextList.swift` 1
+Used by 14 files: `Backend/LastFM/ScrobbleService.swift` 1, `Backend/Playback/NetworkPath.swift` 1, `Backend/Playback/PlaybackCoordinator+Interruptions.swift` 1, `Backend/Playback/PlaybackCoordinator+Preload.swift` 1, `Backend/Playback/PlaybackCoordinator+QueueEdits.swift` 2, `Backend/Playback/PlaybackCoordinator+QueueNeighbours.swift` 1, `Backend/Playback/PlaybackCoordinator+RateAndSleep.swift` 1, `Backend/Playback/PlaybackCoordinator+Ticker.swift` 2, `Backend/Playback/PlaybackCoordinator.swift` 3, `Backend/Playback/StartPlayback.swift` 2, `Core/Playback/StallWatch.swift` 1, `Views/NowPlaying/PopupBar.swift` 1, `Views/NowPlaying/QueueListView.swift` 1, `Views/NowPlaying/UpNextList.swift` 1
 
 Uses: LoadingSong, MediaItem, PlaybackCoordinator, PlaybackCoordinator.RepeatMode
 
@@ -179,6 +179,17 @@ Uses: LoadingSong, MediaItem, PlaybackCoordinator, PlaybackCoordinator.RepeatMod
 - `static func showsPlaying(engine: Engine, starting: Bool, pausedByUser: Bool) -> Bool` (Core/Playback/PlaybackRules.swift:90)
 - `static func tapPlays(engine: Engine, starting: Bool, pausedByUser: Bool) -> Bool` (Core/Playback/PlaybackRules.swift:98)
 - `static func playsList(_ list: [MediaItem], tapped id: String) -> Bool` (Core/Playback/PlaybackRules.swift:102)
+- `static func barSlide(playingFrom listOrder: [String], queue: [String], at position: Int, tappedIn list: [String], tapped id: String) -> BarSlide?` (Core/Playback/PlaybackRules.swift:110)
+
+### PlaybackRules.BarSlide (enum)
+
+Declared: `Core/Playback/PlaybackRules.swift:106`
+
+Used by: no other file.
+
+Uses: LoadingSong, MediaItem, PlaybackRules.Engine, PlaybackRules.SleepEnding
+
+Cases: forward, back
 
 ### PlaybackRules.Engine (enum)
 
@@ -186,7 +197,7 @@ Declared: `Core/Playback/PlaybackRules.swift:88`
 
 Used by 3 files: `Backend/Playback/PlaybackCoordinator+Interruptions.swift` 1, `Backend/Playback/PlaybackCoordinator+Ticker.swift` 1, `Core/Playback/StallWatch.swift` 1
 
-Uses: LoadingSong, MediaItem, PlaybackRules.SleepEnding
+Uses: LoadingSong, MediaItem, PlaybackRules.BarSlide, PlaybackRules.SleepEnding
 
 Cases: none, paused, waiting, playing
 
@@ -196,7 +207,7 @@ Declared: `Core/Playback/PlaybackRules.swift:50`
 
 Used by: no other file.
 
-Uses: LoadingSong, MediaItem, PlaybackRules.Engine
+Uses: LoadingSong, MediaItem, PlaybackRules.BarSlide, PlaybackRules.Engine
 
 Cases: stopAtSongEnd, fadeNow
 
@@ -324,6 +335,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayedSource: `Core/Playback/PlayedSource.swift:14`
 - WebImportSite: `Core/Import/LibraryImportFile.swift:19`
 
+### barSlide (2 types)
+
+- NowPlayingView: `Views/NowPlaying/NowPlayingView+SongSwap.swift:29`
+- PlaybackRules: `Core/Playback/PlaybackRules.swift:110`
+
 ### errorDescription (12 types)
 
 - CreateService.APIError: `Backend/Create/CreateService.swift:43`
@@ -444,10 +460,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:56`
 - BottomStack: `Core/Shared/BottomStack.swift:51`
 - CommentVersionShelf: `Core/Comments/CommentVersions.swift:88`
-- LoadingSong: `Core/Playback/PlaybackRules.swift:111`
+- LoadingSong: `Core/Playback/PlaybackRules.swift:122`
 - LyricReload: `Core/Lyrics/LyricReload.swift:31`
 - OfflineCopyHint: `Core/Playback/OfflineCopyHint.swift:4`
-- SongLoading: `Backend/Playback/StartPlayback.swift:104`
+- StartPlayback.SongLoading: `Backend/Playback/StartPlayback.swift:110`
 
 ### showsPlaying (3 types)
 

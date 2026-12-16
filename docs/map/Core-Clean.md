@@ -394,12 +394,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - Locked: `Backend/Work/Locked.swift:14`
 - ModuleMoves: `Core/Modules/ModuleMoves.swift:40`
 - NowPlayingHost: `Views/NowPlaying/NowPlayingHost.swift:19`
-- PlayOrigin: `Backend/Playback/StartPlayback.swift:71`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:25`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:97`
 - ScreenFacts: `Debug/ScreenFacts+Current.swift:6`
 - SheetSpike: `Debug/LaunchHooks.swift:397`
 - SocialGhost: `Views/Social/SocialProfile.swift:298`
+- StartPlayback.PlayOrigin: `Backend/Playback/StartPlayback.swift:77`
 - StoreLoad: `Backend/Store/Cache.swift:45`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:46`
 - TourController: `Views/Onboarding/Tour.swift:114`
@@ -494,13 +494,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - ToastTopBarHiding.MarkView: `Views/Shared/Toast.swift:247`
 - ZoomCoverHost: `Views/Album/ZoomCoverHost.swift:46`
 
-### found (7 types)
+### found (6 types)
 
 - CacheMisses: `Core/Shared/StoreLookup.swift:75`
 - CleanText: `Core/Clean/CleanRun.swift:166`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:31`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:11`
-- StartPlayback: `Backend/Playback/StartPlayback.swift:36`
 - TabBarControllerProbe: `Views/Shared/TabBarStripBlocker.swift:5`
 - TabBarControllerProbe.ProbeView: `Views/Shared/TabBarStripBlocker.swift:16`
 
@@ -661,8 +660,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:74`
 - CleanRun: `Core/Clean/CleanRun.swift:112`
 - ImportWindow: `Core/Import/ImportWindow.swift:8`
-- PlayOrigin: `Backend/Playback/StartPlayback.swift:73`
 - SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:156`
+- StartPlayback.PlayOrigin: `Backend/Playback/StartPlayback.swift:79`
 
 ### state (11 types)
 

@@ -538,7 +538,7 @@ Declared: `Views/Shared/LoadingRingView.swift:3`
 
 Used by 3 files: `Views/Album/AlbumSongRow.swift` 1, `Views/Artist/ArtistShelves.swift` 1, `Views/NowPlaying/TrackDestination.swift` 1
 
-Uses: Design, Design.Shared, LoadingRing, SongLoading, SongLoading.Match, TrailingSwipeMarker.View, WebSignIn.Stop
+Uses: Design, Design.Shared, LoadingRing, StartPlayback.SongLoading, StartPlayback.SongLoading.Match, TrailingSwipeMarker.View, WebSignIn.Stop
 
 - `var side: CGFloat` (Views/Shared/LoadingRingView.swift:4)
 - `var body: some View` (Views/Shared/LoadingRingView.swift:6)
@@ -2113,13 +2113,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SheetFit.BottomButtons: `Core/Shared/SheetFit.swift:22`
 - SheetFit.Fitter: `Core/Shared/SheetFit.swift:71`
 
-### found (7 types)
+### found (6 types)
 
 - CacheMisses: `Core/Shared/StoreLookup.swift:75`
 - CleanText: `Core/Clean/CleanRun.swift:166`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:31`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:11`
-- StartPlayback: `Backend/Playback/StartPlayback.swift:36`
 - TabBarControllerProbe: `Views/Shared/TabBarStripBlocker.swift:5`
 - TabBarControllerProbe.ProbeView: `Views/Shared/TabBarStripBlocker.swift:16`
 
@@ -2769,7 +2768,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Locked: `Backend/Work/Locked.swift:18`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:114`, `Views/NowPlaying/PanacheDirect.swift:124`
 - SocialInboxState: `Views/Social/SocialView.swift:14`
-- SongLoading: `Backend/Playback/StartPlayback.swift:92`
+- StartPlayback.SongLoading: `Backend/Playback/StartPlayback.swift:98`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:58`
 
 ### settled (2 types)
@@ -2874,11 +2873,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialRecap: `Views/Social/SocialSample.swift:94`
 - SocialRecapTrack: `Views/Social/SocialSample.swift:77`
 - SocialRepliedCard: `Views/Social/SocialChatPage.swift:210`
-- SongLoading: `Backend/Playback/StartPlayback.swift:89`
 - SongRow: `Views/Album/AlbumSongRow.swift:9`
 - SongVideoSwitchButton: `Views/Album/SongVideoSwitch.swift:33`
 - SpeedingMark: `Core/History/Speeding.swift:9`
-- StartPlayback: `Backend/Playback/StartPlayback.swift:17`, `Backend/Playback/StartPlayback.swift:28`
+- StartPlayback: `Backend/Playback/StartPlayback.swift:18`
+- StartPlayback.SongLoading: `Backend/Playback/StartPlayback.swift:95`
 
 ### spacing (4 types)
 
@@ -2921,7 +2920,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistGroupAlbumChoice: `Views/Library/LocalArtistCatalogView.swift:108`
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:16`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:241`
-- ContentView: `App/ContentView.swift:555`
+- ContentView: `App/ContentView.swift:556`
 - GridTile: `Views/Shared/StatsLook.swift:157`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:8`
 - MCUIFrame.Track: `Views/MCUIHost/MCUIFrame.swift:8`

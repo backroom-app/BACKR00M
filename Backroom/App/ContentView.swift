@@ -382,6 +382,7 @@ struct ContentView: View {
                 MiniBarFrame.shared.bar = bar
                 MiniBarMenu.install(on: bar)
                 MiniBarLoading.install(on: bar)
+                MiniBarSlide.install(on: bar)
             }
         }
         // Solid popup backing: kills LNPopupContentView's internal glass so
