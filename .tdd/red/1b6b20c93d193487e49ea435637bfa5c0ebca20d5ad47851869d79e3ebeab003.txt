@@ -1,0 +1,16 @@
+test: scripts/tests/generated-files.test.sh
+time: 2026-12-16T08:09:37Z
+tree: 398c75da2a362240084bd482ada0689de23a9144
+exit: 1
+failure:
+FAIL: docs/map is in git; it is written by scripts/maps.sh and must stay out of git (git rm -r --cached docs/map)
+FAIL: docs/map is not in .gitignore
+FAIL: docs/DESIGN-MAP.md is in git; it is written by scripts/maps.sh and must stay out of git (git rm -r --cached docs/DESIGN-MAP.md)
+FAIL: docs/DESIGN-MAP.md is not in .gitignore
+FAIL: scripts/mutations.tsv has no merge=union in .gitattributes
+FAIL: scripts/gate/portable.txt has no merge=union in .gitattributes
+FAIL: scripts/gate/mac.txt has no merge=union in .gitattributes
+FAIL: TODO.md has no merge=union in .gitattributes
+FAIL: docs/maintainability-map/mac-owed.md has no merge=union in .gitattributes
+FAIL: two branches each adding a line to the list files conflicted: TODO.md docs/maintainability-map/mac-owed.md scripts/gate/mac.txt scripts/gate/portable.txt scripts/mutations.tsv 
+FAIL: scripts/maps.sh is missing

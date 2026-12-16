@@ -1,7 +1,8 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
 command -v swift >/dev/null 2>&1 || exec scripts/skip-step.sh "core-package test: no swift, skipped"
-tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
+tmpdir=$(mktemp -d); scratch=$(mktemp -d); trap 'rm -rf "$tmpdir" "$scratch"' EXIT
+export AMR_CORE_SCRATCH=$scratch
 mkdir -p $tmpdir/Backroom
 mkdir -p $tmpdir/Backroom/Resources
 cp Package.swift $tmpdir/ && cp -R Backroom/Core $tmpdir/Backroom/ && cp -R Tests $tmpdir/ && cp Backroom/Resources/PlaceNames.tsv $tmpdir/Backroom/Resources/ || exit 1

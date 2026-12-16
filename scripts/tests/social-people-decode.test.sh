@@ -1,5 +1,6 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
+. scripts/tests/lib/needs-swiftc.sh
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 plus=$tmpdir/plus-safe.swift
 { echo "import Foundation"; sed -n '/^extension URLComponents {/,/^}/p' Backroom/Backend/Search/SearchProvider.swift; } > "$plus"

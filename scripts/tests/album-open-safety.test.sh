@@ -1,5 +1,6 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
+. scripts/tests/lib/needs-swiftc.sh
 app=Backroom
 grep -q "PagerPages.built(around: page, count: count)" $app/Views/Shared/SwipePager.swift || { print "SwipePager builds its pages from a page number it never checks against the page count"; exit 1 }
 grep -q "Song.rows(" $app/Views/Album/AlbumDetailView.swift || { print "the album list keys its rows on track ids that can repeat, which stops the app"; exit 1 }

@@ -1,5 +1,6 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
+. scripts/tests/lib/needs-swiftc.sh
 app_root=Backroom
 app=$app_root/App/BackroomApp.swift
 grep -q 'guard let raw = ProcessInfo.processInfo.environment\["AMR_STALLS"\] else { return }' $app && { print "the freeze watchdog runs only when AMR_STALLS is set"; exit 1 }

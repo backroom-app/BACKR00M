@@ -163,9 +163,8 @@ scripts/one-store.sh
 scripts/tests/one-store.test.sh
 scripts/one-design-file.sh
 scripts/tests/one-design-file.test.sh
-scripts/design-map.sh
+scripts/maps.sh
 scripts/tests/design-map.test.sh
-python3 scripts/code-map.py --check
 scripts/tests/code-map.test.sh
 scripts/toolbar-button-plain.sh
 scripts/tests/toolbar-button-plain.test.sh
@@ -451,4 +450,11 @@ scripts/tests/artist-about-link-accent.test.sh
 scripts/tests/import-sign-in-only.test.sh
 scripts/tests/module-reorder.test.sh
 scripts/tests/account-autofill.test.sh
+scripts/tests/generated-files.test.sh
+scripts/tests/needs-swiftc.test.sh
+scripts/tests/tdd-start.test.sh
+scripts/swift6-sil.sh
+scripts/tests/swift6-sil.test.sh
+python3 scripts/debug-choices.py
+scripts/tests/debug-choices.test.sh
 scripts/tests/create-sign-up.test.sh

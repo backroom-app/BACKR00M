@@ -29,6 +29,7 @@ done
 
 for doc in CLAUDE.md README.md PROJECT.md docs/ARCHITECTURE.md "$start"; do
   for ref in $( { if [ -n "$rev" ]; then git show "$rev:$doc"; else cat "$doc"; fi; } 2>/dev/null | grep -o -E '`[A-Za-z0-9_./-]+\.md`' | tr -d '`' | sort -u); do
+    git check-ignore -q --no-index -- "$ref" 2>/dev/null && continue
     case "$ref" in */*) cand="$ref";; *) cand="$ref"; [ -n "$(git ls-files $rev -- "$ref" 2>/dev/null)" ] || cand="docs/$ref";; esac
     if [ -z "$rev" ]; then [ -e "$cand" ] || [ -e "$ref" ] || { echo "notes-check: $doc points to $ref, which does not exist; drop or fix the reference"; fail=1; }
     else git cat-file -e "$rev:$ref" 2>/dev/null || git cat-file -e "$rev:$cand" 2>/dev/null || { echo "notes-check: $doc points to $ref, which does not exist; drop or fix the reference"; fail=1; }; fi
