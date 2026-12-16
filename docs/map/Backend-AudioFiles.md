@@ -165,7 +165,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:57`
 - PlaybackBarRow: `Views/NowPlaying/NowPlayingProgressBars.swift:181`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:31`
-- PopupBarProgressSink: `Views/NowPlaying/PopupBar.swift:129`
+- PopupBarProgressSink: `Views/NowPlaying/PopupBar.swift:145`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:275`
 - ScrobbleItem: `Core/Models/MusicModels.swift:186`
 - SilenceScans.Saved: `Backend/AudioFiles/SilenceScans.swift:8`
@@ -226,7 +226,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateFinder.Copy: `Core/Duplicates/DuplicateFinder.swift:6`
 - DuplicateLibrary.Info: `Backend/Duplicates/DuplicateLibrary.swift:11`
 
-### keep (8 types)
+### keep (9 types)
 
 - Covers: `Backend/Artwork/Covers.swift:184`, `Backend/Artwork/Covers.swift:192`
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:42`
@@ -234,6 +234,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
 - Lantern: `Backend/Support/Lantern+Device.swift:161`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:164`
+- QueueScrollAnchor: `Core/Playback/QueueScrollAnchor.swift:4`
 - SilenceScans: `Backend/AudioFiles/SilenceScans.swift:45`
 - TrackerLinks: `Backend/Tracker/TrackerLinks.swift:26`
 

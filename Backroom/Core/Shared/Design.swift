@@ -63,6 +63,7 @@ enum Design {
     }
 
     enum Album {
+        static let listBottomRoom: CGFloat = 160
         static let actionCircle: CGFloat = 48
         static let actionCircleGlyph: CGFloat = 19
         static let actionPillFont: CGFloat = 17.3
@@ -252,10 +253,10 @@ enum Design {
 
     enum Map {
         static let barCorner: CGFloat = 26
-        static let barHandle: CGFloat = 28
-        static let barHandleGrip: CGFloat = 14
+        static let barKnobRestShare: CGFloat = 267.3 / 278.6667
+        static let barKnobSlot: CGFloat = 17.3333
+        static let barMarkRow: CGFloat = 16
         static let barMarkHeight: CGFloat = 6
-        static let barTrackHeight: CGFloat = 4
         static let bubbleArt: CGFloat = 56
         static let bubbleArrow: CGFloat = 8
         static let lineWidth: CGFloat = 5
@@ -270,6 +271,7 @@ enum Design {
         static let airplayFont: CGFloat = 20.3
         static let artistRowHeight: CGFloat = 22.377
         static let artSlotSide: CGFloat = 249.33
+        static let artPlayingSide: CGFloat = 342
         static let artTop: CGFloat = 68.33
         static let audioSpecsHeight: CGFloat = 480
         static let audioSpecsWidth: CGFloat = 350

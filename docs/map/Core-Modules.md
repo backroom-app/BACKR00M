@@ -258,7 +258,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Locked: `Backend/Work/Locked.swift:14`
 - ModuleMoves: `Core/Modules/ModuleMoves.swift:40`
 - NowPlayingHost: `Views/NowPlaying/NowPlayingHost.swift:19`
-- PlayOrigin: `Backend/Playback/StartPlayback.swift:71`
+- PlayOrigin: `Backend/Playback/StartPlayback.swift:72`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:25`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:97`
 - ScreenFacts: `Debug/ScreenFacts+Current.swift:6`
@@ -298,7 +298,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleRedirects: `Backend/Modules/ModuleEngine.swift:802`
 - ModuleReview.Previous: `Core/Modules/ModuleReview.swift:6`
 
-### install (7 types)
+### install (8 types)
 
 - DefaultModules: `Core/Modules/DefaultModules.swift:37`
 - DefaultModules.Plan: `Core/Modules/DefaultModules.swift:10`
@@ -306,9 +306,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIMiniSwipe: `Views/MCUIHost/MCUIMount.swift:126`
 - MiniBarLoading: `Views/NowPlaying/PopupBar.swift:68`
 - MiniBarMenu: `Views/NowPlaying/PlaybackMenuContent.swift:270`
+- MiniBarSlide: `Views/NowPlaying/PopupBar.swift:86`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:212`
 
-### keep (8 types)
+### keep (9 types)
 
 - Covers: `Backend/Artwork/Covers.swift:184`, `Backend/Artwork/Covers.swift:192`
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:42`
@@ -316,6 +317,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
 - Lantern: `Backend/Support/Lantern+Device.swift:161`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:164`
+- QueueScrollAnchor: `Core/Playback/QueueScrollAnchor.swift:4`
 - SilenceScans: `Backend/AudioFiles/SilenceScans.swift:45`
 - TrackerLinks: `Backend/Tracker/TrackerLinks.swift:26`
 
@@ -331,11 +333,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:129`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:16`
 
-### link (12 types)
+### link (13 types)
 
 - BackroomCodeCard: `Views/Social/SocialProfileCode.swift:31`
 - BackroomCodeSheetBody: `Views/Social/SocialProfileCode.swift:98`
 - CommentsService: `Backend/Comments/CommentsService.swift:34`
+- DownloadLanes: `Core/Downloads/DownloadLanes.swift:6`
 - LegalDoc: `Views/Settings/LegalView.swift:18`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:151`
 - Palette: `Views/Shared/Theme.swift:5`
@@ -385,7 +388,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### of (20 types)
 
 - ArtistAlbumGroup: `Views/Library/LocalArtistCatalogView.swift:19`
-- AuthProblem: `Core/Create/AccountForm.swift:24`
+- AuthReason: `Core/Create/AuthReason.swift:39`
 - BoxRowPlace: `Views/Shared/ArtworkView.swift:6`
 - CommentMatch: `Core/Comments/CommentMatch.swift:28`
 - CommentSource: `Core/Comments/CommentWire.swift:14`
@@ -415,12 +418,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryLists: `Core/Library/LibraryLists.swift:45`
 - ModuleRank: `Core/Modules/ModuleRank.swift:11`
 
-### plan (6 types)
+### plan (7 types)
 
 - CleanMapJoin: `Core/Clean/CleanPlan.swift:37`
 - CleanPlanner: `Core/Clean/CleanPlan.swift:47`
 - CleanPrune: `Core/Clean/CleanPlan.swift:151`
 - DefaultModules: `Core/Modules/DefaultModules.swift:43`
+- DeluxeFold: `Core/Albums/DeluxeFold.swift:10`
 - ScanDiff: `Core/Library/ScanDiff.swift:15`
 - WeeklyRecapNotice: `Core/Stats/WeeklyRecapNotice.swift:16`
 

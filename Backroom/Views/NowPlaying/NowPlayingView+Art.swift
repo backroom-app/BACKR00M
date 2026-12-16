@@ -61,7 +61,8 @@ extension NowPlayingView {
                     .background(Color.black)
                     .picture(Design.NowPlaying.artSlotSide)
             } else if let artworkURL {
-                ArtworkView(url: artworkURL, size: Design.NowPlaying.artSlotSide, dimmed: artworkDimmed)
+                ArtworkView(url: artworkURL, size: Design.NowPlaying.artSlotSide, dimmed: artworkDimmed,
+                            drawnSide: Design.NowPlaying.artPlayingSide)
                     // The catalog's animated cover for the playing track's exact album
                     // (title + artist must match; fetched on first sight, then saved).
                     .animatedCover(album: tallCoverURL == nil && modSettings.animatedCovers ? currentTrack?.albumTitle : nil,
@@ -77,12 +78,15 @@ extension NowPlayingView {
                                    paused: transition.interactiveDragActive || coversAtRestClosed,
                                    nowPlaying: true,
                                    storeID: currentTrack?.appleStoreID)
+                    .id(PictureAddress.identity(artworkURL))
+                    .transition(.dissolve(reduceMotion: reduceMotion))
             } else {
                 // Neutral placeholder via the shared view (nil URL) — a
                 // single call, no inference load, never the debug asset.
                 ArtworkView(url: nil, size: Design.NowPlaying.artSlotSide)
             }
         }
+        .animation(.dissolve, value: PictureAddress.identity(artworkURL))
     }
 
     /// Native morph: the full layout's art slot at the art's VISUAL size (342 playing,

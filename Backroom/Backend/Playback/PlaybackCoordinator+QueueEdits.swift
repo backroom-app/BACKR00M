@@ -77,6 +77,39 @@ extension PlaybackCoordinator {
         persistSession()
     }
 
+    func addFromSwipe(_ items: [MediaItem]) {
+        let items = AlbumFactsStore.resolved(items)
+        guard !items.isEmpty else { return }
+        switch swipeChain.step(currentID: currentTrack?.id, position: queuePosition,
+                               queueCount: queue.count, adding: items.count) {
+        case .hold:
+            hold(items)
+        case .insert(let at):
+            queue.insert(contentsOf: items, at: min(at, queue.count))
+            cancelOverlap()
+            schedulePreload()
+            persistSession()
+        }
+    }
+
+    private func hold(_ items: [MediaItem]) {
+        if avPlayer != nil { reset() }
+        cancelOverlap()
+        queue = items
+        queuePosition = 0
+        currentTrack = items[0]
+        currentTrackMissing = false
+        isPlaying = false
+        pausedByUser = true
+        clock.time = 0
+        duration = items[0].duration ?? 0
+        listen = ListenClock()
+        wireRemoteCommandsIfNeeded()
+        republishNowPlaying()
+        schedulePreload()
+        persistSession()
+    }
+
     func moveUpNext(from sourceIndex: Int, to destIndex: Int) {
         let nextStart = queuePosition + 1
         let a = nextStart + sourceIndex

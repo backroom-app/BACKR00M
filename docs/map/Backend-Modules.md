@@ -391,11 +391,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - Debounce: `Core/Work/Debounce.swift:31`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:98`
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:241`
-- LibraryImporter: `Backend/Import/LibraryImporter.swift:76`
+- LibraryImporter: `Backend/Import/LibraryImporter.swift:77`
 - LyricVideoRenderer.CancellationHandle: `Backend/Artwork/LyricVideoRenderer.swift:700`
 - LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:468`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:208`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:630`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:639`
 
 ### capabilities (2 types)
 
@@ -423,7 +423,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:57`
 - PlaybackBarRow: `Views/NowPlaying/NowPlayingProgressBars.swift:181`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:31`
-- PopupBarProgressSink: `Views/NowPlaying/PopupBar.swift:129`
+- PopupBarProgressSink: `Views/NowPlaying/PopupBar.swift:145`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:275`
 - ScrobbleItem: `Core/Models/MusicModels.swift:186`
 - SilenceScans.Saved: `Backend/AudioFiles/SilenceScans.swift:8`
@@ -463,7 +463,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### hits (5 types)
 
-- CacheRow: `Backend/Support/WorkActivity.swift:215`
+- CacheRow: `Backend/Support/WorkActivity.swift:167`
 - LibrarySearch: `Backend/Library/LocalSearchIndex.swift:89`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:43`
 - ModuleSearchSection: `Backend/Modules/ModuleSearchFanout.swift:8`
@@ -505,7 +505,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleRegistry.PendingModule: `Backend/Modules/ModuleRegistry.swift:60`
 - SocialProfileHeader: `Views/Social/SocialProfile.swift:60`
 
-### install (7 types)
+### install (8 types)
 
 - DefaultModules: `Core/Modules/DefaultModules.swift:37`
 - DefaultModules.Plan: `Core/Modules/DefaultModules.swift:10`
@@ -513,6 +513,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIMiniSwipe: `Views/MCUIHost/MCUIMount.swift:126`
 - MiniBarLoading: `Views/NowPlaying/PopupBar.swift:68`
 - MiniBarMenu: `Views/NowPlaying/PlaybackMenuContent.swift:270`
+- MiniBarSlide: `Views/NowPlaying/PopupBar.swift:86`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:212`
 
 ### isBusy (3 types)
@@ -529,9 +530,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SelectionMark: `Views/Trackers/ArtistCatalogView.swift:778`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:5`
 
-### kind (23 types)
+### kind (24 types)
 
-- ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
+- ActivityItem.Key: `Core/Support/ActivityItem.swift:28`
 - AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
 - AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:83`
 - ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:12`
@@ -553,6 +554,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchSwipeModel: `Core/Search/SearchSwipeModel.swift:10`
 - SessionOrigin: `Core/History/ListeningSession.swift:6`
 - StatsGraphView: `Views/Stats/StatsGraph.swift:9`
+- TrackJumpPage: `Views/NowPlaying/TrackDestination.swift:84`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:74`
 
 ### listed (3 types)
@@ -568,9 +570,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleSearchSection: `Backend/Modules/ModuleSearchFanout.swift:6`
 - ModuleStreamLinks.Source: `Core/Modules/ModuleMoves.swift:144`
 
-### move (6 types)
+### move (7 types)
 
 - AlbumOrder.Slots: `Core/Library/AlbumOrder.swift:232`
+- ArtToy: `Core/Album/ArtToy.swift:42`
 - ArtistSectionStore: `Views/Artist/ArtistShelves.swift:12`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:58`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:62`
@@ -595,13 +598,14 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### quality (4 types)
 
-- Album: `Backend/Models/Models.swift:93`
+- Album: `Backend/Models/Models.swift:94`
 - DuplicateLibrary.Info: `Backend/Duplicates/DuplicateLibrary.swift:9`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:731`
 - QualityPopover: `Views/Album/AlbumDetailPieces.swift:169`
 
-### reason (4 types)
+### reason (5 types)
 
+- CreateService.APIError: `Backend/Create/CreateService.swift:42`
 - ModuleRegistry.FailedModule: `Backend/Modules/ModuleRegistry.swift:37`
 - PlaybackCoordinator.PlaybackError: `Backend/Playback/PlaybackCoordinator.swift:16`
 - SocialReport: `Core/Models/SocialReport.swift:20`
@@ -643,7 +647,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkStore.ArtworkCandidate: `Backend/Artwork/ArtworkStore.swift:20`
 - ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:399`
 - ArtworkStore.CoverHolders: `Backend/Artwork/ArtworkStore.swift:473`
-- CacheBook: `Backend/Support/WorkActivity.swift:233`
+- CacheBook: `Backend/Support/WorkActivity.swift:185`
 - CatalogMerge.Merged: `Backend/Search/CatalogMerge.swift:5`
 - CatalogRegroup: `Views/Trackers/ArtistCatalogRegroup.swift:34`
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:14`
@@ -656,7 +660,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SchoolFinder: `Views/Social/SocialSchoolSearch.swift:7`
 - SchoolSearch: `Core/Models/SchoolSearch.swift:23`
 - SearchService: `Backend/Search/SearchService.swift:28`
-- Song: `Backend/Models/Models.swift:66`
+- Song: `Backend/Models/Models.swift:67`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:41`
 - TrackNavMenuRows: `Views/MCUIHost/BackroomAccessories.swift:5`
 
@@ -687,10 +691,10 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### tracks (21 types)
 
-- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:651`
+- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:667`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
-- CreateService: `Backend/Create/CreateService.swift:539`
+- CreateService: `Backend/Create/CreateService.swift:554`
 - CreateService.Drop: `Backend/Create/CreateService.swift:22`
 - DeezerProfile: `Core/Import/ImportBatch.swift:64`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:20`
@@ -699,7 +703,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:10`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:25`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:400`
-- OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:249`
+- OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:274`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
 - SearchService: `Backend/Search/SearchService.swift:366`
 - SearchView.LyricIndex: `Views/Search/SearchView+Lyrics.swift:13`

@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Artwork`: 12 files, 34 types, 218 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Artwork (23), Backend-Work (12), Core-Shared (11), Backend-Library (8), Core-Models (7), Backend-Playback (5), Core-Support (5), Backend-Modules (4), Backend-Search (4), Backend-Settings (3), Backend-Store (3), Backend-Support (3), Backend-SavedData (2), Core-Library (2), Debug (2), Backend-Lyrics (1), Backend-State (1), Core-Tracker (1), Views-Shared (1).
+Uses types from: Core-Artwork (23), Backend-Work (12), Core-Shared (11), Backend-Library (8), Core-Models (7), Core-Support (6), Backend-Playback (5), Backend-Modules (4), Backend-Search (4), Backend-Settings (3), Backend-Store (3), Backend-SavedData (2), Backend-Support (2), Core-Library (2), Debug (2), Backend-Lyrics (1), Backend-State (1), Core-Tracker (1), Views-Shared (1).
 
 Its types are used from: Backend-Library (8), Views-Album (8), Views-NowPlaying (6), Backend-Search (5), Backend-Playback (4), Views-Shared (4), Views-Artist (3), App (2), Backend-State (2), Views-Library (2), Views-Settings (2), Backend-Create (1), Backend-History (1), Backend-Lyrics (1), Backend-Modules (1), Views-MCUIHost (1), Views-QueueTab (1), Views-Social (1), Vitrine (1).
 
@@ -244,7 +244,7 @@ Uses: AnimatedArtworkService, ArtworkDiary, DatabaseStore, LyricLine, LyricVideo
 
 ### CoverPicture (struct)
 
-Declared: `Backend/Artwork/Covers.swift:5`; extended: `Views/Shared/ArtworkView.swift:390`
+Declared: `Backend/Artwork/Covers.swift:5`; extended: `Views/Shared/ArtworkView.swift:393`
 
 Used by 2 files: `Views/Album/AlbumBackdrop.swift` 2, `Views/Artist/OnlineArtistView.swift` 1
 
@@ -254,8 +254,8 @@ Uses: AnimatedArtworkService, ArtworkBlank, ArtworkCache, ArtworkDiary, ArtworkL
 - `init?(_ payload: ImagePayload?)` (Backend/Artwork/Covers.swift:8)
 - `init(made object: AnyObject, cost: Int)` (Backend/Artwork/Covers.swift:13)
 - `var made: AnyObject` (Backend/Artwork/Covers.swift:17)
-- `var uiImage: UIImage?` (Views/Shared/ArtworkView.swift:391)
-- `init?(drawn image: UIImage?)` (Views/Shared/ArtworkView.swift:393)
+- `var uiImage: UIImage?` (Views/Shared/ArtworkView.swift:394)
+- `init?(drawn image: UIImage?)` (Views/Shared/ArtworkView.swift:396)
 
 ### Covers (enum)
 
@@ -627,11 +627,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - Debounce: `Core/Work/Debounce.swift:31`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:98`
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:241`
-- LibraryImporter: `Backend/Import/LibraryImporter.swift:76`
+- LibraryImporter: `Backend/Import/LibraryImporter.swift:77`
 - LyricVideoRenderer.CancellationHandle: `Backend/Artwork/LyricVideoRenderer.swift:700`
 - LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:468`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:208`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:630`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:639`
 
 ### candidates (3 types)
 
@@ -661,7 +661,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Locked: `Backend/Work/Locked.swift:14`
 - ModuleMoves: `Core/Modules/ModuleMoves.swift:40`
 - NowPlayingHost: `Views/NowPlaying/NowPlayingHost.swift:19`
-- PlayOrigin: `Backend/Playback/StartPlayback.swift:71`
+- PlayOrigin: `Backend/Playback/StartPlayback.swift:72`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:25`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:97`
 - ScreenFacts: `Debug/ScreenFacts+Current.swift:6`
@@ -724,14 +724,16 @@ Names declared here that other types declare too. Check whether one of them alre
 - SilenceScans: `Backend/AudioFiles/SilenceScans.swift:53`
 - TrackerLinks: `Backend/Tracker/TrackerLinks.swift:31`
 
-### held (3 types)
+### held (4 types)
 
+- ArtToy: `Core/Album/ArtToy.swift:10`
 - ArtworkStore.CoverHolders: `Backend/Artwork/ArtworkStore.swift:477`
 - PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:93`
 - ReorderLock: `Views/Library/LibraryAlbumOrdering.swift:49`
 
-### hold (2 types)
+### hold (3 types)
 
+- ArtToy: `Core/Album/ArtToy.swift:32`
 - ArtworkStore: `Backend/Artwork/ArtworkStore.swift:107`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:23`
 
@@ -771,7 +773,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricVideoRenderer.Background: `Backend/Artwork/LyricVideoRenderer.swift:16`
 - TourController: `Views/Onboarding/Tour.swift:106`
 
-### keep (8 types)
+### keep (9 types)
 
 - Covers: `Backend/Artwork/Covers.swift:184`, `Backend/Artwork/Covers.swift:192`
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:42`
@@ -779,6 +781,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
 - Lantern: `Backend/Support/Lantern+Device.swift:161`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:164`
+- QueueScrollAnchor: `Core/Playback/QueueScrollAnchor.swift:4`
 - SilenceScans: `Backend/AudioFiles/SilenceScans.swift:45`
 - TrackerLinks: `Backend/Tracker/TrackerLinks.swift:26`
 
@@ -841,7 +844,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### note (8 types)
 
-- Activity: `Backend/Support/WorkActivity.swift:136`
+- Activity: `Backend/Support/WorkActivity.swift:88`
 - ArtworkDiary: `Backend/Artwork/ArtworkCache.swift:111`
 - DescriptionSource: `Core/Search/DescriptionSource.swift:23`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:60`
@@ -878,7 +881,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentOutbox: `Core/Comments/CommentWire.swift:274`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:46`
 - LyricsService: `Backend/Lyrics/LyricsService.swift:40`
-- SignUpReply: `Core/Create/AccountForm.swift:141`
+- SignUpReply: `Core/Create/AccountForm.swift:52`
 
 ### pastedCover (3 types)
 
@@ -890,7 +893,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CoverPicture: `Backend/Artwork/Covers.swift:6`
 - ImageResult: `Backend/Artwork/ImageStore.swift:80`
-- PastRecapRow: `Backend/Create/CreateService.swift:962`
+- PastRecapRow: `Backend/Create/CreateService.swift:977`
 
 ### pixels (5 types)
 
@@ -898,7 +901,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:10`
 - Covers: `Backend/Artwork/Covers.swift:39`
 - ImageKey: `Backend/Artwork/ImageStore.swift:42`
-- PictureAddress: `Core/Artwork/PictureAddress.swift:17`
+- PictureAddress: `Core/Artwork/PictureAddress.swift:19`
 
 ### prefetch (4 types)
 
@@ -929,7 +932,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:39`
 - CommentMatchMemory: `Core/Comments/CommentMatch.swift:66`
-- CreateService: `Backend/Create/CreateService.swift:267`
+- CreateService: `Backend/Create/CreateService.swift:282`
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:128`
 - Lantern: `Backend/Support/Lantern+Device.swift:209`
 - LibraryWriter: `Backend/State/LibraryState.swift:40`
@@ -974,7 +977,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkStore.ArtworkCandidate: `Backend/Artwork/ArtworkStore.swift:20`
 - ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:399`
 - ArtworkStore.CoverHolders: `Backend/Artwork/ArtworkStore.swift:473`
-- CacheBook: `Backend/Support/WorkActivity.swift:233`
+- CacheBook: `Backend/Support/WorkActivity.swift:185`
 - CatalogMerge.Merged: `Backend/Search/CatalogMerge.swift:5`
 - CatalogRegroup: `Views/Trackers/ArtistCatalogRegroup.swift:34`
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:14`
@@ -987,14 +990,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - SchoolFinder: `Views/Social/SocialSchoolSearch.swift:7`
 - SchoolSearch: `Core/Models/SchoolSearch.swift:23`
 - SearchService: `Backend/Search/SearchService.swift:28`
-- Song: `Backend/Models/Models.swift:66`
+- Song: `Backend/Models/Models.swift:67`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:41`
 - TrackNavMenuRows: `Views/MCUIHost/BackroomAccessories.swift:5`
 
 ### running (3 types)
 
-- Activity.Snapshot: `Backend/Support/WorkActivity.swift:69`
-- ActivityFeed: `Backend/Support/WorkActivity.swift:243`
+- Activity.Snapshot: `Backend/Support/WorkActivity.swift:21`
+- ActivityFeed: `Backend/Support/WorkActivity.swift:195`
 - ImageStore: `Backend/Artwork/ImageStore.swift:187`
 
 ### segment (2 types)
@@ -1045,7 +1048,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### subject (6 types)
 
-- ActivityItem.Key: `Backend/Support/WorkActivity.swift:31`
+- ActivityItem.Key: `Core/Support/ActivityItem.swift:30`
 - ImageSource: `Backend/Artwork/ImageStore.swift:22`
 - InboxEvent: `Core/Models/InboxGroups.swift:10`
 - InboxGroup: `Core/Models/InboxGroups.swift:17`

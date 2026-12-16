@@ -124,9 +124,9 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### detail (13 types)
 
-- ActivityItem: `Backend/Support/WorkActivity.swift:35`
-- ActivityRow: `Backend/Support/WorkActivity.swift:206`
-- ActivityScan: `Backend/Support/WorkActivity.swift:61`
+- ActivityItem: `Core/Support/ActivityItem.swift:34`
+- ActivityRow: `Backend/Support/WorkActivity.swift:158`
+- ActivityScan: `Backend/Support/WorkActivity.swift:13`
 - AlbumQuality.Row: `Backend/Albums/AlbumQuality.swift:7`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:9`
 - HistorySongLine: `Views/History/HistorySongSection.swift:5`

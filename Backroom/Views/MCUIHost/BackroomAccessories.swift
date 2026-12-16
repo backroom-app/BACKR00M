@@ -8,13 +8,13 @@ enum TrackNavMenuRows {
         if let album = track.albumTitle, !album.isEmpty {
             rows.append(UIAction(title: "Go to Album", subtitle: album,
                                  image: UIImage.icon(systemName: albumSymbol) ?? UIImage.icon(systemName: "square.stack")) { _ in
-                Task { LibraryJump.shared.open(await TrackDestination.album(for: track)) }
+                LibraryJump.shared.open(TrackDestination.album(for: track))
             })
         }
         rows.append(UIAction(title: "Go to Artist", subtitle: track.artistName,
                              image: UIImage.icon(systemName: "microphone.dynamic.on.stand")
                                 ?? UIImage.icon(systemName: "music.mic")) { _ in
-            Task { LibraryJump.shared.open(await TrackDestination.artist(for: track)) }
+            LibraryJump.shared.open(TrackDestination.artist(for: track))
         })
         return rows
     }

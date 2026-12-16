@@ -109,6 +109,8 @@ extension AlbumDetailView {
         // with the cover's left/right edges already exact at 68.00/321.67.
         // The title's top pad hands the 6.67 back so nothing below moves.
         .contentMargins(.top, Design.Album.albumScrollContentTop, for: .scrollContent)
+        .contentMargins(.bottom, Design.Album.listBottomRoom, for: .scrollContent)
+        .ignoresSafeArea(.container, edges: .bottom)
         .task(id: "\(album.title)|\(album.artists)|\(modSettings.animatedCovers)|\(isPlaylist)") { await loadTallCover() }
         .task(id: "\(album.title)|\(album.artists)|\(isPlaylist)") {
             wikiNote = isPlaylist ? nil : await DescriptionLookup.album(title: album.title, artist: album.artists)

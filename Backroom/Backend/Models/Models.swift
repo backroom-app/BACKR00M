@@ -60,6 +60,7 @@ struct Song: Identifiable, Hashable {
     /// and counts the album as downloaded in the header.
     var isOffline: Bool = false
     var coverInRow: Bool = false
+    var deluxeExtra: Bool = false
     var rowID: String? = nil
     var item: MediaItem? = nil
 
@@ -143,7 +144,9 @@ struct AlbumSection: Identifiable {
     /// - Unnumbered songs form their own LAST section, headered "Unsorted",
     ///   but only alongside numbered songs; an all-unnumbered album is a
     ///   flat, headerless list.
-    static func groups(of songs: [Song]) -> [AlbumSection] {
+    static func groups(of all: [Song]) -> [AlbumSection] {
+        let songs = all.filter { !$0.deluxeExtra }
+        let deluxe = all.filter(\.deluxeExtra)
         let numbered = songs.filter { !$0.unnumbered }
         let unnumbered = songs.filter { $0.unnumbered }
         var groups: [AlbumSection] = []
@@ -174,6 +177,9 @@ struct AlbumSection: Identifiable {
                 groups.append(AlbumSection(id: "unsorted", header: "Unsorted",
                                            songs: unnumbered))
             }
+        }
+        if !deluxe.isEmpty {
+            groups.append(AlbumSection(id: "deluxe", header: "Deluxe", songs: deluxe))
         }
         return groups
     }

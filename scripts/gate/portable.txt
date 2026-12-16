@@ -273,6 +273,7 @@ scripts/tests/sheet-fit-settles.test.sh
 scripts/tests/new-playlist-one-sheet.test.sh
 scripts/tests/favorites-pinned-playlist.test.sh
 scripts/tests/song-list-page.test.sh
+scripts/tests/header-art-toy.test.sh
 python3 scripts/menu-icons.py
 scripts/tests/menu-icons.test.sh
 scripts/tests/legal-text.test.sh
@@ -303,6 +304,7 @@ scripts/tests/album-dock-flight.test.sh
 scripts/tests/album-open-safety.test.sh
 scripts/tests/album-shelf.test.sh
 scripts/tests/album-description-see-through.test.sh
+scripts/tests/album-steady-insets.test.sh
 scripts/tests/video-row-number.test.sh
 scripts/tests/album-dock-morph.test.sh
 scripts/tip-anchor-one-path.sh
@@ -359,6 +361,7 @@ scripts/tests/play-tap.test.sh
 scripts/one-start-path.sh
 scripts/tests/one-start-path.test.sh
 scripts/tests/song-loading.test.sh
+scripts/tests/queue-now-downloads.test.sh
 scripts/tests/history-only-song.test.sh
 scripts/tests/scrub-snap.test.sh
 scripts/tests/artist-song-source.test.sh

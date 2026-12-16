@@ -90,13 +90,18 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistChangeInput: `Core/History/HistoryModels.swift:141`
 - PlaylistEdit: `Core/Library/PlaylistBook.swift:6`
 
+### fold (2 types)
+
+- AlbumVersions: `Backend/Albums/AlbumVersions.swift:121`
+- LyricMatch: `Core/Lyrics/LyricMatch.swift:4`
+
 ### matches (5 types)
 
 - ArtistCredit: `Core/Search/ArtistCredit.swift:28`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:181`
 - LibraryTwin: `Core/Search/CatalogIdentity.swift:220`
 - LyricSearchIndex: `Core/Lyrics/LyricMatch.swift:31`
-- SettingsSearch: `Views/Settings/BackendSettingsView.swift:541`
+- SettingsSearch: `Views/Settings/BackendSettingsView.swift:542`
 
 ### parse (7 types)
 
@@ -113,10 +118,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:56`
 - BottomStack: `Core/Shared/BottomStack.swift:51`
 - CommentVersionShelf: `Core/Comments/CommentVersions.swift:88`
-- LoadingSong: `Core/Playback/PlaybackRules.swift:111`
+- LoadingSong: `Core/Playback/PlaybackRules.swift:122`
 - LyricReload: `Core/Lyrics/LyricReload.swift:31`
 - OfflineCopyHint: `Core/Playback/OfflineCopyHint.swift:4`
-- SongLoading: `Backend/Playback/StartPlayback.swift:104`
+- SongLoading: `Backend/Playback/StartPlayback.swift:105`
 
 ### symbol (4 types)
 

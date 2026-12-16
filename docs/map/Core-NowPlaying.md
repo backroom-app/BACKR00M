@@ -1,17 +1,19 @@
 # Core-NowPlaying
 
-Folder `Backroom/Core/NowPlaying`: 5 files, 6 types, 18 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/NowPlaying`: 7 files, 9 types, 21 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Shared (3), Core-Search (1).
 
-Its types are used from: Views-NowPlaying (6).
+Its types are used from: Views-NowPlaying (8).
 
 ## Files
 
 - `Core/NowPlaying/NowPlayingPlacement.swift`: NowPlayingPlacement
 - `Core/NowPlaying/ScrubSnap.swift`: ScrubSnap, ScrubSnap.Step
+- `Core/NowPlaying/SkipSwipeZone.swift`: SkipSwipeZone
 - `Core/NowPlaying/SongSwipeBar.swift`: SongSwipeBar
 - `Core/NowPlaying/TallCoverKey.swift`: TallCoverKey
+- `Core/NowPlaying/TrackJump.swift`: TrackJump, TrackJump.Step
 - `Core/NowPlaying/WaveformBars.swift`: WaveformBars
 
 ## Types
@@ -50,6 +52,14 @@ Used by: not traced (another type has the same name).
 - `let value: Double` (Core/NowPlaying/ScrubSnap.swift:5)
 - `let buzz: Bool` (Core/NowPlaying/ScrubSnap.swift:6)
 
+### SkipSwipeZone (enum)
+
+Declared: `Core/NowPlaying/SkipSwipeZone.swift:3`
+
+Used by 1 files: `Views/NowPlaying/LNPopupSkipInstaller.swift` 1
+
+- `static func leavesToScrubber(windowY: CGFloat, scrubberTop: CGFloat?) -> Bool` (Core/NowPlaying/SkipSwipeZone.swift:4)
+
 ### SongSwipeBar (enum)
 
 Declared: `Core/NowPlaying/SongSwipeBar.swift:3`
@@ -70,6 +80,23 @@ Used by 1 files: `Views/NowPlaying/NowPlayingView.swift` 1
 Uses: CatalogMerge
 
 - `static func of(album: String?, artist: String, disc: Int, animated: Bool) -> String` (Core/NowPlaying/TallCoverKey.swift:4)
+
+### TrackJump (enum)
+
+Declared: `Core/NowPlaying/TrackJump.swift:3`
+
+Used by 1 files: `Views/NowPlaying/TrackDestination.swift` 2
+
+- `static func album(inLibrary: Bool, storeID: String?) -> Step` (Core/NowPlaying/TrackJump.swift:11)
+- `static func artist(inLibrary: Bool, storeID: String?, name: String) -> Step` (Core/NowPlaying/TrackJump.swift:16)
+
+### TrackJump.Step (enum)
+
+Declared: `Core/NowPlaying/TrackJump.swift:4`
+
+Used by: not traced (another type has the same name).
+
+Cases: library, openThenLookUp, byName, nothing
 
 ### WaveformBars (enum)
 
@@ -93,7 +120,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumPageRetirement: `Views/Album/AlbumPageHost.swift:33`
 - CleanRun: `Core/Clean/CleanRun.swift:118`
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:9`
-- LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:84`
+- LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:87`
 - LyricLockScreenService: `Backend/Lyrics/LyricLockScreenService.swift:20`
 - MusicVideoScreen: `Views/NowPlaying/MusicVideoScreen.swift:22`
 - PageTitleSwipe: `Views/Shared/SwipePager.swift:417`
@@ -114,7 +141,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### of (20 types)
 
 - ArtistAlbumGroup: `Views/Library/LocalArtistCatalogView.swift:19`
-- AuthProblem: `Core/Create/AccountForm.swift:24`
+- AuthReason: `Core/Create/AuthReason.swift:39`
 - BoxRowPlace: `Views/Shared/ArtworkView.swift:6`
 - CommentMatch: `Core/Comments/CommentMatch.swift:28`
 - CommentSource: `Core/Comments/CommentWire.swift:14`

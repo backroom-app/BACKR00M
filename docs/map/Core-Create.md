@@ -1,14 +1,15 @@
 # Core-Create
 
-Folder `Backroom/Core/Create`: 6 files, 15 types, 55 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Create`: 7 files, 13 types, 52 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (3), Core-Import (2), Core-Models (1), Core-Search (1).
+Uses types from: Core-Import (2), Core-Shared (2), Core-Models (1), Core-Search (1).
 
-Its types are used from: Views-Create (9), Backend-Create (4), Debug (1), Views-Shared (1), Views-Social (1).
+Its types are used from: Views-Create (7), Backend-Create (3), Debug (1), Views-Shared (1), Views-Social (1).
 
 ## Files
 
-- `Core/Create/AccountForm.swift`: AccountEmail, AccountField, AccountFlow, AccountMode, AuthProblem, PasswordRule, PasswordRule.State, SignUpReply
+- `Core/Create/AccountForm.swift`: AccountEmail, AccountField, AccountFlow, PasswordRule (extension), SignUpReply
+- `Core/Create/AuthReason.swift`: AuthReason, PasswordRule
 - `Core/Create/BackroomLink.swift`: BackroomLink
 - `Core/Create/DropUpload.swift`: DropUpload
 - `Core/Create/EmailCode.swift`: EmailCode
@@ -19,61 +20,48 @@ Its types are used from: Views-Create (9), Backend-Create (4), Debug (1), Views-
 
 ### AccountEmail (enum)
 
-Declared: `Core/Create/AccountForm.swift:101`
+Declared: `Core/Create/AccountForm.swift:12`
 
 Used by 1 files: `Views/Create/CreateView.swift` 4
 
-Uses: AccountField, AccountFlow, AccountMode, AuthProblem, Notice, PasswordRule, SignUpReply
+Uses: AccountField, AccountFlow, PasswordRule, SignUpReply
 
-- `static func plain(_ text: String) -> String` (Core/Create/AccountForm.swift:102)
-- `static func looksValid(_ text: String) -> Bool` (Core/Create/AccountForm.swift:106)
+- `static func plain(_ text: String) -> String` (Core/Create/AccountForm.swift:13)
+- `static func looksValid(_ text: String) -> Bool` (Core/Create/AccountForm.swift:17)
 
 ### AccountField (enum)
 
-Declared: `Core/Create/AccountForm.swift:115`
+Declared: `Core/Create/AccountForm.swift:26`
 
 Used by 1 files: `Views/Create/CreateView.swift` 2
 
-Uses: AccountEmail, AccountFlow, AccountMode, AuthProblem, Notice, PasswordRule, SignUpReply
+Uses: AccountEmail, AccountFlow, PasswordRule, SignUpReply
 
 Cases: email, password
 
 ### AccountFlow (enum)
 
-Declared: `Core/Create/AccountForm.swift:119`
+Declared: `Core/Create/AccountForm.swift:30`
 
 Used by 1 files: `Views/Create/CreateView.swift` 2
 
-Uses: AccountEmail, AccountField, AccountMode, AuthProblem, Notice, PasswordRule, SignUpReply
+Uses: AccountEmail, AccountField, PasswordRule, SignUpReply
 
-- `static func fields(usePassword: Bool) -> [AccountField]` (Core/Create/AccountForm.swift:120)
-- `static func next(after field: AccountField, usePassword: Bool) -> AccountField?` (Core/Create/AccountForm.swift:124)
-- `static func canSubmit(email: String, password: String, usePassword: Bool, mode: AccountMode) -> Bool` (Core/Create/AccountForm.swift:130)
+- `static func fields(usePassword: Bool) -> [AccountField]` (Core/Create/AccountForm.swift:31)
+- `static func next(after field: AccountField, usePassword: Bool) -> AccountField?` (Core/Create/AccountForm.swift:35)
+- `static func canSubmit(email: String, password: String, usePassword: Bool, signingUp: Bool) -> Bool` (Core/Create/AccountForm.swift:41)
 
-### AccountMode (enum)
+### AuthReason (enum)
 
-Declared: `Core/Create/AccountForm.swift:3`
+Declared: `Core/Create/AuthReason.swift:3`
 
-Used by 2 files: `Backend/Create/CreateService.swift` 1, `Views/Create/CreateView.swift` 2
+Used by 1 files: `Backend/Create/CreateService.swift` 2
 
-Uses: AccountEmail, AccountField, AccountFlow, AuthProblem, Notice, PasswordRule, SignUpReply
+Uses: PasswordRule
 
-Cases: signIn, signUp, reset, newPassword
+Cases: wrongPassword, codeExpired, passwordTooShort, passwordKnown, passwordNeedsMix, samePassword, alreadyRegistered, notConfirmed, rateLimited, invalidEmail, signupsOff, server
 
-### AuthProblem (enum)
-
-Declared: `Core/Create/AccountForm.swift:7`
-
-Used by 2 files: `Backend/Create/CreateService.swift` 2, `Views/Create/CreateView.swift` 1
-
-Uses: AccountEmail, AccountField, AccountFlow, AccountMode, Notice, PasswordRule, SignUpReply
-
-Cases: accountExists, passwordTooShort, passwordKnown, passwordNeedsMix, wrongPassword, emailNotConfirmed, invalidEmail, signUpsClosed, tooManyEmails, tooManyTries, codeExpired, samePassword, emailNotSent, offline, other
-
-- `static func of(status: Int?, code: String?, reasons: [String] = [], offline: Bool = false, mode: AccountMode) -> AuthProblem` (Core/Create/AccountForm.swift:24)
-- `var offersSignIn: Bool` (Core/Create/AccountForm.swift:49)
-- `var offersReset: Bool` (Core/Create/AccountForm.swift:50)
-- `var message: Notice` (Core/Create/AccountForm.swift:52)
+- `static func of(status: Int, body: Data) -> AuthReason` (Core/Create/AuthReason.swift:39)
 
 ### BackroomLink (enum)
 
@@ -98,14 +86,14 @@ Used by 3 files: `Debug/CornersView.swift` 2, `Views/Shared/ShareKit.swift` 1, `
 
 ### DropUpload (enum)
 
-Declared: `Core/Create/DropUpload.swift:4`; extended: `Views/Create/CreateView.swift:647`
+Declared: `Core/Create/DropUpload.swift:4`; extended: `Views/Create/CreateView.swift:649`
 
 Used by: no other file.
 
-Uses: AccountEmail, AccountField, AccountFlow, AccountMode, AlbumDetailView, AlbumEditCart, AlbumMenuAction, AlbumPresentation, AlbumZoomGrid, AppleSignInFlag, ArtworkView, AuthProblem, CreateAction, CreateService, CreateService.Drop, CreateView, Design, Design.Corner, Design.Create, Design.List, Design.Space, Design.TextSize, EmailCode, FilePicker, IconBox, LegalAgreementText, MediaItem, ModSettings, MusicBackend, NewPasswordSheet, Notice, OwnAvatar, Palette, PasswordRule, PausingClock, ReportSheet, SearchService.Section, ShareKit, ShareText, SheetBottomStack, SolidGlassButtonStyle, StartPlayback, Toast, Toast.Action, TopBarMenu, TrailingSwipeMarker.View
+Uses: AccountEmail, AccountField, AccountFlow, AlbumDetailView, AlbumEditCart, AlbumMenuAction, AlbumPresentation, AlbumZoomGrid, AppleSignInFlag, ArtworkView, CreateAction, CreateService, CreateService.APIError, CreateService.AuthAction, CreateService.Drop, CreateView, Design, Design.Corner, Design.Create, Design.List, Design.Space, Design.TextSize, EmailCode, FilePicker, IconBox, LegalAgreementText, MediaItem, ModSettings, MusicBackend, NewPasswordSheet, Notice, OwnAvatar, Palette, PasswordRule, PausingClock, ReportSheet, SearchService.Section, ShareKit, ShareText, SheetBottomStack, SolidGlassButtonStyle, StartPlayback, Toast, Toast.Action, TopBarMenu, TrailingSwipeMarker.View
 
 - `static func send(_ picked: [URL], with upload: (URL) async throws -> Void) async -> Notice?` (Core/Create/DropUpload.swift:5)
-- `static let types: [UTType]` (Views/Create/CreateView.swift:648)
+- `static let types: [UTType]` (Views/Create/CreateView.swift:650)
 
 ### EmailCode (enum)
 
@@ -122,27 +110,16 @@ Used by 1 files: `Views/Create/CreateView.swift` 5
 
 ### PasswordRule (enum)
 
-Declared: `Core/Create/AccountForm.swift:76`
+Declared: `Core/Create/AuthReason.swift:73`; extended: `Core/Create/AccountForm.swift:3`
 
-Used by 2 files: `Views/Create/CreateView.swift` 2, `Views/Create/NewPasswordSheet.swift` 3
+Used by 2 files: `Views/Create/CreateView.swift` 5, `Views/Create/NewPasswordSheet.swift` 5
 
-Uses: AccountEmail, AccountField, AccountFlow, AccountMode, AuthProblem, Notice, SignUpReply
+Uses: AccountEmail, AccountField, AccountFlow, AuthReason, SignUpReply
 
-- `static let shortest` (Core/Create/AccountForm.swift:77)
-- `static func state(_ password: String) -> State` (Core/Create/AccountForm.swift:94)
-
-### PasswordRule.State (enum)
-
-Declared: `Core/Create/AccountForm.swift:79`
-
-Used by: not traced (another type has the same name).
-
-Uses: AccountEmail, AccountField, AccountFlow, AccountMode, AuthProblem, Notice, SignUpReply
-
-Cases: empty, short, ready
-
-- `var met: Bool` (Core/Create/AccountForm.swift:84)
-- `var hint: String` (Core/Create/AccountForm.swift:86)
+- `static func hint(_ password: String) -> String` (Core/Create/AccountForm.swift:4)
+- `static let minLength` (Core/Create/AuthReason.swift:74)
+- `static func left(_ password: String) -> Int` (Core/Create/AuthReason.swift:76)
+- `static func isReady(_ password: String) -> Bool` (Core/Create/AuthReason.swift:80)
 
 ### PausingClock (struct)
 
@@ -155,15 +132,15 @@ Used by 1 files: `Views/Create/CreateView.swift` 1
 
 ### SignUpReply (enum)
 
-Declared: `Core/Create/AccountForm.swift:137`
+Declared: `Core/Create/AccountForm.swift:48`
 
 Used by 1 files: `Backend/Create/CreateService.swift` 2
 
-Uses: AccountEmail, AccountField, AccountFlow, AccountMode, AuthProblem, Notice, PasswordRule
+Uses: AccountEmail, AccountField, AccountFlow, PasswordRule
 
 Cases: signedIn, confirmEmail
 
-- `static func outcome(hasSession: Bool) -> SignUpReply` (Core/Create/AccountForm.swift:141)
+- `static func outcome(hasSession: Bool) -> SignUpReply` (Core/Create/AccountForm.swift:52)
 
 ### SocialSongFind (enum)
 
@@ -229,7 +206,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### canSubmit (2 types)
 
-- AccountFlow: `Core/Create/AccountForm.swift:130`
+- AccountFlow: `Core/Create/AccountForm.swift:41`
 - EmailCode: `Core/Create/EmailCode.swift:12`
 
 ### chosen (2 types)
@@ -245,7 +222,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### fields (5 types)
 
-- AccountFlow: `Core/Create/AccountForm.swift:120`
+- AccountFlow: `Core/Create/AccountForm.swift:31`
 - AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:59`
 - ChatOutgoing: `Core/Models/ChatThreads.swift:52`
 - FLACTags: `Core/AudioFiles/FLACTags.swift:46`
@@ -254,12 +231,17 @@ Names declared here that other types declare too. Check whether one of them alre
 ### hint (2 types)
 
 - HistorySongMark: `Views/History/HistorySongSection.swift:11`
-- PasswordRule.State: `Core/Create/AccountForm.swift:86`
+- PasswordRule: `Core/Create/AccountForm.swift:4`
 
 ### invalidate (2 types)
 
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:16`
 - Store: `Backend/Store/Cache.swift:180`
+
+### isReady (2 types)
+
+- PasswordRule: `Core/Create/AuthReason.swift:80`
+- WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:26`
 
 ### item (23 types)
 
@@ -272,20 +254,27 @@ Names declared here that other types declare too. Check whether one of them alre
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:59`
 - LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
 - MapTop: `Core/History/MapDays.swift:9`
-- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:524`
+- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:535`
 - PlayArt.Cover: `Core/History/PlayArt.swift:19`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:120`
 - SocialSentSongCard: `Views/Social/SongShareSheet.swift:263`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:41`, `Core/Create/SocialSongFind.swift:76`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:23`
-- Song: `Backend/Models/Models.swift:64`
+- Song: `Backend/Models/Models.swift:65`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:218`
 - SongShareSheet: `Views/Social/SongShareSheet.swift:6`
 - Toast: `Views/Shared/Toast.swift:26`
 - TrackerSongs: `Views/Trackers/TrackerSongs.swift:10`
-- UpNextRow: `Views/NowPlaying/UpNextList.swift:227`
+- UpNextRow: `Views/NowPlaying/UpNextList.swift:238`
 - WeeklyRecapData.Track: `Core/Stats/WeeklyRecapData.swift:14`
+
+### left (4 types)
+
+- ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:82`
+- PasswordRule: `Core/Create/AuthReason.swift:76`
+- StereoAudio: `Backend/Clean/CleanAudio.swift:7`
+- WheelCart: `Views/Album/AlbumActionRow.swift:204`
 
 ### longest (4 types)
 
@@ -294,37 +283,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongLength: `Core/Shared/SongLength.swift:4`
 - TagText: `Core/Support/TagText.swift:4`
 
-### message (25 types)
-
-- ArtistMenuTip: `Views/Onboarding/Tips.swift:28`
-- AuthProblem: `Core/Create/AccountForm.swift:52`
-- ChatSend: `Core/Models/ChatThreads.swift:155`
-- CleanFailure: `Backend/Clean/CleanPipeline.swift:13`
-- CreateService.APIError: `Backend/Create/CreateService.swift:38`
-- EmptiedFolder: `Core/Library/LibraryArchive.swift:20`
-- HistoryStore.Outcome: `Backend/History/HistoryStore.swift:24`
-- InboxNoticeRow: `Core/Models/InboxNotices.swift:22`
-- LongPressTip: `Views/Onboarding/Tips.swift:79`
-- LyricMeaningTip: `Views/Onboarding/Tips.swift:42`
-- LyricsAttachTip: `Views/Onboarding/Tips.swift:72`
-- LyricsOffsetTip: `Views/Onboarding/Tips.swift:65`
-- LyricsReloadTip: `Views/Onboarding/Tips.swift:51`
-- LyricsStarTip: `Views/Onboarding/Tips.swift:58`
-- MiniBarTip: `Views/Onboarding/Tips.swift:14`
-- NowPlayingSwipeTip: `Views/Onboarding/Tips.swift:21`
-- QualityTip: `Views/Onboarding/Tips.swift:93`
-- QueueSwipeTip: `Views/Onboarding/Tips.swift:35`
-- SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:155`
-- SocialChats: `Views/Social/SocialChats.swift:47`
-- SocialMessageRow: `Views/Social/SocialChatPage.swift:151`
-- StatsSwipeTip: `Views/Onboarding/Tips.swift:100`
-- TipCard: `Views/Onboarding/Tips.swift:183`
-- TourStep: `Views/Onboarding/Tour.swift:47`
-- TrackSwipeTip: `Views/Onboarding/Tips.swift:86`
-
 ### next (12 types)
 
-- AccountFlow: `Core/Create/AccountForm.swift:124`
+- AccountFlow: `Core/Create/AccountForm.swift:35`
 - DeezerProfile.Page: `Core/Import/ImportBatch.swift:33`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:87`
 - ImportModuleTurn: `Core/Import/ImportModuleTurn.swift:13`, `Core/Import/ImportModuleTurn.swift:17`
@@ -340,7 +301,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### of (20 types)
 
 - ArtistAlbumGroup: `Views/Library/LocalArtistCatalogView.swift:19`
-- AuthProblem: `Core/Create/AccountForm.swift:24`
+- AuthReason: `Core/Create/AuthReason.swift:39`
 - BoxRowPlace: `Views/Shared/ArtworkView.swift:6`
 - CommentMatch: `Core/Comments/CommentMatch.swift:28`
 - CommentSource: `Core/Comments/CommentWire.swift:14`
@@ -367,7 +328,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentOutbox: `Core/Comments/CommentWire.swift:274`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:46`
 - LyricsService: `Backend/Lyrics/LyricsService.swift:40`
-- SignUpReply: `Core/Create/AccountForm.swift:141`
+- SignUpReply: `Core/Create/AccountForm.swift:52`
 
 ### pick (5 types)
 
@@ -379,10 +340,10 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### plain (4 types)
 
-- AccountEmail: `Core/Create/AccountForm.swift:102`
+- AccountEmail: `Core/Create/AccountForm.swift:13`
 - DotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:63`
 - HTMLText: `Core/Search/HTMLText.swift:8`
-- ShelfItem: `Views/Album/OnlineAlbumView.swift:283`
+- ShelfItem: `Views/Album/OnlineAlbumView.swift:308`
 
 ### profile (4 types)
 
@@ -401,7 +362,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### query (5 types)
 
-- RoadTile: `Core/History/RoadLimits.swift:170`
+- RoadTile: `Core/History/RoadLimits.swift:171`
 - SchoolSearch: `Core/Models/SchoolSearch.swift:14`
 - SearchSession: `Views/Search/SearchView.swift:9`
 - SearchView: `Views/Search/SearchView.swift:45`
@@ -445,7 +406,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### send (8 types)
 
 - AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:99`
-- CreateService: `Backend/Create/CreateService.swift:779`
+- CreateService: `Backend/Create/CreateService.swift:794`
 - DropUpload: `Core/Create/DropUpload.swift:5`
 - MessageBar: `Views/Shared/MessageBar.swift:6`
 - SocialChats: `Views/Social/SocialChats.swift:32`
@@ -456,14 +417,14 @@ Names declared here that other types declare too. Check whether one of them alre
 ### shortest (3 types)
 
 - EmailCode: `Core/Create/EmailCode.swift:4`
-- PasswordRule: `Core/Create/AccountForm.swift:77`
+- MapScrub: `Core/History/MapSpan.swift:32`
 - PlayCount: `Core/Library/PlayHistoryList.swift:15`
 
 ### site (3 types)
 
 - BackroomLink: `Core/Create/BackroomLink.swift:4`
 - ExportifyImportSheet: `Views/Settings/ExportifyImportView.swift:5`
-- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:189`
+- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:190`
 
 ### song (25 types)
 
@@ -487,11 +448,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialRecap: `Views/Social/SocialSample.swift:94`
 - SocialRecapTrack: `Views/Social/SocialSample.swift:77`
 - SocialRepliedCard: `Views/Social/SocialChatPage.swift:210`
-- SongLoading: `Backend/Playback/StartPlayback.swift:89`
+- SongLoading: `Backend/Playback/StartPlayback.swift:90`
 - SongRow: `Views/Album/AlbumSongRow.swift:9`
 - SongVideoSwitchButton: `Views/Album/SongVideoSwitch.swift:33`
 - SpeedingMark: `Core/History/Speeding.swift:9`
-- StartPlayback: `Backend/Playback/StartPlayback.swift:17`, `Backend/Playback/StartPlayback.swift:28`
+- StartPlayback: `Backend/Playback/StartPlayback.swift:17`, `Backend/Playback/StartPlayback.swift:29`
 
 ### songID (7 types)
 
@@ -512,25 +473,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - MediaItem: `Core/Models/MusicModels.swift:30`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:53`
 
-### state (12 types)
-
-- CleanRun: `Core/Clean/CleanRun.swift:116`
-- FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:2`
-- HistoryStore: `Backend/History/HistoryStore.swift:198`
-- LockScreenSync: `Core/Playback/LockScreenSync.swift:16`
-- NativeMorph: `Views/NowPlaying/NativeNowPlaying.swift:26`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:291`
-- OnlineArtistView: `Views/Artist/OnlineArtistView.swift:65`
-- PageSwipeShift: `Views/Shared/SwipePager.swift:253`
-- PasswordRule: `Core/Create/AccountForm.swift:94`
-- SocialFriendButton: `Views/Social/SocialProfile.swift:50`
-- SocialFriends: `Backend/Create/SocialFriends.swift:211`
-- SongCommentVersionSwipe: `Views/NowPlaying/SongCommentsViews.swift:151`
-
 ### time (23 types)
 
-- ActivityItem: `Backend/Support/WorkActivity.swift:37`
-- ActivityRow: `Backend/Support/WorkActivity.swift:208`
+- ActivityItem: `Core/Support/ActivityItem.swift:36`
+- ActivityRow: `Backend/Support/WorkActivity.swift:160`
 - BackdropUniforms: `Views/NowPlaying/BackdropEngine.swift:14`
 - ChatLine: `Core/Models/ChatThreads.swift:31`
 - ChatSummary: `Core/Models/ChatThreads.swift:41`
@@ -540,7 +486,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:29`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:957`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:972`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:54`

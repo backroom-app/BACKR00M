@@ -1,10 +1,10 @@
 # Core-Artwork
 
-Folder `Backroom/Core/Artwork`: 7 files, 15 types, 96 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Artwork`: 7 files, 15 types, 97 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Models (1), Core-Shared (1).
 
-Its types are used from: Backend-Artwork (23), Views-Shared (2), App (1), Backend-Playback (1), Backend-State (1), Views-History (1), Views-Library (1), Views-MCUIHost (1), Views-Social (1).
+Its types are used from: Backend-Artwork (23), Views-Shared (2), App (1), Backend-Playback (1), Backend-State (1), Views-History (1), Views-Library (1), Views-MCUIHost (1), Views-NowPlaying (1), Views-Social (1).
 
 ## Files
 
@@ -150,13 +150,14 @@ Used by: not traced (another type has the same name).
 
 Declared: `Core/Artwork/PictureAddress.swift:3`
 
-Used by 5 files: `App/ContentView.swift` 1, `Backend/Artwork/ArtworkCache.swift` 6, `Backend/Artwork/Covers.swift` 1, `Core/Artwork/SongCover.swift` 4, `Views/Shared/ArtworkView.swift` 1
+Used by 6 files: `App/ContentView.swift` 1, `Backend/Artwork/ArtworkCache.swift` 6, `Backend/Artwork/Covers.swift` 1, `Core/Artwork/SongCover.swift` 4, `Views/NowPlaying/NowPlayingView+Art.swift` 2, `Views/Shared/ArtworkView.swift` 1
 
 - `static func same(_ url: URL) -> URL` (Core/Artwork/PictureAddress.swift:4)
 - `static func identity(_ url: URL?) -> String` (Core/Artwork/PictureAddress.swift:9)
 - `static func side(_ url: URL) -> Int?` (Core/Artwork/PictureAddress.swift:13)
-- `static func pixels(_ wanted: Int, for url: URL) -> Int` (Core/Artwork/PictureAddress.swift:17)
-- `static func fetched(_ url: URL, pixels: Int) -> URL` (Core/Artwork/PictureAddress.swift:24)
+- `static let appleLargest` (Core/Artwork/PictureAddress.swift:17)
+- `static func pixels(_ wanted: Int, for url: URL) -> Int` (Core/Artwork/PictureAddress.swift:19)
+- `static func fetched(_ url: URL, pixels: Int) -> URL` (Core/Artwork/PictureAddress.swift:26)
 
 ### RegistryPrune (enum)
 
@@ -245,7 +246,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:82`
 - ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:62`
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:38`
-- CacheBook: `Backend/Support/WorkActivity.swift:228`
+- CacheBook: `Backend/Support/WorkActivity.swift:180`
 - CommentOutbox: `Core/Comments/CommentWire.swift:253`
 - PlayArt.Cover: `Core/History/PlayArt.swift:26`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:50`
@@ -381,7 +382,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### known (3 types)
 
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:6`
-- SameRecording: `Backend/Albums/AlbumVersions.swift:167`
+- SameRecording: `Backend/Albums/AlbumVersions.swift:225`
 - SongCover: `Core/Artwork/SongCover.swift:65`
 
 ### largest (3 types)
@@ -398,15 +399,16 @@ Names declared here that other types declare too. Check whether one of them alre
 - NewestAnswerByKey: `Core/Work/Newest.swift:37`
 - SongCover: `Core/Artwork/SongCover.swift:82`
 
-### left (3 types)
+### left (4 types)
 
 - ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:82`
+- PasswordRule: `Core/Create/AuthReason.swift:76`
 - StereoAudio: `Backend/Clean/CleanAudio.swift:7`
 - WheelCart: `Views/Album/AlbumActionRow.swift:204`
 
 ### limit (13 types)
 
-- Activity: `Backend/Support/WorkActivity.swift:65`
+- Activity: `Backend/Support/WorkActivity.swift:17`
 - ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:88`
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:4`
 - CacheMisses: `Core/Shared/StoreLookup.swift:30`
@@ -476,7 +478,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:10`
 - Covers: `Backend/Artwork/Covers.swift:39`
 - ImageKey: `Backend/Artwork/ImageStore.swift:42`
-- PictureAddress: `Core/Artwork/PictureAddress.swift:17`
+- PictureAddress: `Core/Artwork/PictureAddress.swift:19`
 
 ### playlistAddress (2 types)
 
@@ -512,10 +514,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:56`
 - BottomStack: `Core/Shared/BottomStack.swift:51`
 - CommentVersionShelf: `Core/Comments/CommentVersions.swift:88`
-- LoadingSong: `Core/Playback/PlaybackRules.swift:111`
+- LoadingSong: `Core/Playback/PlaybackRules.swift:122`
 - LyricReload: `Core/Lyrics/LyricReload.swift:31`
 - OfflineCopyHint: `Core/Playback/OfflineCopyHint.swift:4`
-- SongLoading: `Backend/Playback/StartPlayback.swift:104`
+- SongLoading: `Backend/Playback/StartPlayback.swift:105`
 
 ### size (24 types)
 
@@ -546,7 +548,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### tag (2 types)
 
-- ActivityItem.Key: `Backend/Support/WorkActivity.swift:30`
+- ActivityItem.Key: `Core/Support/ActivityItem.swift:29`
 - SongCover: `Core/Artwork/SongCover.swift:113`
 
 ### trim (2 types)

@@ -1,0 +1,31 @@
+test: Tests/BackroomCoreTests/TrackJumpTests.swift
+time: 2026-12-16T07:19:26Z
+tree: 9d587afca9521a7208d46ac71441624d5fb9c869
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-16 07:19:25.791
+Test Suite 'Selected tests' passed at 2026-12-16 07:19:25.792
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite TrackJumpTests started.
+◇ Test aCatalogAlbumOpensAtOnceAndLooksUpAfter() started.
+◇ Test anArtistWithNoStoreIDOpensByName() started.
+◇ Test anAlbumWithNothingToFindItByStaysPut() started.
+◇ Test aCatalogArtistOpensAtOnceAndLooksUpAfter() started.
+◇ Test libraryPagesOpenAsBefore() started.
+✔ Test anAlbumWithNothingToFindItByStaysPut() passed after 0.001 seconds.
+✔ Test libraryPagesOpenAsBefore() passed after 0.001 seconds.
+✘ Test aCatalogArtistOpensAtOnceAndLooksUpAfter() recorded an issue at TrackJumpTests.swift:12:9: Expectation failed: (TrackJump.artist(inLibrary: false, storeID: "1440857781", name: "Drake") → .lookUpThenOpen) == .openThenLookUp
+↳ Go to Artist on a catalog song pushes the page at once and finds the artist on it
+✘ Test aCatalogAlbumOpensAtOnceAndLooksUpAfter() recorded an issue at TrackJumpTests.swift:7:9: Expectation failed: (TrackJump.album(inLibrary: false, storeID: "1440857781") → .lookUpThenOpen) == .openThenLookUp
+↳ Go to Album on a catalog song pushes the page at once and finds the album on it, never waits for the lookup first
+✘ Test aCatalogArtistOpensAtOnceAndLooksUpAfter() failed after 0.001 seconds with 1 issue.
+✘ Test anArtistWithNoStoreIDOpensByName() recorded an issue at TrackJumpTests.swift:22:9: Expectation failed: (TrackJump.artist(inLibrary: false, storeID: nil, name: " Drake ") → .nothing) == .byName("Drake")
+↳ a module or tracker song's artist opens the artist page by name instead of doing nothing
+✘ Test aCatalogAlbumOpensAtOnceAndLooksUpAfter() failed after 0.001 seconds with 1 issue.
+✘ Test anArtistWithNoStoreIDOpensByName() recorded an issue at TrackJumpTests.swift:24:9: Expectation failed: (TrackJump.artist(inLibrary: false, storeID: "", name: "Drake") → .nothing) == .byName("Drake")
+✘ Test anArtistWithNoStoreIDOpensByName() failed after 0.001 seconds with 2 issues.
+✘ Suite TrackJumpTests failed after 0.001 seconds with 4 issues.
+✘ Test run with 5 tests in 1 suite failed after 0.002 seconds with 4 issues.

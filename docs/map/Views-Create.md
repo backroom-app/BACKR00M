@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Create`: 3 files, 5 types, 8 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (14), Core-Shared (12), Core-Create (9), Backend-Create (5), Views-Album (5), Backend-Playback (2), Backend-Search (2), Backend-Settings (1), Core-Models (1), Views-Onboarding (1).
+Uses types from: Views-Shared (14), Core-Shared (12), Backend-Create (7), Core-Create (7), Views-Album (5), Backend-Playback (2), Backend-Search (2), Backend-Settings (1), Core-Models (1), Views-Onboarding (1).
 
 Its types are used from: App (1), Views-Settings (1).
 
@@ -20,7 +20,7 @@ Declared: `Views/Create/CreateView.swift:38`
 
 Used by: no other file.
 
-Uses: AccountEmail, AccountField, AccountFlow, AccountMode, AlbumDetailView, AlbumEditCart, AlbumMenuAction, AlbumPresentation, AlbumZoomGrid, ArtworkView, AuthProblem, CreateAction, CreateService, CreateService.Drop, CreateView, Design, Design.Corner, Design.Create, Design.List, Design.Space, Design.TextSize, DropUpload, EmailCode, FilePicker, IconBox, LegalAgreementText, MediaItem, ModSettings, MusicBackend, NewPasswordSheet, Notice, OwnAvatar, Palette, PasswordRule, PausingClock, ReportSheet, SearchService.Section, ShareKit, ShareText, SheetBottomStack, SolidGlassButtonStyle, StartPlayback, Toast, Toast.Action, TopBarMenu, TrailingSwipeMarker.View
+Uses: AccountEmail, AccountField, AccountFlow, AlbumDetailView, AlbumEditCart, AlbumMenuAction, AlbumPresentation, AlbumZoomGrid, ArtworkView, CreateAction, CreateService, CreateService.APIError, CreateService.AuthAction, CreateService.Drop, CreateView, Design, Design.Corner, Design.Create, Design.List, Design.Space, Design.TextSize, DropUpload, EmailCode, FilePicker, IconBox, LegalAgreementText, MediaItem, ModSettings, MusicBackend, NewPasswordSheet, Notice, OwnAvatar, Palette, PasswordRule, PausingClock, ReportSheet, SearchService.Section, ShareKit, ShareText, SheetBottomStack, SolidGlassButtonStyle, StartPlayback, Toast, Toast.Action, TopBarMenu, TrailingSwipeMarker.View
 
 - `static let enabled` (Views/Create/CreateView.swift:39)
 
@@ -30,7 +30,7 @@ Declared: `Views/Create/CreateView.swift:26`
 
 Used by: no other file.
 
-Uses: AccountEmail, AccountField, AccountFlow, AccountMode, AlbumDetailView, AlbumEditCart, AlbumMenuAction, AlbumPresentation, AlbumZoomGrid, AppleSignInFlag, ArtworkView, AuthProblem, CreateService, CreateService.Drop, CreateView, Design, Design.Corner, Design.Create, Design.List, Design.Space, Design.TextSize, DropUpload, EmailCode, FilePicker, IconBox, LegalAgreementText, MediaItem, ModSettings, MusicBackend, NewPasswordSheet, Notice, OwnAvatar, Palette, PasswordRule, PausingClock, ReportSheet, SearchService.Section, ShareKit, ShareText, SheetBottomStack, SolidGlassButtonStyle, StartPlayback, Toast, Toast.Action, TopBarMenu, TrailingSwipeMarker.View
+Uses: AccountEmail, AccountField, AccountFlow, AlbumDetailView, AlbumEditCart, AlbumMenuAction, AlbumPresentation, AlbumZoomGrid, AppleSignInFlag, ArtworkView, CreateService, CreateService.APIError, CreateService.AuthAction, CreateService.Drop, CreateView, Design, Design.Corner, Design.Create, Design.List, Design.Space, Design.TextSize, DropUpload, EmailCode, FilePicker, IconBox, LegalAgreementText, MediaItem, ModSettings, MusicBackend, NewPasswordSheet, Notice, OwnAvatar, Palette, PasswordRule, PausingClock, ReportSheet, SearchService.Section, ShareKit, ShareText, SheetBottomStack, SolidGlassButtonStyle, StartPlayback, Toast, Toast.Action, TopBarMenu, TrailingSwipeMarker.View
 
 Cases: newDrop
 
@@ -43,7 +43,7 @@ Declared: `Views/Create/CreateView.swift:9`
 
 Used by 2 files: `App/ContentView.swift` 1, `Views/Settings/BackendSettingsView.swift` 1
 
-Uses: AccountEmail, AccountField, AccountFlow, AccountMode, AlbumDetailView, AlbumEditCart, AlbumMenuAction, AlbumPresentation, AlbumZoomGrid, AppleSignInFlag, ArtworkView, AuthProblem, CreateAction, CreateService, CreateService.Drop, Design, Design.Corner, Design.Create, Design.List, Design.Space, Design.TextSize, DropUpload, EmailCode, FilePicker, IconBox, LegalAgreementText, MediaItem, ModSettings, MusicBackend, NewPasswordSheet, Notice, OwnAvatar, Palette, PasswordRule, PausingClock, ReportSheet, SearchService.Section, ShareKit, ShareText, SheetBottomStack, SolidGlassButtonStyle, StartPlayback, Toast, Toast.Action, TopBarMenu, TrailingSwipeMarker.View
+Uses: AccountEmail, AccountField, AccountFlow, AlbumDetailView, AlbumEditCart, AlbumMenuAction, AlbumPresentation, AlbumZoomGrid, AppleSignInFlag, ArtworkView, CreateAction, CreateService, CreateService.APIError, CreateService.AuthAction, CreateService.Drop, Design, Design.Corner, Design.Create, Design.List, Design.Space, Design.TextSize, DropUpload, EmailCode, FilePicker, IconBox, LegalAgreementText, MediaItem, ModSettings, MusicBackend, NewPasswordSheet, Notice, OwnAvatar, Palette, PasswordRule, PausingClock, ReportSheet, SearchService.Section, ShareKit, ShareText, SheetBottomStack, SolidGlassButtonStyle, StartPlayback, Toast, Toast.Action, TopBarMenu, TrailingSwipeMarker.View
 
 - `var inSheet` (Views/Create/CreateView.swift:10)
 - `var body: some View` (Views/Create/CreateView.swift:13)
@@ -73,18 +73,19 @@ Uses: CreateService, Notice, SearchService.Section, TrailingSwipeMarker.View
 
 ### DropUpload (from Core-Create)
 
-Extended in: `Views/Create/CreateView.swift:647`
+Extended in: `Views/Create/CreateView.swift:649`
 
-- `static let types: [UTType]` (Views/Create/CreateView.swift:648)
+- `static let types: [UTType]` (Views/Create/CreateView.swift:650)
 
 ## Same name in several places
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### enabled (8 types)
+### enabled (9 types)
 
 - AppleSignInFlag: `Views/Create/CreateView.swift:39`
 - DotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:58`
+- HeaderArtToy: `Views/Album/HeaderArtToy.swift:4`
 - LaunchHooks: `Debug/LaunchHooks.swift:17`
 - MiniBarTipAnchor: `Views/Onboarding/Tips.swift:401`
 - NativeMiniPlayerAccessory: `Views/NowPlaying/NativeNowPlaying.swift:106`
@@ -97,7 +98,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CreateView: `Views/Create/CreateView.swift:10`
 - DuplicateOverview: `Views/QueueTab/DuplicatesView.swift:56`
 
-### track (17 types)
+### track (18 types)
 
 - ArtistCatalogView.CatalogRow: `Views/Trackers/ArtistCatalogView.swift:73`
 - AttachLyricsSheet: `Views/Lyrics/AttachLyricsSheet.swift:9`
@@ -115,4 +116,5 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScrobbleItem: `Core/Models/MusicModels.swift:182`
 - SearchView.LyricHit: `Views/Search/SearchView+Lyrics.swift:7`
 - SongStats: `Core/Stats/PlayStats.swift:62`
+- TrackJumpPage: `Views/NowPlaying/TrackDestination.swift:83`
 - VitrineNowPlayingHost: `Vitrine/VitrineNowPlayingAdapter.swift:74`

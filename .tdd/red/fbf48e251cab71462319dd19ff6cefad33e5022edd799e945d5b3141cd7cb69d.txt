@@ -1,0 +1,39 @@
+test: Tests/BackroomCoreTests/AuthReasonTests.swift
+time: 2026-12-16T07:14:10Z
+tree: a109c4576eb301dd3fd29607144f0c875987e6e6
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-16 07:14:08.599
+Test Suite 'Selected tests' passed at 2026-12-16 07:14:08.604
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite AuthReasonTests started.
+◇ Test thePasswordRuleMatchesTheServer() started.
+◇ Test supabaseCodesBecomePlainReasons() started.
+✘ Test thePasswordRuleMatchesTheServer() recorded an issue at AuthReasonTests.swift:29:9: Expectation failed: (PasswordRule.minLength → 0) == 6
+↳ Supabase Auth's minimum on the live project (auth log, Dec 16)
+✘ Test supabaseCodesBecomePlainReasons() recorded an issue at AuthReasonTests.swift:11:9: Expectation failed: (reason(#"{"code":422,"error_code":"weak_password","msg":"Password should be at least 6 characters.","weak_password":{"reasons":["length"]}}"#, status: 422) → .server(422)) == .passwordTooShort(6)
+↳ the server's minimum is read from its own words
+✘ Test supabaseCodesBecomePlainReasons() recorded an issue at AuthReasonTests.swift:13:9: Expectation failed: (reason(#"{"code":"weak_password","message":"Password should be at least 8 characters."}"#, status: 422) → .server(422)) == .passwordTooShort(8)
+↳ the newer body shape with a string code reads too
+✘ Test supabaseCodesBecomePlainReasons() recorded an issue at AuthReasonTests.swift:15:9: Expectation failed: (reason(#"{"code":422,"error_code":"user_already_exists","msg":"User already registered"}"#, status: 422) → .server(422)) == .alreadyRegistered
+✘ Test thePasswordRuleMatchesTheServer() recorded an issue at AuthReasonTests.swift:30:9: Expectation failed: (!PasswordRule.isReady("abcde") → false) && (PasswordRule.isReady("abcdef") → <not evaluated>)
+✘ Test thePasswordRuleMatchesTheServer() recorded an issue at AuthReasonTests.swift:31:9: Expectation failed: (PasswordRule.left("abc") == 3 → false) && (PasswordRule.left("abcdefgh") == 0 → <not evaluated>)
+✘ Test supabaseCodesBecomePlainReasons() recorded an issue at AuthReasonTests.swift:16:9: Expectation failed: (reason(#"{"error_code":"email_exists"}"#, status: 422) → .server(422)) == .alreadyRegistered
+✘ Test supabaseCodesBecomePlainReasons() recorded an issue at AuthReasonTests.swift:17:9: Expectation failed: (reason(#"{"msg":"User already registered"}"#, status: 422) → .server(422)) == .alreadyRegistered
+↳ the words alone still say it
+✘ Test supabaseCodesBecomePlainReasons() recorded an issue at AuthReasonTests.swift:18:9: Expectation failed: (reason(#"{"error_code":"invalid_credentials"}"#, status: 400) → .server(400)) == .wrongPassword
+✘ Test supabaseCodesBecomePlainReasons() recorded an issue at AuthReasonTests.swift:19:9: Expectation failed: (reason(#"{"error_code":"email_not_confirmed"}"#, status: 400) → .server(400)) == .notConfirmed
+✘ Test supabaseCodesBecomePlainReasons() recorded an issue at AuthReasonTests.swift:20:9: Expectation failed: (reason(#"{"error_code":"otp_expired"}"#, status: 403) → .server(403)) == .codeExpired
+✘ Test supabaseCodesBecomePlainReasons() recorded an issue at AuthReasonTests.swift:21:9: Expectation failed: (reason(#"{"error_code":"over_email_send_rate_limit"}"#, status: 429) → .server(429)) == .rateLimited
+✘ Test supabaseCodesBecomePlainReasons() recorded an issue at AuthReasonTests.swift:22:9: Expectation failed: (reason("", status: 429) → .server(429)) == .rateLimited
+✘ Test supabaseCodesBecomePlainReasons() recorded an issue at AuthReasonTests.swift:23:9: Expectation failed: (reason(#"{"error_code":"email_address_invalid"}"#, status: 400) → .server(400)) == .invalidEmail
+✘ Test supabaseCodesBecomePlainReasons() recorded an issue at AuthReasonTests.swift:24:9: Expectation failed: (reason(#"{"error_code":"signup_disabled"}"#, status: 422) → .server(422)) == .signupsOff
+✘ Test thePasswordRuleMatchesTheServer() recorded an issue at AuthReasonTests.swift:32:9: Expectation failed: !(PasswordRule.isReady("      ") → true)
+↳ spaces alone are not a password
+✘ Test supabaseCodesBecomePlainReasons() failed after 0.002 seconds with 12 issues.
+✘ Test thePasswordRuleMatchesTheServer() failed after 0.002 seconds with 4 issues.
+✘ Suite AuthReasonTests failed after 0.003 seconds with 16 issues.
+✘ Test run with 2 tests in 1 suite failed after 0.003 seconds with 16 issues.

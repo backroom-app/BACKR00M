@@ -2,9 +2,9 @@
 
 Folder `Backroom/Views/Settings`: 13 files, 26 types, 81 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (37), Core-Shared (36), Backend-Search (13), Core-Import (12), Backend-Modules (9), Backend-Import (8), Views-Album (6), Backend-Create (5), Backend-Settings (5), Backend-State (5), Debug (4), Backend-AudioFiles (3), Backend-History (3), Backend-Library (3), Backend-Work (3), Core-Models (3), Backend-Artwork (2), Backend-Clean (2), Backend-LastFM (2), Backend-Playback (2), Core-History (2), App (1), Core-Library (1), Core-Modules (1), Views-Create (1), Views-History (1), Views-Social (1).
+Uses types from: Views-Shared (37), Core-Shared (35), Backend-Search (13), Core-Import (12), Backend-Modules (9), Backend-Import (8), Views-Album (6), Backend-Create (5), Backend-Settings (5), Backend-State (5), Debug (5), Backend-AudioFiles (3), Backend-History (3), Backend-Library (3), Backend-Work (3), Core-Models (3), Backend-Artwork (2), Backend-Clean (2), Backend-LastFM (2), Backend-Playback (2), Core-History (2), App (1), Core-Library (1), Core-Modules (1), Views-Create (1), Views-History (1), Views-Social (1).
 
-Its types are used from: Views-QueueTab (4), Views-Library (3), Debug (2), Views-Album (2), Views-Onboarding (2), Backend-Library (1), Backend-Playback (1), Views-Stats (1), Views-Trackers (1).
+Its types are used from: Views-QueueTab (4), Debug (3), Views-Library (3), Views-Album (2), Views-Onboarding (2), Backend-Library (1), Backend-Playback (1), Views-Stats (1), Views-Trackers (1).
 
 ## Files
 
@@ -46,34 +46,34 @@ Uses: ArtworkView, Covers, Design, Design.List, Design.Space, LibraryState, Medi
 
 ### AudioImportPicker (struct)
 
-Declared: `Views/Settings/BackendSettingsView.swift:486`
+Declared: `Views/Settings/BackendSettingsView.swift:487`
 
 Used by 1 files: `Views/Library/LibraryView.swift` 1
 
-Uses: AccountStorage, AvatarImage, BackendSettingsView, BuildStamp, CleanJobs, CleanLibrary, CleanSongs, ClipRelease.Link, CornersView, Covers, CreateService, CreateView, Design, Design.Space, DestructiveButton, EdgeGlassSections, ErrorNotice, FreezeLogSections, ImportLibrarySheet, InitialLetter, InitialPicture, LastFMClient, LastFMSettings, LegalListView, LibraryState, ListActionSection, MapColorBy, ModSettings, ModulesScreen, MusicBackend, NetworkActivity, NetworkActivityView, NetworkLedger, OwnAvatar, PictureCardLook, RoadmapView, RowChevron, ScreenPictureSections, SearchService.Section, SessionPlaceFinder, SettingRow, SettingsSearch, SocialFriends, SocialFriends.Person, SocialSettingsSections, SpotifyClient, SpotifySettings, TrailRecorder, TrailingSwipeMarker.View
+Uses: AccountStorage, AvatarImage, BackendSettingsView, BuildStamp, CleanJobs, CleanLibrary, CleanSongs, CornersView, Covers, CreateService, CreateView, Design, Design.Space, DestructiveButton, EdgeGlassSections, ErrorNotice, FreezeLogSections, ImportLibrarySheet, InitialLetter, InitialPicture, LastFMClient, LastFMSettings, LegalListView, LibraryState, ListActionSection, MapColorBy, ModSettings, ModulesScreen, MusicBackend, NetworkActivity, NetworkActivityView, NetworkLedger, NoteRingSections, OwnAvatar, PictureCardLook, RoadmapView, RowChevron, ScreenPictureSections, SearchService.Section, SessionPlaceFinder, SettingRow, SettingsSearch, SocialFriends, SocialFriends.Person, SocialSettingsSections, SpotifyClient, SpotifySettings, TrailRecorder, TrailingSwipeMarker.View
 
-- `var isPresented: Bool` (Views/Settings/BackendSettingsView.swift:487)
-- `func body(content: Content) -> some View` (Views/Settings/BackendSettingsView.swift:490)
+- `var isPresented: Bool` (Views/Settings/BackendSettingsView.swift:488)
+- `func body(content: Content) -> some View` (Views/Settings/BackendSettingsView.swift:491)
 
 ### BackendSettingsView (struct)
 
-Declared: `Views/Settings/BackendSettingsView.swift:11`; extended: `Views/Settings/BackendSettingsView.swift:384`
+Declared: `Views/Settings/BackendSettingsView.swift:11`; extended: `Views/Settings/BackendSettingsView.swift:385`
 
 Used by 3 files: `Views/Library/LibraryView.swift` 1, `Views/Stats/RadioView.swift` 1, `Views/Trackers/HomeExploreView.swift` 1
 
-Uses: AccountStorage, AudioImportPicker, AvatarImage, BuildStamp, CleanJobs, CleanLibrary, CleanSongs, ClipRelease.Link, CornersView, Covers, CreateService, CreateView, Design, Design.Space, DestructiveButton, EdgeGlassSections, ErrorNotice, FreezeLogSections, ImportLibrarySheet, InitialLetter, InitialPicture, LastFMClient, LastFMSettings, LegalListView, LibraryState, ListActionSection, MapColorBy, ModSettings, ModulesScreen, MusicBackend, NetworkActivity, NetworkActivityView, NetworkLedger, OwnAvatar, PictureCardLook, RoadmapView, RowChevron, ScreenPictureSections, SearchService.Section, SessionPlaceFinder, SettingRow, SettingsSearch, SocialFriends, SocialFriends.Person, SocialSettingsSections, SpotifyClient, SpotifySettings, TrailRecorder, TrailingSwipeMarker.View
+Uses: AccountStorage, AudioImportPicker, AvatarImage, BuildStamp, CleanJobs, CleanLibrary, CleanSongs, CornersView, Covers, CreateService, CreateView, Design, Design.Space, DestructiveButton, EdgeGlassSections, ErrorNotice, FreezeLogSections, ImportLibrarySheet, InitialLetter, InitialPicture, LastFMClient, LastFMSettings, LegalListView, LibraryState, ListActionSection, MapColorBy, ModSettings, ModulesScreen, MusicBackend, NetworkActivity, NetworkActivityView, NetworkLedger, NoteRingSections, OwnAvatar, PictureCardLook, RoadmapView, RowChevron, ScreenPictureSections, SearchService.Section, SessionPlaceFinder, SettingRow, SettingsSearch, SocialFriends, SocialFriends.Person, SocialSettingsSections, SpotifyClient, SpotifySettings, TrailRecorder, TrailingSwipeMarker.View
 
 - `var body: some View` (Views/Settings/BackendSettingsView.swift:31)
 
 ### CleanSongs (enum)
 
-Declared: `Views/Settings/BackendSettingsView.swift:514`
+Declared: `Views/Settings/BackendSettingsView.swift:515`
 
 Used by: no other file.
 
-Uses: AccountStorage, AudioImportPicker, AvatarImage, BackendSettingsView, BuildStamp, CleanJobs, CleanLibrary, ClipRelease.Link, CornersView, Covers, CreateService, CreateView, Design, Design.Space, DestructiveButton, EdgeGlassSections, ErrorNotice, FreezeLogSections, ImportLibrarySheet, InitialLetter, InitialPicture, LastFMClient, LastFMSettings, LegalListView, LibraryState, ListActionSection, MapColorBy, ModSettings, ModulesScreen, MusicBackend, NetworkActivity, NetworkActivityView, NetworkLedger, OwnAvatar, PictureCardLook, RoadmapView, RowChevron, ScreenPictureSections, SearchService.Section, SessionPlaceFinder, SettingRow, SettingsSearch, SocialFriends, SocialFriends.Person, SocialSettingsSections, SpotifyClient, SpotifySettings, TrailRecorder, TrailingSwipeMarker.View
+Uses: AccountStorage, AudioImportPicker, AvatarImage, BackendSettingsView, BuildStamp, CleanJobs, CleanLibrary, CornersView, Covers, CreateService, CreateView, Design, Design.Space, DestructiveButton, EdgeGlassSections, ErrorNotice, FreezeLogSections, ImportLibrarySheet, InitialLetter, InitialPicture, LastFMClient, LastFMSettings, LegalListView, LibraryState, ListActionSection, MapColorBy, ModSettings, ModulesScreen, MusicBackend, NetworkActivity, NetworkActivityView, NetworkLedger, NoteRingSections, OwnAvatar, PictureCardLook, RoadmapView, RowChevron, ScreenPictureSections, SearchService.Section, SessionPlaceFinder, SettingRow, SettingsSearch, SocialFriends, SocialFriends.Person, SocialSettingsSections, SpotifyClient, SpotifySettings, TrailRecorder, TrailingSwipeMarker.View
 
-- `static func playAll(clean: Bool)` (Views/Settings/BackendSettingsView.swift:515)
+- `static func playAll(clean: Bool)` (Views/Settings/BackendSettingsView.swift:516)
 
 ### DirectoryListingView (struct)
 
@@ -101,45 +101,45 @@ Uses: Design, Design.List, Design.Space, ExportifyWebView, ExportifyWebView.Catc
 
 ### ExportifyWebView (struct)
 
-Declared: `Views/Settings/ExportifyImportView.swift:187`
+Declared: `Views/Settings/ExportifyImportView.swift:188`
 
 Used by: no other file.
 
 Uses: Design, Design.List, Design.Space, ExportifyImportSheet, ImportBatch, ImportCapture, ImportedList, Notice, SearchService.Section, SheetBottomStack, SoundCloudSession, SpotifySession, TidalSession, Toast, TrailingSwipeMarker.View, WebImportSite, WebSessionImport, WebSignIn, WebSignIn.Stop, WebViewHandle, Work
 
-- `let address: URL` (Views/Settings/ExportifyImportView.swift:188)
-- `let site: WebImportSite` (Views/Settings/ExportifyImportView.swift:189)
-- `let handle: WebViewHandle` (Views/Settings/ExportifyImportView.swift:190)
-- `let onLoaded: (WKWebView) -> Void` (Views/Settings/ExportifyImportView.swift:191)
-- `let onStop: (WebSignIn.Stop) -> Void` (Views/Settings/ExportifyImportView.swift:192)
-- `let onFile: (Data, String) -> Void` (Views/Settings/ExportifyImportView.swift:193)
-- `func makeCoordinator() -> Catcher` (Views/Settings/ExportifyImportView.swift:195)
-- `func makeUIView(context: Context) -> WKWebView` (Views/Settings/ExportifyImportView.swift:197)
-- `func updateUIView(_ view: WKWebView, context: Context)` (Views/Settings/ExportifyImportView.swift:210)
+- `let address: URL` (Views/Settings/ExportifyImportView.swift:189)
+- `let site: WebImportSite` (Views/Settings/ExportifyImportView.swift:190)
+- `let handle: WebViewHandle` (Views/Settings/ExportifyImportView.swift:191)
+- `let onLoaded: (WKWebView) -> Void` (Views/Settings/ExportifyImportView.swift:192)
+- `let onStop: (WebSignIn.Stop) -> Void` (Views/Settings/ExportifyImportView.swift:193)
+- `let onFile: (Data, String) -> Void` (Views/Settings/ExportifyImportView.swift:194)
+- `func makeCoordinator() -> Catcher` (Views/Settings/ExportifyImportView.swift:196)
+- `func makeUIView(context: Context) -> WKWebView` (Views/Settings/ExportifyImportView.swift:198)
+- `func updateUIView(_ view: WKWebView, context: Context)` (Views/Settings/ExportifyImportView.swift:211)
 
 ### ExportifyWebView.Catcher (class)
 
-Declared: `Views/Settings/ExportifyImportView.swift:212`
+Declared: `Views/Settings/ExportifyImportView.swift:213`
 
 Used by: no other file.
 
 Uses: Design, Design.List, Design.Space, ExportifyImportSheet, ImportBatch, ImportCapture, ImportedList, Notice, SearchService.Section, SheetBottomStack, SoundCloudSession, SpotifySession, TidalSession, Toast, TrailingSwipeMarker.View, WebImportSite, WebSessionImport, WebSignIn, WebSignIn.Stop, WebViewHandle, Work
 
-- `let onFile: (Data, String) -> Void` (Views/Settings/ExportifyImportView.swift:213)
-- `let onLoaded: (WKWebView) -> Void` (Views/Settings/ExportifyImportView.swift:214)
-- `let onStop: (WebSignIn.Stop) -> Void` (Views/Settings/ExportifyImportView.swift:215)
-- `init(onFile: (Data, String) -> Void, onLoaded: (WKWebView) -> Void, onStop: (WebSignIn.Stop) -> Void)` (Views/Settings/ExportifyImportView.swift:219)
-- `func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!)` (Views/Settings/ExportifyImportView.swift:226)
-- `func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction) async -> WKNavigationActionPolicy` (Views/Settings/ExportifyImportView.swift:228)
-- `func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView?` (Views/Settings/ExportifyImportView.swift:236)
-- `func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error)` (Views/Settings/ExportifyImportView.swift:246)
-- `func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error)` (Views/Settings/ExportifyImportView.swift:250)
-- `func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse) async -> WKNavigationResponsePolicy` (Views/Settings/ExportifyImportView.swift:260)
-- `func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload)` (Views/Settings/ExportifyImportView.swift:267)
-- `func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload)` (Views/Settings/ExportifyImportView.swift:268)
-- `func download(_ download: WKDownload, decideDestinationUsing response: URLResponse, suggestedFilename: String) async -> URL?` (Views/Settings/ExportifyImportView.swift:270)
-- `func downloadDidFinish(_ download: WKDownload)` (Views/Settings/ExportifyImportView.swift:280)
-- `func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?)` (Views/Settings/ExportifyImportView.swift:289)
+- `let onFile: (Data, String) -> Void` (Views/Settings/ExportifyImportView.swift:214)
+- `let onLoaded: (WKWebView) -> Void` (Views/Settings/ExportifyImportView.swift:215)
+- `let onStop: (WebSignIn.Stop) -> Void` (Views/Settings/ExportifyImportView.swift:216)
+- `init(onFile: (Data, String) -> Void, onLoaded: (WKWebView) -> Void, onStop: (WebSignIn.Stop) -> Void)` (Views/Settings/ExportifyImportView.swift:220)
+- `func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!)` (Views/Settings/ExportifyImportView.swift:227)
+- `func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction) async -> WKNavigationActionPolicy` (Views/Settings/ExportifyImportView.swift:229)
+- `func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView?` (Views/Settings/ExportifyImportView.swift:237)
+- `func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error)` (Views/Settings/ExportifyImportView.swift:247)
+- `func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error)` (Views/Settings/ExportifyImportView.swift:251)
+- `func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse) async -> WKNavigationResponsePolicy` (Views/Settings/ExportifyImportView.swift:261)
+- `func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload)` (Views/Settings/ExportifyImportView.swift:268)
+- `func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload)` (Views/Settings/ExportifyImportView.swift:269)
+- `func download(_ download: WKDownload, decideDestinationUsing response: URLResponse, suggestedFilename: String) async -> URL?` (Views/Settings/ExportifyImportView.swift:271)
+- `func downloadDidFinish(_ download: WKDownload)` (Views/Settings/ExportifyImportView.swift:281)
+- `func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?)` (Views/Settings/ExportifyImportView.swift:290)
 
 ### ImportLibrarySheet (struct)
 
@@ -268,7 +268,7 @@ Uses: ArtworkView, BoxRowPlace, Design, Design.Space, ModSettings, Palette, Pict
 
 Declared: `Views/Settings/SettingRow.swift:3`
 
-Used by 2 files: `Debug/ScreenPictureSections.swift` 1, `Views/Settings/BackendSettingsView.swift` 15
+Used by 3 files: `Debug/NoteRingSections.swift` 1, `Debug/ScreenPictureSections.swift` 1, `Views/Settings/BackendSettingsView.swift` 15
 
 Uses: ArtworkView, BoxRowPlace, Design, Design.Space, ModSettings, Palette, PictureCardLook, PictureFit, RowChevron, SettingsArtRow, SettingsSongRow, TrailingSwipeMarker.View
 
@@ -296,14 +296,14 @@ Uses: ArtworkView, BoxRowPlace, Design, Design.Space, ModSettings, Palette, Pict
 
 ### SettingsSearch (enum)
 
-Declared: `Views/Settings/BackendSettingsView.swift:527`
+Declared: `Views/Settings/BackendSettingsView.swift:528`
 
 Used by: no other file.
 
-Uses: AccountStorage, AudioImportPicker, AvatarImage, BackendSettingsView, BuildStamp, CleanJobs, CleanLibrary, CleanSongs, ClipRelease.Link, CornersView, Covers, CreateService, CreateView, Design, Design.Space, DestructiveButton, EdgeGlassSections, ErrorNotice, FreezeLogSections, ImportLibrarySheet, InitialLetter, InitialPicture, LastFMClient, LastFMSettings, LegalListView, LibraryState, ListActionSection, MapColorBy, ModSettings, ModulesScreen, MusicBackend, NetworkActivity, NetworkActivityView, NetworkLedger, OwnAvatar, PictureCardLook, RoadmapView, RowChevron, ScreenPictureSections, SearchService.Section, SessionPlaceFinder, SettingRow, SocialFriends, SocialFriends.Person, SocialSettingsSections, SpotifyClient, SpotifySettings, TrailRecorder, TrailingSwipeMarker.View
+Uses: AccountStorage, AudioImportPicker, AvatarImage, BackendSettingsView, BuildStamp, CleanJobs, CleanLibrary, CleanSongs, CornersView, Covers, CreateService, CreateView, Design, Design.Space, DestructiveButton, EdgeGlassSections, ErrorNotice, FreezeLogSections, ImportLibrarySheet, InitialLetter, InitialPicture, LastFMClient, LastFMSettings, LegalListView, LibraryState, ListActionSection, MapColorBy, ModSettings, ModulesScreen, MusicBackend, NetworkActivity, NetworkActivityView, NetworkLedger, NoteRingSections, OwnAvatar, PictureCardLook, RoadmapView, RowChevron, ScreenPictureSections, SearchService.Section, SessionPlaceFinder, SettingRow, SocialFriends, SocialFriends.Person, SocialSettingsSections, SpotifyClient, SpotifySettings, TrailRecorder, TrailingSwipeMarker.View
 
-- `static let pages: [String: [String]]` (Views/Settings/BackendSettingsView.swift:528)
-- `static func matches(_ query: String, page: String) -> Bool` (Views/Settings/BackendSettingsView.swift:541)
+- `static let pages: [String: [String]]` (Views/Settings/BackendSettingsView.swift:529)
+- `static func matches(_ query: String, page: String) -> Bool` (Views/Settings/BackendSettingsView.swift:542)
 
 ### SettingsSongRow (struct)
 
@@ -370,7 +370,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### address (4 types)
 
 - ArtistLogo: `Backend/Search/SearchProvider.swift:124`
-- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:188`
+- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:189`
 - PlayedSource: `Core/Playback/PlayedSource.swift:14`
 - WebImportSite: `Core/Import/LibraryImportFile.swift:19`
 
@@ -413,7 +413,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### download (6 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:59`
-- ExportifyWebView.Catcher: `Views/Settings/ExportifyImportView.swift:270`, `Views/Settings/ExportifyImportView.swift:289`
+- ExportifyWebView.Catcher: `Views/Settings/ExportifyImportView.swift:271`, `Views/Settings/ExportifyImportView.swift:290`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:318`
 - RangedDownload: `Backend/Playback/RangedDownload.swift:72`
 - RoadPacks: `Backend/History/RoadPacks.swift:73`
@@ -423,14 +423,15 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CommentReplyRow: `Core/Comments/CommentWire.swift:116`
 - CommentRow: `Core/Comments/CommentWire.swift:78`
-- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:190`
+- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:191`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:11`
 
-### link (12 types)
+### link (13 types)
 
 - BackroomCodeCard: `Views/Social/SocialProfileCode.swift:31`
 - BackroomCodeSheetBody: `Views/Social/SocialProfileCode.swift:98`
 - CommentsService: `Backend/Comments/CommentsService.swift:34`
+- DownloadLanes: `Core/Downloads/DownloadLanes.swift:6`
 - LegalDoc: `Views/Settings/LegalView.swift:18`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:151`
 - Palette: `Views/Shared/Theme.swift:5`
@@ -447,7 +448,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryLedger: `Backend/History/LibraryLedger.swift:181`
 - LibraryTwin: `Core/Search/CatalogIdentity.swift:220`
 - LyricSearchIndex: `Core/Lyrics/LyricMatch.swift:31`
-- SettingsSearch: `Views/Settings/BackendSettingsView.swift:541`
+- SettingsSearch: `Views/Settings/BackendSettingsView.swift:542`
 
 ### module (3 types)
 
@@ -457,23 +458,23 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### onFile (2 types)
 
-- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:193`
-- ExportifyWebView.Catcher: `Views/Settings/ExportifyImportView.swift:213`
-
-### onLoaded (2 types)
-
-- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:191`
+- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:194`
 - ExportifyWebView.Catcher: `Views/Settings/ExportifyImportView.swift:214`
 
-### onStop (2 types)
+### onLoaded (2 types)
 
 - ExportifyWebView: `Views/Settings/ExportifyImportView.swift:192`
 - ExportifyWebView.Catcher: `Views/Settings/ExportifyImportView.swift:215`
 
+### onStop (2 types)
+
+- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:193`
+- ExportifyWebView.Catcher: `Views/Settings/ExportifyImportView.swift:216`
+
 ### pages (3 types)
 
 - ScreenFacts: `Debug/ScreenFacts.swift:8`
-- SettingsSearch: `Views/Settings/BackendSettingsView.swift:528`
+- SettingsSearch: `Views/Settings/BackendSettingsView.swift:529`
 - SongPages: `Views/Shared/SongPages.swift:8`
 
 ### place (13 types)
@@ -506,7 +507,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - BackroomLink: `Core/Create/BackroomLink.swift:4`
 - ExportifyImportSheet: `Views/Settings/ExportifyImportView.swift:5`
-- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:189`
+- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:190`
 
 ### subtitle (18 types)
 
@@ -516,7 +517,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistGroupAlbumChoice: `Views/Library/LocalArtistCatalogView.swift:108`
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:16`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:241`
-- ContentView: `App/ContentView.swift:555`
+- ContentView: `App/ContentView.swift:556`
 - GridTile: `Views/Shared/StatsLook.swift:157`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:8`
 - MCUIFrame.Track: `Views/MCUIHost/MCUIFrame.swift:8`

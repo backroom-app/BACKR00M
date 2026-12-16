@@ -1,0 +1,7 @@
+test: scripts/tests/album-steady-insets.test.sh
+time: 2026-12-16T07:37:23Z
+tree: 5301834a8142d62198d33a6dee09fa2a6245531f
+exit: 1
+failure:
+FAIL: the album and playlist list takes the bottom safe area, so the music bar appearing when a song starts lays the page out again and the header art moves (owner, Dec 16): the list ignores the bottom container safe area
+FAIL: with the bottom safe area ignored, the list keeps one fixed room under its last row for the tab bar and the music bar (Design.Album.listBottomRoom), the same whether a song plays or not

@@ -136,10 +136,10 @@ private struct CreateSignInView: View {
         }
     }
 
-    private var mode: AccountMode { signingIn ? .signIn : .signUp }
+    private var mode: CreateService.AuthAction { signingIn ? .signIn : .signUp }
 
     private var canSubmit: Bool {
-        !busy && AccountFlow.canSubmit(email: email, password: password, usePassword: usePassword, mode: mode)
+        !busy && AccountFlow.canSubmit(email: email, password: password, usePassword: usePassword, signingUp: !signingIn)
     }
 
     /// The gray email pill turns into the email field in place.
@@ -242,17 +242,18 @@ private struct CreateSignInView: View {
             .buttonStyle(.plain)
             .disabled(busy || !AccountEmail.looksValid(email))
         } else {
-            let rule = PasswordRule.state(password)
+            let ready = PasswordRule.isReady(password)
             HStack(spacing: Design.Space.xs) {
-                Image(icon: rule.met ? "checkmark.circle.fill" : "circle.dashed")
-                Text(rule.hint)
+                Image(icon: ready ? "checkmark.circle.fill" : "circle.dashed")
+                Text(PasswordRule.hint(password))
+                    .contentTransition(.numericText())
             }
             .font(.footnote)
-            .foregroundStyle(rule.met ? .primary : .secondary)
-            .animation(.snappy, value: rule.met)
+            .foregroundStyle(ready ? .primary : .secondary)
+            .animation(.snappy, value: PasswordRule.left(password))
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Password needs at least \(PasswordRule.shortest) characters")
-            .accessibilityValue(rule.met ? "Done" : rule.hint)
+            .accessibilityLabel("Password needs at least \(PasswordRule.minLength) characters")
+            .accessibilityValue(PasswordRule.hint(password))
         }
     }
 
@@ -338,35 +339,36 @@ private struct CreateSignInView: View {
         }
     }
 
-    private func run(_ failure: AccountMode, _ action: @escaping () async throws -> Void) {
+    private func run(_ failure: CreateService.AuthAction, _ action: @escaping () async throws -> Void) {
         busy = true
         Task {
             defer { busy = false }
             do { try await action() } catch {
-                guard let problem = CreateService.problem(for: error, mode: failure) else { return }
-                show(problem)
+                show(error, failure)
             }
         }
     }
 
-    private func show(_ problem: AuthProblem) {
-        switch problem {
-        case .accountExists:
-            Toast.show(problem.message, action: Toast.Action(title: "Sign In") {
-                signingIn = true
-                focus = .password
-            })
+    private func show(_ error: Error, _ failure: CreateService.AuthAction) {
+        guard let message = CreateService.friendlyMessage(for: error, action: failure) else { return }
+        switch (error as? CreateService.APIError)?.reason {
+        case .alreadyRegistered:
+            signingIn = true
+            usePassword = true
+            showPassword = false
+            focus = .password
+            Toast.show(message)
         case .wrongPassword:
-            Toast.show(problem.message, action: Toast.Action(title: "Reset", run: forgotPassword))
+            Toast.show(message, action: Toast.Action(title: "Reset", run: forgotPassword))
             focus = .password
         case .invalidEmail:
-            Toast.show(problem.message)
+            Toast.show(message)
             focus = .email
         case .passwordTooShort, .passwordKnown, .passwordNeedsMix:
-            Toast.show(problem.message)
+            Toast.show(message)
             focus = .password
         default:
-            Toast.show(problem.message)
+            Toast.show(message)
         }
     }
 }

@@ -46,6 +46,7 @@ struct BackendSettingsView: View {
                         FreezeLogSections()
                         ScreenPictureSections()
                         EdgeGlassSections()
+                        NoteRingSections()
                     }
                 }
                 if shows("Corners") { NavigationLink { CornersView() } label: { settingsTile("Corners", icon: "square.on.square") } }

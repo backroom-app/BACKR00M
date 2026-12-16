@@ -1,15 +1,33 @@
 # Core-Albums
 
-Folder `Backroom/Core/Albums`: 2 files, 5 types, 23 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Albums`: 3 files, 7 types, 25 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Its types are used from: Backend-Library (5), Backend-State (4), Backend-Albums (2), Backend-Clean (1), Core-SongState (1).
+Its types are used from: Backend-Library (5), Backend-State (4), Backend-Albums (3), Backend-Clean (1), Core-SongState (1), Views-Album (1).
 
 ## Files
 
+- `Core/Albums/DeluxeFold.swift`: DeluxeFold, DeluxeFold.Plan
 - `Core/Albums/SoundMatchLimits.swift`: SoundMatchLimits
 - `Core/Albums/VersionDuplicates.swift`: SameRecordings, VersionDuplicates, VersionDuplicates.Copy, VersionDuplicates.Entry
 
 ## Types
+
+### DeluxeFold (enum)
+
+Declared: `Core/Albums/DeluxeFold.swift:3`
+
+Used by 2 files: `Backend/Albums/AlbumVersions.swift` 6, `Views/Album/LocalAlbumView.swift` 1
+
+- `static func plan(standard: [String], deluxe: [String], same: (String, String) -> Bool?) -> Plan` (Core/Albums/DeluxeFold.swift:10)
+- `static func onlyExtras(standard: [String], deluxe: [String]) -> Bool` (Core/Albums/DeluxeFold.swift:33)
+
+### DeluxeFold.Plan (enum)
+
+Declared: `Core/Albums/DeluxeFold.swift:4`
+
+Used by: not traced (another type has the same name).
+
+Cases: oneAlbum, swipe, waiting
 
 ### SameRecordings (struct)
 
@@ -115,7 +133,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### groups (8 types)
 
-- AlbumSection: `Backend/Models/Models.swift:146`
+- AlbumSection: `Backend/Models/Models.swift:147`
 - AlbumVersions: `Backend/Albums/AlbumVersions.swift:5`
 - ArtistAppleReleases: `Views/Library/LocalArtistCatalogView.swift:39`
 - ArtistCredit: `Core/Search/ArtistCredit.swift:60`
@@ -153,6 +171,16 @@ Names declared here that other types declare too. Check whether one of them alre
 - TiltedCapsule: `Views/Album/AlbumActionRow.swift:417`
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:9`
 - ZIPDirectory.Entry: `Core/Library/ZIPDirectory.swift:5`
+
+### plan (7 types)
+
+- CleanMapJoin: `Core/Clean/CleanPlan.swift:37`
+- CleanPlanner: `Core/Clean/CleanPlan.swift:47`
+- CleanPrune: `Core/Clean/CleanPlan.swift:151`
+- DefaultModules: `Core/Modules/DefaultModules.swift:43`
+- DeluxeFold: `Core/Albums/DeluxeFold.swift:10`
+- ScanDiff: `Core/Library/ScanDiff.swift:15`
+- WeeklyRecapNotice: `Core/Stats/WeeklyRecapNotice.swift:16`
 
 ### recordings (4 types)
 

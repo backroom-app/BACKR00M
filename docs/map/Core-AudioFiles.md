@@ -79,7 +79,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### cut (2 types)
 
 - FramedAudioCut: `Core/AudioFiles/FramedAudioCut.swift:14`
-- MapScrub: `Core/History/MapSpan.swift:47`
+- MapScrub: `Core/History/MapSpan.swift:42`
 
 ### errorDescription (12 types)
 
@@ -98,7 +98,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### fields (5 types)
 
-- AccountFlow: `Core/Create/AccountForm.swift:120`
+- AccountFlow: `Core/Create/AccountForm.swift:31`
 - AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:59`
 - ChatOutgoing: `Core/Models/ChatThreads.swift:52`
 - FLACTags: `Core/AudioFiles/FLACTags.swift:46`

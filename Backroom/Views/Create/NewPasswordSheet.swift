@@ -9,7 +9,7 @@ struct NewPasswordSheet: View {
     @FocusState private var focused: Bool
 
     var body: some View {
-        let rule = PasswordRule.state(password)
+        let ready = PasswordRule.isReady(password)
         VStack(spacing: Design.Space.xl) {
             Text("New Password").font(.largeTitle.bold())
                 .accessibilityAddTraits(.isHeader)
@@ -46,26 +46,26 @@ struct NewPasswordSheet: View {
             .frame(height: Design.Create.pillHeight)
             .glassEffect(.regular, in: .capsule)
             HStack(spacing: Design.Space.xs) {
-                Image(icon: rule.met ? "checkmark.circle.fill" : "circle.dashed")
-                Text(rule.hint)
+                Image(icon: ready ? "checkmark.circle.fill" : "circle.dashed")
+                Text(PasswordRule.hint(password))
             }
             .font(.footnote)
-            .foregroundStyle(rule.met ? .primary : .secondary)
+            .foregroundStyle(ready ? .primary : .secondary)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Password needs at least \(PasswordRule.shortest) characters")
-            .accessibilityValue(rule.met ? "Done" : rule.hint)
+            .accessibilityLabel("Password needs at least \(PasswordRule.minLength) characters")
+            .accessibilityValue(PasswordRule.hint(password))
             Button(action: save) {
                 Text(busy ? "Saving…" : "Save Password").frame(maxWidth: .infinity)
             }
             .buttonStyle(.glassPill)
-            .disabled(busy || !rule.met)
+            .disabled(busy || !ready)
         }
         .padding(Design.Space.xxxl)
         .onAppear { focused = true }
     }
 
     private func save() {
-        guard !busy, PasswordRule.state(password).met else { return }
+        guard !busy, PasswordRule.isReady(password) else { return }
         busy = true
         Task {
             defer { busy = false }
@@ -73,7 +73,7 @@ struct NewPasswordSheet: View {
                 try await service.setPassword(password)
                 Toast.show("Password changed.", icon: "checkmark.circle.fill")
             } catch {
-                if let problem = CreateService.problem(for: error, mode: .newPassword) { Toast.show(problem.message) }
+                if let message = CreateService.friendlyMessage(for: error, action: .newPassword) { Toast.show(message) }
             }
         }
     }

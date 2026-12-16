@@ -39,7 +39,7 @@ final class CreateService: ObservableObject {
         var status: Int?
         var serverText: String?
         var code: String?
-        var reasons: [String] = []
+        var reason: AuthReason?
         var errorDescription: String? { message }
 
         static let signInFirst = APIError(message: "Sign in first.")
@@ -50,13 +50,11 @@ final class CreateService: ObservableObject {
             struct Body: Decodable {
                 let error: String?
                 let error_code: String?
-                let weak_password: Weak?
-                struct Weak: Decodable { let reasons: [String]? }
             }
             let parsed = try? JSONDecoder().decode(Body.self, from: body)
             var failure = httpFailure(status: status, serverText: parsed?.error)
             failure.code = parsed?.error_code
-            failure.reasons = parsed?.weak_password?.reasons ?? []
+            failure.reason = AuthReason.of(status: status, body: body)
             return failure
         }
 
@@ -73,18 +71,35 @@ final class CreateService: ObservableObject {
         }
     }
 
-    static func problem(for error: Error, mode: AccountMode) -> AuthProblem? {
-        if error.isCancellation { return nil }
-        let api = error as? APIError
-        let offline = (error as? URLError).map { Self.offlineCodes.contains($0.code) } ?? false
-        return AuthProblem.of(status: api?.status, code: api?.code, reasons: api?.reasons ?? [],
-                              offline: offline, mode: mode)
-    }
+    enum AuthAction { case signIn, signUp, reset, newPassword }
 
-    private static let offlineCodes: Set<URLError.Code> = [
-        .notConnectedToInternet, .networkConnectionLost, .timedOut, .cannotConnectToHost,
-        .cannotFindHost, .dataNotAllowed, .internationalRoamingOff,
-    ]
+    static func friendlyMessage(for error: Error, action: AuthAction) -> Notice? {
+        if error.isCancellation { return nil }
+        guard let api = error as? APIError else {
+            return error is URLError ? "Couldn't reach Backroom. Check your connection, then send it again." : Notice.error(error)
+        }
+        guard let reason = api.reason else { return Notice.error(api) }
+        switch reason {
+        case .wrongPassword: return "Wrong email or password."
+        case .codeExpired: return "That code has expired or is wrong. Send a new one."
+        case .passwordTooShort(let least): return "That password is too short. Use at least \(least) characters."
+        case .passwordKnown: return "That password is on a list of known passwords. Pick another one."
+        case .passwordNeedsMix: return "Use letters, numbers and symbols in your password."
+        case .samePassword: return "Pick a password you haven't used before."
+        case .alreadyRegistered: return "That email already has an account. Enter its password to sign in."
+        case .notConfirmed: return "Confirm your email first: open the link in the email we sent."
+        case .rateLimited: return "Too many attempts. Wait a few minutes, then send it again."
+        case .invalidEmail: return "That email address can't be used. Check it for typos."
+        case .signupsOff: return "New accounts are closed right now."
+        case .server(let status):
+            switch action {
+            case .signIn: return "The server couldn't sign you in (error \(status))."
+            case .signUp: return "The server couldn't create the account (error \(status))."
+            case .reset: return "The server couldn't send the email (error \(status))."
+            case .newPassword: return "The server couldn't change the password (error \(status))."
+            }
+        }
+    }
 
     @Published private(set) var session: Session? {
         didSet {

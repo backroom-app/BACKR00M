@@ -9,6 +9,8 @@ ALLOWED = {
     ("Backend/Playback/PlayedSources.swift", "extension PlaybackResolver.ResolveError: ListenerFacingError {}"): "no full-length source or match, written for the listener (owner #44)",
     ("Core/Playback/PlayedSource.swift", "struct PreviewRefused: ListenerFacingError, LocalizedError {"): "only a 30-second preview exists, which is never played (owner #45)",
     ("Core/Playback/StallWatch.swift", "struct StallError: ListenerFacingError, LocalizedError {"): "the song stopped loading and recovery gave up (owner #46)",
+    ("Core/Playback/SourceBlock.swift", "struct Blocked: ListenerFacingError, LocalizedError {"): "YouTube is blocking playback on this network and the other modules were tried, said in fixed words (owner, Dec 16)",
+    ("Core/Playback/OfflineCopyHint.swift", "hasStreams && !(error is ListenerFacingError)"): "reads it, adopts nothing: a source's own words get no saved-streams line under them (owner, Dec 16)",
 }
 
 
