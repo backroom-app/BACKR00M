@@ -201,6 +201,14 @@ struct BackendSettingsView: View {
             SettingRow {
                 Toggle("Romanize Lyrics", isOn: $mod.romanizeLyrics)
                 settingDescription("Show lyrics written in other alphabets, like Japanese, Korean or Russian, in Latin letters under each line")
+                if mod.romanizeLyrics {
+                    Picker("Romanized Line", selection: $mod.romanizedMain) {
+                        Text("Under").tag(false)
+                        Text("Main").tag(true)
+                    }
+                    .tint(.white)
+                    settingDescription("Main makes the Latin letters the big lyric line, with the original small under it. Under keeps the original big")
+                }
             }
             SettingRow {
                 Toggle("Fetch lyrics for offline songs", isOn: $mod.fetchOfflineLyrics)

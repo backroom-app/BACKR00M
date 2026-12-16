@@ -19,6 +19,7 @@ final class ModSettings: ObservableObject {
         static let fetchOfflineLyrics = "AMRModFetchOfflineLyrics"
         static let translateLyrics = "AMRModTranslateLyrics"
         static let romanizeLyrics = "AMRModRomanizeLyrics"
+        static let romanizedMain = "AMRModRomanizedMain"
         static let cleanAhead = "AMRModCleanAhead"
         static let playClean = "AMRModPlayClean"
         static let byPlace = "AMRModNameByPlace"
@@ -42,6 +43,9 @@ final class ModSettings: ObservableObject {
     }
     @Published var romanizeLyrics: Bool {
         didSet { defaults.set(romanizeLyrics, forKey: Key.romanizeLyrics) }
+    }
+    @Published var romanizedMain: Bool {
+        didSet { defaults.set(romanizedMain, forKey: Key.romanizedMain) }
     }
     @Published var cleanAhead: Bool {
         didSet { defaults.set(cleanAhead, forKey: Key.cleanAhead) }
@@ -171,6 +175,7 @@ final class ModSettings: ObservableObject {
         fetchOfflineLyrics = defaults.object(forKey: Key.fetchOfflineLyrics) as? Bool ?? true
         translateLyrics = defaults.bool(forKey: Key.translateLyrics)
         romanizeLyrics = defaults.bool(forKey: Key.romanizeLyrics)
+        romanizedMain = defaults.bool(forKey: Key.romanizedMain)
         cleanAhead = defaults.object(forKey: Key.cleanAhead) as? Bool ?? true
         playClean = defaults.object(forKey: Key.playClean) as? Bool ?? true
         sessionPlaces = defaults.object(forKey: Key.byPlace) as? Bool ?? true

@@ -59,6 +59,7 @@ struct LyricsPane: View {
     @State private var timingOffset: TimeInterval = 0
     @State private var lyricNow: TimeInterval = 0
     @ObservedObject private var lyricsAvailability = LyricsService.availability
+    @ObservedObject private var mod = ModSettings.shared
 
     private struct OpenMeaning: Equatable, Identifiable {
         let lineIndex: Int
@@ -415,8 +416,9 @@ struct LyricsPane: View {
             // The line still participates in the normal active/inactive flow;
             // only the alignment changes.
             let isBackdrop = Self.isBackdropVocal(line.text)
+            let shown = LyricShown.lines(text: line.text, romanized: line.romanized, hasWords: !line.words.isEmpty, romanizedMain: mod.romanizedMain)
             VStack(alignment: isBackdrop ? .trailing : .leading, spacing: Design.Space.xxs) {
-                lineText(line, isActive: isActive)
+                lineText(Self.bigLine(line, shown), isActive: isActive)
                     .textRenderer(LiftRenderer())
                     // Word-landing smooth: the sung count ticks per word, so
                     // the newly-sung word's color + lift interpolate instead
@@ -429,8 +431,8 @@ struct LyricsPane: View {
                     // contrast comes from the accent fill + opacity only.
                     .font(.system(size: Design.Lyrics.lyricsLineFontSize, weight: .bold))
                     .multilineTextAlignment(isBackdrop ? .trailing : .leading)
-                if let romanized = line.romanized, !romanized.isEmpty {
-                    Text(romanized)
+                if let small = shown.small {
+                    Text(small)
                         .font(.system(size: Design.TextSize.subheadline, weight: .medium))
                         .foregroundStyle(.white.opacity(isActive ? 0.75 : 0.4))
                         .multilineTextAlignment(isBackdrop ? .trailing : .leading)
@@ -465,6 +467,13 @@ struct LyricsPane: View {
 
     /// The line as styled text: word-synced fill-in plus the Genius dotted
     /// underline when the line carries a meaning.
+    private static func bigLine(_ line: LyricLine, _ shown: LyricShown.Lines) -> LyricLine {
+        guard shown.big != line.text else { return line }
+        var big = LyricLine(time: line.time, text: shown.big)
+        big.meaning = line.meaning
+        return big
+    }
+
     private func lineText(_ line: LyricLine, isActive: Bool) -> Text {
         let base = lineBody(line, isActive: isActive)
         guard line.meaning != nil else { return base }
