@@ -30,3 +30,7 @@ Wave 2 finished Dec 16. All units but P2, P39 and the P14 frame calculation are 
 - Still open: lyric line text layer (`MusicNPSBSTextContentLayer`, `targetFrame(forScrollState:)`, `startScrolling(with:)`, `animator`): Apple code not exported yet; one small unit after the current Ghidra job. Lint exemption for Views/MusicNP was refused by the auto-mode check: needs the owner to allow it.
 - P2 done (MusicNPPalettePresentation.swift; values in reads/sheet-animator.md). Artwork handoff not called yet.
 - P14 frame calculation done (MusicNPControlsFrames.swift, from FixRectReturns.java's re-decompile). Shuffle = slot 83, repeat = 87 (placement-based, not proven). `MusicNPControlsFramesSource` (safe-area bar region, `_bodyLeading`) not set.
+
+## Status (Dec 16, end of the fill round)
+All units, P2 and the P14 frame calculation are ported; every `...Source` is implemented (MusicNPSources*.swift, installed by `MusicNPSources.install()` from MusicNPMount); lyric line text layer ported (MusicNPSyncedLyricsTextLayer.swift). Remaining guesses are marked `// guess`. Nothing has been compiled: the next step is the first iOS build, then fix rounds by error cluster (NEXT-ROUND.md).
+Choices to confirm on the phone: feature flag 0xd off (older motion artwork layout), lyrics not open by default on first launch.
