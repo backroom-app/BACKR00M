@@ -13,15 +13,19 @@ enum DownloadLanes {
     }
 
     static func slots(_ link: Link) -> Int {
-        4
+        switch link {
+        case .wifi: 8
+        case .cellular, .unknown: 4
+        case .lowData: 2
+        }
     }
 
     static func ahead(slots: Int) -> Int {
-        0
+        slots
     }
 
     static func perHost(_ link: Link) -> Int {
-        slots(link)
+        min(slots(link), 6)
     }
 
     static func hostKey(_ url: URL?) -> String? {

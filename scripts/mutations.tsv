@@ -763,3 +763,6 @@ Backroom/Core/Import/ImportPace.swift	if let retryAfter { self.heldUntil = max(h
 Backroom/Core/Import/ImportModuleTurn.swift	order.first { !tried.contains($0) && !out.contains($0) }	order.first { !out.contains($0) }	ImportModuleTurnTests	import: a song is asked again of a module that had no match
 Backroom/Core/Playback/PlainReason.swift	hasStreams && !(error is ListenerFacingError)	hasStreams	PlainReasonTests	a source's own refusal (YouTube's bot check) gets the unrelated saved-streams line again (owner, Dec 16)
 Backroom/Core/Support/ActivityItem.swift	        case .download: return (running ? "Downloading " : "Downloaded ") + name	        case .download: return "Library: " + name	ActivityItemTests	r6: a download shows no Downloading row under Now or Downloaded row in Recent
+Backroom/Core/Downloads/DownloadLanes.swift	        case .wifi: 8	        case .wifi: 4	DownloadLanesTests	rule: big downloads run 8 at once on Wi-Fi (DownloadLanes)
+Backroom/Core/Downloads/DownloadLanes.swift	min(slots(link), 6)	slots(link) + 4	DownloadLanesTests	r6: one server gets more downloads at once than its share
+Backroom/Core/Downloads/DownloadLanes.swift	        case .lowData: 2	        case .lowData: 4	DownloadLanesTests	rule: Low Data Mode downloads fewer at once than cellular (DownloadLanes)

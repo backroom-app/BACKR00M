@@ -130,10 +130,10 @@ Used by 2 files: `Backend/Library/DownloadHostGate.swift` 2, `Backend/Library/Of
 
 - `static func link(metered: Bool?, lowData: Bool?) -> Link` (Core/Downloads/DownloadLanes.swift:6)
 - `static func slots(_ link: Link) -> Int` (Core/Downloads/DownloadLanes.swift:15)
-- `static func ahead(slots: Int) -> Int` (Core/Downloads/DownloadLanes.swift:19)
-- `static func perHost(_ link: Link) -> Int` (Core/Downloads/DownloadLanes.swift:23)
-- `static func hostKey(_ url: URL?) -> String?` (Core/Downloads/DownloadLanes.swift:27)
-- `static func mayEnter(_ host: String?, busy: [String: Int], limit: Int) -> Bool` (Core/Downloads/DownloadLanes.swift:34)
+- `static func ahead(slots: Int) -> Int` (Core/Downloads/DownloadLanes.swift:23)
+- `static func perHost(_ link: Link) -> Int` (Core/Downloads/DownloadLanes.swift:27)
+- `static func hostKey(_ url: URL?) -> String?` (Core/Downloads/DownloadLanes.swift:31)
+- `static func mayEnter(_ host: String?, busy: [String: Int], limit: Int) -> Bool` (Core/Downloads/DownloadLanes.swift:38)
 
 ### DownloadLanes.Link (enum)
 
