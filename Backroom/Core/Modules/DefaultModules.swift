@@ -18,6 +18,16 @@ enum DefaultModules {
         Module(id: "trackers", url: ModuleMoves.trackers),
     ]
 
+    static let later = [
+        Module(id: "backroom-import", url: ModuleMoves.importer),
+        Module(id: "backroom-scrobble", url: ModuleMoves.scrobble),
+        Module(id: "backroom-covers", url: ModuleMoves.covers),
+    ]
+
+    static let everything = all + later
+
+    static let laterMark = "new-installs-dec16"
+
     static let offeredKey = "AMRDefaultModulesOffered.v1"
 
     @MainActor
@@ -49,14 +59,20 @@ enum DefaultModules {
     }
 
     private static func plan(installed: [String], hasModuleList: Bool, offered: [String]?, busy: Bool) -> Plan {
-        let named = (offered ?? []).map { entry in all.first { $0.url == entry }?.id ?? entry }
-        if hasModuleList, offered == nil { return Plan(install: [], offered: all.map(\.id)) }
-        let onPhone = all.map(\.id).filter(installed.contains)
-        let nowOffered = (named + onPhone).reduce(into: [String]()) { list, id in
+        let named = (offered ?? []).map { entry in everything.first { $0.url == entry }?.id ?? entry }
+        if hasModuleList, offered == nil { return Plan(install: [], offered: everything.map(\.id) + [laterMark]) }
+        let olderRecord = offered != nil && !named.contains(laterMark)
+        let onPhone = everything.map(\.id).filter(installed.contains)
+        let skipped = olderRecord ? later.map(\.id) : []
+        let nowOffered = (named + onPhone + skipped + [laterMark]).reduce(into: [String]()) { list, id in
             list = offering(id, to: list)
         }
-        let install = busy ? [] : all.filter { !nowOffered.contains($0.id) }
+        let install = busy ? [] : everything.filter { !nowOffered.contains($0.id) && ready($0) }
         return Plan(install: install, offered: nowOffered)
+    }
+
+    static func ready(_ module: Module) -> Bool {
+        !later.contains(module) || ModulePins.pin(for: module.url) != nil
     }
 
     private static func offering(_ id: String, to offered: [String]) -> [String] {

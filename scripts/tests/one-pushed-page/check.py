@@ -121,10 +121,12 @@ else:
     for needed, why in (
         ("func coversBars", "the content modifier that marks a presentation as covering is gone"),
         ("func hold", "UIKit presentations have no way to hold the cover"),
-        ("setTabBarHidden", "the tab bar is no longer hidden while something covers it"),
+        ("popupBar", "the music bar no longer fades while something covers it"),
     ):
         if needed not in barcover:
             say(cover_home, 0, f"{why} ({needed} not found)")
+    if "setTabBarHidden" in barcover:
+        say(cover_home, 0, "the tab bar is hidden while something covers it, which moves the music bar docked to it: fade it instead (owner, Dec 16)")
 
 heights = read(os.path.join("Views", "Shared", "SheetHeights.swift"))
 if heights is not None:
@@ -148,8 +150,10 @@ if popover is not None:
 if real:
     content = read(os.path.join("App", "ContentView.swift")) or ""
     m = re.search(r"isBarPresented:\s*Binding\(", content)
-    if not m or "BarCover" not in call_text(content, m.end() - 1) and "barsCovered" not in call_text(content, m.end() - 1):
-        say(os.path.join("App", "ContentView.swift"), 0, "the music bar's isBarPresented does not read BarCover, so it stays up under sheets and covers")
+    if not m:
+        say(os.path.join("App", "ContentView.swift"), 0, "the music bar has no isBarPresented binding")
+    elif "BarCover" in call_text(content, m.end() - 1) or "barsCovered" in call_text(content, m.end() - 1):
+        say(os.path.join("App", "ContentView.swift"), 0, "the music bar's isBarPresented reads BarCover, so the bar is taken down under a sheet and Now Playing drops and comes back (owner, Dec 16): fade it in BarCover instead")
     accessory = read(os.path.join("Views", "Shared", "BarAccessory.swift")) or ""
     if "BarCover" not in accessory:
         say(os.path.join("Views", "Shared", "BarAccessory.swift"), 0, "bar accessories do not read BarCover, so they float over sheets and covers")

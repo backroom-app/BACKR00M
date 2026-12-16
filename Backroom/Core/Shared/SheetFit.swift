@@ -61,6 +61,10 @@ enum SheetFit {
         return .fits(min(need.rounded(.up), screen.full))
     }
 
+    static func opening(remembered: Heights?) -> Heights {
+        remembered ?? .measuring
+    }
+
     struct Fitter: Equatable {
         private(set) var heights = Heights.measuring
         private var own: CGFloat = 0
@@ -68,6 +72,10 @@ enum SheetFit {
         private var list: CGFloat?
         private var footer = Footer.none
         private var fillsRoom = false
+
+        init(starting: Heights = .measuring) {
+            heights = starting
+        }
 
         mutating func footer(_ footer: Footer, screen: Screen) { self.footer = footer; refit(screen) }
         mutating func own(_ height: CGFloat, screen: Screen) { own = height; refit(screen) }

@@ -182,7 +182,15 @@ enum ToastPlacement {
         let bar = navigationBar(in: top).map { $0.convert($0.bounds, to: nil).maxY }
         let hidden = hidingBars.allObjects.contains { onScreen($0) && $0.barHidden }
         return ToastTop.y(safeTop: safeTop, nowPlayingOpen: top === root && AppRouter.shared.isPopupOpen,
+                          sheetOnTop: top !== root && !coversScreen(top),
                           customBars: custom, barBottom: bar, barHidden: hidden)
+    }
+
+    private static func coversScreen(_ controller: UIViewController) -> Bool {
+        switch controller.modalPresentationStyle {
+        case .fullScreen, .overFullScreen: true
+        default: false
+        }
     }
 
     private static func shows(_ view: UIView) -> Bool {

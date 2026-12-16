@@ -1,12 +1,12 @@
 import SwiftUI
 
 extension View {
-    func fittedSheetHeights(_ fitted: Bool = true) -> some View {
-        modifier(FittedSheetHeights(fitted: fitted, measured: nil))
+    func fittedSheetHeights(_ fitted: Bool = true, place: String = #fileID, line: Int = #line) -> some View {
+        modifier(FittedSheetHeights(fitted: fitted, measured: nil, place: "\(place):\(line)"))
     }
 
-    func fittedSheetHeights(content: CGFloat?) -> some View {
-        modifier(FittedSheetHeights(fitted: true, measured: content))
+    func fittedSheetHeights(content: CGFloat?, place: String = #fileID, line: Int = #line) -> some View {
+        modifier(FittedSheetHeights(fitted: true, measured: content, place: "\(place):\(line)"))
     }
 
     func panelSheetHeights() -> some View {
@@ -18,10 +18,23 @@ extension View {
     }
 }
 
+@MainActor
+private enum SheetMemory {
+    static var settled: [String: SheetFit.Heights] = [:]
+}
+
 private struct FittedSheetHeights: ViewModifier {
     let fitted: Bool
     let measured: CGFloat?
-    @State private var fitter = SheetFit.Fitter()
+    let place: String
+    @State private var fitter: SheetFit.Fitter
+
+    init(fitted: Bool, measured: CGFloat?, place: String) {
+        self.fitted = fitted
+        self.measured = measured
+        self.place = place
+        _fitter = State(initialValue: SheetFit.Fitter(starting: SheetFit.opening(remembered: SheetMemory.settled[place])))
+    }
 
     func body(content: Content) -> some View {
         if fitted {
@@ -38,6 +51,9 @@ private struct FittedSheetHeights: ViewModifier {
                 .presentationDetents(detents)
                 .presentationDragIndicator(heights.showsDragBar ? .visible : .hidden)
                 .presentationContentInteraction(.resizes)
+                .onChange(of: heights) { _, settled in
+                    if settled != .measuring { SheetMemory.settled[place] = settled }
+                }
         } else {
             content.coversBars()
         }

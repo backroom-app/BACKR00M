@@ -4,12 +4,12 @@ import UIKit
 @MainActor @Observable
 final class BarCover {
     static let shared = BarCover()
+    static let fade: TimeInterval = 0.2
 
     private(set) var covered = false
     @ObservationIgnored weak var tabs: UITabBarController?
     @ObservationIgnored private var holds = 0
     @ObservationIgnored private var settling = false
-    @ObservationIgnored private var hidTabBar = false
 
     @MainActor final class Hold {
         private var cover: BarCover?
@@ -49,17 +49,17 @@ final class BarCover {
         settling = false
         let now = holds > 0
         if covered != now { covered = now }
-        tabBar(hidden: now && !AppRouter.shared.isPopupOpen)
+        bars(faded: now && !AppRouter.shared.isPopupOpen)
     }
 
-    private func tabBar(hidden: Bool) {
+    private func bars(faded: Bool) {
         guard let tabs else { return }
-        if hidden, !hidTabBar, !tabs.isTabBarHidden, !tabs.tabBar.isHidden {
-            hidTabBar = true
-            tabs.setTabBarHidden(true, animated: true)
-        } else if !hidden, hidTabBar {
-            hidTabBar = false
-            tabs.setTabBarHidden(false, animated: true)
+        let shown: CGFloat = faded ? 0 : 1
+        let bar = tabs.popupBar
+        guard bar.alpha != shown || tabs.tabBar.alpha != shown else { return }
+        UIView.animate(withDuration: BarCover.fade) {
+            bar.alpha = shown
+            tabs.tabBar.alpha = shown
         }
     }
 }
