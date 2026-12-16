@@ -98,7 +98,7 @@ enum LanternOfferText {
 
     static func yearSaving(month: Decimal, year: Decimal) -> Int? {
         let twelve = month * 12
-        guard twelve > 0, year < twelve else { return nil }
+        guard twelve > 0 else { return nil }
         let share = NSDecimalNumber(decimal: 1 - year / twelve).doubleValue
         let percent = Int((share * 100).rounded())
         return percent > 0 ? percent : nil

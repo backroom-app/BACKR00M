@@ -779,5 +779,5 @@ Backroom/Core/Support/LanternOffer.swift	case .signedUp: !unlocked && !askedAfte
 Backroom/Core/Support/LanternOffer.swift	case .feature: !unlocked	case .feature: true	LanternOfferTests	gated feature asks unlocked users to pay
 Backroom/Core/Support/LanternOffer.swift	debug || unlocked()	true	LanternOfferTests	locked users can use gated features
 Backroom/Core/Support/LanternOffer.swift	case .bought, .boughtAwaitingPass: true	case .bought, .boughtAwaitingPass, .waiting: true	LanternOfferTests	sheet closes while a payment waits
-Backroom/Core/Support/LanternOffer.swift	guard twelve > 0, year < twelve else { return nil }	guard twelve > 0 else { return nil }	LanternOfferTests	dearer year shown as a saving
+Backroom/Core/Support/LanternOffer.swift	return percent > 0 ? percent : nil	return percent	LanternOfferTests	no saving or a dearer year shown as a saving
 Backroom/Core/Support/LanternOffer.swift	guard let days, days > 0 else { return nil }	guard let days else { return nil }	LanternOfferTests	zero-day offer shown as free days

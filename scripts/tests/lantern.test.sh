@@ -72,8 +72,11 @@ grep -q 'TestClock.wall' $tmpdir/device/Lantern+Device.swift && grep -q 'TestClo
   ! grep -q 'bootID(kernel:' $tmpdir/device/Lantern+Device.swift ||
   { echo "FAIL the device test could not give Lantern+Device.swift its own boot id (the kernel's, and none off Darwin)"; fail=1 }
 lanterns=($app/Backend/Support/Lantern+*.swift)
+shopScreen=$app/Backend/Support/Lantern+Shop.swift
 devices=($tmpdir/device/Lantern.swift $tmpdir/device/Lantern+Store.swift $tmpdir/device/Lantern+Device.swift
-         ${${lanterns:#$store}:#$phone} $PWD/scripts/tests/lantern/device/*.swift)
+         ${${${lanterns:#$store}:#$phone}:#$shopScreen} $app/Core/Support/LanternOffer.swift
+         $app/Core/Shared/Notice.swift $app/Core/Shared/ErrorNotice.swift $app/Core/Shared/Cancellation.swift
+         $PWD/scripts/tests/lantern/device/*.swift)
 
 steps() {
   local state=$1; shift

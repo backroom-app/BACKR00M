@@ -59,7 +59,7 @@ final class LanternShop: ObservableObject {
 
     func buy(_ plan: LanternPlan) async -> LanternBuy {
         guard let product = products[plan] else { return .failed(URLError(.resourceUnavailable)) }
-        let outcome = await Lantern.buy(product)
+        let outcome = await Lantern.buying(product)
         await readHeld()
         changed()
         return outcome

@@ -27,7 +27,17 @@ extension Lantern {
     }
 
     @MainActor
-    static func buy(_ product: Product) async -> LanternBuy {
+    @discardableResult
+    static func buy(_ product: Product) async throws -> Bool {
+        switch await buying(product) {
+        case .bought: return true
+        case .failed(let error): throw error
+        case .boughtAwaitingPass, .waiting, .cancelled, .unconfirmed: return false
+        }
+    }
+
+    @MainActor
+    static func buying(_ product: Product) async -> LanternBuy {
         guard productIDs.contains(product.id), let user = CreateService.shared.socialUserID,
               let account = UUID(uuidString: user) else { return .failed(CreateService.APIError.signInFirst) }
         do {
@@ -69,7 +79,6 @@ extension Lantern {
         listener = Task {
             for await result in Transaction.updates {
                 await claim(result)
-                LanternShop.shared.changed()
             }
         }
     }
