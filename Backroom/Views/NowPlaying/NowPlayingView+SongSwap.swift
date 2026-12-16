@@ -28,7 +28,12 @@ extension NowPlayingView {
     /// and the new one slides in (matching the popup bar's text animation).
     var barSlide: CGFloat {
         guard dragMode else { return 0 }
-        return oldSlide * barRowWidth / (Self.textWindowWidth + Self.swipeTextGap)
+        return SongSwipeBar.slide(textSlide: oldSlide, textSpan: Self.textWindowWidth + Self.swipeTextGap, barWidth: barRowWidth)
+    }
+
+    var barFade: Double {
+        guard dragMode else { return 1 }
+        return SongSwipeBar.outgoingOpacity(textSlide: oldSlide, textSpan: Self.textWindowWidth + Self.swipeTextGap)
     }
 
     @ViewBuilder var incomingBar: some View {
@@ -37,7 +42,9 @@ extension NowPlayingView {
            let next = commitInFlight ? commitPreview : (dir == .next ? swipeNext : swipePrevious) {
             PlaybackBarRow(clock: restClock, duration: 0, isPlaying: false, onScrub: { _ in },
                            songKey: "\(next.title)|\(next.artists)")
-                .offset(x: dir == .next ? barRowWidth : -barRowWidth)
+                .opacity(SongSwipeBar.incomingOpacity(textSlide: oldSlide, textSpan: Self.textWindowWidth + Self.swipeTextGap))
+                .offset(x: SongSwipeBar.incomingOffset(toNext: dir == .next, textSpan: Self.textWindowWidth + Self.swipeTextGap,
+                                                       barWidth: barRowWidth))
                 .allowsHitTesting(false)
         }
     }
