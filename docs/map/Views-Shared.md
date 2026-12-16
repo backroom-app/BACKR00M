@@ -1,6 +1,6 @@
 # Views-Shared
 
-Folder `Backroom/Views/Shared`: 34 files, 122 types, 486 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Views/Shared`: 34 files, 122 types, 487 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Shared (62), Backend-Artwork (4), Backend-Work (4), Backend-Settings (3), Core-Library (3), Core-Models (3), Debug (3), Views-Album (3), Views-Onboarding (3), Backend-Playback (2), Backend-Search (2), Core-Artwork (2), Views-Library (2), Backend-Clean (1), Backend-Create (1), Core-Create (1), Core-History (1), Core-Import (1), Core-SongState (1), Core-Support (1), Views-Artist (1), Views-NowPlaying (1), Views-Social (1), Views-Stats (1).
 
@@ -85,16 +85,16 @@ Uses: ArtistPhotoView, ArtworkView, Design, Design.Shared, Design.Space, Equaliz
 
 ### ArtworkLoader (enum)
 
-Declared: `Views/Shared/ArtworkView.swift:300`
+Declared: `Views/Shared/ArtworkView.swift:303`
 
 Used by 6 files: `App/ContentView.swift` 4, `Backend/Artwork/AnimatedArtworkService.swift` 1, `Backend/Playback/PlaybackCoordinator+Preload.swift` 1, `Views/NowPlaying/AppleBackdropView.swift` 2, `Views/NowPlaying/PopupTransition+Morph.swift` 1, `Vitrine/VitrineNowPlayingAdapter.swift` 1
 
 Uses: ArtworkBlank, ArtworkView, BoxRowPlace, CoverPicture, Covers, Design, Design.List, Design.Shared, EdgeGlassPickRim, GlassRim, GlassRimRing, ImagePayload, Palette, PictureAddress, PictureBoxRow, PictureCard, PictureCardBackground, PictureCardFill, PictureCardLook, PictureCardShape, PictureColumnCard, PictureColumnInset, PictureFit, SongCover.Shown, TrailingSwipeMarker.View, Work
 
-- `static func uiImage(from url: URL?) async -> UIImage?` (Views/Shared/ArtworkView.swift:301)
-- `static func barImage(from url: URL?, dimmed: Bool = false) async -> UIImage?` (Views/Shared/ArtworkView.swift:318)
-- `static func bakedBar(src: UIImage, key: String, dimmed: Bool = false) async -> UIImage?` (Views/Shared/ArtworkView.swift:326)
-- `static let barPlaceholder: UIImage` (Views/Shared/ArtworkView.swift:363)
+- `static func uiImage(from url: URL?) async -> UIImage?` (Views/Shared/ArtworkView.swift:304)
+- `static func barImage(from url: URL?, dimmed: Bool = false) async -> UIImage?` (Views/Shared/ArtworkView.swift:321)
+- `static func bakedBar(src: UIImage, key: String, dimmed: Bool = false) async -> UIImage?` (Views/Shared/ArtworkView.swift:329)
+- `static let barPlaceholder: UIImage` (Views/Shared/ArtworkView.swift:366)
 
 ### ArtworkView (struct)
 
@@ -111,8 +111,9 @@ Uses: ArtworkBlank, ArtworkLoader, BoxRowPlace, CoverPicture, Covers, Design, De
 - `var keepsOnDisk: Bool` (Views/Shared/ArtworkView.swift:183)
 - `var dimmed: Bool` (Views/Shared/ArtworkView.swift:184)
 - `var blank: ArtworkBlank` (Views/Shared/ArtworkView.swift:185)
-- `static let albumHeaderSide: CGFloat` (Views/Shared/ArtworkView.swift:195)
-- `var body: some View` (Views/Shared/ArtworkView.swift:204)
+- `var drawnSide: CGFloat?` (Views/Shared/ArtworkView.swift:186)
+- `static let albumHeaderSide: CGFloat` (Views/Shared/ArtworkView.swift:198)
+- `var body: some View` (Views/Shared/ArtworkView.swift:207)
 
 ### AvatarImage (struct)
 
@@ -1658,10 +1659,10 @@ Extended in: `Views/Shared/HandIcons.swift:137`
 
 ### CoverPicture (from Backend-Artwork)
 
-Extended in: `Views/Shared/ArtworkView.swift:390`
+Extended in: `Views/Shared/ArtworkView.swift:393`
 
-- `var uiImage: UIImage?` (Views/Shared/ArtworkView.swift:391)
-- `init?(drawn image: UIImage?)` (Views/Shared/ArtworkView.swift:393)
+- `var uiImage: UIImage?` (Views/Shared/ArtworkView.swift:394)
+- `init?(drawn image: UIImage?)` (Views/Shared/ArtworkView.swift:396)
 
 ### EnvironmentValues (a system type)
 
@@ -2329,7 +2330,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### listFirstBoxTop (2 types)
 
-- Design.Shared: `Core/Shared/Design.swift:510`
+- Design.Shared: `Core/Shared/Design.swift:511`
 - GlassField: `Views/Shared/ToolbarChrome.swift:228`
 
 ### load (17 types)
@@ -2993,8 +2994,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### uiImage (2 types)
 
-- ArtworkLoader: `Views/Shared/ArtworkView.swift:301`
-- CoverPicture: `Views/Shared/ArtworkView.swift:391`
+- ArtworkLoader: `Views/Shared/ArtworkView.swift:304`
+- CoverPicture: `Views/Shared/ArtworkView.swift:394`
 
 ### useFullWidth (2 types)
 

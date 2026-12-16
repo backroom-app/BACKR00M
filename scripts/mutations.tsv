@@ -51,7 +51,6 @@ Backroom/Core/Albums/SoundMatchLimits.swift	tries < mostTries	tries <= mostTries
 Backroom/Core/Create/DropUpload.swift	try? FileManager.default.removeItem(at: url)	_ = url	DropUploadTests	conversion plant: drop-upload
 Backroom/Core/Artist/ArtistSectionOrder.swift	order.map(\.rawValue)	order.reversed().map(\.rawValue)	ArtistSectionOrderTests	conversion plant: artist-section-order
 Backroom/Core/History/HistoryText.swift	("Left in Queue", hasCurrent	("Left in Que", hasCurrent	SessionPageTests	rule: session page says Left in Queue
-Backroom/Core/Artwork/PictureAddress.swift	side(url).map { min(wanted, $0) } ?? wanted	side(url).map { max(wanted, $0) } ?? wanted	PictureAddressTests	conversion plant: picture-address
 Backroom/Core/Stats/StatsGraphHold.swift	(x / (width / CGFloat(count))).rounded(.down)	(x / (width / CGFloat(count))).rounded(.up)	StatsGraphHoldTests	conversion plant: stats-graph-hold
 Backroom/Core/Support/AddressCheck.swift	host.hasSuffix("." + domain)	host.hasSuffix(domain)	StreamGatedHostTests	conversion plant: stream-gated-host
 Backroom/Core/Modules/ModuleMoves.swift	        sealedPrefix + setting	        setting	ModuleSettingsSealedTests	conversion plant: module-settings-sealed
@@ -503,8 +502,8 @@ Backroom/Core/Library/FavoriteMove.swift	var keys = favorites.keys.subtracting(m
 Backroom/Core/Library/FavoriteMove.swift	keys.insert(local)	keys.insert(localID)	FavoriteMoveTests	the file's favorite key is not the stable key
 Backroom/Core/Library/FavoriteMove.swift	guard key == local || moving.contains(key) else {	guard moving.contains(key) else {	FavoriteMoveTests	a song starred as stream and file keeps two places
 Backroom/Core/Library/FavoriteMove.swift	copy.source = .localFile(fileURL: file)	copy.source = item.source	FavoriteMoveTests	the downloaded copy still points at the stream
-Backroom/Core/Artwork/PictureAddress.swift	let wanted = max(100, ((pixels + 99) / 100) * 100)	let wanted = max(100, (pixels / 100) * 100)	PictureAddressTests	cover fetch: a cover is asked smaller than it is shown
-Backroom/Core/Artwork/PictureAddress.swift	let current = Int(text[wRange]), current > wanted,	let current = Int(text[wRange]), current > 0,	PictureAddressTests	cover fetch: a cover is asked bigger than its address
+Backroom/Core/Artwork/PictureAddress.swift	let rounded = max(100, ((pixels + 99) / 100) * 100)	let rounded = max(100, (pixels / 100) * 100)	PictureAddressTests	cover fetch: a cover is asked smaller than it is shown
+Backroom/Core/Artwork/PictureAddress.swift	grows = false	grows = true	PictureAddressTests	cover fetch: a Deezer cover is asked bigger than its address
 Backroom/Core/Artwork/PictureAddress.swift	let scaledHeight = max(1, Int((Double(height) * Double(wanted) / Double(current)).rounded()))	let scaledHeight = wanted	PictureAddressTests	cover fetch: a wide cover is asked square
 Backroom/Core/Artwork/PictureAddress.swift	} else if host.contains("dzcdn.net") {	} else if false {	PictureAddressTests	cover fetch: Deezer covers are fetched at full size
 Backroom/Core/Shared/StoreLookup.swift	self.firstWait = firstWait	self.firstWait = CacheMisses.firstWait	CacheMissesTests	cache rule: a store's own first wait is ignored
@@ -797,3 +796,5 @@ Backroom/Core/Playback/PlayNextChain.swift	guard let currentID, queueCount > 0 e
 Backroom/Core/Playback/PlayNextChain.swift	added = at - position - 1 + adding	added += adding	PlayNextChainTests	swipe: songs taken out of Up Next pull the chain back inside the queue
 Backroom/Core/Playback/QueueScrollAnchor.swift	if kept.contains(topVisible) { return topVisible }		QueueScrollAnchorTests	Now Playing queue: the row at the top stays put when rows above it go or come (owner, Dec 16)
 Backroom/Core/Playback/QueueScrollAnchor.swift	return new.first	return nil	QueueScrollAnchorTests	Now Playing queue: when the top row and every row after it are gone, the list holds the new first row
+Backroom/Core/Artwork/PictureAddress.swift	side(url) == nil ? wanted : min(wanted, appleLargest)	side(url).map { min(wanted, $0) } ?? wanted	PictureAddressTests	Now Playing art: a small Apple cover address is no cap on the decode (owner, Dec 16)
+Backroom/Core/Artwork/PictureAddress.swift	guard grows ? current != wanted : current > wanted else { return url }	guard current > wanted else { return url }	PictureAddressTests	Now Playing art: a small Apple cover is asked at the size shown

@@ -1335,7 +1335,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:10`
 - Covers: `Backend/Artwork/Covers.swift:39`
 - ImageKey: `Backend/Artwork/ImageStore.swift:42`
-- PictureAddress: `Core/Artwork/PictureAddress.swift:17`
+- PictureAddress: `Core/Artwork/PictureAddress.swift:19`
 
 ### play (6 types)
 

@@ -1028,8 +1028,8 @@ Uses: AddToPlaylist, AirPlayRoutePicker, AppRouter, ArtistMenuTip, ArtworkView, 
 - `var nativeMorphActive: Bool` (Views/NowPlaying/NowPlayingView+Art.swift:38)
 - `var artScaleFactor: CGFloat` (Views/NowPlaying/NowPlayingView+Art.swift:43)
 - `var artSlot: some View` (Views/NowPlaying/NowPlayingView+Art.swift:48)
-- `var nativeArtSource: some View` (Views/NowPlaying/NowPlayingView+Art.swift:90)
-- `var nativeArtFollower: some View` (Views/NowPlaying/NowPlayingView+Art.swift:101)
+- `var nativeArtSource: some View` (Views/NowPlaying/NowPlayingView+Art.swift:91)
+- `var nativeArtFollower: some View` (Views/NowPlaying/NowPlayingView+Art.swift:102)
 - `var artFlight: some View` (Views/NowPlaying/NowPlayingView+ArtFlight.swift:11)
 - `func bottomRow(compact: Bool = false) -> some View` (Views/NowPlaying/NowPlayingView+BottomRow.swift:106)
 - `var dragBar: some View` (Views/NowPlaying/NowPlayingView+DragBar.swift:19)
@@ -2328,12 +2328,12 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### commentWaveExpandedHeight (2 types)
 
-- Design.NowPlaying: `Core/Shared/Design.swift:306`
+- Design.NowPlaying: `Core/Shared/Design.swift:307`
 - PlaybackBarRow: `Views/NowPlaying/NowPlayingProgressBars.swift:217`
 
 ### commentWaveHeight (2 types)
 
-- Design.NowPlaying: `Core/Shared/Design.swift:307`
+- Design.NowPlaying: `Core/Shared/Design.swift:308`
 - PlaybackBarRow: `Views/NowPlaying/NowPlayingProgressBars.swift:216`
 
 ### comments (2 types)
@@ -2343,7 +2343,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### commentsOpenDrop (2 types)
 
-- Design.NowPlaying: `Core/Shared/Design.swift:305`
+- Design.NowPlaying: `Core/Shared/Design.swift:306`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:125`
 
 ### commit (3 types)
@@ -3455,7 +3455,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### swipeTextGap (2 types)
 
-- Design.NowPlaying: `Core/Shared/Design.swift:374`
+- Design.NowPlaying: `Core/Shared/Design.swift:375`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView+Title.swift:14`
 
 ### tab (4 types)

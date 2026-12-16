@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Core/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-578 values, 1551 uses.
+579 values, 1552 uses.
 
 ## Shared values
 
@@ -955,7 +955,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 ### NowPlaying
 
-143 values of its own (`Design.NowPlaying`).
+144 values of its own (`Design.NowPlaying`).
 
 **CleanSongSheet** (`NowPlaying/CleanSongSheet.swift`)
 
@@ -1048,8 +1048,9 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - size 249.33: `Design.NowPlaying.artSlotSide` (line 60)
 - other 249.33: `Design.NowPlaying.artSlotSide` (line 62)
 - other 249.33: `Design.NowPlaying.artSlotSide` (line 64)
-- other 249.33: `Design.NowPlaying.artSlotSide` (line 69)
-- other 249.33: `Design.NowPlaying.artSlotSide` (line 83)
+- other 342: `Design.NowPlaying.artPlayingSide` (line 65)
+- other 249.33: `Design.NowPlaying.artSlotSide` (line 70)
+- other 249.33: `Design.NowPlaying.artSlotSide` (line 84)
 
 **NowPlayingView** (`NowPlaying/NowPlayingView+ArtFlight.swift`)
 
@@ -1735,16 +1736,16 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **ArtworkLoader** (`Shared/ArtworkView.swift`)
 
-- constant 90: `Design.Shared.artworkBarPixels` (line 327)
-- other 0.4: `Design.Shared.goneCoverOpacity` (line 328)
-- constant 90: `Design.Shared.artworkBarPixels` (line 364)
+- constant 90: `Design.Shared.artworkBarPixels` (line 330)
+- other 0.4: `Design.Shared.goneCoverOpacity` (line 331)
+- constant 90: `Design.Shared.artworkBarPixels` (line 367)
 
 **ArtworkView** (`Shared/ArtworkView.swift`)
 
-- constant 254: `Design.Shared.albumHeaderArtSide` (line 195)
-- other 0.4: `Design.Shared.goneCoverOpacity` (line 210)
-- font 0.3: `Design.Shared.placeholderNoteShare` (line 285)
-- font 0.3: `Design.Shared.placeholderNoteShare` (line 290)
+- constant 254: `Design.Shared.albumHeaderArtSide` (line 198)
+- other 0.4: `Design.Shared.goneCoverOpacity` (line 213)
+- font 0.3: `Design.Shared.placeholderNoteShare` (line 288)
+- font 0.3: `Design.Shared.placeholderNoteShare` (line 293)
 
 **GlassRim** (`Shared/ArtworkView.swift`)
 
