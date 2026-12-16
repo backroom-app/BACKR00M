@@ -136,25 +136,12 @@ struct GlassRim: View {
     var body: some View {
         let width = Picture.rim(side, base: Design.Shared.pictureGlassRim)
         if width > 0 {
-            Color.clear
-                .glassEffect(.clear.tint(.white.opacity(Design.Shared.pictureGlassRimWhite)), in: RoundedRectangle(cornerRadius: corner, style: .continuous))
-                .mask { GlassRimRing(corner: corner, width: width).fill(style: FillStyle(eoFill: true)) }
+            RoundedRectangle(cornerRadius: corner, style: .continuous)
+                .strokeBorder(.white.opacity(Design.Shared.pictureGlassRimWhite), lineWidth: width)
+                .blur(radius: width / 2)
+                .clipShape(RoundedRectangle(cornerRadius: corner, style: .continuous))
                 .allowsHitTesting(false)
         }
-    }
-}
-
-struct GlassRimRing: Shape {
-    let corner: CGFloat
-    let width: CGFloat
-
-    func path(in rect: CGRect) -> Path {
-        var path = RoundedRectangle(cornerRadius: corner, style: .continuous).path(in: rect)
-        let inner = rect.insetBy(dx: width, dy: width)
-        if inner.width > 0, inner.height > 0 {
-            path.addPath(RoundedRectangle(cornerRadius: max(0, corner - width), style: .continuous).path(in: inner))
-        }
-        return path
     }
 }
 
