@@ -198,6 +198,18 @@ enum Design {
         static let signInTextBottom: CGFloat = 7
     }
 
+    enum Equalizer {
+        static let curveHeight: CGFloat = 220
+        static let curveCorner: CGFloat = 14
+        static let curveLine: CGFloat = 2
+        static let gridLine: CGFloat = 0.5
+        static let dotSide: CGFloat = 22
+        static let dotRing: CGFloat = 2
+        static let dotTouch: CGFloat = 44
+        static let bandLabelWidth: CGFloat = 44
+        static let gainLabelWidth: CGFloat = 72
+    }
+
     enum Library {
         static let homeFadeTrigger: CGFloat = 4
         static let addPlaylistArt: CGFloat = 48
@@ -586,6 +598,7 @@ enum Design {
         static let noteAvatar: CGFloat = 32
         static let noteHang: CGFloat = 10
         static let noteSide: CGFloat = 84
+        static let pageBottomRoom: CGFloat = 160
         static let podiumBadge: CGFloat = 34
         static let podiumBadgeBorder: CGFloat = 2.5
         static let podiumDrop: CGFloat = 64
@@ -597,6 +610,9 @@ enum Design {
         static let pictureOpenSide: CGFloat = 342
         static let profileAvatar: CGFloat = 84
         static let rankWidth: CGFloat = 30
+        static let tapPulse: CGFloat = 1.15
+        static let tasteRing: CGFloat = 168
+        static let tasteRingLine: CGFloat = 14
         static let reactionCover: CGFloat = 58
         static let noticeAvatar: CGFloat = 44
         static let reactionSheetCover: CGFloat = 200

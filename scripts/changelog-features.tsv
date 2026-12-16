@@ -1,0 +1,80 @@
+key	file	proof
+trackers-grid	Backroom/App/ContentView.swift	HomeExploreView()
+trackers-grid	Backroom/Views/Trackers/HomeExploreView.swift	struct HomeExploreView
+tracker-catalog	Backroom/Views/Trackers/ArtistCatalogView.swift	struct ArtistCatalogView
+stats-pages	Backroom/App/ContentView.swift	RadioView()
+stats-pages	Backroom/Views/Stats/RadioView.swift	struct RadioView
+stats-share	Backroom/Views/Stats/RadioView.swift	exportStatsCard(summary)
+sessions	Backroom/Views/History/SessionDetailView.swift	struct SessionDetailView
+session-places	Backroom/Views/Settings/BackendSettingsView.swift	Toggle("Name Sessions by Place"
+listening-map	Backroom/Views/Settings/BackendSettingsView.swift	Toggle("Keep a Listening Map"
+listening-map	Backroom/Views/History/HistoryMapView.swift	struct HistoryMapView
+library-changes	Backroom/Views/History/LibraryChangesView.swift	struct LibraryChangesView
+account	Backroom/App/ContentView.swift	CreateView()
+account	Backroom/Views/Create/CreateView.swift	struct CreateSignInView
+account	Backroom/Views/Create/NewPasswordSheet.swift	struct NewPasswordSheet
+drops	Backroom/Views/Create/CreateView.swift	struct CreateDropsView
+drop-edit	Backroom/Views/Create/CreateView.swift	struct EditDropSheet
+track-report	Backroom/Views/Create/ReportSheet.swift	struct ReportSheet
+duplicates	Backroom/Views/QueueTab/DuplicatesView.swift	struct DuplicatesView
+library-home	Backroom/App/ContentView.swift	LibraryView()
+library-home	Backroom/Views/Library/LibraryHome.swift	struct LibraryHome
+favorites	Backroom/Views/Library/FavoritesView.swift	struct FavoritesView
+pins	Backroom/Views/Library/LibraryPins.swift	Label("Edit Pins"
+pins	Backroom/Views/Library/PinHistoryView.swift	struct PinHistoryView
+playlists	Backroom/Views/Library/PlaylistsView.swift	struct PlaylistsView
+import-audio	Backroom/Views/Library/LibraryView.swift	AudioImportPicker(isPresented:
+import-audio	Backroom/Views/Settings/BackendSettingsView.swift	"Import Audio"
+album-page	Backroom/Views/Album/AlbumDetailView.swift	struct AlbumDetailView
+album-edit	Backroom/Views/Album/AlbumEditPanel.swift	struct AlbumEditPanel
+trim	Backroom/Views/Settings/TrimManagerView.swift	struct TrimManagerView
+track-info	Backroom/Views/NowPlaying/TrackInfoPopoverView.swift	struct TrackInfoPopoverView
+song-video	Backroom/Views/Album/SongVideoSwitch.swift	struct SongVideoSwitchButton
+artist-page	Backroom/Views/Artist/OnlineArtistView.swift	struct OnlineArtistView
+artist-sections	Backroom/Views/Artist/OnlineArtistView.swift	ArtistSectionsSheet()
+now-playing	Backroom/Views/NowPlaying/NowPlayingView.swift	struct NowPlayingView
+motion-art	Backroom/Views/NowPlaying/ChoreographedBackdrop.swift	AnimatedArtworkBackground(
+music-video	Backroom/Views/NowPlaying/NowPlayingView+ArtFlight.swift	MusicVideoScreen.open(
+airplay	Backroom/Views/NowPlaying/NowPlayingView+BottomRow.swift	airplayButton
+go-to	Backroom/Views/NowPlaying/TrackDestination.swift	enum TrackDestination
+queue	Backroom/Views/NowPlaying/QueueListView.swift	player.toggleCrossfade()
+queue	Backroom/Views/NowPlaying/QueueListView.swift	player.toggleShuffle()
+speed-sleep	Backroom/Views/Settings/BackendSettingsView.swift	Toggle("Speed and Sleep Timer"
+lyrics	Backroom/Views/Lyrics/LyricsPane.swift	struct LyricsPane
+lyrics-offset	Backroom/Views/Lyrics/LyricsPopovers.swift	Text("Lyrics Timing Offset")
+attach-lyrics	Backroom/Views/Lyrics/AttachLyricsSheet.swift	struct AttachLyricsSheet
+lockscreen-lyrics	Backroom/Views/Settings/BackendSettingsView.swift	Toggle("Lockscreen lyrics"
+lockscreen-lyrics	Backroom/Backend/Lyrics/LyricLockScreenService.swift	final class LyricLockScreenService
+search	Backroom/Views/Search/SearchView.swift	enum SearchScope
+search	Backroom/Views/Search/SearchView+Lyrics.swift	var lyricSection
+search-genres	Backroom/Views/Search/SearchView+Genres.swift	GenreCardGlass(
+search-genres	Backroom/Views/Search/SearchView+Recents.swift	RecentSearches.list(
+search-open	Backroom/Views/Library/LibraryView.swift	private func openSearch()
+downloads	Backroom/Backend/Downloads/Downloads.swift	AlbumDownloads
+auto-download	Backroom/Views/Settings/BackendSettingsView.swift	Toggle("Auto Download Library"
+auto-download	Backroom/Backend/Downloads/AutoLibraryDownloader.swift	final class AutoLibraryDownloader
+preload	Backroom/Views/Settings/BackendSettingsView.swift	SettingRow(title: "Songs to preload")
+resume	Backroom/Backend/Playback/PlaybackSessionStore.swift	final class PlaybackSessionStore
+import-library	Backroom/Views/Settings/ImportLibraryView.swift	struct ImportLibrarySheet
+modules	Backroom/Views/Settings/BackendSettingsView.swift	ModulesScreen()
+modules	Backroom/Views/Settings/ModulesView.swift	struct ModulesScreen
+modules	Backroom/Views/Settings/ModuleReviewSheet.swift	struct ModuleReviewSheet
+storage	Backroom/App/ContentView.swift	QueueTabView()
+storage	Backroom/Views/QueueTab/QueueTabView.swift	storageSection
+file-tools	Backroom/Views/QueueTab/QueueFileRows.swift	PageLink { ArchiveView() }
+file-tools	Backroom/Views/QueueTab/QueueFileRows.swift	PageLink { ArtworkManagerView() }
+file-tools	Backroom/Views/QueueTab/QueueFileRows.swift	AlbumMergerView()
+settings-search	Backroom/Views/Settings/BackendSettingsView.swift	prompt: "Search Settings"
+network-activity	Backroom/Views/Settings/BackendSettingsView.swift	LabeledContent("Network Activity"
+default-modules	Backroom/Core/Modules/DefaultModules.swift	Module(id: "youtube-music-direct"
+default-modules	Backroom/Backend/Modules/ModuleRegistry.swift	await DefaultModules.install(
+equalizer	Backroom/Views/Settings/BackendSettingsView.swift	PageLink { EqualizerScreen() }
+equalizer	Backroom/Views/Settings/Equalizer/EqualizerScreen.swift	struct EqualizerScreen
+equalizer	Backroom/Backend/Playback/Equalizer.swift	EQGate.unlocked(debug: false) { Lantern.allows(.extras) }
+other-covers	Backroom/Views/Album/AlbumEditPieces.swift	pill("Other Covers"
+other-covers	Backroom/Views/Album/OtherCoversSheet.swift	Text("Other Covers")
+lyrics-translate	Backroom/Views/Settings/BackendSettingsView.swift	Toggle("Translate Lyrics"
+lyrics-romanize	Backroom/Views/Settings/BackendSettingsView.swift	Toggle("Romanize Lyrics"
+stats-controls	Backroom/Views/Stats/RadioView.swift	rankedHeader(layout: shownLayout)
+scrobbling	Backroom/Views/Settings/BackendSettingsView.swift	private var lastFMSection
+scrobbling	Backroom/Backend/LastFM/ModuleScrobbles.swift	final class ModuleScrobbles

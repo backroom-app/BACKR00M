@@ -129,6 +129,25 @@ extension View {
     }
 }
 
+private struct SocialStampGrid: View {
+    let react: (String) -> Void
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: Design.Space.l), count: SocialStamp.picks.count / 2)
+
+    var body: some View {
+        LazyVGrid(columns: columns, spacing: Design.Space.l) {
+            ForEach(SocialStamp.picks, id: \.self) { stamp in
+                Button { react(stamp) } label: {
+                    SocialStampView(stamp: stamp, font: .system(size: Design.Social.replyStamp))
+                        .frame(maxWidth: .infinity)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("React \(stamp)")
+            }
+        }
+    }
+}
+
 private struct SocialReplySheet: View {
     let person: SocialPerson
     let song: SocialSong
@@ -136,7 +155,6 @@ private struct SocialReplySheet: View {
     let received: String?
     @State private var draft = ""
     @Environment(\.dismiss) private var dismiss
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: Design.Space.xl), count: 3)
 
     init(_ reply: SocialReply) {
         switch reply {
@@ -171,24 +189,16 @@ private struct SocialReplySheet: View {
                             Text(song.title).font(.title3.weight(.bold)).foregroundStyle(.white)
                             Text("\(song.artist) · \(when)").font(.subheadline).foregroundStyle(Palette.secondaryText)
                         }
-                        LazyVGrid(columns: columns, spacing: Design.Space.xl) {
-                            ForEach(SocialStamp.picks, id: \.self) { stamp in
-                                Button { react(stamp) } label: {
-                                    SocialStampView(stamp: stamp, font: .system(size: Design.Social.replyStamp))
-                                        .frame(maxWidth: .infinity)
-                                        .aspectRatio(1, contentMode: .fit)
-                                        .contentShape(Rectangle())
-                                }
-                                .buttonStyle(.plain)
-                            }
-                        }
                     }
                     .padding(.horizontal, TileGrid.inset)
                     .padding(.vertical, Design.Space.l)
                 }
                 .scrollBounceBehavior(.basedOnSize)
             } footer: {
-                MessageBar(placeholder: "Reply to \(person.firstName)…", draft: $draft, send: send)
+                VStack(spacing: Design.Space.l) {
+                    SocialStampGrid(react: react)
+                    MessageBar(placeholder: "Reply to \(person.firstName)…", draft: $draft, send: send)
+                }
             }
             .navigationBarTitleDisplayMode(.inline)
             .hidesToolbarBackground()

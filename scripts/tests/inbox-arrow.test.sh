@@ -13,18 +13,15 @@ if grep -q 'func shelfArrow' $album || ! grep -q 'PagerArrow(icon: "chevron.left
   fail=1
 fi
 feed=$(awk '/^struct SocialFeed: View/,/^}/' Backroom/Views/Social/SocialView.swift)
-hint=$(awk '/^struct SocialInboxArrow: View/,/^}/' Backroom/Views/Social/SocialView.swift)
-first=$(print -r -- "$feed" | awk '/VStack\(alignment: \.leading, spacing: 0\) \{/ { getline; print; exit }')
-if [[ $first != *'SocialInboxArrow()'* ]] || print -r -- "$feed" | grep -q 'overlay(alignment: \.top) { SocialInboxArrow() }' || ! print -r -- "$hint" | grep -q 'PagerArrow(icon: "chevron.up")'; then
-  print -r -- "FAIL Social shows the album's swipe arrow pointing up to Inbox as the first row of its list, above the notes, so it never sits over content (owner, Dec 15: it sat too low and overlapped)"
+if print -r -- "$feed" | grep -q 'SocialInboxArrow()' || grep -q '^struct SocialInboxArrow' Backroom/Views/Social/SocialView.swift; then
+  print -r -- "FAIL the Inbox arrow is not drawn in Social's list; it is a top-bar button (owner, Dec 16: it isn't in the toolbar)"
   fail=1
 fi
-if print -r -- "$hint" | grep -qE '\.padding\(\.top|\.offset\('; then
-  print -r -- "FAIL the Inbox arrow hangs right under the top bar, with no gap of its own pushing it down (owner, Dec 15: not high enough)"
-  fail=1
-fi
-if ! print -r -- "$hint" | grep -q '\.opacity(chrome\.hidden ? 0 : 1)' || ! print -r -- "$hint" | grep -q 'LibraryChromeState.shared'; then
-  print -r -- "FAIL the Inbox arrow fades with the top bar as Social scrolls down (LibraryChromeState.hidden, the same fade as the top bar)"
-  fail=1
-fi
+grep -q 'private static let socialTopButtons: \[TopButton\] = \[.inbox, .findFriends, .profile\]' Backroom/Core/Library/HomePage.swift \
+  || { print -r -- "FAIL Social's top bar holds the Inbox arrow first, then search and your picture (HomePage.socialTopButtons)"; fail=1 }
+buttons=$(awk '/^private struct HomeTopBarButtons/,/^}/' Backroom/Views/Library/LibraryView.swift)
+print -r -- "$buttons" | grep -A3 'case .inbox:' | grep -q 'TopBarButton(systemName: SocialInboxState.shared.open ? "chevron.down" : "chevron.up"' \
+  || { print -r -- "FAIL the Inbox arrow is a TopBarButton like the others, up to open Inbox and down to go back"; fail=1 }
+awk '/private func openTopButton/,/^    }/' Backroom/Views/Library/LibraryView.swift | grep -A3 'case .inbox' | grep -q 'SocialInboxState.shared.toggle()' \
+  || { print -r -- "FAIL tapping the Inbox arrow opens or closes Inbox"; fail=1 }
 exit $fail

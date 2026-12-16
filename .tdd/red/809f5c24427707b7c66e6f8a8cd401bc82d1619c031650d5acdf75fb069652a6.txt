@@ -1,0 +1,6 @@
+test: scripts/tests/settings-general-order.test.sh
+time: 2026-12-16T12:41:17Z
+tree: 620593d1b9cb1df502ef9fb9d796d029f872f2b1
+exit: 1
+failure:
+FAIL the General page should show one list of titled sections (settingsPage("General") { generalSections })

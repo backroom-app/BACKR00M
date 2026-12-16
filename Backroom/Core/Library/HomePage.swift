@@ -15,13 +15,14 @@ enum HomePage: Equatable {
     }
 
     enum TopButton: Hashable {
-        case finishEditing, favorites, settings, findFriends, profile
+        case finishEditing, favorites, settings, inbox, findFriends, profile
 
         var label: String {
             switch self {
             case .finishEditing: "Finish Editing"
             case .favorites: "Favorites"
             case .settings: "Settings"
+            case .inbox: "Inbox"
             case .findFriends: "Find friends"
             case .profile: "Your profile"
             }
@@ -32,15 +33,15 @@ enum HomePage: Equatable {
             case .favorites: FavoriteSymbol.state(favorites > 0)
             case .settings: "gearshape"
             case .findFriends: "magnifyingglass"
-            case .finishEditing, .profile: nil
+            case .finishEditing, .inbox, .profile: nil
             }
         }
     }
 
-    static let topBarSlots = 2
+    static let topBarSlots = 3
 
     #if DEBUG
-    private static let socialTopButtons: [TopButton] = [.findFriends, .profile]
+    private static let socialTopButtons: [TopButton] = [.inbox, .findFriends, .profile]
     #else
     private static let socialTopButtons: [TopButton] = []
     #endif

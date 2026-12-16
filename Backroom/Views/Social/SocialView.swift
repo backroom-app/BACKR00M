@@ -78,6 +78,7 @@ enum SocialPage: Hashable, Identifiable {
     case top50
     case topArtists
     case listeners(String)
+    case taste(SocialPerson, id: String?)
 
     var id: Self { self }
 
@@ -105,6 +106,8 @@ enum SocialPage: Hashable, Identifiable {
             SocialTop50Page()
         case .topArtists:
             SocialTopArtistsPage()
+        case .taste(let person, let id):
+            SocialTastePage(person: person, id: id)
         case .listeners(let name):
             if let artist = SocialSample.artists.first(where: { $0.name == name }) {
                 SocialListenersPage(artist: artist)
@@ -153,6 +156,7 @@ struct SocialPageHost: View {
 
     var body: some View {
         page.page
+            .steadyBottom(Design.Social.pageBottomRoom)
             .environment(\.socialPush, SocialPush { next = $0 })
             .albumPageDestination(item: $next) { SocialPageHost(page: $0) }
     }
@@ -241,8 +245,6 @@ struct SocialFeed: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                SocialInboxArrow()
-                    .frame(maxWidth: .infinity)
                 if !notes.isEmpty {
                     SocialNotesRow(notes: notes, onTap: { replying = .note($0) })
                 }
@@ -282,18 +284,6 @@ struct SocialFeed: View {
                               time: SocialFriends.ago(started, now: now))
         }
         liveOwner = me
-    }
-}
-
-struct SocialInboxArrow: View {
-    @ObservedObject private var chrome = LibraryChromeState.shared
-
-    var body: some View {
-        PagerArrow(icon: "chevron.up")
-            .opacity(chrome.hidden ? 0 : 1)
-            .animation(.easeOut(duration: HomeScrollFade.seconds), value: chrome.hidden)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
     }
 }
 

@@ -1,0 +1,6 @@
+test: scripts/tests/changelog.test.sh
+time: 2026-12-16T12:33:45Z
+tree: 01550287752573b0aa15033b5df129e612f3f72c
+exit: 1
+failure:
+FAIL scripts/changelog.sh is missing: it checks the changelog, lists unreleased lines and stamps a version

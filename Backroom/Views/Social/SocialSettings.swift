@@ -60,6 +60,47 @@ enum SocialSettingsSync {
     }
 }
 
+@MainActor
+enum SharePromptMemory {
+    static let opensKey = "socialOpens"
+    static let askedKey = "socialSharePromptAsked"
+    static let turnedOffKey = "socialSharingTurnedOff"
+
+    static func socialOpened() -> Bool {
+        let saved = FileDefaults.shared
+        guard !saved.bool(forKey: askedKey) else { return false }
+        let opens = saved.integer(forKey: opensKey) + 1
+        saved.set(opens, forKey: opensKey)
+        let sharing = (saved.string(forKey: ListeningShare.key) ?? (ListeningShare.onByDefault ? "on" : "off")) == "on"
+        guard SharePrompt.asks(socialOpens: opens, sharing: sharing, asked: false,
+                               turnedOff: saved.bool(forKey: turnedOffKey)) else { return false }
+        saved.set(true, forKey: askedKey)
+        return true
+    }
+
+    static func turnedOff() {
+        FileDefaults.shared.set(true, forKey: turnedOffKey)
+    }
+
+    static func turnOn() {
+        FileDefaults.shared.set("on", forKey: ListeningShare.key)
+        SocialListening.sharingChanged(true)
+    }
+}
+
+struct SharePromptAlert: ViewModifier {
+    @Binding var asking: Bool
+
+    func body(content: Content) -> some View {
+        content.alert("Share what you're playing?", isPresented: $asking) {
+            Button("Not Now", role: .cancel) {}
+            Button("Turn On") { SharePromptMemory.turnOn() }
+        } message: {
+            Text("Your friends will see the song you're playing at the top of Social. You can turn this off anytime in Settings › Social.")
+        }
+    }
+}
+
 struct SocialSettingsSections: View {
     @ObservedObject private var account = CreateService.shared
     @ObservedObject private var blocks = SocialBlockStore.shared
@@ -78,6 +119,7 @@ struct SocialSettingsSections: View {
         Group {
             Section {
                 Toggle("Share What I'm Playing", isOn: Binding(get: { sharing == "on" }) { on in
+                    if SharePrompt.turnedOff(was: sharing == "on", now: on) { SharePromptMemory.turnedOff() }
                     sharing = on ? "on" : "off"
                     SocialListening.sharingChanged(on)
                 })
@@ -104,8 +146,7 @@ struct SocialSettingsSections: View {
                 }) {
                     ForEach(SocialFriendRequests.allCases) { Text($0.title).tag($0.rawValue) }
                 }
-                .pickerStyle(.menu)
-                .tint(.white)
+                .settingsMenuPicker()
                 Picker("Messages from", selection: Binding(get: { messages }) { picked in
                     let before = messages
                     messages = picked
@@ -113,8 +154,7 @@ struct SocialSettingsSections: View {
                 }) {
                     ForEach(SocialMessagesFrom.allCases) { Text($0.title).tag($0.rawValue) }
                 }
-                .pickerStyle(.menu)
-                .tint(.white)
+                .settingsMenuPicker()
                 PageLink { SocialBlockedPage() } label: {
                     LabeledContent("Blocked", value: blocks.blocked.isEmpty ? "None" : "\(blocks.blocked.count)")
                 }

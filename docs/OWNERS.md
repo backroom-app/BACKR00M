@@ -50,5 +50,6 @@ Rules for every chat:
 | Bug round 3 | session_017c3W6sDS15ZYZhZSRqBxMr | claude/r3-bugs-v2, claude/r3-library-v2 | docs/HANDOFF-2026-12-15-r3-bugs.md |
 | Picture edge, Chroma glass | session_017c3W6tUoVdr7XLvbNjnvGA | claude/r6-chroma-glass-edge | docs/HANDOFF-2026-12-16-picture-edge.md |
 | Onboarding video | session_017c3W6tSAFZ9GErF7fZKPs8 | claude/r4-onboarding | docs/HANDOFF-2026-12-15-onboarding-video.md |
+| Equalizer (Core/Equalizer, the audio tap, Settings › Equalizer) | session_017c3W6tCedsoQMU7h7HUVyg | claude/r6-eq | docs/HANDOFF-2026-12-16-equalizer.md |
 | Splitting big files | session_017c3W6q7VzVxwXyrNfr5E6y | claude/split-a | docs/HANDOFF-2026-12-15-split-big-files.md |
 | Apple Now Playing port (Views/MCUI) | none active | | docs/mcui-notes/HANDOFF-2026-11-23.md |

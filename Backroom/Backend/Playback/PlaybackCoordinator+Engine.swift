@@ -46,7 +46,7 @@ extension PlaybackCoordinator {
     }
 
     private func attachEngine(url: URL) -> (AVPlayer, AVPlayerItem) {
-        let item = makePlayerItem(for: url)
+        let item = Equalizer.shared.attach(makePlayerItem(for: url))
         item.audioTimePitchAlgorithm = .varispeed
         holdPreloadsUntilBuffered(item, url: url)
         let player = AVPlayer(playerItem: item)

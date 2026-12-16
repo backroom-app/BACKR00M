@@ -179,8 +179,7 @@ final class CreateService: ObservableObject {
     var isSignedIn: Bool { session != nil }
 
     func sendCode(to email: String, create: Bool = true) async throws {
-        _ = try await call("auth/v1/otp?redirect_to=\(Self.callback)",
-                           body: linkBody(["email": email, "create_user": create]), auth: false)
+        _ = try await call("auth/v1/otp?redirect_to=\(Self.callback)", body: linkBody(["email": email, "create_user": create]), auth: false)
         noteLinkRequested(for: email)
     }
 
@@ -204,7 +203,7 @@ final class CreateService: ObservableObject {
         f.query = url.fragment
         let v = { (k: String) in f.queryItems?.first(where: { $0.name == k })?.value
             ?? URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == k })?.value }
-        if Self.pkceLinks { return exchange(code: v("code"), tokensInLink: v("access_token") != nil, recovery: v("type") == "recovery") }
+        if Self.pkceLinks { return exchange(code: v("code"), tokensInLink: v("access_token") != nil || v("refresh_token") != nil, recovery: v("type") == "recovery") }
         guard let access = v("access_token"), let refresh = v("refresh_token") else {
             callbackError = Self.brokenLink
             return nil
@@ -284,7 +283,7 @@ final class CreateService: ObservableObject {
     @discardableResult
     func signUp(email: String, password: String) async throws -> SignUpReply {
         let data = try await call("auth/v1/signup?redirect_to=\(Self.callback)",
-                                  body: ["email": email, "password": password], auth: false)
+                                  body: linkBody(["email": email, "password": password]), auth: false)
         struct Reply: Decodable { let access_token: String? }
         let reply = SignUpReply.outcome(hasSession: try JSONDecoder().decode(Reply.self, from: data).access_token != nil)
         remember(email: email, password: password)
@@ -299,7 +298,7 @@ final class CreateService: ObservableObject {
 
     func sendPasswordReset(to email: String) async throws {
         _ = try await call("auth/v1/recover?redirect_to=\(Self.callback)", body: linkBody(["email": email]), auth: false)
-        noteLinkRequested(for: email)
+        noteLinkRequested(for: email, recovery: true)
     }
 
     func verifyReset(email: String, code: String) async throws {

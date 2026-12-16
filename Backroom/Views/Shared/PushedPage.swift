@@ -36,6 +36,11 @@ extension PageLink where Label == Text {
 }
 
 extension View {
+    func steadyBottom(_ room: CGFloat) -> some View {
+        contentMargins(.bottom, room, for: .scrollContent)
+            .ignoresSafeArea(.container, edges: .bottom)
+    }
+
     func pageDestination<Page: View>(isPresented: Binding<Bool>, @ViewBuilder destination: @escaping () -> Page) -> some View {
         navigationDestination(isPresented: isPresented) { destination().modifier(PushedPage()) }
     }

@@ -15,6 +15,7 @@ struct BackendSettingsView: View {
     @ObservedObject private var spotifyClient = SpotifyClient.shared
     @ObservedObject private var mod = ModSettings.shared
     @ObservedObject private var plan = Lantern.Plan.shared
+    @ObservedObject private var equalizer = Equalizer.shared
 
 
     @State private var username = ""
@@ -49,7 +50,12 @@ struct BackendSettingsView: View {
                     .buttonStyle(.plain)
                 }
                 if shows("Credentials") { settingsPage("Credentials", icon: "key.fill") { lastFMSection; spotifySection } }
-                if shows("General") { settingsPage("General", icon: "paintpalette.fill") { modSettingsSection; appearanceSection } }
+                if shows("General") { settingsPage("General", icon: "paintpalette.fill") { generalSections } }
+                if shows("Equalizer") {
+                    PageLink { EqualizerScreen() } label: {
+                        settingsTile("Equalizer", icon: "slider.vertical.3", detail: equalizer.state.on ? equalizer.state.presetName : "Off")
+                    }
+                }
                 if shows("Modules") { PageLink { ModulesScreen() } label: { settingsTile("Modules", icon: "puzzlepiece.extension.fill") } }
                 #if DEBUG
                 if shows("Social") { settingsPage("Social", icon: "person.2.fill") { SocialSettingsSections() } }
@@ -65,12 +71,14 @@ struct BackendSettingsView: View {
             }
             Section {
                 if shows("Changelog") { PageLink { RoadmapView() } label: { settingsTile("Changelog", icon: "list.bullet.rectangle.fill") } }
-                if shows("Legal") { PageLink { LegalListView() } label: { settingsTile("Legal", icon: "doc.text.fill") } }
                 if shows("Suggest a feature/change"), let url = URL(string: "mailto:support@joinbackroom.app?subject=Feedback") {
                     Link(destination: url) { settingsTile("Suggest a feature/change", icon: "envelope.fill") }
                 }
             } footer: {
-                if query.isEmpty { Text(BuildStamp.text) }
+                VStack(alignment: .leading, spacing: Design.Space.m) {
+                    if shows("Legal") || shows("DMCA Requests") { SettingsLegalLinks() }
+                    if query.isEmpty { Text(BuildStamp.text) }
+                }
             }
         }
         .overlay {
@@ -149,15 +157,42 @@ struct BackendSettingsView: View {
     }
 
 
-    private var modSettingsSection: some View {
+    @ViewBuilder private var generalSections: some View {
+        Section("Appearance") {
+            SettingRow {
+                ColorPicker("Accent Color", selection: $mod.accentColor, supportsOpacity: false)
+            }
+            SettingRow {
+                Toggle("Use animated album art as wallpaper", isOn: $mod.pinAnimatedArtwork)
+                settingDescription("Whenever the app is open it displays the same animated album art regardless of what song is playing")
+                if mod.pinAnimatedArtwork {
+                    pinnedCoverRow
+                }
+            }
+        }
+        Section("Playback") {
+            SettingRow {
+                Toggle("Speed and Sleep Timer", isOn: $mod.speedAndSleep)
+                settingDescription("Show the Speed and Sleep sliders at the top of Now Playing's ••• menu")
+            }
+            #if DEBUG
+            SettingRow {
+                Toggle("Play Clean Versions", isOn: Binding(get: { mod.playClean }) { on in
+                    mod.playClean = on
+                    CleanSongs.playAll(clean: on)
+                })
+                settingDescription("On: songs with a clean version play clean. Off: every song plays explicit. Clean versions stay saved either way.")
+            }
+            SettingRow {
+                Toggle("Clean Explicit Songs Ahead", isOn: $mod.cleanAhead)
+                settingDescription("When the next song in your queue is explicit and saved on this iPhone, a clean version is made while the current song plays, so it is ready. Songs you switched back to explicit stay explicit.")
+            }
+            #endif
+        }
         Section {
             SettingRow {
                 Toggle("Lockscreen lyrics", isOn: $mod.lockScreenLyrics)
                 settingDescription("Time synced lyrics show on lock screen with fullscreen animated album art")
-            }
-            SettingRow {
-                Toggle("Speed and Sleep Timer", isOn: $mod.speedAndSleep)
-                settingDescription("Show the Speed and Sleep sliders at the top of Now Playing's ••• menu")
             }
             SettingRow {
                 Toggle("Translate Lyrics", isOn: $mod.translateLyrics)
@@ -171,13 +206,12 @@ struct BackendSettingsView: View {
                 Toggle("Fetch lyrics for offline songs", isOn: $mod.fetchOfflineLyrics)
                 settingDescription("Look up lyrics online for downloaded songs. Off keeps only lyrics already saved, attached or in the file")
             }
-            SettingRow {
-                Toggle("Use animated album art as wallpaper", isOn: $mod.pinAnimatedArtwork)
-                settingDescription("Whenever the app is open it displays the same animated album art regardless of what song is playing")
-                if mod.pinAnimatedArtwork {
-                    pinnedCoverRow
-                }
-            }
+        } header: {
+            Text("Lyrics")
+        } footer: {
+            Text("Lyrics display with no account.")
+        }
+        Section("Downloads") {
             SettingRow {
                 Toggle("Skip downloads for older track [v#] versions", isOn: $mod.downloadLatestVersion)
             }
@@ -200,6 +234,8 @@ struct BackendSettingsView: View {
                 Toggle("Only preload on Wi-Fi", isOn: $mod.preloadWifiOnly)
                 settingDescription("Waits for Wi-Fi instead of using cellular data or a hotspot to preload. Nothing preloads in Low Data Mode.")
             }
+        }
+        Section("History and Map") {
             SettingRow {
                 Toggle("Name Sessions by Place", isOn: $mod.sessionPlaces)
                 settingDescription("Names each listening session in History after where it started, and where it ended when that was somewhere else. Places come from a list kept in the app (GeoNames, CC BY 4.0), or from Apple when Look Up Place Names with Apple is on.")
@@ -222,39 +258,14 @@ struct BackendSettingsView: View {
                 .pickerStyle(.segmented)
                 settingDescription("Each day's path on the map takes the color of its most-listened artist or album.")
             }
+        }
+        Section("Privacy") {
             PageLink {
                 NetworkActivityView()
             } label: {
                 LabeledContent("Network Activity",
                                value: "\(NetworkLedger.total(NetworkActivity.shared.visits, now: Date(), calendar: .current)) requests this month")
             }
-            #if DEBUG
-            SettingRow {
-                Toggle("Play Clean Versions", isOn: Binding(get: { mod.playClean }) { on in
-                    mod.playClean = on
-                    CleanSongs.playAll(clean: on)
-                })
-                settingDescription("On: songs with a clean version play clean. Off: every song plays explicit. Clean versions stay saved either way.")
-            }
-            SettingRow {
-                Toggle("Clean Explicit Songs Ahead", isOn: $mod.cleanAhead)
-                settingDescription("When the next song in your queue is explicit and saved on this iPhone, a clean version is made while the current song plays, so it is ready. Songs you switched back to explicit stay explicit.")
-            }
-            #endif
-        } header: {
-            Text("Mod settings")
-        } footer: {
-            Text("Lyrics display with no account.")
-        }
-    }
-
-    @ViewBuilder private var appearanceSection: some View {
-        Section {
-            SettingRow {
-                ColorPicker("Accent Color", selection: $mod.accentColor, supportsOpacity: false)
-            }
-        } header: {
-            Text("Accent Color")
         }
     }
 
@@ -544,18 +555,32 @@ enum CleanSongs {
     }
 }
 
+struct SettingsLegalLinks: View {
+    var body: some View {
+        HStack(spacing: Design.Space.xl) {
+            PageLink("Legal") { LegalListView() }
+            PageLink("DMCA Requests") { TakedownRequestView() }
+        }
+        .font(.footnote)
+        .linkStyle()
+        .frame(maxWidth: .infinity)
+    }
+}
+
 enum SettingsSearch {
     static let pages: [String: [String]] = [
         "Plans": ["Upgrade", "Restore", "Lifetime", "Monthly", "Yearly", "Free Week", "Manage"],
         "Credentials": ["Last.fm", "Scrobble", "Sign In", "Password", "Spotify", "Client ID"],
         "General": ["Preload", "Download", "Wi-Fi", "Cellular", "Animated Covers", "Lyrics", "Lock Screen", "Accent Color",
                     "Color", "Speed", "Sleep Timer", "Sessions", "Place", "Location", "Clean", "Explicit", "Appearance"],
+        "Equalizer": ["EQ", "Bass", "Treble", "Preset", "AutoEQ", "Headphones", "AirPods", "Preamp", "Balance", "Parametric", "Graphic"],
         "Modules": ["Sources", "YouTube Music", "Trackers", "Streaming", "Quality"],
         "Social": ["School", "Rankings", "Friend Requests", "Messages", "Favorite Four", "Share What I'm Playing", "Ghost"],
         "Debug": ["Freeze", "Screen Pictures", "Logs"],
         "Corners": ["Pictures", "Cards"],
         "Changelog": ["Roadmap", "What's New"],
         "Legal": ["Privacy", "Terms", "Licenses"],
+        "DMCA Requests": ["Copyright", "Takedown", "DMCA"],
         "Suggest a feature/change": ["Feedback", "Support", "Email"],
     ]
 

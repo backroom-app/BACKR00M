@@ -173,9 +173,10 @@ private struct SongLoadingMark: ViewModifier {
 private struct SongLoadingInPlace: ViewModifier {
     @ObservedObject private var loading = SongLoading.shared
     let id: String
+    let shows: Bool
 
     func body(content: Content) -> some View {
-        if loading.shows(.id(id)) {
+        if shows, loading.shows(.id(id)) {
             LoadingRingView()
                 .countsAsLoadingRing()
         } else {
@@ -199,8 +200,8 @@ extension View {
         modifier(LoadingRingCount(counts: counts))
     }
 
-    func songLoadingInPlace(_ id: String) -> some View {
-        modifier(SongLoadingInPlace(id: id))
+    func songLoadingInPlace(_ id: String, shows: Bool = true) -> some View {
+        modifier(SongLoadingInPlace(id: id, shows: shows))
     }
 
     func songLoading(_ id: String?) -> some View {

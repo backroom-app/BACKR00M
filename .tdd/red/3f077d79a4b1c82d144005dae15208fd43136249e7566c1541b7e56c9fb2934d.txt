@@ -1,0 +1,8 @@
+test: scripts/tests/pkce-links-on.test.sh
+time: 2026-12-16T12:55:57Z
+tree: 01550287752573b0aa15033b5df129e612f3f72c
+exit: 1
+failure:
+FAIL email sign-in links still carry the account's tokens in the backroom:// address, which another app that claims the scheme can catch (owner, Dec 16: switch to PKCE): CreateService.pkceLinks = true
+FAIL a link that carries an access or a refresh token is not refused
+FAIL auth/v1/otp?redirect_to does not send the code challenge (linkBody)

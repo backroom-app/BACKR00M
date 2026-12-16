@@ -1,0 +1,8 @@
+test: scripts/tests/reaction-picker-no-scroll.test.sh
+time: 2026-12-16T12:49:11Z
+tree: 575e40fc6700ee98039a9907e29948e4fcf74c9d
+exit: 1
+failure:
+FAIL the reactions are not in the sheet's scrolling part, where a half-height sheet cuts them off (owner, Dec 16: you have to scroll to see all reactions)
+FAIL every reaction sits in the sheet's footer, above the message bar, always in view
+FAIL the reactions fit in two rows across the width (half the picks per row)

@@ -156,6 +156,9 @@ private struct LibraryTrailingToolbar: ToolbarContent {
 private struct HomeTopBarButtons: View {
     let page: HomePage
     @ObservedObject var chrome: LibraryChromeState
+    #if DEBUG
+    @ObservedObject private var inbox = SocialInboxState.shared
+    #endif
     let open: (HomePage.TopButton) -> Void
 
     var body: some View {
@@ -174,6 +177,9 @@ private struct HomeTopBarButtons: View {
             TopBarButton(systemName: button.symbol(favorites: LibraryState.shared.favorites.count) ?? "",
                          label: button.label, look: .sliding) { open(button) }
         #if DEBUG
+        case .inbox:
+            TopBarButton(systemName: SocialInboxState.shared.open ? "chevron.down" : "chevron.up",
+                         label: button.label, look: .sliding) { open(button) }
         case .findFriends:
             SocialFindButton()
         case .profile:
@@ -208,6 +214,7 @@ final class HomeUnread: ObservableObject {
 struct LibraryView: View {
     // Music-style chrome: big leading "Library" + trailing buttons as plain
     // toolbar items; fixed-length fade fired by scroll start.
+    @State private var askingToShare = false
     @State private var libraryPage = HomePage.shown.firstIndex { "\($0)" == LaunchHooks.homePage } ?? 0
     // Timed chrome (matches the reference app: fixed-length fade fired by scroll start —
     // a slow drag can't stretch it). Fast-attack easeOut so the fade reads
@@ -262,7 +269,13 @@ struct LibraryView: View {
                 TouchLog.log("library page \(HomePage.shown[libraryPage])")
                 #endif
                 showChrome()
+                #if DEBUG
+                if HomePage.shown[libraryPage] == .social, SharePromptMemory.socialOpened() { askingToShare = true }
+                #endif
             }
+            #if DEBUG
+            .modifier(SharePromptAlert(asking: $askingToShare))
+            #endif
             .onReceive(AppRouter.shared.$recapPending) { pending in
                 if pending, let social = HomePage.shown.firstIndex(of: .social) { libraryPage = social }
             }
@@ -332,6 +345,10 @@ struct LibraryView: View {
         switch button {
         case .favorites: showFavorites = true
         case .settings: showSettings = true
+        case .inbox:
+            #if DEBUG
+            SocialInboxState.shared.toggle()
+            #endif
         case .finishEditing, .findFriends, .profile: break
         }
     }

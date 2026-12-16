@@ -175,7 +175,7 @@ extension View {
     }
 
     func floatingRowOverContent<Row: View>(@ViewBuilder _ row: () -> Row) -> some View {
-        modifier(FloatingBottomRow(contentEndsAbove: false, row: row))
+        modifier(FloatingBottomRow(contentEndsAbove: false, followsKeyboard: true, row: row))
     }
 
     func floatingRowBelowContent<Row: View>(@ViewBuilder _ row: () -> Row) -> some View {
@@ -186,13 +186,14 @@ extension View {
 private struct FloatingBottomRow<Row: View>: ViewModifier {
     let contentEndsAbove: Bool
     var inSheet = false
+    var followsKeyboard = false
     @ViewBuilder let row: Row
 
     func body(content: Content) -> some View {
         if inSheet {
             content.modifier(FloatingSheetRow(row: row))
         } else {
-            content.barAccessory(room: contentEndsAbove ? .content : .scrollContent) { row }
+            content.barAccessory(room: contentEndsAbove ? .content : .scrollContent, followsKeyboard: followsKeyboard) { row }
         }
     }
 }

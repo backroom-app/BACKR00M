@@ -12,5 +12,4 @@ These rules are part of the [Terms of Use](TERMS.md). Don't upload, share or pos
 - malware, spam or scams;
 - anything illegal.
 
-You can report content in the app. We may remove content or suspend or close accounts at our
-discretion.
+You can report a track in the app (Create tab, the track's report option). We may remove content or suspend or close accounts at our discretion.

@@ -131,11 +131,11 @@ struct HomeExploreView: View {
             LaunchProbe.mark("home artists (\(artists.count))")
         } catch {
             guard loads.holds(ticket) else { return }
-            if error.isCancellation { loading = false; return }
+            if error.isCancellation, Task.isCancelled { return }
             if case .unavailable? = error as? TrackerError {
                 failure = "Add a Trackers module in Settings → Modules to see artists here."
             } else {
-                failure = ErrorNotice.text(error) { "Couldn't load trackers: \($0)" }
+                failure = ErrorNotice.text(error) { "Couldn't load trackers: \($0)" } ?? "Couldn't load trackers."
             }
         }
         loading = false

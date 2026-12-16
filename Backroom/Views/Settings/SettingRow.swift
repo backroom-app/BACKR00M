@@ -99,6 +99,13 @@ extension SettingsSongRow where Trailing == EmptyView {
     }
 }
 
+extension View {
+    func settingsMenuPicker() -> some View {
+        pickerStyle(.menu)
+            .tint(Palette.secondaryText)
+    }
+}
+
 struct RowChevron: View {
     var body: some View {
         Image(icon: "chevron.right")

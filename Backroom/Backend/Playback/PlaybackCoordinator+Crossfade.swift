@@ -13,7 +13,7 @@ extension PlaybackCoordinator {
         guard let old = avPlayer else { throw PlaybackError(reason: "No current engine") }
         cancelOverlap()
         try configureAudioSession()
-        let item = makePlayerItem(for: url)
+        let item = Equalizer.shared.attach(makePlayerItem(for: url))
         item.audioTimePitchAlgorithm = .varispeed
         let player = AVPlayer(playerItem: item)
         player.allowsExternalPlayback = false

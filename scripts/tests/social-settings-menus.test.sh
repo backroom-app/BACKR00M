@@ -5,8 +5,8 @@ settings=$app/Views/Social/SocialSettings.swift
 search=$app/Views/Social/SocialSchoolSearch.swift
 fail=0
 for name in "Friend requests" "Messages from"; do
-  block=$(awk -v n="Picker(\"$name\"" 'index($0, n) { on = 1 } on { print } on && /pickerStyle/ { exit }' $settings)
-  if ! print -r -- "$block" | grep -q 'pickerStyle(\.menu)'; then
+  block=$(awk -v n="Picker(\"$name\"" 'index($0, n) { on = 1 } on { print } on && /pickerStyle|settingsMenuPicker/ { exit }' $settings)
+  if ! print -r -- "$block" | grep -qE 'pickerStyle\(\.menu\)|settingsMenuPicker\(\)'; then
     print -r -- "FAIL $name has under 5 choices, so it opens as a menu in place, not a page (owner, Dec 15)"
     fail=1
   fi

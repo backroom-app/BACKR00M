@@ -1,0 +1,6 @@
+test: scripts/tests/equalizer-screen.test.sh
+time: 2026-12-16T12:13:07Z
+tree: f8e5bcd6e6b913a6ab6b784d2b5eeedc41b551de
+exit: 1
+failure:
+FAIL: Backroom/Views/Settings/Equalizer/EqualizerScreen.swift is missing (Settings › Equalizer)

@@ -129,6 +129,9 @@ scripts/tests/debug-sign-in-test-only.test.sh
 scripts/tests/trail-private-place.test.sh
 scripts/tests/privacy-manifest-data.test.sh
 scripts/tests/network-activity-app-hosts.test.sh
+scripts/tests/pkce-links-on.test.sh
+scripts/tests/pkce-reset-link.test.sh
+scripts/tests/pkce-signup-link.test.sh
 scripts/create-own-session.sh
 scripts/tests/create-own-session.test.sh
 scripts/tests/module-server-lock.test.sh
@@ -155,6 +158,9 @@ scripts/tests/swipe-no-chase.test.sh
 scripts/one-bar-accessory.sh
 scripts/tests/one-bar-accessory.test.sh
 scripts/tests/one-pushed-page.test.sh
+scripts/tests/page-dots-centered.test.sh
+scripts/tests/bar-accessory-pinned.test.sh
+scripts/tests/floating-button-on-lane.test.sh
 scripts/tests/apple-store-lookup.test.sh
 scripts/tests/store-restore.test.sh
 scripts/tests/search-order.test.sh
@@ -202,6 +208,7 @@ scripts/description-one-path.sh
 scripts/tests/description-one-path.test.sh
 scripts/tests/audio-envelope-key.test.sh
 scripts/tests/tracker-link-failure.test.sh
+scripts/tests/tracker-catalog-load.test.sh
 scripts/tests/description-module-failure.test.sh
 scripts/song-pages-one-path.sh
 scripts/tests/song-pages.test.sh
@@ -273,6 +280,7 @@ scripts/tests/spotify-import-reasons.test.sh
 scripts/tests/import-through-modules.test.sh
 scripts/tests/spotify-sign-in.test.sh
 scripts/tests/tab-bar-follows-page.test.sh
+scripts/tests/stats-shared-controls.test.sh
 scripts/tests/np-fits-screen.test.sh
 scripts/tests/mini-bar-menu.test.sh
 scripts/tests/np-glass-buttons.test.sh
@@ -477,4 +485,16 @@ scripts/tests/swift6-sil.test.sh
 python3 scripts/debug-choices.py
 scripts/tests/debug-choices.test.sh
 scripts/tests/create-sign-up.test.sh
+scripts/tests/equalizer-wiring.test.sh
+scripts/tests/equalizer-screen.test.sh
 scripts/tests/profile-menu.test.sh
+scripts/tests/changelog.test.sh
+scripts/tests/settings-legal-links.test.sh
+scripts/tests/settings-general-order.test.sh
+scripts/tests/compare-taste.test.sh
+scripts/tests/tap-phones.test.sh
+scripts/tests/settings-picker-gray.test.sh
+scripts/tests/reaction-picker-no-scroll.test.sh
+scripts/tests/bar-accessory-keyboard.test.sh
+scripts/tests/social-zoom-steady.test.sh
+scripts/tests/share-prompt.test.sh

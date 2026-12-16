@@ -1,0 +1,6 @@
+test: scripts/tests/settings-general-order.test.sh
+time: 2026-12-16T12:40:20Z
+tree: 7870089ede380ac120bf2f58c7c0d9a617f1804d
+exit: 1
+failure:
+FAIL Accent Color is not the first item of General (it opens with modSettingsSection)
