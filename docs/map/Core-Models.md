@@ -883,7 +883,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricIndexEntry: `Backend/Lyrics/LyricsService.swift:6`
 - Lyrics: `Core/Models/MusicModels.swift:172`
 - MeaningPages: `Views/Shared/PageSwipeLanding.swift:183`
-- ModuleReview: `Core/Modules/ModuleReview.swift:12`
+- ModuleReview: `Core/Modules/ModuleReview.swift:35`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:129`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:16`
 
@@ -957,7 +957,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CoverShade: `Core/Library/AlbumOrder.swift:73`
 - DownloadFailure: `Core/Downloads/DownloadJobSnapshot.swift:7`
 - InitialLetter: `Core/Shared/InitialLetter.swift:6`
-- ModuleReview: `Core/Modules/ModuleReview.swift:15`
+- ModuleReview: `Core/Modules/ModuleReview.swift:38`
 - PlayedSources: `Backend/Playback/PlayedSources.swift:17`
 - ProfileColor: `Core/Models/ProfileColor.swift:8`
 - SessionPlaceSteps.Failure: `Core/History/SessionPlaceSteps.swift:18`
@@ -985,7 +985,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### people (5 types)
 
 - ChatThreads: `Core/Models/ChatThreads.swift:102`
-- CreateService: `Backend/Create/CreateService.swift:715`
+- CreateService: `Backend/Create/CreateService.swift:723`
 - InboxGroup: `Core/Models/InboxGroups.swift:18`
 - InboxNotices: `Core/Models/InboxNotices.swift:79`
 - SocialFaces: `Views/Social/SocialProfile.swift:646`
@@ -1187,7 +1187,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:29`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:944`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:952`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:54`

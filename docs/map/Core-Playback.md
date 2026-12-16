@@ -377,7 +377,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:167`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
 - Lantern: `Backend/Support/Lantern+Device.swift:161`
-- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:164`
+- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:166`
 - QueueScrollAnchor: `Core/Playback/QueueScrollAnchor.swift:4`
 - SilenceScans: `Backend/AudioFiles/SilenceScans.swift:45`
 - TrackerLinks: `Backend/Tracker/TrackerLinks.swift:26`
@@ -433,7 +433,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayFailureReport: `Core/Playback/PlainReason.swift:6`
 - SourceBlock.Blocked: `Core/Playback/SourceBlock.swift:7`
 - SpotifyImportProblem: `Core/Import/SpotifyImportProblem.swift:29`
-- WebSignIn: `Core/Import/WebSignIn.swift:28`
+- WebSignIn: `Core/Import/WebSignIn.swift:45`
 - WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:7`
 
 ### played (2 types)
@@ -449,7 +449,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### report (6 types)
 
 - CommentsService: `Backend/Comments/CommentsService.swift:106`
-- CreateService: `Backend/Create/CreateService.swift:493`, `Backend/Create/CreateService.swift:497`
+- CreateService: `Backend/Create/CreateService.swift:501`, `Backend/Create/CreateService.swift:505`
 - PlainReason: `Core/Playback/PlainReason.swift:12`
 - SavedFiles: `Backend/SavedData/SavedFile.swift:45`
 - SocialReportStore: `Views/Social/SocialReportStore.swift:19`
@@ -512,7 +512,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LockScreenSync.State: `Core/Playback/LockScreenSync.swift:5`
 - LyricOffsetPopoverView: `Views/Lyrics/LyricsPopovers.swift:103`
 - MCUIArtworkTile: `Views/MCUIHost/BackroomController.swift:121`
-- ModuleStreamLinks.Source: `Core/Modules/ModuleMoves.swift:145`
+- ModuleStreamLinks.Source: `Core/Modules/ModuleMoves.swift:147`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:38`
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:7`
 
