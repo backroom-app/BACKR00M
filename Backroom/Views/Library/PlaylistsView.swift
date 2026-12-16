@@ -329,6 +329,7 @@ struct AddToPlaylistSheet: View {
                             } label: {
                                 playlistRow(id)
                             }
+                            .listRowPadded()
                             .contextMenu {
                                 if moveFrom == nil {
                                     Button("Add to Playlist", icon: "text.badge.plus") { add(to: id) }

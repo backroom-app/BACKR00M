@@ -13,6 +13,10 @@ enum Design {
         static let boxGap: CGFloat = 10
         static let rowInset: CGFloat = 8
         static let boxCorner: CGFloat = 26
+        static let rowSide: CGFloat = 20
+        static let rowVertical: CGFloat = 8
+        static let rowArt: CGFloat = 48
+        static let artToText: CGFloat = 12
     }
 
     enum Control {
@@ -213,7 +217,7 @@ enum Design {
     enum Library {
         static let homeFadeTrigger: CGFloat = 4
         static let addPlaylistArt: CGFloat = 48
-        static let addPlaylistRowGap: CGFloat = 13
+        static let addPlaylistRowGap: CGFloat = 12
         static let albumCellLabelTop: CGFloat = 7
         static let artistMenuIcon: CGFloat = 16
         static let artistMenuTrailing: CGFloat = 12.17
@@ -224,7 +228,7 @@ enum Design {
         static let artistTrackNumberWidth: CGFloat = 14
         static let artistTrackRuleLeading: CGFloat = 51
         static let artistTrackTop: CGFloat = 15.21
-        static let artistTrackTrailing: CGFloat = 26.67
+        static let artistTrackTrailing: CGFloat = 20
         static let artistTrackTrailingPad: CGFloat = 28
         static let emptyAlbumsIcon: CGFloat = 44
         static let emptyButtonHeight: CGFloat = 21

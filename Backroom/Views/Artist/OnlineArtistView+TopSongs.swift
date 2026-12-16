@@ -86,7 +86,7 @@ extension OnlineArtistView {
             )
             .frame(width: Design.Control.small, height: Design.Control.tap)
         }
-        .padding(.vertical, Design.Space.xs)
+        .padding(.vertical, Design.List.rowVertical)
         .contentShape(Rectangle())
     }
 

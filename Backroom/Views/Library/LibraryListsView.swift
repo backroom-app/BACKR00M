@@ -47,6 +47,7 @@ struct LibrarySongsView: View {
                         }
                         .buttonStyle(.plain)
                         .songMenu(song)
+                        .listRowSides()
                         .listRowBackground(Color.clear)
                     }
                 }
@@ -104,7 +105,7 @@ struct LibraryArtistsView: View {
                             ArtistPageView(name: row.name)
                         } label: {
                             HStack(spacing: Design.Space.l) {
-                                ArtistPhotoView(name: row.name, size: 44)
+                                ArtistPhotoView(name: row.name, size: Design.List.rowArt)
                                 Text(row.name).foregroundStyle(.white).lineLimit(1)
                                 Spacer(minLength: 8)
                                 Text("\(row.count)")
@@ -115,6 +116,7 @@ struct LibraryArtistsView: View {
                         }
                         .contextMenu { ArtistMenu(name: row.name) }
                         .plainMenuTint()
+                        .listRowPadded()
                         .listRowBackground(Color.clear)
                     }
                 }

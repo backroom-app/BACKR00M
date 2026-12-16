@@ -502,7 +502,7 @@ struct LibrarySongRow: View {
                 Text(length).font(.caption).foregroundStyle(Palette.secondaryText)
             }
         }
-        .padding(.vertical, Design.Space.xs)
+        .padding(.vertical, Design.List.rowVertical)
         .contentShape(Rectangle())
     }
 }
