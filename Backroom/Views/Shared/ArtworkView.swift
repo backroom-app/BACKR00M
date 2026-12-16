@@ -133,6 +133,14 @@ struct GlassRim: View {
     let corner: CGFloat
 
     var body: some View {
+        #if DEBUG
+        EdgeGlassPickRim(corner: corner)
+        #else
+        stock
+        #endif
+    }
+
+    var stock: some View {
         Color.clear
             .glassEffect(.clear, in: RoundedRectangle(cornerRadius: corner, style: .continuous))
             .mask { GlassRimRing(corner: corner, width: Design.Shared.pictureGlassRim).fill(style: FillStyle(eoFill: true)) }

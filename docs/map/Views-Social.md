@@ -1686,7 +1686,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### fit (5 types)
 
-- ArtworkView: `Views/Shared/ArtworkView.swift:170`
+- ArtworkView: `Views/Shared/ArtworkView.swift:178`
 - AvatarImage: `Views/Shared/AvatarImage.swift:6`
 - InitialPicture: `Views/Shared/AvatarImage.swift:33`
 - SocialAvatar: `Views/Social/SocialSample.swift:297`
@@ -2415,7 +2415,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackdropBlurMask: `Views/NowPlaying/BackdropBlurMask.swift:35`
 - BackroomCodeCard: `Views/Social/SocialProfileCode.swift:37`
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:6`
-- GlassRimRing: `Views/Shared/ArtworkView.swift:145`
+- GlassRimRing: `Views/Shared/ArtworkView.swift:153`
 - ImportWindow: `Core/Import/ImportWindow.swift:7`
 - LibraryAlbumCell: `Views/Library/LibraryListsView.swift:250`
 - ProgressBarView: `Views/NowPlaying/NowPlayingProgressBars.swift:15`

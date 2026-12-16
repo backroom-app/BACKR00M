@@ -244,18 +244,18 @@ Uses: AnimatedArtworkService, ArtworkDiary, DatabaseStore, LyricLine, LyricVideo
 
 ### CoverPicture (struct)
 
-Declared: `Backend/Artwork/Covers.swift:5`; extended: `Views/Shared/ArtworkView.swift:378`
+Declared: `Backend/Artwork/Covers.swift:5`; extended: `Views/Shared/ArtworkView.swift:386`
 
 Used by 2 files: `Views/Album/AlbumBackdrop.swift` 2, `Views/Artist/OnlineArtistView.swift` 1
 
-Uses: AnimatedArtworkService, ArtworkBlank, ArtworkCache, ArtworkDiary, ArtworkLimits, ArtworkLoader, ArtworkStore, ArtworkStore.AlbumArtworkOptions, ArtworkStore.DiscArtworkOptions, ArtworkView, BakeSelfTest, BoxRowPlace, CoverColors, CoverShade, Covers, Design, Design.List, Design.Shared, DiscCover, GlassRim, GlassRimRing, ImageKey, ImagePayload, ImageResult, ImageSource, ImageStore, LibraryState, LocalAlbum, LockScreenSlot, LyricVideoStore, MediaItem, NowPlayingArtworkStore, Palette, PictureAddress, PictureBoxRow, PictureCard, PictureCardBackground, PictureCardFill, PictureCardLook, PictureCardShape, PictureColumnCard, PictureColumnInset, PictureFit, SongCover, SongCover.Shown, TrailingSwipeMarker.View, Work
+Uses: AnimatedArtworkService, ArtworkBlank, ArtworkCache, ArtworkDiary, ArtworkLimits, ArtworkLoader, ArtworkStore, ArtworkStore.AlbumArtworkOptions, ArtworkStore.DiscArtworkOptions, ArtworkView, BakeSelfTest, BoxRowPlace, CoverColors, CoverShade, Covers, Design, Design.List, Design.Shared, DiscCover, EdgeGlassPickRim, GlassRim, GlassRimRing, ImageKey, ImagePayload, ImageResult, ImageSource, ImageStore, LibraryState, LocalAlbum, LockScreenSlot, LyricVideoStore, MediaItem, NowPlayingArtworkStore, Palette, PictureAddress, PictureBoxRow, PictureCard, PictureCardBackground, PictureCardFill, PictureCardLook, PictureCardShape, PictureColumnCard, PictureColumnInset, PictureFit, SongCover, SongCover.Shown, TrailingSwipeMarker.View, Work
 
 - `let payload: ImagePayload` (Backend/Artwork/Covers.swift:6)
 - `init?(_ payload: ImagePayload?)` (Backend/Artwork/Covers.swift:8)
 - `init(made object: AnyObject, cost: Int)` (Backend/Artwork/Covers.swift:13)
 - `var made: AnyObject` (Backend/Artwork/Covers.swift:17)
-- `var uiImage: UIImage?` (Views/Shared/ArtworkView.swift:379)
-- `init?(drawn image: UIImage?)` (Views/Shared/ArtworkView.swift:381)
+- `var uiImage: UIImage?` (Views/Shared/ArtworkView.swift:387)
+- `init?(drawn image: UIImage?)` (Views/Shared/ArtworkView.swift:389)
 
 ### Covers (enum)
 
@@ -1009,7 +1009,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtistMotionHeader: `Views/Artist/ArtistMotionHeader.swift:9`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
-- ArtworkView: `Views/Shared/ArtworkView.swift:169`
+- ArtworkView: `Views/Shared/ArtworkView.swift:177`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`
 - BigIcon: `Views/Shared/HandIcons.swift:37`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`
