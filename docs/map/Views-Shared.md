@@ -1986,12 +1986,12 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### dragX (2 types)
 
-- LNPopupSkipGate: `Views/NowPlaying/LNPopupSkipInstaller.swift:41`
+- LNPopupSkipGate: `Views/NowPlaying/LNPopupSkipInstaller.swift:42`
 - PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:90`
 
 ### dragging (3 types)
 
-- LNPopupSkipGate: `Views/NowPlaying/LNPopupSkipInstaller.swift:42`
+- LNPopupSkipGate: `Views/NowPlaying/LNPopupSkipInstaller.swift:43`
 - PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:94`
 - PageSwipeState: `Views/Shared/SwipePager.swift:194`
 
