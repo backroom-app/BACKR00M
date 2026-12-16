@@ -1,9 +1,11 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
+source scripts/tests/lib/probe-tree.sh
 fail=0
-dir=Backroom/Views/Settings/Equalizer
-settings=Backroom/Views/Settings/BackendSettingsView.swift
-menu=Backroom/Views/NowPlaying/PlaybackMenuContent.swift
+app=$probe_root/Backroom
+dir=$app/Views/Settings/Equalizer
+settings=$app/Views/Settings/BackendSettingsView.swift
+menu=$app/Views/NowPlaying/PlaybackMenuContent.swift
 for f in $dir/EqualizerScreen.swift $dir/EqualizerCurve.swift $dir/EqualizerPresetsScreen.swift $dir/EqualizerMenu.swift; do
   [[ -f $f ]] || { print -r -- "FAIL: $f is missing (Settings › Equalizer)"; exit 1 }
 done
@@ -18,5 +20,5 @@ grep -q 'FilePicker.present(' $dir/EqualizerPresetsScreen.swift || { print -r --
 curve=$(cat $dir/EqualizerCurve.swift)
 [[ $curve == *'EQResponse.curve('* && $curve == *'EQCurveScale.dragged('* && $curve == *'EQCurveScale.pinched('* ]] || { print -r -- "FAIL: the curve is drawn from EQResponse and dragged and pinched through EQCurveScale (Core)"; fail=1 }
 [[ $curve != *'minimumDistance: 0'* ]] || { print -r -- "FAIL: the curve's dots use no touch-down drag (it would hold the finger from scrolling)"; fail=1 }
-grep -q 'case Equalizer$\|enum Equalizer {' Backroom/Core/Shared/Design.swift || { print -r -- "FAIL: the Equalizer's sizes live in Design.Equalizer"; fail=1 }
+grep -q 'case Equalizer$\|enum Equalizer {' $app/Core/Shared/Design.swift || { print -r -- "FAIL: the Equalizer's sizes live in Design.Equalizer"; fail=1 }
 exit $fail
