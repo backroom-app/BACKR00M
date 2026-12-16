@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Search`: 18 files, 48 types, 304 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Search (31), Backend-Store (18), Backend-Modules (10), Backend-Work (8), Core-Models (8), Core-Support (7), Backend-Artwork (5), Core-Shared (5), Backend-Library (4), Core-Import (4), Backend-Support (3), Backend-SavedData (2), Backend-Settings (2), Core-Library (2), Backend-Playback (1), Backend-State (1), Core-History (1), Core-Modules (1), Debug (1), Views-Trackers (1).
+Uses types from: Core-Search (31), Backend-Store (18), Backend-Modules (10), Backend-Work (8), Core-Models (8), Core-Support (7), Backend-Artwork (5), Core-Shared (5), Backend-Library (4), Core-Import (4), Backend-Support (3), Backend-SavedData (2), Backend-Settings (2), Core-Library (2), Core-Playback (2), Backend-Playback (1), Backend-State (1), Core-History (1), Core-Modules (1), Debug (1), Views-Trackers (1).
 
 Its types are used from: Views-Artist (22), Views-Search (21), Views-Album (19), Views-Settings (13), Views-Library (10), Debug (8), Backend-Playback (5), Views-History (5), Views-Social (5), Backend-Artwork (4), Views-NowPlaying (4), App (2), Views-Create (2), Views-Shared (2), Backend-Create (1), Backend-Import (1), Backend-Library (1), Views-Lyrics (1).
 
@@ -481,12 +481,12 @@ Declared: `Backend/Search/PlaybackResolver.swift:21`
 
 Used by 2 files: `Backend/Playback/MusicBackend.swift` 2, `Backend/Playback/PlayedSources.swift` 1
 
-Uses: MediaItem, ModuleInfo, ModuleRegistry, ModuleTrack, RecordingPick, RecordingPick.Result, SafeLog, SavedMatches, SearchService, SongLength, Store, StorePolicy, TouchLog
+Uses: MediaItem, ModuleInfo, ModuleRegistry, ModuleTrack, RecordingPick, RecordingPick.Result, SafeLog, SavedMatches, SearchService, SongLength, SourceBlock, SourceBlock.Blocked, Store, StorePolicy, TouchLog
 
 - `static let shared` (Backend/Search/PlaybackResolver.swift:22)
 - `func stream(_ item: MediaItem, link: (MediaItem) async throws -> URL) async throws -> URL` (Backend/Search/PlaybackResolver.swift:54)
-- `func streamFailed(_ item: MediaItem)` (Backend/Search/PlaybackResolver.swift:74)
-- `func bestMatch(for item: MediaItem, in candidates: [ModuleTrack]) -> ModuleTrack?` (Backend/Search/PlaybackResolver.swift:172)
+- `func streamFailed(_ item: MediaItem)` (Backend/Search/PlaybackResolver.swift:107)
+- `func bestMatch(for item: MediaItem, in candidates: [ModuleTrack]) -> ModuleTrack?` (Backend/Search/PlaybackResolver.swift:205)
 
 ### PlaybackResolver.ResolveError (enum)
 
@@ -494,7 +494,7 @@ Declared: `Backend/Search/PlaybackResolver.swift:40`; extended: `Backend/Playbac
 
 Used by: no other file.
 
-Uses: ListenerFacingError, MediaItem, ModuleInfo, ModuleRegistry, ModuleTrack, PlayedSource, PlayedSources, RecordingPick, RecordingPick.Result, SafeLog, SavedMatches, SearchService, SongLength, Store, StorePolicy, TouchLog
+Uses: ListenerFacingError, MediaItem, ModuleInfo, ModuleRegistry, ModuleTrack, PlayedSource, PlayedSources, RecordingPick, RecordingPick.Result, SafeLog, SavedMatches, SearchService, SongLength, SourceBlock, SourceBlock.Blocked, Store, StorePolicy, TouchLog
 
 Cases: noSource, noMatch
 
@@ -997,7 +997,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistAlbumIndex: `Backend/Search/ArtistAlbumIndex.swift:48`
 - HandIcons: `Views/Shared/HandIcons.swift:16`
 
-### errorDescription (11 types)
+### errorDescription (12 types)
 
 - CreateService.APIError: `Backend/Create/CreateService.swift:42`
 - FramedAudioCut.Unreadable: `Core/AudioFiles/FramedAudioCut.swift:6`
@@ -1009,6 +1009,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PreviewRefused: `Core/Playback/PlayedSource.swift:51`
 - SearchError: `Backend/Search/SearchProvider.swift:176`
 - SilenceTrimmer.TrimError: `Backend/AudioFiles/SilenceTrimmer.swift:240`
+- SourceBlock.Blocked: `Core/Playback/SourceBlock.swift:13`
 - StallError: `Core/Playback/StallWatch.swift:41`
 
 ### fetch (3 types)

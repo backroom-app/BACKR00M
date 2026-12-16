@@ -1,18 +1,20 @@
 # Core-Playback
 
-Folder `Backroom/Core/Playback`: 6 files, 18 types, 54 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Playback`: 8 files, 21 types, 59 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Models (1), Core-Shared (1).
+Uses types from: Core-Shared (2), Core-Models (1).
 
-Its types are used from: Backend-Playback (33), Views-NowPlaying (2), Backend-LastFM (1), Backend-Modules (1), Views-Album (1).
+Its types are used from: Backend-Playback (33), Backend-Search (2), Views-NowPlaying (2), Backend-LastFM (1), Backend-Modules (1), Views-Album (1).
 
 ## Files
 
 - `Core/Playback/ListenClock.swift`: ListenClock
 - `Core/Playback/LockScreenSync.swift`: LockScreenSync, LockScreenSync.Command, LockScreenSync.State
+- `Core/Playback/OfflineCopyHint.swift`: OfflineCopyHint
 - `Core/Playback/PlainReason.swift`: ListenerFacingError, PlainReason, PlayFailureReport
 - `Core/Playback/PlaybackRules.swift`: LoadingSong, PlaybackRules, PlaybackRules.Engine, PlaybackRules.SleepEnding
 - `Core/Playback/PlayedSource.swift`: PlayedSource, PlayedSource.Kind, PreviewAudio, PreviewRefused
+- `Core/Playback/SourceBlock.swift`: SourceBlock, SourceBlock.Blocked
 - `Core/Playback/StallWatch.swift`: StallError, StallWatch, StallWatch.Step
 
 ## Types
@@ -33,9 +35,9 @@ Used by 5 files: `Backend/Playback/PlaybackCoordinator+Crossfade.swift` 1, `Back
 
 Declared: `Core/Playback/PlainReason.swift:3`
 
-Used by 5 files: `Backend/Modules/ModuleEngine.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 1, `Backend/Playback/PlayedSources.swift` 1, `Core/Playback/PlayedSource.swift` 1, `Core/Playback/StallWatch.swift` 1
+Used by 7 files: `Backend/Modules/ModuleEngine.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 1, `Backend/Playback/PlayedSources.swift` 1, `Core/Playback/OfflineCopyHint.swift` 1, `Core/Playback/PlayedSource.swift` 1, `Core/Playback/SourceBlock.swift` 1, `Core/Playback/StallWatch.swift` 1
 
-Uses: Notice, PlainReason, PlayFailureReport
+Uses: Notice, PlainReason, PlayFailureReport, SourceBlock, SourceBlock.Blocked
 
 ### LoadingSong (struct)
 
@@ -80,18 +82,27 @@ Uses: LockScreenSync.Command
 - `let rate: Float` (Core/Playback/LockScreenSync.swift:6)
 - `let second: Int` (Core/Playback/LockScreenSync.swift:7)
 
+### OfflineCopyHint (enum)
+
+Declared: `Core/Playback/OfflineCopyHint.swift:3`
+
+Used by 1 files: `Views/Album/LocalAlbumView.swift` 1
+
+Uses: ListenerFacingError
+
+- `static func shows(_ error: any Error, hasStreams: Bool) -> Bool` (Core/Playback/OfflineCopyHint.swift:4)
+
 ### PlainReason (enum)
 
 Declared: `Core/Playback/PlainReason.swift:11`
 
-Used by 2 files: `Backend/Playback/PlaybackCoordinator.swift` 1, `Views/Album/LocalAlbumView.swift` 2
+Used by 1 files: `Backend/Playback/PlaybackCoordinator.swift` 1
 
-Uses: ListenerFacingError, Notice, PlayFailureReport
+Uses: ListenerFacingError, Notice, PlayFailureReport, SourceBlock, SourceBlock.Blocked
 
 - `static func report(_ error: any Error, provider: String?, online: Bool?, fromModule: Bool = false) -> PlayFailureReport?` (Core/Playback/PlainReason.swift:12)
 - `static func playFailure(_ error: any Error, provider: String?, online: Bool?) -> Notice?` (Core/Playback/PlainReason.swift:18)
-- `static func suggestsOfflineCopy(_ error: any Error, hasStreams: Bool) -> Bool` (Core/Playback/PlainReason.swift:26)
-- `static func isOffline(_ error: any Error) -> Bool` (Core/Playback/PlainReason.swift:30)
+- `static func isOffline(_ error: any Error) -> Bool` (Core/Playback/PlainReason.swift:27)
 
 ### PlayFailureReport (struct)
 
@@ -99,7 +110,7 @@ Declared: `Core/Playback/PlainReason.swift:5`
 
 Used by: no other file.
 
-Uses: ListenerFacingError, Notice, PlainReason
+Uses: ListenerFacingError, Notice, PlainReason, SourceBlock, SourceBlock.Blocked
 
 - `let notice: Notice` (Core/Playback/PlainReason.swift:6)
 - `let waitsForNetwork: Bool` (Core/Playback/PlainReason.swift:7)
@@ -195,6 +206,29 @@ Uses: ListenerFacingError, PlayedSource, PreviewAudio
 
 - `var errorDescription: String?` (Core/Playback/PlayedSource.swift:51)
 
+### SourceBlock (enum)
+
+Declared: `Core/Playback/SourceBlock.swift:3`
+
+Used by 2 files: `Backend/Search/PlaybackResolver.swift` 3, `Core/Playback/PlainReason.swift` 1
+
+Uses: ListenerFacingError, Notice
+
+- `static func isBotCheck(_ text: String) -> Bool` (Core/Playback/SourceBlock.swift:16)
+- `static func fallbacks(order: [String], blocked: String) -> [String]` (Core/Playback/SourceBlock.swift:20)
+
+### SourceBlock.Blocked (struct)
+
+Declared: `Core/Playback/SourceBlock.swift:4`
+
+Used by 2 files: `Backend/Search/PlaybackResolver.swift` 1, `Core/Playback/PlainReason.swift` 1
+
+Uses: ListenerFacingError, Notice
+
+- `let triedOthers: Bool` (Core/Playback/SourceBlock.swift:5)
+- `var notice: Notice` (Core/Playback/SourceBlock.swift:7)
+- `var errorDescription: String?` (Core/Playback/SourceBlock.swift:13)
+
 ### StallError (struct)
 
 Declared: `Core/Playback/StallWatch.swift:40`
@@ -242,7 +276,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayedSource: `Core/Playback/PlayedSource.swift:14`
 - WebImportSite: `Core/Import/LibraryImportFile.swift:19`
 
-### errorDescription (11 types)
+### errorDescription (12 types)
 
 - CreateService.APIError: `Backend/Create/CreateService.swift:42`
 - FramedAudioCut.Unreadable: `Core/AudioFiles/FramedAudioCut.swift:6`
@@ -254,6 +288,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PreviewRefused: `Core/Playback/PlayedSource.swift:51`
 - SearchError: `Backend/Search/SearchProvider.swift:176`
 - SilenceTrimmer.TrimError: `Backend/AudioFiles/SilenceTrimmer.swift:240`
+- SourceBlock.Blocked: `Core/Playback/SourceBlock.swift:13`
 - StallError: `Core/Playback/StallWatch.swift:41`
 
 ### heard (7 types)
@@ -268,7 +303,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### isOffline (2 types)
 
-- PlainReason: `Core/Playback/PlainReason.swift:30`
+- PlainReason: `Core/Playback/PlainReason.swift:27`
 - Song: `Backend/Models/Models.swift:61`
 
 ### kind (23 types)
@@ -302,12 +337,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - NetworkPath: `Backend/Playback/NetworkPath.swift:36`
 - PlaybackRules: `Core/Playback/PlaybackRules.swift:69`
 
-### notice (7 types)
+### notice (8 types)
 
 - CommentNoticeRow: `Views/Social/CommentNoticeRows.swift:40`
 - DownloadPlan: `Core/Downloads/DownloadPlan.swift:38`
 - InboxFriendRow: `Views/Social/InboxNoticeRows.swift:76`
 - PlayFailureReport: `Core/Playback/PlainReason.swift:6`
+- SourceBlock.Blocked: `Core/Playback/SourceBlock.swift:7`
 - SpotifyImportProblem: `Core/Import/SpotifyImportProblem.swift:29`
 - WebSignIn: `Core/Import/WebSignIn.swift:28`
 - WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:7`
@@ -331,13 +367,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialReportStore: `Views/Social/SocialReportStore.swift:19`
 - SongComments: `Views/NowPlaying/SongComments.swift:316`
 
-### shows (6 types)
+### shows (7 types)
 
 - ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:56`
 - BottomStack: `Core/Shared/BottomStack.swift:51`
 - CommentVersionShelf: `Core/Comments/CommentVersions.swift:88`
 - LoadingSong: `Core/Playback/PlaybackRules.swift:111`
 - LyricReload: `Core/Lyrics/LyricReload.swift:31`
+- OfflineCopyHint: `Core/Playback/OfflineCopyHint.swift:4`
 - SongLoading: `Backend/Playback/StartPlayback.swift:83`
 
 ### showsPlaying (2 types)

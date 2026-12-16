@@ -4,7 +4,7 @@ Folder `Backroom/Core/Shared`: 29 files, 74 types, 773 members (not private). Wr
 
 Uses types from: Core-Library (1).
 
-Its types are used from: Views-Album (74), Views-NowPlaying (63), Views-Shared (62), Views-Social (45), Views-Library (38), Views-Settings (36), Views-Artist (29), Views-Search (29), Views-History (24), Views-Onboarding (15), Views-Stats (13), Backend-Artwork (11), Views-Lyrics (11), Views-Trackers (11), Views-Create (9), Views-QueueTab (8), Backend-History (6), Backend-Library (5), Backend-Search (5), Core-Library (5), Backend-Store (4), Debug (4), Backend-Create (3), Core-History (3), Core-NowPlaying (3), Backend-LastFM (2), Backend-Lyrics (2), Backend-Models (2), Backend-Modules (2), Backend-Playback (2), Core-Create (2), Core-Import (2), Core-Models (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-Import (1), Backend-SavedData (1), Backend-Support (1), Core-Album (1), Core-Artwork (1), Core-Downloads (1), Core-Playback (1), Core-Tracker (1), Views-MCUIHost (1), Vitrine (1).
+Its types are used from: Views-Album (74), Views-NowPlaying (63), Views-Shared (62), Views-Social (45), Views-Library (38), Views-Settings (36), Views-Artist (29), Views-Search (29), Views-History (24), Views-Onboarding (15), Views-Stats (13), Backend-Artwork (11), Views-Lyrics (11), Views-Trackers (11), Views-Create (9), Views-QueueTab (8), Backend-History (6), Backend-Library (5), Backend-Search (5), Core-Library (5), Backend-Store (4), Debug (4), Backend-Create (3), Core-History (3), Core-NowPlaying (3), Backend-LastFM (2), Backend-Lyrics (2), Backend-Models (2), Backend-Modules (2), Backend-Playback (2), Core-Create (2), Core-Import (2), Core-Models (2), Core-Playback (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-Import (1), Backend-SavedData (1), Backend-Support (1), Core-Album (1), Core-Artwork (1), Core-Downloads (1), Core-Tracker (1), Views-MCUIHost (1), Vitrine (1).
 
 ## Files
 
@@ -1262,7 +1262,7 @@ Cases: sha1, sha256, sha384, sha512, md5
 
 Declared: `Core/Shared/Notice.swift:3`
 
-Used by 28 files: `Backend/Create/CreateService.swift` 4, `Backend/History/HistoryStore.swift` 6, `Backend/History/PlaylistMerge.swift` 1, `Backend/History/SessionRecorder.swift` 1, `Backend/Import/WebSessionImport/SpotifySession.swift` 1, `Backend/Library/MediaLibrary.swift` 1, `Backend/Search/SpotifyClient.swift` 2, `Core/Create/DropUpload.swift` 3, `Core/Downloads/DownloadPlan.swift` 4, `Core/History/LibraryEditUndoText.swift` 1, `Core/History/OperationText.swift` 1, `Core/Import/SpotifyImportProblem.swift` 3, `Core/Import/WebSignIn.swift` 2, `Core/Library/LibraryImportWords.swift` 1, `Core/Playback/PlainReason.swift` 4, `Views/Create/CreateView.swift` 9, `Views/Create/ReportSheet.swift` 2, `Views/History/HistoryMapView.swift` 1, `Views/History/HistorySessionPlays.swift` 1, `Views/History/SessionDetailView.swift` 1, `Views/Library/LibraryView.swift` 2, `Views/Lyrics/AttachLyricsSheet.swift` 1, `Views/Search/SearchView+Playback.swift` 3, `Views/Search/SearchView.swift` 1, `Views/Settings/ExportifyImportView.swift` 3, `Views/Shared/Toast.swift` 3, `Views/Social/SocialChats.swift` 1, `Views/Stats/RadioView.swift` 2
+Used by 29 files: `Backend/Create/CreateService.swift` 4, `Backend/History/HistoryStore.swift` 6, `Backend/History/PlaylistMerge.swift` 1, `Backend/History/SessionRecorder.swift` 1, `Backend/Import/WebSessionImport/SpotifySession.swift` 1, `Backend/Library/MediaLibrary.swift` 1, `Backend/Search/SpotifyClient.swift` 2, `Core/Create/DropUpload.swift` 3, `Core/Downloads/DownloadPlan.swift` 4, `Core/History/LibraryEditUndoText.swift` 1, `Core/History/OperationText.swift` 1, `Core/Import/SpotifyImportProblem.swift` 3, `Core/Import/WebSignIn.swift` 2, `Core/Library/LibraryImportWords.swift` 1, `Core/Playback/PlainReason.swift` 4, `Core/Playback/SourceBlock.swift` 1, `Views/Create/CreateView.swift` 9, `Views/Create/ReportSheet.swift` 2, `Views/History/HistoryMapView.swift` 1, `Views/History/HistorySessionPlays.swift` 1, `Views/History/SessionDetailView.swift` 1, `Views/Library/LibraryView.swift` 2, `Views/Lyrics/AttachLyricsSheet.swift` 1, `Views/Search/SearchView+Playback.swift` 3, `Views/Search/SearchView.swift` 1, `Views/Settings/ExportifyImportView.swift` 3, `Views/Shared/Toast.swift` 3, `Views/Social/SocialChats.swift` 1, `Views/Stats/RadioView.swift` 2
 
 Uses: ErrorNotice
 
@@ -2007,13 +2007,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongLoading: `Backend/Playback/StartPlayback.swift:71`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:58`
 
-### shows (6 types)
+### shows (7 types)
 
 - ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:56`
 - BottomStack: `Core/Shared/BottomStack.swift:51`
 - CommentVersionShelf: `Core/Comments/CommentVersions.swift:88`
 - LoadingSong: `Core/Playback/PlaybackRules.swift:111`
 - LyricReload: `Core/Lyrics/LyricReload.swift:31`
+- OfflineCopyHint: `Core/Playback/OfflineCopyHint.swift:4`
 - SongLoading: `Backend/Playback/StartPlayback.swift:83`
 
 ### size (24 types)
