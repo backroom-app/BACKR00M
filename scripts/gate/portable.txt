@@ -446,3 +446,5 @@ scripts/tests/account-autofill.test.sh
 scripts/tests/generated-files.test.sh
 scripts/tests/needs-swiftc.test.sh
 scripts/tests/tdd-start.test.sh
+scripts/swift6-sil.sh
+scripts/tests/swift6-sil.test.sh
