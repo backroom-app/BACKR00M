@@ -200,12 +200,14 @@ final class LocalAlbumPageModel: ObservableObject {
             state.album(album.id) ?? album
         }
         let currentAlbum = only.map { keep in found.replacing(tracks: found.tracks.filter { keep.contains($0.id) }) } ?? found
-        let extras = deluxe.map { deluxe in
+        var extras: [MediaItem] = []
+        if let deluxe {
             let keep = Set(deluxe.ids)
             let shown = state.album(deluxe.album.id) ?? deluxe.album
-            return AlbumPresentation.canonicalOrder(shown.tracks.filter { keep.contains($0.id) })
-        } ?? []
-        let tracks = timed("order") { AlbumPresentation.canonicalOrder(currentAlbum.tracks) } + extras
+            extras = AlbumPresentation.canonicalOrder(shown.tracks.filter { keep.contains($0.id) })
+        }
+        let ordered: [MediaItem] = timed("order") { AlbumPresentation.canonicalOrder(currentAlbum.tracks) }
+        let tracks = ordered + extras
         let duplicateMap = timed("dups") { library.duplicateCopies(of: tracks) }
         let related = timed("rails") { state.relatedAlbums(of: found) }
         let moreBy = related.sameArtist.map(RelatedAlbums.mini)
