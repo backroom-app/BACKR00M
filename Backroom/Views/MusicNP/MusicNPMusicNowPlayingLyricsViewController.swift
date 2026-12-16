@@ -260,8 +260,9 @@ final class MusicNPMusicNowPlayingLyricsViewController: UIViewController, UIView
         song = item
         refreshLyrics(previousSong: previous)
         modelPlayEvent = item.id
-        if let lyrics, let synced = syncedLyricsViewController, synced.lyrics != lyrics {
-            synced.lyrics = lyrics
+        if let lyrics, let synced = syncedLyricsViewController,
+           (synced.lyrics as? MusicNPBackroomSyncedLyrics)?.backroomLyrics != lyrics {
+            synced.lyrics = MusicNPBackroomSyncedLyrics(lyrics)
         }
         view.setNeedsLayout()
         view.layoutIfNeeded()
@@ -304,7 +305,7 @@ final class MusicNPMusicNowPlayingLyricsViewController: UIViewController, UIView
             if let found {
                 self.state = .loaded(isTimeSynced: found.isSynced)
                 if found.isSynced {
-                    self.syncedLyricsViewController?.lyrics = found
+                    self.syncedLyricsViewController?.lyrics = MusicNPBackroomSyncedLyrics(found)
                     self.syncedLyricsViewController?.view.alpha = 1
                     self.staticLyricsTextView.alpha = 0
                 } else {

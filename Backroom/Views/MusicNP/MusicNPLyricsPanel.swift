@@ -98,7 +98,7 @@ extension MusicNPNowPlayingViewController {
             source?.controlsArtworkTopOffsetDidChange()
         }
         source?.setControlsMode(controlsMode, animated: animated)
-        let lyrics = MusicNPMusicNowPlayingLyricsViewController()
+        let lyrics = MusicNPMusicNowPlayingLyricsViewController(lyricsSource: MusicNPSources.lyricsSource, player: MusicNPSession.shared.player)
         lyrics.view.translatesAutoresizingMaskIntoConstraints = false
         lyrics.delegate = self
         source?.setSyncedLyricsDelegate(lyrics)
@@ -109,7 +109,7 @@ extension MusicNPNowPlayingViewController {
         source?.lyricsLayoutDidChange(lyrics, from: oldLayout)
         if !(source?.lyricsOptionNineEnabled ?? false) {
             let alternate = source?.usesAlternateLyricLook() ?? false
-            source?.setLyricsCompositingFilter(lyrics, alternate ? nil : kCAFilterPlusL)
+            source?.setLyricsCompositingFilter(lyrics, alternate ? nil : "plusL")
         }
         controls.addChild(lyrics)
         lyrics.didMove(toParent: controls)
