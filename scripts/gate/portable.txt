@@ -471,3 +471,4 @@ scripts/tests/create-sign-up.test.sh
 scripts/tests/profile-menu.test.sh
 scripts/tests/changelog.test.sh
 scripts/tests/settings-legal-links.test.sh
+scripts/tests/settings-general-order.test.sh

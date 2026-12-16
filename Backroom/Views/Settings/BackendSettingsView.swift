@@ -49,7 +49,7 @@ struct BackendSettingsView: View {
                     .buttonStyle(.plain)
                 }
                 if shows("Credentials") { settingsPage("Credentials", icon: "key.fill") { lastFMSection; spotifySection } }
-                if shows("General") { settingsPage("General", icon: "paintpalette.fill") { modSettingsSection; appearanceSection } }
+                if shows("General") { settingsPage("General", icon: "paintpalette.fill") { appearanceSection; modSettingsSection } }
                 if shows("Modules") { PageLink { ModulesScreen() } label: { settingsTile("Modules", icon: "puzzlepiece.extension.fill") } }
                 #if DEBUG
                 if shows("Social") { settingsPage("Social", icon: "person.2.fill") { SocialSettingsSections() } }
