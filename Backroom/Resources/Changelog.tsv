@@ -1,0 +1,51 @@
+version	area	key	plan	text
+1.0	Library	library-home	no	Library home with Recently Added, Artists, Songs and Playlists, each with See All.
+1.0	Library	favorites	no	Star songs and find them all in Favorites, always the first playlist.
+1.0	Library	pins	no	Pin up to eight albums, playlists or artists to the top of Library, with Edit Pins and Pin History.
+1.0	Library	playlists	no	Make, rename and delete playlists, and add or move songs between them.
+1.0	Library	import-audio	no	Import audio files from the Files app.
+1.0	Library	duplicates	no	Duplicate Finder spots copies of the same song and keeps the best one.
+1.0	Albums and Artists	album-page	no	Album pages with Play, Shuffle, Download and a backdrop in the album's colors.
+1.0	Albums and Artists	album-edit	no	Edit an album's details and song tags, move songs between albums, or reset to the file's own tags.
+1.0	Albums and Artists	trim	no	Trim silence from the start and end of songs.
+1.0	Albums and Artists	track-info	no	Track Info shows a song's details and lets you edit its tags.
+1.0	Albums and Artists	song-video	no	Switch a song to its music video.
+1.0	Albums and Artists	artist-page	no	Artist pages with Top Songs, Albums, Singles and EPs, Music Videos, About and Similar Artists.
+1.0	Albums and Artists	artist-sections	no	Reorder or hide an artist page's sections.
+1.0	Now Playing	now-playing	no	Full-screen Now Playing with a scrubber and volume; swipe the title to skip.
+1.0	Now Playing	motion-art	no	Moving album covers, on Now Playing and the lock screen.
+1.0	Now Playing	music-video	no	Watch a song's music video full screen.
+1.0	Now Playing	airplay	no	AirPlay to speakers and TVs.
+1.0	Now Playing	go-to	no	Go to the song's album or artist from Now Playing.
+1.0	Now Playing	queue	no	Up Next with Shuffle, Repeat, Repeat One and Crossfade.
+1.0	Now Playing	speed-sleep	no	Playback speed and a sleep timer, after turning them on in Settings.
+1.0	Lyrics	lyrics	no	Time-synced lyrics; tap a line to jump there.
+1.0	Lyrics	lyrics-offset	no	Nudge the lyrics' timing when they run early or late.
+1.0	Lyrics	attach-lyrics	no	Attach lyrics from a file, by pasting them, or with a search online.
+1.0	Lyrics	lockscreen-lyrics	no	Lockscreen lyrics show the words over the moving cover on the lock screen.
+1.0	Search	search	no	Search the catalog, your library and your lyrics, swiping between them.
+1.0	Search	search-genres	no	Browse your genres and pick up recent searches.
+1.0	Search	search-open	no	Pull down on Library, or tap the Library tab again, to search.
+1.0	Downloads and Playback	downloads	no	Download albums and songs to listen offline; downloads go on after the app closes.
+1.0	Downloads and Playback	auto-download	no	Auto Download Library keeps every streamed song in your library downloaded.
+1.0	Downloads and Playback	preload	no	Next songs load ahead of time, on Wi-Fi only if you like.
+1.0	Downloads and Playback	resume	no	Playback picks up where you left off.
+1.0	Import	import-library	no	Import Library brings your playlists and saved songs from Spotify, Apple Music, YouTube Music, Tidal, Deezer and SoundCloud as Backroom playlists.
+1.0	Modules	default-modules	no	YouTube Music, Apple's catalog, lyrics and the trackers come set up as modules on first launch.
+1.0	Modules	modules	no	Add modules by link, see which servers each one talks to before installing, reorder them and change their settings.
+1.0	Trackers	trackers-grid	no	Browse and search community tracker artists.
+1.0	Trackers	tracker-catalog	no	Open an artist's tracker catalog and stream its songs.
+1.0	History and Stats	stats-pages	no	Stats pages for Overview, Artists, Albums and Songs, with a graph, totals and a grid or list view.
+1.0	History and Stats	stats-share	no	Share your stats as a card: minutes, streak, top artists and top songs.
+1.0	History and Stats	sessions	no	Your plays grouped into listening sessions, each with its own page.
+1.0	History and Stats	session-places	no	Name Sessions by Place names each session after the town where it started, worked out on your iPhone.
+1.0	History and Stats	listening-map	no	Keep a Listening Map draws where you listened on a map, colored by artist or album.
+1.0	History and Stats	library-changes	no	Library Changes keeps a timeline of what changed in your library.
+1.0	Create	account	no	Create an account with email and password or an email code, and reset a forgotten password in the app.
+1.0	Create	drops	no	Make drops, upload your own tracks into them, and play or shuffle them.
+1.0	Create	drop-edit	no	Rename a drop and share its track list.
+1.0	Create	track-report	no	Report a track that shouldn't be there.
+1.0	Files and Storage	storage	no	See how much space your music, downloads and caches take.
+1.0	Files and Storage	file-tools	no	Browse your files, manage album artwork, merge split albums, and recover deleted songs.
+1.0	Settings	settings-search	no	Search Settings.
+1.0	Settings	network-activity	no	Network Activity shows which servers the app talked to and how much it sent.

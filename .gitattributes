@@ -5,3 +5,5 @@ scripts/gate/portable.txt merge=union
 scripts/gate/mac.txt merge=union
 TODO.md merge=union
 docs/maintainability-map/mac-owed.md merge=union
+Backroom/Resources/Changelog.tsv merge=union
+scripts/changelog-features.tsv merge=union
