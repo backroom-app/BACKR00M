@@ -2336,7 +2336,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActivityItem: `Backend/Support/WorkActivity.swift:36`
 - ActivityRow: `Backend/Support/WorkActivity.swift:207`
 - CacheMisses: `Core/Shared/StoreLookup.swift:59`
-- CreateService.Drop.Count: `Backend/Create/CreateService.swift:23`
+- CreateService.Drop.Count: `Backend/Create/CreateService.swift:24`
 - FreezeEntry: `Debug/FreezeEntry.swift:21`
 - HomeUnread: `Views/Library/LibraryView.swift:199`
 - LRUCache: `Core/Shared/LRUCache.swift:23`
@@ -2647,8 +2647,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongComment: `Views/NowPlaying/SongComments.swift:7`
 - SongCommentReplyTarget: `Views/NowPlaying/SongComments.swift:68`
 
-### isOn (5 types)
+### isOn (6 types)
 
+- BackroomScrobbleAccount: `Backend/LastFM/BackroomScrobbleAccount.swift:12`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:35`
 - MusicFolderWatchSwitch: `Core/Library/MusicFolderChange.swift:18`
 - ScreenPictures: `Debug/ScreenPictures.swift:18`
@@ -3032,7 +3033,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIArtworkTile: `Views/MCUIHost/BackroomController.swift:120`
 - MCUIMount: `Views/MCUIHost/MCUIMount.swift:403`
 - MiniPlayerSlot: `Views/NowPlaying/NativeNowPlaying.swift:506`
-- MusicBackend: `Backend/Playback/MusicBackend.swift:10`
+- MusicBackend: `Backend/Playback/MusicBackend.swift:12`
 - NativeMiniPlayer: `Views/NowPlaying/NativeNowPlaying.swift:37`
 - NativeMiniPlayerAccessory: `Views/NowPlaying/NativeNowPlaying.swift:107`
 - NowPlayingHostMount: `Views/NowPlaying/NowPlayingHost.swift:42`
@@ -3128,9 +3129,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActionWheel: `Views/Album/AlbumActionRow.swift:227`
 - GlassMorph: `Views/NowPlaying/GlassMorph.swift:39`, `Views/NowPlaying/GlassMorph.swift:44`
 
-### read (17 types)
+### read (18 types)
 
 - AudioFileFormat: `Backend/AudioFiles/AudioFileFormat.swift:54`
+- BackroomScrobbleSession: `Core/Scrobble/ScrobbleDestination.swift:74`
 - CleanAudio: `Backend/Clean/CleanAudio.swift:26`
 - CoverColors: `Backend/Library/CoverColors.swift:80`
 - DeezerSession: `Backend/Import/WebSessionImport/DeezerSession.swift:33`
@@ -3181,7 +3183,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### report (6 types)
 
 - CommentsService: `Backend/Comments/CommentsService.swift:106`
-- CreateService: `Backend/Create/CreateService.swift:486`, `Backend/Create/CreateService.swift:490`
+- CreateService: `Backend/Create/CreateService.swift:488`, `Backend/Create/CreateService.swift:492`
 - PlainReason: `Core/Playback/PlainReason.swift:12`
 - SavedFiles: `Backend/SavedData/SavedFile.swift:45`
 - SocialReportStore: `Views/Social/SocialReportStore.swift:19`
@@ -3441,7 +3443,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:29`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:937`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:947`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:54`

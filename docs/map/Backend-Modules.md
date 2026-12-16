@@ -431,9 +431,9 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### errorDescription (11 types)
 
-- CreateService.APIError: `Backend/Create/CreateService.swift:42`
+- CreateService.APIError: `Backend/Create/CreateService.swift:43`
 - FramedAudioCut.Unreadable: `Core/AudioFiles/FramedAudioCut.swift:6`
-- LastFMClient.LastFMError: `Backend/LastFM/LastFMClient.swift:18`
+- LastFMClient.LastFMError: `Backend/LastFM/LastFMClient.swift:24`
 - ModuleError: `Backend/Modules/ModuleEngine.swift:819`
 - OverpassFailure: `Core/History/RoadLimits.swift:34`
 - PlaybackCoordinator.PlaybackError: `Backend/Playback/PlaybackCoordinator.swift:17`
@@ -448,10 +448,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:13`
 - WebSignIn: `Core/Import/WebSignIn.swift:22`
 
-### forget (9 types)
+### forget (10 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:157`
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:292`
+- BackroomScrobbleAccount: `Backend/LastFM/BackroomScrobbleAccount.swift:25`
 - Lantern: `Backend/Support/Lantern+Device.swift:189`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:342`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:73`
@@ -520,8 +521,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanJobs: `Backend/Clean/CleanJobs.swift:19`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:12`
 
-### isOn (5 types)
+### isOn (6 types)
 
+- BackroomScrobbleAccount: `Backend/LastFM/BackroomScrobbleAccount.swift:12`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:35`
 - MusicFolderWatchSwitch: `Core/Library/MusicFolderChange.swift:18`
 - ScreenPictures: `Debug/ScreenPictures.swift:18`
@@ -667,7 +669,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryState: `Backend/State/LibraryState.swift:890`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:35`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:404`
-- MusicBackend: `Backend/Playback/MusicBackend.swift:9`
+- MusicBackend: `Backend/Playback/MusicBackend.swift:11`
 - SchoolFinder: `Views/Social/SocialSchoolSearch.swift:20`
 - SearchProvider: `Backend/Search/SearchProvider.swift:156`
 - SearchService: `Backend/Search/SearchService.swift:126`
@@ -690,8 +692,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:651`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
-- CreateService: `Backend/Create/CreateService.swift:519`
-- CreateService.Drop: `Backend/Create/CreateService.swift:22`
+- CreateService: `Backend/Create/CreateService.swift:521`
+- CreateService.Drop: `Backend/Create/CreateService.swift:23`
 - DeezerProfile: `Core/Import/ImportBatch.swift:64`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:20`
 - LocalAlbum: `Backend/Library/MediaLibrary.swift:9`
@@ -757,4 +759,4 @@ Names declared here that other types declare too. Check whether one of them alre
 ### warmUp (2 types)
 
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:91`
-- MusicBackend: `Backend/Playback/MusicBackend.swift:69`
+- MusicBackend: `Backend/Playback/MusicBackend.swift:75`

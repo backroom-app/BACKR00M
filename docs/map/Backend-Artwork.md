@@ -711,10 +711,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:391`
 - ScreenSettle.Tick: `Core/Support/NamedScreen.swift:111`
 
-### forget (9 types)
+### forget (10 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:157`
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:292`
+- BackroomScrobbleAccount: `Backend/LastFM/BackroomScrobbleAccount.swift:25`
 - Lantern: `Backend/Support/Lantern+Device.swift:189`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:342`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:73`
@@ -889,7 +890,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CoverPicture: `Backend/Artwork/Covers.swift:6`
 - ImageResult: `Backend/Artwork/ImageStore.swift:80`
-- PastRecapRow: `Backend/Create/CreateService.swift:942`
+- PastRecapRow: `Backend/Create/CreateService.swift:952`
 
 ### pixels (5 types)
 
@@ -928,7 +929,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:39`
 - CommentMatchMemory: `Core/Comments/CommentMatch.swift:66`
-- CreateService: `Backend/Create/CreateService.swift:269`
+- CreateService: `Backend/Create/CreateService.swift:270`
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:128`
 - Lantern: `Backend/Support/Lantern+Device.swift:209`
 - LibraryWriter: `Backend/State/LibraryState.swift:40`

@@ -231,7 +231,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### isSignedIn (3 types)
 
 - CommentsService: `Backend/Comments/CommentsService.swift:12`
-- CreateService: `Backend/Create/CreateService.swift:165`
+- CreateService: `Backend/Create/CreateService.swift:166`
 - SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:29`
 
 ### lists (3 types)
@@ -284,9 +284,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialProfilePage: `Views/Social/SocialProfile.swift:470`
 - SocialSample: `Views/Social/SocialSample.swift:202`
 
-### read (17 types)
+### read (18 types)
 
 - AudioFileFormat: `Backend/AudioFiles/AudioFileFormat.swift:54`
+- BackroomScrobbleSession: `Core/Scrobble/ScrobbleDestination.swift:74`
 - CleanAudio: `Backend/Clean/CleanAudio.swift:26`
 - CoverColors: `Backend/Library/CoverColors.swift:80`
 - DeezerSession: `Backend/Import/WebSessionImport/DeezerSession.swift:33`

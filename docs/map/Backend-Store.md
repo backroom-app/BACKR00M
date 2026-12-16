@@ -190,7 +190,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActivityItem: `Backend/Support/WorkActivity.swift:36`
 - ActivityRow: `Backend/Support/WorkActivity.swift:207`
 - CacheMisses: `Core/Shared/StoreLookup.swift:59`
-- CreateService.Drop.Count: `Backend/Create/CreateService.swift:23`
+- CreateService.Drop.Count: `Backend/Create/CreateService.swift:24`
 - FreezeEntry: `Debug/FreezeEntry.swift:21`
 - HomeUnread: `Views/Library/LibraryView.swift:199`
 - LRUCache: `Core/Shared/LRUCache.swift:23`
@@ -281,9 +281,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:15`
 - Store: `Backend/Store/Cache.swift:164`
 
-### read (17 types)
+### read (18 types)
 
 - AudioFileFormat: `Backend/AudioFiles/AudioFileFormat.swift:54`
+- BackroomScrobbleSession: `Core/Scrobble/ScrobbleDestination.swift:74`
 - CleanAudio: `Backend/Clean/CleanAudio.swift:26`
 - CoverColors: `Backend/Library/CoverColors.swift:80`
 - DeezerSession: `Backend/Import/WebSessionImport/DeezerSession.swift:33`

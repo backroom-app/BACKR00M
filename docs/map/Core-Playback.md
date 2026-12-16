@@ -242,9 +242,9 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### errorDescription (11 types)
 
-- CreateService.APIError: `Backend/Create/CreateService.swift:42`
+- CreateService.APIError: `Backend/Create/CreateService.swift:43`
 - FramedAudioCut.Unreadable: `Core/AudioFiles/FramedAudioCut.swift:6`
-- LastFMClient.LastFMError: `Backend/LastFM/LastFMClient.swift:18`
+- LastFMClient.LastFMError: `Backend/LastFM/LastFMClient.swift:24`
 - ModuleError: `Backend/Modules/ModuleEngine.swift:819`
 - OverpassFailure: `Core/History/RoadLimits.swift:34`
 - PlaybackCoordinator.PlaybackError: `Backend/Playback/PlaybackCoordinator.swift:17`
@@ -323,7 +323,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### report (6 types)
 
 - CommentsService: `Backend/Comments/CommentsService.swift:106`
-- CreateService: `Backend/Create/CreateService.swift:486`, `Backend/Create/CreateService.swift:490`
+- CreateService: `Backend/Create/CreateService.swift:488`, `Backend/Create/CreateService.swift:492`
 - PlainReason: `Core/Playback/PlainReason.swift:12`
 - SavedFiles: `Backend/SavedData/SavedFile.swift:45`
 - SocialReportStore: `Views/Social/SocialReportStore.swift:19`

@@ -483,7 +483,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActivityItem: `Backend/Support/WorkActivity.swift:36`
 - ActivityRow: `Backend/Support/WorkActivity.swift:207`
 - CacheMisses: `Core/Shared/StoreLookup.swift:59`
-- CreateService.Drop.Count: `Backend/Create/CreateService.swift:23`
+- CreateService.Drop.Count: `Backend/Create/CreateService.swift:24`
 - FreezeEntry: `Debug/FreezeEntry.swift:21`
 - HomeUnread: `Views/Library/LibraryView.swift:199`
 - LRUCache: `Core/Shared/LRUCache.swift:23`
@@ -595,8 +595,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - LaunchHooks: `Debug/LaunchHooks.swift:68`
 - NamedScreen: `Core/Support/NamedScreen.swift:13`
 
-### isOn (5 types)
+### isOn (6 types)
 
+- BackroomScrobbleAccount: `Backend/LastFM/BackroomScrobbleAccount.swift:12`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:35`
 - MusicFolderWatchSwitch: `Core/Library/MusicFolderChange.swift:18`
 - ScreenPictures: `Debug/ScreenPictures.swift:18`
@@ -641,7 +642,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### log (5 types)
 
 - FreezeLog.Saved: `Debug/FreezeLog.swift:19`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:310`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:314`
 - SavedFiles: `Backend/SavedData/SavedFile.swift:43`
 - SavedMoveLog: `Backend/SavedData/SavedFile.swift:34`
 - TouchLog: `Debug/TouchLog.swift:49`
@@ -686,7 +687,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### pages (3 types)
 
 - ScreenFacts: `Debug/ScreenFacts.swift:8`
-- SettingsSearch: `Views/Settings/BackendSettingsView.swift:527`
+- SettingsSearch: `Views/Settings/BackendSettingsView.swift:544`
 - SongPages: `Views/Shared/SongPages.swift:8`
 
 ### present (7 types)

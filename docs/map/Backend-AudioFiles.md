@@ -173,9 +173,9 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### errorDescription (11 types)
 
-- CreateService.APIError: `Backend/Create/CreateService.swift:42`
+- CreateService.APIError: `Backend/Create/CreateService.swift:43`
 - FramedAudioCut.Unreadable: `Core/AudioFiles/FramedAudioCut.swift:6`
-- LastFMClient.LastFMError: `Backend/LastFM/LastFMClient.swift:18`
+- LastFMClient.LastFMError: `Backend/LastFM/LastFMClient.swift:24`
 - ModuleError: `Backend/Modules/ModuleEngine.swift:819`
 - OverpassFailure: `Core/History/RoadLimits.swift:34`
 - PlaybackCoordinator.PlaybackError: `Backend/Playback/PlaybackCoordinator.swift:17`
@@ -195,10 +195,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:14`
 - SongKey: `Core/Library/SongKey.swift:24`
 
-### forget (9 types)
+### forget (10 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:157`
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:292`
+- BackroomScrobbleAccount: `Backend/LastFM/BackroomScrobbleAccount.swift:25`
 - Lantern: `Backend/Support/Lantern+Device.swift:189`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:342`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:73`
@@ -256,9 +257,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - VitrineMotionLoader: `Vitrine/VitrineFullscreenPlayer.swift:56`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:20`
 
-### read (17 types)
+### read (18 types)
 
 - AudioFileFormat: `Backend/AudioFiles/AudioFileFormat.swift:54`
+- BackroomScrobbleSession: `Core/Scrobble/ScrobbleDestination.swift:74`
 - CleanAudio: `Backend/Clean/CleanAudio.swift:26`
 - CoverColors: `Backend/Library/CoverColors.swift:80`
 - DeezerSession: `Backend/Import/WebSessionImport/DeezerSession.swift:33`

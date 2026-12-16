@@ -11,6 +11,7 @@ import UniformTypeIdentifiers
 struct BackendSettingsView: View {
     @ObservedObject private var settings = LastFMSettings.shared
     @ObservedObject private var scrobbles = MusicBackend.shared.scrobbleService
+    @ObservedObject private var backroomScrobbles = MusicBackend.shared.backroomScrobbles
     @ObservedObject private var spotify = SpotifySettings.shared
     @ObservedObject private var spotifyClient = SpotifyClient.shared
     @ObservedObject private var mod = ModSettings.shared
@@ -36,7 +37,7 @@ struct BackendSettingsView: View {
                 }
             }
             Section {
-                if shows("Credentials") { settingsPage("Credentials", icon: "key.fill") { lastFMSection; spotifySection } }
+                if shows("Credentials") { settingsPage("Credentials", icon: "key.fill") { backroomScrobbleSection; lastFMSection; spotifySection } }
                 if shows("General") { settingsPage("General", icon: "paintpalette.fill") { modSettingsSection; appearanceSection } }
                 if shows("Modules") { NavigationLink { ModulesScreen() } label: { settingsTile("Modules", icon: "puzzlepiece.extension.fill") } }
                 #if DEBUG
@@ -84,6 +85,22 @@ struct BackendSettingsView: View {
         }
         .modifier(AudioImportPicker(isPresented: $showFileImporter))
         .tint(nil)
+    }
+
+    private var backroomScrobbleSection: some View {
+        Section {
+            SettingRow {
+                Toggle("Scrobble to Backroom", isOn: $mod.scrobbleToBackroom)
+                settingDescription(CreateService.shared.isSignedIn
+                    ? "Logs every song you play to your Backroom account. Apps that use the Last.fm API can read it once you let them"
+                    : "Sign in to Backroom to log every song you play to your account")
+            }
+            if mod.scrobbleToBackroom, CreateService.shared.isSignedIn, let name = backroomScrobbles.username {
+                LabeledContent("Scrobbling as", value: name)
+            }
+        } header: {
+            Text("Backroom Scrobbling")
+        }
     }
 
     @ViewBuilder

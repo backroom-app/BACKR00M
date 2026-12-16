@@ -273,10 +273,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:157`
 - SocialFriends: `Backend/Create/SocialFriends.swift:227`
 
-### forget (9 types)
+### forget (10 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:157`
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:292`
+- BackroomScrobbleAccount: `Backend/LastFM/BackroomScrobbleAccount.swift:25`
 - Lantern: `Backend/Support/Lantern+Device.swift:189`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:342`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:73`
@@ -426,9 +427,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleHostConsent: `Core/Modules/ModuleHosts.swift:98`
 - WeeklyRecapNotice: `Core/Stats/WeeklyRecapNotice.swift:4`
 
-### read (17 types)
+### read (18 types)
 
 - AudioFileFormat: `Backend/AudioFiles/AudioFileFormat.swift:54`
+- BackroomScrobbleSession: `Core/Scrobble/ScrobbleDestination.swift:74`
 - CleanAudio: `Backend/Clean/CleanAudio.swift:26`
 - CoverColors: `Backend/Library/CoverColors.swift:80`
 - DeezerSession: `Backend/Import/WebSessionImport/DeezerSession.swift:33`
@@ -476,6 +478,11 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - BackroomLookup: `Views/MCUIHost/BackroomAccessories.swift:49`
 - ModuleOrigin: `Core/Modules/ModuleMoves.swift:59`
+
+### stored (2 types)
+
+- BackroomScrobbleAccount: `Backend/LastFM/BackroomScrobbleAccount.swift:6`
+- ModuleOrigin: `Core/Modules/ModuleMoves.swift:65`
 
 ### trackID (7 types)
 

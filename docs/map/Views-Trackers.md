@@ -217,8 +217,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:95`
 - TrackerLinks.Saved: `Backend/Tracker/TrackerLinks.swift:7`
 
-### isOn (5 types)
+### isOn (6 types)
 
+- BackroomScrobbleAccount: `Backend/LastFM/BackroomScrobbleAccount.swift:12`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:35`
 - MusicFolderWatchSwitch: `Core/Library/MusicFolderChange.swift:18`
 - ScreenPictures: `Debug/ScreenPictures.swift:18`

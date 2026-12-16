@@ -15,6 +15,7 @@ final class ScrobbleService: ObservableObject {
     @Published private(set) var pendingCount = 0
     @Published private(set) var lastError: String?
 
+    let destination: ScrobbleDestination
     private let client: LastFMClient
     private let file: SavedFile<[ScrobbleItem]>
     private var cache: [ScrobbleItem] = []
@@ -29,19 +30,38 @@ final class ScrobbleService: ObservableObject {
         var submitted = false
     }
 
-    init(client: LastFMClient = LastFMClient(),
+    init(destination: ScrobbleDestination = .lastFM,
+         client: LastFMClient? = nil,
          cacheURL: URL? = nil,
-         isSignedIn: @escaping @MainActor () -> Bool = { LastFMClient.storedSession() != nil }) {
-        self.client = client
-        self.isSignedIn = isSignedIn
+         isSignedIn: (@MainActor () -> Bool)? = nil) {
+        self.destination = destination
+        self.client = client ?? LastFMClient(destination: destination)
+        self.isSignedIn = isSignedIn ?? Self.signedIn(destination)
         file = cacheURL.map { SavedFile(url: $0, backupURL: $0.appendingPathExtension("backup"), format: .json) }
-            ?? SavedFile("Scrobble Queue.json", format: .json)
+            ?? SavedFile(destination.queueFile, format: .json)
         loadCache()
     }
 
-    var isConfigured: Bool { LastFMSettings.shared.isConfigured }
+    private static func signedIn(_ destination: ScrobbleDestination) -> @MainActor () -> Bool {
+        switch destination {
+        case .lastFM: return { LastFMClient.storedSession() != nil }
+        case .backroom: return { BackroomScrobbleAccount.isOn }
+        }
+    }
+
+    var isConfigured: Bool {
+        switch destination {
+        case .lastFM: LastFMSettings.shared.isConfigured
+        case .backroom: BackroomScrobbleAccount.isOn
+        }
+    }
     var isAuthenticated: Bool { isSignedIn() }
-    var username: String? { LastFMClient.storedSession()?.username }
+    var username: String? {
+        switch destination {
+        case .lastFM: LastFMClient.storedSession()?.username
+        case .backroom: BackroomScrobbleAccount.stored()?.name
+        }
+    }
 
 
     func playbackStarted(track: MediaItem, at date: Date = Date()) {
@@ -104,11 +124,11 @@ final class ScrobbleService: ObservableObject {
             let batch = Array(cache.prefix(50))
             do {
                 let receipt = try await client.scrobble(batch)
-                if receipt.ignored > 0 { lastError = "\(receipt.ignored) scrobble(s) ignored by Last.fm" }
+                if receipt.ignored > 0 { lastError = "\(receipt.ignored) scrobble(s) ignored by \(destination.name)" }
                 cache.removeFirst(batch.count)
                 persist()
             } catch LastFMClient.LastFMError.invalidSession {
-                lastError = "Last.fm session expired — sign in again"
+                lastError = "\(destination.name) session expired — sign in again"
                 return
             } catch LastFMClient.LastFMError.retryable {
                 return
@@ -132,7 +152,7 @@ final class ScrobbleService: ObservableObject {
             do {
                 _ = try await client.scrobble([item])
             } catch LastFMClient.LastFMError.invalidSession {
-                lastError = "Last.fm session expired — scrobble kept for retry"
+                lastError = "\(destination.name) session expired — scrobble kept for retry"
                 cache.append(item); persist()
             } catch LastFMClient.LastFMError.retryable {
                 cache.append(item); persist()

@@ -193,7 +193,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### error (4 types)
 
-- FMResponse: `Backend/LastFM/LastFMClient.swift:199`
+- FMResponse: `Backend/LastFM/LastFMClient.swift:222`
 - Notice: `Core/Shared/Notice.swift:20`
 - OfflineDownloadManager.JobProgress: `Backend/Library/OfflineDownloadManager.swift:31`
 - SafeLog: `Core/Support/SafeLog.swift:4`
@@ -257,7 +257,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenSettle.Tick: `Core/Support/NamedScreen.swift:107`
 - Speeding: `Core/History/Speeding.swift:17`
 
-### next (11 types)
+### next (12 types)
 
 - DeezerProfile.Page: `Core/Import/ImportBatch.swift:33`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:87`
@@ -266,6 +266,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - NewestAnswer: `Core/Work/Newest.swift:15`
 - NewestAnswerByKey: `Core/Work/Newest.swift:42`
 - ScreenSettle: `Core/Support/NamedScreen.swift:155`
+- ScrobbleRetry: `Core/Scrobble/ScrobbleDestination.swift:94`
 - SoundCloudLibrary.Page: `Core/Import/WebSession/SoundCloudLibrary.swift:11`
 - SpotifyLibrary.Page: `Core/Import/WebSession/SpotifyLibrary.swift:11`
 - TourController: `Views/Onboarding/Tour.swift:135`

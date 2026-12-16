@@ -6,12 +6,18 @@ final class MusicBackend {
     static let shared = MusicBackend()
 
     let scrobbleService: ScrobbleService
+    let backroomScrobbles: ScrobbleService
+    let scrobblers: Scrobblers
     let search = SearchService.shared
     let player: PlaybackCoordinator
 
     private init() {
-        let scrobbles = ScrobbleService()
-        scrobbleService = scrobbles
+        let lastFM = ScrobbleService(destination: .lastFM)
+        let backroom = ScrobbleService(destination: .backroom)
+        scrobbleService = lastFM
+        backroomScrobbles = backroom
+        let scrobbles = Scrobblers([backroom, lastFM])
+        scrobblers = scrobbles
         player = PlaybackCoordinator(scrobbles: scrobbles)
         player.streamResolver = Self.resolveStream
         player.streamGaveUp = { PlaybackResolver.shared.streamFailed($0) }
@@ -68,7 +74,7 @@ final class MusicBackend {
 
     func warmUp() async {
         ModuleRegistry.shared.warmUp()
-        await scrobbleService.flushCache()
+        await scrobblers.flushCache()
         player.warmPreloads()
         AutoLibraryDownloader.shared.start()
     }

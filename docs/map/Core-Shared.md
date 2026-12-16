@@ -2,7 +2,7 @@
 
 Folder `Backroom/Core/Shared`: 29 files, 77 types, 776 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Its types are used from: Views-Album (74), Views-NowPlaying (63), Views-Shared (61), Views-Social (45), Views-Library (38), Views-Settings (36), Views-Artist (29), Views-Search (29), Views-History (24), Views-Onboarding (17), Views-Stats (14), Backend-Artwork (11), Views-Lyrics (11), Views-Trackers (11), Views-Create (9), Views-QueueTab (8), Backend-History (6), Core-Library (6), Backend-Library (5), Backend-Search (5), Backend-Store (4), Backend-Create (3), Core-History (3), Core-NowPlaying (3), Backend-LastFM (2), Backend-Lyrics (2), Backend-Models (2), Backend-Modules (2), Backend-Playback (2), Core-Create (2), Core-Import (2), Core-Models (2), Debug (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-Import (1), Backend-SavedData (1), Backend-Support (1), Core-Album (1), Core-Artwork (1), Core-Downloads (1), Core-Playback (1), Core-Tracker (1), Views-MCUIHost (1), Vitrine (1).
+Its types are used from: Views-Album (74), Views-NowPlaying (63), Views-Shared (61), Views-Social (45), Views-Library (38), Views-Settings (36), Views-Artist (29), Views-Search (29), Views-History (24), Views-Onboarding (17), Views-Stats (14), Backend-Artwork (11), Views-Lyrics (11), Views-Trackers (11), Views-Create (9), Views-QueueTab (8), Backend-History (6), Core-Library (6), Backend-Library (5), Backend-Search (5), Backend-Store (4), Backend-Create (3), Core-History (3), Core-NowPlaying (3), Backend-Lyrics (2), Backend-Models (2), Backend-Modules (2), Backend-Playback (2), Core-Create (2), Core-Import (2), Core-Models (2), Debug (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-Import (1), Backend-LastFM (1), Backend-SavedData (1), Backend-Support (1), Core-Album (1), Core-Artwork (1), Core-Downloads (1), Core-Playback (1), Core-Scrobble (1), Core-Tracker (1), Views-MCUIHost (1), Vitrine (1).
 
 ## Files
 
@@ -1138,7 +1138,7 @@ Uses: Design
 
 Declared: `Core/Shared/Hashing.swift:8`
 
-Used by 12 files: `Backend/Albums/AlbumQuality.swift` 1, `Backend/Artwork/AnimatedArtworkService.swift` 1, `Backend/Artwork/ImageStore.swift` 1, `Backend/Create/CreateService.swift` 1, `Backend/History/HistoryHash.swift` 2, `Backend/History/SessionRecorder.swift` 1, `Backend/LastFM/LastFMClient.swift` 1, `Backend/Playback/PreloadStore.swift` 1, `Backend/SavedData/AppDataRegistry.swift` 1, `Backend/Store/Cache.swift` 1, `Core/Models/ChatThreads.swift` 1, `Core/Models/SocialReport.swift` 1
+Used by 12 files: `Backend/Albums/AlbumQuality.swift` 1, `Backend/Artwork/AnimatedArtworkService.swift` 1, `Backend/Artwork/ImageStore.swift` 1, `Backend/Create/CreateService.swift` 1, `Backend/History/HistoryHash.swift` 2, `Backend/History/SessionRecorder.swift` 1, `Backend/Playback/PreloadStore.swift` 1, `Backend/SavedData/AppDataRegistry.swift` 1, `Backend/Store/Cache.swift` 1, `Core/Models/ChatThreads.swift` 1, `Core/Models/SocialReport.swift` 1, `Core/Scrobble/ScrobbleDestination.swift` 1
 
 Uses: ModuleHash
 
@@ -1649,7 +1649,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActivityItem: `Backend/Support/WorkActivity.swift:36`
 - ActivityRow: `Backend/Support/WorkActivity.swift:207`
 - CacheMisses: `Core/Shared/StoreLookup.swift:59`
-- CreateService.Drop.Count: `Backend/Create/CreateService.swift:23`
+- CreateService.Drop.Count: `Backend/Create/CreateService.swift:24`
 - FreezeEntry: `Debug/FreezeEntry.swift:21`
 - HomeUnread: `Views/Library/LibraryView.swift:199`
 - LRUCache: `Core/Shared/LRUCache.swift:23`
@@ -1686,7 +1686,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### error (4 types)
 
-- FMResponse: `Backend/LastFM/LastFMClient.swift:199`
+- FMResponse: `Backend/LastFM/LastFMClient.swift:222`
 - Notice: `Core/Shared/Notice.swift:20`
 - OfflineDownloadManager.JobProgress: `Backend/Library/OfflineDownloadManager.swift:31`
 - SafeLog: `Core/Support/SafeLog.swift:4`

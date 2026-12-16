@@ -6,7 +6,8 @@ import os
 final class CreateService: ObservableObject {
     static let shared = CreateService()
 
-    private let base = URL(string: "https://vijczwrpucywnpjxfoex.supabase.co")!
+    nonisolated static let server = URL(string: "https://vijczwrpucywnpjxfoex.supabase.co")!
+    private let base = CreateService.server
     private let apiKey = "sb_publishable_ewKOm3nu2vOjjPqr2zwmZg_lqT7ieyb"
 
     struct Session: Codable {
@@ -294,6 +295,7 @@ final class CreateService: ObservableObject {
             if let token = PushDevices.token { Task { await self.removePushDevice(token, accessToken: ended.accessToken) } }
         }
         session = nil
+        BackroomScrobbleAccount.forget()
         if isMainAccount { Lantern.forget() }
         Task { await self.endServerSessions() }
         if purge { purgeLocalCreateData() }
@@ -591,6 +593,14 @@ final class CreateService: ObservableObject {
             }
         }
         return try JSONDecoder().decode(Reply.self, from: data).pass
+    }
+
+    func scrobbleSession() async throws -> BackroomScrobbleSession {
+        let data = try await call("functions/v1/scrobble/api/app-session", body: [String: String]())
+        guard let session = BackroomScrobbleSession.read(data) else {
+            throw APIError(message: APIError.somethingWentWrong)
+        }
+        return session
     }
 
     func playURL(trackID: String) async throws -> URL {

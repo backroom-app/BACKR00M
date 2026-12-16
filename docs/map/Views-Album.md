@@ -1693,10 +1693,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistTabBar: `Views/Library/LocalArtistCatalogView.swift:168`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:33`
 
-### destination (2 types)
+### destination (4 types)
 
 - AlbumPageLink: `Views/Album/AlbumPageLink.swift:41`
+- LastFMClient: `Backend/LastFM/LastFMClient.swift:6`
 - PreloadStore: `Backend/Playback/PreloadStore.swift:16`
+- ScrobbleService: `Backend/LastFM/ScrobbleService.swift:18`
 
 ### diameter (2 types)
 
@@ -2409,7 +2411,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### send (8 types)
 
 - AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:99`
-- CreateService: `Backend/Create/CreateService.swift:759`
+- CreateService: `Backend/Create/CreateService.swift:769`
 - DropUpload: `Core/Create/DropUpload.swift:5`
 - MessageBar: `Views/Shared/MessageBar.swift:6`
 - SocialChats: `Views/Social/SocialChats.swift:32`
@@ -2514,8 +2516,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:12`
 - BoundedFetch.Answer: `Backend/Support/BoundedFetch.swift:6`
 - CommentRow: `Core/Comments/CommentWire.swift:84`
-- CreateService.APIError: `Backend/Create/CreateService.swift:39`
-- FMResponse: `Backend/LastFM/LastFMClient.swift:178`
+- CreateService.APIError: `Backend/Create/CreateService.swift:40`
+- FMResponse: `Backend/LastFM/LastFMClient.swift:201`
 - KeychainStore.KeyUnavailable: `Backend/Support/KeychainStore.swift:7`
 - RowDownloadMark: `Views/Album/AlbumRowDownloads.swift:257`
 - SocialFriends.Friendship: `Backend/Create/SocialFriends.swift:44`
@@ -2606,8 +2608,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:651`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
-- CreateService: `Backend/Create/CreateService.swift:519`
-- CreateService.Drop: `Backend/Create/CreateService.swift:22`
+- CreateService: `Backend/Create/CreateService.swift:521`
+- CreateService.Drop: `Backend/Create/CreateService.swift:23`
 - DeezerProfile: `Core/Import/ImportBatch.swift:64`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:20`
 - LocalAlbum: `Backend/Library/MediaLibrary.swift:9`

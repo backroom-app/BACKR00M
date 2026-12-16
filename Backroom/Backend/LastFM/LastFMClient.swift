@@ -1,7 +1,13 @@
 import Foundation
 
 actor LastFMClient {
-    static let endpoint = URL(string: "https://ws.audioscrobbler.com/2.0/")!
+    static let endpoint = ScrobbleDestination.lastFM.endpoint(server: CreateService.server)
+
+    let destination: ScrobbleDestination
+
+    init(destination: ScrobbleDestination = .lastFM) {
+        self.destination = destination
+    }
 
     struct Session: Codable, Equatable, Sendable {
         let username: String
@@ -18,7 +24,7 @@ actor LastFMClient {
         var errorDescription: String? {
             switch self {
             case .notConfigured: return "Fill in the Last.fm API key and secret."
-            case .notAuthenticated, .invalidSession: return "Sign in to Last.fm again."
+            case .notAuthenticated, .invalidSession: return "Sign in again."
             case .retryable(_, let message), .rejected(_, let message): return message
             }
         }
@@ -87,27 +93,15 @@ actor LastFMClient {
         if let duration = SongLength.usable(item.duration) {
             params["duration"] = String(SongLength.whole(duration))
         }
-        let response = try await perform(
-            method: "track.updateNowPlaying", params: params, usesSessionKey: true
-        )
+        let response = try await send(method: "track.updateNowPlaying", params: params)
         if let error = response.error { throw error }
     }
 
     /// `track.scrobble`, batched (spec: ≤ 50 per request, oldest first).
     func scrobble(_ items: [ScrobbleItem]) async throws -> ScrobbleReceipt {
         guard !items.isEmpty else { return ScrobbleReceipt(accepted: 0, ignored: 0) }
-        let batch = Array(items.prefix(50))
-        var params: [String: String] = [:]
-        for (i, item) in batch.enumerated() {
-            params["artist[\(i)]"] = item.artist
-            params["track[\(i)]"] = item.track
-            params["timestamp[\(i)]"] = String(Int(item.timestamp.timeIntervalSince1970))
-            if let album = item.album { params["album[\(i)]"] = album }
-            if let albumArtist = item.albumArtist { params["albumArtist[\(i)]"] = albumArtist }
-        }
-        let response = try await perform(
-            method: "track.scrobble", params: params, usesSessionKey: true
-        )
+        let batch = Array(items.prefix(ScrobbleSigning.batchSize))
+        let response = try await send(method: "track.scrobble", params: ScrobbleSigning.batch(batch))
         if let error = response.error { throw error }
         return ScrobbleReceipt(
             accepted: response.accepted ?? batch.count,
@@ -126,37 +120,66 @@ actor LastFMClient {
     }
 
 
+    private struct Credentials {
+        let apiKey: String
+        let secret: String
+        let sessionKey: String?
+    }
+
+    private func credentials(usesSessionKey: Bool, renewing: Bool) async throws -> Credentials {
+        switch destination {
+        case .lastFM:
+            guard let apiKey = Self.storedAPIKey(),
+                  let secret = Self.storedAPISecret() else { throw LastFMError.notConfigured }
+            guard usesSessionKey else { return Credentials(apiKey: apiKey, secret: secret, sessionKey: nil) }
+            guard let session = Self.storedSession() else { throw LastFMError.notAuthenticated }
+            return Credentials(apiKey: apiKey, secret: secret, sessionKey: session.key)
+        case .backroom:
+            if !renewing, let stored = BackroomScrobbleAccount.stored() {
+                return Credentials(apiKey: stored.apiKey, secret: stored.secret, sessionKey: stored.key)
+            }
+            guard await BackroomScrobbleAccount.isOn else { throw LastFMError.notAuthenticated }
+            do {
+                let fresh = try await BackroomScrobbleAccount.renew()
+                return Credentials(apiKey: fresh.apiKey, secret: fresh.secret, sessionKey: fresh.key)
+            } catch {
+                throw LastFMError.retryable(code: 0, message: "Couldn't reach Backroom's scrobble service")
+            }
+        }
+    }
+
+    private func send(method: String, params: [String: String]) async throws -> FMResponse {
+        var renewed = false
+        while true {
+            let response = try await perform(method: method, params: params, usesSessionKey: true, renewing: renewed)
+            guard response.error == .invalidSession,
+                  ScrobbleRetry.next(after: .invalidSession, at: destination, renewed: renewed) == .renewSession
+            else { return response }
+            renewed = true
+        }
+    }
+
     private func perform(method: String,
                          params: [String: String],
-                         usesSessionKey: Bool) async throws -> FMResponse {
-        guard let apiKey = Self.storedAPIKey(),
-              let apiSecret = Self.storedAPISecret() else { throw LastFMError.notConfigured }
-        var all: [String: String] = ["method": method, "api_key": apiKey]
-        if usesSessionKey {
-            guard let session = Self.storedSession() else { throw LastFMError.notAuthenticated }
-            all["sk"] = session.key
-        }
+                         usesSessionKey: Bool,
+                         renewing: Bool = false) async throws -> FMResponse {
+        let keys = try await credentials(usesSessionKey: usesSessionKey, renewing: renewing)
+        var all: [String: String] = ["method": method, "api_key": keys.apiKey]
+        if let sessionKey = keys.sessionKey { all["sk"] = sessionKey }
         for (k, v) in params { all[k] = v }
-        all["api_sig"] = Self.signature(for: all, secret: apiSecret)
+        all["api_sig"] = Self.signature(for: all, secret: keys.secret)
 
-        var request = URLRequest(url: Self.endpoint)
+        var request = URLRequest(url: destination.endpoint(server: CreateService.server))
         request.httpMethod = "POST"
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
         request.httpBody = Self.urlEncodedBody(for: all)
 
         let (data, _) = try await URLSession.shared.data(for: request)
-        // HTTP status alone is not the answer: Last.fm reports API errors as
-        // HTTP 200 + an `lfm status="failed"` XML envelope, while CDN/edge
-        // failures come back as non-200 HTML. FMResponse distinguishes the
-        // two by whether a real envelope parsed — transport garbage must not
-        // be classified as a permanent API rejection (see FMResponse.error).
         return FMResponse(data: data)
     }
 
     nonisolated static func signature(for params: [String: String], secret: String) -> String {
-        let sorted = params.keys.sorted()
-        let concat = sorted.reduce(into: "") { $0 += $1 + params[$1]! }
-        return Hashing.md5Hex(concat + secret)
+        ScrobbleSigning.signature(params, secret: secret)
     }
 
     static func urlEncodedBody(for params: [String: String]) -> Data? {

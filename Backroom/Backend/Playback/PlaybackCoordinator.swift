@@ -97,7 +97,7 @@ final class PlaybackCoordinator: ObservableObject {
     @Published var queue: [MediaItem] = []
     @Published var queuePosition = 0
 
-    let scrobbles: ScrobbleService
+    let scrobbles: Scrobblers
     private let playHistory = PlayHistoryStore.shared
 
     var streamResolver: (@MainActor (MediaItem) async throws -> URL)?
@@ -122,7 +122,11 @@ final class PlaybackCoordinator: ObservableObject {
     var seekIssuedAt: Date?
     var silentElapsed: TimeInterval = 0
 
-    init(scrobbles: ScrobbleService) {
+    convenience init(scrobbles service: ScrobbleService) {
+        self.init(scrobbles: Scrobblers([service]))
+    }
+
+    init(scrobbles: Scrobblers) {
         self.scrobbles = scrobbles
         restoreLastSession()
         LibraryState.shared.watch(.refreshed) { [weak self] in

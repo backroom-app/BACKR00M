@@ -492,7 +492,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricsService: `Backend/Lyrics/LyricsService.swift:36`
 - ModuleMoves: `Core/Modules/ModuleMoves.swift:6`
 
-### next (11 types)
+### next (12 types)
 
 - DeezerProfile.Page: `Core/Import/ImportBatch.swift:33`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:87`
@@ -501,6 +501,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - NewestAnswer: `Core/Work/Newest.swift:15`
 - NewestAnswerByKey: `Core/Work/Newest.swift:42`
 - ScreenSettle: `Core/Support/NamedScreen.swift:155`
+- ScrobbleRetry: `Core/Scrobble/ScrobbleDestination.swift:94`
 - SoundCloudLibrary.Page: `Core/Import/WebSession/SoundCloudLibrary.swift:11`
 - SpotifyLibrary.Page: `Core/Import/WebSession/SpotifyLibrary.swift:11`
 - TourController: `Views/Onboarding/Tour.swift:135`
@@ -511,7 +512,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackroomController: `Views/MCUIHost/BackroomController.swift:77`
 - MusicVideoPlayer: `Backend/Search/CatalogProviders.swift:181`
 - OnlineArtistView: `Views/Artist/OnlineArtistView.swift:288`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:225`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:229`
 - SavedMatches: `Backend/Search/SavedMatches.swift:18`
 - SocialPlay: `Views/Social/SocialSample.swift:108`, `Views/Social/SocialSample.swift:124`
 
@@ -527,7 +528,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIArtworkTile: `Views/MCUIHost/BackroomController.swift:120`
 - MCUIMount: `Views/MCUIHost/MCUIMount.swift:403`
 - MiniPlayerSlot: `Views/NowPlaying/NativeNowPlaying.swift:506`
-- MusicBackend: `Backend/Playback/MusicBackend.swift:10`
+- MusicBackend: `Backend/Playback/MusicBackend.swift:12`
 - NativeMiniPlayer: `Views/NowPlaying/NativeNowPlaying.swift:37`
 - NativeMiniPlayerAccessory: `Views/NowPlaying/NativeNowPlaying.swift:107`
 - NowPlayingHostMount: `Views/NowPlaying/NowPlayingHost.swift:42`
@@ -680,7 +681,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:29`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:937`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:947`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:54`

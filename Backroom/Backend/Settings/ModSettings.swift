@@ -21,6 +21,7 @@ final class ModSettings: ObservableObject {
         static let playClean = "AMRModPlayClean"
         static let byPlace = "AMRModNameByPlace"
         static let speedAndSleep = "AMRModSpeedAndSleep"
+        static let scrobbleToBackroom = "AMRModScrobbleToBackroom"
         static let placeLookup = "AMRModPlaceLookup"
         static let placeLookupAnswered = "AMRModPlaceLookupAnswered"
         static let statsOpens = "AMRStatsOpens"
@@ -55,6 +56,9 @@ final class ModSettings: ObservableObject {
     }
     @Published var speedAndSleep: Bool {
         didSet { defaults.set(speedAndSleep, forKey: Key.speedAndSleep) }
+    }
+    @Published var scrobbleToBackroom: Bool {
+        didSet { defaults.set(scrobbleToBackroom, forKey: Key.scrobbleToBackroom) }
     }
     @Published var placeLookup: Bool {
         didSet {
@@ -165,6 +169,7 @@ final class ModSettings: ObservableObject {
         playClean = defaults.object(forKey: Key.playClean) as? Bool ?? true
         sessionPlaces = defaults.object(forKey: Key.byPlace) as? Bool ?? true
         speedAndSleep = defaults.object(forKey: Key.speedAndSleep) as? Bool ?? false
+        scrobbleToBackroom = defaults.object(forKey: Key.scrobbleToBackroom) as? Bool ?? true
         mapTrail = defaults.object(forKey: Key.mapTrail) as? Bool ?? true
         mapTilesAllowed = defaults.bool(forKey: Key.mapTilesAllowed)
         mapColorBy = (defaults.string(forKey: Key.mapColorBy)).flatMap(MapColorBy.init(rawValue:)) ?? .artist

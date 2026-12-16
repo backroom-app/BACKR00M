@@ -8,7 +8,7 @@ final class AppDataRegistry: Sendable {
     static let tracked: [String] = [
         "Library Database.json", "Tag Overrides.json",
         "Merge Groups.json", "Playlists.json", "Play History.json",
-        "Artwork Registry.json", "Artwork Choices.json", "Scrobble Queue.json",
+        "Artwork Registry.json", "Artwork Choices.json", "Scrobble Queue.json", "Backroom Scrobble Queue.json",
         "Modules.json", "settings.json", FavoritesFile.name,
         "Pending Downloads.json", "Retired Stream Rows.json",
         "Favorite Items.json", "Lyric Overrides.json", "Pin History.json",

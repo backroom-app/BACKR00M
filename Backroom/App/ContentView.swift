@@ -256,7 +256,7 @@ struct ContentView: View {
                 //    position.
                 MusicBackend.shared.player.persistSession()
                 Work.io.flushBlocking()
-                Task { await MusicBackend.shared.scrobbleService.flushCache() }
+                Task { await MusicBackend.shared.scrobblers.flushCache() }
             }
         }
         .task(id: barCoverKey) {
