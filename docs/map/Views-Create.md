@@ -75,7 +75,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppleSignInFlag: `Views/Create/CreateView.swift:34`
 - DotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:58`
 - LaunchHooks: `Debug/LaunchHooks.swift:17`
-- MiniBarTipAnchor: `Views/Onboarding/Tips.swift:388`
+- MiniBarTipAnchor: `Views/Onboarding/Tips.swift:401`
 - NativeMiniPlayerAccessory: `Views/NowPlaying/NativeNowPlaying.swift:106`
 - SongComments: `Views/NowPlaying/SongComments.swift:80`, `Views/NowPlaying/SongComments.swift:82`
 - SwipePager: `Views/Shared/SwipePager.swift:22`

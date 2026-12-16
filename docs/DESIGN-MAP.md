@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Core/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-571 values, 1548 uses.
+572 values, 1549 uses.
 
 ## Shared values
 
@@ -1710,7 +1710,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 ### Shared
 
-39 values of its own (`Design.Shared`).
+40 values of its own (`Design.Shared`).
 
 **PickList** (`Shared/ArrowPopover.swift`)
 
@@ -1761,12 +1761,13 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 **BottomStack** (`Shared/BottomStack.swift`)
 
 - constant 8: `Design.Space.m` (line 71)
-- constant 10: `Design.Space.ml` (line 121)
-- other 16: `Design.Space.xl` (line 122)
-- other 16: `Design.Space.xl` (line 122)
-- other 16: `Design.Space.xl` (line 122)
-- other 16: `Design.List.side` (line 126)
-- other 16: `Design.List.side` (line 126)
+- constant 72: `Design.Shared.barAccessoryUnplacedRoom` (line 121)
+- constant 10: `Design.Space.ml` (line 127)
+- other 16: `Design.Space.xl` (line 128)
+- other 16: `Design.Space.xl` (line 128)
+- other 16: `Design.Space.xl` (line 128)
+- other 16: `Design.List.side` (line 132)
+- other 16: `Design.List.side` (line 132)
 
 **ExplicitBadge** (`Shared/ExplicitBadge.swift`)
 
@@ -1962,7 +1963,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **HalfWidthButtonRow** (`Shared/UniversalButton.swift`)
 
-- size 8: `Design.Space.m` (line 253)
+- size 8: `Design.Space.m` (line 246)
 
 **UniversalButton** (`Shared/UniversalButton.swift`)
 
@@ -2384,13 +2385,13 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **StatsPageDots** (`Stats/StatsPageDots.swift`)
 
-- size 7: `Design.Stats.pageDotSize` (line 31)
-- size 7: `Design.Stats.pageDotSize` (line 31)
-- other 7: `Design.Stats.pageDotSize` (line 32)
-- other 7: `Design.Stats.pageDotGap` (line 32)
-- spacing 7: `Design.Stats.pageDotGap` (line 57)
-- size 7: `Design.Stats.pageDotSize` (line 61)
-- size 7: `Design.Stats.pageDotSize` (line 61)
+- size 7: `Design.Stats.pageDotSize` (line 28)
+- size 7: `Design.Stats.pageDotSize` (line 28)
+- other 7: `Design.Stats.pageDotSize` (line 29)
+- other 7: `Design.Stats.pageDotGap` (line 29)
+- spacing 7: `Design.Stats.pageDotGap` (line 44)
+- size 7: `Design.Stats.pageDotSize` (line 48)
+- size 7: `Design.Stats.pageDotSize` (line 48)
 
 ### Trackers
 

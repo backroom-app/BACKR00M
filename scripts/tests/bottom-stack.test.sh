@@ -7,18 +7,18 @@ else
   print "FAIL the row never sees LNPopup's music bar in builds that compile the Apple port: hand it to MiniBarFrame by the running Now Playing host, not by a compile flag"
   failed=1
 fi
-if grep -q 'musicBarCapsuleInWindow' Backroom/Views/Onboarding/Tips.swift && grep -q 'BottomStack.barGlass' Backroom/Views/Onboarding/Tips.swift \
-  && grep -q 'ln_amrCapsuleGlassFrameInWindow' Backroom/Views/NowPlaying/SharedGlassController.swift; then
+if grep -q 'bar.musicBarCapsule.map(Self.onScreen)' Backroom/Views/Onboarding/Tips.swift && grep -q 'BottomStack.barGlass' Backroom/Views/Onboarding/Tips.swift \
+  && grep -q 'ln_amrCapsuleGlassView' Backroom/Views/NowPlaying/SharedGlassController.swift; then
   print "ok   the music bar is measured by its visible glass capsule, not by LNPopup's full-width bar view"
 else
-  print "FAIL MiniBarFrame measures LNPopup's whole bar view, which spans the screen: measure its capsule (musicBarCapsuleInWindow, which reads ln_amrCapsuleGlassFrameInWindow, through BottomStack.barGlass)"
+  print "FAIL MiniBarFrame measures LNPopup's whole bar view, which spans the screen: measure its capsule (musicBarCapsule, which reads ln_amrCapsuleGlassView, on screen through BottomStack.barGlass)"
   failed=1
 fi
-if ! grep -qF 'return BottomStack.barGlass(view: bar.convert(bar.bounds, to: nil), capsule: bar.musicBarCapsuleInWindow).integral' Backroom/Views/Onboarding/Tips.swift; then
-  print "FAIL MiniBarFrame places the row from the bar's capsule glass in the window (BottomStack.barGlass(view: ..., capsule: bar.musicBarCapsuleInWindow)) (review c, tests-3)"
+if ! grep -qF 'return BottomStack.barGlass(view: Self.onScreen(bar), capsule: bar.musicBarCapsule.map(Self.onScreen))' Backroom/Views/Onboarding/Tips.swift; then
+  print "FAIL MiniBarFrame places the row from the bar's capsule glass where it is on screen (BottomStack.barGlass(view: Self.onScreen(bar), capsule: bar.musicBarCapsule.map(Self.onScreen))) (review c, tests-3)"
   failed=1
 fi
-if awk '/struct FloatingRowPlacement/ { inside = 1 } inside && /^}/ { inside = 0 } inside && /^[[:space:]]*(if|switch)[[:space:](]/ { found = 1 } END { exit !found }' Backroom/Views/Shared/UniversalButton.swift; then
+if awk '/struct (FloatingRowPlacement|BarAccessory)[<:]/ { inside = 1 } inside && /^}/ { inside = 0 } inside && /^[[:space:]]*(if|switch)[[:space:](]/ && !/switch room/ { found = 1 } END { exit !found }' Backroom/Views/Shared/UniversalButton.swift Backroom/Views/Shared/BarAccessory.swift; then
   print "FAIL the floating row swaps its views when the music bar is measured or lost, which rebuilds the row mid-animation: keep one view and change only its padding"
   failed=1
 else

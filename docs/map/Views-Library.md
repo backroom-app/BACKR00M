@@ -1299,11 +1299,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - DragEdgeScroller.Probe: `Views/Library/LibraryAlbumOrdering.swift:297`
 - DragEdgeScroller.ProbeView: `Views/Library/LibraryAlbumOrdering.swift:309`
 
-### seconds (14 types)
+### seconds (13 types)
 
 - AlbumStats: `Core/Stats/PlayStats.swift:73`
 - ArtistStats: `Core/Stats/PlayStats.swift:57`
-- BarWatch.Move: `Core/Shared/BarMotion.swift:44`
 - HomeScrollFade: `Views/Library/LibraryView.swift:115`
 - MapTop: `Core/History/MapDays.swift:10`
 - PlayShare.Row: `Core/Models/PlayShare.swift:7`

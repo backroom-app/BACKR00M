@@ -65,7 +65,6 @@ Backroom/Core/Artist/ArtistSongSource.swift	case .trackers: [.tracker]	case .tra
 Backroom/Core/Shared/SongLength.swift	$0.doubleValue / 1000	$0.doubleValue	ModuleSongLengthTests	conversion plant: module-song-length
 Backroom/Core/Shared/SongLength.swift	guard let seconds = usable(seconds), seconds > 0 else { return nil }	guard let seconds = usable(seconds), seconds >= 0 else { return nil }	SongLengthRangeTests	conversion plant: song-length-range
 Backroom/Core/Lyrics/LyricMatch.swift	first { $0.isSynced && $0.offered != true }	first { $0.isSynced }	LyricPickTests	conversion plant: lyric-pick
-Backroom/Core/Library/PageDotsPlacement.swift	y: lane.maxY - container.minY - pillHeight / 2	y: lane.maxY * 0.5 - container.minY - pillHeight / 2	SwipeNoChaseTests	conversion plant: swipe-no-chase
 Backroom/Core/Library/PlayHistoryList.swift	heard >= shortest	heard > shortest	PlayHistoryTests	conversion plant: play-history
 Backroom/Core/Library/LibraryPinList.swift	static let limit = 8	static let limit = 7	LibraryPinsTests	rule: Library pins hold at most 8
 Backroom/Core/Search/ArtistPhotoRules.swift	static func shouldSave(_ template: String) -> Bool { !template.isEmpty }	static func shouldSave(_ template: String) -> Bool { template.isEmpty }	ArtistPhotoTests	conversion plant: artist-photo
@@ -198,10 +197,6 @@ Backroom/Core/Shared/Cancellation.swift	return error.domain == NSURLErrorDomain 
 Backroom/Core/Downloads/DownloadPlan.swift	isPreviewOnly(item) ? previewText : nil	nil	DownloadPlanTests	review P2: one music video alone would save Apple's 30-second preview
 Backroom/Core/Downloads/DownloadPlan.swift	guard failed > 0, !automatic else { return nil }	guard failed > 0 else { return nil }	DownloadPlanTests	review P2: a background batch the user never started pops a toast
 Backroom/Core/Downloads/AlbumDownloadSummary.swift	skipped: DownloadPlan.isPreviewOnly(item))	skipped: false)	DownloadPlanTests	review P2: an album with a music video never shows its check
-Backroom/Core/Shared/BarMotion.swift	case .spring?: return found ?? .system	case .spring?: return .system	BarMotionTests	review P3: the row follows the bar's own spring, not a time picked by eye
-Backroom/Core/Shared/BarMotion.swift	where seconds > 0	where seconds >= 0	BarMotionTests	review P3: a curve with no length is no move to follow
-Backroom/Core/Shared/BarMotion.swift	guard inheritedSeconds > 0 else { return .system }	guard inheritedSeconds >= 0 else { return .system }	BarMotionTests	review P3: outside any animation the row takes the system ease
-Backroom/Core/Shared/BarMotion.swift	return .curve(x1: 0.42, y1: 0, x2: 0.58, y2: 1, seconds: inheritedSeconds)	return .system	BarMotionTests	review P3: inside an animation block the row takes its length
 Backroom/Core/Shared/ClipRelease.swift	defer { released = [] }	defer { }	ClipReleaseTests	review P4: the clipping is put back once
 Backroom/Core/Shared/ClipRelease.swift	return released	return []	ClipReleaseTests	review P4: a row that leaves puts the clipping back
 Backroom/Core/Shared/ClipRelease.swift	let now = chain[...cell].filter(\.clips).map(\.id)	let now = chain.filter(\.clips).map(\.id)	ClipReleaseTests	review P4: never unclip past the list cell
@@ -234,12 +229,12 @@ Backroom/Core/Shared/Notice.swift	text += name	text += "“" + name + "”"	Noti
 Backroom/Core/Shared/Notice.swift	text += String(number)	text += "#"	NoticeTests	review2-1: a number in a notice is lost
 Backroom/Core/Shared/Notice.swift	text += notice.text	text += ""	NoticeTests	review2-1: a notice inside another notice is dropped, so a play failure loses its reason
 Backroom/Core/Shared/Notice.swift	var description: String { text }	var description: String { "Notice" }	NoticeTests	review2-1: a printed notice is not its text
-Backroom/Core/Shared/BarMotion.swift	["position", "bounds", "transform"].contains { key.hasPrefix($0) }	["position", "bounds"].contains { key.hasPrefix($0) }	BarWatchTests	review2-2: a capsule that moves by transform is not followed
-Backroom/Core/Shared/BarMotion.swift	for start in [capsule, bar, tabBar].compactMap({ $0 }) {	for start in [bar, tabBar].compactMap({ $0 }) {	BarWatchTests	review2-2: the capsule the row is placed from is not watched, so it moving inside a still bar leaves the row behind
-Backroom/Core/Shared/BarMotion.swift	guard depth < partDepth else { return [] }	guard depth < partDepth + 1 else { return [] }	BarWatchTests	review2-2: the tab bar is watched deeper than its parts
-Backroom/Core/Shared/BarMotion.swift	return views.filter { seen.insert(ObjectIdentifier($0)).inserted }	return views	BarWatchTests	review2-2: a view on two chains is watched twice
-Backroom/Core/Shared/BarMotion.swift	next = parent(current)	next = nil	BarWatchTests	review2-2: the superviews that carry the bar are not watched
-Backroom/Core/Shared/BarMotion.swift	if let tabBar { views += parts(of: tabBar, depth: 0, children: children) }	if let tabBar, views.isEmpty { views += parts(of: tabBar, depth: 0, children: children) }	BarWatchTests	review2-2: the tab bar's parts are not watched
+Backroom/Core/Shared/BarWatch.swift	["position", "bounds", "transform"].contains { key.hasPrefix($0) }	["position", "bounds"].contains { key.hasPrefix($0) }	BarWatchTests	review2-2: a capsule that moves by transform is not followed
+Backroom/Core/Shared/BarWatch.swift	for start in [capsule, bar, tabBar].compactMap({ $0 }) {	for start in [bar, tabBar].compactMap({ $0 }) {	BarWatchTests	review2-2: the capsule the row is placed from is not watched, so it moving inside a still bar leaves the row behind
+Backroom/Core/Shared/BarWatch.swift	guard depth < partDepth else { return [] }	guard depth < partDepth + 1 else { return [] }	BarWatchTests	review2-2: the tab bar is watched deeper than its parts
+Backroom/Core/Shared/BarWatch.swift	return views.filter { seen.insert(ObjectIdentifier($0)).inserted }	return views	BarWatchTests	review2-2: a view on two chains is watched twice
+Backroom/Core/Shared/BarWatch.swift	next = parent(current)	next = nil	BarWatchTests	review2-2: the superviews that carry the bar are not watched
+Backroom/Core/Shared/BarWatch.swift	if let tabBar { views += parts(of: tabBar, depth: 0, children: children) }	if let tabBar, views.isEmpty { views += parts(of: tabBar, depth: 0, children: children) }	BarWatchTests	review2-2: the tab bar's parts are not watched
 Backroom/Core/Modules/DefaultModules.swift	if hasModuleList, offered == nil {	if hasModuleList, named.isEmpty {	DefaultModulesTests	review2-3: a fresh install offline at its first launch, then given a module of the user's own, is taken for an old install and never gets the defaults
 Backroom/Core/Shared/SheetFit.swift	measured.map(Footer.measured) ?? .pending	measured.map(Footer.measured) ?? .measured(0)	SheetFitTests	review2-5: a bottom row not measured yet counts as zero, so the sheet fits once without it and again with it
 Backroom/Core/Shared/ClipRelease.swift	next = parent(view)	next = nil	ClipReleaseTests	review2-5: the row unclips only its own view, never the cell that cuts off the swell
@@ -247,10 +242,6 @@ Backroom/Core/Shared/ClipRelease.swift	views.forEach(unclip)	views.forEach { _ i
 Backroom/Core/Shared/ClipRelease.swift	let views = zip(chain, links).filter { now.contains($0.1.id) }.map { $0.0 }	let views = chain	ClipReleaseTests	review2-5: every view up the chain is unclipped, the list too
 Backroom/Core/Shared/ClipRelease.swift	held.filter { back.contains(id($0)) }.forEach(clip)	held.forEach(clip)	ClipReleaseTests	review2-5: putting back clips views that never clipped
 Backroom/Core/Shared/ClipRelease.swift	held.filter { back.contains(id($0)) }.forEach(clip)	_ = (held, back)	ClipReleaseTests	review2-5: a row that leaves never puts the clipping back (review P4: a reused cell kept square corners)
-Backroom/Core/Shared/BarMotion.swift	keys.last(where: isMove)	keys.first(where: isMove)	BarWatchTests	review2-5: the row follows an older move of the bar, not the one that sets where it ends
-Backroom/Core/Shared/BarMotion.swift	keys.last(where: isMove)	keys.last	BarWatchTests	review2-5: a fade is taken for the bar's move
-Backroom/Core/Shared/BottomStack.swift	placed == nil ? nil : motion	placed == nil ? nil : .system	BottomStackTests	review2-5: the row moves with an animation of its own instead of the bar's (MiniBarFrame not using BarMotion)
-Backroom/Core/Shared/BottomStack.swift	placed == nil ? nil : motion	motion	BottomStackTests	review2-5: the first placement slides in from nowhere
 Backroom/Core/Downloads/AlbumDownloadSummary.swift	make(isOffline: !item.source.isStream ||	make(isOffline: false ||	DownloadPlanTests	review2-6: a Library album of song files never shows its check
 Backroom/Core/NowPlaying/WaveformBars.swift	let step = bars.count > 1 ?	let step = bars.count > 2 ?	WaveformBarsTests	rule: the waveform is only its track's shape (one scrubber, ProgressBarView): two bars reach both ends of the track (review2-6)
 Backroom/Core/Shared/SheetFit.swift	abs(shown - need) < 1 { return old }	abs(shown - need) < 3 { return old }	SheetFitTests	rule: every sheet opens at its content's height (SheetFit.heights): content a few points taller moves the sheet (review2-6)
@@ -296,11 +287,7 @@ Backroom/Core/Shared/ClipHold.swift	}, unclip: { $0[keyPath: clips] = false })	}
 Backroom/Core/Shared/ClipHold.swift	clip: { $0[keyPath: clips] = true })	clip: { _ in })	ClipReleaseTests	tests-4: a row that leaves never puts the clipping back, so a reused cell keeps square corners
 Backroom/Core/Shared/ClipHold.swift	held += now.map { Held(view: $0) }	held = now.map { Held(view: $0) }	ClipReleaseTests	tests-4: views unclipped in an earlier layout are forgotten and never put back
 Backroom/Core/Shared/ClipHold.swift	clips: $0[keyPath: clips], isCell: isCell($0))	clips: true, isCell: isCell($0))	ClipReleaseTests	tests-4: views that never clipped are taken as clipping, then clipped when the row leaves
-Backroom/Core/Shared/BarMotion.swift	let found = moves.last(where: { $0.key == key })	let found = moves.first	BarWatchTests	tests-3: the row copies the first animation on the layer, not the newest move
-Backroom/Core/Shared/BarMotion.swift	if let spring = found.spring {	if let spring = found.spring, found.curve == nil {	BarWatchTests	tests-3: a spring with a curve of its own is followed as a curve
-Backroom/Core/Shared/BarMotion.swift	y2: curve.y2, seconds: found.seconds)	y2: curve.y2, seconds: 0)	BarWatchTests	tests-3: the bar's curve is followed with no length, so the row snaps
-Backroom/Core/Shared/BarMotion.swift	.curve(x1: curve.x1, y1: curve.y1,	.curve(x1: curve.x1, y1: curve.x1,	BarWatchTests	tests-3: the bar's curve is copied with a wrong control point
-Backroom/Core/Shared/BarMotion.swift	case position, bounds, transform, opacity, hidden	case position, bounds, opacity, hidden	BarWatchTests	guards-3: a bar that scales or slides by transform is not watched
+Backroom/Core/Shared/BarWatch.swift	case position, bounds, transform, opacity, hidden	case position, bounds, opacity, hidden	BarWatchTests	guards-3: a bar that scales or slides by transform is not watched
 Backroom/Core/Shared/LoadingRing.swift	transform(at: date.timeIntervalSinceReferenceDate, side: side)	transform(at: 0, side: side)	LoadingRingTests	tests-4: every frame draws the ring at one moment, so it never moves
 Backroom/Core/Create/DropUpload.swift	if first == nil { first = "\(name: url.lastPathComponent): \(reason)" }	first = "\(name: url.lastPathComponent): \(reason)"	DropUploadTests	tests-8: with several failures the notice names the last one, not the first picked
 Backroom/Core/Create/DropUpload.swift	return failed == 1 ? first : "\(failed) files didn't upload. \(first)"	return first	DropUploadTests	tests-8: several failures read as one, so the others are never mentioned
@@ -391,11 +378,6 @@ Backroom/Core/Import/LibraryImportFile.swift	let ok = !raw.isEmpty && raw.count	
 Backroom/Core/Import/LibraryImportFile.swift	parts.firstIndex(of: "playlist")	parts.lastIndex(of: "playlist")	LibraryImportTests	review Z6: the id is taken after the last playlist in the path
 Backroom/Core/Import/LibraryImportFile.swift	|| url.scheme?.lowercased() == "http",	,	LibraryImportTests	review Z5: an http Spotify link is refused
 Backroom/Core/Import/LibraryImportFile.swift	|| url.scheme?.lowercased() == "http",	|| url.scheme?.lowercased().hasPrefix("http") == true,	LibraryImportTests	review Z5: a scheme that only starts with http (httpx) is read
-Backroom/Core/Shared/BarMotion.swift	let inner = pairs.dropFirst().dropLast()	let inner = pairs.dropLast()	BarWatchTests	review M1 (v1): the curve starts from the timing function's fixed first point instead of its first control point
-Backroom/Core/Shared/BarMotion.swift	x2: end.x, y2: end.y)	x2: end.y, y2: end.x)	BarWatchTests	review M1 (v4): the second control point's x and y are swapped
-Backroom/Core/Shared/BarMotion.swift	guard points.count == 4, points.allSatisfy	guard points.count >= 3, points.allSatisfy	BarWatchTests	review M1: the shape contract: a curve is copied only from exactly four points of two numbers each; MiniBarFrame.points always reads four, so this holds the contract, not an input the caller can produce
-Backroom/Core/Shared/BarMotion.swift	x2: curve.x2, y2: curve.y2, seconds: found.seconds)	x2: curve.x1, y2: curve.y2, seconds: found.seconds)	BarWatchTests	review M1 (b5): the bar's curve is copied with its first x in place of its second
-Backroom/Core/Shared/BarMotion.swift	Move(key: key, spring: spring, curve: curve(points: points), seconds: seconds)	Move(key: key, spring: spring, curve: curve(points: points), seconds: 0)	BarWatchTests	review M1 (v2): the bar's move is read with no length, so the row snaps
 Backroom/Core/Create/DropUpload.swift	return failed == 1 ? first :	return failed <= 2 ? first :	DropUploadTests	review M2 (u1): two failures read as one, so the second is never mentioned
 Backroom/Core/History/SessionPlaceSteps.swift	guard on, open, access	guard open, access	SessionPlaceStepsTests	review M4: a session started with Name Sessions by Place off still asks for location
 Backroom/Core/History/SessionPlaceSteps.swift	guard on, open, access	guard on, access	SessionPlaceStepsTests	review M4: a session that ended with the app off screen asks for location in the background
@@ -422,7 +404,6 @@ Backroom/Core/Shared/ClipRelease.swift	let now = chain[...cell].filter(\.clips).
 Backroom/Core/Shared/ClipHold.swift	        weak var view: View?	        var view: View?	ClipReleaseTests	review M7 (c3): the hold keeps a row's list cells alive after the list let them go
 Backroom/Core/Shared/ClipHold.swift	        putBack()	        _ = held	ClipReleaseTests	review M7 (v11): a row that leaves the window keeps its cell unclipped, so a reused cell keeps square corners
 Backroom/Core/Shared/ClipHold.swift	guard inWindow else { return [] }	guard true else { return [] }	ClipReleaseTests	review M7: a row leaving the window unclips its old cell again
-Backroom/Core/Shared/BarMotion.swift	Move(key: key, spring: spring, curve: curve(points: points), seconds: seconds)	Move(key: "position", spring: spring, curve: curve(points: points), seconds: seconds)	BarWatchTests	review N2: every move read from the layer is taken as a position move, so a newer fade is followed as if it moved the bar
 Backroom/Core/History/PlaylistHistoryModel.swift	revisions.first { !$0.isDeleted }?.name ?? lastLive?.name	revisions.first?.name ?? lastLive?.name	PlaylistHistoryModelTests	playlist history names a deleted playlist with no name
 Backroom/Core/History/PlaylistHistoryModel.swift	revisions.first?.isDeleted == true	revisions.contains { $0.isDeleted }	PlaylistHistoryModelTests	an older deleted version marks the playlist deleted
 Backroom/Core/History/PlaylistHistoryModel.swift	!versionsLoaded && !revisions.isEmpty	!versionsLoaded	PlaylistHistoryModelTests	an empty history shows a loading row
@@ -763,3 +744,14 @@ Backroom/Core/History/MapDays.swift	let albumKey = group(play.item, by: .album).
 Backroom/Core/History/PlayArt.swift	guard let item, !ownsArt(item) else { return nil }	guard let item else { return nil }	TrackerPlayArtTests	owner: no released moving cover over a tracker play
 Backroom/Core/Playback/PlaybackRules.swift	        song?.id != nil && rowsShowing == 0	        song?.id != nil	PlaybackRulesTests	r6: the music bar draws a second loading ring beside the row's
 Backroom/Core/Playback/PlaybackRules.swift	        song?.id != nil && rowsShowing == 0	        rowsShowing == 0	PlaybackRulesTests	r6: the music bar rings while a song is only looked up
+Backroom/Core/Shared/BarWatch.swift	guard keys.contains(where: BarWatch.isFollowed) else { return changed }	guard keys.contains(where: BarWatch.isFollowed) else { return true }	BarWatchTests	owner, Dec 16 (bar accessories): with nothing running the frame reader stops on the first still frame, so steady state is never polled
+Backroom/Core/Shared/BarWatch.swift	guard keys.contains(where: BarWatch.isFollowed) else { return changed }	guard keys.contains(where: BarWatch.isFollowed) else { return false }	BarWatchTests	owner, Dec 16 (bar accessories): the frame the bar's move ends on is read, so the accessory lands where the bar lands
+Backroom/Core/Shared/BarWatch.swift	still = changed ? 0 : still + 1	still = still + 1	BarWatchTests	owner, Dec 16 (bar accessories): a change starts the still count again, so a long move is followed to its end
+Backroom/Core/Shared/BarWatch.swift	return still < Self.stillFrames	return true	BarWatchTests	owner, Dec 16 (bar accessories): an animation that never moves the lane stops the frame reader
+Backroom/Core/Shared/BarWatch.swift	isMove(key) || ["opacity", "hidden"].contains { key.hasPrefix($0) }	isMove(key)	BarWatchTests	owner, Dec 16 (bar accessories): a fading music bar is read frame by frame too
+Backroom/Core/Shared/BarWatch.swift	isMove(key) || ["opacity", "hidden"].contains { key.hasPrefix($0) }	true	BarWatchTests	owner, Dec 16 (bar accessories): the glass's own effects never keep the frame reader running
+Backroom/Core/Shared/BottomStack.swift	holds ? held ?? live : live	live	BottomStackTests	owner, Dec 16 (bar accessories): a holding accessory keeps its place while Now Playing opens
+Backroom/Core/Shared/BottomStack.swift	holds ? held ?? live : live	held ?? live	BottomStackTests	owner, Dec 16 (bar accessories): an accessory that does not hold follows the music bar
+Backroom/Core/Shared/BottomStack.swift	insets.map { $0.bottom + accessoryHeight + PageDotsPlacement.gap } ?? unplacedRoom	insets.map { $0.bottom + accessoryHeight } ?? unplacedRoom	BottomStackTests	owner, Dec 16 (bar accessories): a list's last row clears the accessory by one gap
+Backroom/Core/Library/PageDotsPlacement.swift	shade < 1	shade <= 1	PageDotsTests	owner, Dec 16 (bar accessories): the dots follow the music bar again once Now Playing is closed
+Backroom/Core/Shared/BottomStack.swift	return Insets(leading: lane.minX, trailing: page.width - lane.maxX, bottom: page.maxY - lane.maxY)	return Insets(leading: lane.minX, trailing: page.width - lane.maxX - 1, bottom: page.maxY - lane.maxY)	SwipeNoChaseTests	owner, Dec 16 (bar accessories): an accessory is exactly as wide as the music bar

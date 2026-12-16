@@ -183,44 +183,39 @@ private struct FloatingBottomRow<Row: View>: ViewModifier {
     let contentEndsAbove: Bool
     var inSheet = false
     @ViewBuilder let row: Row
-    @ObservedObject private var bar = MiniBarFrame.shared
+
+    func body(content: Content) -> some View {
+        if inSheet {
+            content.modifier(FloatingSheetRow(row: row))
+        } else {
+            content.barAccessory(room: contentEndsAbove ? .content : .scrollContent) { row }
+        }
+    }
+}
+
+private struct FloatingSheetRow<Row: View>: ViewModifier {
+    let row: Row
     @ObservedObject private var listBox = ListBoxFrame.shared
     @State private var page: CGRect = .null
     @State private var rowHeight: CGFloat = 0
     @State private var steady = SteadyRoom()
 
-    private var insets: BottomStack.Insets? {
-        if inSheet { return BottomStack.sheetInsets(box: listBox.box, page: listBox.list) }
-        guard let lane = bar.lane, !page.isNull else { return nil }
-        return BottomStack.insets(lane: lane, page: page)
-    }
-
     func body(content: Content) -> some View {
-        let insets = insets
-        let wanted = insets.map { $0.bottom + rowHeight + PageDotsPlacement.gap } ?? 72
-        let reserved = steady.room.room(wanted: wanted, pageHeight: page.isNull ? 0 : page.height)
-        return Group {
-            if contentEndsAbove {
-                content
-                    .padding(.bottom, reserved)
-                    .ignoresSafeArea(.container, edges: .bottom)
-            } else {
-                content
-                    .contentMargins(.bottom, reserved, for: .scrollContent)
-            }
-        }
-        .overlay {
-            VStack(spacing: 0) {
-                Spacer(minLength: 0)
-                Group {
+        let insets = BottomStack.sheetInsets(box: listBox.box, page: listBox.list)
+        let reserved = steady.room.room(wanted: BottomStack.room(insets: insets, accessoryHeight: rowHeight),
+                                        pageHeight: page.isNull ? 0 : page.height)
+        return content
+            .contentMargins(.bottom, reserved, for: .scrollContent)
+            .overlay {
+                VStack(spacing: 0) {
+                    Spacer(minLength: 0)
                     row
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { rowHeight = $0 }
+                        .modifier(FloatingRowPlacement(insets: insets))
                 }
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { rowHeight = $0 }
-                .modifier(FloatingRowPlacement(insets: insets))
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { page = $0 }
+                .ignoresSafeArea(.container, edges: .bottom)
             }
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { page = $0 }
-            .ignoresSafeArea(.container, edges: .bottom)
-        }
     }
 }
 
@@ -229,16 +224,14 @@ private final class SteadyRoom {
 }
 
 private struct FloatingRowPlacement: ViewModifier {
-    let insets: BottomStack.Insets?
+    let insets: BottomStack.Insets
 
     func body(content: Content) -> some View {
-        let placed = insets ?? BottomStack.unplaced
-        let aboveHome: CGFloat? = insets == nil ? nil : .zero
         content
-            .padding(.leading, placed.leading)
-            .padding(.trailing, placed.trailing)
-            .padding(.bottom, placed.bottom)
-            .safeAreaPadding(.bottom, aboveHome)
+            .padding(.leading, insets.leading)
+            .padding(.trailing, insets.trailing)
+            .padding(.bottom, insets.bottom)
+            .safeAreaPadding(.bottom, .zero)
     }
 }
 

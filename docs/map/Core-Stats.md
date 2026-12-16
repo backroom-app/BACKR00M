@@ -368,10 +368,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - MiniBarFrame: `Views/Onboarding/Tips.swift:242`
 - StatsGraphHold: `Core/Stats/StatsGraphHold.swift:7`
 
-### center (4 types)
+### center (3 types)
 
 - MapBubblePlace: `Core/History/MapBubble.swift:14`
-- PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:9`
 - StatsGraphHold: `Core/Stats/StatsGraphHold.swift:12`
 - WheelCart: `Views/Album/AlbumActionRow.swift:205`
 
@@ -548,11 +547,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:25`
 - WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:9`
 
-### seconds (14 types)
+### seconds (13 types)
 
 - AlbumStats: `Core/Stats/PlayStats.swift:73`
 - ArtistStats: `Core/Stats/PlayStats.swift:57`
-- BarWatch.Move: `Core/Shared/BarMotion.swift:44`
 - HomeScrollFade: `Views/Library/LibraryView.swift:115`
 - MapTop: `Core/History/MapDays.swift:10`
 - PlayShare.Row: `Core/Models/PlayShare.swift:7`

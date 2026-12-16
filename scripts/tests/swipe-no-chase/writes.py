@@ -90,15 +90,15 @@ def main(path):
     frames = [line for line, name in found if name == "frame"]
     lanes = [line for line, name in found if name == "lane"]
     other = [(line, name) for line, name in found if name not in ("frame", "lane")]
-    counts = {name: len(re.findall(r"(?<![\w$])" + name + r"(?![\w$])", code)) for name in ("refreshStack", "update", "moved", "watch")}
+    counts = {name: len(re.findall(r"(?<![\w$])" + name + r"(?![\w$])", code)) for name in ("refreshStack", "read", "moved", "watch")}
     fail = 0
     if len(frames) != 1 or other:
-        print(f"FAIL the row's frame is written {len(frames)} times (lines {frames}) and in other ways {other}: only once, inside update's withAnimation, so it never snaps (review M1, N1)")
+        print(f"FAIL the row's frame is written {len(frames)} times (lines {frames}) and in other ways {other}: only once, in read, which the frame reader calls (review M1, N1)")
         fail = 1
     if len(lanes) != 1:
-        print(f"FAIL the row's lane is written {len(lanes)} times (lines {lanes}): only once, in refreshStack, which only update's withAnimation calls (review M1, N1)")
+        print(f"FAIL the row's lane is written {len(lanes)} times (lines {lanes}): only once, in refreshStack, which only read calls (review M1, N1)")
         fail = 1
-    expected = {"refreshStack": 2, "update": 3, "moved": 6, "watch": 3}
+    expected = {"refreshStack": 2, "read": 3, "moved": 3, "watch": 3}
     for name, count in expected.items():
         if counts[name] != count:
             print(f"FAIL {name} is named {counts[name]} times in the file, in any spelling, not {count}: MiniBarFrame calls it only where swipe-no-chase pins it (review M1, N1)")

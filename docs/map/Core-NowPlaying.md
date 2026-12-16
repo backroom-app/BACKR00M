@@ -86,12 +86,11 @@ Uses: Design
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### follow (15 types)
+### follow (14 types)
 
 - AlbumPageCloser: `Views/Album/AlbumPageLink.swift:5`
 - AlbumPageDismissAction: `Views/Album/AlbumPageLink.swift:35`
 - AlbumPageRetirement: `Views/Album/AlbumPageHost.swift:33`
-- BottomStack: `Core/Shared/BottomStack.swift:94`
 - CleanRun: `Core/Clean/CleanRun.swift:118`
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:9`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:84`

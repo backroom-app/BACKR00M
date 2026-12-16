@@ -728,9 +728,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricLine: `Core/Models/MusicModels.swift:168`
 - MCUIMiniSwipe.Transition: `Views/MCUIHost/MCUIMount.swift:99`
 
-### velocity (3 types)
+### velocity (2 types)
 
-- BarWatch.Move.Spring: `Core/Shared/BarMotion.swift:31`
 - MCUIMiniSwipe.Transition: `Views/MCUIHost/MCUIMount.swift:100`
 - PageSlide: `Views/Shared/PageSwipeLanding.swift:8`
 
