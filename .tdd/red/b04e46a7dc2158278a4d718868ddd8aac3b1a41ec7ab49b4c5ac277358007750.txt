@@ -1,0 +1,6 @@
+test: scripts/tests/swift6-sil.test.sh
+time: 2026-12-16T08:25:02Z
+tree: c5afe1791abe016646d0c01c8d0362fd62e132d4
+exit: 1
+failure:
+FAIL: there is no Swift 6 SIL step (scripts/swift6-sil.sh)

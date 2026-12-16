@@ -23,7 +23,12 @@ if [ -f "$extra" ]; then
     git cat-file -e "$sha^{commit}" 2>/dev/null && green="$green $sha"
   done
 fi
+start=
+if [ -n "${AMR_TDD_START:-}" ] && printf '%s' "$AMR_TDD_START" | grep -qxE '[0-9a-f]{40}' && git cat-file -e "$AMR_TDD_START^{commit}" 2>/dev/null; then
+  start=$AMR_TDD_START
+fi
 if [ -n "$green" ]; then
+  [ -n "$start" ] && green="$green $start"
   echo "AMR_TDD_GREEN=${green# }"
   exit 0
 fi

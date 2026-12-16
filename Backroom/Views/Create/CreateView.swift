@@ -59,6 +59,7 @@ private struct CreateSignInView: View {
     @State private var typingEmail = false
     @State private var email = CreateService.shared.savedEmail.isEmpty ? Self.pseudoEmail : CreateService.shared.savedEmail
     @State private var code: CodePurpose?
+    @State private var askPlansAfterCode = false
     @State private var busy = false
     @State private var usePassword = true
     @State private var showPassword = false
@@ -127,7 +128,7 @@ private struct CreateSignInView: View {
             .padding(.horizontal, Design.Create.cardPadding)
         }
         .toast($service.callbackError)
-        .sheet(item: $code) { purpose in
+        .sheet(item: $code, onDismiss: askPlansAfterSignUp) { purpose in
             CodeSheet(title: purpose.title, email: address, busy: busy,
                       onCode: { verify($0, for: purpose) },
                       onChangeEmail: {
@@ -310,7 +311,9 @@ private struct CreateSignInView: View {
                 Toast.show("Signed in as \(name: address)", icon: "checkmark.circle.fill")
             } else {
                 switch try await service.signUp(email: address, password: password) {
-                case .signedIn: Toast.show("Account created. Signed in as \(name: address)", icon: "checkmark.circle.fill")
+                case .signedIn:
+                    Toast.show("Account created. Signed in as \(name: address)", icon: "checkmark.circle.fill")
+                    UnlockSheet.show(.signedUp)
                 case .confirmEmail: code = .confirm
                 }
             }
@@ -338,9 +341,16 @@ private struct CreateSignInView: View {
             case .signIn, .confirm:
                 try await service.verify(email: address, code: digits)
             }
+            askPlansAfterCode = purpose == .confirm || (purpose == .signIn && !signingIn)
             code = nil
             if purpose != .reset { Toast.show("Signed in as \(name: address)", icon: "checkmark.circle.fill") }
         }
+    }
+
+    private func askPlansAfterSignUp() {
+        guard askPlansAfterCode else { return }
+        askPlansAfterCode = false
+        UnlockSheet.show(.signedUp)
     }
 
     private func run(_ failure: CreateService.AuthAction, _ action: @escaping () async throws -> Void) {

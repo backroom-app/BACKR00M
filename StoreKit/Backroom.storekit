@@ -1,0 +1,116 @@
+{
+  "appPolicies": {
+    "eula": "",
+    "policies": [
+      {
+        "locale": "en_US",
+        "policyText": "",
+        "policyURL": "https://joinbackroom.app/privacy.html"
+      }
+    ]
+  },
+  "identifier": "8E3B5E2A",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "79.99",
+      "familyShareable": false,
+      "internalID": "6E0A1C01",
+      "localizations": [
+        {
+          "description": "Pro forever · 75 GB",
+          "displayName": "Lifetime",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "backroom.lantern.keep",
+      "referenceName": "Backroom Pro Lifetime",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_applicationInternalID": "6E0A1C00",
+    "_askToBuyEnabled": false,
+    "_billingGracePeriodEnabled": false,
+    "_billingIssuesEnabled": false,
+    "_developerTeamID": "LZ47QLAB4J",
+    "_disableDialogs": false,
+    "_failTransactionsEnabled": false,
+    "_locale": "en_US",
+    "_renewalRate": 0,
+    "_storefront": "USA",
+    "_storeKitErrors": [],
+    "_timeRate": 0
+  },
+  "subscriptionGroups": [
+    {
+      "id": "6E0A1C10",
+      "localizations": [
+        {
+          "description": "",
+          "displayName": "Backroom Pro",
+          "locale": "en_US"
+        }
+      ],
+      "name": "Backroom Pro",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "4.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "6E0A1C11",
+          "introductoryOffer": {
+            "internalID": "6E0A1C12",
+            "paymentMode": "free",
+            "subscriptionPeriod": "P1W"
+          },
+          "localizations": [
+            {
+              "description": "50 GB cloud · sync · share drops · karaoke",
+              "displayName": "Pro",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "backroom.lantern.month",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Backroom Pro Monthly",
+          "subscriptionGroupID": "6E0A1C10",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "19.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "6E0A1C13",
+          "introductoryOffer": {
+            "internalID": "6E0A1C14",
+            "paymentMode": "free",
+            "subscriptionPeriod": "P1W"
+          },
+          "localizations": [
+            {
+              "description": "50 GB cloud · sync · share drops · karaoke",
+              "displayName": "Pro",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "backroom.lantern.year",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "Backroom Pro Yearly",
+          "subscriptionGroupID": "6E0A1C10",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        }
+      ]
+    }
+  ],
+  "version": {
+    "major": 4,
+    "minor": 0
+  }
+}

@@ -1,5 +1,6 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
+. scripts/tests/lib/needs-swiftc.sh
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 fail=0
 if ! swiftc -swift-version 6 -o "$tmpdir/tracker-artist-photo" Packages/TrackerKit/Sources/TrackerKit/Artist.swift \

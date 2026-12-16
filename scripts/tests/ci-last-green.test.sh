@@ -44,6 +44,9 @@ out=$(ask none) && { print -r -- "FAIL: no green run ever passed without a start
 [[ $out == *"no Gate run has passed yet"*"AMR_TDD_START"* && $out != *"none of the"* ]] || { print -r -- "FAIL: no green run ever does not say so and name AMR_TDD_START: $out"; fail=1 }
 out=$(ask none $known); [[ $? -eq 0 && $out == *"AMR_TDD_GREEN=$known"* ]] || { print -r -- "FAIL: AMR_TDD_START is not used as the start point: $out"; fail=1 }
 out=$(ask none HEAD) && { print -r -- "FAIL: an AMR_TDD_START that is not a full commit id passed: $out"; fail=1 }
+stray=$(git commit-tree -m "green run off this history" "$(git rev-parse 'HEAD^{tree}')")
+print -r -- "{\"workflow_runs\": [{\"head_sha\": \"$stray\"}]}" > $tmpdir/stray.json
+out=$(ask stray $known); [[ $? -eq 0 && $out == *"AMR_TDD_GREEN="*"$stray"* && $out == *"AMR_TDD_GREEN="*"$known"* ]] || { print -r -- "FAIL: AMR_TDD_START is dropped when a green run that is not under HEAD is in the clone (the check then walks all history): $out"; fail=1 }
 grep -q 'AMR_TDD_START: ${{ vars.AMR_TDD_START }}' .github/workflows/gate.yml || { print "FAIL: the Gate workflow does not pass the AMR_TDD_START variable"; fail=1 }
 grep -q 'ci-last-green.sh >> "$GITHUB_ENV" ||' .github/workflows/gate.yml && { print "FAIL: the Gate workflow falls back when the green heads cannot be read"; fail=1 }
 print -r -- "$known # rewritten id" > $tmpdir/extra.txt

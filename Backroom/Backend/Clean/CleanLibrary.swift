@@ -107,9 +107,9 @@ enum CleanAccess {
     @MainActor
     static var allowed: Bool {
         #if DEBUG
-        true
+        LanternAsk.allows(debug: true) { Lantern.allows(.extras) }
         #else
-        Lantern.allows(.extras)
+        LanternAsk.allows(debug: false) { Lantern.allows(.extras) }
         #endif
     }
 }

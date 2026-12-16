@@ -94,6 +94,7 @@ export type IssueOptions = {
   issuerName?: string;
   serial?: number;
   validity?: Uint8Array;
+  extensions?: { id: string; value: Uint8Array }[];
 };
 
 export const DEFAULT_NOT_BEFORE = Date.UTC(2025, 0, 1);
@@ -112,6 +113,7 @@ export async function issue(o: IssueOptions): Promise<Uint8Array> {
     exts.push(extension("2.5.29.15", true, element(0x03, new Uint8Array([7, 0x80]))));
   }
   if (o.appleOid) exts.push(extension(o.appleOid, false, element(0x05)));
+  for (const e of o.extensions ?? []) exts.push(extension(e.id, false, e.value));
   const tbs = sequence(
     element(0xa0, smallInteger(2)),
     smallInteger(o.serial ?? 7),

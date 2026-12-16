@@ -106,6 +106,7 @@ final class CreateService: ObservableObject {
             sessionChanges += 1
             persistSession()
             if isMainAccount, oldValue == nil, session != nil { Task { await Lantern.refresh() } }
+            if isMainAccount, (oldValue == nil) != (session == nil) { Task { await Lantern.Plan.shared.refresh() } }
             if oldValue == nil, session != nil { PushDevices.start() }
         }
     }
@@ -620,6 +621,16 @@ final class CreateService: ObservableObject {
         return try JSONDecoder().decode(Reply.self, from: data).pass
     }
 
+    static let attestedFunctions: Set<String> = ["sign-upload", "finish-upload", "sign-play", "lantern", "lantern-claim"]
+
+    func appAttest(_ body: [String: Any]) async throws -> Data {
+        try await call(AppAttestRequest.functionPath, body: body)
+    }
+
+    func planStatus() async throws -> Data {
+        try await call("rest/v1/rpc/lantern_status", body: [String: Any]())
+    }
+
     func playURL(trackID: String) async throws -> URL {
         struct Play: Decodable { let play_url: URL }
         let data = try await call("functions/v1/sign-play", body: ["track_id": trackID])
@@ -663,7 +674,7 @@ final class CreateService: ObservableObject {
 
     func call(_ path: String, method: String = "POST", body: Any?,
                       auth: Bool = true, extraHeaders: [String: String] = [:],
-                      photo: Data? = nil, retried: Bool = false) async throws -> Data {
+                      photo: Data? = nil, retried: Bool = false, attestRetried: Bool = false) async throws -> Data {
         if auth, let s = session, s.expiresAt < Date().addingTimeInterval(60) { try await refresh() }
         let bearer: String
         if auth {
@@ -684,12 +695,18 @@ final class CreateService: ObservableObject {
             req.setValue("image/jpeg", forHTTPHeaderField: "Content-Type")
             req.httpBody = photo
         }
+        for (k, v) in await AppAttest.headers(path: path, body: req.httpBody) { req.setValue(v, forHTTPHeaderField: k) }
         let (data, response) = try await send(req)
         let status = Self.status(of: response)
         if status == 401, auth, !retried {
             try await refresh()
             return try await call(path, method: method, body: body, auth: auth,
-                                  extraHeaders: extraHeaders, photo: photo, retried: true)
+                                  extraHeaders: extraHeaders, photo: photo, retried: true, attestRetried: attestRetried)
+        }
+        if !attestRetried, let answer = AppAttestRequest.answer(status: status, body: data), answer != .required {
+            if answer == .register { AppAttest.forgetKey() }
+            return try await call(path, method: method, body: body, auth: auth,
+                                  extraHeaders: extraHeaders, photo: photo, retried: retried, attestRetried: true)
         }
         guard Self.isSuccess(response) else {
             throw APIError.httpFailure(status: status, body: data)
