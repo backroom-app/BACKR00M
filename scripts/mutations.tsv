@@ -880,3 +880,10 @@ Backroom/Core/Models/ProfileMenu.swift	return [top, person, [.report]].filter { 
 Backroom/Core/Models/ProfileMenu.swift	(friends ? [.removeFriend] : [])	[.removeFriend]	ProfileMenuTests	owner: Remove Friend shows only when you're friends
 Backroom/Core/Models/ProfileMenu.swift	hides(person: person.id, in: list) ? list : [person] + list	[person] + list	ProfileMenuTests	review: blocking twice keeps one Unblock row
 Backroom/Core/Models/ProfileMenu.swift	return blocked.contains { $0.id.lowercased() == key }	return blocked.contains { $0.id == key }	ProfileMenuTests	review: the server's lowercase id must match a blocked person
+Backroom/Core/Equalizer/EQGate.swift	state.on && unlocked	state.on	EqualizerGateTests	owner: a lapsed plan plays the EQ flat (EQ is paid, Dec 16)
+Backroom/Core/Equalizer/EQGate.swift	guard unlocked else { return nil }	guard unlocked || true else { return nil }	EqualizerGateTests	owner: a locked edit opens the plans instead of changing the EQ
+Backroom/Core/Equalizer/EQGate.swift	LanternAsk.allows(debug: debug, unlocked: pass)	pass()	EqualizerGateTests	owner: Debug builds keep the EQ unlocked
+Backroom/Core/Equalizer/EQGate.swift	next.frequency = (EQCurveScale.frequency(x: share) * 10).rounded() / 10	next.frequency = 20 + 19_980 * share	EqualizerGateTests	owner: the frequency slider is a log scale, synced with the curve dots
+Backroom/Core/Equalizer/EQGate.swift	next.q = (EQLimits.lowestQ * pow(EQLimits.highestQ / EQLimits.lowestQ, share) * 100).rounded() / 100	next.q = EQLimits.lowestQ + (EQLimits.highestQ - EQLimits.lowestQ) * share	EqualizerGateTests	eq: the Q slider is a log scale
+Backroom/Core/Equalizer/EQGate.swift	guard band.kind.hasGain else { return band }	guard band.kind.hasGain || true else { return band }	EqualizerGateTests	eq: a filter with no gain ignores the gain slider
+Backroom/Core/Equalizer/EQGate.swift	case .frequency: next.frequency = value * scale	case .frequency: next.frequency = value	EqualizerGateTests	eq: a typed 2.5k reads as 2500 Hz

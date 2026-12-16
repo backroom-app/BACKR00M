@@ -10,6 +10,7 @@ enum LanternPlan: CaseIterable, Sendable {
 
 enum UnlockFeature: CaseIterable, Sendable {
     case cleanSongs
+    case equalizer
 }
 
 enum UnlockMoment: Equatable, Sendable {
