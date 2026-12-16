@@ -42,6 +42,7 @@ protocol MusicNPLyricsPanelSource: AnyObject {
     func motionBackgroundAnimations(_ content: MusicNPNowPlayingContentView, flag: Bool, scale: CGFloat, radius: CGFloat)
     func contentTraitValue(_ traits: UITraitCollection) -> UInt8
     func placeBelowBackdrop(_ view: UIView, constraints: [NSLayoutConstraint])
+    func placeQueueBelowBackdrop(previousMode: MusicNPNowPlayingViewControllerMode)
     func dismissQueueSteps(previousMode: MusicNPNowPlayingViewControllerMode, animated: Bool)
     func presentQueue()
 }
@@ -71,7 +72,7 @@ extension MusicNPNowPlayingViewController {
         if let item = playingItem, source?.playingItemSupportsShowLyrics(item) ?? false {
             controlsMode = UInt8(truncatingIfNeeded: 0x4010301 >> ((UInt32(layoutType.rawValue) & 3) << 3))
         }
-        if let data = animationData, case .lyrics = data.mode {
+        if let data = animationData, case .lyrics? = data.mode {
             MusicNPLyricsPanelHooks.log.log("presentLyrics reversing \(String(describing: data), privacy: .public)")
             let previous = mode
             if let reversing = data.mode { mode = reversing }
@@ -190,7 +191,7 @@ extension MusicNPNowPlayingViewController {
             finish()
             return
         }
-        if let data = animationData, case .lyrics = data.mode {
+        if let data = animationData, case .lyrics? = data.mode {
             MusicNPLyricsPanelHooks.log.log("dismissLyrics reversing")
             data.completionBlocks.append { finish() }
             source?.reverse(data)
@@ -284,7 +285,7 @@ extension MusicNPNowPlayingViewController {
         if animated {
             updateMotionBackgroundForPanel()
             if case .queue = previous {
-                source?.dismissQueueSteps(previousMode: previous, animated: false)
+                source?.placeQueueBelowBackdrop(previousMode: previous)
             }
         }
         mode = .none

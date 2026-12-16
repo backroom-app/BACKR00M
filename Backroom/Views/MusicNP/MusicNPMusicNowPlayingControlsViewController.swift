@@ -36,7 +36,7 @@ protocol MusicNPControlsSetupSource: AnyObject {
     func hapticsAvailabilityDidChange(controls: MusicNPMusicNowPlayingControlsViewController)
     func mediaLibraryDidChange(controls: MusicNPMusicNowPlayingControlsViewController)
     func prefersActionSliderAlternativeDidChange(controls: MusicNPMusicNowPlayingControlsViewController)
-    func presentedViewControllersDidChange(controls: MusicNPMusicNowPlayingControlsViewController)
+    func observePresentedViewControllers(controls: MusicNPMusicNowPlayingControlsViewController) -> AnyObject?
     func refreshControlStates(controls: MusicNPMusicNowPlayingControlsViewController)
     func updateLyricsButton(controls: MusicNPMusicNowPlayingControlsViewController)
     func updateQueueModeBadgeMask(controls: MusicNPMusicNowPlayingControlsViewController)

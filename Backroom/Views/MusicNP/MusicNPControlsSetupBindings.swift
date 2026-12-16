@@ -1,22 +1,13 @@
 import UIKit
 import Combine
+import MediaPlayer
 import MediaAccessibility
 
 @MainActor
 extension MusicNPMusicNowPlayingControlsViewController {
     // 0x10019a094
     func setUpPresentationObserver() {
-        let observer = NotificationCenter.default.addObserver(
-            forName: UIPresentationController.presentationControllerDidChangeNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated {
-                guard let self else { return }
-                self.controlsSetupSource?.presentedViewControllersDidChange(controls: self)
-            }
-        }
-        presentationObserver = observer
+        presentationObserver = controlsSetupSource?.observePresentedViewControllers(controls: self)
     }
 
     // 0x10019a094
