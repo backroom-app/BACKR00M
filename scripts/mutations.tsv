@@ -152,9 +152,9 @@ Backroom/Core/Shared/Hex.swift	map { String(format: "%02x", $0) }.joined()	map {
 Backroom/Core/History/SessionArtists.swift	return left < right	return false	SessionArtistsTests	artists with the same time come out in Dictionary order, different on every launch
 Backroom/Core/Downloads/DownloadPlan.swift	item.isMusicVideo && !item.isTrackerStream	item.isMusicVideo	DownloadPlanTests	review: tracker videos dropped
 Backroom/Core/Downloads/DownloadPlan.swift	guard failed > 0, !automatic else { return nil }	guard failed >= 0, !automatic else { return nil }	DownloadPlanTests	review: toast with nothing failed
-Backroom/Core/Modules/DefaultModules.swift	let install = busy ? [] : all.filter	let install = all.filter	DefaultModulesTests	review: two installs of the defaults at once
-Backroom/Core/Modules/DefaultModules.swift	let onPhone = all.map(\.id).filter(installed.contains)	let onPhone = [String]()	DefaultModulesTests	review: a default already on the phone is installed over and comes back after removal
-Backroom/Core/Modules/DefaultModules.swift	all.first { $0.url == entry }?.id ?? entry	entry	DefaultModulesTests	review: an address saved by an older build brings the default back
+Backroom/Core/Modules/DefaultModules.swift	let install = busy ? [] : everything.filter	let install = everything.filter	DefaultModulesTests	review: two installs of the defaults at once
+Backroom/Core/Modules/DefaultModules.swift	let onPhone = everything.map(\.id).filter(installed.contains)	let onPhone = [String]()	DefaultModulesTests	review: a default already on the phone is installed over and comes back after removal
+Backroom/Core/Modules/DefaultModules.swift	everything.first { $0.url == entry }?.id ?? entry	entry	DefaultModulesTests	review: an address saved by an older build brings the default back
 Backroom/Core/Modules/DefaultModules.swift	offered.contains(id) ? offered : offered + [id]	offered + [id]	DefaultModulesTests	review: offered list grows a copy each launch
 Backroom/Core/Modules/ModuleRank.swift	guard streaming else { return item.offset }	guard !streaming else { return item.offset }	ModuleRankTests	review: YouTube Music not first
 Backroom/Core/Modules/ModuleRank.swift	return kept + freshOrder	return freshOrder + kept	ModuleRankTests	review: saved order ignored
@@ -222,7 +222,7 @@ Backroom/Core/Shared/SheetFit.swift	heights = SheetFit.heights(after: heights, n
 Backroom/Core/Modules/DefaultModules.swift	if hasModuleList, offered == nil {	if offered == nil {	DefaultModulesTests	review A: a fresh install, with no module list yet, still gets both defaults
 Backroom/Core/Modules/DefaultModules.swift	if hasModuleList, offered == nil {	if hasModuleList, installed.isEmpty {	DefaultModulesTests	review A: an existing install with other modules gets no defaults
 Backroom/Core/Modules/DefaultModules.swift	if hasModuleList, offered == nil {	if hasModuleList, offered == nil, !installed.isEmpty {	DefaultModulesTests	review A: an existing install whose user removed every module gets no defaults
-Backroom/Core/Modules/DefaultModules.swift	offered: all.map(\.id))	offered: [])	DefaultModulesTests	review A: an existing install records both defaults as offered, so the next launch installs nothing either
+Backroom/Core/Modules/DefaultModules.swift	offered: everything.map(\.id) + [laterMark])	offered: [laterMark])	DefaultModulesTests	review A: an existing install records both defaults as offered, so the next launch installs nothing either
 Backroom/Core/Shared/Notice.swift	ErrorNotice.text(error).map(Notice.init(said:))	Notice(said: error.localizedDescription)	NoticeTests	review2-1: an error's text skips ErrorNotice, so a cancelled request becomes a toast again (owner, Dec 12: a toast that just says cancelled)
 Backroom/Core/Shared/Notice.swift	text += name	text += "“" + name + "”"	NoticeTests	review2-1: a name in a notice is changed on its way in
 Backroom/Core/Shared/Notice.swift	text += String(number)	text += "#"	NoticeTests	review2-1: a number in a notice is lost
@@ -938,3 +938,6 @@ Backroom/Core/Playback/RingClaims.swift	        let owner = held.first { $0.plac
 Backroom/Core/Shared/ToastTop.swift	if sheetOnTop { return safeTop }	if sheetOnTop && false { return safeTop }	ToastTopBarTests	owner: toasts stay at the top of the screen over a sheet
 Backroom/Core/Shared/SheetFit.swift	remembered ?? .measuring	.measuring	SheetFitTests	owner: a sheet opened again does not jump from half
 Backroom/Core/Shared/SheetFit.swift	            heights = starting	            heights = .measuring	SheetFitTests	owner: a sheet opened again does not jump from half
+Backroom/Core/Modules/DefaultModules.swift	let skipped = olderRecord ? later.map(\.id) : []	let skipped = [String]()	DefaultModulesTests	owner: Import, Scrobbling and Cover Art are defaults for new installs only
+Backroom/Core/Modules/DefaultModules.swift	let olderRecord = offered != nil && !named.contains(laterMark)	let olderRecord = false	DefaultModulesTests	owner: Import, Scrobbling and Cover Art are defaults for new installs only
+Backroom/Core/Modules/DefaultModules.swift	!later.contains(module) || ModulePins.pin(for: module.url) != nil	true	DefaultModulesTests	module pins: a default installs only from a pinned copy

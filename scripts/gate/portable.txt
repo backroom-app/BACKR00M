@@ -500,3 +500,4 @@ scripts/tests/social-zoom-steady.test.sh
 scripts/tests/share-prompt.test.sh
 scripts/tests/ci-concurrency.test.sh
 scripts/tests/sheet-steady.test.sh
+scripts/tests/default-modules-later.test.sh

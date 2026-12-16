@@ -1,0 +1,6 @@
+test: scripts/tests/default-modules-later.test.sh
+time: 2026-12-16T15:35:18Z
+tree: c8185e6a69ee395e0fb8a34df57f0d76fff010ea
+exit: 1
+failure:
+FAIL ModuleMoves has no address for the import module in backroom-app/import
