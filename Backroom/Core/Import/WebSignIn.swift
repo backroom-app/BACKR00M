@@ -19,6 +19,10 @@ enum WebSignIn {
         return nil
     }
 
+    static func trusts(site: WebImportSite, origin: URL?, mainFrame: Bool) -> Bool {
+        true
+    }
+
     static func failedToLoad(domain: String, code: Int) -> Bool {
         let cancelled = domain == NSURLErrorDomain && code == NSURLErrorCancelled
         let handedToDownload = domain == "WebKitErrorDomain" && code == 102
