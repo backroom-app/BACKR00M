@@ -35,5 +35,9 @@ grep -qE '\.songLoading\(loadingID\)' $app/Views/Shared/StatsLook.swift || { pri
 awk '/func songsGrid\(/,/^    }$/' $app/Views/Stats/RadioView.swift | grep -q 'loadingID: row.track.id' || { print -r -- "FAIL the Stats songs grid does not show the loading ring on the tapped song (RadioView songsGrid)"; fail=1 }
 grep -qF '.songLoadingInPlace(TrackerSongs.rowID(row, artist: artist))' $app/Views/Trackers/ArtistCatalogView.swift || { print -r -- "FAIL Trackers catalog rows do not swap the track number for the loading ring on the tapped song"; fail=1 }
 grep -qF 'TrackerSongs.rowID(row, artist: artist)' $app/Views/Trackers/TrackerSongs.swift || { print -r -- "FAIL the Trackers row ring and the played song do not share one id (TrackerSongs.rowID)"; fail=1 }
+grep -qF 'LoadingSong.barShows(song, rowsShowing: rowsShowing)' $app/Backend/Playback/StartPlayback.swift || { print -r -- "FAIL the music bar ring does not hear how many rows show the loading song, so two rings show for one song (SongLoading.shows(.anySong))"; fail=1 }
+for file in Views/Shared/LoadingRingView.swift Views/Album/AlbumSongRow.swift; do
+  grep -qF '.countsAsLoadingRing(' $app/$file || { print -r -- "FAIL a row's loading ring is not counted, so the music bar draws a second ring for the same song ($file)"; fail=1 }
+done
 [[ $fail -eq 0 ]] && print "song loading wiring: ok"
 exit $fail

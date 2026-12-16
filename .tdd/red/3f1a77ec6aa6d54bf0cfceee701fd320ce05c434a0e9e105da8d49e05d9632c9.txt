@@ -1,0 +1,32 @@
+test: Tests/BackroomCoreTests/PlaybackRulesTests.swift
+time: 2026-12-16T06:30:50Z
+tree: e7fd4335657714e6b305755f31778720939d190e
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-16 06:30:49.641
+Test Suite 'Selected tests' passed at 2026-12-16 06:30:49.643
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite PlaybackRulesTests started.
+◇ Test oneLoadingRingPerSong() started.
+◇ Test turningShuffleOffKeepsAddedSongsRightAfterThePlayingSong() started.
+◇ Test shuffledListStartsWithTheChosenSongAndHoldsEverySongOnce() started.
+◇ Test sleepTimerWaitsForTheSongToEnd() started.
+◇ Test unshuffledListKeepsItsOrder() started.
+◇ Test sleepTimerFadesOutWhenTheSongLengthIsUnknown() started.
+◇ Test turningShuffleOffGoesBackToTheListOrderFromThePlayingSong() started.
+◇ Test sleepTimerFadesOutWhenTheSongRunsMoreThanFiveMinutesPastTheTime() started.
+✔ Test unshuffledListKeepsItsOrder() passed after 0.001 seconds.
+✔ Test sleepTimerFadesOutWhenTheSongLengthIsUnknown() passed after 0.001 seconds.
+✔ Test turningShuffleOffGoesBackToTheListOrderFromThePlayingSong() passed after 0.001 seconds.
+✔ Test sleepTimerFadesOutWhenTheSongRunsMoreThanFiveMinutesPastTheTime() passed after 0.001 seconds.
+✔ Test turningShuffleOffKeepsAddedSongsRightAfterThePlayingSong() passed after 0.001 seconds.
+✔ Test shuffledListStartsWithTheChosenSongAndHoldsEverySongOnce() passed after 0.001 seconds.
+✔ Test sleepTimerWaitsForTheSongToEnd() passed after 0.001 seconds.
+✘ Test oneLoadingRingPerSong() recorded an issue at PlaybackRulesTests.swift:18:9: Expectation failed: !(LoadingSong.barShows((tapped → LoadingSong(id: Optional("catalog:42"), key: "blinding lights|the weeknd")), rowsShowing: 1) → true)
+↳ two loading rings show for one song: the row's and the music bar's
+✘ Test oneLoadingRingPerSong() failed after 0.002 seconds with 1 issue.
+✘ Suite PlaybackRulesTests failed after 0.003 seconds with 1 issue.
+✘ Test run with 8 tests in 1 suite failed after 0.003 seconds with 1 issue.

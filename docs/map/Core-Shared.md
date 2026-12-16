@@ -2089,7 +2089,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Locked: `Backend/Work/Locked.swift:18`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:114`, `Views/NowPlaying/PanacheDirect.swift:124`
 - SocialInboxState: `Views/Social/SocialView.swift:14`
-- SongLoading: `Backend/Playback/StartPlayback.swift:70`
+- SongLoading: `Backend/Playback/StartPlayback.swift:71`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:58`
 
 ### shows (6 types)
@@ -2099,7 +2099,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentVersionShelf: `Core/Comments/CommentVersions.swift:88`
 - LoadingSong: `Core/Playback/PlaybackRules.swift:111`
 - LyricReload: `Core/Lyrics/LyricReload.swift:31`
-- SongLoading: `Backend/Playback/StartPlayback.swift:74`
+- SongLoading: `Backend/Playback/StartPlayback.swift:83`
 
 ### size (24 types)
 

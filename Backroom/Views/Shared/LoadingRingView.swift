@@ -73,7 +73,8 @@ private struct SongLoadingMark: ViewModifier {
                     GeometryReader { box in
                         let side = min(min(box.size.width, box.size.height) * Design.Shared.loadingRingShare, Design.Shared.loadingRingLargest)
                         LoadingRingView(side: side)
-                        .frame(width: box.size.width, height: box.size.height)
+                            .countsAsLoadingRing(match != .anySong)
+                            .frame(width: box.size.width, height: box.size.height)
                     }
                     .allowsHitTesting(false)
                     .transition(.opacity)
@@ -90,13 +91,28 @@ private struct SongLoadingInPlace: ViewModifier {
     func body(content: Content) -> some View {
         if loading.shows(.id(id)) {
             LoadingRingView()
+                .countsAsLoadingRing()
         } else {
             content
         }
     }
 }
 
+private struct LoadingRingCount: ViewModifier {
+    let counts: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear { if counts { SongLoading.shared.rowRingShown() } }
+            .onDisappear { if counts { SongLoading.shared.rowRingGone() } }
+    }
+}
+
 extension View {
+    func countsAsLoadingRing(_ counts: Bool = true) -> some View {
+        modifier(LoadingRingCount(counts: counts))
+    }
+
     func songLoadingInPlace(_ id: String) -> some View {
         modifier(SongLoadingInPlace(id: id))
     }

@@ -1,6 +1,6 @@
 # Core-Playback
 
-Folder `Backroom/Core/Playback`: 6 files, 18 types, 52 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Playback`: 6 files, 18 types, 53 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Models (1), Core-Shared (1).
 
@@ -41,13 +41,14 @@ Uses: Notice, PlainReason, PlayFailureReport
 
 Declared: `Core/Playback/PlaybackRules.swift:107`
 
-Used by 3 files: `Backend/Playback/PlaybackCoordinator+Engine.swift` 3, `Backend/Playback/PlaybackCoordinator.swift` 1, `Backend/Playback/StartPlayback.swift` 2
+Used by 3 files: `Backend/Playback/PlaybackCoordinator+Engine.swift` 3, `Backend/Playback/PlaybackCoordinator.swift` 1, `Backend/Playback/StartPlayback.swift` 3
 
 Uses: MediaItem, PlaybackRules, PlaybackRules.Engine, PlaybackRules.SleepEnding
 
 - `let id: String?` (Core/Playback/PlaybackRules.swift:108)
 - `let key: String` (Core/Playback/PlaybackRules.swift:109)
 - `func shows(rowID: String?, rowKey: String?) -> Bool` (Core/Playback/PlaybackRules.swift:111)
+- `static func barShows(_ song: LoadingSong?, rowsShowing: Int) -> Bool` (Core/Playback/PlaybackRules.swift:116)
 
 ### LockScreenSync (enum)
 
@@ -336,7 +337,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentVersionShelf: `Core/Comments/CommentVersions.swift:88`
 - LoadingSong: `Core/Playback/PlaybackRules.swift:111`
 - LyricReload: `Core/Lyrics/LyricReload.swift:31`
-- SongLoading: `Backend/Playback/StartPlayback.swift:74`
+- SongLoading: `Backend/Playback/StartPlayback.swift:83`
 
 ### showsPlaying (2 types)
 
