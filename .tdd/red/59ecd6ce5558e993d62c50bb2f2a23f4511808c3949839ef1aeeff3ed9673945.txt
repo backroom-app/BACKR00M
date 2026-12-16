@@ -1,0 +1,23 @@
+test: Tests/BackroomCoreTests/PKCETests.swift
+time: 2026-12-16T09:00:57Z
+tree: f919e9488b1a95d234f002da90d320456cada5a5
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-16 09:00:56.153
+Test Suite 'Selected tests' passed at 2026-12-16 09:00:56.155
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite PKCETests started.
+◇ Test theChallengeIsTheVerifiersSHA256InURLSafeBase64() started.
+◇ Test theVerifierIsURLSafeAndLongEnough() started.
+✘ Test theChallengeIsTheVerifiersSHA256InURLSafeBase64() recorded an issue at PKCETests.swift:7:9: Expectation failed: (PKCE.challenge(for: "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk") → "") == "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"
+↳ RFC 7636 appendix B
+✘ Test theVerifierIsURLSafeAndLongEnough() recorded an issue at PKCETests.swift:14:9: Expectation failed: (PKCE.verifier(from: bytes) → "") == "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
+↳ RFC 7636 appendix B
+✘ Test theChallengeIsTheVerifiersSHA256InURLSafeBase64() failed after 0.001 seconds with 1 issue.
+✘ Test theVerifierIsURLSafeAndLongEnough() recorded an issue at PKCETests.swift:16:9: Expectation failed: ((43...128) → 43 ... 128).contains(long.count → 0)
+✘ Test theVerifierIsURLSafeAndLongEnough() failed after 0.001 seconds with 2 issues.
+✘ Suite PKCETests failed after 0.002 seconds with 3 issues.
+✘ Test run with 2 tests in 1 suite failed after 0.002 seconds with 3 issues.

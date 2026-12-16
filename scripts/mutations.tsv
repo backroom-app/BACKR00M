@@ -843,3 +843,4 @@ Backroom/Core/Modules/ModulePins.swift	guard let pin = pin(for: url), pin.sha256
 Backroom/Core/Modules/ModulePins.swift	        pin(for: url)?.media ?? []	        all.flatMap(\.media)	ModulePinsTests	r6: any module gets the default modules' media servers
 Backroom/Core/Modules/ModuleHosts.swift	        !asks.isEmpty || (codeChanged && !verified)	        !asks.isEmpty	ModuleCodeReviewTests	r6: a module update that keeps its servers runs new code with no review
 Backroom/Core/History/NetworkLedger.swift	        return labels.suffix(shortPair ? 3 : 2).joined(separator: ".")	        return labels.joined(separator: ".")	NetworkSiteTests	r6: each per-song stream server is its own Network Activity row and pushes the others out
+Backroom/Core/Shared/PKCE.swift	        urlSafe(Data(Hashing.sha256(Data(verifier.utf8))))	        urlSafe(Data(verifier.utf8))	PKCETests	r6: the PKCE challenge is the plain verifier, so a caught link can be exchanged

@@ -130,6 +130,7 @@ final class CreateService: ObservableObject {
         let linkRequest: String
         let usedLinks: String
         let goodbye: String
+        let linkVerifier: String
 
         init(prefix: String) {
             session = prefix + "session"
@@ -138,6 +139,7 @@ final class CreateService: ObservableObject {
             linkRequest = prefix + "linkRequest"
             usedLinks = prefix + "usedLinks"
             goodbye = prefix + "goodbye"
+            linkVerifier = prefix + "linkVerifier"
         }
     }
 
@@ -149,7 +151,7 @@ final class CreateService: ObservableObject {
         http = Self.ownSession(protocolClasses: protocolClasses)
         key = Keys(prefix: keychainPrefix)
         isMainAccount = keychainPrefix == "create."
-        KeychainStore.forgetLeftovers([key.session, key.email, key.linkRequest, key.usedLinks, key.goodbye]
+        KeychainStore.forgetLeftovers([key.session, key.email, key.linkRequest, key.usedLinks, key.goodbye, key.linkVerifier]
                                       + Lantern.leftoverAccounts,
                                       unless: KeychainStore.installMarker)
         KeychainStore.moveFileValueToKeychain(account: key.session)
@@ -177,8 +179,22 @@ final class CreateService: ObservableObject {
 
     func sendCode(to email: String, create: Bool = true) async throws {
         _ = try await call("auth/v1/otp?redirect_to=\(Self.callback)",
-                           body: ["email": email, "create_user": create], auth: false)
+                           body: linkBody(["email": email, "create_user": create]), auth: false)
         noteLinkRequested(for: email)
+    }
+
+    static let pkceLinks = false
+
+    private func linkBody(_ body: [String: Any]) -> [String: Any] {
+        guard Self.pkceLinks else { return body }
+        let verifier = PKCE.verifier(from: (0..<32).map { _ in UInt8.random(in: .min ... .max) })
+        KeychainStore.rawSave(verifier, account: key.linkVerifier)
+        return body.merging(["code_challenge": PKCE.challenge(for: verifier), "code_challenge_method": "s256"]) { $1 }
+    }
+
+    private func takeLinkVerifier() -> String? {
+        defer { KeychainStore.rawDelete(account: key.linkVerifier) }
+        return KeychainStore.rawRead(account: key.linkVerifier)
     }
 
     static let callback = "backroom://auth-callback"
@@ -218,6 +234,7 @@ final class CreateService: ObservableObject {
         f.query = url.fragment
         let v = { (k: String) in f.queryItems?.first(where: { $0.name == k })?.value
             ?? URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == k })?.value }
+        if Self.pkceLinks { return exchange(code: v("code"), tokensInLink: v("access_token") != nil, recovery: v("type") == "recovery") }
         guard let access = v("access_token"), let refresh = v("refresh_token") else {
             callbackError = Self.brokenLink
             return nil
@@ -237,6 +254,26 @@ final class CreateService: ObservableObject {
                                    expiresAt: SocialFriends.expiry(fromAccessToken: access) ?? Date(),
                                    email: email)
             if recovery { self.needsNewPassword = true }
+        }
+    }
+
+    private func exchange(code: String?, tokensInLink: Bool, recovery: Bool) -> Task<Void, Never>? {
+        guard let code, !tokensInLink else {
+            callbackError = Self.brokenLink
+            return nil
+        }
+        guard let requested = takeLinkRequest(), let verifier = takeLinkVerifier() else { return nil }
+        let changes = sessionChanges
+        return Task {
+            do {
+                let data = try await self.call("auth/v1/token?grant_type=pkce",
+                                               body: ["auth_code": code, "code_verifier": verifier], auth: false)
+                guard self.session == nil, self.sessionChanges == changes else { return }
+                try self.store(tokenResponse: data, email: requested)
+                if recovery { self.needsNewPassword = true }
+            } catch {
+                self.callbackError = Self.brokenLink
+            }
         }
     }
 
@@ -311,7 +348,7 @@ final class CreateService: ObservableObject {
     @Published var needsNewPassword = false
 
     func sendPasswordReset(to email: String) async throws {
-        _ = try await call("auth/v1/recover?redirect_to=\(Self.callback)", body: ["email": email], auth: false)
+        _ = try await call("auth/v1/recover?redirect_to=\(Self.callback)", body: linkBody(["email": email]), auth: false)
         noteLinkRequested(for: email)
     }
 
