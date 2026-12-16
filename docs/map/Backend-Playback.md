@@ -184,13 +184,13 @@ Uses: AlbumDownloads, AlbumEditionKey, AlbumFactsStore, ArtworkLoader, AudioEnve
 - `func playNext(_ items: [MediaItem])` (Backend/Playback/PlaybackCoordinator+QueueEdits.swift:59)
 - `func playAfter(_ items: [MediaItem])` (Backend/Playback/PlaybackCoordinator+QueueEdits.swift:70)
 - `func addFromSwipe(_ items: [MediaItem])` (Backend/Playback/PlaybackCoordinator+QueueEdits.swift:80)
-- `func moveUpNext(from sourceIndex: Int, to destIndex: Int)` (Backend/Playback/PlaybackCoordinator+QueueEdits.swift:95)
-- `func removeFromUpNext(at upNextOffset: Int)` (Backend/Playback/PlaybackCoordinator+QueueEdits.swift:107)
-- `func setQueue(_ tracks: [MediaItem], position: Int)` (Backend/Playback/PlaybackCoordinator+QueueEdits.swift:116)
-- `func toggleShuffle()` (Backend/Playback/PlaybackCoordinator+QueueEdits.swift:123)
-- `func setRepeatMode(_ mode: RepeatMode)` (Backend/Playback/PlaybackCoordinator+QueueEdits.swift:135)
-- `func trackDidFinish(item: AVPlayerItem? = nil)` (Backend/Playback/PlaybackCoordinator+QueueEdits.swift:141)
-- `func advance()` (Backend/Playback/PlaybackCoordinator+QueueEdits.swift:168)
+- `func moveUpNext(from sourceIndex: Int, to destIndex: Int)` (Backend/Playback/PlaybackCoordinator+QueueEdits.swift:113)
+- `func removeFromUpNext(at upNextOffset: Int)` (Backend/Playback/PlaybackCoordinator+QueueEdits.swift:125)
+- `func setQueue(_ tracks: [MediaItem], position: Int)` (Backend/Playback/PlaybackCoordinator+QueueEdits.swift:134)
+- `func toggleShuffle()` (Backend/Playback/PlaybackCoordinator+QueueEdits.swift:141)
+- `func setRepeatMode(_ mode: RepeatMode)` (Backend/Playback/PlaybackCoordinator+QueueEdits.swift:153)
+- `func trackDidFinish(item: AVPlayerItem? = nil)` (Backend/Playback/PlaybackCoordinator+QueueEdits.swift:159)
+- `func advance()` (Backend/Playback/PlaybackCoordinator+QueueEdits.swift:186)
 - `func windowTracks() -> (ahead: [MediaItem], behind: [MediaItem])` (Backend/Playback/PlaybackCoordinator+QueueNeighbours.swift:11)
 - `func upcomingIndex() -> Int?` (Backend/Playback/PlaybackCoordinator+QueueNeighbours.swift:40)
 - `func previewNext() -> MediaItem?` (Backend/Playback/PlaybackCoordinator+QueueNeighbours.swift:44)
@@ -995,9 +995,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SavedMatches: `Backend/Search/SavedMatches.swift:18`
 - SocialPlay: `Views/Social/SocialSample.swift:108`, `Views/Social/SocialSample.swift:124`
 
-### playAfter (2 types)
+### playNext (2 types)
 
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator+QueueEdits.swift:70`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator+QueueEdits.swift:59`
 - SongSwipeAdd: `Views/Shared/ToolbarChrome.swift:60`
 
 ### player (17 types)
@@ -1256,7 +1256,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### step (4 types)
 
 - LoudnessBars: `Backend/Playback/SongLoudness.swift:5`
-- PlayNextChain: `Core/Playback/PlayNextChain.swift:9`
+- PlayNextChain: `Core/Playback/PlayNextChain.swift:12`
 - StallWatch: `Core/Playback/StallWatch.swift:20`
 - SwipeMeasure: `Core/Support/SwipeMeasure.swift:6`
 

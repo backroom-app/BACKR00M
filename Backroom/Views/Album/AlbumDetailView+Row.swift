@@ -100,7 +100,7 @@ extension AlbumDetailView {
         guard !song.pending,
               let item = song.item ?? song.sourceID.flatMap({ FavoritesStore.shared.item(forSourceID: $0) })
         else { return nil }
-        return .playAfter { MusicBackend.shared.player.addFromSwipe(SongVideoChoice.shared.queue([item]).items) }
+        return .playNext { MusicBackend.shared.player.addFromSwipe(SongVideoChoice.shared.queue([item]).items) }
     }
 
     func trailingReserve(for song: Song, shown: SongShown?) -> CGFloat {

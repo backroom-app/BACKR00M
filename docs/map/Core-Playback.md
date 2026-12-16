@@ -46,7 +46,7 @@ Uses: ListBackdrop
 
 Declared: `Core/Playback/ListenClock.swift:3`
 
-Used by 5 files: `Backend/Playback/PlaybackCoordinator+Crossfade.swift` 1, `Backend/Playback/PlaybackCoordinator+Engine.swift` 1, `Backend/Playback/PlaybackCoordinator+QueueEdits.swift` 2, `Backend/Playback/PlaybackCoordinator+Session.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 1
+Used by 5 files: `Backend/Playback/PlaybackCoordinator+Crossfade.swift` 1, `Backend/Playback/PlaybackCoordinator+Engine.swift` 1, `Backend/Playback/PlaybackCoordinator+QueueEdits.swift` 3, `Backend/Playback/PlaybackCoordinator+Session.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 1
 
 - `private(set) var heard: TimeInterval` (Core/Playback/ListenClock.swift:4)
 - `init(at position: TimeInterval = 0)` (Core/Playback/ListenClock.swift:8)
@@ -145,7 +145,7 @@ Declared: `Core/Playback/PlayNextChain.swift:3`
 
 Used by 1 files: `Backend/Playback/PlaybackCoordinator.swift` 1
 
-- `mutating func step(currentID: String?, position: Int, queueCount: Int, adding: Int) -> Step` (Core/Playback/PlayNextChain.swift:9)
+- `mutating func step(currentID: String?, position: Int, queueCount: Int, adding: Int) -> Step` (Core/Playback/PlayNextChain.swift:12)
 
 ### PlayNextChain.Step (enum)
 
@@ -153,7 +153,7 @@ Declared: `Core/Playback/PlayNextChain.swift:4`
 
 Used by: not traced (another type has the same name).
 
-Cases: start, insert
+Cases: hold, insert
 
 ### PlaybackRules (enum)
 
@@ -456,7 +456,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### step (4 types)
 
 - LoudnessBars: `Backend/Playback/SongLoudness.swift:5`
-- PlayNextChain: `Core/Playback/PlayNextChain.swift:9`
+- PlayNextChain: `Core/Playback/PlayNextChain.swift:12`
 - StallWatch: `Core/Playback/StallWatch.swift:20`
 - SwipeMeasure: `Core/Support/SwipeMeasure.swift:6`
 

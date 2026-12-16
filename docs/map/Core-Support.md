@@ -284,7 +284,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### step (4 types)
 
 - LoudnessBars: `Backend/Playback/SongLoudness.swift:5`
-- PlayNextChain: `Core/Playback/PlayNextChain.swift:9`
+- PlayNextChain: `Core/Playback/PlayNextChain.swift:12`
 - StallWatch: `Core/Playback/StallWatch.swift:20`
 - SwipeMeasure: `Core/Support/SwipeMeasure.swift:6`
 

@@ -9,6 +9,8 @@ struct PlayNextChainTests {
                 "with nothing playing, a swiped song is held, never started")
         #expect(chain.step(currentID: nil, position: 0, queueCount: 3, adding: 1) == .hold,
                 "with no current song, a swiped song is held, never started")
+        #expect(chain.step(currentID: "A", position: 0, queueCount: 0, adding: 1) == .hold,
+                "with an empty queue, a swiped song is held, never started")
     }
 
     @Test func swipedSongsChainAfterTheCurrentSong() {
@@ -42,6 +44,8 @@ struct PlayNextChainTests {
         _ = chain.step(currentID: "A", position: 0, queueCount: 4, adding: 1)
         #expect(chain.step(currentID: "A", position: 0, queueCount: 2, adding: 1) == .insert(at: 2),
                 "songs taken out of Up Next pull the insertion point back inside the queue")
+        #expect(chain.step(currentID: "A", position: 0, queueCount: 10, adding: 1) == .insert(at: 3),
+                "the chain carries on from where it was pulled back to")
     }
 
     @Test func aHeldSongStartsTheChain() {

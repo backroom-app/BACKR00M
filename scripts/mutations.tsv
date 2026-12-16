@@ -773,3 +773,7 @@ Backroom/Core/Playback/PlainReason.swift	if let blocked = error as? SourceBlock.
 Backroom/Core/Playback/ListBackdrop.swift	guard let origin, origin.list == list, let playingID else { return false }	guard let origin, let playingID else { return false }	ListBackdropTests	playlist backdrop follows a song started from another list
 Backroom/Core/Playback/ListBackdrop.swift	return origin.songIDs.contains(playingID) && listIDs.contains(playingID)	return listIDs.contains(playingID)	ListBackdropTests	playlist backdrop follows a song its start did not queue
 Backroom/Core/Playback/ListBackdrop.swift	return origin.songIDs.contains(playingID) && listIDs.contains(playingID)	return origin.songIDs.contains(playingID)	ListBackdropTests	playlist backdrop follows a song taken out of the list
+Backroom/Core/Playback/PlayNextChain.swift	let at = min(position + 1 + added, queueCount)	let at = min(position + 1, queueCount)	PlayNextChainTests	swipe: each swiped song plays after the one swiped before it
+Backroom/Core/Playback/PlayNextChain.swift	if currentID != anchorID {	if anchorID == nil {	PlayNextChainTests	swipe: a new current song starts a new play-next chain
+Backroom/Core/Playback/PlayNextChain.swift	guard let currentID, queueCount > 0 else {	guard let currentID else {	PlayNextChainTests	swipe: a swiped song is held, never started, with an empty queue
+Backroom/Core/Playback/PlayNextChain.swift	added = at - position - 1 + adding	added += adding	PlayNextChainTests	swipe: songs taken out of Up Next pull the chain back inside the queue
