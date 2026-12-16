@@ -54,3 +54,8 @@ Owner's Mac (with reverse/, Views/MusicNP and the old plan) was wiped; nothing o
 - Speed matters ("work 5x faster"): many small parallel helpers, no per-helper chatter; one
   report when a batch is done.
 - Tell him before launching helpers (count). Commit and push notes as they land.
+
+## Update (end of this chat)
+- All 30 small reads are in docs/music-np-notes/reads/; reads/partial/ deleted.
+- docs/music-np-notes/PLAN.md: 39 port units (19 THINK, 20 MECHANICAL), owner answers at the bottom.
+- Next: (1) export and read PLAN.md section 4A open items (mini player to Now Playing presentation, queue/lyrics animator helpers, controls specs table); (2) Sonnet pass folding the -pN notes into PLAN.md; (3) THINK units to Opus, MECHANICAL to Sonnet/Haiku, port into Backroom/Views/MusicNP behind a new NowPlayingHost case.
