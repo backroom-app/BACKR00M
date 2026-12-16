@@ -12,7 +12,7 @@
 // module, which uses Caddy. Backroom lets this module reach only the address you
 // type into its settings.
 
-const AUDIO = ['mp3', 'm4a', 'aac', 'alac', 'flac', 'wav', 'aif', 'aiff', 'caf', 'ogg', 'opus'];
+const AUDIO = ['mp3', 'm4a', 'aac', 'alac', 'flac', 'wav', 'aif', 'aiff', 'caf'];
 const COVERS = ['cover.jpg', 'cover.jpeg', 'cover.png', 'folder.jpg', 'folder.jpeg', 'folder.png', 'front.jpg', 'front.png'];
 const FRESH_MS = 10 * 60 * 1000;
 const MOST_FOLDERS = 5000;

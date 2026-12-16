@@ -13,7 +13,7 @@
 // Backroom lets this module reach those two addresses and nothing else, and puts
 // your slskd API key only into requests to your slskd.
 
-const AUDIO = ['mp3', 'm4a', 'aac', 'alac', 'flac', 'wav', 'aif', 'aiff', 'ogg', 'opus'];
+const AUDIO = ['mp3', 'm4a', 'aac', 'alac', 'flac', 'wav', 'aif', 'aiff'];
 const LOSSLESS = ['flac', 'alac', 'wav', 'aif', 'aiff'];
 const SEARCH_SECONDS = 5;
 const LONGEST_WAIT_MS = 9000;
