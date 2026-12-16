@@ -77,6 +77,7 @@ extension NowPlayingView {
                 .popover(item: $infoTrackItem) { track in
                     TrackInfoPopoverView(track: track, in: LibraryState.shared.queueSongs)
                         .presentationCompactAdaptation(.popover)
+                        .coversBars()
                 }
                 }
     }

@@ -12,6 +12,7 @@ extension View {
             .glassPresentationBackground()
             .presentationCompactAdaptation(.popover)
             .preferredColorScheme(.dark)
+            .coversBars()
     }
 
     func glassPresentationBackground() -> some View {

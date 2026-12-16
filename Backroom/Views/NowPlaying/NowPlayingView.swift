@@ -539,15 +539,18 @@ struct NowPlayingView: View {
         // the sung line tracks the music; seek goes through the real scrub.
         #if DEBUG
         .fullScreenCover(isPresented: $showVitrineFullscreen) {
-            if let track = currentTrack {
-                VitrineNowPlayingHost(
-                    track: track,
-                    clock: clock,
-                    onSeek: onScrub,
-                    onClose: { showVitrineFullscreen = false },
-                    prefetchNext: LibraryState.shared.upNextSongs.first
-                )
+            Group {
+                if let track = currentTrack {
+                    VitrineNowPlayingHost(
+                        track: track,
+                        clock: clock,
+                        onSeek: onScrub,
+                        onClose: { showVitrineFullscreen = false },
+                        prefetchNext: LibraryState.shared.upNextSongs.first
+                    )
+                }
             }
+            .coversBars()
         }
         #endif
     }
