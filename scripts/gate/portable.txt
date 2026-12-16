@@ -206,6 +206,7 @@ scripts/description-one-path.sh
 scripts/tests/description-one-path.test.sh
 scripts/tests/audio-envelope-key.test.sh
 scripts/tests/tracker-link-failure.test.sh
+scripts/tests/tracker-catalog-load.test.sh
 scripts/tests/description-module-failure.test.sh
 scripts/song-pages-one-path.sh
 scripts/tests/song-pages.test.sh

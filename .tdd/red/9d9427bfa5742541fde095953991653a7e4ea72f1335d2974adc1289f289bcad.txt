@@ -1,0 +1,14 @@
+test: scripts/tests/tracker-catalog-load.test.sh
+time: 2026-12-16T13:37:53Z
+tree: 597133575e0130ceb18dbcad1254172f2c6df3f5
+exit: 1
+failure:
+FAIL every catalog row sharing the tapped song's link (Kanye's tracker lists 629 songs twice) shows the loading ring: only the tapped row may (owner, Dec 16: "I see 2 loading rings still")
+FAIL play(_:) does not remember which row was tapped, so the ring cannot pick it
+FAIL ArtistCatalogView.swift: a cancelled load ends loading with nothing to show and no message, so the page stays blank (owner, Dec 16: "Artist catalog don't list")
+FAIL ArtistCatalogView.swift: a load cancelled because the screen left keeps its loading state for the next appearance, and any other cancellation is a failure with a message
+FAIL HomeExploreView.swift: a cancelled load ends loading with nothing to show and no message, so the page stays blank (owner, Dec 16: "Artist catalog don't list")
+FAIL HomeExploreView.swift: a load cancelled because the screen left keeps its loading state for the next appearance, and any other cancellation is a failure with a message
+FAIL the catalog's failure has words even when the error has none
+FAIL the Trackers home's failure has words even when the error has none
+FAIL a catalog that failed to load offers Try Again

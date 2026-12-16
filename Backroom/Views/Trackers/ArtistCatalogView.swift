@@ -19,6 +19,7 @@ struct ArtistCatalogView: View {
     @State private var response: V3Response?
     @State private var loading = true
     @State private var failure: String?
+    @State private var tappedRowID: String?
     /// The whole-tracker resolve pass (REQ: no unplayable rows on screen).
     /// It flattens the tracker to ONE list of row keys up front (eras, or the
     /// flat representation grouped under their era name), resolves every row
@@ -94,11 +95,16 @@ struct ArtistCatalogView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let failure {
-                Text(failure)
-                    .font(.system(size: Design.TextSize.subheadline))
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(Design.Trackers.failurePad)
+                VStack(spacing: Design.Space.ml) {
+                    Text(failure)
+                        .font(.system(size: Design.TextSize.subheadline))
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                    Button("Try Again") { linkPass += 1 }
+                        .buttonStyle(.universal)
+                }
+                .padding(Design.Trackers.failurePad)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if response != nil {
                 ScrollViewReader { proxy in
                     catalog()
@@ -196,8 +202,9 @@ struct ArtistCatalogView: View {
             await resolveAll(fetched)
         } catch {
             LaunchProbe.signposter.endInterval("artist catalog load", signpost)
-            if error.isCancellation { loading = false; return }
-            failure = ErrorNotice.text(error) { "Couldn't load the tracker: \($0)" }
+            if error.isCancellation, Task.isCancelled { return }
+            TouchLog.log("tracker catalog load failed cancelled=\(error.isCancellation)")
+            failure = ErrorNotice.text(error) { "Couldn't load the tracker: \($0)" } ?? "Couldn't load the tracker."
             loading = false
         }
     }
@@ -561,7 +568,7 @@ struct ArtistCatalogView: View {
                             .font(.system(size: Design.TextSize.callout))
                             .foregroundStyle(Palette.trackNumber) // #808080
                             .frame(minWidth: Design.Trackers.trackNumberWidth, alignment: .center)
-                            .songLoadingInPlace(TrackerSongs.rowID(row, artist: artist))
+                            .songLoadingInPlace(TrackerSongs.rowID(row, artist: artist), shows: tappedRowID == row.id)
                         Text(row.track.name.title)
                             .font(.system(size: Design.TextSize.body))
                             .foregroundStyle(.white)
@@ -635,6 +642,7 @@ struct ArtistCatalogView: View {
         }
         guard let tappedURL = resolvedURLs[row.track.stableID] else { return }
         let item = makeItem(row, url: tappedURL)
+        tappedRowID = row.id
         StartPlayback.song(item, in: queueItems)
     }
 
