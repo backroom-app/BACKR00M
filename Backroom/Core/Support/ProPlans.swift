@@ -25,7 +25,14 @@ struct ProHolding: Equatable, Sendable {
 
 enum ProEntitlement {
     static func isPro(_ held: [ProHolding], serverPass: Bool, now: Date) -> Bool {
-        false
+        serverPass || held.contains { live($0, now: now) }
+    }
+
+    private static func live(_ holding: ProHolding, now: Date) -> Bool {
+        guard let product = ProProduct(rawValue: holding.productID), !holding.revoked, !holding.upgraded else { return false }
+        guard product.renews else { return true }
+        guard let expires = holding.expires else { return false }
+        return expires > now
     }
 }
 
@@ -37,11 +44,15 @@ enum ProMoment: Equatable, Sendable {
 
 enum ProPaywall {
     static func shows(_ moment: ProMoment, isPro: Bool, shownAfterSignUp: Bool) -> Bool {
-        false
+        switch moment {
+        case .signedUp: !isPro && !shownAfterSignUp
+        case .settings: true
+        case .feature: !isPro
+        }
     }
 
     static func allows(_ feature: ProFeature, isPro: Bool, debug: Bool) -> Bool {
-        true
+        debug || isPro
     }
 }
 
@@ -55,15 +66,21 @@ enum ProPurchaseOutcome {
 
 enum ProPurchase {
     static func notice(for outcome: ProPurchaseOutcome) -> Notice? {
-        nil
+        switch outcome {
+        case .bought, .cancelled: nil
+        case .pending: "Waiting for approval. Pro turns on once the purchase goes through."
+        case .unverified: "The App Store couldn't confirm this purchase."
+        case .failed(let error): Notice.error(error)
+        }
     }
 
     static func closes(after outcome: ProPurchaseOutcome) -> Bool {
-        false
+        if case .bought = outcome { return true }
+        return false
     }
 
     static func restoreNotice(isPro: Bool) -> Notice {
-        ""
+        isPro ? "Pro is on." : "No Pro purchases to restore."
     }
 }
 
@@ -73,18 +90,39 @@ enum ProTrialUnit: Sendable {
 
 enum ProOffer {
     static func trialDays(value: Int, unit: ProTrialUnit) -> Int {
-        0
+        switch unit {
+        case .day: value
+        case .week: value * 7
+        case .month: value * 30
+        case .year: value * 365
+        }
     }
 
     static func yearSaving(month: Decimal, year: Decimal) -> Int? {
-        nil
+        let twelve = month * 12
+        guard twelve > 0, year < twelve else { return nil }
+        let share = NSDecimalNumber(decimal: 1 - year / twelve).doubleValue
+        let percent = Int((share * 100).rounded())
+        return percent > 0 ? percent : nil
     }
 
     static func button(_ product: ProProduct, price: String, trialDays: Int?) -> String {
-        ""
+        guard product.renews else { return "Buy Lifetime · \(price)" }
+        if let days = trial(trialDays) { return "Try Free for \(days) Days" }
+        return "Subscribe · \(price)"
     }
 
     static func fine(_ product: ProProduct, price: String, trialDays: Int?) -> String {
-        ""
+        let period = product == .year ? "a year" : "a month"
+        switch (product.renews, trial(trialDays)) {
+        case (false, _): return "One payment through the App Store. No subscription."
+        case (true, let days?): return "Free for \(days) days, then \(price) \(period). Renews until you cancel in Settings."
+        case (true, nil): return "\(price) \(period). Renews until you cancel in Settings."
+        }
+    }
+
+    private static func trial(_ days: Int?) -> Int? {
+        guard let days, days > 0 else { return nil }
+        return days
     }
 }

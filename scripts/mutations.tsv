@@ -772,3 +772,12 @@ Backroom/Core/Playback/PlainReason.swift	if let blocked = error as? SourceBlock.
 Backroom/Core/Playback/ListBackdrop.swift	guard let origin, origin.list == list, let playingID else { return false }	guard let origin, let playingID else { return false }	ListBackdropTests	playlist backdrop follows a song started from another list
 Backroom/Core/Playback/ListBackdrop.swift	return origin.songIDs.contains(playingID) && listIDs.contains(playingID)	return listIDs.contains(playingID)	ListBackdropTests	playlist backdrop follows a song its start did not queue
 Backroom/Core/Playback/ListBackdrop.swift	return origin.songIDs.contains(playingID) && listIDs.contains(playingID)	return origin.songIDs.contains(playingID)	ListBackdropTests	playlist backdrop follows a song taken out of the list
+Backroom/Core/Support/ProPlans.swift	guard product.renews else { return true }	guard product.renews else { return false }	ProPlansTests	lifetime purchase not Pro
+Backroom/Core/Support/ProPlans.swift	return expires > now	return expires >= now	ProPlansTests	a plan ending right now still Pro
+Backroom/Core/Support/ProPlans.swift	guard let product = ProProduct(rawValue: holding.productID), !holding.revoked, !holding.upgraded else { return false }	guard let product = ProProduct(rawValue: holding.productID), !holding.upgraded else { return false }	ProPlansTests	refunded plan still Pro
+Backroom/Core/Support/ProPlans.swift	case .signedUp: !isPro && !shownAfterSignUp	case .signedUp: !isPro	ProPlansTests	paywall after every sign-up, not once
+Backroom/Core/Support/ProPlans.swift	case .feature: !isPro	case .feature: true	ProPlansTests	Pro feature asks Pro users to buy
+Backroom/Core/Support/ProPlans.swift	debug || isPro	true	ProPlansTests	Free can use Pro features
+Backroom/Core/Support/ProPlans.swift	if case .bought = outcome { return true }	if case .pending = outcome { return true }	ProPlansTests	paywall closes while a purchase waits
+Backroom/Core/Support/ProPlans.swift	guard twelve > 0, year < twelve else { return nil }	guard twelve > 0 else { return nil }	ProPlansTests	dearer year shown as a saving
+Backroom/Core/Support/ProPlans.swift	guard let days, days > 0 else { return nil }	guard let days else { return nil }	ProPlansTests	zero-day offer shown as a trial
