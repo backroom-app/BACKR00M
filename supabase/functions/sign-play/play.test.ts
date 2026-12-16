@@ -1,4 +1,4 @@
-import { type Found, handle, type PlayDeps } from "./play.ts";
+import { type Found, handle, type PlayDeps, type Signing } from "./play.ts";
 
 const TRACK = "5b8e2d7f-0a91-4e6b-9a1c-3f2b8c1e7d4a";
 
@@ -11,6 +11,7 @@ function equal(actual: unknown, expected: unknown, what: string) {
 function deps(found: Found, playable: boolean | null) {
   const checked: string[] = [];
   const signed: string[] = [];
+  const how: Signing[] = [];
   const d: PlayDeps = {
     shared: () => Promise.resolve(found),
     own: () => Promise.resolve(found),
@@ -18,12 +19,13 @@ function deps(found: Found, playable: boolean | null) {
       checked.push(id);
       return Promise.resolve(playable);
     },
-    presign: (key) => {
+    presign: (key, signing) => {
       signed.push(key);
+      how.push(signing);
       return Promise.resolve(`https://r2.example/${key}?signed`);
     },
   };
-  return { d, checked, signed };
+  return { d, checked, signed, how };
 }
 
 const post = (body: unknown) => new Request("http://x/sign-play", { method: "POST", body: JSON.stringify(body) });
@@ -35,11 +37,12 @@ async function play(body: unknown, found: Found, playable: boolean | null) {
 }
 
 Deno.test("a playable track gets a play address after the storage check", async () => {
-  for (const body of [{ track_id: TRACK }, { track_id: TRACK, share_token: "t" }]) {
-    const r = await play(body, { key: "u/a/b/c/v1.m4a" }, true);
-    equal({ status: r.status, body: r.body }, { status: 200, body: { play_url: "https://r2.example/u/a/b/c/v1.m4a?signed" } }, "answer");
-    equal(r.checked, [TRACK], "checked this track");
-  }
+  const own = await play({ track_id: TRACK }, { key: "u/a/b/c/v1.m4a" }, true);
+  equal({ status: own.status, body: own.body }, { status: 200, body: { play_url: "https://r2.example/u/a/b/c/v1.m4a?signed", download: true } }, "own answer");
+  equal(own.checked, [TRACK], "checked this track");
+  const shared = await play({ track_id: TRACK, share_token: "t" }, { key: "u/a/b/c/v1.m4a", download: true }, true);
+  equal({ status: shared.status, body: shared.body }, { status: 200, body: { play_url: "https://r2.example/u/a/b/c/v1.m4a?signed", download: true } }, "shared answer");
+  equal(shared.checked, [TRACK], "checked this track");
 });
 
 Deno.test("a track over the owner's storage plan is not signed, for the owner or a share link", async () => {
@@ -131,4 +134,54 @@ Deno.test("a track id or share token that is not text is refused before any look
     equal((await handle(post(body), d)).status, 400, JSON.stringify(body));
   }
   equal(looked, [], "no lookup");
+});
+
+async function run(body: unknown, found: Found) {
+  const { d, signed, how } = deps(found, true);
+  const res = await handle(post(body), d);
+  return { status: res.status, body: await res.json(), signed, how };
+}
+
+Deno.test("a stream-only share link gets a short, inline, uncached play address and says downloads are off", async () => {
+  const r = await run({ track_id: TRACK, share_token: "t" }, { key: "k", download: false, seconds: 245 });
+  equal(r.status, 200, "plays");
+  equal(r.body.download, false, "the reply tells the app to hide Download and Save");
+  equal(r.how, [{ seconds: 305, inline: true }], "lives the song's length plus a minute, shown inline, never as an attachment");
+});
+
+Deno.test("a stream-only address never lives past 15 minutes or under 2, and a song of unknown length gets 15", async () => {
+  for (const [seconds, want] of [[30, 120], [5000, 900], [undefined, 900], [0, 120]] as const) {
+    const r = await run({ track_id: TRACK, share_token: "t" }, { key: "k", download: false, seconds });
+    equal(r.how, [{ seconds: want, inline: true }], `length ${seconds}`);
+  }
+});
+
+Deno.test("a share link that does not say downloads are on is treated as stream-only", async () => {
+  const r = await run({ track_id: TRACK, share_token: "t" }, { key: "k" });
+  equal(r.body.download, false, "download");
+  equal(r.how[0].inline, true, "inline");
+});
+
+Deno.test("saving through a stream-only share link is refused by the server and nothing is signed", async () => {
+  const r = await run({ track_id: TRACK, share_token: "t", save: true }, { key: "k", download: false, seconds: 200 });
+  equal({ status: r.status, body: r.body }, { status: 403, body: { error: "downloads are off for this link" } }, "refused");
+  equal(r.signed, [], "nothing signed");
+});
+
+Deno.test("saving through a link with downloads on, or your own track, gets an hour-long address", async () => {
+  for (const [body, found] of [
+    [{ track_id: TRACK, share_token: "t", save: true }, { key: "k", download: true, seconds: 200 }],
+    [{ track_id: TRACK, save: true }, { key: "k" }],
+  ] as const) {
+    const r = await run(body, found);
+    equal(r.status, 200, JSON.stringify(body));
+    equal(r.body.download, true, "download");
+    equal(r.how, [{ seconds: 3600, inline: false }], "hour, not forced inline");
+  }
+});
+
+Deno.test("save must be true or false", async () => {
+  for (const save of ["yes", 1, null]) {
+    equal((await run({ track_id: TRACK, share_token: "t", save }, { key: "k", download: true })).status, 400, String(save));
+  }
 });
