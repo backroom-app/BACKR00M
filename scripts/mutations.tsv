@@ -870,3 +870,6 @@ Backroom/Core/Equalizer/EQPresetText.swift	q = spread.squareRoot() / (spread - 1
 Backroom/Core/Equalizer/EQPresetText.swift	let cut = max(0, bands.count - EQLimits.mostBands)	let cut = 0	EqualizerPresetTextTests	eq: an import dropping filters does not say so
 Backroom/Core/Equalizer/EQPresets.swift	a.uid.isEmpty || b.uid.isEmpty ? a.name == b.name : a.uid == b.uid	a.name == b.name	EqualizerPresetTextTests	eq: removing one output's preset removes another with the same name
 Backroom/Core/Equalizer/EQPresets.swift	if !name.isEmpty, let byName	if false, !name.isEmpty, let byName	EqualizerPresetTextTests	eq: a second pair of the same headphones gets no preset
+Backroom/Core/Equalizer/EQState.swift	if preset(presetID)?.settings != next { presetID = nil }	if false { presetID = nil }	EqualizerStateTests	eq: an edited preset keeps the preset's name
+Backroom/Core/Equalizer/EQState.swift	} else if fromRule {	} else {	EqualizerStateTests	eq: moving to an output with no preset wipes hand edits
+Backroom/Core/Equalizer/EQState.swift	outputRules.removeAll { $0.presetID == id }	outputRules.removeAll { _ in false }	EqualizerStateTests	eq: a deleted preset stays assigned to an output
