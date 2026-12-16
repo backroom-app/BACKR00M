@@ -1339,7 +1339,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryText: `Core/History/HistoryText.swift:58`
 - PlaySessions.Listing: `Core/History/PlaySessions.swift:36`
 
-### count (20 types)
+### count (21 types)
 
 - ActivityItem: `Core/Support/ActivityItem.swift:35`
 - ActivityRow: `Backend/Support/WorkActivity.swift:159`
@@ -1351,6 +1351,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LRUCache: `Core/Shared/LRUCache.swift:23`
 - LibraryArtistRow: `Core/Library/LibraryLists.swift:22`
 - LoudnessBars: `Backend/Playback/SongLoudness.swift:4`
+- NoteMorph: `Core/Shared/NoteMorph.swift:11`
 - RevisionHeader: `Core/History/HistoryModels.swift:67`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
 - SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
@@ -1931,6 +1932,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SpeedLimit: `Core/History/RoadLimits.swift:7`
 - TTMLParser: `Backend/Lyrics/TTMLParser.swift:4`
 
+### period (2 types)
+
+- NoteMorph: `Core/Shared/NoteMorph.swift:13`
+- SessionCalendar: `Core/History/ListeningSession.swift:222`
+
 ### place (13 types)
 
 - ArtistMenu.From: `Views/Library/LibraryPins.swift:163`
@@ -2153,11 +2159,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaySessions.Listing: `Core/History/PlaySessions.swift:33`
 - SessionIndex: `Core/History/ListeningSession.swift:84`
 
-### share (5 types)
+### share (6 types)
 
 - BackroomCodeImage: `Views/Social/SocialProfileCode.swift:123`
 - BackroomCodeSheetBody: `Views/Social/SocialProfileCode.swift:101`
 - MapBubble: `Core/History/MapBubble.swift:29`
+- NoteMorph: `Core/Shared/NoteMorph.swift:34`
 - StatsShareBar: `Views/Shared/StatsLook.swift:107`
 - StorageBreakdown.Row: `Backend/Support/StorageBreakdown.swift:30`
 
