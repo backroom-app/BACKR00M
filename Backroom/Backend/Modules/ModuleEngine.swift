@@ -435,20 +435,8 @@ final class ModuleEngine {
         guard case .hosts(let hosts) = listed else { throw ModuleError.loadFailed(ModuleHosts.missingList) }
         let capabilities = Self.capabilities(of: result)
 
-        if type == "MODULE", !capabilities.contains("search") {
-            throw ModuleError.loadFailed("\(shown): a source module must export `searchTracks`.")
-        }
-        if type == "TRACKER", !capabilities.contains("tracker") {
-            throw ModuleError.loadFailed("\(shown): a tracker module must export `resolveLinks`.")
-        }
-        if type == "WEB", !capabilities.contains("web") {
-            throw ModuleError.loadFailed("\(shown): a web module must export `applePage` or `ampGet`.")
-        }
-        if type == "LYRICS", !capabilities.contains("lyrics") {
-            throw ModuleError.loadFailed("\(shown): a lyrics module must export `getLyrics`.")
-        }
-        if type == "ARTWORK", !capabilities.contains("animatedArtwork") {
-            throw ModuleError.loadFailed("\(shown): an artwork module must export `getAnimatedArtwork` or `getAnimatedArtistArtwork`.")
+        if let problem = ModuleKind.typeProblem(type: type, capabilities: capabilities, shown: shown) {
+            throw ModuleError.loadFailed(problem)
         }
 
         let info = ModuleInfo(
@@ -466,24 +454,10 @@ final class ModuleEngine {
     }
 
     private static func capabilities(of object: JSValue) -> [String] {
-        func has(_ method: String) -> Bool {
+        ModuleCapability.of { method in
             guard let value = object.objectForKeyedSubscript(method) else { return false }
             return !value.isUndefined && !value.isNull && !value.toString().isEmpty
         }
-        var capabilities: [String] = []
-        if has("searchTracks") { capabilities.append("search") }
-        if has("getAlbum") { capabilities.append("album") }
-        if has("getArtist") { capabilities.append("artist") }
-        if has("getPlaylist") { capabilities.append("playlist") }
-        if has("getAnimatedArtwork") || has("getAnimatedArtistArtwork") {
-            capabilities.append("animatedArtwork")
-        }
-        if has("getLyrics") { capabilities.append("lyrics") }
-        if has("applePage") || has("ampGet") { capabilities.append("web") }
-        if has("resolveLinks") { capabilities.append("tracker") }
-        if has("getArtistBio") { capabilities.append("artistBio") }
-        if has("getDescription") { capabilities.append("description") }
-        return capabilities
     }
 
     func remove(moduleID: String) {

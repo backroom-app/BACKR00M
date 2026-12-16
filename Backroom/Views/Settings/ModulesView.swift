@@ -86,6 +86,7 @@ struct ModulesScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .hidesToolbarBackground()
         .pageDestination(item: $detail) { ModuleSettingsView(module: $0) }
+        .sheet(isPresented: $showIcons) { ModuleKindsSheet() }
         .sheet(item: $pending, onDismiss: dropPending) { module in
             ModuleReviewSheet(module: module) { confirm(module) }
         }
@@ -96,16 +97,6 @@ struct ModulesScreen: View {
             }
             ToolbarItem(placement: .topBarTrailing) {
                 TopBarButton(systemName: "list.bullet.rectangle", label: "What the icons mean") { showIcons = true }
-                .popover(isPresented: $showIcons) {
-                    VStack(alignment: .leading, spacing: Design.Space.s) {
-                        Text("What the icons mean")
-                            .font(.headline)
-                        Text("Doc: plays songs. List: finds songs on trackers. Order matters: modules higher up are asked first.")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-                    .arrowPopoverStyle(width: 300)
-                }
             }
         }
     }
@@ -122,7 +113,7 @@ struct ModulesScreen: View {
                     VStack(alignment: .leading, spacing: Design.Space.xxs) {
                         Text(module.name)
                         descriptionText(summary(module.description, roles: module.roles, art: art))
-                        jobIcons(module.roles, art: art)
+                        jobIcons(ModuleKind.kinds(capabilities: module.capabilities))
                     }
                     Spacer(minLength: 8)
                 }
@@ -149,7 +140,7 @@ struct ModulesScreen: View {
             VStack(alignment: .leading, spacing: Design.Space.xxs) {
                 Text(entry.name)
                 descriptionText(entry.description)
-                jobIcons(entry.roles, art: entry.kind == "Artwork")
+                jobIcons(entry.roles.map(\.kind) + (entry.kind == "Artwork" ? [.animatedArtwork] : []))
             }
             Spacer(minLength: 8)
             if installingURL == entry.url {
@@ -180,10 +171,9 @@ struct ModulesScreen: View {
             .lineLimit(2)
     }
 
-    private func jobIcons(_ roles: [ModuleRole], art: Bool) -> some View {
+    private func jobIcons(_ kinds: [ModuleKind]) -> some View {
         HStack(spacing: Design.Space.s) {
-            ForEach(roles) { Image(icon: $0.icon) }
-            if art { Image(icon: "photo") }
+            ForEach(kinds, id: \.self) { Image(icon: $0.help.icon) }
         }
         .font(.caption)
         .foregroundStyle(.secondary)
@@ -240,6 +230,15 @@ struct ModulesScreen: View {
 }
 
 private extension ModuleRole {
+    var kind: ModuleKind {
+        switch self {
+        case .catalog: .catalog
+        case .streaming: .streaming
+        case .lyrics: .lyrics
+        case .trackers: .trackers
+        }
+    }
+
     var shortName: String {
         switch self {
         case .catalog: "Search"
