@@ -1,9 +1,10 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
+app=Backroom
 fail() { print -r -- "FAIL $1"; exit 1 }
-settings=Backroom/Views/Settings/BackendSettingsView.swift
-legal=Backroom/Views/Settings/LegalView.swift
-mail=Backroom/Core/Support/TakedownMail.swift
+settings=$app/Views/Settings/BackendSettingsView.swift
+legal=$app/Views/Settings/LegalView.swift
+mail=$app/Core/Support/TakedownMail.swift
 
 grep -q 'settingsTile("Legal"' $settings && fail "Settings still lists Legal as a row; it is a link at the bottom now, listed once"
 links=$(awk '/^struct SettingsLegalLinks/ {on=1} on {print} on && /^}/ {exit}' $settings)

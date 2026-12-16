@@ -1,6 +1,7 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
 repo=$PWD
+app=Backroom
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 fail() { print -r -- "FAIL $1"; exit 1 }
 tool=$repo/scripts/changelog.sh
@@ -11,11 +12,11 @@ out=$(zsh $tool check 2>&1) || fail "the real changelog does not pass its check:
 tab=$'\t'
 fixture() {
   rm -rf $tmpdir/r; mkdir -p $tmpdir/r/Backroom/Resources $tmpdir/r/Backroom/Views $tmpdir/r/Backroom/Debug $tmpdir/r/scripts
-  cd $tmpdir/r
-  git init -q . && git config user.email t@t && git config user.name t
-  print -r -- "version${tab}area${tab}key${tab}plan${tab}text" > Backroom/Resources/Changelog.tsv
-  print -r -- "key${tab}file${tab}proof" > scripts/changelog-features.tsv
-  cat > Backroom/Views/Shown.swift <<'EOF'
+  r=$tmpdir/r
+  (cd $r && git init -q . && git config user.email t@t && git config user.name t)
+  print -r -- "version${tab}area${tab}key${tab}plan${tab}text" > "$r/Backroom/Resources/Changelog.tsv"
+  print -r -- "key${tab}file${tab}proof" > "$r/scripts/changelog-features.tsv"
+  cat > "$r/Backroom/Views/Shown.swift" <<'EOF'
 struct ShownView {}
 #if DEBUG
 struct OnlyDebug {}
@@ -33,8 +34,7 @@ struct DebugElse {}
 struct PhoneSide {}
 #endif
 EOF
-  print -r -- 'struct DebugFolder {}' > Backroom/Debug/Tool.swift
-  cd $repo
+  print -r -- 'struct DebugFolder {}' > "$r/Backroom/Debug/Tool.swift"
 }
 line() { print -r -- "$1${tab}$2${tab}$3${tab}$4${tab}$5" >> $tmpdir/r/Backroom/Resources/Changelog.tsv }
 feature() { print -r -- "$1${tab}$2${tab}$3" >> $tmpdir/r/scripts/changelog-features.tsv }
@@ -105,10 +105,10 @@ out=$(AMR_CHANGELOG_ROOT=$tmpdir/r zsh $tool list 2>&1)
 print -r -- "$out" | grep -qF "A queue." && fail "list still shows the line after stamping"
 out=$(AMR_CHANGELOG_ROOT=$tmpdir/r zsh $tool stamp 1.0 2>&1) && fail "stamp accepts a version already in the changelog"
 
-grep -q '^1\.0'$'\t' Backroom/Resources/Changelog.tsv || fail "the changelog has no Backroom 1.0 lines"
-view=Backroom/Views/Settings/RoadmapView.swift
+grep -q '^1\.0'$'\t' $app/Resources/Changelog.tsv || fail "the changelog has no Backroom 1.0 lines"
+view=$app/Views/Settings/RoadmapView.swift
 grep -q 'Changelog\.' $view || fail "the Changelog screen does not read its lines from Changelog (Backroom/Core/Support/Changelog.swift)"
 grep -qE '\[\(String, String\)\]' $view && fail "the Changelog screen still writes its own lines in code"
-grep -q 'forResource: "Changelog", withExtension: "tsv"' Backroom/Core/Support/Changelog.swift || fail "Changelog does not read Backroom/Resources/Changelog.tsv"
+grep -q 'forResource: "Changelog", withExtension: "tsv"' $app/Core/Support/Changelog.swift || fail "Changelog does not read Backroom/Resources/Changelog.tsv"
 grep -q 'Changelog:' CLAUDE.md && grep -q 'scripts/changelog.sh' CLAUDE.md || fail "CLAUDE.md has no rule row for the changelog and its Changelog: trailer"
 print "changelog: ok"
