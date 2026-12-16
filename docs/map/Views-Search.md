@@ -205,30 +205,30 @@ Uses: AddToPlaylist, AddressCheck, AlbumDownloads, AlbumPageDismiss, AlbumPresen
 - `var edgeOffset: CGFloat` (Views/Search/SearchView.swift:67)
 - `var tapGuardBox` (Views/Search/SearchView.swift:68)
 - `var dissolving` (Views/Search/SearchView.swift:69)
-- `var keyboardUpBeforeEdge` (Views/Search/SearchView.swift:70)
-- `var edgeHeldGlass: SearchGlassInput?` (Views/Search/SearchView.swift:71)
-- `var resultsAtBottom` (Views/Search/SearchView.swift:72)
-- `var miniBarTop: Double` (Views/Search/SearchView.swift:73)
-- `var contentTop: Double` (Views/Search/SearchView.swift:74)
-- `var scopeDrag` (Views/Search/SearchView.swift:75)
-- `let fieldHeight` (Views/Search/SearchView.swift:76)
-- `static let rowInsets` (Views/Search/SearchView.swift:77)
-- `var keyboardTop: Double` (Views/Search/SearchView.swift:78)
-- `var lyricIndex: LyricIndex?` (Views/Search/SearchView.swift:79)
-- `var lyricHits: [LyricHit]` (Views/Search/SearchView.swift:81)
-- `var typingPaused` (Views/Search/SearchView.swift:82)
-- `var availableWidth: CGFloat` (Views/Search/SearchView.swift:83)
-- `var shownPhase: SearchGlassPhase` (Views/Search/SearchView.swift:84)
-- `var switcherHeight: Double` (Views/Search/SearchView.swift:85)
-- `var morphing` (Views/Search/SearchView.swift:86)
-- `var queryIsNew` (Views/Search/SearchView.swift:87)
-- `var availableHeight: CGFloat` (Views/Search/SearchView.swift:88)
-- `var body: some View` (Views/Search/SearchView.swift:96)
-- `var recentOnlineRaw` (Views/Search/SearchView.swift:311)
-- `var recentLibraryRaw` (Views/Search/SearchView.swift:312)
-- `var recentLyricsRaw` (Views/Search/SearchView.swift:313)
-- `var editingRecents` (Views/Search/SearchView.swift:314)
-- `var genreCards: [SearchGenres.Card]` (Views/Search/SearchView.swift:315)
+- `var keyboardUpBeforeEdge` (Views/Search/SearchView.swift:71)
+- `var edgeHeldGlass: SearchGlassInput?` (Views/Search/SearchView.swift:72)
+- `var resultsAtBottom` (Views/Search/SearchView.swift:73)
+- `var miniBarTop: Double` (Views/Search/SearchView.swift:74)
+- `var contentTop: Double` (Views/Search/SearchView.swift:75)
+- `var scopeDrag` (Views/Search/SearchView.swift:76)
+- `let fieldHeight` (Views/Search/SearchView.swift:77)
+- `static let rowInsets` (Views/Search/SearchView.swift:78)
+- `var keyboardTop: Double` (Views/Search/SearchView.swift:79)
+- `var lyricIndex: LyricIndex?` (Views/Search/SearchView.swift:80)
+- `var lyricHits: [LyricHit]` (Views/Search/SearchView.swift:82)
+- `var typingPaused` (Views/Search/SearchView.swift:83)
+- `var availableWidth: CGFloat` (Views/Search/SearchView.swift:84)
+- `var shownPhase: SearchGlassPhase` (Views/Search/SearchView.swift:85)
+- `var switcherHeight: Double` (Views/Search/SearchView.swift:86)
+- `var morphing` (Views/Search/SearchView.swift:87)
+- `var queryIsNew` (Views/Search/SearchView.swift:88)
+- `var availableHeight: CGFloat` (Views/Search/SearchView.swift:89)
+- `var body: some View` (Views/Search/SearchView.swift:97)
+- `var recentOnlineRaw` (Views/Search/SearchView.swift:310)
+- `var recentLibraryRaw` (Views/Search/SearchView.swift:311)
+- `var recentLyricsRaw` (Views/Search/SearchView.swift:312)
+- `var editingRecents` (Views/Search/SearchView.swift:313)
+- `var genreCards: [SearchGenres.Card]` (Views/Search/SearchView.swift:314)
 
 ### SearchView.LyricHit (struct)
 
@@ -297,7 +297,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### availableHeight (2 types)
 
 - SearchGlassInput: `Views/Search/SearchGlassModel.swift:26`
-- SearchView: `Views/Search/SearchView.swift:88`
+- SearchView: `Views/Search/SearchView.swift:89`
 
 ### barHeight (3 types)
 
@@ -366,7 +366,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### genreCards (2 types)
 
 - Palette: `Views/Shared/Theme.swift:38`
-- SearchView: `Views/Search/SearchView.swift:315`
+- SearchView: `Views/Search/SearchView.swift:314`
 
 ### keyboardOverlap (2 types)
 
@@ -376,7 +376,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### keyboardTop (2 types)
 
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:119`
-- SearchView: `Views/Search/SearchView.swift:78`
+- SearchView: `Views/Search/SearchView.swift:79`
 
 ### line (7 types)
 

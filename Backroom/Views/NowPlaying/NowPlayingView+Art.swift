@@ -78,12 +78,15 @@ extension NowPlayingView {
                                    paused: transition.interactiveDragActive || coversAtRestClosed,
                                    nowPlaying: true,
                                    storeID: currentTrack?.appleStoreID)
+                    .id(PictureAddress.identity(artworkURL))
+                    .transition(.dissolve(reduceMotion: reduceMotion))
             } else {
                 // Neutral placeholder via the shared view (nil URL) — a
                 // single call, no inference load, never the debug asset.
                 ArtworkView(url: nil, size: Design.NowPlaying.artSlotSide)
             }
         }
+        .animation(.dissolve, value: PictureAddress.identity(artworkURL))
     }
 
     /// Native morph: the full layout's art slot at the art's VISUAL size (342 playing,

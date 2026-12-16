@@ -1,10 +1,10 @@
 # Core-Shared
 
-Folder `Backroom/Core/Shared`: 29 files, 74 types, 774 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Shared`: 30 files, 76 types, 779 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Library (1).
 
-Its types are used from: Views-Album (74), Views-NowPlaying (63), Views-Shared (62), Views-Social (45), Views-Library (38), Views-Settings (36), Views-Artist (29), Views-Search (29), Views-History (23), Views-Onboarding (15), Views-Stats (13), Backend-Artwork (11), Views-Lyrics (11), Views-Trackers (11), Views-Create (9), Views-QueueTab (8), Backend-History (6), Backend-Library (5), Backend-Search (5), Core-Library (5), Backend-Store (4), Debug (4), Backend-Create (3), Core-History (3), Core-NowPlaying (3), Backend-LastFM (2), Backend-Lyrics (2), Backend-Models (2), Backend-Modules (2), Backend-Playback (2), Core-Create (2), Core-Import (2), Core-Models (2), Core-Playback (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-Import (1), Backend-SavedData (1), Backend-Support (1), Core-Album (1), Core-Artwork (1), Core-Downloads (1), Core-Tracker (1), Views-MCUIHost (1), Vitrine (1).
+Its types are used from: Views-Album (74), Views-NowPlaying (63), Views-Shared (63), Views-Social (45), Views-Library (38), Views-Settings (36), Views-Artist (29), Views-Search (29), Views-History (23), Views-Onboarding (15), Views-Stats (13), Backend-Artwork (11), Views-Lyrics (11), Views-Trackers (11), Views-Create (9), Views-QueueTab (8), Backend-History (6), Backend-Library (5), Backend-Search (5), Core-Library (5), Backend-Store (4), Debug (4), Backend-Create (3), Core-History (3), Core-NowPlaying (3), Backend-LastFM (2), Backend-Lyrics (2), Backend-Models (2), Backend-Modules (2), Backend-Playback (2), Core-Create (2), Core-Import (2), Core-Models (2), Core-Playback (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-Import (1), Backend-SavedData (1), Backend-Support (1), Core-Album (1), Core-Artwork (1), Core-Downloads (1), Core-Tracker (1), Views-MCUIHost (1), Vitrine (1).
 
 ## Files
 
@@ -17,6 +17,7 @@ Its types are used from: Views-Album (74), Views-NowPlaying (63), Views-Shared (
 - `Core/Shared/ClipRelease.swift`: ClipRelease, ClipRelease.Link
 - `Core/Shared/DebugLog.swift`: no types
 - `Core/Shared/Design.swift`: Design, Design.Album, Design.Artist, Design.Card, Design.Control, Design.Corner, Design.Create, Design.Library, Design.Line, Design.List, Design.Lyrics, Design.Map, Design.NowPlaying, Design.Onboarding, Design.Page, Design.QueueTab, Design.Search, Design.Settings, Design.Shared, Design.Social, Design.Space, Design.Stats, Design.TextSize, Design.Trackers
+- `Core/Shared/Dissolve.swift`: Dissolve, Dissolve.Look
 - `Core/Shared/ErrorNotice.swift`: ErrorNotice
 - `Core/Shared/FavoriteSymbol.swift`: FavoriteSymbol
 - `Core/Shared/HandIconSize.swift`: HandIconSize
@@ -1071,6 +1072,25 @@ Uses: Design.Control, Design.Corner, Design.Create, Design.Library, Design.Line,
 - `static let versionBannerArt: CGFloat` (Core/Shared/Design.swift:648)
 - `static let versionBannerTop: CGFloat` (Core/Shared/Design.swift:649)
 
+### Dissolve (enum)
+
+Declared: `Core/Shared/Dissolve.swift:3`
+
+Used by 1 files: `Views/Shared/DissolveLook.swift` 2
+
+- `static let appearSeconds` (Core/Shared/Dissolve.swift:10)
+- `static func look(hidden: Bool, reduceMotion: Bool) -> Look` (Core/Shared/Dissolve.swift:12)
+
+### Dissolve.Look (struct)
+
+Declared: `Core/Shared/Dissolve.swift:4`
+
+Used by: no other file.
+
+- `let opacity: Double` (Core/Shared/Dissolve.swift:5)
+- `let scale: Double` (Core/Shared/Dissolve.swift:6)
+- `let blur: Double` (Core/Shared/Dissolve.swift:7)
+
 ### ErrorNotice (enum)
 
 Declared: `Core/Shared/ErrorNotice.swift:3`
@@ -1815,6 +1835,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - CacheMisses: `Core/Shared/StoreLookup.swift:23`, `Core/Shared/StoreLookup.swift:26`
 - SpotifyImportProblem: `Core/Import/SpotifyImportProblem.swift:10`
 
+### look (6 types)
+
+- Dissolve: `Core/Shared/Dissolve.swift:12`
+- PictureBoxRow: `Views/Shared/ArtworkView.swift:19`
+- PictureCard: `Views/Shared/ArtworkView.swift:68`
+- PictureColumnCard: `Views/Shared/ArtworkView.swift:87`
+- SettingsTopBarButton: `Views/Shared/ToolbarChrome.swift:99`
+- TopBarButton: `Views/Shared/ToolbarChrome.swift:110`
+
 ### maxX (2 types)
 
 - BottomStack.Lane: `Core/Shared/BottomStack.swift:6`
@@ -1874,8 +1903,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:13`
 - WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:34`
 
-### opacity (2 types)
+### opacity (3 types)
 
+- Dissolve.Look: `Core/Shared/Dissolve.swift:5`
 - LoadingRing.Light: `Core/Shared/LoadingRing.swift:17`
 - MapBubblePlace: `Core/History/MapBubble.swift:17`
 
@@ -1994,6 +2024,12 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumLightLayout: `Views/Album/AlbumLight.swift:8`
 - Design.Album: `Core/Shared/Design.swift:146`
+
+### scale (3 types)
+
+- Dissolve.Look: `Core/Shared/Dissolve.swift:6`
+- PageCard: `Views/Shared/SwipePager.swift:285`
+- PanacheField: `Views/NowPlaying/PanacheDirect.swift:43`
 
 ### set (11 types)
 
