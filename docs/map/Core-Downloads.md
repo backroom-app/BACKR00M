@@ -1,16 +1,17 @@
 # Core-Downloads
 
-Folder `Backroom/Core/Downloads`: 6 files, 15 types, 40 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Downloads`: 7 files, 17 types, 46 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Models (2), Core-Shared (1).
 
-Its types are used from: Views-Album (10), Backend-Library (8), Backend-Downloads (5), Views-QueueTab (3), Backend-State (2), Backend-Playback (1), Backend-Tracker (1), Core-SongState (1), Core-Tracker (1).
+Its types are used from: Backend-Library (10), Views-Album (10), Backend-Downloads (5), Views-QueueTab (3), Backend-State (2), Backend-Playback (1), Backend-Tracker (1), Core-SongState (1), Core-Tracker (1).
 
 ## Files
 
 - `Core/Downloads/AlbumDownloadSummary.swift`: AlbumDownloadPhase, AlbumDownloadSummary, AlbumDownloadTap, DownloadedVideos, TrackDownloadStatus
 - `Core/Downloads/DownloadBatchSnapshot.swift`: DownloadBatchSnapshot
 - `Core/Downloads/DownloadJobSnapshot.swift`: DownloadFailure, DownloadJobRows, DownloadJobRows.Row, DownloadJobSnapshot, DownloadJobSnapshot.Failure
+- `Core/Downloads/DownloadLanes.swift`: DownloadLanes, DownloadLanes.Link
 - `Core/Downloads/DownloadNames.swift`: DownloadNames
 - `Core/Downloads/DownloadPlan.swift`: DownloadPlan, DownloadResume
 - `Core/Downloads/DownloadReuse.swift`: DownloadReuse
@@ -121,6 +122,27 @@ Uses: DownloadFailure, DownloadJobRows
 - `var kind: DownloadFailure` (Core/Downloads/DownloadJobSnapshot.swift:19)
 - `var words: String` (Core/Downloads/DownloadJobSnapshot.swift:20)
 
+### DownloadLanes (enum)
+
+Declared: `Core/Downloads/DownloadLanes.swift:3`
+
+Used by 2 files: `Backend/Library/DownloadHostGate.swift` 2, `Backend/Library/OfflineDownloadManager.swift` 5
+
+- `static func link(metered: Bool?, lowData: Bool?) -> Link` (Core/Downloads/DownloadLanes.swift:6)
+- `static func slots(_ link: Link) -> Int` (Core/Downloads/DownloadLanes.swift:15)
+- `static func ahead(slots: Int) -> Int` (Core/Downloads/DownloadLanes.swift:19)
+- `static func perHost(_ link: Link) -> Int` (Core/Downloads/DownloadLanes.swift:23)
+- `static func hostKey(_ url: URL?) -> String?` (Core/Downloads/DownloadLanes.swift:27)
+- `static func mayEnter(_ host: String?, busy: [String: Int], limit: Int) -> Bool` (Core/Downloads/DownloadLanes.swift:34)
+
+### DownloadLanes.Link (enum)
+
+Declared: `Core/Downloads/DownloadLanes.swift:4`
+
+Used by: not traced (another type has the same name).
+
+Cases: wifi, cellular, lowData, unknown
+
 ### DownloadNames (enum)
 
 Declared: `Core/Downloads/DownloadNames.swift:3`
@@ -206,7 +228,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - DownloadBatchSnapshot: `Core/Downloads/DownloadBatchSnapshot.swift:7`
 - DuplicateFinder: `Core/Duplicates/DuplicateFinder.swift:21`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:541`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:547`
 
 ### failure (5 types)
 
@@ -230,7 +252,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### isDownloading (2 types)
 
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:684`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:690`
 - TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:17`
 
 ### kind (23 types)
@@ -258,6 +280,21 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionOrigin: `Core/History/ListeningSession.swift:6`
 - StatsGraphView: `Views/Stats/StatsGraph.swift:9`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:74`
+
+### link (12 types)
+
+- BackroomCodeCard: `Views/Social/SocialProfileCode.swift:31`
+- BackroomCodeSheetBody: `Views/Social/SocialProfileCode.swift:98`
+- CommentsService: `Backend/Comments/CommentsService.swift:34`
+- DownloadLanes: `Core/Downloads/DownloadLanes.swift:6`
+- LegalDoc: `Views/Settings/LegalView.swift:18`
+- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:151`
+- SheetSpike: `Debug/LaunchHooks.swift:400`
+- SocialLinkBar: `Views/Social/SocialProfileCode.swift:182`
+- SocialProfileCodeCard: `Views/Social/SocialProfileCode.swift:71`
+- SongCodeCard: `Views/Social/SongShareSheet.swift:217`
+- SongComments: `Views/NowPlaying/SongComments.swift:378`
+- WikipediaText: `Core/Search/DescriptionSource.swift:7`
 
 ### make (6 types)
 
@@ -340,6 +377,13 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - DownloadPlan: `Core/Downloads/DownloadPlan.swift:25`
 - ModuleHosts: `Core/Modules/ModuleHosts.swift:88`
+
+### slots (4 types)
+
+- AlbumDockFlight: `Views/Album/AlbumRowDownloads.swift:150`
+- DownloadLanes: `Core/Downloads/DownloadLanes.swift:15`
+- ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:60`
+- SlidingTopBarButtons: `Views/Shared/SwipePager.swift:482`
 
 ### songCount (3 types)
 

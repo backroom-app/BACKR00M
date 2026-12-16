@@ -4,7 +4,7 @@ Folder `Backroom/Core/Shared`: 29 files, 74 types, 766 members (not private). Wr
 
 Uses types from: Core-Library (1).
 
-Its types are used from: Views-Album (74), Views-NowPlaying (63), Views-Shared (62), Views-Social (45), Views-Library (38), Views-Settings (36), Views-Artist (29), Views-Search (29), Views-History (24), Views-Onboarding (15), Views-Stats (13), Backend-Artwork (11), Views-Lyrics (11), Views-Trackers (11), Views-Create (9), Views-QueueTab (8), Backend-History (6), Backend-Library (5), Backend-Search (5), Core-Library (5), Backend-Store (4), Backend-Create (3), Core-History (3), Core-NowPlaying (3), Backend-LastFM (2), Backend-Lyrics (2), Backend-Models (2), Backend-Modules (2), Backend-Playback (2), Core-Create (2), Core-Import (2), Core-Models (2), Debug (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-Import (1), Backend-SavedData (1), Backend-Support (1), Core-Album (1), Core-Artwork (1), Core-Downloads (1), Core-Playback (1), Core-Tracker (1), Views-MCUIHost (1), Vitrine (1).
+Its types are used from: Views-Album (74), Views-NowPlaying (63), Views-Shared (62), Views-Social (45), Views-Library (38), Views-Settings (35), Views-Search (28), Views-Artist (26), Views-History (24), Views-Onboarding (15), Views-Stats (13), Backend-Artwork (11), Views-Lyrics (11), Views-Trackers (11), Views-Create (9), Views-QueueTab (8), Backend-History (6), Backend-Library (5), Backend-Search (5), Core-Library (5), Backend-Store (4), Backend-Create (3), Core-History (3), Core-NowPlaying (3), Backend-LastFM (2), Backend-Lyrics (2), Backend-Models (2), Backend-Modules (2), Backend-Playback (2), Core-Create (2), Core-Import (2), Core-Models (2), Debug (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-Import (1), Backend-SavedData (1), Backend-Support (1), Core-Album (1), Core-Artwork (1), Core-Downloads (1), Core-Playback (1), Core-Tracker (1), Views-MCUIHost (1), Vitrine (1).
 
 ## Files
 
@@ -249,7 +249,7 @@ Declared: `Core/Shared/ClipHold.swift:3`
 
 Used by 1 files: `Views/Album/AlbumActionRow.swift` 1
 
-Uses: ClipRelease, ClipRelease.Link
+Uses: ClipRelease
 
 - `init(clips: ReferenceWritableKeyPath<View, Bool>, parent: (View) -> View?, isCell: (View) -> Bool)` (Core/Shared/ClipHold.swift:14)
 - `mutating func unclip(from start: View?) -> [View]` (Core/Shared/ClipHold.swift:20)
@@ -273,7 +273,7 @@ Used by 1 files: `Core/Shared/ClipHold.swift` 3
 
 Declared: `Core/Shared/ClipRelease.swift:4`
 
-Used by 6 files: `Core/Shared/ClipHold.swift` 1, `Views/Artist/AppleSeeAllViews.swift` 1, `Views/Artist/OnlineArtistView+Albums.swift` 1, `Views/Artist/OnlineArtistView+TopSongs.swift` 1, `Views/Search/SearchView+Rows.swift` 1, `Views/Settings/BackendSettingsView.swift` 1
+Used by: not traced (another type has the same name).
 
 - `let id: ID` (Core/Shared/ClipRelease.swift:5)
 - `let clips: Bool` (Core/Shared/ClipRelease.swift:6)
