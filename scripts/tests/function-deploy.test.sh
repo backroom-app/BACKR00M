@@ -1,7 +1,7 @@
 #!/bin/zsh
 cd "${0:A:h}/../.." || exit 1
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
-open=(apple-notifications sign-play stripe-webhook send-push purge-removed)
+open=(apple-notifications sign-play stripe-webhook send-push purge-removed scrobble)
 fail=0
 
 problems() {

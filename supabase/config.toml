@@ -29,3 +29,6 @@ verify_jwt = false
 
 [functions.purge-removed]
 verify_jwt = false
+
+[functions.scrobble]
+verify_jwt = false
