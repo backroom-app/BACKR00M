@@ -691,7 +691,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### limits (2 types)
 
-- RoadPacks: `Backend/History/RoadPacks.swift:63`
+- RoadPacks: `Backend/History/RoadPacks.swift:66`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:8`
 
 ### link (13 types)
@@ -810,6 +810,11 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - NoteMorph: `Core/Shared/NoteMorph.swift:12`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:9`
+
+### stale (2 types)
+
+- RoadManifest: `Core/History/RoadPack.swift:75`
+- ScreenPictureBook: `Debug/ScreenPictureBook.swift:77`
 
 ### stamp (7 types)
 

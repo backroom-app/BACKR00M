@@ -2581,12 +2581,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - RevisionHeader: `Core/History/HistoryModels.swift:63`
 - SessionHeader: `Core/History/ListeningSession.swift:54`
 
-### path (10 types)
+### path (11 types)
 
 - AvatarImage: `Views/Shared/AvatarImage.swift:4`
 - GlassRimRing: `Views/Shared/ArtworkView.swift:159`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:13`
 - PictureCardShape: `Views/Shared/ArtworkView.swift:38`
+- RoadPack: `Core/History/RoadPack.swift:16`
 - SidesOnlyClip: `Views/Shared/SwipePager.swift:315`
 - SongCommentTail: `Views/NowPlaying/SongCommentsViews.swift:71`
 - SongKey.Place: `Core/Library/SongKey.swift:37`
@@ -2674,7 +2675,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:76`
 - PopupTransitionProgress: `Views/NowPlaying/PopupTransition.swift:59`
 - ProgressBarView: `Views/NowPlaying/NowPlayingProgressBars.swift:12`
-- RoadPacks: `Backend/History/RoadPacks.swift:41`
+- RoadPacks: `Backend/History/RoadPacks.swift:43`
 - RowDownloadRing: `Views/Album/AlbumActionMenu.swift:135`
 
 ### recap (5 types)
@@ -2756,11 +2757,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SavedFile: `Backend/SavedData/SavedFile.swift:94`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:145`
 
-### scale (3 types)
+### scale (4 types)
 
 - Dissolve.Look: `Core/Shared/Dissolve.swift:6`
 - PageCard: `Views/Shared/SwipePager.swift:285`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:43`
+- RoadPack: `Core/History/RoadPack.swift:12`
 
 ### send (8 types)
 

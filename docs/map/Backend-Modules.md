@@ -429,7 +429,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SilenceScans.Saved: `Backend/AudioFiles/SilenceScans.swift:8`
 - SilenceTrimmer.TrimResult: `Backend/AudioFiles/SilenceTrimmer.swift:14`
 
-### errorDescription (12 types)
+### errorDescription (13 types)
 
 - CreateService.APIError: `Backend/Create/CreateService.swift:43`
 - FramedAudioCut.Unreadable: `Core/AudioFiles/FramedAudioCut.swift:6`
@@ -439,6 +439,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackCoordinator.PlaybackError: `Backend/Playback/PlaybackCoordinator.swift:17`
 - PlaybackResolver.ResolveError: `Backend/Search/PlaybackResolver.swift:44`
 - PreviewRefused: `Core/Playback/PlayedSource.swift:51`
+- RoadPackFailure: `Core/History/RoadPack.swift:6`
 - SearchError: `Backend/Search/SearchProvider.swift:176`
 - SilenceTrimmer.TrimError: `Backend/AudioFiles/SilenceTrimmer.swift:240`
 - SourceBlock.Blocked: `Core/Playback/SourceBlock.swift:13`
@@ -738,7 +739,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - VersionedMemo: `Core/Library/VersionedMemo.swift:8`
 - Work: `Backend/Work/Work.swift:114`
 
-### version (17 types)
+### version (18 types)
 
 - CoverColors: `Backend/Library/CoverColors.swift:14`
 - DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:59`
@@ -750,7 +751,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:15`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:37`
 - PlaylistHistoryModel: `Core/History/PlaylistHistoryModel.swift:43`
-- RoadPacks: `Backend/History/RoadPacks.swift:44`
+- RoadPack: `Core/History/RoadPack.swift:11`
+- RoadPacks: `Backend/History/RoadPacks.swift:46`
 - ScanDiff.Row: `Core/Library/ScanDiff.swift:6`
 - SongComment: `Views/NowPlaying/SongComments.swift:11`
 - SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:478`

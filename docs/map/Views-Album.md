@@ -2228,12 +2228,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - Covers: `Backend/Artwork/Covers.swift:241`
 - ImageStore: `Backend/Artwork/ImageStore.swift:350`
 
-### path (10 types)
+### path (11 types)
 
 - AvatarImage: `Views/Shared/AvatarImage.swift:4`
 - GlassRimRing: `Views/Shared/ArtworkView.swift:159`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:13`
 - PictureCardShape: `Views/Shared/ArtworkView.swift:38`
+- RoadPack: `Core/History/RoadPack.swift:16`
 - SidesOnlyClip: `Views/Shared/SwipePager.swift:315`
 - SongCommentTail: `Views/NowPlaying/SongCommentsViews.swift:71`
 - SongKey.Place: `Core/Library/SongKey.swift:37`
@@ -2305,7 +2306,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:76`
 - PopupTransitionProgress: `Views/NowPlaying/PopupTransition.swift:59`
 - ProgressBarView: `Views/NowPlaying/NowPlayingProgressBars.swift:12`
-- RoadPacks: `Backend/History/RoadPacks.swift:41`
+- RoadPacks: `Backend/History/RoadPacks.swift:43`
 - RowDownloadRing: `Views/Album/AlbumActionMenu.swift:135`
 
 ### push (2 types)

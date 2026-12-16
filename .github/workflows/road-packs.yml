@@ -1,0 +1,87 @@
+name: Road packs
+
+on:
+  schedule:
+    - cron: '17 4 3 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: road-packs
+  cancel-in-progress: false
+
+jobs:
+  regions:
+    runs-on: ubuntu-24.04
+    outputs:
+      list: ${{ steps.list.outputs.list }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        run: echo "list=$(jq -c '[.regions[] | {name, geofabrik}]' scripts/roads/regions.json)" >> "$GITHUB_OUTPUT"
+
+  extract:
+    needs: regions
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: true
+      max-parallel: 4
+      matrix:
+        region: ${{ fromJSON(needs.regions.outputs.list) }}
+    steps:
+      - run: sudo apt-get update -q && sudo apt-get install -y -q osmium-tool
+      - name: Download ${{ matrix.region.name }} from Geofabrik
+        run: curl -fsSL --retry 3 -A "Backroom road packs (+https://joinbackroom.app)" -o region.osm.pbf "https://download.geofabrik.de/${{ matrix.region.geofabrik }}-latest.osm.pbf"
+      - name: Keep highways with a maxspeed
+        run: |
+          osmium tags-filter region.osm.pbf w/maxspeed -o limited.osm.pbf
+          osmium tags-filter limited.osm.pbf w/highway -o roads.osm.pbf
+          osmium export roads.osm.pbf -f geojsonseq --add-unique-id=type_id --geometry-types=linestring -o roads.geojsonseq
+          gzip -9 roads.geojsonseq
+      - uses: actions/upload-artifact@v4
+        with:
+          name: roads-${{ matrix.region.name }}
+          path: roads.geojsonseq.gz
+          retention-days: 3
+
+  pack:
+    needs: extract
+    runs-on: ubuntu-24.04
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: roads-*
+          path: extracts
+      - name: Cut into tiles
+        run: |
+          find extracts -name '*.gz' -exec gunzip {} +
+          python3 scripts/roads/tile.py --out packs --regions scripts/roads/regions.json --built "$(date -u +%Y-%m-%d)" $(find extracts -name '*.geojsonseq' | sort)
+          du -sh packs
+      - name: Upload changed tiles to R2
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice::No CLOUDFLARE_API_TOKEN secret or CLOUDFLARE_ACCOUNT_ID variable yet: packs built, nothing uploaded."
+            exit 0
+          fi
+          curl -fsS -o old-manifest.json "https://roads.joinbackroom.app/v1/manifest.json" || echo '{"tiles":{}}' > old-manifest.json
+          python3 - <<'PY' > changed.txt
+          import json
+          old = json.load(open("old-manifest.json")).get("tiles", {})
+          new = json.load(open("packs/v1/manifest.json"))["tiles"]
+          for name, hash in sorted(new.items()):
+              if hash and old.get(name) != hash:
+                  print(name)
+          PY
+          echo "$(wc -l < changed.txt) tiles changed"
+          while read -r name; do
+            gzip -9 -n -c "packs/v1/$name.json" > "packs/v1/$name.json.gz"
+            echo "$name"
+          done < changed.txt | xargs -P 8 -I{} npx --yes wrangler@4 r2 object put "backroom-roads/v1/{}.json" --file "packs/v1/{}.json.gz" --content-type application/json --content-encoding gzip --cache-control "public, max-age=86400" --remote
+          gzip -9 -n -c packs/v1/manifest.json > packs/v1/manifest.json.gz
+          npx --yes wrangler@4 r2 object put backroom-roads/v1/manifest.json --file packs/v1/manifest.json.gz --content-type application/json --content-encoding gzip --cache-control "public, max-age=3600" --remote

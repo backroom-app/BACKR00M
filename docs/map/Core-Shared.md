@@ -1603,6 +1603,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - Design.List: `Core/Shared/Design.swift:15`
 - Picture: `Core/Shared/Picture.swift:56`
 
+### built (2 types)
+
+- PagerPages: `Core/Shared/PagerPages.swift:8`
+- RoadManifest: `Core/History/RoadPack.swift:55`
+
 ### caption (6 types)
 
 - BackroomCodeCard: `Views/Social/SocialProfileCode.swift:33`
@@ -2074,11 +2079,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumLightLayout: `Views/Album/AlbumLight.swift:8`
 - Design.Album: `Core/Shared/Design.swift:147`
 
-### scale (3 types)
+### scale (4 types)
 
 - Dissolve.Look: `Core/Shared/Dissolve.swift:6`
 - PageCard: `Views/Shared/SwipePager.swift:285`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:43`
+- RoadPack: `Core/History/RoadPack.swift:12`
 
 ### set (11 types)
 
