@@ -77,7 +77,7 @@ enum AlbumFactsStore {
     }
 
     private static func isCatalog(_ item: MediaItem) -> Bool {
-        if case .catalogTrack = item.source { return true }
+        if case .catalogTrack = item.source { return !PlayArt.ownsArt(item) }
         return false
     }
 

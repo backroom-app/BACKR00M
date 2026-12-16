@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/History`: 14 files, 25 types, 178 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-History (70), Backend-SavedData (10), Backend-Library (6), Backend-Work (6), Core-Shared (6), Core-Stats (6), Core-Library (4), Backend-Playback (3), Backend-Settings (3), Backend-Store (3), Backend-State (2), Core-Models (2), Backend-Artwork (1), Core-Search (1), Views-Shared (1).
+Uses types from: Core-History (72), Backend-SavedData (10), Backend-Library (6), Backend-Work (6), Core-Shared (6), Core-Stats (6), Core-Library (4), Backend-Playback (3), Backend-Settings (3), Backend-Store (3), Core-Models (3), Backend-State (2), Backend-Artwork (1), Core-Search (1), Views-Shared (1).
 
 Its types are used from: Views-History (21), Backend-Playback (3), Views-Settings (3), Views-Social (2), Views-Stats (2), Backend-Library (1), Backend-Modules (1), Backend-State (1), Views-NowPlaying (1).
 
@@ -376,10 +376,10 @@ Declared: `Backend/History/StatsDaily.swift:3`
 
 Used by 1 files: `Backend/History/PlayHistory.swift` 1
 
-Uses: PlayHistoryEntry, StatsDay, StatsRanked, StatsWindow
+Uses: MediaItem, PlayArt, PlayArt.Cover, PlayHistoryEntry, StatsDay, StatsRanked, StatsWindow
 
 - `static let maxBars` (Backend/History/StatsDaily.swift:4)
-- `static func days(entries: [PlayHistoryEntry], window: StatsWindow, now: Date = Date()) -> [StatsDay]` (Backend/History/StatsDaily.swift:20)
+- `static func days(entries: [PlayHistoryEntry], window: StatsWindow, now: Date = Date()) -> [StatsDay]` (Backend/History/StatsDaily.swift:22)
 
 ### TrailRecorder (class)
 
@@ -446,13 +446,14 @@ Extended in: `Backend/History/HistoryStore.swift:591`
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### add (8 types)
+### add (9 types)
 
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:82`
 - ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:62`
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:38`
 - CacheBook: `Backend/Support/WorkActivity.swift:228`
 - CommentOutbox: `Core/Comments/CommentWire.swift:253`
+- PlayArt.Cover: `Core/History/PlayArt.swift:26`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:50`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:64`
 - TrailStore: `Backend/History/TrailStore.swift:27`
@@ -498,7 +499,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsDay: `Core/Stats/PlayStats.swift:104`
 - SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:18`
 - UpNextRow: `Views/NowPlaying/UpNextList.swift:228`
-- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:30`
+- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:31`
 
 ### at (21 types)
 
@@ -586,7 +587,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MapDays: `Core/History/MapDays.swift:34`
 - PlayStats: `Core/Stats/PlayStats.swift:115`
 - SocialRecap: `Views/Social/SocialSample.swift:93`
-- StatsDaily: `Backend/History/StatsDaily.swift:20`
+- StatsDaily: `Backend/History/StatsDaily.swift:22`
 - StatsGraphView: `Views/Stats/StatsGraph.swift:8`
 
 ### download (6 types)

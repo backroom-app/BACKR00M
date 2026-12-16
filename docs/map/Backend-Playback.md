@@ -954,7 +954,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:29`, `Core/Downloads/AlbumDownloadSummary.swift:34`
 - TrailColor: `Core/History/TrailColor.swift:14`
 - WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:13`
-- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:33`
+- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:34`
 
 ### overlaps (2 types)
 
@@ -1017,8 +1017,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialRecapTrack: `Views/Social/SocialSample.swift:78`
 - StatsRanked: `Core/Stats/PlayStats.swift:95`
 - WeeklyRecapData.Album: `Core/Stats/WeeklyRecapData.swift:8`
-- WeeklyRecapData.Artist: `Core/Stats/WeeklyRecapData.swift:19`
-- WeeklyRecapData.Track: `Core/Stats/WeeklyRecapData.swift:14`
+- WeeklyRecapData.Artist: `Core/Stats/WeeklyRecapData.swift:20`
+- WeeklyRecapData.Track: `Core/Stats/WeeklyRecapData.swift:15`
 
 ### prepare (7 types)
 

@@ -756,3 +756,8 @@ Backroom/Core/Import/WebSignIn.swift	if host == "accounts.google.com" { return .
 Backroom/Core/Import/WebSignIn.swift	if host == "facebook.com" || host.hasSuffix(".facebook.com") { return .facebook }	if host == "facebook.com" { return .facebook }	WebSignInTests	spotify sign-in: m.facebook.com sign-in leaves a dead page
 Backroom/Core/Import/WebSignIn.swift	return !cancelled && !handedToDownload	return !cancelled	WebSignInTests	spotify sign-in: a file handed to the download shows as a failed page
 Backroom/Core/Import/LibraryImportFile.swift	case .spotify: URL(string: "https://exportify.app")!	case .spotify: URL(string: "https://open.spotify.com")!	WebSignInTests	rule: Import from Spotify signs in through Exportify (owner, Dec 16: open.spotify.com never came back)
+Backroom/Core/History/PlayArt.swift	item.isTrackerStream	false	TrackerPlayArtTests	owner: a tracker play keeps its own art, not the released album's
+Backroom/Core/History/PlayArt.swift	return "\u{1F}" + (item.artworkURL?.absoluteString ?? "")	return ""	TrackerPlayArtTests	owner: a tracker play is its own Stats and Recap row
+Backroom/Core/History/PlayArt.swift	guard item == nil || (fromRelease && !released) else { return }	guard item == nil else { return }	TrackerPlayArtTests	an album with a released play shows the released cover
+Backroom/Core/History/MapDays.swift	let albumKey = group(play.item, by: .album).key + PlayArt.apart(play.item)	let albumKey = group(play.item, by: .album).key	TrackerPlayArtTests	owner: a map pin of tracker plays shows the tracker art
+Backroom/Core/History/PlayArt.swift	guard let item, !ownsArt(item) else { return nil }	guard let item else { return nil }	TrackerPlayArtTests	owner: no released moving cover over a tracker play

@@ -136,7 +136,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialSign: `Views/Social/SocialSample.swift:89`
 - SongCommentMatchPicker: `Views/NowPlaying/SongCommentsViews.swift:231`
 - StatsRow: `Views/Shared/StatsLook.swift:66`
-- WeeklyRecapData.Sign: `Core/Stats/WeeklyRecapData.swift:25`
+- WeeklyRecapData.Sign: `Core/Stats/WeeklyRecapData.swift:26`
 
 ### inSheet (2 types)
 

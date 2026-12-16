@@ -7,6 +7,7 @@ struct WeeklyRecapData: Sendable, Equatable {
         let artworkURL: URL?
         let plays: Int
         let seconds: TimeInterval
+        var ownArt = false
     }
 
     struct Track: Sendable, Equatable {
@@ -77,13 +78,14 @@ struct WeeklyRecapData: Sendable, Equatable {
         }
         guard let top = ranked.first else { return nil }
         let item = top.latest.item
-        let cover = plays.last { $0.item.albumTitle == item.albumTitle && $0.item.artworkURL != nil }?.item.artworkURL
-        return Album(title: item.albumTitle ?? "", artist: item.coverArtist, artworkURL: cover ?? item.artworkURL,
-                     plays: top.plays, seconds: top.seconds)
+        var cover = PlayArt.Cover()
+        for play in plays.reversed() where play.item.albumTitle == item.albumTitle { cover.add(play.item) }
+        return Album(title: item.albumTitle ?? "", artist: item.coverArtist, artworkURL: cover.url ?? item.artworkURL,
+                     plays: top.plays, seconds: top.seconds, ownArt: PlayArt.ownsArt(cover.item ?? item))
     }
 
     private static func topTracks(_ plays: [PlayHistoryEntry]) -> [Track] {
-        tally(plays) { key($0.item.title) + "\n" + key($0.item.artistName) }
+        tally(plays) { key($0.item.title) + "\n" + key($0.item.artistName) + PlayArt.apart($0.item) }
             .prefix(trackCount)
             .map { Track(item: $0.latest.item, plays: $0.plays) }
     }

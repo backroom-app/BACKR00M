@@ -58,7 +58,7 @@ enum MapDays {
         }) else { return nil }
         var items: [String: (item: MediaItem, seconds: TimeInterval, first: Date)] = [:]
         for play in ordered where group(play.item, by: colorBy).key == best.key {
-            let albumKey = group(play.item, by: .album).key
+            let albumKey = group(play.item, by: .album).key + PlayArt.apart(play.item)
             let found = items[albumKey] ?? (play.item, 0, play.playedAt)
             items[albumKey] = (found.item, found.seconds + (play.secondsListened ?? play.item.duration ?? 0), found.first)
         }

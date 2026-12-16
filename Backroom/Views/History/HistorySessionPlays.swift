@@ -108,9 +108,9 @@ struct HistorySessionPlays<Row: View>: View {
                 }
             } label: {
                 HStack(spacing: Design.Space.l) {
-                    let cover = PlaySessions.cover(session.plays) { play in play.item.albumTitle.map { $0 + "\n" + play.item.artistName } }?.item
+                    let cover = PlaySessions.cover(session.plays) { play in play.item.albumTitle.map { $0 + "\n" + play.item.artistName + PlayArt.apart(play.item) } }?.item
                     ArtworkView(url: cover?.artworkURL, size: Design.Stats.sessionArt)
-                        .animatedCover(album: mod.animatedCovers ? cover?.albumTitle : nil, artist: cover?.coverArtist,
+                        .animatedCover(album: mod.animatedCovers ? PlayArt.motionAlbum(cover) : nil, artist: cover?.coverArtist,
                                        side: Design.Stats.sessionArt)
                     VStack(alignment: .leading, spacing: Design.Space.xxs) {
                         Text(isNow ? "Listening Now" : listing?.titles[session.id] ?? "")

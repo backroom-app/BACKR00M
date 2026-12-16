@@ -10,7 +10,7 @@ struct HistorySongRow: View {
     var body: some View {
         HStack(spacing: PictureCardLook.historyRow.spacing) {
             ArtworkView(url: available ? item?.artworkURL : nil, size: PictureCardLook.historyRow.side, fit: .card)
-                .animatedCover(album: available && mod.animatedCovers ? item?.albumTitle : nil, artist: item?.coverArtist,
+                .animatedCover(album: available && mod.animatedCovers ? PlayArt.motionAlbum(item) : nil, artist: item?.coverArtist,
                                side: PictureCardLook.historyRow.side, fit: .card)
             VStack(alignment: .leading, spacing: PictureCardLook.historyRow.textGap) {
                 Text(item?.displayTitle ?? fallbackTitle)

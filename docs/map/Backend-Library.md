@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Library`: 16 files, 35 types, 341 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Library (33), Backend-SavedData (14), Backend-State (12), Backend-Work (11), Backend-Artwork (8), Core-Downloads (8), Core-Models (8), Core-Stats (7), Backend-Albums (6), Backend-Downloads (6), Backend-Playback (5), Core-Albums (5), Core-Shared (5), Backend-Settings (4), Core-Search (4), Debug (4), Backend-Store (3), Backend-Support (3), Views-Shared (3), Backend-Modules (2), Core-History (2), App (1), Backend-Clean (1), Backend-Duplicates (1), Backend-History (1), Backend-Lyrics (1), Backend-Search (1), Core-AudioFiles (1), Core-Tracker (1), Views-Settings (1), Views-Trackers (1).
+Uses types from: Core-Library (33), Backend-SavedData (14), Backend-State (12), Backend-Work (11), Backend-Artwork (8), Core-Downloads (8), Core-Models (8), Core-Stats (7), Backend-Albums (6), Backend-Downloads (6), Backend-Playback (5), Core-Albums (5), Core-Shared (5), Backend-Settings (4), Core-History (4), Core-Search (4), Debug (4), Backend-Store (3), Backend-Support (3), Views-Shared (3), Backend-Modules (2), App (1), Backend-Clean (1), Backend-Duplicates (1), Backend-History (1), Backend-Lyrics (1), Backend-Search (1), Core-AudioFiles (1), Core-Tracker (1), Views-Settings (1), Views-Trackers (1).
 
 Its types are used from: Backend-State (27), Views-Album (18), Backend-Artwork (8), Backend-Downloads (8), Views-Library (7), Backend-History (6), Backend-Albums (4), Backend-Search (4), Backend-Support (4), Backend-Playback (3), Debug (3), Views-NowPlaying (3), Views-Settings (3), Backend-Clean (2), Backend-Create (2), Backend-SavedData (2), Views-Artist (2), Views-QueueTab (2), Views-Search (2), App (1), Backend-Duplicates (1), Backend-Lyrics (1), Backend-Models (1), Backend-Store (1), Views-History (1), Views-Social (1), Views-Stats (1).
 
@@ -597,7 +597,7 @@ Declared: `Backend/Library/PlayHistoryStore.swift:9`
 
 Used by 4 files: `Backend/Create/CreateService.swift` 2, `Backend/History/PlayHistory.swift` 3, `Backend/Playback/PlaybackCoordinator.swift` 1, `Views/Social/SocialProfile.swift` 1
 
-Uses: AlbumStats, ArtistStats, Covers, DatabaseStore, FileDefaults, MediaItem, PlayHistoryEntry, PlayHistoryList, PlayedStats, SavedFile, SongLength, SongStats, StatsSortMetric, StatsSummary, StatsWindow, Work
+Uses: AlbumStats, ArtistStats, Covers, DatabaseStore, FileDefaults, MediaItem, PlayArt, PlayArt.Cover, PlayHistoryEntry, PlayHistoryList, PlayedStats, SavedFile, SongLength, SongStats, StatsSortMetric, StatsSummary, StatsWindow, Work
 
 - `static let shared` (Backend/Library/PlayHistoryStore.swift:10)
 - `private(set) var entries: [PlayHistoryEntry]` (Backend/Library/PlayHistoryStore.swift:12)
@@ -612,7 +612,7 @@ Uses: AlbumStats, ArtistStats, Covers, DatabaseStore, FileDefaults, MediaItem, P
 - `func record(_ item: MediaItem, at date: Date = Date(), secondsListened: TimeInterval? = nil, completed: Bool? = nil, counted: Bool? = nil)` (Backend/Library/PlayHistoryStore.swift:95)
 - `func clear()` (Backend/Library/PlayHistoryStore.swift:106)
 - `func removeEntries(where isRemoved: (PlayHistoryEntry) -> Bool)` (Backend/Library/PlayHistoryStore.swift:114)
-- `nonisolated static func tally(entries: [PlayHistoryEntry], window: StatsWindow, sortBy metric: StatsSortMetric, now: Date = Date()) -> StatsSummary` (Backend/Library/PlayHistoryStore.swift:140)
+- `nonisolated static func tally(entries: [PlayHistoryEntry], window: StatsWindow, sortBy metric: StatsSortMetric, now: Date = Date()) -> StatsSummary` (Backend/Library/PlayHistoryStore.swift:141)
 
 ### PlayHistoryStore.Landing (class)
 
@@ -620,7 +620,7 @@ Declared: `Backend/Library/PlayHistoryStore.swift:26`
 
 Used by: no other file.
 
-Uses: AlbumStats, ArtistStats, Covers, DatabaseStore, FileDefaults, MediaItem, PlayHistoryEntry, PlayHistoryList, PlayedStats, SavedFile, SongLength, SongStats, StatsSortMetric, StatsSummary, StatsWindow, Work
+Uses: AlbumStats, ArtistStats, Covers, DatabaseStore, FileDefaults, MediaItem, PlayArt, PlayArt.Cover, PlayHistoryEntry, PlayHistoryList, PlayedStats, SavedFile, SongLength, SongStats, StatsSortMetric, StatsSummary, StatsWindow, Work
 
 - `fileprivate(set) var isDone` (Backend/Library/PlayHistoryStore.swift:27)
 
@@ -728,13 +728,14 @@ Extended in: `Backend/Library/PlayHistoryStore.swift:4`
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### add (8 types)
+### add (9 types)
 
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:82`
 - ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:62`
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:38`
 - CacheBook: `Backend/Support/WorkActivity.swift:228`
 - CommentOutbox: `Core/Comments/CommentWire.swift:253`
+- PlayArt.Cover: `Core/History/PlayArt.swift:26`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:50`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:64`
 - TrailStore: `Backend/History/TrailStore.swift:27`
@@ -1085,7 +1086,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryState: `Backend/State/LibraryState.swift:784`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:138`
 
-### item (22 types)
+### item (23 types)
 
 - AlbumPageDestination: `Views/Album/AlbumPageLink.swift:55`
 - ArtistReleaseList.Entry: `Core/Artist/ArtistReleaseList.swift:7`
@@ -1097,6 +1098,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
 - MapTop: `Core/History/MapDays.swift:9`
 - OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:524`
+- PlayArt.Cover: `Core/History/PlayArt.swift:19`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:120`
 - SocialSentSongCard: `Views/Social/SongShareSheet.swift:263`
@@ -1108,7 +1110,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Toast: `Views/Shared/Toast.swift:26`
 - TrackerSongs: `Views/Trackers/TrackerSongs.swift:10`
 - UpNextRow: `Views/NowPlaying/UpNextList.swift:227`
-- WeeklyRecapData.Track: `Core/Stats/WeeklyRecapData.swift:13`
+- WeeklyRecapData.Track: `Core/Stats/WeeklyRecapData.swift:14`
 
 ### items (21 types)
 
@@ -1248,8 +1250,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialRecapTrack: `Views/Social/SocialSample.swift:78`
 - StatsRanked: `Core/Stats/PlayStats.swift:95`
 - WeeklyRecapData.Album: `Core/Stats/WeeklyRecapData.swift:8`
-- WeeklyRecapData.Artist: `Core/Stats/WeeklyRecapData.swift:19`
-- WeeklyRecapData.Track: `Core/Stats/WeeklyRecapData.swift:14`
+- WeeklyRecapData.Artist: `Core/Stats/WeeklyRecapData.swift:20`
+- WeeklyRecapData.Track: `Core/Stats/WeeklyRecapData.swift:15`
 
 ### progress (12 types)
 
@@ -1582,7 +1584,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialRecapArtist: `Views/Social/SocialSample.swift:83`
 - SocialRecapTracks: `Views/Social/SocialRecapReveal.swift:136`
 - SpotifyLibrary: `Core/Import/WebSession/SpotifyLibrary.swift:41`
-- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:29`
+- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:30`
 
 ### value (17 types)
 

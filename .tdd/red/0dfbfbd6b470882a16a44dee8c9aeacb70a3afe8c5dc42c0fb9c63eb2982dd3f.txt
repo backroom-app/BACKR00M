@@ -1,0 +1,6 @@
+test: scripts/tests/tracker-art-kept.test.sh
+time: 2026-12-16T06:23:06Z
+tree: 9a91a4f9fd27abc030d8006003b178869b1dfce2
+exit: 1
+failure:
+FAIL: AlbumFactsStore.isCatalog counts tracker songs as Apple catalog songs, so a tracker song in an era named like a released album plays and is saved with the released cover (exclude them with PlayArt.ownsArt)

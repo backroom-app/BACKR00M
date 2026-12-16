@@ -1,10 +1,10 @@
 # Core-History
 
-Folder `Backroom/Core/History`: 22 files, 79 types, 376 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/History`: 23 files, 81 types, 383 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (3), Core-Library (2), Core-Models (2).
+Uses types from: Core-Models (3), Core-Shared (3), Core-Library (2).
 
-Its types are used from: Backend-History (70), Views-History (50), Backend-State (3), Backend-Library (2), Backend-Settings (2), Views-Settings (2), Views-Social (2), Backend-Modules (1), Core-Library (1), Views-Shared (1).
+Its types are used from: Backend-History (72), Views-History (52), Backend-Library (4), Backend-State (3), Backend-Settings (2), Core-Stats (2), Views-Settings (2), Views-Social (2), Backend-Modules (1), Backend-Search (1), Core-Library (1), Views-Shared (1), Views-Stats (1).
 
 ## Files
 
@@ -21,6 +21,7 @@ Its types are used from: Backend-History (70), Views-History (50), Backend-State
 - `Core/History/OperationText.swift`: OperationText
 - `Core/History/PlaceLookup.swift`: PlaceLookup
 - `Core/History/PlaceNames.swift`: PlaceNames
+- `Core/History/PlayArt.swift`: PlayArt, PlayArt.Cover
 - `Core/History/PlaySessions.swift`: PlaySession, PlaySessions, PlaySessions.Key, PlaySessions.Listing, PlaySessions.Order, SessionFolds
 - `Core/History/PlaylistHistoryChange.swift`: PlaylistHistoryChange
 - `Core/History/PlaylistHistoryModel.swift`: PlaylistHistoryModel, PlaylistHistoryModel.Comparison, PlaylistHistoryModel.VersionLine
@@ -278,7 +279,7 @@ Declared: `Core/History/MapDays.swift:3`
 
 Used by 4 files: `Backend/History/PlayHistory.swift` 1, `Backend/Settings/ModSettings.swift` 2, `Views/History/HistoryMapView.swift` 1, `Views/Settings/BackendSettingsView.swift` 2
 
-Uses: MapDay, MapDays, MapTop, MediaItem, PlayHistoryEntry, TrailPoint
+Uses: MapDay, MapDays, MapTop, MediaItem, PlayArt, PlayHistoryEntry, TrailPoint
 
 Cases: artist, album
 
@@ -288,7 +289,7 @@ Declared: `Core/History/MapDays.swift:13`
 
 Used by 3 files: `Backend/History/PlayHistory.swift` 1, `Views/History/HistoryMapPieces.swift` 1, `Views/History/HistoryMapView.swift` 3
 
-Uses: MapColorBy, MapDays, MapTop, MediaItem, PlayHistoryEntry, TrailPoint
+Uses: MapColorBy, MapDays, MapTop, MediaItem, PlayArt, PlayHistoryEntry, TrailPoint
 
 - `let id: Date` (Core/History/MapDays.swift:14)
 - `let runs: [[TrailPoint]]` (Core/History/MapDays.swift:15)
@@ -300,7 +301,7 @@ Declared: `Core/History/MapDays.swift:19`
 
 Used by 2 files: `Backend/History/PlayHistory.swift` 1, `Views/History/HistoryMapView.swift` 1
 
-Uses: MapColorBy, MapDay, MapTop, MediaItem, PlayHistoryEntry, TrailPoint
+Uses: MapColorBy, MapDay, MapTop, MediaItem, PlayArt, PlayHistoryEntry, TrailPoint
 
 - `static let breakGap: TimeInterval` (Core/History/MapDays.swift:20)
 - `static func runs(_ points: [TrailPoint]) -> [[TrailPoint]]` (Core/History/MapDays.swift:22)
@@ -353,7 +354,7 @@ Declared: `Core/History/MapDays.swift:7`
 
 Used by 2 files: `Views/History/HistoryMapPieces.swift` 2, `Views/History/HistoryMapView.swift` 1
 
-Uses: MapColorBy, MapDay, MapDays, MediaItem, PlayHistoryEntry, TrailPoint
+Uses: MapColorBy, MapDay, MapDays, MediaItem, PlayArt, PlayHistoryEntry, TrailPoint
 
 - `let name: String` (Core/History/MapDays.swift:8)
 - `let item: MediaItem` (Core/History/MapDays.swift:9)
@@ -508,6 +509,31 @@ Used by 2 files: `Backend/History/RoadPacks.swift` 1, `Backend/History/SessionPl
 - `static let metersPerDegree: Double` (Core/History/PlaceNames.swift:5)
 - `static func nearest(latitude: Double, longitude: Double) -> String?` (Core/History/PlaceNames.swift:7)
 - `static func nearest(latitude: Double, longitude: Double, in table: String) -> String?` (Core/History/PlaceNames.swift:13)
+
+### PlayArt (enum)
+
+Declared: `Core/History/PlayArt.swift:3`
+
+Used by 8 files: `Backend/History/StatsDaily.swift` 3, `Backend/Library/PlayHistoryStore.swift` 2, `Backend/Search/AlbumFactsStore.swift` 1, `Core/History/MapDays.swift` 1, `Core/Stats/WeeklyRecapData.swift` 3, `Views/History/HistoryPieces.swift` 1, `Views/History/HistorySessionPlays.swift` 2, `Views/Stats/RadioView.swift` 1
+
+Uses: MediaItem
+
+- `static func ownsArt(_ item: MediaItem) -> Bool` (Core/History/PlayArt.swift:4)
+- `static func motionAlbum(_ item: MediaItem?) -> String?` (Core/History/PlayArt.swift:8)
+- `static func apart(_ item: MediaItem) -> String` (Core/History/PlayArt.swift:13)
+
+### PlayArt.Cover (struct)
+
+Declared: `Core/History/PlayArt.swift:18`
+
+Used by 3 files: `Backend/History/StatsDaily.swift` 2, `Backend/Library/PlayHistoryStore.swift` 1, `Core/Stats/WeeklyRecapData.swift` 1
+
+Uses: MediaItem
+
+- `private(set) var item: MediaItem?` (Core/History/PlayArt.swift:19)
+- `init()` (Core/History/PlayArt.swift:22)
+- `var url: URL?` (Core/History/PlayArt.swift:24)
+- `mutating func add(_ candidate: MediaItem)` (Core/History/PlayArt.swift:26)
 
 ### PlaySession (struct)
 
@@ -1162,6 +1188,18 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:69`
 - SessionTracker: `Core/History/ListeningSession.swift:105`
 
+### add (9 types)
+
+- ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:82`
+- ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:62`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:38`
+- CacheBook: `Backend/Support/WorkActivity.swift:228`
+- CommentOutbox: `Core/Comments/CommentWire.swift:253`
+- PlayArt.Cover: `Core/History/PlayArt.swift:26`
+- PlaylistBook: `Core/Library/PlaylistBook.swift:50`
+- PlaylistStore: `Backend/Library/PlaylistStore.swift:64`
+- TrailStore: `Backend/History/TrailStore.swift:27`
+
 ### added (4 types)
 
 - HistorySongMark: `Views/History/HistorySongSection.swift:13`
@@ -1214,7 +1252,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsDay: `Core/Stats/PlayStats.swift:104`
 - SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:18`
 - UpNextRow: `Views/NowPlaying/UpNextList.swift:228`
-- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:30`
+- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:31`
 
 ### artworkID (2 types)
 
@@ -1382,7 +1420,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MapDays: `Core/History/MapDays.swift:34`
 - PlayStats: `Core/Stats/PlayStats.swift:115`
 - SocialRecap: `Views/Social/SocialSample.swift:93`
-- StatsDaily: `Backend/History/StatsDaily.swift:20`
+- StatsDaily: `Backend/History/StatsDaily.swift:22`
 - StatsGraphView: `Views/Stats/StatsGraph.swift:8`
 
 ### delta (3 types)
@@ -1405,7 +1443,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialSign: `Views/Social/SocialSample.swift:89`
 - SongCommentMatchPicker: `Views/NowPlaying/SongCommentsViews.swift:231`
 - StatsRow: `Views/Shared/StatsLook.swift:66`
-- WeeklyRecapData.Sign: `Core/Stats/WeeklyRecapData.swift:25`
+- WeeklyRecapData.Sign: `Core/Stats/WeeklyRecapData.swift:26`
 
 ### drag (3 types)
 
@@ -1595,7 +1633,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayerSnapshot: `Core/History/ListeningSession.swift:94`
 - SongRow: `Views/Album/AlbumSongRow.swift:17`
 
-### item (22 types)
+### item (23 types)
 
 - AlbumPageDestination: `Views/Album/AlbumPageLink.swift:55`
 - ArtistReleaseList.Entry: `Core/Artist/ArtistReleaseList.swift:7`
@@ -1607,6 +1645,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
 - MapTop: `Core/History/MapDays.swift:9`
 - OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:524`
+- PlayArt.Cover: `Core/History/PlayArt.swift:19`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:120`
 - SocialSentSongCard: `Views/Social/SongShareSheet.swift:263`
@@ -1618,7 +1657,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Toast: `Views/Shared/Toast.swift:26`
 - TrackerSongs: `Views/Trackers/TrackerSongs.swift:10`
 - UpNextRow: `Views/NowPlaying/UpNextList.swift:227`
-- WeeklyRecapData.Track: `Core/Stats/WeeklyRecapData.swift:13`
+- WeeklyRecapData.Track: `Core/Stats/WeeklyRecapData.swift:14`
 
 ### items (21 types)
 
@@ -1818,7 +1857,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:29`, `Core/Downloads/AlbumDownloadSummary.swift:34`
 - TrailColor: `Core/History/TrailColor.swift:14`
 - WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:13`
-- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:33`
+- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:34`
 
 ### oldName (2 types)
 
@@ -1968,8 +2007,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialRecapTrack: `Views/Social/SocialSample.swift:78`
 - StatsRanked: `Core/Stats/PlayStats.swift:95`
 - WeeklyRecapData.Album: `Core/Stats/WeeklyRecapData.swift:8`
-- WeeklyRecapData.Artist: `Core/Stats/WeeklyRecapData.swift:19`
-- WeeklyRecapData.Track: `Core/Stats/WeeklyRecapData.swift:14`
+- WeeklyRecapData.Artist: `Core/Stats/WeeklyRecapData.swift:20`
+- WeeklyRecapData.Track: `Core/Stats/WeeklyRecapData.swift:15`
 
 ### position (5 types)
 
