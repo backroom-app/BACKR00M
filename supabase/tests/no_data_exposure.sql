@@ -25,7 +25,7 @@ declare
                                     'public.comment_notices(integer)', 'public.comment_notices_seen(bigint[])', 'public.comment_song(uuid)',
                                     'public.link_recording(uuid,jsonb)', 'public.post_comment(uuid,uuid,uuid,uuid,text,integer,integer,jsonb)', 'public.edit_comment(uuid,text,integer,integer)',
                                     'public.delete_comment(uuid)', 'public.react_comment(uuid,text,boolean)', 'public.report_comment(uuid,text)',
-                                    'public.register_push_device(text,boolean)', 'public.remove_push_device(text)', 'public.report_person(text,uuid,text,text,text)',
+                                    'public.register_push_device(text,boolean)', 'public.remove_push_device(text)', 'public.report_person(text,uuid,text,text,text)', 'public.blocked_people()',
                                     'public.community_lyrics_get(text,text,text,integer)', 'public.community_lyrics_put(text,text,text,integer,boolean,text)',
                                     'public.friends_on_repeat()',
                                     'public.my_friend_code()', 'public.reset_friend_code()', 'public.friend_code_lookup(text)',

@@ -215,6 +215,7 @@ struct SocialFeed: View {
     @Environment(\.socialPush) private var push
     @State private var replying: SocialReply?
     @ObservedObject private var reports = SocialReportStore.shared
+    @ObservedObject private var blocks = SocialBlockStore.shared
     @State private var live: [SocialNote] = []
     @State private var liveOwner: String?
     @State private var liveChats: [SocialChatSummary]?
@@ -225,7 +226,11 @@ struct SocialFeed: View {
                                   signedIn: me != nil,
                                   samplesForSignedIn: ListeningRow.samplesForSignedIn,
                                   samples: SocialSample.notes)
-            .filter { !reports.hides($0.person) }
+            .filter { shown($0.person) }
+    }
+
+    private func shown(_ person: SocialPerson) -> Bool {
+        !reports.hides(person) && !blocks.hides(person)
     }
 
     var body: some View {
@@ -249,12 +254,13 @@ struct SocialFeed: View {
         .socialReply($replying)
         .task(id: account.socialUserID) { await loadLive() }
         .task(id: account.socialUserID) { await SocialReportStore.shared.send() }
+        .task(id: account.socialUserID) { await SocialBlockStore.shared.load() }
         .task(id: account.socialUserID) { liveChats = await SocialChats.list() }
     }
 
     private var chats: [SocialChatSummary] {
-        guard account.socialUserID != nil, let liveChats else { return SocialSample.chats.filter { !reports.hides($0.person) } }
-        return liveChats.filter { !reports.hides($0.person) }
+        guard account.socialUserID != nil, let liveChats else { return SocialSample.chats.filter { shown($0.person) } }
+        return liveChats.filter { shown($0.person) }
     }
 
     private func loadLive() async {

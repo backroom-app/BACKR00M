@@ -857,3 +857,7 @@ Backroom/Core/History/NetworkLedger.swift	        return labels.suffix(shortPair
 Backroom/Core/Shared/PKCE.swift	        urlSafe(Data(Hashing.sha256(Data(verifier.utf8))))	        urlSafe(Data(verifier.utf8))	PKCETests	r6: the PKCE challenge is the plain verifier, so a caught link can be exchanged
 Backroom/Core/Library/LibraryEmpty.swift	loaded && albums == 0 && playlists == 0 && favorites == 0	loaded && albums == 0	LibraryEmptyTests	empty Library: a playlist or a favorite alone is not empty
 Backroom/Core/Library/LibraryEmpty.swift	loaded && albums == 0 && playlists == 0 && favorites == 0	albums == 0 && playlists == 0 && favorites == 0	LibraryEmptyTests	empty Library: not shown before the library loaded
+Backroom/Core/Models/ProfileMenu.swift	return [top, person, [.report]].filter { !$0.isEmpty }	return [top, [.report], person].filter { !$0.isEmpty }	ProfileMenuTests	owner: Report stays last under a divider
+Backroom/Core/Models/ProfileMenu.swift	(friends ? [.removeFriend] : [])	[.removeFriend]	ProfileMenuTests	owner: Remove Friend shows only when you're friends
+Backroom/Core/Models/ProfileMenu.swift	hides(person: person.id, in: list) ? list : [person] + list	[person] + list	ProfileMenuTests	review: blocking twice keeps one Unblock row
+Backroom/Core/Models/ProfileMenu.swift	return blocked.contains { $0.id.lowercased() == key }	return blocked.contains { $0.id == key }	ProfileMenuTests	review: the server's lowercase id must match a blocked person

@@ -466,3 +466,4 @@ scripts/tests/swift6-sil.test.sh
 python3 scripts/debug-choices.py
 scripts/tests/debug-choices.test.sh
 scripts/tests/create-sign-up.test.sh
+scripts/tests/profile-menu.test.sh

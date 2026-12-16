@@ -23,7 +23,15 @@ struct SocialShareProfileButton: View {
 
     var body: some View {
         TopBarButton(systemName: "qrcode", label: "Share profile") { shown = true }
-            .sheet(isPresented: $shown) { SocialProfileCodeSheet(id: id, person: person) }
+            .socialProfileCode(isPresented: $shown, id: id, person: person)
+    }
+}
+
+extension View {
+    func socialProfileCode(isPresented: Binding<Bool>, id: String?, person: SocialPerson) -> some View {
+        sheet(isPresented: isPresented) {
+            if let id { SocialProfileCodeSheet(id: id, person: person) }
+        }
     }
 }
 

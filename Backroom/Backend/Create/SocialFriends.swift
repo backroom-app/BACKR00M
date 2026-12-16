@@ -202,6 +202,11 @@ enum SocialFriends {
         ])
     }
 
+    static func blockPath(other: String) -> String? {
+        guard let other = checkedID(other) else { return nil }
+        return path("blocks", [URLQueryItem(name: "blocked", value: "eq.\(other)")])
+    }
+
     static func pairPath(me: String, other: String) -> String? {
         guard let me = checkedID(me), let other = checkedID(other) else { return nil }
         let pair = "(and(requester.eq.\(me),addressee.eq.\(other)),and(requester.eq.\(other),addressee.eq.\(me)))"

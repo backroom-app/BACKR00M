@@ -62,6 +62,7 @@ enum SocialSettingsSync {
 
 struct SocialSettingsSections: View {
     @ObservedObject private var account = CreateService.shared
+    @ObservedObject private var blocks = SocialBlockStore.shared
     @FileStorage(ListeningShare.key) private var sharing = ListeningShare.onByDefault ? "on" : "off"
     @FileStorage(SocialSettingsSync.rankingsKey) private var rankings = "on"
     @FileStorage("socialSchool") private var school = ""
@@ -114,6 +115,9 @@ struct SocialSettingsSections: View {
                 }
                 .pickerStyle(.menu)
                 .tint(.white)
+                NavigationLink { SocialBlockedPage() } label: {
+                    LabeledContent("Blocked", value: blocks.blocked.isEmpty ? "None" : "\(blocks.blocked.count)")
+                }
                 NavigationLink { SocialFavoriteFourPage(saved: Binding(get: { favorites }) { favorites = $0; saveProfile(favorites: $0) }) } label: {
                     LabeledContent("Favorite four", value: "Edit")
                 }
