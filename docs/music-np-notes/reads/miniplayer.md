@@ -500,3 +500,49 @@ Source: /home/user/ghidra-out/batches/miniplayer.c (8138 lines, 122 functions). 
 - Does: allocates the `MotionArtworkManager` object's storage; sets up an `os.Logger` (log object, `os_log_type` default), a Published `initialValue` plus `projectedValue`, Combine pipelines (`Publishers.CombineLatest`, `Publishers.Map`, `removeDuplicates`, `sink`, `store(in:)`), and calls FUN_1002cb5cc (motion frames) and FUN_1002d255c / FUN_1002d3330 / FUN_100618788 (not expanded). Sets `window` as a weak reference (`_swift_weakInit`).
 - Calls out: Combine operators (CombineLatest, map, removeDuplicates, sink), os_log, FUN_1000608a8, FUN_1000efc3c, FUN_1000f0e28, FUN_1002d255c, FUN_1002d3330, FUN_100618788, NotificationObserver init.
 - Unsure: rest of the body (next chunk).
+
+Remainder of FUN_1002cc2a8 (now read):
+- Initializes Published properties on MotionArtworkManager (each with `initialValue`, and a `projectedValue` publisher): `_currentNowPlayingMotionData` (empty optional), `_availableNowPlayingMotionData` (FUN_1000efc3c), `_supportedNowPlayingArtworkFlavors` (empty array), `_motionDataClients` (empty set), `_activeNowPlayingInfoCenterFlavors` (FUN_1002d255c), `_isInForeground` (Bool false), `cachedMotionData` (FUN_1000f0e28 empty array).
+- `allowNowPlayingTallMotionArtwork` = false; `metadataService` = a `MotionArtworkMetadataService` (FUN_1000608a8, FUN_100618788 with args 2 and 12, inferred: concurrency/queue sizes).
+- `window` = nil (weak); `cancellables` = empty set; didActivate, didEnterBackground, windowSceneDidUpdateEffectiveGeometry and nowPlayingInfoCenterMotionDataObservationTask = nil.
+- Combine wiring (all `receive(on: main)` unless noted): removeDuplicates on the queue-metadata publisher; a CombineLatest of several Published values (4-way and 3-way variants) mapped to a flavor array, sunk into FUN_1000600e0; a map (FUN_1002cda9c) plus removeDuplicates for `_isInForeground`; a CombineLatest-3 sink into FUN_1002d33d8 (mapped through FUN_1002d33d0); a `map` (FUN_1002ce264) and removeDuplicates for the Bool flags. Each sink is stored in `cancellables`.
+- Observers: didActivate (NotificationObserver, handler FUN_1002d3410) and didEnterBackground (handler FUN_1002d3430), both on the main thread with the local center. Then FUN_1002cb5cc runs again.
+- Logging: `os_log` default type with the message "Initial activeNowPlayingInfoCenterFlavors: %s" (the flavor array's description), using the logger for `MusicCore.NowPlaying.motion` (FUN_100005f84).
+- Values: `allowNowPlayingTallMotionArtwork` starts false; the `initialValue` of each Published is a literal in the code (empty or false). Constants: CombineLatest counts 2/3/4 are structural.
+
+## 0x10004f5f0 FUN_10004f5f0 (PlayActivityData retain helper)
+- Does: if the string-like value's tag is below 0xf, calls FUN_1000554e8 (a retain). Trivial helper.
+
+## 0x10004d9c4 FUN_10004d9c4 (PlayActivityData release helper)
+- Does: the matching release helper (FUN_100057d58) with the same tag check. Trivial.
+
+## 0x1002d178c FUN_1002d178c (singleton class metadata cache)
+- Does: caches `_swift_getSingletonMetadata` for the MotionArtworkManager class (or similar singleton, inferred). Trivial.
+
+## 0x100070b38 PlayActivityData.appending(_:recommendation:) (MusicCore helper)
+- Does: returns a new PlayActivityData with a feature appended to its feature array (copy-on-write, `isUniquelyReferenced`, then append). Used in the init default value. Trivial helper; no UI values.
+
+## 0x100070d90 UIMutableTraits.playActivityData setter (MusicCore)
+- Does: stores a PlayActivityData into the trait overrides for the view controller (FUN_100070e44 gets the trait definition). Trivial.
+
+## 0x100068cb4 FUN_100068cb4 (copy 40-byte struct)
+- Does: copies a 5-word value (playback context / action struct) from one buffer to another. Trivial helper.
+
+## 0x10000803c FUN_10000803c (copy and retain helper)
+- Does: copies a 40-byte struct and calls its value-witness copy. Trivial helper.
+
+## 0x1002a5574 FUN_1002a5574 (playback context for the item under the context-menu location)
+- Does: returns a `PlaybackContext` value (out parameter) for the current item when there is a window and windowScene. It reads `nowPlaying` -> `tracklist` -> `playingItem` -> `metadataObject` -> `innermostModelObject`; if it is an `MPModelSong` with an album, it gets the view's section index path via `sectionAtIndex` and builds a PlaybackContext with FUN_1004ba320 (album, song, section metadata). Otherwise it returns an empty context.
+- Calls out: objc_stub::view, window, windowScene, nowPlaying, tracklist, playingItem, metadataObject, innermostModelObject, album, sectionAtIndex:, FUN_1004ba320, IndexPath section getter.
+- Values: none.
+
+## 0x100859000 / FUN_10069a36c (array helper)
+- Does: FUN_10069a36c calls FUN_10069b290 with a closure. Trivial wrapper, used by FUN_1002a7148.
+
+## 0x10007ec2c MetricsEvent.Page metadata accessor
+- Does: returns the metadata for `MusicCore.MetricsEvent.Page` via FUN_1000057d4. Trivial.
+
+## 0x1001c7fdc FUN_1001c7fdc (playback-item context and action menu, called from FUN_1002a7148; partial)
+- Does: builds the playback-item context for a context menu: reads the tracklist's playingGenericItem (MPCPlayerResponseTracklist), wraps it in a MusicKit GenericItem, and sets up a MetricsEvent.Page, PlaybackIntentDescriptor, ActionMenuBuilder `id`/`debugDescription`, PresentationSource(viewController:position:), MetricsReportingContext, and a Player.CommandIssuer identity (`combining`). Also reads GroupActivitiesManager `participantsCount` and `hasJoined`, and `UITraitCollection` / `playActivityData` through UITraitEnvironment. Continues in the final chunk.
+- Calls out (selection): MusicKit GenericItem inner utilities, MusicCore.Actions.PlaybackContext init, MusicCore.MetricsReportingController.shared, PresentationSource init, GroupActivitiesManager.participantsCount/hasJoined, UIApplication.sharedApplication (objc_stub::sharedApplication), traitCollection, FUN_100063000, FUN_100112964, FUN_100112a20, FUN_100112a70, FUN_100112ac4, FUN_100112b48, FUN_100112ba0, FUN_100114864, FUN_100194c70, FUN_1001c9570, FUN_1001ceaf4, FUN_1001cfb90, FUN_1001cfc00, FUN_1001d101c, FUN_100304bec, FUN_1004c80d8, FUN_100858788, FUN_100930f74.
+- Unsure: body is partial in this chunk; see the remainder notes below.
