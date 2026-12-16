@@ -31,3 +31,8 @@ Profile ••• menu, Report last under a divider:
 4. Compare Taste: plan only, shown on the profile in the games area, not the menu.
 5. Plan only, owner question "sharing profiles by touching phones": (a) yes, Share Profile hands the profile link to the system share sheet (`ShareKit.present`, SocialProfileCode.swift:127-129), so iOS 17+ AirDrop proximity (bring the tops of two iPhones together while the sheet is open) should already send it; needs a two-phone check. (b) An in-app "hold phones together" mode needs Nearby Interaction (U1 phones only) plus MultipeerConnectivity, local-network and Nearby Interaction permission strings, and a friend-request exchange; estimate it after reading SocialFriends.
 Rejected by the owner: Mute, per-person hide-listening.
+
+## Done in the follow-up session (Dec 16)
+- Chat bar docks through `floatingRowOverContent` (scroll-content room, list runs under it, no list bottom padding). `chat-bottom-gap.test.sh`. Phone check open: whether the lane is measured on the pushed chat page.
+- Profile ••• is `SocialProfileMenu` (SocialBlocks.swift; order from `ProfileMenu.sections`): Share Profile, Remove Friend, Block, Report last under a divider. Settings › Social › Blocked (`SocialBlockedPage`). Migration 20261216150000 (`blocked_people()`, no self-block), not applied. `ProfileMenuTests`, `profile-menu.test.sh`, `supabase/tests/social_blocks.sql`.
+- Compare Taste and tap-to-share: plans sent to the manager, waiting for the OK.
