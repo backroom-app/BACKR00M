@@ -1548,7 +1548,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - BackroomCodeSheetBody: `Views/Social/SocialProfileCode.swift:100`
 - Design.Corner: `Core/Shared/Design.swift:49`
-- Picture: `Core/Shared/Picture.swift:44`
+- Picture: `Core/Shared/Picture.swift:48`
 - ShareText: `Core/Shared/ShareText.swift:4`
 - SocialRecap: `Views/Social/SocialSample.swift:103`
 

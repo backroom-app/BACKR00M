@@ -499,7 +499,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CleanBook: `Core/Clean/CleanRun.swift:44`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:17`
-- Picture: `Core/Shared/Picture.swift:40`
+- Picture: `Core/Shared/Picture.swift:44`
 
 ### row (7 types)
 

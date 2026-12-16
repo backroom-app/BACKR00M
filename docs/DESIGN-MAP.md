@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Core/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-574 values, 1544 uses.
+577 values, 1544 uses.
 
 ## Shared values
 
@@ -1706,7 +1706,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 ### Shared
 
-42 values of its own (`Design.Shared`).
+45 values of its own (`Design.Shared`).
 
 **PickList** (`Shared/ArrowPopover.swift`)
 
@@ -1809,12 +1809,12 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - other 26: `Design.List.boxCorner` (line 26)
 - other 0.2237: `Design.Shared.pictureCornerCap` (line 28)
 - other 0.2237: `Design.Shared.pictureCornerCap` (line 32)
-- other 26: `Design.List.boxCorner` (line 52)
-- other 8: `Design.Shared.picturePadding` (line 56)
-- other 44: `Design.Shared.picturePaddingSide` (line 56)
-- other 8: `Design.Shared.picturePadding` (line 60)
+- other 26: `Design.List.boxCorner` (line 56)
 - other 8: `Design.Shared.picturePadding` (line 60)
 - other 44: `Design.Shared.picturePaddingSide` (line 60)
+- other 8: `Design.Shared.picturePadding` (line 64)
+- other 8: `Design.Shared.picturePadding` (line 64)
+- other 44: `Design.Shared.picturePaddingSide` (line 64)
 
 **PictureCardLook** (`Shared/PictureCardLooks.swift`)
 
@@ -2485,6 +2485,9 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - `Design.Shared.pictureGlassRimWide`
 - `Design.Shared.pictureGlassFadeBand`
 - `Design.Shared.pictureGlassSheenRing`
+- `Design.Shared.pictureGlassRimHairline`
+- `Design.Shared.pictureGlassRimFrom`
+- `Design.Shared.pictureGlassRimFullFrom`
 - `Design.Shared.artworkViewPadding`
 - `Design.Shared.viewPadding`
 - `Design.Stats.cardNoteFont`

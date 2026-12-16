@@ -2294,7 +2294,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### listFirstBoxTop (2 types)
 
-- Design.Shared: `Core/Shared/Design.swift:506`
+- Design.Shared: `Core/Shared/Design.swift:509`
 - GlassField: `Views/Shared/ToolbarChrome.swift:228`
 
 ### load (17 types)
@@ -2471,7 +2471,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### padding (4 types)
 
 - MapBubble: `Core/History/MapBubble.swift:25`
-- Picture: `Core/Shared/Picture.swift:55`
+- Picture: `Core/Shared/Picture.swift:59`
 - PictureNest: `Core/Shared/Picture.swift:15`
 - SolidGlassButtonStyle: `Views/Shared/UniversalButton.swift:12`
 

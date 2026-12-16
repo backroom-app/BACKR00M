@@ -37,6 +37,10 @@ enum Picture {
         }
     }
 
+    static func rim(_ side: CGFloat, base: CGFloat) -> CGFloat {
+        base
+    }
+
     static func ring(around side: CGFloat, padding: CGFloat, _ fit: PictureFit = .alone) -> CGFloat {
         corner(side, fit) + padding
     }
