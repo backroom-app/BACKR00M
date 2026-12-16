@@ -1,0 +1,13 @@
+test: scripts/tests/create-see-through-text.test.sh
+time: 2026-12-16T06:30:33Z
+tree: bcb6bb6493712a34bcf6ddc5da874d2dd459dafd
+exit: 1
+failure:
+FAIL links have one shared style, linkStyle() (Views/Shared/Theme.swift): Palette.link blue through the album page's see-through blend, .seeThrough, so they stay blue and readable over any moving background (owner, Dec 16)
+FAIL every link on Create (Sign In / Sign Up, Forgot password?, Use Password / Email Code) uses the shared linkStyle() (3 text buttons, 3 without it; owner, Dec 16: links were hard to read over the moving background)
+FAIL the Terms and Privacy links on Create use the shared linkStyle() too
+89:                    .tint(ModSettings.accent)
+94:                        .foregroundStyle(ModSettings.accent))
+163:                            .foregroundStyle(ModSettings.accent)
+171:                        .foregroundStyle(ModSettings.accent)
+FAIL no text on Create draws its own blue or accent; links go through linkStyle()

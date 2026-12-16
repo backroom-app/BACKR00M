@@ -86,13 +86,13 @@ private struct CreateSignInView: View {
                 LegalAgreementText()
                     .font(.caption)
                     .foregroundStyle(.white.opacity(0.7))
-                    .tint(ModSettings.accent)
+                    .linkStyle()
                 Button { signingIn.toggle() } label: {
                     (Text(signingIn ? "Don't have an account? " : "Already have an account? ")
                         .foregroundStyle(.white)
-                     + Text(signingIn ? "Sign Up" : "Sign In").bold()
-                        .foregroundStyle(ModSettings.accent))
+                     + Text(signingIn ? "Sign Up" : "Sign In").bold())
                         .font(.footnote)
+                        .linkStyle()
                 }
                 .buttonStyle(.plain)
                 .padding(.top, Design.Space.s)
@@ -160,7 +160,7 @@ private struct CreateSignInView: View {
                     Button(action: forgotPassword) {
                         Text("Forgot password?")
                             .font(.footnote)
-                            .foregroundStyle(ModSettings.accent)
+                            .linkStyle()
                     }
                     .buttonStyle(.plain)
                     .disabled(busy || !email.contains("@"))
@@ -168,7 +168,7 @@ private struct CreateSignInView: View {
                 Button { usePassword.toggle() } label: {
                     Text(usePassword ? "Use Email Code Instead" : "Use Password Instead")
                         .font(.footnote)
-                        .foregroundStyle(ModSettings.accent)
+                        .linkStyle()
                 }
                 .buttonStyle(.plain)
             }

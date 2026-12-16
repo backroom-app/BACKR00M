@@ -364,7 +364,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### genreCards (2 types)
 
-- Palette: `Views/Shared/Theme.swift:37`
+- Palette: `Views/Shared/Theme.swift:38`
 - SearchView: `Views/Search/SearchView.swift:315`
 
 ### keyboardOverlap (2 types)
