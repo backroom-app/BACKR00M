@@ -35,4 +35,20 @@ struct ImportWindowTests {
         #expect(window.land(-1).isEmpty)
         #expect(window.inFlight == 1)
     }
+
+    @Test func songsAreMatchedSeveralAtOnce() {
+        #expect(ImportWindow.songsAtOnce >= 4, "owner, Dec 16: 200 songs one search at a time is slow; a module answers several at once")
+        var window = ImportWindow(count: 200)
+        #expect(window.start().count == ImportWindow.songsAtOnce)
+    }
+
+    @Test func refusalsDuringOneHoldCountAsOne() {
+        let start = Date(timeIntervalSince1970: 1_000_000)
+        var pace = ImportPace(now: start)
+        for _ in 0..<ImportWindow.songsAtOnce { pace.refused(retryAfter: 30, now: start) }
+        #expect(!pace.givenUp, "the songs that were in flight when the module said wait are one refusal, not one each")
+        #expect(pace.refusals == 1)
+        pace.refused(retryAfter: 30, now: start.addingTimeInterval(31))
+        #expect(pace.refusals == 2, "a refusal after the wait is over counts again")
+    }
 }

@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Import`: 8 files, 15 types, 33 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Import (28), Backend-Modules (2), Backend-Store (2), Backend-Work (2), Backend-Search (1), Backend-State (1), Core-Models (1), Core-Search (1), Core-Shared (1).
+Uses types from: Core-Import (29), Backend-Modules (2), Backend-Store (2), Backend-Work (2), Backend-Search (1), Backend-State (1), Core-Models (1), Core-Search (1), Core-Shared (1).
 
 Its types are used from: Views-Settings (8), Views-Search (1).
 
@@ -58,7 +58,7 @@ Declared: `Backend/Import/LibraryImporter.swift:6`
 
 Used by 1 files: `Views/Settings/ImportLibraryView.swift` 2
 
-Uses: CatalogMerge, ImportMatch, ImportModuleTurn, ImportPace, ImportPlaylist, ImportedList, ImportedSong, LibraryImportFile, LibraryState, MediaItem, ModuleInfo, ModuleRegistry, Work
+Uses: CatalogMerge, ImportMatch, ImportModuleTurn, ImportPace, ImportPlaylist, ImportWindow, ImportedList, ImportedSong, LibraryImportFile, LibraryState, MediaItem, ModuleInfo, ModuleRegistry, Work
 
 - `static let shared` (Backend/Import/LibraryImporter.swift:7)
 - `private(set) var phase` (Backend/Import/LibraryImporter.swift:23)
@@ -66,7 +66,7 @@ Uses: CatalogMerge, ImportMatch, ImportModuleTurn, ImportPace, ImportPlaylist, I
 - `func start(_ lists: [ImportedList])` (Backend/Import/LibraryImporter.swift:56)
 - `func resume()` (Backend/Import/LibraryImporter.swift:71)
 - `func cancel()` (Backend/Import/LibraryImporter.swift:76)
-- `func phoneLists() async -> [ImportedList]?` (Backend/Import/LibraryImporter.swift:235)
+- `func phoneLists() async -> [ImportedList]?` (Backend/Import/LibraryImporter.swift:261)
 
 ### LibraryImporter.Phase (enum)
 
@@ -74,7 +74,7 @@ Declared: `Backend/Import/LibraryImporter.swift:16`
 
 Used by 1 files: `Views/Search/PullDownToOpen.swift` 2
 
-Uses: CatalogMerge, ImportMatch, ImportModuleTurn, ImportPace, ImportPlaylist, ImportedList, ImportedSong, LibraryImportFile, LibraryImporter.Summary, LibraryState, MediaItem, ModuleInfo, ModuleRegistry, Work
+Uses: CatalogMerge, ImportMatch, ImportModuleTurn, ImportPace, ImportPlaylist, ImportWindow, ImportedList, ImportedSong, LibraryImportFile, LibraryImporter.Summary, LibraryState, MediaItem, ModuleInfo, ModuleRegistry, Work
 
 Cases: idle, working, stopped, finished
 
@@ -84,7 +84,7 @@ Declared: `Backend/Import/LibraryImporter.swift:9`
 
 Used by: no other file.
 
-Uses: CatalogMerge, ImportMatch, ImportModuleTurn, ImportPace, ImportPlaylist, ImportedList, ImportedSong, LibraryImportFile, LibraryImporter.Phase, LibraryState, MediaItem, ModuleInfo, ModuleRegistry, Work
+Uses: CatalogMerge, ImportMatch, ImportModuleTurn, ImportPace, ImportPlaylist, ImportWindow, ImportedList, ImportedSong, LibraryImportFile, LibraryImporter.Phase, LibraryState, MediaItem, ModuleInfo, ModuleRegistry, Work
 
 - `var lists` (Backend/Import/LibraryImporter.swift:10)
 - `var found` (Backend/Import/LibraryImporter.swift:11)

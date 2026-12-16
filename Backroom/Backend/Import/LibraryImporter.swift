@@ -32,9 +32,9 @@ final class LibraryImporter: ObservableObject {
     private var modules: [String: ModuleInfo] = [:]
     private var turn = ImportModuleTurn(order: [])
     private var paces: [String: ImportPace] = [:]
-    private var waking: CheckedContinuation<Void, Never>?
-    private var timer: Task<Void, Never>?
-    private var waitNumber = 0
+    private var sleepers: [Int: CheckedContinuation<Void, Never>] = [:]
+    private var timers: [Int: Task<Void, Never>] = [:]
+    private var nextSleeper = 0
     private var inFront = true
     private static let searchLimit = 10
 
@@ -77,7 +77,7 @@ final class LibraryImporter: ObservableObject {
         guard isWorking else { return }
         running?.cancel()
         running = nil
-        wake()
+        wakeAll()
         saveFound()
         phase = .stopped(left: total - done, reason: "Import cancelled. The songs found so far are in the playlist.")
     }
@@ -97,27 +97,32 @@ final class LibraryImporter: ObservableObject {
 
     private func cameToFront() {
         inFront = true
-        wake()
+        wakeAll()
     }
 
-    private func wake() {
-        timer?.cancel()
-        timer = nil
-        waitNumber += 1
-        waking?.resume()
-        waking = nil
+    private func wake(_ sleeper: Int) {
+        timers.removeValue(forKey: sleeper)?.cancel()
+        sleepers.removeValue(forKey: sleeper)?.resume()
+    }
+
+    private func wakeAll() {
+        for sleeper in Array(sleepers.keys) { wake(sleeper) }
     }
 
     private func sleep(_ seconds: TimeInterval?) async {
-        wake()
-        let number = waitNumber
-        await withCheckedContinuation { continuation in
-            waking = continuation
-            guard let seconds else { return }
-            timer = Task { @MainActor in
-                await Work.pause(seconds)
-                if waitNumber == number { wake() }
+        let sleeper = nextSleeper
+        nextSleeper += 1
+        await withTaskCancellationHandler {
+            await withCheckedContinuation { continuation in
+                sleepers[sleeper] = continuation
+                guard let seconds else { return }
+                timers[sleeper] = Task { @MainActor in
+                    await Work.pause(seconds)
+                    if !Task.isCancelled { self.wake(sleeper) }
+                }
             }
+        } onCancel: {
+            Task { @MainActor in LibraryImporter.shared.wake(sleeper) }
         }
     }
 
@@ -170,19 +175,40 @@ final class LibraryImporter: ObservableObject {
                 state.apply(.playlistCreated(id: opened.id, name: list.name))
                 summary.lists += 1
             }
-            while let song = list.songs.first {
-                guard let found = await item(for: song) else { return }
-                if let item = found {
-                    target.keep(item)
-                    summary.found += 1
-                } else {
-                    summary.missed.append(song)
+            let songs = list.songs
+            var window = ImportWindow(count: songs.count)
+            var answers: [Int: MediaItem?] = [:]
+            let finished = await withTaskGroup(of: (Int, MediaItem??).self) { group -> Bool in
+                for index in window.start() {
+                    group.addTask { @MainActor in (index, await self.item(for: songs[index])) }
                 }
-                list.songs.removeFirst()
-                pending[0] = list
-                done += 1
-                show()
+                while let landed = await group.next() {
+                    let (index, answer) = landed
+                    guard let found = answer else {
+                        group.cancelAll()
+                        return false
+                    }
+                    answers[index] = found
+                    for ready in window.land(index) {
+                        let song = songs[ready]
+                        if let item = answers.removeValue(forKey: ready) ?? nil {
+                            target.keep(item)
+                            summary.found += 1
+                        } else {
+                            summary.missed.append(song)
+                        }
+                        list.songs.removeFirst()
+                        pending[0] = list
+                        done += 1
+                        show()
+                    }
+                    for next in window.start() {
+                        group.addTask { @MainActor in (next, await self.item(for: songs[next])) }
+                    }
+                }
+                return window.isDone
             }
+            guard finished, isWorking else { return }
             saveFound()
             pending.removeFirst()
             target.close()
@@ -211,8 +237,8 @@ final class LibraryImporter: ObservableObject {
             return .some(local)
         }
         let query = "\(CatalogMerge.leadingArtist(song.artist)) \(song.title)"
-        turn.newSong()
-        while let moduleID = turn.next, let module = modules[moduleID] {
+        var tried: Set<String> = []
+        while let moduleID = turn.next(skipping: tried), let module = modules[moduleID] {
             switch await ask(moduleID, { try await ModuleRegistry.shared.search(query: query, module: module, limit: Self.searchLimit) }) {
             case .cancelled:
                 return nil
@@ -222,11 +248,11 @@ final class LibraryImporter: ObservableObject {
                 if let pick = ImportMatch.best(song, among: items.map { (title: $0.title, artist: $0.artistName) }) {
                     return .some(items[pick])
                 }
-                turn.noMatch(in: moduleID)
+                tried.insert(moduleID)
             }
         }
         guard turn.anyLeft else {
-            stopForModules()
+            if isWorking { stopForModules() }
             return nil
         }
         return .some(nil)

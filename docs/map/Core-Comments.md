@@ -664,7 +664,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CommentNotice: `Core/Comments/CommentNotice.swift:36`
 - CommentNoticeText: `Core/Comments/CommentNotice.swift:48`
-- ImportPace: `Core/Import/ImportPace.swift:84`
+- ImportPace: `Core/Import/ImportPace.swift:88`
 - NetworkLedger: `Core/History/NetworkLedger.swift:51`
 - PlaylistHistoryModel.VersionLine: `Core/History/PlaylistHistoryModel.swift:6`
 - SearchView.LyricHit: `Views/Search/SearchView+Lyrics.swift:8`
@@ -688,7 +688,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### newSong (2 types)
 
-- ImportModuleTurn: `Core/Import/ImportModuleTurn.swift:21`
+- ImportModuleTurn: `Core/Import/ImportModuleTurn.swift:25`
 - PendingComment: `Core/Comments/CommentWire.swift:212`
 
 ### of (19 types)

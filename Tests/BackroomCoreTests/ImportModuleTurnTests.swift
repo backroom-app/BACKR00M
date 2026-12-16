@@ -39,4 +39,14 @@ struct ImportModuleTurnTests {
         #expect(!ImportModuleTurn.stopped(names: []).contains("Apple"))
         #expect(!ImportModuleTurn.noModules.contains("Apple"))
     }
+
+    @Test func songsMatchedAtOnceEachKeepTheirOwnPlaceInTheOrder() {
+        var turn = ImportModuleTurn(order: ["youtube-music", "web-catalog"])
+        #expect(turn.next(skipping: []) == "youtube-music")
+        #expect(turn.next(skipping: ["youtube-music"]) == "web-catalog", "one song's miss moves only that song down the list")
+        #expect(turn.next(skipping: []) == "youtube-music", "another song still starts at the top")
+        turn.giveUp(on: "youtube-music")
+        #expect(turn.next(skipping: []) == "web-catalog", "a module given up on is skipped by every song")
+        #expect(turn.next(skipping: ["web-catalog"]) == nil)
+    }
 }

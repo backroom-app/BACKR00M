@@ -1,10 +1,10 @@
 # Core-Import
 
-Folder `Backroom/Core/Import`: 14 files, 34 types, 177 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Import`: 14 files, 34 types, 178 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Search (2), Core-Shared (2), Core-Models (1).
 
-Its types are used from: Backend-Import (28), Views-Settings (12), Backend-Search (4), Core-Create (2), Backend-Create (1), Views-Shared (1), Views-Social (1).
+Its types are used from: Backend-Import (29), Views-Settings (12), Backend-Search (4), Core-Create (2), Backend-Create (1), Views-Shared (1), Views-Social (1).
 
 ## Files
 
@@ -142,12 +142,13 @@ Used by 1 files: `Backend/Import/LibraryImporter.swift` 4
 - `private(set) var tried: Set<String>` (Core/Import/ImportModuleTurn.swift:6)
 - `init(order: [String])` (Core/Import/ImportModuleTurn.swift:8)
 - `var next: String?` (Core/Import/ImportModuleTurn.swift:13)
-- `var anyLeft: Bool` (Core/Import/ImportModuleTurn.swift:17)
-- `mutating func newSong()` (Core/Import/ImportModuleTurn.swift:21)
-- `mutating func noMatch(in module: String)` (Core/Import/ImportModuleTurn.swift:25)
-- `mutating func giveUp(on module: String)` (Core/Import/ImportModuleTurn.swift:29)
-- `static let noModules` (Core/Import/ImportModuleTurn.swift:33)
-- `static func stopped(names: [String]) -> String` (Core/Import/ImportModuleTurn.swift:35)
+- `func next(skipping tried: Set<String>) -> String?` (Core/Import/ImportModuleTurn.swift:17)
+- `var anyLeft: Bool` (Core/Import/ImportModuleTurn.swift:21)
+- `mutating func newSong()` (Core/Import/ImportModuleTurn.swift:25)
+- `mutating func noMatch(in module: String)` (Core/Import/ImportModuleTurn.swift:29)
+- `mutating func giveUp(on module: String)` (Core/Import/ImportModuleTurn.swift:33)
+- `static let noModules` (Core/Import/ImportModuleTurn.swift:37)
+- `static func stopped(names: [String]) -> String` (Core/Import/ImportModuleTurn.swift:39)
 
 ### ImportPace (struct)
 
@@ -169,10 +170,10 @@ Used by 5 files: `Backend/Import/LibraryImporter.swift` 3, `Backend/Import/WebSe
 - `func isHeld(now: Date) -> Bool` (Core/Import/ImportPace.swift:36)
 - `mutating func answered()` (Core/Import/ImportPace.swift:40)
 - `mutating func refused(retryAfter: TimeInterval?, now: Date)` (Core/Import/ImportPace.swift:44)
-- `static func retryAfter(_ header: String?, now: Date) -> TimeInterval?` (Core/Import/ImportPace.swift:58)
-- `static func retryAfter(inMessage message: String) -> TimeInterval?` (Core/Import/ImportPace.swift:69)
-- `static func secondsLeft(until: Date, now: Date) -> Int` (Core/Import/ImportPace.swift:80)
-- `static func line(done: Int, total: Int, waitingFor name: String?, until: Date?, now: Date) -> String` (Core/Import/ImportPace.swift:84)
+- `static func retryAfter(_ header: String?, now: Date) -> TimeInterval?` (Core/Import/ImportPace.swift:62)
+- `static func retryAfter(inMessage message: String) -> TimeInterval?` (Core/Import/ImportPace.swift:73)
+- `static func secondsLeft(until: Date, now: Date) -> Int` (Core/Import/ImportPace.swift:84)
+- `static func line(done: Int, total: Int, waitingFor name: String?, until: Date?, now: Date) -> String` (Core/Import/ImportPace.swift:88)
 
 ### ImportPlaylist (struct)
 
@@ -213,7 +214,7 @@ Cases: spotify, appleMusic, youtubeMusic, tidal, deezer, soundcloud
 
 Declared: `Core/Import/ImportWindow.swift:3`
 
-Used by: no other file.
+Used by 1 files: `Backend/Import/LibraryImporter.swift` 1
 
 - `static let songsAtOnce` (Core/Import/ImportWindow.swift:4)
 - `let count: Int` (Core/Import/ImportWindow.swift:6)
@@ -691,7 +692,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CommentNotice: `Core/Comments/CommentNotice.swift:36`
 - CommentNoticeText: `Core/Comments/CommentNotice.swift:48`
-- ImportPace: `Core/Import/ImportPace.swift:84`
+- ImportPace: `Core/Import/ImportPace.swift:88`
 - NetworkLedger: `Core/History/NetworkLedger.swift:51`
 - PlaylistHistoryModel.VersionLine: `Core/History/PlaylistHistoryModel.swift:6`
 - SearchView.LyricHit: `Views/Search/SearchView+Lyrics.swift:8`
@@ -717,14 +718,14 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### newSong (2 types)
 
-- ImportModuleTurn: `Core/Import/ImportModuleTurn.swift:21`
+- ImportModuleTurn: `Core/Import/ImportModuleTurn.swift:25`
 - PendingComment: `Core/Comments/CommentWire.swift:212`
 
 ### next (11 types)
 
 - DeezerProfile.Page: `Core/Import/ImportBatch.swift:33`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:87`
-- ImportModuleTurn: `Core/Import/ImportModuleTurn.swift:13`
+- ImportModuleTurn: `Core/Import/ImportModuleTurn.swift:13`, `Core/Import/ImportModuleTurn.swift:17`
 - MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:34`
 - NewestAnswer: `Core/Work/Newest.swift:15`
 - NewestAnswerByKey: `Core/Work/Newest.swift:42`

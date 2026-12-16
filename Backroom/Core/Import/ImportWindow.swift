@@ -1,7 +1,7 @@
 import Foundation
 
 struct ImportWindow: Equatable, Sendable {
-    static let songsAtOnce = 1
+    static let songsAtOnce = 6
 
     let count: Int
     let width: Int

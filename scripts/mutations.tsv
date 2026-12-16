@@ -755,3 +755,6 @@ Backroom/Core/Import/LibraryImportFile.swift	case .spotify: URL(string: "https:/
 Backroom/Core/Import/ImportWindow.swift	while landed.remove(handedOut) != nil {	while let first = landed.min(), landed.remove(first) != nil {	ImportWindowTests	import: a later song's answer lands before an earlier one
 Backroom/Core/Import/ImportWindow.swift	while started < count, inFlight < width {	while started < count {	ImportWindowTests	import: more songs asked at once than the window is wide
 Backroom/Core/Import/ImportWindow.swift	guard index >= handedOut, index < started, !landed.contains(index) else { return [] }	guard !landed.contains(index) else { return [] }	ImportWindowTests	import: a stray answer is taken
+Backroom/Core/Import/ImportWindow.swift	static let songsAtOnce = 6	static let songsAtOnce = 1	ImportWindowTests	rule: LibraryImporter matches six songs at once (owner, Dec 16: 200 songs one at a time is slow)
+Backroom/Core/Import/ImportPace.swift	if let retryAfter { self.heldUntil = max(heldUntil, now.addingTimeInterval(max(retryAfter, 0))) }	refusals += 1	ImportWindowTests	import: songs refused during one hold each count as a refusal
+Backroom/Core/Import/ImportModuleTurn.swift	order.first { !tried.contains($0) && !out.contains($0) }	order.first { !out.contains($0) }	ImportModuleTurnTests	import: a song is asked again of a module that had no match
