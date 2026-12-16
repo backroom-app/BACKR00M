@@ -1,8 +1,14 @@
 -- Backend hardening (Dec 16, claude/r6-backend-security). Test: supabase/tests/backend_hardening.sql.
+-- Safe to run more than once: every step checks or leaves alone what is already done.
 
 -- 1. user_bytes was the one SECURITY DEFINER function still resolving names through public.
 --    Its body already names public.tracks in full, so an empty search_path changes nothing it reads.
-alter function public.user_bytes(uuid) set search_path = '';
+do $$
+begin
+  if to_regprocedure('public.user_bytes(uuid)') is not null then
+    alter function public.user_bytes(uuid) set search_path = '';
+  end if;
+end $$;
 
 -- 2. A table, sequence or function a later migration creates in public gets no rights for
 --    signed-in or signed-out users until that migration grants them on purpose. Before this,
