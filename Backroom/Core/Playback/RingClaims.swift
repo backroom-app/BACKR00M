@@ -27,6 +27,7 @@ struct RingClaims: Equatable, Sendable {
     }
 
     func shows(_ id: Int) -> Bool {
-        held.contains { $0.id == id }
+        let owner = held.first { $0.place == .row } ?? held.first
+        return owner?.id == id
     }
 }
