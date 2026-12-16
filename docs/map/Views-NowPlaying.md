@@ -2292,7 +2292,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialPerson: `Views/Social/SocialSample.swift:30`
 - SongCommentAvatar: `Views/NowPlaying/SongCommentsViews.swift:142`
 - TileLabel: `Views/Shared/StatsLook.swift:205`
-- TrailPaint: `Views/History/HistoryMapView.swift:215`
+- TrailPaint: `Views/History/HistoryMapView.swift:213`
 
 ### comment (4 types)
 
@@ -3420,7 +3420,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### tick (4 types)
 
-- MapCameraClock: `Views/History/HistoryMapView.swift:210`
+- MapCameraClock: `Views/History/HistoryMapView.swift:208`
 - PageSwipeHaptic: `Views/Shared/SwipePager.swift:335`
 - PopupTransitionProgress: `Views/NowPlaying/PopupTransition+Tick.swift:25`
 - SheetSpike: `Debug/LaunchHooks.swift:499`

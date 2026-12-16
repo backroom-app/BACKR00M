@@ -278,7 +278,7 @@ The number is how many types declare the name. Each folder's page lists every pl
 - `chunk` (2): HistoryStore (`Backend/History/HistoryStore.swift:188`), SessionCalendar (`Core/History/ListeningSession.swift:290`)
 - `clock` (2): ChatThreads (`Core/Models/ChatThreads.swift:135`), SongLength (`Core/Shared/SongLength.swift:20`)
 - `code` (2): AppleStorefront (`Backend/Search/AppleStorefront.swift:4` +1), BackroomLink (`Core/Create/BackroomLink.swift:52`)
-- `color` (2): SongCommentAvatar (`Views/NowPlaying/SongCommentsViews.swift:142`), TrailPaint (`Views/History/HistoryMapView.swift:215`)
+- `color` (2): SongCommentAvatar (`Views/NowPlaying/SongCommentsViews.swift:142`), TrailPaint (`Views/History/HistoryMapView.swift:213`)
 - `compare` (2): CleanPrintCompare (`Core/Clean/CleanPrint.swift:96`), SoundMatch (`Backend/Albums/SoundMatch.swift:43`)
 - `configure` (2): AppTips (`Views/Onboarding/Tips.swift:221`), WebSessionImport (`Backend/Import/WebSessionImport/YouTubeMusicSession.swift:96`)
 - `continuations` (2): HistoryText (`Core/History/HistoryText.swift:64`), SessionCalendar (`Core/History/ListeningSession.swift:274`)

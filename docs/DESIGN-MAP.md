@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Core/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-578 values, 1553 uses.
+578 values, 1551 uses.
 
 ## Shared values
 
@@ -44,10 +44,10 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 | `Design.Space.xxs` | 2 | 74 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, QueueTab, Search, Settings, Shared, Social, Stats |
 | `Design.Space.xs` | 4 | 49 | Album, Artist, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats |
 | `Design.Space.s` | 6 | 71 | Album, Artist, Create, History, Library, NowPlaying, Onboarding, Settings, Shared, Social, Stats, Trackers |
-| `Design.Space.m` | 8 | 92 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
+| `Design.Space.m` | 8 | 91 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.ml` | 10 | 40 | Album, Artist, Create, History, Library, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.l` | 12 | 108 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
-| `Design.Space.xl` | 16 | 31 | Album, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Settings, Shared, Social |
+| `Design.Space.xl` | 16 | 30 | Album, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Settings, Shared, Social |
 | `Design.Space.xxl` | 20 | 3 | Artist, Social |
 | `Design.Space.xxxl` | 24 | 20 | Create, Library, NowPlaying, Onboarding, Settings, Shared, Social |
 
@@ -687,10 +687,8 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 **HistoryMapView** (`History/HistoryMapView.swift`)
 
 - other 5: `Design.Map.lineWidth` (line 62)
-- padding 16: `Design.Space.xl` (line 92)
-- padding 8: `Design.Space.m` (line 93)
-- other 44: `Design.Map.tapReach` (line 194)
-- other 44: `Design.Map.tapReach` (line 194)
+- other 44: `Design.Map.tapReach` (line 192)
+- other 44: `Design.Map.tapReach` (line 192)
 
 **HistorySessionPlays** (`History/HistorySessionPlays.swift`)
 

@@ -18,6 +18,8 @@ toolbar=$(awk '/^private struct StatsToolbar/ {on=1} on {print} on && /^}$/ {exi
 grep -qF 'HistoryMapView()' $stats || { print -r -- "FAIL the Map button does not open the map"; fail=1 }
 grep -qF '.toolbar(.hidden, for: .tabBar)' $view || { print -r -- "FAIL the map is not full screen (the tab bar stays)"; fail=1 }
 grep -qF '.fullScreenCover' $view && { print -r -- "FAIL the map opens as a new fullScreenCover (pushed instead, like Settings)"; fail=1 }
+bar=$(awk '/barAccessory|safeAreaInset\(edge: \.bottom\)/ {on=1} on {print} on && /^        }$/ {exit}' $view)
+[[ $bar == *'.barAccessory(holds: true) {'*'HistoryMapBar('* && $bar != *'.padding('* ]] || { print -r -- "FAIL the map's floating panel is not on the music bar's lane (owner, Dec 16: always the music bar's width, moving with it): wrap HistoryMapBar in .barAccessory(holds: true) with no padding of its own"; fail=1 }
 grep -qF 'MapPolyline(coordinates: stroke.coordinates)' $view || { print -r -- "FAIL the map draws no path"; fail=1 }
 grep -qF 'let cut = scrub.cut(whole)' $view && grep -qF 'PlayHistory.shared.mapDays(points, in: cut, by: mod.mapColorBy)' $view || { print -r -- "FAIL the map's days, gaps and colors do not come from MapDays (through PlayHistory.mapDays) cut by the range bar, colored by the Map Colors setting"; fail=1 }
 grep -qF 'span.interval(now: Date(),' $view || { print -r -- "FAIL the range bar does not end right now (MapSpan.interval)"; fail=1 }

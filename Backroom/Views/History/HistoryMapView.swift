@@ -85,12 +85,10 @@ struct HistoryMapView: View {
             }
         }
         .ignoresSafeArea()
-        .safeAreaInset(edge: .bottom) {
+        .barAccessory(holds: true) {
             HistoryMapBar(span: $span, scrub: $scrub, speeding: $speeding, marks: marks,
                           speedingAt: speedings.map { range.duration > 0 ? $0.at.timeIntervalSince(range.start) / range.duration : 0 },
                           range: range, downloading: packs.progress)
-                .padding(.horizontal, Design.Space.xl)
-                .padding(.bottom, Design.Space.m)
         }
         .overlay {
             if loaded && points.isEmpty {
