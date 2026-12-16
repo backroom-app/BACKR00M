@@ -23,3 +23,18 @@ No path that shows a cover, thumbnail, artist photo or profile picture adds glas
 ## So
 
 The "glass edge" the owner sees on Chroma's artwork is not drawn by Chroma's code. Either Spotify 9.2.4's own artwork view (Encore `ImageView`) draws it, or it is the system glass of the controls lying over the art. Spotify's binary is not in the kit (the user supplies a decrypted IPA), so this could not be checked here. Backroom's `GlassRim` (the stock `.clear` glass masked to a 2 pt ring) has no matching call in Chroma to copy.
+
+## Second pass: glass next to or over artwork (Dec 16)
+
+Every function that builds glass (UIGlassEffect, UIGlassContainerEffect, a `UIVisualEffectView`, Chroma's glass helpers at 0x18f5a4, 0x18f660 and 0x18f904) and also touches an image (a `UIImageView`, `image`, `setImage:`, cover or artwork):
+
+| Address | Class or place | Glass and the image |
+|---|---|---|
+| 0x256f00, 0x25774c | Home shortcut tile (`SGRTileSurface`, `SGRTilePlate`, "home tile") | Behind the tile: a gradient plate, then a `UIVisualEffectView` with `UIGlassEffect effectWithStyle:1` (clear), tinted with the cover's colour at alpha 0.35, iOS 26 and later only. The cover thumbnail sits on top, clipped (`masksToBounds`), continuous corner 9 at scale. No glass over the cover. |
+| 0x4e7f9c | Search category card (`SGRSearchCardPlate`) | The same stack: a gradient plate (zPosition -2), then a clear `UIGlassEffect` tinted with the card's colour at 0.35 (zPosition -1). The card's picture and label stay above both. |
+| 0x6d0d28 | `SGLockPlatter` (only in `SGLockScreenPreviewView`, the lock-screen preview in Settings) | A glass platter with corner 30. The 44 pt artwork in it has corner 8 (continuous), `clipsToBounds`, and `borderWidth` 0.5 in white at alpha 0.14. That is a drawn hairline, not glass. |
+| 0x22bb74, 0x213de4, 0x4005c0, 0x18c3b0, 0x409e1c | Artist preview card, artist hero, player showcase, bare cover view | `UIBlurEffect` backdrops behind portraits and covers, not glass. |
+| 0x3dfbdc | Screenshot copier | Copies each existing glass view into a snapshot, along with its corner configuration. It adds no glass of its own. |
+| 0x14d6ac, 0x16baf4, 0x380144, 0x3a1868, 0x7e191c | Onboarding, search bar, bar editor, tab-bar preview, shader debug | Glass on controls; the image is a button symbol. |
+
+So Chroma's glass and artwork share a frame only where the glass is the card or tile the picture sits on (clear glass tinted with the picture's colour at 0.35). No glass sits over a picture or its edge. The one edge on a picture is a 0.5 pt white hairline at alpha 0.14, and only in the lock-screen preview.
