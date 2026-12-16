@@ -145,6 +145,4 @@ Source: /home/user/ghidra-out/batches/queue-2.c (6050 lines). Notes are in file 
 - Values: none concrete (the badge frame constants are in lazy globals).
 - Unsure: the badge frame calculation.
 
-## 0x1005ea030 .. see above.
-
 <!--END-->
