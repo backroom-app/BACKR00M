@@ -75,7 +75,18 @@ struct SocialProfileMenu: View {
                     id: \.offset) { index, section in
                 if index > 0 { Divider() }
                 ForEach(section, id: \.self) { item in
-                    entry(item)
+                    switch item {
+                    case .share:
+                        Button("Share Profile", menuIcon: "square.and.arrow.up") { sharing = true }
+                    case .removeFriend:
+                        Button("Remove Friend", menuIcon: "person.crop.circle.badge.minus", role: .destructive) {
+                            confirmingRemove = true
+                        }
+                    case .block:
+                        Button("Block", menuIcon: "xmark", role: .destructive) { confirmingBlock = true }
+                    case .report:
+                        SocialReportMenu(person: profile.person, subject: "profile")
+                    }
                 }
             }
         }
@@ -95,19 +106,6 @@ struct SocialProfileMenu: View {
         .task(id: account.socialUserID) {
             guard profile.liveID != nil, let fresh = try? await account.friendships() else { return }
             rows = fresh
-        }
-    }
-
-    @ViewBuilder private func entry(_ item: ProfileMenuItem) -> some View {
-        switch item {
-        case .share:
-            Button("Share Profile", menuIcon: "square.and.arrow.up") { sharing = true }
-        case .removeFriend:
-            Button("Remove Friend", menuIcon: "person.crop.circle.badge.minus", role: .destructive) { confirmingRemove = true }
-        case .block:
-            Button("Block", menuIcon: "xmark", role: .destructive) { confirmingBlock = true }
-        case .report:
-            SocialReportMenu(person: profile.person, subject: "profile")
         }
     }
 
