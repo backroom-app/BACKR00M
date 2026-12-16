@@ -24,6 +24,7 @@ final class LocalAlbumPageModel: ObservableObject {
     private struct Parts: Equatable {
         let currentAlbum: LocalAlbum
         let tracks: [MediaItem]
+        let extraCount: Int
         let duplicateMap: [String: [MediaLibrary.DuplicateCopy]]
         let moreBy: [AlbumDetailView.RelatedAlbum]
         let otherVersions: [AlbumDetailView.RelatedAlbum]
@@ -35,6 +36,7 @@ final class LocalAlbumPageModel: ObservableObject {
     private(set) var album: LocalAlbum
     private var seenVersion: Int
     private var onlyTracks: Set<String>?
+    private let deluxe: DeluxeExtras?
     private var parts: Parts
     private var facts: AppleSearchSuggestions.AlbumFacts?
     private var quality: AlbumQuality?
@@ -48,15 +50,16 @@ final class LocalAlbumPageModel: ObservableObject {
     let drawGeneration = 0
     #endif
 
-    init(album: LocalAlbum, onlyTracks: Set<String>? = nil) {
+    init(album: LocalAlbum, onlyTracks: Set<String>? = nil, deluxe: DeluxeExtras? = nil) {
         let started = CFAbsoluteTimeGetCurrent()
         let library = MediaLibrary.shared
         let state = LibraryState.shared
-        let (found, parts) = Self.parts(album: album, only: onlyTracks, library: library, state: state)
+        let (found, parts) = Self.parts(album: album, only: onlyTracks, deluxe: deluxe, library: library, state: state)
         let quality = Self.timed("quality") { AlbumQualityScanner.cached(parts.tracks) }
         self.album = found
         self.seenVersion = state.version(of: found.id)
         self.onlyTracks = onlyTracks
+        self.deluxe = deluxe
         self.parts = parts
         self.quality = quality
         self.snapshot = Self.compose(parts, facts: nil, quality: quality)
@@ -114,7 +117,7 @@ final class LocalAlbumPageModel: ObservableObject {
 
     private func rebuild() -> Parts {
         let state = LibraryState.shared
-        let (found, next) = Self.parts(album: album, only: onlyTracks, library: .shared, state: state)
+        let (found, next) = Self.parts(album: album, only: onlyTracks, deluxe: deluxe, library: .shared, state: state)
         if found.id != album.id { facts = nil }
         album = found
         seenVersion = state.version(of: found.id)
@@ -191,18 +194,23 @@ final class LocalAlbumPageModel: ObservableObject {
         snapshot = next
     }
 
-    private static func parts(album: LocalAlbum, only: Set<String>?, library: MediaLibrary,
+    private static func parts(album: LocalAlbum, only: Set<String>?, deluxe: DeluxeExtras?, library: MediaLibrary,
                               state: LibraryState) -> (LocalAlbum, Parts) {
         let found = timed("lookup") {
             state.album(album.id) ?? album
         }
         let currentAlbum = only.map { keep in found.replacing(tracks: found.tracks.filter { keep.contains($0.id) }) } ?? found
-        let tracks = timed("order") { AlbumPresentation.canonicalOrder(currentAlbum.tracks) }
+        let extras = deluxe.map { deluxe in
+            let keep = Set(deluxe.ids)
+            let shown = state.album(deluxe.album.id) ?? deluxe.album
+            return AlbumPresentation.canonicalOrder(shown.tracks.filter { keep.contains($0.id) })
+        } ?? []
+        let tracks = timed("order") { AlbumPresentation.canonicalOrder(currentAlbum.tracks) } + extras
         let duplicateMap = timed("dups") { library.duplicateCopies(of: tracks) }
         let related = timed("rails") { state.relatedAlbums(of: found) }
         let moreBy = related.sameArtist.map(RelatedAlbums.mini)
         let otherVersions = related.sameTitle.map(RelatedAlbums.mini)
-        return (found, Parts(currentAlbum: currentAlbum, tracks: tracks, duplicateMap: duplicateMap,
+        return (found, Parts(currentAlbum: currentAlbum, tracks: tracks, extraCount: extras.count, duplicateMap: duplicateMap,
                              moreBy: moreBy, otherVersions: otherVersions))
     }
 
@@ -218,7 +226,8 @@ final class LocalAlbumPageModel: ObservableObject {
                 .makeAlbum(title: currentAlbum.title,
                            artists: currentAlbum.artistName,
                            artworkURL: currentAlbum.artworkURL,
-                           tracks: parts.tracks,
+                           tracks: Array(parts.tracks.dropLast(parts.extraCount)),
+                           deluxeExtras: Array(parts.tracks.suffix(parts.extraCount)),
                            fallbackGenreYear: shownFacts?.headerLine)
                 .markingDuplicates(Set(parts.duplicateMap.keys))
         }
@@ -255,9 +264,15 @@ final class LocalAlbumPageModel: ObservableObject {
     }
 }
 
+struct DeluxeExtras: Equatable {
+    let album: LocalAlbum
+    let ids: [String]
+}
+
 struct LocalAlbumView: View {
     let album: LocalAlbum
     var onlyTracks: Set<String>?
+    var deluxe: DeluxeExtras?
     @ObservedObject private var player = MusicBackend.shared.player
     @State private var editDraft: AlbumEditDraft?
     @State private var panelCollapsed = false
@@ -282,10 +297,11 @@ struct LocalAlbumView: View {
 
     @StateObject private var page: LocalAlbumPageModel
 
-    init(album: LocalAlbum, onlyTracks: Set<String>? = nil) {
+    init(album: LocalAlbum, onlyTracks: Set<String>? = nil, deluxe: DeluxeExtras? = nil) {
         self.album = album
         self.onlyTracks = onlyTracks
-        _page = StateObject(wrappedValue: LocalAlbumPageModel(album: album, onlyTracks: onlyTracks))
+        self.deluxe = deluxe
+        _page = StateObject(wrappedValue: LocalAlbumPageModel(album: album, onlyTracks: onlyTracks, deluxe: deluxe))
     }
 
     private func resolvedDeletable() -> AlbumRemoval {
@@ -377,12 +393,12 @@ struct LocalAlbumView: View {
             // button). Fully-local files no-op inside download() while
             // stream tracks in the album actually fetch.
             onDownloadAlbum: {
-                let items = LibraryState.shared.albumVersions(of: currentAlbum).flatMap(\.tracks)
+                let items = deluxe == nil ? LibraryState.shared.albumVersions(of: currentAlbum).flatMap(\.tracks) : tracks
                 let title = currentAlbum.title
                 Task { await AlbumDownloads.download(items, label: title) }
             },
             onCancelAlbumDownload: {
-                AlbumDownloads.cancel(LibraryState.shared.albumVersions(of: currentAlbum).flatMap(\.tracks))
+                AlbumDownloads.cancel(deluxe == nil ? LibraryState.shared.albumVersions(of: currentAlbum).flatMap(\.tracks) : tracks)
             },
             onShareAlbum: {
                 ShareKit.present([shareText(for: display)])
@@ -711,12 +727,14 @@ struct AlbumVersionsPage: View {
     @State private var page: Int
     @State private var extrasArrived = 0
     @State private var neighborsReady = false
+    @State private var fold: DeluxeFold.Plan
 
     init(album: LocalAlbum) {
         self.album = album
         let found = LibraryState.shared.albumVersions(of: album)
         _versions = State(initialValue: found)
         _page = State(initialValue: found.firstIndex { $0.id == album.id } ?? 0)
+        _fold = State(initialValue: found.count == 2 ? AlbumVersions.fold(found[1], into: found[0]) : .swipe)
         if let regular = found.first {
             for version in found.dropFirst() {
                 AlbumVersions.rememberKnownExtras(of: version, beside: regular)
@@ -727,6 +745,8 @@ struct AlbumVersionsPage: View {
     var body: some View {
         if versions.count < 2 {
             LocalAlbumView(album: album)
+        } else if case .oneAlbum(let extras) = fold {
+            LocalAlbumView(album: versions[0], deluxe: DeluxeExtras(album: versions[1], ids: extras))
         } else {
             SwipePager(count: versions.count, page: $page, cards: true,
                        background: { AnyView(AlbumBackdrop(url: versions[$0].artworkURL)) },
@@ -739,6 +759,12 @@ struct AlbumVersionsPage: View {
             }
             .background(TransitionEndProbe { neighborsReady = true })
             .task(id: versions.map(\.id)) {
+                if versions.count == 2, fold == .waiting {
+                    let found = await AlbumVersions.loadFold(versions[1], into: versions[0])
+                    guard !Task.isCancelled else { return }
+                    fold = found
+                    if case .oneAlbum = found { return }
+                }
                 guard let regular = versions.first else { return }
                 for version in versions.dropFirst() where !AlbumVersions.extrasSettled(of: version, beside: regular) {
                     guard await AlbumVersions.loadExtras(of: version, beside: regular) else { return }

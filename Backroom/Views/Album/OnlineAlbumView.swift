@@ -9,9 +9,15 @@ import SwiftUI
 /// through the full-length resolver the same way a search hit does.
 struct OnlineAlbumView: View {
     @State private var album: OnlineAlbum
+    private let deluxeExtras: [MediaItem]?
 
-    init(album: OnlineAlbum) {
+    init(album: OnlineAlbum, deluxeExtras: [MediaItem]? = nil) {
         _album = State(initialValue: album)
+        self.deluxeExtras = deluxeExtras
+    }
+
+    private var allTracks: [MediaItem] {
+        tracks.isEmpty ? [] : tracks + AlbumPresentation.canonicalOrder(deluxeExtras ?? [])
     }
 
     @ObservedObject private var player = MusicBackend.shared.player
@@ -59,6 +65,7 @@ struct OnlineAlbumView: View {
             artists: album.artistName,
             artworkURL: cachedFacts?.artworkURL.flatMap(URL.init(string:)) ?? album.artworkURL ?? Covers.listCover(tracks),
             tracks: tracks,
+            deluxeExtras: tracks.isEmpty ? [] : deluxeExtras ?? [],
             // While the tracklist loads, keep the row count honest
             // to what the album says it has (search payloads carry
             // it) instead of dropping the rows entirely.
@@ -82,16 +89,16 @@ struct OnlineAlbumView: View {
         var actions: [AlbumMenuAction] = []
         if !inLibrary {
             actions.append(AlbumMenuAction(title: "Add to Library", icon: "plus.square") {
-                LibraryState.shared.apply(.addedToLibrary(tracks))
+                LibraryState.shared.apply(.addedToLibrary(allTracks))
             })
         }
         actions.append(AlbumMenuAction(title: "Download Offline", icon: DownloadMenuSymbol.name) {
-            let items = tracks
+            let items = allTracks
             let title = album.title
             Task { await AlbumDownloads.download(items, label: title) }
         })
         actions.append(AlbumMenuAction(title: "Add to Playlist…", icon: "text.badge.plus") {
-            AddToPlaylist.present(tracks)
+            AddToPlaylist.present(allTracks)
         })
         return actions
     }
@@ -100,7 +107,9 @@ struct OnlineAlbumView: View {
         // `.pending` no longer means "spinner": it means "the header is ready,
         // the tracklist is still in flight" (see the row-level placeholder).
         Group {
-            if let libraryAlbum {
+            if let libraryAlbum, deluxeExtras != nil {
+                AlbumVersionsPage(album: libraryAlbum)
+            } else if let libraryAlbum {
                 LocalAlbumView(album: libraryAlbum)
             } else if case .failed(let message) = status {
                 ContentUnavailableView("Album unavailable",
@@ -122,17 +131,17 @@ struct OnlineAlbumView: View {
                     onSelectSong: { index in play(at: index) },
                     menuActions: menuActions,
                     onAddSongToPlaylist: { song in
-                        guard let track = tracks.first(where: { $0.id == song.sourceID }) else { return }
+                        guard let track = allTracks.first(where: { $0.id == song.sourceID }) else { return }
                         AddToPlaylist.present([track])
                     },
                     onDownloadSong: { song in
-                        guard let track = tracks.first(where: { $0.id == song.sourceID }) else { return }
+                        guard let track = allTracks.first(where: { $0.id == song.sourceID }) else { return }
                         Task { await AlbumDownloads.downloadSong(track) }
                     },
                     activeSourceID: player.currentTrack?.id,
                     activeIsPlaying: player.isPlaying,
                     onDownloadAlbum: inLibrary ? {
-                        let items = tracks
+                        let items = allTracks
                         let title = album.title
                         let partners = versionPartners
                         Task {
@@ -141,12 +150,12 @@ struct OnlineAlbumView: View {
                         }
                     } : nil,
                     onCancelAlbumDownload: {
-                        AlbumDownloads.cancel(tracks)
+                        AlbumDownloads.cancel(allTracks)
                         let partners = versionPartners
                         Task { AlbumDownloads.cancel(await OnlineAlbumVersionsPage.tracks(of: partners)) }
                     },
                     onAddAlbumToLibrary: inLibrary ? nil : {
-                        LibraryState.shared.apply(.addedToLibrary(tracks))
+                        LibraryState.shared.apply(.addedToLibrary(allTracks))
                         let partners = versionPartners
                         Task { LibraryState.shared.apply(.addedToLibrary(await OnlineAlbumVersionsPage.tracks(of: partners))) }
                     },
@@ -165,7 +174,7 @@ struct OnlineAlbumView: View {
         .task { await load() }
         .onChange(of: tracks) {
             refreshInLibrary()
-            LibraryState.shared.apply(.remember(tracks))
+            LibraryState.shared.apply(.remember(allTracks))
         }
         .onChange(of: LibraryState.shared.contentVersion) { refreshInLibrary() }
         .task {
@@ -209,11 +218,11 @@ struct OnlineAlbumView: View {
     }
 
     private func start(shuffled: Bool) {
-        StartPlayback.album(tracks, shuffled: shuffled)
+        StartPlayback.album(allTracks, shuffled: shuffled)
     }
 
     private func play(at index: Int) {
-        let plan = SongVideoChoice.shared.queue(tracks, tapped: index)
+        let plan = SongVideoChoice.shared.queue(allTracks, tapped: index)
         guard let start = plan.tapped, plan.items.indices.contains(start) else { return }
         StartPlayback.song(plan.items[start], in: plan.items)
     }
@@ -237,13 +246,29 @@ struct OnlineAlbumView: View {
 
 struct OnlineAlbumVersionsPage: View {
     let album: OnlineAlbum
+    @State private var deluxeExtras: [MediaItem]?
 
     var body: some View {
         let versions = album.versions.flatMap { $0.count > 1 ? $0 : nil } ?? [album]
-        ShelfPager(AlbumShelf(versions.map(ShelfItem.album), opening: album.id, by: \.id)
-                   ?? AlbumShelf([.album(album)], at: 0),
-                   arrows: false)
-            .environment(\.albumVersionsShown, versions.count > 1 ? versions : [])
+        Group {
+            if let deluxeExtras, versions.count == 2 {
+                OnlineAlbumView(album: versions[0], deluxeExtras: deluxeExtras)
+            } else {
+                ShelfPager(AlbumShelf(versions.map(ShelfItem.album), opening: album.id, by: \.id)
+                           ?? AlbumShelf([.album(album)], at: 0),
+                           arrows: false)
+                    .environment(\.albumVersionsShown, versions.count > 1 ? versions : [])
+            }
+        }
+        .task(id: versions.map(\.id)) {
+            guard versions.count == 2,
+                  let standard = try? await SearchService.shared.tracks(for: versions[0]),
+                  let deluxe = try? await SearchService.shared.tracks(for: versions[1]),
+                  !Task.isCancelled,
+                  case .oneAlbum(let extras) = AlbumVersions.catalogFold(standard: standard, deluxe: deluxe) else { return }
+            let keep = Set(extras)
+            deluxeExtras = deluxe.filter { keep.contains($0.id) }
+        }
     }
 
     static func tracks(of versions: [OnlineAlbum]) async -> [MediaItem] {
