@@ -873,3 +873,6 @@ Backroom/Core/Equalizer/EQPresets.swift	if !name.isEmpty, let byName	if false, !
 Backroom/Core/Equalizer/EQState.swift	if preset(presetID)?.settings != next { presetID = nil }	if false { presetID = nil }	EqualizerStateTests	eq: an edited preset keeps the preset's name
 Backroom/Core/Equalizer/EQState.swift	} else if fromRule {	} else {	EqualizerStateTests	eq: moving to an output with no preset wipes hand edits
 Backroom/Core/Equalizer/EQState.swift	outputRules.removeAll { $0.presetID == id }	outputRules.removeAll { _ in false }	EqualizerStateTests	eq: a deleted preset stays assigned to an output
+Backroom/Core/Equalizer/EQCurveScale.swift	if band.kind.hasGain { next.gain = (gain(y: y) * 10).rounded() / 10 }	next.gain = (gain(y: y) * 10).rounded() / 10	EqualizerCurveScaleTests	eq: dragging a pass filter gives it a gain
+Backroom/Core/Equalizer/EQCurveScale.swift	next.q = (band.q / scale * 100).rounded() / 100	next.q = (band.q * scale * 100).rounded() / 100	EqualizerCurveScaleTests	eq: pinching out narrows the band
+Backroom/Core/Equalizer/EQCurveScale.swift	for (low, high) in zip(marks, marks.dropFirst()) where high - low > best.gap {	for (low, high) in zip(marks, marks.dropFirst()) where high - low < best.gap {	EqualizerCurveScaleTests	eq: a new band lands on top of another
