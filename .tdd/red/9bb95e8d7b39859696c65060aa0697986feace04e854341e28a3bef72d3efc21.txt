@@ -1,0 +1,8 @@
+test: scripts/tests/settings-picker-gray.test.sh
+time: 2026-12-16T12:43:21Z
+tree: f8889d1d687b2e6129b72ba837a0c77bdc7f4365
+exit: 1
+failure:
+FAIL Backroom/Views/Social/SocialSettings.swift: a Settings menu picker shows its value and arrows in system gray (.settingsMenuPicker()), never white (owner, Dec 16)
+FAIL Settings › Social's pickers use .settingsMenuPicker()
+FAIL .settingsMenuPicker() is a menu picker tinted Palette.secondaryText, the gray of Settings' values

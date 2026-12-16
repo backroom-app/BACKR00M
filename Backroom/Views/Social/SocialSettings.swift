@@ -104,8 +104,7 @@ struct SocialSettingsSections: View {
                 }) {
                     ForEach(SocialFriendRequests.allCases) { Text($0.title).tag($0.rawValue) }
                 }
-                .pickerStyle(.menu)
-                .tint(.white)
+                .settingsMenuPicker()
                 Picker("Messages from", selection: Binding(get: { messages }) { picked in
                     let before = messages
                     messages = picked
@@ -113,8 +112,7 @@ struct SocialSettingsSections: View {
                 }) {
                     ForEach(SocialMessagesFrom.allCases) { Text($0.title).tag($0.rawValue) }
                 }
-                .pickerStyle(.menu)
-                .tint(.white)
+                .settingsMenuPicker()
                 PageLink { SocialBlockedPage() } label: {
                     LabeledContent("Blocked", value: blocks.blocked.isEmpty ? "None" : "\(blocks.blocked.count)")
                 }

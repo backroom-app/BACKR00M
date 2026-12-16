@@ -42,20 +42,20 @@ texts=$(find "$root" -name '*.swift' ! -path '*/Views/MCUI/*' ! -name UniversalB
 pickers=$(find "$root" -name '*.swift' ! -path '*/Views/MCUI/*' -exec awk '
   function count(s,   a, b) { a = s; b = s; return gsub(/[({[]/, "", a) - gsub(/[])}]/, "", b) }
   function decide() {
-    if (!fine) print FILENAME "\tmenu Picker without .tint(.white) at line " start
+    if (!fine) print FILENAME "\tmenu Picker without .tint(.white) or .settingsMenuPicker() at line " start
     tail = 0
   }
   FNR == 1 { if (tail) decide(); menu = 0; mdepth = 0; inpicker = 0; tail = 0 }
   tail {
     if ($0 ~ /^[ \t]*\./) {
-      if ($0 ~ /\.pickerStyle\(\.(segmented|inline|navigationLink|palette|wheel)\)|\.tint\(\.white\)/) fine = 1
+      if ($0 ~ /\.pickerStyle\(\.(segmented|inline|navigationLink|palette|wheel)\)|\.tint\(\.white\)|\.settingsMenuPicker\(\)/) fine = 1
       next
     }
     decide()
   }
   inpicker {
     pdepth += count($0)
-    if (pdepth <= 0) { inpicker = 0; tail = 1; fine = ($0 ~ /\.tint\(\.white\)|\.pickerStyle\(\.(segmented|inline|navigationLink|palette|wheel)\)/) }
+    if (pdepth <= 0) { inpicker = 0; tail = 1; fine = ($0 ~ /\.tint\(\.white\)|\.settingsMenuPicker\(\)|\.pickerStyle\(\.(segmented|inline|navigationLink|palette|wheel)\)/) }
     next
   }
   menu { mdepth += count($0); if (mdepth <= 0) menu = 0; next }
