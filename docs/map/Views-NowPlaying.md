@@ -2355,7 +2355,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SwipePager: `Views/Shared/SwipePager.swift:19`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:90`
 
-### current (18 types)
+### current (19 types)
 
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:117`
 - ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:566`
@@ -2366,6 +2366,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Locked: `Backend/Work/Locked.swift:14`
 - ModuleMoves: `Core/Modules/ModuleMoves.swift:40`
 - NowPlayingHost: `Views/NowPlaying/NowPlayingHost.swift:19`
+- PlayOrigin: `Backend/Playback/StartPlayback.swift:71`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:25`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:97`
 - ScreenFacts: `Debug/ScreenFacts+Current.swift:6`
@@ -3064,7 +3065,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### present (7 types)
 
-- AddToPlaylist: `Views/Library/PlaylistsView.swift:170`
+- AddToPlaylist: `Views/Library/PlaylistsView.swift:171`
 - FilePicker: `Views/Shared/FilePicker.swift:8`
 - FittedSheet: `Views/Shared/SheetHeights.swift:95`
 - HostedSheet: `Views/Shared/SheetHeights.swift:113`
@@ -3237,7 +3238,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Locked: `Backend/Work/Locked.swift:18`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:114`, `Views/NowPlaying/PanacheDirect.swift:124`
 - SocialInboxState: `Views/Social/SocialView.swift:14`
-- SongLoading: `Backend/Playback/StartPlayback.swift:71`
+- SongLoading: `Backend/Playback/StartPlayback.swift:92`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:58`
 
 ### shape (3 types)
@@ -3289,7 +3290,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:14`
 - LyricVideoRenderer: `Backend/Artwork/LyricVideoRenderer.swift:8`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:14`
-- MosaicArtworkView: `Views/Library/PlaylistsView.swift:219`
+- MosaicArtworkView: `Views/Library/PlaylistsView.swift:220`
 - NetworkLedger: `Core/History/NetworkLedger.swift:72`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:112`
 - RealFFT: `Backend/Clean/CleanAudio.swift:114`
@@ -3335,11 +3336,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialRecap: `Views/Social/SocialSample.swift:94`
 - SocialRecapTrack: `Views/Social/SocialSample.swift:77`
 - SocialRepliedCard: `Views/Social/SocialChatPage.swift:210`
-- SongLoading: `Backend/Playback/StartPlayback.swift:68`
+- SongLoading: `Backend/Playback/StartPlayback.swift:89`
 - SongRow: `Views/Album/AlbumSongRow.swift:9`
 - SongVideoSwitchButton: `Views/Album/SongVideoSwitch.swift:33`
 - SpeedingMark: `Core/History/Speeding.swift:9`
-- StartPlayback: `Backend/Playback/StartPlayback.swift:14`, `Backend/Playback/StartPlayback.swift:19`
+- StartPlayback: `Backend/Playback/StartPlayback.swift:17`, `Backend/Playback/StartPlayback.swift:28`
 
 ### songID (7 types)
 

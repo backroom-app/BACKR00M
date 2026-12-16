@@ -187,10 +187,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - PageTitleSwipe: `Views/Shared/SwipePager.swift:402`
 - SongShown.State: `Core/SongState/SongState.swift:22`
 
-### list (7 types)
+### list (8 types)
 
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:44`, `Views/Shared/ExplicitBadge.swift:48`
 - ListBoxFrame: `Views/Shared/UniversalButton.swift:101`
+- ListPlayOrigin: `Core/Playback/ListBackdrop.swift:4`
 - RecentSearches: `Backend/Search/RecentSearches.swift:9`
 - SheetFit.Fitter: `Core/Shared/SheetFit.swift:74`
 - SocialChats: `Views/Social/SocialChats.swift:15`
@@ -246,7 +247,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongShown: `Core/SongState/SongState.swift:42`
 - Toast: `Views/Shared/Toast.swift:63`
 
-### showsPlaying (2 types)
+### showsPlaying (3 types)
 
+- ListBackdrop: `Core/Playback/ListBackdrop.swift:9`
 - PlaybackRules: `Core/Playback/PlaybackRules.swift:90`
 - SongShown.NowPlaying: `Core/SongState/SongState.swift:18`

@@ -14,6 +14,16 @@ if [[ -f $page ]]; then
   for arg in onShareAlbum: menuActions: onShowSongInfo: onAddSongToPlaylist: coverItems: marksFavorites:; do
     [[ $call == *$arg* ]] || { print -r -- "SongListPage hands AlbumDetailView $arg (share, the ••• menu, Track Info, Add to Playlist, the tile's cover, row stars)"; fail=1 }
   done
+  for arg in onDownloadAlbum: onCancelAlbumDownload:; do
+    [[ $call == *$arg* ]] || { print -r -- "SongListPage hands AlbumDetailView $arg, so the header is the album's row (shuffle circle, Play, download circle) and the shuffle flies into the top bar on the album's dock flight (owner, Dec 16)"; fail=1 }
+  done
+  for own in ActionWheel AlbumActionRow AlbumDockFlight dockedWheelItems flightSlots ToolbarItem CircleActionButton ActionPill; do
+    [[ $(cat $page) != *$own* ]] || { print -r -- "SongListPage draws no header buttons or dock of its own ($own): the album page's code does it"; fail=1 }
+  done
+  [[ $(cat $page) == *'ListBackdrop.showsPlaying('*'PlayOrigin.shared.current'* && $call == *'playingBackdrop:'* ]] || { print -r -- "SongListPage shows the playing song's art behind the list only through ListBackdrop.showsPlaying with where playback started (PlayOrigin), handed to AlbumDetailView as playingBackdrop"; fail=1 }
+  for start in 'StartPlayback.album(items, shuffled: false, from: listKey)' 'StartPlayback.album(items, shuffled: true, from: listKey)' 'StartPlayback.song(items[index], in: items, from: listKey)'; do
+    [[ $(cat $page) == *$start* ]] || { print -r -- "SongListPage starts playback with its list key ($start), so the page knows it started the queue"; fail=1 }
+  done
   [[ $(cat $page) == *'TrackInfoPopoverView('* ]] || { print -r -- "SongListPage opens Track Info (TrackInfoPopoverView) from a song's menu"; fail=1 }
   [[ $(cat $page) == *'ShareText.'* ]] || { print -r -- "SongListPage shares through ShareText"; fail=1 }
 else
@@ -29,5 +39,7 @@ mosaic=$(awk '/^struct MosaicArtworkView/ {on=1} on {print} on && /^}/ {exit}' B
 [[ $mosaic == *'SongCover.mosaic('* ]] || { print -r -- "The grid cover picks its covers through SongCover.mosaic (one cover per album, never the same art twice)"; fail=1 }
 tile=$(awk '/^struct LibraryFavoritesTile/ {on=1} on {print} on && /^}/ {exit}' Backroom/Views/Library/LibraryHome.swift)
 [[ $tile == *'MosaicArtworkView('* ]] || { print -r -- "The Favorites tile on the Library home is the grid cover (MosaicArtworkView)"; fail=1 }
-[[ $fail -eq 0 ]] && print -r -- "ok   Favorites and playlists open one song-list page: share, ••• menu, Track Info, the tile's grid cover"
+songrow=$(awk '/^struct SongRow/ {on=1} on {print} on && /^}/ {exit}' Backroom/Views/Album/AlbumSongRow.swift)
+[[ $songrow == *'HStack(alignment: song.coverInRow ? .center : .top'* && $songrow == *'alignment: song.coverInRow ? .center : .top)'* ]] || { print -r -- "A song row with its cover (playlists, Favorites) centers the art, title and artists in the row like the ••• beside them (owner, Dec 16)"; fail=1 }
+[[ $fail -eq 0 ]] && print -r -- "ok   Favorites and playlists open one song-list page: share, ••• menu, Track Info, the tile's grid cover, cover rows centered, the album's header row and dock flight"
 exit $fail

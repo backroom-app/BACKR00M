@@ -348,12 +348,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportBatch: `Core/Import/ImportBatch.swift:21`
 - OperationText: `Core/History/OperationText.swift:8`
 
-### started (5 types)
+### started (6 types)
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:58`
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:74`
 - CleanRun: `Core/Clean/CleanRun.swift:112`
 - ImportWindow: `Core/Import/ImportWindow.swift:8`
+- PlayOrigin: `Backend/Playback/StartPlayback.swift:73`
 - SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:156`
 
 ### tap (4 types)

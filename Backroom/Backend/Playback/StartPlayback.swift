@@ -1,22 +1,32 @@
 import Combine
 import Foundation
+import Observation
 
 @MainActor
 enum StartPlayback {
-    @MainActor static func album(_ given: [MediaItem], shuffled: Bool, onError: ((Error) -> Void)? = nil) {
+    @MainActor static func album(_ given: [MediaItem], shuffled: Bool, from list: String? = nil,
+                                 onError: ((Error) -> Void)? = nil) {
         let items = SongVideoChoice.shared.queue(given).items
         guard !items.isEmpty else { return }
+        PlayOrigin.shared.started(list, items)
         let player = MusicBackend.shared.player
         let first = firstIndex(in: items, shuffled: shuffled, isMissing: player.isTrackMissing)
         start(items[first], queue: items, shuffle: shuffleMode(shuffled: shuffled), onError: onError)
     }
 
-    static func song(_ item: MediaItem, in list: [MediaItem], onError: ((Error) -> Void)? = nil) {
-        guard PlaybackRules.playsList(list, tapped: item.id) else { return song(item) }
+    static func song(_ item: MediaItem, in list: [MediaItem], from origin: String? = nil,
+                     onError: ((Error) -> Void)? = nil) {
+        guard PlaybackRules.playsList(list, tapped: item.id) else {
+            song(item)
+            PlayOrigin.shared.started(origin, [item])
+            return
+        }
+        PlayOrigin.shared.started(origin, list)
         start(item, queue: list, shuffle: nil, onError: onError)
     }
 
     static func song(_ item: MediaItem) {
+        PlayOrigin.shared.started(nil, [])
         let player = MusicBackend.shared.player
         let idle = player.currentTrack == nil || player.queue.isEmpty
         player.playNext([item])
@@ -52,6 +62,17 @@ enum StartPlayback {
                            isMissing: (MediaItem) -> Bool) -> Int {
         let playable = items.indices.filter { !isMissing(items[$0]) }
         return (shuffled ? playable.randomElement() : playable.first) ?? 0
+    }
+}
+
+@MainActor @Observable
+final class PlayOrigin {
+    static let shared = PlayOrigin()
+    private(set) var current: ListPlayOrigin?
+
+    func started(_ list: String?, _ queue: [MediaItem]) {
+        let next = list.map { ListPlayOrigin(list: $0, songIDs: Set(queue.map(\.id))) }
+        if current != next { current = next }
     }
 }
 

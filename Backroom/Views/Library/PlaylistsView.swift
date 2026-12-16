@@ -125,6 +125,7 @@ struct PlaylistDetailView: View {
             if let playlistName {
                 SongListPage(
                     name: playlistName,
+                    listKey: playlistID.uuidString,
                     items: state.playlistSongs(playlistID.uuidString),
                     menuActions: [
                         AlbumMenuAction(title: "Rename", icon: "pencil") {

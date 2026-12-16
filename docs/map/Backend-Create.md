@@ -617,10 +617,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - PendingComment.NewSong: `Core/Comments/CommentWire.swift:218`
 - ResolvedSong: `Core/Comments/CommentWire.swift:146`
 
-### list (7 types)
+### list (8 types)
 
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:44`, `Views/Shared/ExplicitBadge.swift:48`
 - ListBoxFrame: `Views/Shared/UniversalButton.swift:101`
+- ListPlayOrigin: `Core/Playback/ListBackdrop.swift:4`
 - RecentSearches: `Backend/Search/RecentSearches.swift:9`
 - SheetFit.Fitter: `Core/Shared/SheetFit.swift:74`
 - SocialChats: `Views/Social/SocialChats.swift:15`

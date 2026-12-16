@@ -179,6 +179,7 @@ struct AlbumDetailView: View {
     var popularSongs: [Song]? = nil
     var coverItems: [MediaItem]? = nil
     var marksFavorites: Bool = true
+    var playingBackdrop: URL? = nil
 
     init(album: Album,
          opensArtistPage: Bool = true,
@@ -215,7 +216,8 @@ struct AlbumDetailView: View {
         relatedDestination: ((RelatedAlbum) -> AnyView)? = nil,
         popularSongs: [Song]? = nil,
         coverItems: [MediaItem]? = nil,
-        marksFavorites: Bool = true) {
+        marksFavorites: Bool = true,
+        playingBackdrop: URL? = nil) {
         self.album = album
         self.opensArtistPage = opensArtistPage
         self.artistTarget = artistTarget
@@ -253,6 +255,7 @@ struct AlbumDetailView: View {
         self.popularSongs = popularSongs
         self.coverItems = coverItems
         self.marksFavorites = marksFavorites
+        self.playingBackdrop = playingBackdrop
         _songs = State(initialValue: Song.rows(album.songs))
         _tallURL = State(initialValue: ModSettings.shared.animatedCovers && onDeleteSong == nil
             ? Covers.albumMotionNow(albumTitle: album.title, artist: album.artists, type: "tall") : nil)
@@ -272,8 +275,17 @@ struct AlbumDetailView: View {
         #endif
         return ZStack {
             if !pagerDrawsBackground {
-                AlbumBackdrop(url: album.artworkURL)
-                    .ignoresSafeArea()
+                ZStack {
+                    AlbumBackdrop(url: album.artworkURL)
+                        .ignoresSafeArea()
+                    if let playingBackdrop {
+                        AlbumBackdrop(url: playingBackdrop)
+                            .ignoresSafeArea()
+                            .id(playingBackdrop)
+                            .transition(.opacity)
+                    }
+                }
+                .animation(.smooth(duration: 0.6), value: playingBackdrop)
                 ForEach(discBackdrops, id: \.disc) { item in
                     DiscBackdropLayer(url: item.url, disc: item.disc, tops: discBackdropTops)
                 }
