@@ -428,19 +428,9 @@ extension MusicNPSources {
 
     static func installPlayer() {
         MusicNPBottomPlayerViewController.source = playerBottom
-        MusicNPBottomPlayerViewController.source = playerBottom as MusicNPBottomPlayerSource
-        MusicNPBottomPlayerViewController.source = playerBottom
-        MusicNPBottomPlayerLifecycleHooksInstall.set(playerBottom)
         MusicNPPalettePresentation.shared.source = playerPalette
         MusicNPBackgroundHooks.source = playerBackground
         MusicNPMotionArtworkHooks.source = playerMotion
         MusicNPNowPlayingViewController.source = playerController
-    }
-}
-
-@MainActor
-private enum MusicNPBottomPlayerLifecycleHooksInstall {
-    static func set(_ source: MusicNPBottomPlayerLifecycleSource) {
-        MusicNPBottomPlayerViewController.lifecycleSource = source
     }
 }
