@@ -88,18 +88,29 @@ final class SongLoading: ObservableObject {
     }
 
     @Published private(set) var song: LoadingSong?
-    @Published private(set) var rowsShowing = 0
+    @Published private(set) var claims = RingClaims()
+    private var lastClaim = 0
+
+    var rowsShowing: Int { claims.rows }
 
     func set(_ next: LoadingSong?) {
         if song != next { song = next }
     }
 
-    func rowRingShown() {
-        rowsShowing += 1
+    func nextClaim() -> Int {
+        lastClaim += 1
+        return lastClaim
     }
 
-    func rowRingGone() {
-        rowsShowing = max(0, rowsShowing - 1)
+    func claim(_ id: Int, at place: RingClaims.Place) {
+        claims.claim(id, at: place)
+        #if DEBUG
+        TouchLog.log("loading ring claim \(place) id=\(id) rows=\(claims.rows) draws=\(claims.shows(id))")
+        #endif
+    }
+
+    func release(_ id: Int) {
+        claims.release(id)
     }
 
     func shows(_ match: Match) -> Bool {

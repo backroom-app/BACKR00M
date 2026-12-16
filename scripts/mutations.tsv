@@ -932,3 +932,4 @@ Backroom/Core/Import/ImportSteps.swift	ModuleHosts.allows(url, hosts: service.ho
 Backroom/Core/Import/ImportSteps.swift	guard service.session == .page, let body = fields["body"] as? String, body.utf8.count <= mostBody else { return nil }	guard let body = fields["body"] as? String else { return nil }	ImportStepsTests	review: a token import could send writes
 Backroom/Core/Import/ImportSteps.swift	guard let request = request(entry, service: service) else { return nil }	guard let request = request(entry, service: service) else { continue }	ImportStepsTests	review: a reply pointing elsewhere was still half followed
 Backroom/Core/Import/ImportSteps.swift	kept[index].songs += list.songs	kept.append(list)	ImportStepsTests	review: a list's next page became a second list
+Backroom/Core/Playback/RingClaims.swift	        let owner = held.first { $0.place == .row } ?? held.first	        let owner = held.first	RingClaimsTests	r6: the music bar draws its ring beside the row's
