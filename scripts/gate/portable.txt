@@ -116,6 +116,7 @@ scripts/tests/module-download-own-session.test.sh
 scripts/tests/module-error-fixed-words.test.sh
 scripts/tests/debug-sign-in-test-only.test.sh
 scripts/tests/trail-private-place.test.sh
+scripts/tests/privacy-manifest-data.test.sh
 scripts/create-own-session.sh
 scripts/tests/create-own-session.test.sh
 scripts/tests/module-server-lock.test.sh
