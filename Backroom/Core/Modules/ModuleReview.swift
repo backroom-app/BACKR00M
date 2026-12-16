@@ -8,6 +8,16 @@ struct ModuleReview: Equatable, Sendable {
 
     static let gets = "Gets what you search for and the songs it's asked about. Never your library, history, location, messages or Backroom account."
 
+    static let longestLabel = 60
+
+    static func shownName(_ name: String) -> String {
+        name
+    }
+
+    static func shownAuthor(_ author: String?) -> String? {
+        author
+    }
+
     let verified: Bool
     let lines: [String]
     let changes: [String]
