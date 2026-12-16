@@ -28,6 +28,12 @@ enum DefaultModules {
 
     static let laterMark = "new-installs-dec16"
 
+    #if DEBUG
+    static let comeWithTheApp = true
+    #else
+    static let comeWithTheApp = false
+    #endif
+
     static let offeredKey = "AMRDefaultModulesOffered.v1"
 
     @MainActor

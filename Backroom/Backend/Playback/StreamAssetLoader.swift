@@ -55,7 +55,7 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, Sendable
     }
 
     private static func isGated(_ url: URL) -> Bool {
-        gatedHostSuffixes.contains { AddressCheck.isWithin(url.host, $0) }
+        gatedHostSuffixes.contains { AddressCheck.isWithin(url.host, $0) } || ModuleServerKeys.holds(url)
     }
 
     private static func base64URLToken(_ data: Data) -> String {

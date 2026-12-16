@@ -296,7 +296,9 @@ private struct ModuleSettingsView: View {
                 Section {
                     control(for: setting)
                 } footer: {
-                    if let description = setting.description {
+                    if let problem = serverProblem(setting) {
+                        Text(problem)
+                    } else if let description = setting.description {
                         Text(description)
                     }
                 }
@@ -315,7 +317,7 @@ private struct ModuleSettingsView: View {
         .onAppear {
             for setting in module.settings {
                 values[setting.key] = ModuleEngine.settingValue(module, key: setting.key)
-                    ?? setting.defaultValue ?? ""
+                    ?? (ModuleServer.isServer(type: setting.type) ? "" : setting.defaultValue ?? "")
             }
         }
     }
@@ -332,6 +334,12 @@ private struct ModuleSettingsView: View {
             }
         }
         return url
+    }
+
+    private func serverProblem(_ setting: ModuleSetting) -> String? {
+        guard ModuleServer.isServer(type: setting.type), let typed = values[setting.key], !typed.isEmpty,
+              case .failure(let problem) = ModuleServer.read(typed) else { return nil }
+        return problem.text
     }
 
     private func binding(_ key: String) -> Binding<String> {
@@ -351,6 +359,12 @@ private struct ModuleSettingsView: View {
                 set: { binding(setting.key).wrappedValue = $0 ? "true" : "false" }))
         case "secret", "password":
             SecureField(setting.label, text: binding(setting.key))
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+        case ModuleServer.serverType:
+            TextField(setting.label, text: binding(setting.key), prompt: Text(setting.defaultValue ?? "192.168.1.20:8080"))
+                .keyboardType(.URL)
+                .textContentType(.URL)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
         case "text":

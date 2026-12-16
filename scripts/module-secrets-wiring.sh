@@ -14,8 +14,8 @@ print -r -- "$fetch" | grep -qF 'carriesSecret: carriesSecret' || { print -r -- 
 need 'if keepsHost.current.contains(task.taskIdentifier), from.host?.lowercased() != to.host?.lowercased() { return nil }' "redirects of requests that carry a key must stay on that server"
 need 'guard let data = namespace?.secrets.signing(Data(base64Encoded: b64) ?? Data()) else { return "" }' "hashing may use only keys marked for signing (ModuleSecrets.signing)"
 need 'let key = secrets.signing(Data(base64Encoded: keyB64) ?? Data()) else { return "" }' "HMAC keys may use only keys marked for signing"
-need 'value = runtime.secrets.placeholder(for: value, hosts: ModuleSecrets.sendsTo(setting.sendsTo, hosts: runtime.hosts),' "secret settings must reach the module as a stand-in (ModuleSecrets.placeholder), never the value"
-need 'if let problem = ModuleSecrets.sendsToProblem(label: setting.label, declared: setting.sendsTo, hosts: hosts) {' "a secret setting that names a server the module doesn't list must stop it loading"
+need 'value = runtime.secrets.placeholder(for: value, hosts: ModuleSecrets.sendsTo(setting.sendsTo, hosts: runtime.hosts, servers: servers),' "secret settings must reach the module as a stand-in (ModuleSecrets.placeholder), never the value"
+need 'if let problem = ModuleSecrets.sendsToProblem(label: setting.label, declared: setting.sendsTo, hosts: hosts, serverKeys: serverKeys) {' "a secret setting that names a server the module doesn't list must stop it loading"
 hits=$(grep -nE 'settings\[setting\.key\] = \["value": value' $engine)
 [[ -z $hits ]] || { print -r -- "module-secrets: a setting's value goes to the module without the secret check"; fail=1 }
 exit $fail

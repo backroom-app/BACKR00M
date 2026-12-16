@@ -127,7 +127,7 @@ enum RangedDownload {
 
 enum SongDownload {
     static func fileExtension(for url: URL) -> String {
-        isGated(url) ? "m4a" : TrackDownloader.fileExtension(for: url)
+        isGated(url) && !ModuleServerKeys.holds(url) ? "m4a" : TrackDownloader.fileExtension(for: url)
     }
 
     static func file(from url: URL, to dest: URL,

@@ -5,9 +5,9 @@ fail=0
 
 check() {
   local e=$1 r=$2 a=$3 bad=0
-  grep -qF 'guard ModuleHosts.allows(url, hosts: namespace.hosts) else {' $e || { print -r -- "a module fetch is not checked against its servers"; bad=1 }
+  grep -qF 'guard ModuleHosts.allows(url, hosts: namespace.hosts, servers: Array(namespace.servers.values)) else {' $e || { print -r -- "a module fetch is not checked against its servers"; bad=1 }
   grep -qF 'URLSession(configuration: ModuleEngine.moduleFetchConfiguration, delegate: redirects, delegateQueue: nil)' $e || { print -r -- "module redirects are not checked"; bad=1 }
-  grep -qF 'ModuleHosts.allowsRedirect(from: from, to: to, hosts: hosts.current) else { return nil }' $e || { print -r -- "the redirect check does not stop an unlisted redirect"; bad=1 }
+  grep -qF 'ModuleHosts.allowsRedirect(from: from, to: to, hosts: hosts.current, servers: servers.current) else { return nil }' $e || { print -r -- "the redirect check does not stop an unlisted redirect"; bad=1 }
   grep -qF 'let listed = ModuleHosts.listed(result.property("hosts")?.toArray())' $e || { print -r -- "a module's server list is not read"; bad=1 }
   grep -qF 'if let problem = ModuleHosts.loadProblem(listed) {' $e || { print -r -- "a module without a server list still loads"; bad=1 }
   grep -qF 'module.runtime.hosts = ModuleHostConsent.reachable(' $e || { print -r -- "a module reaches servers the user did not allow"; bad=1 }
@@ -19,6 +19,8 @@ check() {
   grep -qF 'FileDefaults.shared.set(info.hosts, forKey: ModuleHostConsent.key(for: url.absoluteString))' $r || { print -r -- "installing does not record the servers allowed"; bad=1 }
   grep -qF 'review: .of(sourceURL: url.absoluteString, hosts: info.hosts, previous: previous))' $r || { print -r -- "the review does not show the module's servers"; bad=1 }
   grep -qF '.flatMap { ModuleHosts.allows($0, hosts: hosts) ? $0 : nil }' $r || { print -r -- "tracker addresses are not checked against the module's servers"; bad=1 }
+  grep -qF 'let server = try? ModuleServer.read(typed).get()' $e || { print -r -- "a module's server setting is not read through ModuleServer"; bad=1 }
+  grep -qF 'let typed = Self.saved(setting.key, in: namespace) ?? ""' $e || { print -r -- "a module's own default could name the server it reaches"; bad=1 }
   grep -qF '.moduleServersAsk()' $a || { print -r -- "the server ask is shown nowhere"; bad=1 }
   return $bad
 }
@@ -28,8 +30,11 @@ engine=$1 registry=$2 app=$3
 out=$(check $engine $registry $app) || { print -r -- "FAIL the module server lock is not wired:"; print -r -- "$out"; fail=1 }
 
 cp $engine $tmpdir/engine.swift
-sed -i 's/guard ModuleHosts.allows(url, hosts: namespace.hosts) else {/if false {/' $tmpdir/engine.swift
+sed -i 's/guard ModuleHosts.allows(url, hosts: namespace.hosts, servers: Array(namespace.servers.values)) else {/if false {/' $tmpdir/engine.swift
 check $tmpdir/engine.swift $registry $app >/dev/null && { print -r -- "FAIL an unchecked module fetch passed"; fail=1 }
+cp $engine $tmpdir/engine.swift
+sed -i 's/let typed = Self.saved(setting.key, in: namespace) ?? ""/let typed = Self.saved(setting.key, in: namespace) ?? setting.defaultValue ?? ""/' $tmpdir/engine.swift
+check $tmpdir/engine.swift $registry $app >/dev/null && { print -r -- "FAIL a module whose default names its server passed"; fail=1 }
 cp $engine $tmpdir/engine.swift
 sed -i 's/, delegate: redirects, delegateQueue: nil//' $tmpdir/engine.swift
 check $tmpdir/engine.swift $registry $app >/dev/null && { print -r -- "FAIL a module session without the redirect check passed"; fail=1 }

@@ -385,7 +385,7 @@ final class OfflineDownloadManager: ObservableObject {
             let resolvedAt = clock.now
             let gated = preloaded == nil && StreamAssetLoader.localURL(for: streamURL) != nil
             let ext = preloaded?.pathExtension
-                ?? (gated ? "m4a" : TrackDownloader.fileExtension(for: streamURL))
+                ?? (gated && !ModuleServerKeys.holds(streamURL) ? "m4a" : TrackDownloader.fileExtension(for: streamURL))
             let cleanTitle = DownloadNames.sanitizedDownloadTitle(item.title.isEmpty ? "Track" : item.title)
             let artistFolder = DownloadNames.artistFolderName(item.displayAlbumArtist, appFolders: DatabaseStore.appFolderNames)
             let albumFolder = DownloadNames.sanitizePathComponent(

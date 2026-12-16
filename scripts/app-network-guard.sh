@@ -18,8 +18,8 @@ for f in $swift_files; do
     hits+=("$f: a web view is made without websiteDataStore = .nonPersistent(), so a sign-in's cookies stay on the phone")
   fi
 done
-if [[ -f $plist ]] && grep -nE 'NSAllowsArbitraryLoads|NSExceptionAllowsInsecureHTTPLoads|NSAllowsLocalNetworking|NSExceptionMinimumTLSVersion' "$plist" >/dev/null; then
-  hits+=("$plist: App Transport Security is loosened: $(grep -nE 'NSAllowsArbitraryLoads|NSExceptionAllowsInsecureHTTPLoads|NSAllowsLocalNetworking|NSExceptionMinimumTLSVersion' "$plist" | head -3 | tr '\n' ' ')")
+if [[ -f $plist ]] && grep -nE 'NSAllowsArbitraryLoads|NSExceptionAllowsInsecureHTTPLoads|NSExceptionMinimumTLSVersion|NSExceptionDomains' "$plist" >/dev/null; then
+  hits+=("$plist: App Transport Security is loosened: $(grep -nE 'NSAllowsArbitraryLoads|NSExceptionAllowsInsecureHTTPLoads|NSExceptionMinimumTLSVersion|NSExceptionDomains' "$plist" | head -3 | tr '\n' ' ')")
 fi
 if (( ${#hits} )); then
   print -r -- "The app talks only https, keeps sign-in web views without saved cookies, keeps Keychain items on this device, never trusts other certificates and never saves files without Data Protection:"

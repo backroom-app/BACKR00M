@@ -6,6 +6,9 @@ extension URLRequest {
     init(url: URL, bytes: ClosedRange<Int64>) {
         self.init(url: url)
         setValue("bytes=\(bytes.lowerBound)-\(bytes.upperBound)", forHTTPHeaderField: "Range")
+        for (name, value) in ModuleServerKeys.headers(for: url) ?? [:] {
+            setValue(value, forHTTPHeaderField: name)
+        }
     }
 }
 

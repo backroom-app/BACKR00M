@@ -31,6 +31,7 @@ need=$(grep -nF 'state.contentRange = (response as? HTTPURLResponse)?.value(forH
   print -r -- '#if canImport(FoundationNetworking)'
   print -r -- 'import FoundationNetworking'
   print -r -- '#endif'
+  print -r -- 'enum ModuleServerKeys { static func headers(for url: URL) -> [String: String]? { nil } }'
   cat $range
 } > $tmpdir/HTTPRange.swift
 out=$tmpdir/ranged-download-size-test

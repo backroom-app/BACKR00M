@@ -61,5 +61,14 @@ for f in PlainHTTP PlainHTTPHost DefaultStore NamedDefaultStore NoStore BackedUp
   print -r -- "$out" | grep -q "/$f.swift" || { print -r -- "FAIL the guard missed $f.swift"; fail=1 }
 done
 print -r -- "$out" | grep -q "bad.plist" || { print -r -- "FAIL the guard missed NSAllowsArbitraryLoads in Info.plist"; fail=1 }
+cat > $tmpdir/home.plist <<'EOF'
+<key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
+EOF
+out=$(APP_NETWORK_GUARD_PLIST=$tmpdir/home.plist zsh $guard $tmpdir/good 2>&1) || { print -r -- "FAIL plain http to the home network only (owner, Dec 16: a Mac's music folder, slskd) was flagged:"; print -r -- "$out"; fail=1 }
+cat > $tmpdir/wide.plist <<'EOF'
+<key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/><key>NSExceptionDomains</key><dict><key>example.com</key><dict/></dict></dict>
+EOF
+out=$(APP_NETWORK_GUARD_PLIST=$tmpdir/wide.plist zsh $guard $tmpdir/good 2>&1)
+[[ $? -ne 0 ]] || { print -r -- "FAIL an exception for a named server passed next to the home-network one"; fail=1 }
 out=$(zsh $guard 2>&1) || { print -r -- "FAIL the app breaks a network or storage rule:"; print -r -- "$out"; fail=1 }
 exit $fail

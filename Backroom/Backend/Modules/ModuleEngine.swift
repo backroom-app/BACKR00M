@@ -23,6 +23,9 @@ final class ModuleEngine {
             didSet { redirects.hosts.set(hosts) }
         }
         var media: [String] = []
+        var servers: [String: ModuleServer] = [:] {
+            didSet { redirects.servers.set(Array(servers.values)) }
+        }
         var secrets = ModuleSecrets()
         let redirects = ModuleRedirects()
         let session: URLSession
@@ -144,7 +147,7 @@ final class ModuleEngine {
                 }
                 return
             }
-            guard ModuleHosts.allows(url, hosts: namespace.hosts) else {
+            guard ModuleHosts.allows(url, hosts: namespace.hosts, servers: Array(namespace.servers.values)) else {
                 Work.onMain {
                     if !name.isEmpty { NetworkActivity.shared.record(host: host, purpose: NetworkLedger.refused(name)) }
                     callbackBox.value.call(withArguments: [ModuleHosts.refusal(url) as NSString, NSNull()])
@@ -494,8 +497,9 @@ final class ModuleEngine {
         namespace.offline = type == "IMPORT"
 
         let declaredSettings = Self.settings(from: result.objectForKeyedSubscript("settings"))
+        let serverKeys = declaredSettings.filter { ModuleServer.isServer(type: $0.type) }.map(\.key)
         for setting in declaredSettings where ModuleSecrets.isSecret(type: setting.type) {
-            if let problem = ModuleSecrets.sendsToProblem(label: setting.label, declared: setting.sendsTo, hosts: hosts) {
+            if let problem = ModuleSecrets.sendsToProblem(label: setting.label, declared: setting.sendsTo, hosts: hosts, serverKeys: serverKeys) {
                 throw ModuleError.loadFailed("\(shown): \(problem)")
             }
         }
@@ -555,6 +559,10 @@ final class ModuleEngine {
 
     func handBackHosts(_ moduleID: String) -> [String] {
         reachableHosts(moduleID) + (runtimes[moduleID]?.media ?? [])
+    }
+
+    func ownServers(_ moduleID: String) -> [ModuleServer] {
+        runtimes[moduleID].map { Array($0.servers.values) } ?? []
     }
 
     static func unwrapModuleScript(_ script: String) -> String {
@@ -637,15 +645,13 @@ final class ModuleEngine {
     func searchTracks(moduleID: String, query: String, limit: Int = 25) async throws -> [ModuleTrack] {
         let result = try await call("searchTracks", moduleID: moduleID, args: [query, limit])
         let hosts = handBackHosts(moduleID)
-        return Self.rows(result.property("tracks")?.toArray()).compactMap { Self.decodeTrack($0, hosts: hosts) }
+        let servers = ownServers(moduleID)
+        return Self.rows(result.property("tracks")?.toArray()).compactMap { Self.decodeTrack($0, hosts: hosts, servers: servers) }
     }
 
     func streamURL(moduleID: String, trackID: String) async throws -> ModuleStreamResult {
-        let object = try moduleObject(moduleID)
-        let requested = quality(moduleID, object)
-        let result = try await call("getTrackStreamUrl", moduleID: moduleID, args: [trackID, requested])
-        guard let url = result.text("streamUrl").flatMap(Self.webURL)
-                .flatMap({ ModuleHosts.handsBack($0, hosts: handBackHosts(moduleID)) ? $0 : nil }) else {
+        let result = try await ready("getTrackStreamUrl", moduleID: moduleID, trackID: trackID)
+        guard let url = handedOut(result, keys: ["streamUrl"], moduleID: moduleID) else {
             throw ModuleError.noStream("Module returned no usable stream URL.")
         }
         let echoed = result.objectForKeyedSubscript("track")
@@ -665,12 +671,36 @@ final class ModuleEngine {
         let object = try moduleObject(moduleID)
         guard let method = object.objectForKeyedSubscript("getTrackDownloadUrl"),
               !method.isUndefined else { return nil }
-        let requested = quality(moduleID, object)
-        let result = try await call("getTrackDownloadUrl", moduleID: moduleID, args: [trackID, requested])
-        for key in ["downloadUrl", "streamUrl"] {
-            if let url = result.text(key).flatMap(Self.webURL), ModuleHosts.handsBack(url, hosts: handBackHosts(moduleID)) {
-                return url
+        let result = try await ready("getTrackDownloadUrl", moduleID: moduleID, trackID: trackID)
+        return handedOut(result, keys: ["downloadUrl", "streamUrl"], moduleID: moduleID)
+    }
+
+    private func ready(_ name: String, moduleID: String, trackID: String) async throws -> JSValue {
+        let requested = quality(moduleID, try moduleObject(moduleID))
+        var wait = ModuleWait()
+        while true {
+            let result = try await call(name, moduleID: moduleID, args: [trackID, requested])
+            guard result.property("pending")?.toBool() == true else { return result }
+            guard let seconds = wait.next(asked: result.property("retryAfter")?.toDouble()) else {
+                throw ModuleError.noStream(ModuleWait.givenUp)
             }
+            await Work.pause(seconds)
+            try Task.checkCancellation()
+        }
+    }
+
+    private func handedOut(_ result: JSValue, keys: [String], moduleID: String) -> URL? {
+        let hosts = handBackHosts(moduleID)
+        let servers = ownServers(moduleID)
+        for key in keys {
+            guard let url = result.text(key).flatMap(Self.webURL),
+                  ModuleHosts.handsBack(url, hosts: hosts, servers: servers) else { continue }
+            guard let server = servers.first(where: { $0.holds(url) }), let runtime = runtimes[moduleID] else { return url }
+            let given = (result.property("headers")?.toDictionary() as? [String: Any] ?? [:]).compactMapValues { $0 as? String }
+            guard let filled = runtime.secrets.fill(ModuleSecrets.Request(url: url.absoluteString, headers: given, body: nil)),
+                  let out = URL(string: filled.url), server.holds(out) else { return nil }
+            ModuleServerKeys.keep(filled.headers, for: server)
+            return out
         }
         return nil
     }
@@ -756,12 +786,21 @@ final class ModuleEngine {
         let namespace = runtime?.settingNamespace
         var settings: [String: Any] = [:]
         var context: [String: Any] = [:]
-        for setting in Self.settings(from: object.objectForKeyedSubscript("settings")) {
+        let declared = Self.settings(from: object.objectForKeyedSubscript("settings"))
+        var servers: [String: ModuleServer] = [:]
+        for setting in declared where ModuleServer.isServer(type: setting.type) {
+            let typed = Self.saved(setting.key, in: namespace) ?? ""
+            let server = try? ModuleServer.read(typed).get()
+            servers[setting.key] = server
+            settings[setting.key] = ["value": server?.address ?? ""]
+        }
+        runtime?.servers = servers
+        for setting in declared where !ModuleServer.isServer(type: setting.type) {
             var value = Self.saved(setting.key, in: namespace) ?? setting.defaultValue ?? ""
             if ModuleSecrets.isSecret(type: setting.type) { value = value.trimmingCharacters(in: .whitespacesAndNewlines) }
             if ModuleSecrets.isSecret(type: setting.type), !value.isEmpty {
                 guard let runtime else { continue }
-                value = runtime.secrets.placeholder(for: value, hosts: ModuleSecrets.sendsTo(setting.sendsTo, hosts: runtime.hosts),
+                value = runtime.secrets.placeholder(for: value, hosts: ModuleSecrets.sendsTo(setting.sendsTo, hosts: runtime.hosts, servers: servers),
                                                     signs: setting.signs)
             }
             settings[setting.key] = ["value": setting.type == "toggle" ? (value == "true") as Any : value as Any]
@@ -800,7 +839,7 @@ final class ModuleEngine {
                      declared: Self.settings(from: object.objectForKeyedSubscript("settings")))
     }
 
-    private static func decodeTrack(_ dict: [String: Any], hosts: [String]) -> ModuleTrack? {
+    private static func decodeTrack(_ dict: [String: Any], hosts: [String], servers: [ModuleServer]) -> ModuleTrack? {
         guard let id = dict["id"] as? String ?? (dict["id"] as? NSNumber)?.stringValue,
               !id.isEmpty else { return nil }
         let title = TagText.cappedLine(dict["title"] as? String ?? dict["name"] as? String ?? "Untitled")
@@ -813,7 +852,7 @@ final class ModuleEngine {
             ?? dict["image"] as? String
             ?? dict["thumbnail"] as? String
         let artwork = artworkString.flatMap { Self.upscaledArtworkURL(from: $0) }
-            .flatMap { ModuleHosts.handsBack($0, hosts: hosts) ? $0 : nil }
+            .flatMap { ModuleHosts.handsBack($0, hosts: hosts, servers: servers) ? $0 : nil }
         return ModuleTrack(id: id, title: title, artistName: artist,
                            albumTitle: album, albumArtistName: albumArtist,
                            duration: seconds, artworkURL: artwork)
@@ -864,12 +903,13 @@ final class ModuleEngine {
 
 final class ModuleRedirects: NSObject, URLSessionTaskDelegate, Sendable {
     let hosts = Locked<[String]>([])
+    let servers = Locked<[ModuleServer]>([])
     let keepsHost = Locked<Set<Int>>([])
 
     func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
                     newRequest request: URLRequest) async -> URLRequest? {
         guard let from = task.currentRequest?.url ?? response.url, let to = request.url,
-              ModuleHosts.allowsRedirect(from: from, to: to, hosts: hosts.current) else { return nil }
+              ModuleHosts.allowsRedirect(from: from, to: to, hosts: hosts.current, servers: servers.current) else { return nil }
         if keepsHost.current.contains(task.taskIdentifier), from.host?.lowercased() != to.host?.lowercased() { return nil }
         return request
     }

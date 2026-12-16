@@ -24,7 +24,12 @@
 	<key>NSNearbyInteractionUsageDescription</key>
 	<string>Backroom measures how close another iPhone is when you both open Tap Phones, so holding your phones together can share profiles. Nothing is shared until you both tap Share.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Backroom finds the iPhone next to you while you both have Tap Phones open, to share profiles once you both tap Share.</string>
+	<string>Backroom finds the iPhone next to you while you both have Tap Phones open, to share profiles once you both tap Share. It also plays music from a computer or server at home when you add its address to a module.</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>On iPhones without precise distance, Backroom uses Bluetooth to tell when your phones are held together in Tap Phones. Nothing is shared until you both tap Share.</string>
 	<key>NSBonjourServices</key>

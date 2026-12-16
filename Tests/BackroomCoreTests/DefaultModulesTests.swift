@@ -173,4 +173,12 @@ struct DefaultModulesTests {
         }
         #expect(DefaultModules.all.allSatisfy(DefaultModules.ready), "the first defaults are ready as they are")
     }
+
+    @Test func onlyDebugBuildsComeWithModules() {
+        #if DEBUG
+        #expect(DefaultModules.comeWithTheApp, "Debug builds install the defaults by themselves")
+        #else
+        #expect(!DefaultModules.comeWithTheApp, "the App Store build starts with no modules")
+        #endif
+    }
 }

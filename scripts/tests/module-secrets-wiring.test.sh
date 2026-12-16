@@ -24,5 +24,5 @@ plant "a key following a redirect elsewhere" 'carriesSecret: carriesSecret' 'car
 plant "redirects not held to the key's server" ', from.host?.lowercased() != to.host?.lowercased() { return nil }' ' { }'
 plant "any key hashed" 'guard let data = namespace?.secrets.signing(Data(base64Encoded: b64) ?? Data()) else { return "" }' 'let data = Data(base64Encoded: b64) ?? Data()'
 plant "the plain key handed to the module" 'value = runtime.secrets.placeholder(for: value,' '_ = runtime.secrets.placeholder(for: value,'
-plant "a key sent to a server the module doesn't list" 'if let problem = ModuleSecrets.sendsToProblem(label: setting.label, declared: setting.sendsTo, hosts: hosts) {' 'if let problem = Optional<String>.none {'
+plant "a key sent to a server the module doesn't list" 'if let problem = ModuleSecrets.sendsToProblem(label: setting.label, declared: setting.sendsTo, hosts: hosts, serverKeys: serverKeys) {' 'if let problem = Optional<String>.none {'
 exit $fail

@@ -159,6 +159,7 @@ final class ModuleRegistry: ObservableObject {
     private var installingDefaults = false
 
     private func installDefaults(installed: [String], hasModuleList: Bool) {
+        guard DefaultModules.comeWithTheApp else { return }
         let record = DefaultModules.Record(read: FileDefaults.shared.stringArray(forKey:),
                                            write: { FileDefaults.shared.set($0, forKey: $1) })
         let install = DefaultModules.start(installed: installed, hasModuleList: hasModuleList,
