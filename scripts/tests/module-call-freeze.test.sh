@@ -1,7 +1,8 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-engine=Backroom/Backend/Modules/ModuleEngine.swift
-registry=Backroom/Backend/Modules/ModuleRegistry.swift
+source scripts/tests/lib/probe-tree.sh
+engine=$probe_root/Backroom/Backend/Modules/ModuleEngine.swift
+registry=$probe_root/Backroom/Backend/Modules/ModuleRegistry.swift
 fail=0
 body=$(awk '/    private func awaitJS\(/ { on = 1 } on { print } on && /^    }$/ { exit }' $engine)
 [[ -n $body ]] || { print -r -- "FAIL awaitJS not found in $engine"; exit 1 }

@@ -1,6 +1,7 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-registry=Backroom/Backend/Modules/ModuleRegistry.swift
+source scripts/tests/lib/probe-tree.sh
+registry=$probe_root/Backroom/Backend/Modules/ModuleRegistry.swift
 fail=0
 warm=$(awk '/    func warmUp\(\) \{/ { on = 1 } on { print } on && /^    }$/ { exit }' $registry)
 [[ -n $warm ]] || { print -r -- "FAIL warmUp not found in $registry"; exit 1 }

@@ -1,6 +1,8 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-manifest=Backroom/PrivacyInfo.xcprivacy
+source scripts/tests/lib/probe-tree.sh
+cp Backroom/PrivacyInfo.xcprivacy "$probe_root/PrivacyInfo.xcprivacy"
+manifest=$probe_root/PrivacyInfo.xcprivacy
 app=Backroom
 fail=0
 need() {

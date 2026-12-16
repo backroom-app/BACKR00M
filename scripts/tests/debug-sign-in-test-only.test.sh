@@ -1,6 +1,7 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-view=Backroom/Views/Create/CreateView.swift
+source scripts/tests/lib/probe-tree.sh
+view=$probe_root/Backroom/Views/Create/CreateView.swift
 fail=0
 uses=$(grep -n 'Self\.pseudo' $view | grep -v 'pseudoEmail\|pseudoPassword')
 [[ -n $uses ]] || { print -r -- "FAIL the Debug sign-in shortcut is not found in $view"; exit 1 }

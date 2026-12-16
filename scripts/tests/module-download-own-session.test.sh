@@ -1,6 +1,7 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-registry=Backroom/Backend/Modules/ModuleRegistry.swift
+source scripts/tests/lib/probe-tree.sh
+registry=$probe_root/Backroom/Backend/Modules/ModuleRegistry.swift
 fail=0
 review=$(awk '/    func review\(from given: URL\)/ { on = 1 } on { print } on && /^    }$/ { exit }' $registry)
 [[ -n $review ]] || { print -r -- "FAIL review(from:) not found in $registry"; exit 1 }

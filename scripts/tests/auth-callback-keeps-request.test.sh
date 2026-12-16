@@ -1,7 +1,8 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-service=Backroom/Backend/Create/CreateService.swift
-app=Backroom/App/BackroomApp.swift
+source scripts/tests/lib/probe-tree.sh
+service=$probe_root/Backroom/Backend/Create/CreateService.swift
+app=$probe_root/Backroom/App/BackroomApp.swift
 fail=0
 body=$(awk '/func handleCallback\(_ url: URL\)/ { on = 1 } on { print } on && /^    }$/ { exit }' $service)
 [[ -n $body ]] || { print -r -- "FAIL handleCallback not found in $service"; exit 1 }

@@ -1,6 +1,7 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-store=Backroom/Backend/History/TrailStore.swift
+source scripts/tests/lib/probe-tree.sh
+store=$probe_root/Backroom/Backend/History/TrailStore.swift
 fail=0
 shared=$(awk '/static let shared/ { on = 1 } on { print } on && /\)$/ { exit }' $store)
 if print -r -- "$shared" | grep -q 'DatabaseStore.folder'; then

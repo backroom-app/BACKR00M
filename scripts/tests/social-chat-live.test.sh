@@ -30,7 +30,7 @@ if grep -q 'ForEach(SocialSample.chats' $social/SocialView.swift || ! grep -q 'l
   print -r -- "FAIL signed in, Social lists your real chats (newest first), never the sample chats"
   fail=1
 fi
-service=$(awk '/    func send\(_ message: ChatOutgoing\) async throws/,/^    \}/' $app/Backend/Create/CreateService.swift)
+service=$(awk '/    func send\(_ message: ChatOutgoing\) async throws/,/^    \}/' $app/Backend/Create/CreateService*.swift)
 if ! print -r -- "$service" | grep -q 'on_conflict=sender,client_key' || ! print -r -- "$service" | grep -q 'resolution=ignore-duplicates'; then
   print -r -- "FAIL a send retried after a lost answer is kept once by the server (client_key, migration 20261215210200)"
   fail=1
