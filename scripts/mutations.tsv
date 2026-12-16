@@ -935,3 +935,18 @@ Backroom/Core/Import/ImportSteps.swift	kept[index].songs += list.songs	kept.appe
 Backroom/Core/Lyrics/LyricShown.swift	return Lines(big: romanized, small: text, wordSynced: false)	return Lines(big: romanized, small: text, wordSynced: hasWords)	LyricShownTests	review: the original's word timings lit up the wrong words of the romanized line
 Backroom/Core/Lyrics/LyricShown.swift	if romanizedMain {	if !romanizedMain {	LyricShownTests	owner: Main makes the romanized line big, Under (default) keeps the original big
 Backroom/Core/Playback/RingClaims.swift	        let owner = held.first { $0.place == .row } ?? held.first	        let owner = held.first	RingClaimsTests	r6: the music bar draws its ring beside the row's
+Backroom/Core/Lyrics/LyricLook.swift	guard distance > 0 else {	guard distance < 0 else {	LyricLookTests	chroma lyrics: the current line looks like the others
+Backroom/Core/Lyrics/LyricLook.swift	let blur = scrolling ? 0 : min(Double(distance) * blurStep, blurMost)	let blur = scrolling ? 0 : Double(distance) * blurStep	LyricLookTests	chroma lyrics: far lines blur without end
+Backroom/Core/Lyrics/LyricLook.swift	let blur = scrolling ? 0 :	let blur = false ? 0 :	LyricLookTests	chroma lyrics: lines stay blurred while the finger scrolls
+Backroom/Core/Lyrics/LyricLook.swift	Double(min(distance, cascadeMost)) * cascadeStep	Double(distance) * cascadeStep	LyricLookTests	chroma lyrics: far lines wait seconds to move
+Backroom/Core/Lyrics/LyricLook.swift	let delay = reduceMotion ? 0 :	let delay = false ? 0 :	LyricLookTests	chroma lyrics: Reduce Motion keeps the cascade
+Backroom/Core/Lyrics/LyricLook.swift	scale: reduceMotion ? 1 : otherScale	scale: otherScale	LyricLookTests	chroma lyrics: Reduce Motion keeps the scale change
+Backroom/Core/Lyrics/LyricLook.swift	alpha: unsyncedAlpha	alpha: dim	LyricLookTests	chroma lyrics: unsynced lyrics dimmed like waiting lines
+Backroom/Core/Lyrics/LyricLook.swift	(size * secondShare).rounded()	size	LyricLookTests	chroma lyrics: the translation line as big as the lyric line
+Backroom/Core/Lyrics/LyricLook.swift	return min(max((now - start) / (end - start), 0), 1)	return now >= start ? 1 : 0	LyricLookTests	chroma lyrics: words light at once instead of sweeping
+Backroom/Core/Lyrics/LyricLook.swift	clock + min(max(date.timeIntervalSince(stampedAt), 0), tickReach)	clock + max(date.timeIntervalSince(stampedAt), 0)	LyricLookTests	chroma lyrics: the sweep runs on through a pause
+Backroom/Core/Lyrics/LyricLook.swift	} else if let lastEnd = line.words.map(\.end).max() {	} else if let lastEnd = line.words.map(\.start).max() {	LyricLookTests	chroma lyrics: the break starts at the last word's start
+Backroom/Core/Lyrics/LyricLook.swift	if blank {	if !blank {	LyricLookTests	chroma lyrics: a blank line makes no break
+Backroom/Core/Lyrics/LyricLook.swift	if firstTime >= breakLeast {	if false {	LyricLookTests	chroma lyrics: no break before a long intro
+Backroom/Core/Lyrics/LyricLook.swift	let lit = min(max(progress * Double(breakDots) - Double(place), 0), 1)	let lit = min(max(progress, 0), 1)	LyricLookTests	chroma lyrics: the break dots fill together
+Backroom/Core/Lyrics/LyricLook.swift	guard now >= gap.from, now < gap.to, gap.to > gap.from else { return nil }	guard now >= gap.from, gap.to > gap.from else { return nil }	LyricLookTests	chroma lyrics: the break dots stay after the next line starts

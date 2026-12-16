@@ -15,7 +15,7 @@ check() {
   grep -q 'lyricsSources.filter { $0.hasCapability("romanize") }, method: "romanizeLines"' $reg || { print -r -- "romanizations come from the user's lyrics modules in their order"; f=1 }
   grep -q 'await LyricTranslation.annotated(shown, for: track)' $pane || { print -r -- "the lyrics pane must add translations after the meanings, on the same copy"; f=1 }
   grep -q 'let shown = LyricShown.lines(text: line.text, romanized: line.romanized, hasWords: !line.words.isEmpty, romanizedMain: mod.romanizedMain)' $pane || { print -r -- "the lyrics pane must pick the big and small line through LyricShown"; f=1 }
-  grep -q 'lineText(Self.bigLine(line, shown), isActive: isActive)' $pane || { print -r -- "the big synced line must be the one LyricShown picks"; f=1 }
+  grep -q 'lineText(Self.bigLine(line, shown), isActive: isActive,' $pane || { print -r -- "the big synced line must be the one LyricShown picks"; f=1 }
   grep -q 'if let small = shown.small {' $pane || { print -r -- "the lyrics pane does not show the small line"; f=1 }
   return $f
 }
@@ -39,6 +39,6 @@ plant "lyrics sent with both switches off" Backroom/Backend/Lyrics/LyricTranslat
 plant "translations from any module" Backroom/Backend/Modules/ModuleRegistry.swift 'lyricsSources.filter { $0.hasCapability("translate") }, method: "translateLines"' 'registry.installed, method: "translateLines"'
 plant "the pane translating the sheet before its meanings" Backroom/Views/Lyrics/LyricsPane.swift 'await LyricTranslation.annotated(shown, for: track)' 'await LyricTranslation.annotated(sheet, for: track)'
 plant "no small line shown" Backroom/Views/Lyrics/LyricsPane.swift 'if let small = shown.small {' 'if let small = Optional<String>.none {'
-plant "the original always big" Backroom/Views/Lyrics/LyricsPane.swift 'lineText(Self.bigLine(line, shown), isActive: isActive)' 'lineText(line, isActive: isActive)'
+plant "the original always big" Backroom/Views/Lyrics/LyricsPane.swift 'lineText(Self.bigLine(line, shown), isActive: isActive,' 'lineText(line, isActive: isActive,'
 plant "the Main choice ignored" Backroom/Views/Lyrics/LyricsPane.swift 'romanizedMain: mod.romanizedMain)' 'romanizedMain: false)'
 exit $fail
