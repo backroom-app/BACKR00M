@@ -150,6 +150,13 @@ struct PlaylistMenu: View {
             PinMenuItem(pin: pin, spot: .pin)
             PinMenuItem(pin: pin, spot: .unpin)
             if managesPins { PinManageMenuItems(pin: pin) }
+            if let playlistID = UUID(uuidString: id) {
+                Divider()
+                Button { PlaylistActions.askRename(playlistID) } label: { Label("Rename", icon: "pencil") }
+                Button(role: .destructive) { PlaylistActions.delete(playlistID) } label: {
+                    DestructiveMenuLabel("Delete Playlist", menuIcon: "trash")
+                }
+            }
         }
     }
 }

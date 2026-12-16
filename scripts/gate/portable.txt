@@ -283,6 +283,7 @@ scripts/tests/sheet-fit.test.sh
 scripts/tests/sheet-fit-settles.test.sh
 scripts/tests/new-playlist-one-sheet.test.sh
 scripts/tests/empty-library.test.sh
+scripts/tests/playlist-menu-delete.test.sh
 scripts/tests/favorites-pinned-playlist.test.sh
 scripts/tests/song-list-page.test.sh
 scripts/tests/header-art-toy.test.sh

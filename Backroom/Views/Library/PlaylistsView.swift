@@ -112,8 +112,6 @@ struct PlaylistDetailView: View {
     let playlistID: UUID
     private let state = LibraryState.shared
     @Environment(\.dismiss) private var dismiss
-    @State private var renaming = false
-    @State private var draftName = ""
     @State private var showHistory = false
 
     private var playlistName: String? {
@@ -129,14 +127,14 @@ struct PlaylistDetailView: View {
                     items: state.playlistSongs(playlistID.uuidString),
                     menuActions: [
                         AlbumMenuAction(title: "Rename", icon: "pencil") {
-                            draftName = playlistName
-                            renaming = true
+                            PlaylistActions.askRename(playlistID)
                         },
                         AlbumMenuAction(title: "History", icon: "clock.arrow.circlepath") {
                             showHistory = true
                         },
                         AlbumMenuAction(title: "Delete Playlist", icon: "trash", role: .destructive) {
-                            deletePlaylist()
+                            PlaylistActions.delete(playlistID)
+                            dismiss()
                         }
                     ],
                     onMoveSong: { AddToPlaylist.present([$0], moveFrom: playlistID) },
@@ -149,20 +147,38 @@ struct PlaylistDetailView: View {
         .navigationDestination(isPresented: $showHistory) {
             PlaylistHistoryView(playlistID: playlistID)
         }
-        .alert("Rename Playlist", isPresented: $renaming) {
-            TextField("Name", text: $draftName)
-            Button("Rename") {
-                state.apply(.playlistRenamed(id: playlistID, name: draftName))
-                draftName = ""
-            }
-            Button("Cancel", role: .cancel) { draftName = "" }
-        }
+    }
+}
+
+@MainActor
+enum PlaylistActions {
+    static func delete(_ id: UUID) {
+        LibraryPins.shared.unpin(LibraryPin(kind: .playlist, key: id.uuidString))
+        LibraryState.shared.apply(.playlistDeleted(id: id))
     }
 
-    private func deletePlaylist() {
-        LibraryPins.shared.unpin(LibraryPin(kind: .playlist, key: playlistID.uuidString))
-        state.apply(.playlistDeleted(id: playlistID))
-        dismiss()
+    static func askRename(_ id: UUID) {
+        guard let top = TopController.shown, let current = LibraryState.shared.playlistNames[id.uuidString] else { return }
+        let alert = UIAlertController(title: "Rename Playlist", message: nil, preferredStyle: .alert)
+        let rename = UIAlertAction(title: "Rename", style: .default) { [weak alert] _ in
+            let name = (alert?.textFields?.first?.text ?? "").trimmingCharacters(in: .whitespaces)
+            guard !name.isEmpty, name != current else { return }
+            LibraryState.shared.apply(.playlistRenamed(id: id, name: name))
+        }
+        alert.addTextField { field in
+            field.text = current
+            field.placeholder = "Playlist Name"
+            field.autocapitalizationType = .words
+            field.returnKeyType = .done
+            field.clearButtonMode = .whileEditing
+            field.addAction(UIAction { [weak field] _ in
+                rename.isEnabled = !(field?.text ?? "").trimmingCharacters(in: .whitespaces).isEmpty
+            }, for: .editingChanged)
+        }
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        alert.addAction(rename)
+        alert.preferredAction = rename
+        top.present(alert, animated: true)
     }
 }
 

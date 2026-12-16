@@ -92,8 +92,12 @@ extension AlbumDetailView {
             Button(role: action.role) {
                 action.action()
             } label: {
-                Label(action.title.replacingOccurrences(of: "…", with: ""),
-                      menuIcon: action.icon)
+                if action.role == .destructive {
+                    DestructiveMenuLabel(action.title.replacingOccurrences(of: "…", with: ""), menuIcon: action.icon)
+                } else {
+                    Label(action.title.replacingOccurrences(of: "…", with: ""),
+                          menuIcon: action.icon)
+                }
             }
         }
 
