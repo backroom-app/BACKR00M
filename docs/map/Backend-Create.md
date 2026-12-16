@@ -570,7 +570,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CommentReplyRow: `Core/Comments/CommentWire.swift:116`
 - CommentRow: `Core/Comments/CommentWire.swift:78`
-- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:190`
+- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:191`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:11`
 
 ### isSignedIn (3 types)
