@@ -4,7 +4,7 @@ Folder `Backroom/Backend/Settings`: 2 files, 4 types, 65 members (not private). 
 
 Uses types from: Backend-SavedData (3), Core-History (2), Core-Models (1).
 
-Its types are used from: Backend-Playback (6), Views-Social (6), Views-Album (5), Views-Library (5), Views-Settings (5), Backend-Library (4), Views-History (4), Backend-Artwork (3), Backend-History (3), Backend-Lyrics (3), Backend-Modules (3), Views-Onboarding (3), Views-Shared (3), App (2), Backend-Downloads (2), Backend-Search (2), Views-Artist (2), Views-NowPlaying (2), Backend-Albums (1), Backend-Clean (1), Backend-Duplicates (1), Debug (1), Views-Create (1), Views-Search (1), Views-Stats (1), Views-Trackers (1).
+Its types are used from: Backend-Playback (6), Views-Social (6), Views-Album (5), Views-Library (5), Views-Settings (5), Backend-Library (4), Views-History (4), Views-Shared (4), Backend-Artwork (3), Backend-History (3), Backend-Lyrics (3), Backend-Modules (3), Views-Onboarding (3), App (2), Backend-Downloads (2), Backend-Search (2), Debug (2), Views-Artist (2), Views-NowPlaying (2), Backend-Albums (1), Backend-Clean (1), Backend-Duplicates (1), Views-Create (1), Views-Search (1), Views-Stats (1), Views-Trackers (1).
 
 ## Files
 
@@ -41,7 +41,7 @@ Uses: FileStorage, SavedFile, SavedFileFormat, SavedFileUnreadable
 
 Declared: `Backend/Settings/FileDefaults.swift:82`
 
-Used by 4 files: `Views/Library/LibraryListsView.swift` 2, `Views/Search/SearchView.swift` 3, `Views/Social/SocialProfile.swift` 2, `Views/Social/SocialSettings.swift` 6
+Used by 6 files: `Debug/NoteRingSections.swift` 1, `Views/Library/LibraryListsView.swift` 2, `Views/Search/SearchView.swift` 3, `Views/Shared/LoadingRingView.swift` 1, `Views/Social/SocialProfile.swift` 2, `Views/Social/SocialSettings.swift` 6
 
 Uses: FileDefaults, SavedFile, SavedFileFormat, SavedFileUnreadable
 

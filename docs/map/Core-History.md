@@ -1930,7 +1930,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### period (2 types)
 
-- NoteMorph: `Core/Shared/NoteMorph.swift:12`
+- NoteMorph: `Core/Shared/NoteMorph.swift:13`
 - SessionCalendar: `Core/History/ListeningSession.swift:222`
 
 ### place (13 types)
@@ -2160,7 +2160,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackroomCodeImage: `Views/Social/SocialProfileCode.swift:123`
 - BackroomCodeSheetBody: `Views/Social/SocialProfileCode.swift:101`
 - MapBubble: `Core/History/MapBubble.swift:29`
-- NoteMorph: `Core/Shared/NoteMorph.swift:26`
+- NoteMorph: `Core/Shared/NoteMorph.swift:34`
 - StatsShareBar: `Views/Shared/StatsLook.swift:107`
 - StorageBreakdown.Row: `Backend/Support/StorageBreakdown.swift:30`
 

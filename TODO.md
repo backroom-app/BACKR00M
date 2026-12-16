@@ -233,6 +233,9 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 ## Download spinner (Dec 16, branch claude/r6-download-spinner)
 - [ ] (?) "2 spinning animations" while a song downloads (owner, Dec 16, Release build fba693aa): the loading ring drew on the tapped row and on the music bar's art at once. Now the bar's ring shows only while no row or card on screen shows that song (`LoadingSong.barShows`, `.countsAsLoadingRing()`; `song-loading.test.sh`, `PlaybackRulesTests`). Written on Linux, not compiled. Owner to check on phone: tap a song that isn't on the phone in an album, Search or Library; one ring shows, on the row; skipping with the music bar's forward still rings on the bar.
 
+## Whole note loading ring (Dec 16, branch claude/r6-spinner-morph)
+- [ ] (?) The loading ring keeps spinning and morphs back and forth into a whole note, a slightly wide oval with a tilted oval hole (owner via the manager, Dec 16). Both shapes are sampled as 96 points by arc length, outer to outer and hole to hole, from the top and winding the same way, eased back and forth every 3.2 s (`NoteMorph`, Core; `NoteMorphTests`); drawn as the same glass band through `WholeNoteRingView`; Reduce Motion spins it flat with no morph. Debug only for now: Settings › Debug › Loading ring shows it live, and Whole Note Loading Ring switches every loading ring to it. Written on Linux, not compiled. Owner to look at it and say whether it replaces the ring.
+
 ## Chrome (Dec 14, branch claude/bugs-chrome; phone checks in docs/maintainability-map/mac-owed.md)
 - [ ] Commit bd0b346 (Trackers on Library's grid) changed one setup line of scripts/tests/tile-grid-one-path.test.sh with no `Test-edit:` trailer, so tdd-check fails on it; no force push (manager, Dec 14): fix it when the branches are merged.
 - [ ] (?) Not done: the floating arrow (owner to say which screen) and the universal button's clipped press swell (needs the phone's "row unclip" log line).

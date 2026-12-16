@@ -501,7 +501,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CleanBook: `Core/Clean/CleanRun.swift:44`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:17`
-- NoteMorph: `Core/Shared/NoteMorph.swift:14`
+- NoteMorph: `Core/Shared/NoteMorph.swift:21`
 - Picture: `Core/Shared/Picture.swift:40`
 
 ### row (7 types)

@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Core/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-572 values, 1549 uses.
+572 values, 1552 uses.
 
 ## Shared values
 
@@ -1629,10 +1629,10 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **BackendSettingsView** (`Settings/BackendSettingsView.swift`)
 
-- spacing 12: `Design.Space.l` (line 257)
-- size 29: `Design.Settings.settingsIconTile` (line 261)
-- size 29: `Design.Settings.settingsIconTile` (line 261)
-- corner 7: `Design.Settings.settingsIconCorner` (line 262)
+- spacing 12: `Design.Space.l` (line 258)
+- size 29: `Design.Settings.settingsIconTile` (line 262)
+- size 29: `Design.Settings.settingsIconTile` (line 262)
+- corner 7: `Design.Settings.settingsIconCorner` (line 263)
 
 **DirectoryListingView** (`Settings/DirectoryListingView.swift`)
 
@@ -1784,20 +1784,29 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 - other 0.42: `Design.Shared.initialLetterShare` (line 12)
 
+**GlassOutline** (`Shared/LoadingRingView.swift`)
+
+- other 1: `Design.Shared.loadingRingRim` (line 73)
+- other 1: `Design.Shared.loadingRingRim` (line 75)
+
 **GlassRing** (`Shared/LoadingRingView.swift`)
 
-- other 1: `Design.Shared.loadingRingRim` (line 37)
-- other 1: `Design.Shared.loadingRingRim` (line 40)
+- other 1: `Design.Shared.loadingRingRim` (line 123)
+- other 1: `Design.Shared.loadingRingRim` (line 126)
 
 **LoadingRingView** (`Shared/LoadingRingView.swift`)
 
 - other 20: `Design.Shared.loadingRing` (line 4)
-- other 0.18: `Design.Shared.loadingRingBand` (line 9)
+- other 0.18: `Design.Shared.loadingRingBand` (line 22)
 
 **SongLoadingMark** (`Shared/LoadingRingView.swift`)
 
-- other 0.6: `Design.Shared.loadingRingShare` (line 74)
-- other 56: `Design.Shared.loadingRingLargest` (line 74)
+- other 0.6: `Design.Shared.loadingRingShare` (line 160)
+- other 56: `Design.Shared.loadingRingLargest` (line 160)
+
+**WholeNoteRingView** (`Shared/LoadingRingView.swift`)
+
+- other 0.18: `Design.Shared.loadingRingBand` (line 37)
 
 **MessageBar** (`Shared/MessageBar.swift`)
 

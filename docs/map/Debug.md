@@ -1,10 +1,10 @@
 # Debug
 
-Folder `Backroom/Debug`: 16 files, 27 types, 121 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Debug`: 17 files, 28 types, 122 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (18), Views-Social (16), Backend-State (10), Backend-Work (8), Backend-Search (7), Core-Support (6), Views-Album (5), App (4), Views-NowPlaying (4), Backend-Library (3), Backend-Support (3), Core-Models (3), Views-Library (3), Core-Library (2), Core-Shared (2), Views-Settings (2), Backend-Albums (1), Backend-Playback (1), Backend-SavedData (1), Backend-Settings (1), Core-Create (1), Views-History (1), Views-Onboarding (1).
+Uses types from: Views-Shared (20), Views-Social (16), Backend-State (10), Backend-Search (8), Backend-Work (8), Core-Support (6), Core-Shared (5), Views-Album (5), App (4), Views-NowPlaying (4), Backend-Library (3), Backend-Support (3), Core-Models (3), Views-Library (3), Views-Settings (3), Backend-Settings (2), Core-Library (2), Backend-Albums (1), Backend-Playback (1), Backend-SavedData (1), Core-Create (1), Views-History (1), Views-Onboarding (1).
 
-Its types are used from: Views-Album (12), Views-Search (12), App (11), Views-NowPlaying (8), Views-Library (5), Backend-Library (4), Views-MCUIHost (4), Views-Onboarding (4), Views-Settings (3), Backend-Artwork (2), Backend-Playback (2), Backend-Support (2), Views-Artist (2), Views-Lyrics (2), Views-Shared (2), Views-Stats (2), Backend-Albums (1), Backend-Downloads (1), Backend-Duplicates (1), Backend-Lyrics (1), Backend-SavedData (1), Backend-Search (1), Backend-State (1), Backend-Work (1), Views-Social (1), Views-Trackers (1).
+Its types are used from: Views-Album (12), Views-Search (12), App (11), Views-NowPlaying (8), Views-Library (5), Backend-Library (4), Views-MCUIHost (4), Views-Onboarding (4), Views-Settings (4), Backend-Artwork (2), Backend-Playback (2), Backend-Support (2), Views-Artist (2), Views-Lyrics (2), Views-Shared (2), Views-Stats (2), Backend-Albums (1), Backend-Downloads (1), Backend-Duplicates (1), Backend-Lyrics (1), Backend-SavedData (1), Backend-Search (1), Backend-State (1), Backend-Work (1), Views-Social (1), Views-Trackers (1).
 
 ## Files
 
@@ -17,6 +17,7 @@ Its types are used from: Views-Album (12), Views-Search (12), App (11), Views-No
 - `Debug/LibraryWriteProbes.swift`: FavoritesStore (extension), LibraryWriteProbes, PlaylistStore (extension)
 - `Debug/MenuHealth.swift`: MenuHealth
 - `Debug/MenuLabView.swift`: MenuLabView
+- `Debug/NoteRingSections.swift`: NoteRingSections
 - `Debug/ScreenFacts+Current.swift`: ScreenFacts (extension)
 - `Debug/ScreenFacts.swift`: ScreenFacts
 - `Debug/ScreenLaunch.swift`: ScreenLaunch
@@ -209,6 +210,16 @@ Used by 1 files: `App/BackroomApp.swift` 1
 Uses: SpeedPitchMenuContent, TrailingSwipeMarker.View
 
 - `var body: some View` (Debug/MenuLabView.swift:10)
+
+### NoteRingSections (struct)
+
+Declared: `Debug/NoteRingSections.swift:4`
+
+Used by 1 files: `Views/Settings/BackendSettingsView.swift` 1
+
+Uses: Design, Design.Shared, FileStorage, NoteMorph, SearchService.Section, SettingRow, TrailingSwipeMarker.View, WholeNoteRingView
+
+- `var body: some View` (Debug/NoteRingSections.swift:7)
 
 ### ScreenFacts (struct)
 
@@ -688,7 +699,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### pages (3 types)
 
 - ScreenFacts: `Debug/ScreenFacts.swift:8`
-- SettingsSearch: `Views/Settings/BackendSettingsView.swift:527`
+- SettingsSearch: `Views/Settings/BackendSettingsView.swift:528`
 - SongPages: `Views/Shared/SongPages.swift:8`
 
 ### present (7 types)
@@ -735,6 +746,11 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - LaunchHooks: `Debug/LaunchHooks.swift:60`
 - TipArea: `Views/Onboarding/Tips.swift:138`
+
+### settingKey (2 types)
+
+- NoteMorph: `Core/Shared/NoteMorph.swift:12`
+- ScreenPictureBook: `Debug/ScreenPictureBook.swift:9`
 
 ### stamp (7 types)
 

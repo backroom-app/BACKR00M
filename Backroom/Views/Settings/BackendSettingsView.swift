@@ -45,6 +45,7 @@ struct BackendSettingsView: View {
                     settingsPage("Debug", icon: "timer") {
                         FreezeLogSections()
                         ScreenPictureSections()
+                        NoteRingSections()
                     }
                 }
                 if shows("Corners") { NavigationLink { CornersView() } label: { settingsTile("Corners", icon: "square.on.square") } }
