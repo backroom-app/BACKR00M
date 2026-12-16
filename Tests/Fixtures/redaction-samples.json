@@ -1,0 +1,228 @@
+{
+ "note": "Every sensitive text must lose each of its secrets; every clean text must come back unchanged. Read by Tests/BackroomCoreTests/RedactorTests.swift and supabase/tests/crash_reports.sql. Entries with names are app only (the server knows no library).",
+ "sensitive": [
+  {
+   "text": "mail maya.lee+music@example.com now",
+   "secrets": [
+    "maya.lee",
+    "example.com"
+   ]
+  },
+  {
+   "text": "from @mayalee in chat",
+   "secrets": [
+    "mayalee"
+   ]
+  },
+  {
+   "text": "call (415) 555-0123 or +1 415-555-0199",
+   "secrets": [
+    "555-0123",
+    "555-0199",
+    "415"
+   ]
+  },
+  {
+   "text": "intl +447911123456 called",
+   "secrets": [
+    "447911123456"
+   ]
+  },
+  {
+   "text": "user 1B4E28BA-2FA1-11D2-883F-0016D3CCA427 crashed",
+   "secrets": [
+    "1B4E28BA",
+    "0016D3CCA427"
+   ]
+  },
+  {
+   "text": "user 1b4e28ba-2fa1-11d2-883f-0016d3cca427 crashed",
+   "secrets": [
+    "1b4e28ba"
+   ]
+  },
+  {
+   "text": "auth eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjMifQ.sig_part-1 done",
+   "secrets": [
+    "eyJhbGci",
+    "eyJzdWIi"
+   ]
+  },
+  {
+   "text": "header Authorization: Bearer abc.def.ghi",
+   "secrets": [
+    "abc.def.ghi"
+   ]
+  },
+  {
+   "text": "key sb_publishable_ewKOm3nu2vOjjPqr2zwmZg_lqT7ieyb used",
+   "secrets": [
+    "ewKOm3nu2vOjjPqr2zwmZg"
+   ]
+  },
+  {
+   "text": "aws AKIAIOSFODNN7EXAMPLE key",
+   "secrets": [
+    "AKIAIOSFODNN7EXAMPLE"
+   ]
+  },
+  {
+   "text": "google AIzaSyD-9tSrke72PouQMnMX-a7eZSW0jkFMBWY key",
+   "secrets": [
+    "AIzaSyD",
+    "jkFMBWY"
+   ]
+  },
+  {
+   "text": "gh ghp_16C7e42F292c6912E7710c838347Ae178B4a token",
+   "secrets": [
+    "16C7e42F292c6912"
+   ]
+  },
+  {
+   "text": "GET https://api.example.com/v1/x?token=abc&user=maya done",
+   "secrets": [
+    "api.example.com",
+    "token=abc",
+    "maya"
+   ]
+  },
+  {
+   "text": "open file:///var/mobile/Song.mp3 now",
+   "secrets": [
+    "Song.mp3",
+    "/var/mobile"
+   ]
+  },
+  {
+   "text": "returned callback?code=4/0AfJohXn&state=1",
+   "secrets": [
+    "0AfJohXn"
+   ]
+  },
+  {
+   "text": "password=hunter22 sent",
+   "secrets": [
+    "hunter22"
+   ]
+  },
+  {
+   "text": "peer 192.168.1.20 dropped",
+   "secrets": [
+    "192.168.1.20"
+   ]
+  },
+  {
+   "text": "peer fe80::1ff:fe23:4567:890a dropped",
+   "secrets": [
+    "fe80",
+    "4567:890a"
+   ]
+  },
+  {
+   "text": "peer 2001:0db8:85a3:0000:0000:8a2e:0370:7334 dropped",
+   "secrets": [
+    "2001:0db8",
+    "7334"
+   ]
+  },
+  {
+   "text": "reading /var/mobile/Containers/Data/Application/1B4E28BA-2FA1-11D2-883F-0016D3CCA427/Documents/Maya's Song.mp3 by SZA",
+   "secrets": [
+    "Containers",
+    "Maya",
+    "Song.mp3",
+    "SZA"
+   ]
+  },
+  {
+   "text": "load /private/var/containers/Bundle/Application/X/Backroom.app/Backroom",
+   "secrets": [
+    "containers",
+    "Bundle"
+   ]
+  },
+  {
+   "text": "open ~/Documents/Saturn.m4a",
+   "secrets": [
+    "Documents",
+    "Saturn"
+   ]
+  },
+  {
+   "text": "played \"Kill Bill\" by 'SZA'",
+   "secrets": [
+    "Kill Bill",
+    "SZA"
+   ]
+  },
+  {
+   "text": "played “Snooze” and ‘Saturn’",
+   "secrets": [
+    "Snooze",
+    "Saturn"
+   ]
+  },
+  {
+   "text": "fault at 0x0000000104a8c000 in",
+   "secrets": [
+    "0000000104a8c000"
+   ]
+  },
+  {
+   "text": "account 4155550123987 id",
+   "secrets": [
+    "4155550123987"
+   ]
+  },
+  {
+   "text": "now playing Kill Bill from SOS Deluxe",
+   "secrets": [
+    "Kill Bill",
+    "SOS Deluxe"
+   ],
+   "names": {
+    "titles": [
+     "Kill Bill",
+     "SOS Deluxe",
+     "Snooze"
+    ]
+   }
+  },
+  {
+   "text": "Maya Lee opened the queue",
+   "secrets": [
+    "Maya Lee"
+   ],
+   "names": {
+    "people": [
+     "Maya Lee"
+    ]
+   }
+  },
+  {
+   "text": "song Afterthoughts1 failed",
+   "secrets": [
+    "Afterthoughts1"
+   ],
+   "names": {
+    "titles": [
+     "Afterthoughts1"
+    ]
+   }
+  }
+ ],
+ "clean": [
+  "Namespace SIGNAL, Code 11 Segmentation fault: 11",
+  "Namespace SPRINGBOARD, Code 0x8badf00d",
+  "Namespace RUNNINGBOARD, Code 0xdead10cc",
+  "EXC_BAD_ACCESS (SIGSEGV) KERN_INVALID_ADDRESS",
+  "Swift/ContiguousArrayBuffer.swift:600: Fatal error: Index out of range",
+  "NSInvalidArgumentException in objc_exception_throw",
+  "iPhone OS 26.1 (23B85) arm64e",
+  "libswiftCore.dylib UIKitCore CoreFoundation",
+  "hang 2400 ms on the main thread",
+  "Backroom 1.4 (212) at 12:30:45",
+  "Swift::Array<Int> and std::vector"
+ ]
+}
