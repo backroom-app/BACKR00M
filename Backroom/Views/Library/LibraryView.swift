@@ -214,6 +214,7 @@ final class HomeUnread: ObservableObject {
 struct LibraryView: View {
     // Music-style chrome: big leading "Library" + trailing buttons as plain
     // toolbar items; fixed-length fade fired by scroll start.
+    @State private var askingToShare = false
     @State private var libraryPage = HomePage.shown.firstIndex { "\($0)" == LaunchHooks.homePage } ?? 0
     // Timed chrome (matches the reference app: fixed-length fade fired by scroll start —
     // a slow drag can't stretch it). Fast-attack easeOut so the fade reads
@@ -268,7 +269,13 @@ struct LibraryView: View {
                 TouchLog.log("library page \(HomePage.shown[libraryPage])")
                 #endif
                 showChrome()
+                #if DEBUG
+                if HomePage.shown[libraryPage] == .social, SharePromptMemory.socialOpened() { askingToShare = true }
+                #endif
             }
+            #if DEBUG
+            .modifier(SharePromptAlert(asking: $askingToShare))
+            #endif
             .onReceive(AppRouter.shared.$recapPending) { pending in
                 if pending, let social = HomePage.shown.firstIndex(of: .social) { libraryPage = social }
             }

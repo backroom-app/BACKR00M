@@ -1,0 +1,13 @@
+test: scripts/tests/share-prompt.test.sh
+time: 2026-12-16T12:59:34Z
+tree: b07dede0dd44066c4b7ca6af948989e3ed6df5a7
+exit: 1
+failure:
+FAIL opening Social counts toward the Share What I'm Playing prompt (owner, Dec 16: ask the second time Social opens)
+FAIL the prompt is the system alert, over the music bar and tab bar
+FAIL whether to ask comes from SharePrompt (Core)
+FAIL the open count and the asked flag live in the settings file, never on the server
+FAIL turning Share What I'm Playing off in Settings means the prompt never asks
+FAIL the prompt's title is the approved copy
+FAIL Not Now is the cancel button
+FAIL Turn On turns sharing on

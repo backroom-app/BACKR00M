@@ -872,3 +872,7 @@ Backroom/Core/Social/TapShare.swift	guard phase != .looking else { return [] }	g
 Backroom/Core/Shared/BottomStack.swift	return max(placed - overlap, keyboardGap)	return placed + overlap	BottomStackTests	owner (Dec 16): the message bar jumped its lane height too high above the keyboard
 Backroom/Core/Shared/BottomStack.swift	return max(0, page.maxY - shown.maxY)	return page.maxY - shown.maxY	BottomStackTests	review: a page taller than what is shown never lowers the row
 Backroom/Core/Shared/BottomStack.swift	guard !page.isNull, !shown.isNull else { return 0 }	guard !shown.isNull else { return 0 }	BottomStackTests	review: an unmeasured page never lifts the row
+Backroom/Core/Models/SharePrompt.swift	!sharing && !asked && !turnedOff && socialOpens == askOnSocialOpen	!sharing && !asked && socialOpens == askOnSocialOpen	SharePromptTests	owner (Dec 16): never ask someone who turned sharing off in Settings
+Backroom/Core/Models/SharePrompt.swift	!sharing && !asked && !turnedOff && socialOpens == askOnSocialOpen	!sharing && !turnedOff && socialOpens == askOnSocialOpen	SharePromptTests	owner (Dec 16): ask once only, Not Now is never asked again
+Backroom/Core/Models/SharePrompt.swift	!sharing && !asked && !turnedOff && socialOpens == askOnSocialOpen	!sharing && !asked && !turnedOff && socialOpens >= askOnSocialOpen	SharePromptTests	owner (Dec 16): only the second Social open asks
+Backroom/Core/Models/SharePrompt.swift	was && !now	!now	SharePromptTests	review: a switch that was never on was not turned off
