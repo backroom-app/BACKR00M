@@ -8,18 +8,16 @@ enum EdgeGlass: String, CaseIterable, Identifiable {
     case regularWideRing
     case regularFade
     case clearFade
-    case controlCenter
 
     var id: String { rawValue }
 
     var label: String {
         switch self {
-        case .today: "1 · Clear glass, 2 pt ring (today)"
-        case .regularRing: "2 · Regular glass, 2 pt ring"
-        case .regularWideRing: "3 · Regular glass, 3 pt ring"
+        case .today: "1 · Clear glass, ring up to 2 pt (today)"
+        case .regularRing: "2 · Regular glass, ring up to 2 pt"
+        case .regularWideRing: "3 · Regular glass, ring up to 3 pt"
         case .regularFade: "4 · Regular glass, fading in from the edge"
         case .clearFade: "5 · Clear glass, fading in from the edge"
-        case .controlCenter: "6 · Control Center rim, light top-left and bottom"
         }
     }
 }
@@ -40,22 +38,21 @@ final class EdgeGlassPick: ObservableObject {
 
 struct EdgeGlassPickRim: View {
     let corner: CGFloat
+    let side: CGFloat
     @ObservedObject private var pick = EdgeGlassPick.shared
 
     var body: some View {
         switch pick.edge {
         case .today:
-            GlassRim(corner: corner).stock
+            GlassRim(corner: corner, side: side).stock
         case .regularRing:
-            ring(.regular, width: Design.Shared.pictureGlassRim)
+            ring(.regular, base: Design.Shared.pictureGlassRim)
         case .regularWideRing:
-            ring(.regular, width: Design.Shared.pictureGlassRimWide)
+            ring(.regular, base: Design.Shared.pictureGlassRimWide)
         case .regularFade:
             fade(.regular)
         case .clearFade:
             fade(.clear)
-        case .controlCenter:
-            sheen
         }
     }
 
@@ -63,42 +60,28 @@ struct EdgeGlassPickRim: View {
         RoundedRectangle(cornerRadius: corner, style: .continuous)
     }
 
-    private func ring(_ glass: Glass, width: CGFloat) -> some View {
-        Color.clear
-            .glassEffect(glass, in: shape)
-            .mask { GlassRimRing(corner: corner, width: width).fill(style: FillStyle(eoFill: true)) }
-            .allowsHitTesting(false)
+    @ViewBuilder private func ring(_ glass: Glass, base: CGFloat) -> some View {
+        let width = Picture.rim(side, base: base)
+        if width > 0 {
+            Color.clear
+                .glassEffect(glass, in: shape)
+                .mask { GlassRimRing(corner: corner, width: width).fill(style: FillStyle(eoFill: true)) }
+                .allowsHitTesting(false)
+        }
     }
 
-    private func fade(_ glass: Glass) -> some View {
-        let band = Design.Shared.pictureGlassFadeBand
-        return Color.clear
-            .glassEffect(glass, in: shape)
-            .mask {
-                shape
-                    .strokeBorder(lineWidth: band)
-                    .blur(radius: band / 2)
-            }
-            .allowsHitTesting(false)
-    }
-
-    private var sheen: some View {
-        let light = LinearGradient(
-            stops: [
-                .init(color: .black, location: 0),
-                .init(color: .black.opacity(0.3), location: 0.5),
-                .init(color: .black.opacity(0.85), location: 1),
-            ],
-            startPoint: .topLeading,
-            endPoint: .bottom
-        )
-        return Color.clear
-            .glassEffect(.regular, in: shape)
-            .mask {
-                GlassRimRing(corner: corner, width: Design.Shared.pictureGlassSheenRing)
-                    .fill(light, style: FillStyle(eoFill: true))
-            }
-            .allowsHitTesting(false)
+    @ViewBuilder private func fade(_ glass: Glass) -> some View {
+        let band = Picture.rim(side, base: Design.Shared.pictureGlassFadeBand)
+        if band > 0 {
+            Color.clear
+                .glassEffect(glass, in: shape)
+                .mask {
+                    shape
+                        .strokeBorder(lineWidth: band)
+                        .blur(radius: band / 2)
+                }
+                .allowsHitTesting(false)
+        }
     }
 }
 
@@ -117,7 +100,7 @@ struct EdgeGlassSections: View {
         } header: {
             Text("Picture edge")
         } footer: {
-            Text("The glass along every picture's edge. Changes show at once everywhere. For trying looks on the phone until one is picked.")
+            Text("The glass along every picture's edge. Changes show at once everywhere. The rim narrows with small pictures and is gone below 24 pt. For trying looks on the phone until one is picked.")
         }
     }
 }

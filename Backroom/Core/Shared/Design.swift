@@ -491,10 +491,9 @@ enum Design {
         static let pictureGlassRim: CGFloat = 2
         static let pictureGlassRimWide: CGFloat = 3
         static let pictureGlassFadeBand: CGFloat = 6
-        static let pictureGlassSheenRing: CGFloat = 1.5
         static let pictureGlassRimHairline: CGFloat = 0.5
         static let pictureGlassRimFrom: CGFloat = 24
-        static let pictureGlassRimFullFrom: CGFloat = 176
+        static let pictureGlassRimSidePerPoint: CGFloat = 88
         static let watermarkTracking: CGFloat = 1.5
         static let albumHeaderArtSide: CGFloat = 254
         static let artworkBarPixels: CGFloat = 90

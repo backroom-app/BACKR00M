@@ -1839,7 +1839,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### padding (4 types)
 
 - MapBubble: `Core/History/MapBubble.swift:25`
-- Picture: `Core/Shared/Picture.swift:59`
+- Picture: `Core/Shared/Picture.swift:60`
 - PictureNest: `Core/Shared/Picture.swift:15`
 - SolidGlassButtonStyle: `Views/Shared/UniversalButton.swift:12`
 
@@ -2094,7 +2094,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtistMotionHeader: `Views/Artist/ArtistMotionHeader.swift:9`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
-- ArtworkView: `Views/Shared/ArtworkView.swift:177`
+- ArtworkView: `Views/Shared/ArtworkView.swift:181`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`
 - BigIcon: `Views/Shared/HandIcons.swift:37`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`

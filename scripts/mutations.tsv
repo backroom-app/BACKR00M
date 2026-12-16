@@ -743,3 +743,5 @@ Backroom/Core/Modules/ModuleHosts.swift	return list.map { scrubbed($0, hosts: ho
 Backroom/Core/Modules/ModuleHosts.swift	return fields.mapValues { scrubbed($0, hosts: hosts) ?? NSNull() }	return fields	ModuleHostsTests	module servers: addresses inside replies not checked
 Backroom/Core/Modules/ModuleHosts.swift	allows(address, hosts: hosts) ? address : nil	address	ModuleHostsTests	module servers: a handed-back stream on another server played
 Backroom/Core/Modules/ModuleHosts.swift	address.hasPrefix(ourAddress)	address.contains("backroom-app")	ModuleReviewTests	module review: a look-alike address counts as made by Backroom
+Backroom/Core/Shared/Picture.swift	guard side >= Design.Shared.pictureGlassRimFrom else { return 0 }	guard side >= 0 else { return 0 }	GlassRimSizeTests	owner, Dec 16: tiny art (22 pt chips) gets a glass rim
+Backroom/Core/Shared/Picture.swift	return min(base, side / Design.Shared.pictureGlassRimSidePerPoint)	return base	GlassRimSizeTests	owner, Dec 16: the glass rim on a playlist row thumbnail is as thick as on big art
