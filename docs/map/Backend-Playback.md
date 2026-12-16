@@ -1118,7 +1118,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### resume (4 types)
 
 - AlbumPageActivity: `Views/Album/AlbumPageHost.swift:13`
-- LibraryImporter: `Backend/Import/LibraryImporter.swift:71`
+- LibraryImporter: `Backend/Import/LibraryImporter.swift:72`
 - MusicFolderWatch: `Backend/Library/MusicFolderWatch.swift:10`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator+Session.swift:73`
 
