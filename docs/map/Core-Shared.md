@@ -1705,12 +1705,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - SheetFit.BottomButtons: `Core/Shared/SheetFit.swift:22`
 - SheetFit.Fitter: `Core/Shared/SheetFit.swift:71`
 
-### found (6 types)
+### found (7 types)
 
 - CacheMisses: `Core/Shared/StoreLookup.swift:75`
 - CleanText: `Core/Clean/CleanRun.swift:166`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:31`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:11`
+- StartPlayback: `Backend/Playback/StartPlayback.swift:37`
 - TabBarControllerProbe: `Views/Shared/TabBarStripBlocker.swift:5`
 - TabBarControllerProbe.ProbeView: `Views/Shared/TabBarStripBlocker.swift:16`
 
@@ -2043,7 +2044,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Locked: `Backend/Work/Locked.swift:18`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:114`, `Views/NowPlaying/PanacheDirect.swift:124`
 - SocialInboxState: `Views/Social/SocialView.swift:14`
-- StartPlayback.SongLoading: `Backend/Playback/StartPlayback.swift:98`
+- SongLoading: `Backend/Playback/StartPlayback.swift:93`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:58`
 
 ### shows (7 types)
@@ -2054,7 +2055,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LoadingSong: `Core/Playback/PlaybackRules.swift:122`
 - LyricReload: `Core/Lyrics/LyricReload.swift:31`
 - OfflineCopyHint: `Core/Playback/OfflineCopyHint.swift:4`
-- StartPlayback.SongLoading: `Backend/Playback/StartPlayback.swift:110`
+- SongLoading: `Backend/Playback/StartPlayback.swift:105`
 
 ### size (24 types)
 

@@ -160,7 +160,7 @@ Cases: hold, insert
 
 Declared: `Core/Playback/PlaybackRules.swift:3`; extended: `Backend/Playback/PlaybackRules+RepeatMode.swift:3`
 
-Used by 14 files: `Backend/LastFM/ScrobbleService.swift` 1, `Backend/Playback/NetworkPath.swift` 1, `Backend/Playback/PlaybackCoordinator+Interruptions.swift` 1, `Backend/Playback/PlaybackCoordinator+Preload.swift` 1, `Backend/Playback/PlaybackCoordinator+QueueEdits.swift` 2, `Backend/Playback/PlaybackCoordinator+QueueNeighbours.swift` 1, `Backend/Playback/PlaybackCoordinator+RateAndSleep.swift` 1, `Backend/Playback/PlaybackCoordinator+Ticker.swift` 2, `Backend/Playback/PlaybackCoordinator.swift` 3, `Backend/Playback/StartPlayback.swift` 2, `Core/Playback/StallWatch.swift` 1, `Views/NowPlaying/PopupBar.swift` 1, `Views/NowPlaying/QueueListView.swift` 1, `Views/NowPlaying/UpNextList.swift` 1
+Used by 14 files: `Backend/LastFM/ScrobbleService.swift` 1, `Backend/Playback/NetworkPath.swift` 1, `Backend/Playback/PlaybackCoordinator+Interruptions.swift` 1, `Backend/Playback/PlaybackCoordinator+Preload.swift` 1, `Backend/Playback/PlaybackCoordinator+QueueEdits.swift` 2, `Backend/Playback/PlaybackCoordinator+QueueNeighbours.swift` 1, `Backend/Playback/PlaybackCoordinator+RateAndSleep.swift` 1, `Backend/Playback/PlaybackCoordinator+Ticker.swift` 2, `Backend/Playback/PlaybackCoordinator.swift` 3, `Backend/Playback/StartPlayback.swift` 1, `Core/Playback/StallWatch.swift` 1, `Views/NowPlaying/PopupBar.swift` 1, `Views/NowPlaying/QueueListView.swift` 1, `Views/NowPlaying/UpNextList.swift` 1
 
 Uses: LoadingSong, MediaItem, PlaybackCoordinator, PlaybackCoordinator.RepeatMode
 
@@ -463,7 +463,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LoadingSong: `Core/Playback/PlaybackRules.swift:122`
 - LyricReload: `Core/Lyrics/LyricReload.swift:31`
 - OfflineCopyHint: `Core/Playback/OfflineCopyHint.swift:4`
-- StartPlayback.SongLoading: `Backend/Playback/StartPlayback.swift:110`
+- SongLoading: `Backend/Playback/StartPlayback.swift:105`
 
 ### showsPlaying (3 types)
 

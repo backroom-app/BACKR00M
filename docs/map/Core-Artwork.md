@@ -517,7 +517,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LoadingSong: `Core/Playback/PlaybackRules.swift:122`
 - LyricReload: `Core/Lyrics/LyricReload.swift:31`
 - OfflineCopyHint: `Core/Playback/OfflineCopyHint.swift:4`
-- StartPlayback.SongLoading: `Backend/Playback/StartPlayback.swift:110`
+- SongLoading: `Backend/Playback/StartPlayback.swift:105`
 
 ### size (24 types)
 

@@ -1490,7 +1490,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Locked: `Backend/Work/Locked.swift:18`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:114`, `Views/NowPlaying/PanacheDirect.swift:124`
 - SocialInboxState: `Views/Social/SocialView.swift:14`
-- StartPlayback.SongLoading: `Backend/Playback/StartPlayback.swift:98`
+- SongLoading: `Backend/Playback/StartPlayback.swift:93`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:58`
 
 ### shade (5 types)

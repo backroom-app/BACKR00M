@@ -1016,7 +1016,7 @@ Declared: `Views/Album/AlbumSongRow.swift:278`
 
 Used by 2 files: `Views/NowPlaying/SongCommentsViews.swift` 1, `Views/Shared/StatsLook.swift` 2
 
-Uses: AlbumDrawClock, ArtworkView, Design, Design.Line, Design.Space, Design.TextSize, ExplicitBadge, LoadingRingView, LoudnessBars, ModSettings, MusicBackend, Palette, SongFooter, SongLoudness, SongRow, SongRow.DividerStyle, SongShown, StartPlayback.SongLoading, TrackSwipeTip, TrailingSwipeMarker.View
+Uses: AlbumDrawClock, ArtworkView, Design, Design.Line, Design.Space, Design.TextSize, ExplicitBadge, LoadingRingView, LoudnessBars, ModSettings, MusicBackend, Palette, SongFooter, SongLoading, SongLoudness, SongRow, SongRow.DividerStyle, SongShown, TrackSwipeTip, TrailingSwipeMarker.View
 
 - `let playing: Bool` (Views/Album/AlbumSongRow.swift:279)
 - `var body: some View` (Views/Album/AlbumSongRow.swift:283)
@@ -1302,7 +1302,7 @@ Declared: `Views/Album/AlbumSongRow.swift:317`
 
 Used by 1 files: `Views/Album/AlbumDetailView+SongList.swift` 1
 
-Uses: AlbumDrawClock, ArtworkView, Design, Design.Line, Design.Space, Design.TextSize, EqualizerBars, ExplicitBadge, LoadingRingView, LoudnessBars, ModSettings, MusicBackend, Palette, SongLoudness, SongRow, SongRow.DividerStyle, SongShown, StartPlayback.SongLoading, TrackSwipeTip, TrailingSwipeMarker.View
+Uses: AlbumDrawClock, ArtworkView, Design, Design.Line, Design.Space, Design.TextSize, EqualizerBars, ExplicitBadge, LoadingRingView, LoudnessBars, ModSettings, MusicBackend, Palette, SongLoading, SongLoudness, SongRow, SongRow.DividerStyle, SongShown, TrackSwipeTip, TrailingSwipeMarker.View
 
 - `let text: String` (Views/Album/AlbumSongRow.swift:318)
 - `var body: some View` (Views/Album/AlbumSongRow.swift:320)
@@ -1313,7 +1313,7 @@ Declared: `Views/Album/AlbumSongRow.swift:8`
 
 Used by 2 files: `Views/Album/AlbumDetailView+LightPage.swift` 3, `Views/Album/AlbumDetailView+Row.swift` 2
 
-Uses: AlbumDrawClock, ArtworkView, Design, Design.Line, Design.Space, Design.TextSize, EqualizerBars, ExplicitBadge, LoadingRingView, LoudnessBars, ModSettings, MusicBackend, Palette, SongFooter, SongLoudness, SongShown, StartPlayback.SongLoading, TrackSwipeTip, TrailingSwipeMarker.View
+Uses: AlbumDrawClock, ArtworkView, Design, Design.Line, Design.Space, Design.TextSize, EqualizerBars, ExplicitBadge, LoadingRingView, LoudnessBars, ModSettings, MusicBackend, Palette, SongFooter, SongLoading, SongLoudness, SongShown, TrackSwipeTip, TrailingSwipeMarker.View
 
 - `let song: Song` (Views/Album/AlbumSongRow.swift:9)
 - `let shown: SongShown?` (Views/Album/AlbumSongRow.swift:10)
@@ -1331,7 +1331,7 @@ Declared: `Views/Album/AlbumSongRow.swift:38`
 
 Used by 2 files: `Views/Album/AlbumDetailView+LightPage.swift` 2, `Views/Album/AlbumDetailView+Row.swift` 1
 
-Uses: AlbumDrawClock, ArtworkView, Design, Design.Line, Design.Space, Design.TextSize, EqualizerBars, ExplicitBadge, LoadingRingView, LoudnessBars, ModSettings, MusicBackend, Palette, SongFooter, SongLoudness, SongShown, StartPlayback.SongLoading, TrackSwipeTip, TrailingSwipeMarker.View
+Uses: AlbumDrawClock, ArtworkView, Design, Design.Line, Design.Space, Design.TextSize, EqualizerBars, ExplicitBadge, LoadingRingView, LoudnessBars, ModSettings, MusicBackend, Palette, SongFooter, SongLoading, SongLoudness, SongShown, TrackSwipeTip, TrailingSwipeMarker.View
 
 Cases: indented, full
 
@@ -2509,11 +2509,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialRecap: `Views/Social/SocialSample.swift:94`
 - SocialRecapTrack: `Views/Social/SocialSample.swift:77`
 - SocialRepliedCard: `Views/Social/SocialChatPage.swift:210`
+- SongLoading: `Backend/Playback/StartPlayback.swift:90`
 - SongRow: `Views/Album/AlbumSongRow.swift:9`
 - SongVideoSwitchButton: `Views/Album/SongVideoSwitch.swift:33`
 - SpeedingMark: `Core/History/Speeding.swift:9`
-- StartPlayback: `Backend/Playback/StartPlayback.swift:18`
-- StartPlayback.SongLoading: `Backend/Playback/StartPlayback.swift:95`
+- StartPlayback: `Backend/Playback/StartPlayback.swift:17`, `Backend/Playback/StartPlayback.swift:29`
 
 ### sourceID (3 types)
 

@@ -538,7 +538,7 @@ Declared: `Views/Shared/LoadingRingView.swift:3`
 
 Used by 3 files: `Views/Album/AlbumSongRow.swift` 1, `Views/Artist/ArtistShelves.swift` 1, `Views/NowPlaying/TrackDestination.swift` 1
 
-Uses: Design, Design.Shared, LoadingRing, StartPlayback.SongLoading, StartPlayback.SongLoading.Match, TrailingSwipeMarker.View, WebSignIn.Stop
+Uses: Design, Design.Shared, LoadingRing, SongLoading, SongLoading.Match, TrailingSwipeMarker.View, WebSignIn.Stop
 
 - `var side: CGFloat` (Views/Shared/LoadingRingView.swift:4)
 - `var body: some View` (Views/Shared/LoadingRingView.swift:6)
@@ -2113,12 +2113,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - SheetFit.BottomButtons: `Core/Shared/SheetFit.swift:22`
 - SheetFit.Fitter: `Core/Shared/SheetFit.swift:71`
 
-### found (6 types)
+### found (7 types)
 
 - CacheMisses: `Core/Shared/StoreLookup.swift:75`
 - CleanText: `Core/Clean/CleanRun.swift:166`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:31`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:11`
+- StartPlayback: `Backend/Playback/StartPlayback.swift:37`
 - TabBarControllerProbe: `Views/Shared/TabBarStripBlocker.swift:5`
 - TabBarControllerProbe.ProbeView: `Views/Shared/TabBarStripBlocker.swift:16`
 
@@ -2768,7 +2769,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Locked: `Backend/Work/Locked.swift:18`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:114`, `Views/NowPlaying/PanacheDirect.swift:124`
 - SocialInboxState: `Views/Social/SocialView.swift:14`
-- StartPlayback.SongLoading: `Backend/Playback/StartPlayback.swift:98`
+- SongLoading: `Backend/Playback/StartPlayback.swift:93`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:58`
 
 ### settled (2 types)
@@ -2873,11 +2874,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialRecap: `Views/Social/SocialSample.swift:94`
 - SocialRecapTrack: `Views/Social/SocialSample.swift:77`
 - SocialRepliedCard: `Views/Social/SocialChatPage.swift:210`
+- SongLoading: `Backend/Playback/StartPlayback.swift:90`
 - SongRow: `Views/Album/AlbumSongRow.swift:9`
 - SongVideoSwitchButton: `Views/Album/SongVideoSwitch.swift:33`
 - SpeedingMark: `Core/History/Speeding.swift:9`
-- StartPlayback: `Backend/Playback/StartPlayback.swift:18`
-- StartPlayback.SongLoading: `Backend/Playback/StartPlayback.swift:95`
+- StartPlayback: `Backend/Playback/StartPlayback.swift:17`, `Backend/Playback/StartPlayback.swift:29`
 
 ### spacing (4 types)
 

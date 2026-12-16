@@ -401,8 +401,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:74`
 - CleanRun: `Core/Clean/CleanRun.swift:112`
 - ImportWindow: `Core/Import/ImportWindow.swift:8`
+- PlayOrigin: `Backend/Playback/StartPlayback.swift:74`
 - SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:156`
-- StartPlayback.PlayOrigin: `Backend/Playback/StartPlayback.swift:79`
 
 ### tap (4 types)
 
