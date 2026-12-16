@@ -53,7 +53,12 @@ enum ModuleHosts {
     }
 
     static func handsBack(_ url: URL, hosts: [String]) -> Bool {
-        true
+        guard let parts = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              parts.scheme?.lowercased() == "https", parts.port == nil || parts.port == 443,
+              parts.user == nil, parts.password == nil,
+              let raw = parts.percentEncodedHost, !raw.contains("%"),
+              let host = name(raw) else { return false }
+        return hosts.compactMap(name).contains { host == $0 || host.hasSuffix("." + $0) }
     }
 
     static func allowsRedirect(from: URL, to: URL, hosts: [String]) -> Bool {

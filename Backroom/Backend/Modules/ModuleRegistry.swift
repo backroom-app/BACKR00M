@@ -373,7 +373,10 @@ final class ModuleRegistry: ObservableObject {
     private func resolveLinks(moduleID: String, _ urls: [String]) async -> LinkAnswer {
         do {
             let resolved = try await engine.callAny(moduleID: moduleID, method: "resolveLinks", args: [urls])
-            return (resolved as? String).flatMap(ModuleEngine.webURL).map(LinkAnswer.found) ?? LinkAnswer.none
+            let hosts = engine.reachableHosts(moduleID)
+            return (resolved as? String).flatMap(ModuleEngine.webURL)
+                .flatMap { ModuleHosts.handsBack($0, hosts: hosts) ? $0 : nil }
+                .map(LinkAnswer.found) ?? LinkAnswer.none
         } catch {
             return .failed
         }

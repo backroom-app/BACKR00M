@@ -592,14 +592,16 @@ final class ModuleEngine {
 
     func searchTracks(moduleID: String, query: String, limit: Int = 25) async throws -> [ModuleTrack] {
         let result = try await call("searchTracks", moduleID: moduleID, args: [query, limit])
-        return Self.rows(result.property("tracks")?.toArray()).compactMap { Self.decodeTrack($0) }
+        let hosts = reachableHosts(moduleID)
+        return Self.rows(result.property("tracks")?.toArray()).compactMap { Self.decodeTrack($0, hosts: hosts) }
     }
 
     func streamURL(moduleID: String, trackID: String) async throws -> ModuleStreamResult {
         let object = try moduleObject(moduleID)
         let requested = quality(moduleID, object)
         let result = try await call("getTrackStreamUrl", moduleID: moduleID, args: [trackID, requested])
-        guard let url = result.text("streamUrl").flatMap(Self.webURL) else {
+        guard let url = result.text("streamUrl").flatMap(Self.webURL)
+                .flatMap({ ModuleHosts.handsBack($0, hosts: reachableHosts(moduleID)) ? $0 : nil }) else {
             throw ModuleError.noStream("Module returned no usable stream URL.")
         }
         let echoed = result.objectForKeyedSubscript("track")
@@ -622,7 +624,7 @@ final class ModuleEngine {
         let requested = quality(moduleID, object)
         let result = try await call("getTrackDownloadUrl", moduleID: moduleID, args: [trackID, requested])
         for key in ["downloadUrl", "streamUrl"] {
-            if let url = result.text(key).flatMap(Self.webURL) {
+            if let url = result.text(key).flatMap(Self.webURL), ModuleHosts.handsBack(url, hosts: reachableHosts(moduleID)) {
                 return url
             }
         }
@@ -740,7 +742,7 @@ final class ModuleEngine {
                      declared: Self.settings(from: object.objectForKeyedSubscript("settings")))
     }
 
-    private static func decodeTrack(_ dict: [String: Any]) -> ModuleTrack? {
+    private static func decodeTrack(_ dict: [String: Any], hosts: [String]) -> ModuleTrack? {
         guard let id = dict["id"] as? String ?? (dict["id"] as? NSNumber)?.stringValue,
               !id.isEmpty else { return nil }
         let title = TagText.cappedLine(dict["title"] as? String ?? dict["name"] as? String ?? "Untitled")
@@ -753,6 +755,7 @@ final class ModuleEngine {
             ?? dict["image"] as? String
             ?? dict["thumbnail"] as? String
         let artwork = artworkString.flatMap { Self.upscaledArtworkURL(from: $0) }
+            .flatMap { ModuleHosts.handsBack($0, hosts: hosts) ? $0 : nil }
         return ModuleTrack(id: id, title: title, artistName: artist,
                            albumTitle: album, albumArtistName: albumArtist,
                            duration: seconds, artworkURL: artwork)
