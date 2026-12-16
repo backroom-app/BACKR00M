@@ -283,7 +283,7 @@ final class CreateService: ObservableObject {
     @discardableResult
     func signUp(email: String, password: String) async throws -> SignUpReply {
         let data = try await call("auth/v1/signup?redirect_to=\(Self.callback)",
-                                  body: ["email": email, "password": password], auth: false)
+                                  body: linkBody(["email": email, "password": password]), auth: false)
         struct Reply: Decodable { let access_token: String? }
         let reply = SignUpReply.outcome(hasSession: try JSONDecoder().decode(Reply.self, from: data).access_token != nil)
         remember(email: email, password: password)

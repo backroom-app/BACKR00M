@@ -122,6 +122,7 @@ scripts/tests/privacy-manifest-data.test.sh
 scripts/tests/network-activity-app-hosts.test.sh
 scripts/tests/pkce-links-on.test.sh
 scripts/tests/pkce-reset-link.test.sh
+scripts/tests/pkce-signup-link.test.sh
 scripts/create-own-session.sh
 scripts/tests/create-own-session.test.sh
 scripts/tests/module-server-lock.test.sh
