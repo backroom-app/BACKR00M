@@ -6,8 +6,8 @@ enum SourceBlock {
 
         var notice: Notice {
             triedOthers
-                ? "YouTube is blocking playback right now, and your other modules didn't have this song. Try again later."
-                : "YouTube is blocking playback right now. Add another streaming module in Settings › Modules, or try again later."
+                ? "YouTube is blocking playback on this network right now, and your other modules didn't have this song. Try again later."
+                : "YouTube is blocking playback on this network right now. Add another streaming module in Settings › Modules, or try again later."
         }
 
         var errorDescription: String? { notice.text }

@@ -1,0 +1,23 @@
+test: Tests/BackroomCoreTests/SourceBlockTests.swift
+time: 2026-12-16T07:06:31Z
+tree: 53133c07f8b7453e7172367a7a13e45beaa6bd7f
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-16 07:06:30.891
+Test Suite 'Selected tests' passed at 2026-12-16 07:06:30.892
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite SourceBlockTests started.
+◇ Test youTubesBotCheckIsABlock() started.
+◇ Test theNextModulesAreTriedInTheUsersOrder() started.
+◇ Test theNoticeSaysYouTubeIsBlocking() started.
+✔ Test theNextModulesAreTriedInTheUsersOrder() passed after 0.001 seconds.
+✔ Test youTubesBotCheckIsABlock() passed after 0.001 seconds.
+✘ Test theNoticeSaysYouTubeIsBlocking() recorded an issue at SourceBlockTests.swift:26:9: Expectation failed: (PlainReason.playFailure(SourceBlock.Blocked(triedOthers: false), provider: "YouTube Music Direct", online: true) → YouTube is blocking playback right now. Add another streaming module in Settings › Modules, or try again later.) == ("YouTube is blocking playback on this network right now. Add another streaming module in Settings › Modules, or try again later." → YouTube is blocking playback on this network right now. Add another streaming module in Settings › Modules, or try again later.)
+↳ said plainly, never as the module's raw error
+✘ Test theNoticeSaysYouTubeIsBlocking() recorded an issue at SourceBlockTests.swift:29:9: Expectation failed: (PlainReason.playFailure(SourceBlock.Blocked(triedOthers: true), provider: "YouTube Music Direct", online: true) → YouTube is blocking playback right now, and your other modules didn't have this song. Try again later.) == ("YouTube is blocking playback on this network right now, and your other modules didn't have this song. Try again later." → YouTube is blocking playback on this network right now, and your other modules didn't have this song. Try again later.)
+✘ Test theNoticeSaysYouTubeIsBlocking() failed after 0.001 seconds with 2 issues.
+✘ Suite SourceBlockTests failed after 0.002 seconds with 2 issues.
+✘ Test run with 3 tests in 1 suite failed after 0.002 seconds with 2 issues.
