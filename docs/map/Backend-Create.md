@@ -510,7 +510,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchProviderID: `Backend/Search/SearchProvider.swift:13`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:12`
 
-### errorDescription (11 types)
+### errorDescription (12 types)
 
 - CreateService.APIError: `Backend/Create/CreateService.swift:42`
 - FramedAudioCut.Unreadable: `Core/AudioFiles/FramedAudioCut.swift:6`
@@ -522,6 +522,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PreviewRefused: `Core/Playback/PlayedSource.swift:51`
 - SearchError: `Backend/Search/SearchProvider.swift:176`
 - SilenceTrimmer.TrimError: `Backend/AudioFiles/SilenceTrimmer.swift:240`
+- SourceBlock.Blocked: `Core/Playback/SourceBlock.swift:11`
 - StallError: `Core/Playback/StallWatch.swift:41`
 
 ### expiry (2 types)

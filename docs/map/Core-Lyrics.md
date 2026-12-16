@@ -108,13 +108,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - SpeedLimit: `Core/History/RoadLimits.swift:7`
 - TTMLParser: `Backend/Lyrics/TTMLParser.swift:4`
 
-### shows (6 types)
+### shows (7 types)
 
 - ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:56`
 - BottomStack: `Core/Shared/BottomStack.swift:51`
 - CommentVersionShelf: `Core/Comments/CommentVersions.swift:88`
 - LoadingSong: `Core/Playback/PlaybackRules.swift:111`
 - LyricReload: `Core/Lyrics/LyricReload.swift:31`
+- OfflineCopyHint: `Core/Playback/OfflineCopyHint.swift:4`
 - SongLoading: `Backend/Playback/StartPlayback.swift:74`
 
 ### symbol (4 types)

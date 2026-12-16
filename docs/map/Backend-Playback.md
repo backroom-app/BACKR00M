@@ -759,7 +759,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanPrint: `Core/Clean/CleanPrint.swift:10`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:37`
 
-### errorDescription (11 types)
+### errorDescription (12 types)
 
 - CreateService.APIError: `Backend/Create/CreateService.swift:42`
 - FramedAudioCut.Unreadable: `Core/AudioFiles/FramedAudioCut.swift:6`
@@ -771,6 +771,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PreviewRefused: `Core/Playback/PlayedSource.swift:51`
 - SearchError: `Backend/Search/SearchProvider.swift:176`
 - SilenceTrimmer.TrimError: `Backend/AudioFiles/SilenceTrimmer.swift:240`
+- SourceBlock.Blocked: `Core/Playback/SourceBlock.swift:11`
 - StallError: `Core/Playback/StallWatch.swift:41`
 
 ### file (7 types)
@@ -1176,13 +1177,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongLoading: `Backend/Playback/StartPlayback.swift:70`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:58`
 
-### shows (6 types)
+### shows (7 types)
 
 - ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:56`
 - BottomStack: `Core/Shared/BottomStack.swift:51`
 - CommentVersionShelf: `Core/Comments/CommentVersions.swift:88`
 - LoadingSong: `Core/Playback/PlaybackRules.swift:111`
 - LyricReload: `Core/Lyrics/LyricReload.swift:31`
+- OfflineCopyHint: `Core/Playback/OfflineCopyHint.swift:4`
 - SongLoading: `Backend/Playback/StartPlayback.swift:74`
 
 ### shuffled (3 types)
