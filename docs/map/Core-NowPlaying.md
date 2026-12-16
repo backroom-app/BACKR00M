@@ -1,10 +1,10 @@
 # Core-NowPlaying
 
-Folder `Backroom/Core/NowPlaying`: 6 files, 7 types, 19 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/NowPlaying`: 7 files, 9 types, 21 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Shared (3), Core-Search (1).
 
-Its types are used from: Views-NowPlaying (7).
+Its types are used from: Views-NowPlaying (8).
 
 ## Files
 
@@ -13,6 +13,7 @@ Its types are used from: Views-NowPlaying (7).
 - `Core/NowPlaying/SkipSwipeZone.swift`: SkipSwipeZone
 - `Core/NowPlaying/SongSwipeBar.swift`: SongSwipeBar
 - `Core/NowPlaying/TallCoverKey.swift`: TallCoverKey
+- `Core/NowPlaying/TrackJump.swift`: TrackJump, TrackJump.Step
 - `Core/NowPlaying/WaveformBars.swift`: WaveformBars
 
 ## Types
@@ -79,6 +80,23 @@ Used by 1 files: `Views/NowPlaying/NowPlayingView.swift` 1
 Uses: CatalogMerge
 
 - `static func of(album: String?, artist: String, disc: Int, animated: Bool) -> String` (Core/NowPlaying/TallCoverKey.swift:4)
+
+### TrackJump (enum)
+
+Declared: `Core/NowPlaying/TrackJump.swift:3`
+
+Used by 1 files: `Views/NowPlaying/TrackDestination.swift` 2
+
+- `static func album(inLibrary: Bool, storeID: String?) -> Step` (Core/NowPlaying/TrackJump.swift:11)
+- `static func artist(inLibrary: Bool, storeID: String?, name: String) -> Step` (Core/NowPlaying/TrackJump.swift:16)
+
+### TrackJump.Step (enum)
+
+Declared: `Core/NowPlaying/TrackJump.swift:4`
+
+Used by: not traced (another type has the same name).
+
+Cases: library, openThenLookUp, byName, nothing
 
 ### WaveformBars (enum)
 

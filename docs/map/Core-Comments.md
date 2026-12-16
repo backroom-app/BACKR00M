@@ -599,7 +599,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentSource: `Core/Comments/CommentWire.swift:7`
 - SavedFileFormat: `Backend/SavedData/SavedFile.swift:10`, `Backend/SavedData/SavedFile.swift:17`
 
-### kind (23 types)
+### kind (24 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
 - AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
@@ -623,6 +623,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchSwipeModel: `Core/Search/SearchSwipeModel.swift:10`
 - SessionOrigin: `Core/History/ListeningSession.swift:6`
 - StatsGraphView: `Views/Stats/StatsGraph.swift:9`
+- TrackJumpPage: `Views/NowPlaying/TrackDestination.swift:84`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:74`
 
 ### lengthMs (5 types)

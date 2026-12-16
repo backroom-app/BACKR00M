@@ -1,8 +1,8 @@
 # Views-NowPlaying
 
-Folder `Backroom/Views/NowPlaying`: 61 files, 109 types, 979 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Views/NowPlaying`: 61 files, 111 types, 984 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (63), Views-Shared (57), Backend-Playback (26), Core-Comments (13), Core-Models (10), Backend-State (9), Debug (8), Views-Onboarding (8), Backend-Work (7), Core-NowPlaying (7), Backend-Artwork (6), Views-Album (5), Backend-Clean (4), Backend-Search (4), Core-Clean (4), Views-Library (4), Backend-Library (3), Views-MCUIHost (3), Backend-Lyrics (2), Backend-Settings (2), Core-Library (2), Core-Playback (2), Core-SongState (2), Views-Artist (2), App (1), Backend-AudioFiles (1), Backend-Comments (1), Backend-History (1), Backend-Support (1), Views-Lyrics (1), Vitrine (1).
+Uses types from: Core-Shared (63), Views-Shared (58), Backend-Playback (26), Core-Comments (13), Core-Models (10), Backend-State (9), Core-NowPlaying (8), Debug (8), Views-Onboarding (8), Backend-Work (7), Backend-Artwork (6), Views-Album (5), Backend-Clean (4), Backend-Search (4), Core-Clean (4), Views-Library (4), Backend-Library (3), Views-MCUIHost (3), Backend-Lyrics (2), Backend-Settings (2), Core-Library (2), Core-Playback (2), Core-SongState (2), Views-Artist (2), App (1), Backend-AudioFiles (1), Backend-Comments (1), Backend-History (1), Backend-Support (1), Views-Lyrics (1), Vitrine (1).
 
 Its types are used from: App (14), Views-MCUIHost (7), Views-Library (6), Debug (4), Views-Lyrics (2), Backend-Playback (1), Views-Album (1), Views-QueueTab (1), Views-Search (1), Views-Shared (1), Views-Social (1), Views-Stats (1).
 
@@ -64,7 +64,7 @@ Its types are used from: App (14), Views-MCUIHost (7), Views-Library (6), Debug 
 - `Views/NowPlaying/SharedGlassController.swift`: SharedGlassController, UIView (extension)
 - `Views/NowPlaying/SongComments.swift`: SongComment, SongCommentFocus, SongCommentMoment, SongCommentReplyTarget, SongCommentSamples, SongCommentSort, SongComments
 - `Views/NowPlaying/SongCommentsViews.swift`: SongCommentAvatar, SongCommentBubble, SongCommentBubbleLane, SongCommentCountButton, SongCommentMatchPicker, SongCommentRow, SongCommentTail, SongCommentTimeButton, SongCommentVersionSwipe, SongCommentsPane, View (extension)
-- `Views/NowPlaying/TrackDestination.swift`: TrackDestination
+- `Views/NowPlaying/TrackDestination.swift`: TrackDestination, TrackDestination.LookUp, TrackJumpPage
 - `Views/NowPlaying/TrackInfoPopoverView.swift`: TrackInfoPopoverView
 - `Views/NowPlaying/TransitionFrameCapture.swift`: TransitionFrameCapture
 - `Views/NowPlaying/TransitionVisibility.swift`: HiddenDuringTransition, HiddenPastDismissLanding, View (extension)
@@ -1966,16 +1966,28 @@ Declared: `Views/NowPlaying/TrackDestination.swift:5`
 
 Used by 2 files: `Views/Library/LibraryJump.swift` 2, `Views/MCUIHost/BackroomAccessories.swift` 2
 
-Uses: ArtistPageView, LibraryState, LocalAlbum, LocalAlbumView, MediaItem, OnlineAlbum, OnlineAlbumView, OnlineArtist, OnlineArtistView, TrailingSwipeMarker.View
+Uses: ArtistPageView, LibraryState, LoadingRingView, LocalAlbum, LocalAlbumView, MediaItem, OnlineAlbum, OnlineAlbumView, OnlineArtist, OnlineArtistView, TrackJump, TrackJumpPage, TrailingSwipeMarker.View
 
-Cases: localAlbum, onlineAlbum, localArtist, onlineArtist
+Cases: localAlbum, onlineAlbum, localArtist, onlineArtist, lookingUp
 
-- `var id: String` (Views/NowPlaying/TrackDestination.swift:11)
-- `static func == (a: Self, b: Self) -> Bool` (Views/NowPlaying/TrackDestination.swift:20)
-- `func hash(into hasher: inout Hasher)` (Views/NowPlaying/TrackDestination.swift:21)
-- `var page: some View` (Views/NowPlaying/TrackDestination.swift:23)
-- `static func album(for track: MediaItem) async -> TrackDestination?` (Views/NowPlaying/TrackDestination.swift:32)
-- `static func artist(for track: MediaItem) async -> TrackDestination?` (Views/NowPlaying/TrackDestination.swift:44)
+- `var id: String` (Views/NowPlaying/TrackDestination.swift:14)
+- `static func == (a: Self, b: Self) -> Bool` (Views/NowPlaying/TrackDestination.swift:24)
+- `func hash(into hasher: inout Hasher)` (Views/NowPlaying/TrackDestination.swift:25)
+- `var page: some View` (Views/NowPlaying/TrackDestination.swift:27)
+- `static func album(for track: MediaItem) -> TrackDestination?` (Views/NowPlaying/TrackDestination.swift:37)
+- `static func artist(for track: MediaItem) -> TrackDestination?` (Views/NowPlaying/TrackDestination.swift:46)
+- `static func lookUpAlbum(for track: MediaItem) async -> TrackDestination?` (Views/NowPlaying/TrackDestination.swift:56)
+- `static func lookUpArtist(for track: MediaItem) async -> TrackDestination?` (Views/NowPlaying/TrackDestination.swift:65)
+
+### TrackDestination.LookUp (enum)
+
+Declared: `Views/NowPlaying/TrackDestination.swift:12`
+
+Used by: no other file.
+
+Uses: ArtistPageView, LibraryState, LoadingRingView, LocalAlbum, LocalAlbumView, MediaItem, OnlineAlbum, OnlineAlbumView, OnlineArtist, OnlineArtistView, TrackJump, TrackJumpPage, TrailingSwipeMarker.View
+
+Cases: album, artist
 
 ### TrackInfoPopoverView (struct)
 
@@ -1998,6 +2010,18 @@ Uses: AccessoryCircle, AddToPlaylist, Design, Design.Control, Design.TextSize, D
 
 - `static func trackInfo(_ track: MediaItem, from view: UIView?)` (Views/NowPlaying/PlaybackMenuContent.swift:245)
 - `static func present(_ controller: UIViewController, from view: UIView?)` (Views/NowPlaying/PlaybackMenuContent.swift:254)
+
+### TrackJumpPage (struct)
+
+Declared: `Views/NowPlaying/TrackDestination.swift:82`
+
+Used by: no other file.
+
+Uses: ArtistPageView, LibraryState, LoadingRingView, LocalAlbum, LocalAlbumView, MediaItem, OnlineAlbum, OnlineAlbumView, OnlineArtist, OnlineArtistView, TrackDestination, TrackDestination.LookUp, TrackJump, TrailingSwipeMarker.View
+
+- `let track: MediaItem` (Views/NowPlaying/TrackDestination.swift:83)
+- `let kind: TrackDestination.LookUp` (Views/NowPlaying/TrackDestination.swift:84)
+- `var body: some View` (Views/NowPlaying/TrackDestination.swift:88)
 
 ### TransitionFrameCapture (class)
 
@@ -2716,6 +2740,33 @@ Names declared here that other types declare too. Check whether one of them alre
 - UpNextRow: `Views/NowPlaying/UpNextList.swift:227`
 - WeeklyRecapData.Track: `Core/Stats/WeeklyRecapData.swift:14`
 
+### kind (24 types)
+
+- ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
+- AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
+- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:83`
+- ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:12`
+- ChatLine: `Core/Models/ChatThreads.swift:28`
+- CommentNotice: `Core/Comments/CommentNotice.swift:11`
+- DownloadJobSnapshot.Failure: `Core/Downloads/DownloadJobSnapshot.swift:19`
+- InboxEvent: `Core/Models/InboxGroups.swift:9`
+- InboxGroup: `Core/Models/InboxGroups.swift:16`
+- InboxNotice: `Core/Models/InboxNotices.swift:40`
+- InboxNoticeRow: `Core/Models/InboxNotices.swift:18`
+- LibraryEditOffer: `Backend/State/LibraryFiles.swift:5`
+- LibraryEditUndo: `Core/History/LibraryEditUndo.swift:20`
+- LibraryOperation: `Core/History/HistoryModels.swift:93`
+- LibraryPin: `Core/Library/LibraryPinList.swift:16`
+- ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:68`
+- PlayedSource: `Core/Playback/PlayedSource.swift:13`
+- PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:5`
+- PlaylistHistoryModel.VersionLine: `Core/History/PlaylistHistoryModel.swift:8`
+- SearchSwipeModel: `Core/Search/SearchSwipeModel.swift:10`
+- SessionOrigin: `Core/History/ListeningSession.swift:6`
+- StatsGraphView: `Views/Stats/StatsGraph.swift:9`
+- TrackJumpPage: `Views/NowPlaying/TrackDestination.swift:84`
+- WorkSafeWords: `Core/Clean/WorkSafeWords.swift:74`
+
 ### landing (2 types)
 
 - GlassMorph: `Views/NowPlaying/GlassMorph.swift:144`
@@ -2969,7 +3020,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialPageHost: `Views/Social/SocialView.swift:151`
 - SocialRoute: `Views/Social/SocialView.swift:135`
 - SwipePager: `Views/Shared/SwipePager.swift:20`
-- TrackDestination: `Views/NowPlaying/TrackDestination.swift:23`
+- TrackDestination: `Views/NowPlaying/TrackDestination.swift:27`
 
 ### paneBottom (2 types)
 
@@ -3468,7 +3519,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - TipArea: `Views/Onboarding/Tips.swift:139`
 - Toast: `Views/Shared/Toast.swift:27`
 
-### track (17 types)
+### track (18 types)
 
 - ArtistCatalogView.CatalogRow: `Views/Trackers/ArtistCatalogView.swift:73`
 - AttachLyricsSheet: `Views/Lyrics/AttachLyricsSheet.swift:9`
@@ -3486,6 +3537,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScrobbleItem: `Core/Models/MusicModels.swift:182`
 - SearchView.LyricHit: `Views/Search/SearchView+Lyrics.swift:7`
 - SongStats: `Core/Stats/PlayStats.swift:62`
+- TrackJumpPage: `Views/NowPlaying/TrackDestination.swift:83`
 - VitrineNowPlayingHost: `Vitrine/VitrineNowPlayingAdapter.swift:74`
 
 ### transition (3 types)

@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Artist`: 13 files, 14 types, 97 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (29), Views-Shared (28), Backend-Search (22), Core-Search (9), Views-Library (9), Views-Album (6), Backend-State (5), Core-Artist (4), Core-Models (4), Backend-Artwork (3), Core-Support (3), Backend-Library (2), Backend-Playback (2), Backend-Settings (2), Backend-Store (2), Backend-Work (2), Core-SongState (2), Debug (2), Core-Album (1).
+Uses types from: Core-Shared (29), Views-Shared (29), Backend-Search (22), Core-Search (9), Views-Library (9), Views-Album (6), Backend-State (5), Core-Artist (4), Core-Models (4), Backend-Artwork (3), Core-Support (3), Backend-Library (2), Backend-Playback (2), Backend-Settings (2), Backend-Store (2), Backend-Work (2), Core-SongState (2), Debug (2), Core-Album (1).
 
 Its types are used from: Views-Library (11), Views-Album (3), Views-Stats (3), Views-NowPlaying (2), Views-Search (2), Views-Social (2), Views-Trackers (2), Views-History (1), Views-Shared (1).
 
@@ -67,7 +67,7 @@ Declared: `Views/Artist/ArtistShelves.swift:48`
 
 Used by 5 files: `Views/Album/AlbumDetailView+Artists.swift` 1, `Views/Library/LibraryHome.swift` 2, `Views/Library/LibraryListsView.swift` 1, `Views/NowPlaying/TrackDestination.swift` 1, `Views/Stats/RadioView.swift` 1
 
-Uses: ArtistPageLink, ArtistSectionOrder, ArtistSectionStore, ArtistSectionsSheet, ArtistShelf, Design.List, FileDefaults, OnlineArtist, OnlineArtistView, TrailingSwipeMarker.View
+Uses: ArtistPageLink, ArtistSectionOrder, ArtistSectionStore, ArtistSectionsSheet, ArtistShelf, Design.List, FileDefaults, LoadingRingView, OnlineArtist, OnlineArtistView, TrailingSwipeMarker.View
 
 - `let name: String` (Views/Artist/ArtistShelves.swift:49)
 - `init(name: String)` (Views/Artist/ArtistShelves.swift:53)
@@ -106,7 +106,7 @@ Declared: `Views/Artist/ArtistShelves.swift:4`
 
 Used by 2 files: `Views/Artist/OnlineArtistView.swift` 1, `Views/Library/LocalArtistCatalogView.swift` 1
 
-Uses: ArtistPageLink, ArtistPageView, ArtistSectionOrder, ArtistSectionsSheet, ArtistShelf, Design.List, FileDefaults, OnlineArtist, OnlineArtistView, TrailingSwipeMarker.View
+Uses: ArtistPageLink, ArtistPageView, ArtistSectionOrder, ArtistSectionsSheet, ArtistShelf, Design.List, FileDefaults, LoadingRingView, OnlineArtist, OnlineArtistView, TrailingSwipeMarker.View
 
 - `static let shared` (Views/Artist/ArtistShelves.swift:5)
 - `private(set) var order: [ArtistShelf]` (Views/Artist/ArtistShelves.swift:6)
@@ -118,7 +118,7 @@ Declared: `Views/Artist/ArtistShelves.swift:18`
 
 Used by 2 files: `Views/Artist/OnlineArtistView.swift` 1, `Views/Library/LocalArtistCatalogView.swift` 1
 
-Uses: ArtistPageLink, ArtistPageView, ArtistSectionOrder, ArtistSectionStore, ArtistShelf, Design.List, FileDefaults, OnlineArtist, OnlineArtistView, TrailingSwipeMarker.View
+Uses: ArtistPageLink, ArtistPageView, ArtistSectionOrder, ArtistSectionStore, ArtistShelf, Design.List, FileDefaults, LoadingRingView, OnlineArtist, OnlineArtistView, TrailingSwipeMarker.View
 
 - `var body: some View` (Views/Artist/ArtistShelves.swift:21)
 
@@ -468,7 +468,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialPageHost: `Views/Social/SocialView.swift:151`
 - SocialRoute: `Views/Social/SocialView.swift:135`
 - SwipePager: `Views/Shared/SwipePager.swift:20`
-- TrackDestination: `Views/NowPlaying/TrackDestination.swift:23`
+- TrackDestination: `Views/NowPlaying/TrackDestination.swift:27`
 
 ### peek (8 types)
 

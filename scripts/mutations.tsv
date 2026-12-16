@@ -775,3 +775,5 @@ Backroom/Core/Playback/ListBackdrop.swift	return origin.songIDs.contains(playing
 Backroom/Core/Playback/ListBackdrop.swift	return origin.songIDs.contains(playingID) && listIDs.contains(playingID)	return origin.songIDs.contains(playingID)	ListBackdropTests	playlist backdrop follows a song taken out of the list
 Backroom/Core/NowPlaying/SkipSwipeZone.swift	return windowY >= scrubberTop	return windowY > scrubberTop + 20	SkipSwipeZoneTests	Now Playing: a drag on the scrubber never switches songs
 Backroom/Core/NowPlaying/SkipSwipeZone.swift	guard let scrubberTop else { return false }	guard let scrubberTop else { return true }	SkipSwipeZoneTests	Now Playing: before the scrubber is measured the title band still swipes
+Backroom/Core/NowPlaying/TrackJump.swift	return storeID?.isEmpty == false ? .openThenLookUp : .nothing	return .nothing	TrackJumpTests	Go to Album on a catalog song opens the page at once, the page looks the album up
+Backroom/Core/NowPlaying/TrackJump.swift	return trimmed.isEmpty ? .nothing : .byName(trimmed)	return .nothing	TrackJumpTests	Go to Artist on a song with no store id opens the artist page by name

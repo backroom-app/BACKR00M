@@ -3,7 +3,6 @@ import Foundation
 enum TrackJump {
     enum Step: Equatable, Sendable {
         case library
-        case lookUpThenOpen
         case openThenLookUp
         case byName(String)
         case nothing
@@ -11,11 +10,13 @@ enum TrackJump {
 
     static func album(inLibrary: Bool, storeID: String?) -> Step {
         if inLibrary { return .library }
-        return storeID?.isEmpty == false ? .lookUpThenOpen : .nothing
+        return storeID?.isEmpty == false ? .openThenLookUp : .nothing
     }
 
     static func artist(inLibrary: Bool, storeID: String?, name: String) -> Step {
         if inLibrary { return .library }
-        return storeID?.isEmpty == false ? .lookUpThenOpen : .nothing
+        if storeID?.isEmpty == false { return .openThenLookUp }
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? .nothing : .byName(trimmed)
     }
 }
