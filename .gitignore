@@ -65,3 +65,7 @@ scripts/search-snapshots/results/
 
 # Captured network traffic: never commit
 /*__*.[0-9]*
+
+# Written by scripts/maps.sh; never committed
+/docs/map/
+/docs/DESIGN-MAP.md
