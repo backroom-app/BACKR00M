@@ -3,8 +3,13 @@
 //  -> { play_url }   (presigned GET, 1 hour). Taken-down tracks never play.
 import { adminClient, presign, userClient } from "../_shared/r2.ts";
 import { type Found, handle } from "./play.ts";
+import { gateFromEnv, guarded, sharedPlay } from "../_shared/attest-gate.ts";
+import { adminRpc } from "../_shared/lantern.ts";
 
-Deno.serve((req) =>
+const gate = gateFromEnv(adminRpc);
+
+Deno.serve((incoming) =>
+  guarded(incoming, "sign-play", gate, (req) =>
   handle(req, {
     shared: async (share_token, track_id): Promise<Found> => {
       // Listeners have no rights under RLS, so check the token with full access.
@@ -43,5 +48,5 @@ Deno.serve((req) =>
       }
     },
     presign: (key) => presign("GET", key, 3600),
-  })
+  }), sharedPlay)
 );
