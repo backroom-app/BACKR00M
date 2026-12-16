@@ -1,7 +1,8 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
+app=Backroom
 fail() { print -r -- "FAIL $1"; exit 1 }
-settings=Backroom/Views/Settings/BackendSettingsView.swift
+settings=$app/Views/Settings/BackendSettingsView.swift
 page=$(grep -F 'settingsPage("General"' $settings)
 [[ -n $page ]] || fail "Settings has no General page"
 first=$(print -r -- "$page" | sed -nE 's/.*settingsPage\("General"[^{]*\{ *([A-Za-z]+) *\}.*/\1/p')
