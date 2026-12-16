@@ -39,6 +39,12 @@ struct SongListPage: View {
                 onReorderSongs: onReorder,
                 activeSourceID: activeSourceID,
                 activeIsPlaying: activeIsPlaying,
+                onDownloadAlbum: {
+                    let songs = items
+                    let label = name
+                    Task { await AlbumDownloads.download(songs, label: label) }
+                },
+                onCancelAlbumDownload: { AlbumDownloads.cancel(items) },
                 onShareAlbum: {
                     ShareKit.present([ShareText.album(display.title, display.artists, trackTitles: display.songs.map(\.title))])
                 },
