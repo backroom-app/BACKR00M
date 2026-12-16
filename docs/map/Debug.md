@@ -744,7 +744,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### pages (3 types)
 
 - ScreenFacts: `Debug/ScreenFacts.swift:8`
-- SettingsSearch: `Views/Settings/BackendSettingsView.swift:528`
+- SettingsSearch: `Views/Settings/BackendSettingsView.swift:539`
 - SongPages: `Views/Shared/SongPages.swift:8`
 
 ### present (7 types)
@@ -829,9 +829,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - PopupTransitionProgress: `Views/NowPlaying/PopupTransition+Tick.swift:25`
 - SheetSpike: `Debug/LaunchHooks.swift:499`
 
-### top (7 types)
+### top (8 types)
 
 - AlbumLightLayout: `Views/Album/AlbumLight.swift:15`
+- Design.Unlock: `Core/Shared/Design.swift:467`
 - MapDay: `Core/History/MapDays.swift:16`
 - MapDays: `Core/History/MapDays.swift:47`
 - ScreenFacts: `Debug/ScreenFacts.swift:9`

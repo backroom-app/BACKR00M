@@ -25,6 +25,7 @@ struct BackendSettingsView: View {
     @State private var spotifySetup = false
     @State private var query = ""
 
+    @ObservedObject private var shop = LanternShop.shared
     @State private var showFileImporter = false
     @State private var showLibraryImport = false
 
@@ -36,6 +37,16 @@ struct BackendSettingsView: View {
                 }
             }
             Section {
+                if shows("Plans") {
+                    Button { UnlockSheet.show(.settings) } label: {
+                        HStack(spacing: 0) {
+                            settingsTile("Plans", icon: "sparkles", detail: Lantern.allows(.extras) ? "Unlocked" : "Free")
+                            RowChevron()
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
                 if shows("Credentials") { settingsPage("Credentials", icon: "key.fill") { lastFMSection; spotifySection } }
                 if shows("General") { settingsPage("General", icon: "paintpalette.fill") { modSettingsSection; appearanceSection } }
                 if shows("Modules") { NavigationLink { ModulesScreen() } label: { settingsTile("Modules", icon: "puzzlepiece.extension.fill") } }
@@ -526,6 +537,7 @@ enum CleanSongs {
 
 enum SettingsSearch {
     static let pages: [String: [String]] = [
+        "Plans": ["Upgrade", "Restore", "Lifetime", "Monthly", "Yearly", "Free Week", "Manage"],
         "Credentials": ["Last.fm", "Scrobble", "Sign In", "Password", "Spotify", "Client ID"],
         "General": ["Preload", "Download", "Wi-Fi", "Cellular", "Animated Covers", "Lyrics", "Lock Screen", "Accent Color",
                     "Color", "Speed", "Sleep Timer", "Sessions", "Place", "Location", "Clean", "Explicit", "Appearance"],

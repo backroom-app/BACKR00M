@@ -330,12 +330,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - Shelf: `Backend/Store/Cache.swift:365`, `Backend/Store/Cache.swift:373`
 - StoreDisk: `Backend/Store/StoreDisk.swift:60`
 
-### restore (8 types)
+### restore (9 types)
 
 - ClipRelease: `Core/Shared/ClipRelease.swift:42`
 - CoverPlayhead: `Views/Shared/AnimatedCover.swift:146`
 - HistoryStore: `Backend/History/HistoryStore.swift:417`
-- Lantern: `Backend/Support/Lantern+Store.swift:39`
+- Lantern: `Backend/Support/Lantern+Store.swift:51`
+- LanternShop: `Backend/Support/Lantern+Shop.swift:68`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:97`
 - SessionRecorder: `Backend/History/SessionRecorder.swift:159`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:14`

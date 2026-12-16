@@ -465,9 +465,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchLead: `Core/Search/SearchLead.swift:52`
 - SongShown: `Core/SongState/SongState.swift:35`
 
-### allows (3 types)
+### allows (4 types)
 
 - Lantern: `Backend/Support/Lantern+Device.swift:49`
+- LanternAsk: `Core/Support/LanternOffer.swift:59`
 - ModuleHosts: `Core/Modules/ModuleHosts.swift:45`
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:67`
 
@@ -643,11 +644,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:16`
 - DescriptionSource: `Core/Search/DescriptionSource.swift:17`
 
-### group (8 types)
+### group (9 types)
 
 - AlbumEditions: `Core/Search/CatalogIdentity.swift:150`
 - ArtistAlbumIndex: `Backend/Search/ArtistAlbumIndex.swift:38`
 - CoverShade: `Core/Library/AlbumOrder.swift:68`
+- LanternShop: `Backend/Support/Lantern+Shop.swift:23`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:11`
 - LocalArtistSections.AlbumMatch: `Views/Artist/LocalArtistSections.swift:19`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:554`
@@ -775,7 +777,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryLedger: `Backend/History/LibraryLedger.swift:181`
 - LibraryTwin: `Core/Search/CatalogIdentity.swift:220`
 - LyricSearchIndex: `Core/Lyrics/LyricMatch.swift:31`
-- SettingsSearch: `Views/Settings/BackendSettingsView.swift:541`
+- SettingsSearch: `Views/Settings/BackendSettingsView.swift:553`
 
 ### members (2 types)
 

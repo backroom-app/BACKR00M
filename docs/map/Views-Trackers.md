@@ -4,7 +4,7 @@ Folder `Backroom/Views/Trackers`: 5 files, 14 types, 50 members (not private). W
 
 Uses types from: Core-Shared (11), Views-Shared (10), Core-Tracker (6), Backend-Tracker (3), Backend-Work (3), Views-Album (3), App (2), Core-Models (2), Views-Artist (2), Backend-Downloads (1), Backend-Modules (1), Backend-Playback (1), Backend-Settings (1), Backend-State (1), Debug (1), Views-Library (1), Views-Settings (1).
 
-Its types are used from: App (1), Backend-Library (1), Backend-Search (1), Backend-State (1), Views-Library (1).
+Its types are used from: App (1), Backend-Library (1), Backend-Search (1), Backend-State (1), Views-Library (1), Views-Settings (1).
 
 ## Files
 
@@ -160,7 +160,7 @@ Uses: AlbumZoomGrid, ArtistCatalogView, ArtistMenu, ArtworkView, BackendSettings
 
 Declared: `Views/Trackers/ArtistCatalogView.swift:777`
 
-Used by: no other file.
+Used by 1 files: `Views/Settings/UnlockSheet.swift` 1
 
 Uses: AlbumDownloads, ArtistCatalogView, ArtistCatalogView.EraDownloadConfirm, ArtistCatalogView.VersionGroup, ArtistEraTitle, ArtistSectionHeader, ArtworkView, CatalogRegroup, CatalogRegroup.PlayableEraGroup, CatalogRegroupModel, Design, Design.Line, Design.Space, Design.TextSize, Design.Trackers, DownloadMenuSymbol, EraActionRow, ErrorNotice, LaunchProbe, LibraryState, MediaItem, ModSettings, Palette, StartPlayback, TopBarButton, TrackerLinks, TrackerRules, TrackerSongs, TrackerTakes, TrailingSwipeMarker.View, Work
 
@@ -206,10 +206,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistCatalogView.CatalogRow: `Views/Trackers/ArtistCatalogView.swift:71`
 - ArtistCatalogView.EraDownloadConfirm: `Views/Trackers/ArtistCatalogView.swift:81`
 
-### failed (8 types)
+### failed (9 types)
 
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:8`
 - CleanBook: `Core/Clean/CleanRun.swift:79`
+- LanternShop: `Backend/Support/Lantern+Shop.swift:24`
 - LibraryImport: `Core/Library/LibraryArchive.swift:37`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:15`
 - PushDevices: `Backend/Support/PushDevices.swift:36`

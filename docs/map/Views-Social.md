@@ -1638,7 +1638,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsDaily: `Backend/History/StatsDaily.swift:22`
 - StatsGraphView: `Views/Stats/StatsGraph.swift:8`
 
-### detail (13 types)
+### detail (14 types)
 
 - ActivityItem: `Backend/Support/WorkActivity.swift:35`
 - ActivityRow: `Backend/Support/WorkActivity.swift:206`
@@ -1647,6 +1647,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:9`
 - HistorySongLine: `Views/History/HistorySongSection.swift:5`
 - HistorySongRow: `Views/History/HistoryPieces.swift:6`
+- Lantern.Offer: `Backend/Support/Lantern+Shop.swift:9`
 - OperationText: `Core/History/OperationText.swift:91`
 - PictureCardLook: `Views/Shared/PictureCardLooks.swift:10`
 - SocialSign: `Views/Social/SocialSample.swift:89`
@@ -1664,10 +1665,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActionWheel: `Views/Album/AlbumActionRow.swift:267`
 - SocialProfileCodeCard: `Views/Social/SocialProfileCode.swift:73`
 
-### failed (8 types)
+### failed (9 types)
 
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:8`
 - CleanBook: `Core/Clean/CleanRun.swift:79`
+- LanternShop: `Backend/Support/Lantern+Shop.swift:24`
 - LibraryImport: `Core/Library/LibraryArchive.swift:37`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:15`
 - PushDevices: `Backend/Support/PushDevices.swift:36`
@@ -1858,9 +1860,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialChartSong: `Views/Social/SocialSample.swift:167`
 - SocialSchoolArtist: `Views/Social/SocialSample.swift:182`
 
-### live (3 types)
+### live (4 types)
 
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:18`
+- LanternHolds: `Core/Support/LanternOffer.swift:23`
 - SealedPlace: `Core/Store/SealedPlace.swift:6`
 - SocialPerson: `Views/Social/SocialSample.swift:31`
 
@@ -1922,11 +1925,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialNotesRow: `Views/Social/SocialView.swift:290`
 - SocialSample: `Views/Social/SocialSample.swift:254`
 
-### notice (8 types)
+### notice (9 types)
 
 - CommentNoticeRow: `Views/Social/CommentNoticeRows.swift:40`
 - DownloadPlan: `Core/Downloads/DownloadPlan.swift:38`
 - InboxFriendRow: `Views/Social/InboxNoticeRows.swift:76`
+- LanternAsk: `Core/Support/LanternOffer.swift:63`
 - PlayFailureReport: `Core/Playback/PlainReason.swift:6`
 - SourceBlock.Blocked: `Core/Playback/SourceBlock.swift:7`
 - SpotifyImportProblem: `Core/Import/SpotifyImportProblem.swift:29`

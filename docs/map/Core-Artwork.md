@@ -298,10 +298,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkLimits: `Core/Artwork/ArtworkLimits.swift:14`
 - ImageStore: `Backend/Artwork/ImageStore.swift:332`
 
-### changes (5 types)
+### changes (6 types)
 
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:211`, `Backend/SavedData/AppDataRegistry.swift:288`
 - ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:115`
+- LanternShop: `Backend/Support/Lantern+Shop.swift:26`
 - LibraryChangesView.ChangeDay: `Views/History/LibraryChangesView.swift:28`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:107`, `Backend/History/LibraryLedger.swift:111`
 - ModuleReview: `Core/Modules/ModuleReview.swift:13`
@@ -507,11 +508,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - PictureAddress: `Core/Artwork/PictureAddress.swift:4`
 - SearchLead: `Core/Search/SearchLead.swift:13`
 
-### shows (7 types)
+### shows (8 types)
 
 - ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:56`
 - BottomStack: `Core/Shared/BottomStack.swift:51`
 - CommentVersionShelf: `Core/Comments/CommentVersions.swift:88`
+- LanternAsk: `Core/Support/LanternOffer.swift:51`
 - LoadingSong: `Core/Playback/PlaybackRules.swift:111`
 - LyricReload: `Core/Lyrics/LyricReload.swift:31`
 - OfflineCopyHint: `Core/Playback/OfflineCopyHint.swift:4`

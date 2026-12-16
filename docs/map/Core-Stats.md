@@ -384,7 +384,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsDaily: `Backend/History/StatsDaily.swift:22`
 - StatsGraphView: `Views/Stats/StatsGraph.swift:8`
 
-### detail (13 types)
+### detail (14 types)
 
 - ActivityItem: `Backend/Support/WorkActivity.swift:35`
 - ActivityRow: `Backend/Support/WorkActivity.swift:206`
@@ -393,6 +393,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:9`
 - HistorySongLine: `Views/History/HistorySongSection.swift:5`
 - HistorySongRow: `Views/History/HistoryPieces.swift:6`
+- Lantern.Offer: `Backend/Support/Lantern+Shop.swift:9`
 - OperationText: `Core/History/OperationText.swift:91`
 - PictureCardLook: `Views/Shared/PictureCardLooks.swift:10`
 - SocialSign: `Views/Social/SocialSample.swift:89`
@@ -464,11 +465,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryText: `Core/History/HistoryText.swift:30`
 - PlayedStats: `Core/Stats/PlayStats.swift:9`
 
-### notice (8 types)
+### notice (9 types)
 
 - CommentNoticeRow: `Views/Social/CommentNoticeRows.swift:40`
 - DownloadPlan: `Core/Downloads/DownloadPlan.swift:38`
 - InboxFriendRow: `Views/Social/InboxNoticeRows.swift:76`
+- LanternAsk: `Core/Support/LanternOffer.swift:63`
 - PlayFailureReport: `Core/Playback/PlainReason.swift:6`
 - SourceBlock.Blocked: `Core/Playback/SourceBlock.swift:7`
 - SpotifyImportProblem: `Core/Import/SpotifyImportProblem.swift:29`
@@ -497,12 +499,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:13`
 - WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:34`
 
-### plan (6 types)
+### plan (8 types)
 
 - CleanMapJoin: `Core/Clean/CleanPlan.swift:37`
 - CleanPlanner: `Core/Clean/CleanPlan.swift:47`
 - CleanPrune: `Core/Clean/CleanPlan.swift:151`
 - DefaultModules: `Core/Modules/DefaultModules.swift:43`
+- Lantern.Offer: `Backend/Support/Lantern+Shop.swift:7`
+- LanternHeld: `Core/Support/LanternOffer.swift:16`
 - ScanDiff: `Core/Library/ScanDiff.swift:15`
 - WeeklyRecapNotice: `Core/Stats/WeeklyRecapNotice.swift:16`
 

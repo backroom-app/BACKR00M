@@ -1323,13 +1323,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryChromeState: `Views/Library/LibraryView.swift:63`
 - StatsChromeState: `Views/Stats/RadioView.swift:12`
 
-### show (5 types)
+### show (6 types)
 
 - HomeChrome: `Core/Library/HomePage.swift:97`
 - LibraryChromeState: `Views/Library/LibraryView.swift:68`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:140`
 - SongComments: `Views/NowPlaying/SongComments.swift:231`
 - Toast: `Views/Shared/Toast.swift:31`, `Views/Shared/Toast.swift:35`
+- UnlockSheet: `Views/Settings/UnlockSheet.swift:16`
 
 ### size (24 types)
 

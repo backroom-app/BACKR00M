@@ -379,6 +379,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUISession: `Views/MCUIHost/MCUIMount.swift:14`
 - PopupTransitionProgress: `Views/NowPlaying/PopupTransition+ContentView.swift:12`
 
+### button (2 types)
+
+- BackroomSelectLog: `Views/MCUIHost/BackroomAccessories.swift:90`
+- LanternOfferText: `Core/Support/LanternOffer.swift:107`
+
 ### content (10 types)
 
 - BackroomHostedView: `Views/MCUIHost/BackroomAccessories.swift:176`

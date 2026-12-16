@@ -1011,10 +1011,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - FavoritesFile: `Core/Library/FavoritesFile.swift:9`
 - PinnedTile: `Views/Library/LibraryHome.swift:324`
 
-### failed (8 types)
+### failed (9 types)
 
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:8`
 - CleanBook: `Core/Clean/CleanRun.swift:79`
+- LanternShop: `Backend/Support/Lantern+Shop.swift:24`
 - LibraryImport: `Core/Library/LibraryArchive.swift:37`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:15`
 - PushDevices: `Backend/Support/PushDevices.swift:36`
@@ -1069,11 +1070,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - FileTags: `Core/Library/FileTags.swift:10`
 - MediaItem: `Core/Models/MusicModels.swift:33`
 
-### group (8 types)
+### group (9 types)
 
 - AlbumEditions: `Core/Search/CatalogIdentity.swift:150`
 - ArtistAlbumIndex: `Backend/Search/ArtistAlbumIndex.swift:38`
 - CoverShade: `Core/Library/AlbumOrder.swift:68`
+- LanternShop: `Backend/Support/Lantern+Shop.swift:23`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:11`
 - LocalArtistSections.AlbumMatch: `Views/Artist/LocalArtistSections.swift:19`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:554`
@@ -1437,12 +1439,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - Design.Create: `Core/Shared/Design.swift:190`
 - PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:5`
 
-### plan (6 types)
+### plan (8 types)
 
 - CleanMapJoin: `Core/Clean/CleanPlan.swift:37`
 - CleanPlanner: `Core/Clean/CleanPlan.swift:47`
 - CleanPrune: `Core/Clean/CleanPlan.swift:151`
 - DefaultModules: `Core/Modules/DefaultModules.swift:43`
+- Lantern.Offer: `Backend/Support/Lantern+Shop.swift:7`
+- LanternHeld: `Core/Support/LanternOffer.swift:16`
 - ScanDiff: `Core/Library/ScanDiff.swift:15`
 - WeeklyRecapNotice: `Core/Stats/WeeklyRecapNotice.swift:16`
 
@@ -1572,12 +1576,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryState: `Backend/State/LibraryState.swift:273`
 - LockScreenSlot: `Backend/Artwork/LockScreenSlot.swift:7`
 
-### restore (8 types)
+### restore (9 types)
 
 - ClipRelease: `Core/Shared/ClipRelease.swift:42`
 - CoverPlayhead: `Views/Shared/AnimatedCover.swift:146`
 - HistoryStore: `Backend/History/HistoryStore.swift:417`
-- Lantern: `Backend/Support/Lantern+Store.swift:39`
+- Lantern: `Backend/Support/Lantern+Store.swift:51`
+- LanternShop: `Backend/Support/Lantern+Shop.swift:68`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:97`
 - SessionRecorder: `Backend/History/SessionRecorder.swift:159`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:14`
@@ -1596,13 +1601,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - EmailCode: `Core/Create/EmailCode.swift:4`
 - PlayCount: `Core/Library/PlayHistoryList.swift:15`
 
-### show (5 types)
+### show (6 types)
 
 - HomeChrome: `Core/Library/HomePage.swift:97`
 - LibraryChromeState: `Views/Library/LibraryView.swift:68`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:140`
 - SongComments: `Views/NowPlaying/SongComments.swift:231`
 - Toast: `Views/Shared/Toast.swift:31`, `Views/Shared/Toast.swift:35`
+- UnlockSheet: `Views/Settings/UnlockSheet.swift:16`
 
 ### size (24 types)
 
@@ -1691,7 +1697,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DatabaseStore.TagOverride: `Backend/Library/DatabaseStore.swift:28`
 - FileTags: `Core/Library/FileTags.swift:9`
 - MediaItem: `Core/Models/MusicModels.swift:32`
-- Palette: `Views/Shared/Theme.swift:19`
+- Palette: `Views/Shared/Theme.swift:20`
 
 ### tracks (21 types)
 

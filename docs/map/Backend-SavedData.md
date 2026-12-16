@@ -192,10 +192,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SavedFile: `Backend/SavedData/SavedFile.swift:70`
 - SealedPlace: `Core/Store/SealedPlace.swift:14`
 
-### changes (5 types)
+### changes (6 types)
 
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:211`, `Backend/SavedData/AppDataRegistry.swift:288`
 - ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:115`
+- LanternShop: `Backend/Support/Lantern+Shop.swift:26`
 - LibraryChangesView.ChangeDay: `Views/History/LibraryChangesView.swift:28`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:107`, `Backend/History/LibraryLedger.swift:111`
 - ModuleReview: `Core/Modules/ModuleReview.swift:13`
@@ -254,13 +255,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsGraphView: `Views/Stats/StatsGraph.swift:9`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:74`
 
-### live (3 types)
+### live (4 types)
 
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:18`
+- LanternHolds: `Core/Support/LanternOffer.swift:23`
 - SealedPlace: `Core/Store/SealedPlace.swift:6`
 - SocialPerson: `Views/Social/SocialSample.swift:31`
 
-### load (17 types)
+### load (18 types)
 
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:163`
 - ArtistLogo: `Backend/Search/SearchProvider.swift:132`
@@ -271,6 +273,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
 - ImageStore: `Backend/Artwork/ImageStore.swift:211`
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:24`
+- LanternShop: `Backend/Support/Lantern+Shop.swift:40`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:112`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:70`

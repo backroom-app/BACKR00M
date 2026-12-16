@@ -2,9 +2,9 @@
 
 Folder `Backroom/Backend/Clean`: 5 files, 17 types, 65 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Clean (20), Backend-Downloads (3), Core-Models (3), Backend-Create (2), Backend-Library (2), Backend-Work (2), Backend-Duplicates (1), Backend-Lyrics (1), Backend-Playback (1), Backend-SavedData (1), Backend-Settings (1), Backend-Support (1), Core-Albums (1), Core-Search (1), Core-Shared (1), Views-Shared (1).
+Uses types from: Core-Clean (20), Backend-Downloads (3), Core-Models (3), Backend-Create (2), Backend-Library (2), Backend-Work (2), Backend-Duplicates (1), Backend-Lyrics (1), Backend-Playback (1), Backend-SavedData (1), Backend-Settings (1), Backend-Support (1), Core-Albums (1), Core-Search (1), Core-Shared (1), Core-Support (1), Views-Shared (1).
 
-Its types are used from: Views-NowPlaying (4), Backend-Playback (2), Views-Settings (2), Backend-Library (1), Backend-State (1), Views-QueueTab (1), Views-Shared (1).
+Its types are used from: Views-NowPlaying (5), Backend-Playback (2), Views-Settings (2), Backend-Library (1), Backend-State (1), Views-QueueTab (1), Views-Shared (1).
 
 ## Files
 
@@ -20,9 +20,9 @@ Its types are used from: Views-NowPlaying (4), Backend-Playback (2), Views-Setti
 
 Declared: `Backend/Clean/CleanLibrary.swift:106`
 
-Used by 1 files: `Backend/Clean/CleanJobs.swift` 2
+Used by 2 files: `Backend/Clean/CleanJobs.swift` 2, `Views/NowPlaying/CleanSongSheet.swift` 1
 
-Uses: AlbumDownloads, CleanBadge, CleanFade, CleanLibrary, CleanPrune, CleanRecord, Lantern, SavedFile
+Uses: AlbumDownloads, CleanBadge, CleanFade, CleanLibrary, CleanPrune, CleanRecord, Lantern, LanternAsk, SavedFile
 
 - `static var allowed: Bool` (Backend/Clean/CleanLibrary.swift:108)
 
@@ -54,7 +54,7 @@ Declared: `Backend/Clean/CleanLibrary.swift:99`
 
 Used by 1 files: `Views/Shared/ExplicitBadge.swift` 3
 
-Uses: AlbumDownloads, CleanAccess, CleanFade, CleanLibrary, CleanPrune, CleanRecord, Lantern, SavedFile
+Uses: AlbumDownloads, CleanAccess, CleanFade, CleanLibrary, CleanPrune, CleanRecord, Lantern, LanternAsk, SavedFile
 
 - `static func letter(for id: String?) -> String` (Backend/Clean/CleanLibrary.swift:101)
 
@@ -116,7 +116,7 @@ Declared: `Backend/Clean/CleanLibrary.swift:16`
 
 Used by 9 files: `Backend/Clean/CleanJobs.swift` 2, `Backend/Clean/CleanPipeline.swift` 4, `Backend/Library/LibraryScanner.swift` 1, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 2, `Backend/State/LibraryStateShown.swift` 1, `Views/NowPlaying/CleanSongSheet.swift` 1, `Views/NowPlaying/NowPlayingView+TitleActions.swift` 1, `Views/QueueTab/QueueTabView.swift` 1, `Views/Settings/BackendSettingsView.swift` 1
 
-Uses: AlbumDownloads, CleanAccess, CleanBadge, CleanFade, CleanPrune, CleanRecord, Lantern, SavedFile
+Uses: AlbumDownloads, CleanAccess, CleanBadge, CleanFade, CleanPrune, CleanRecord, Lantern, LanternAsk, SavedFile
 
 - `static let shared` (Backend/Clean/CleanLibrary.swift:17)
 - `nonisolated static var folder: URL` (Backend/Clean/CleanLibrary.swift:19)
@@ -188,7 +188,7 @@ Declared: `Backend/Clean/CleanLibrary.swift:4`
 
 Used by 2 files: `Backend/Clean/CleanPipeline.swift` 2, `Views/NowPlaying/CleanSongSheet.swift` 1
 
-Uses: AlbumDownloads, CleanAccess, CleanBadge, CleanFade, CleanLibrary, CleanPrune, Lantern, SavedFile
+Uses: AlbumDownloads, CleanAccess, CleanBadge, CleanFade, CleanLibrary, CleanPrune, Lantern, LanternAsk, SavedFile
 
 - `var file: String` (Backend/Clean/CleanLibrary.swift:5)
 - `var fades: [CleanFade]` (Backend/Clean/CleanLibrary.swift:6)
@@ -496,10 +496,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - StereoAudio: `Backend/Clean/CleanAudio.swift:8`
 - WheelCart: `Views/Album/AlbumActionRow.swift:206`
 
-### ring (3 types)
+### ring (4 types)
 
 - CleanBook: `Core/Clean/CleanRun.swift:44`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:17`
+- Design.Unlock: `Core/Shared/Design.swift:462`
 - Picture: `Core/Shared/Picture.swift:45`
 
 ### row (7 types)

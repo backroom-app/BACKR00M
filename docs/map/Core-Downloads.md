@@ -268,11 +268,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongShown: `Core/SongState/SongState.swift:48`
 - TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:20`
 
-### notice (8 types)
+### notice (9 types)
 
 - CommentNoticeRow: `Views/Social/CommentNoticeRows.swift:40`
 - DownloadPlan: `Core/Downloads/DownloadPlan.swift:38`
 - InboxFriendRow: `Views/Social/InboxNoticeRows.swift:76`
+- LanternAsk: `Core/Support/LanternOffer.swift:63`
 - PlayFailureReport: `Core/Playback/PlainReason.swift:6`
 - SourceBlock.Blocked: `Core/Playback/SourceBlock.swift:7`
 - SpotifyImportProblem: `Core/Import/SpotifyImportProblem.swift:29`

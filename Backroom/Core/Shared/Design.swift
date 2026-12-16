@@ -451,6 +451,22 @@ enum Design {
         static let versionChipPadY: CGFloat = 5
     }
 
+    enum Unlock {
+        static let badgeSide: CGFloat = 7
+        static let compareColumn: CGFloat = 64
+        static let compareRowGap: CGFloat = 10
+        static let headerGap: CGFloat = 6
+        static let linkGap: CGFloat = 18
+        static let planGap: CGFloat = 10
+        static let planHeight: CGFloat = 120
+        static let ring: CGFloat = 2
+        static let rowCorner: CGFloat = 18
+        static let rowPadding: CGFloat = 14
+        static let side: CGFloat = 20
+        static let stack: CGFloat = 16
+        static let top: CGFloat = 26
+    }
+
     enum QueueTab {
         static let duplicateEmptyInset: CGFloat = 40
         static let duplicateReviewInset: CGFloat = 32

@@ -1,14 +1,15 @@
 # Core-Support
 
-Folder `Backroom/Core/Support`: 6 files, 13 types, 37 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Support`: 7 files, 22 types, 52 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Library (1).
+Uses types from: Core-Library (1), Core-Shared (1).
 
-Its types are used from: Backend-Playback (8), Backend-Search (7), Debug (6), Backend-Artwork (5), Backend-Modules (3), Views-Artist (3), Views-Social (3), Backend-Support (2), App (1), Backend-Downloads (1), Backend-Tracker (1), Core-Search (1), Core-Tracker (1), Views-Search (1), Views-Shared (1), Views-Stats (1).
+Its types are used from: Backend-Support (12), Backend-Playback (8), Backend-Search (7), Debug (6), Backend-Artwork (5), Views-Settings (4), Backend-Modules (3), Views-Artist (3), Views-Social (3), App (1), Backend-Clean (1), Backend-Downloads (1), Backend-Tracker (1), Core-Search (1), Core-Tracker (1), Views-Search (1), Views-Shared (1), Views-Stats (1).
 
 ## Files
 
 - `Core/Support/AddressCheck.swift`: AddressCheck
+- `Core/Support/LanternOffer.swift`: LanternAsk, LanternBuy, LanternHeld, LanternHolds, LanternOfferText, LanternPeriod, LanternPlan, UnlockFeature, UnlockMoment
 - `Core/Support/NamedScreen.swift`: NamedScreen, ScreenAction, ScreenCondition, ScreenMark, ScreenRoute, ScreenSettle, ScreenSettle.Answer, ScreenSettle.Tick
 - `Core/Support/PushRules.swift`: PushRules
 - `Core/Support/SafeLog.swift`: SafeLog
@@ -28,6 +29,88 @@ Used by 16 files: `Backend/Artwork/AnimatedArtworkService.swift` 2, `Backend/Art
 - `static func isAppleMusicPage(_ url: URL?) -> Bool` (Core/Support/AddressCheck.swift:14)
 - `static func isFile(_ url: URL, inside folder: URL) -> Bool` (Core/Support/AddressCheck.swift:19)
 - `static func isStoreID(_ id: String) -> Bool` (Core/Support/AddressCheck.swift:26)
+
+### LanternAsk (enum)
+
+Declared: `Core/Support/LanternOffer.swift:50`
+
+Used by 3 files: `Backend/Clean/CleanLibrary.swift` 2, `Backend/Support/Lantern+Shop.swift` 1, `Views/Settings/UnlockSheet.swift` 3
+
+Uses: LanternBuy, LanternHeld, LanternHolds, LanternOfferText, LanternPeriod, LanternPlan, Notice, UnlockFeature, UnlockMoment
+
+- `static func shows(_ moment: UnlockMoment, unlocked: Bool, askedAfterSignUp: Bool) -> Bool` (Core/Support/LanternOffer.swift:51)
+- `static func allows(debug: Bool, unlocked: () -> Bool) -> Bool` (Core/Support/LanternOffer.swift:59)
+- `static func notice(for outcome: LanternBuy) -> Notice?` (Core/Support/LanternOffer.swift:63)
+- `static func closes(after outcome: LanternBuy) -> Bool` (Core/Support/LanternOffer.swift:73)
+- `static func restoreNotice(unlocked: Bool) -> Notice` (Core/Support/LanternOffer.swift:80)
+
+### LanternBuy (enum)
+
+Declared: `Core/Support/LanternOffer.swift:41`
+
+Used by 2 files: `Backend/Support/Lantern+Shop.swift` 1, `Backend/Support/Lantern+Store.swift` 1
+
+Uses: LanternAsk, LanternHeld, LanternHolds, LanternOfferText, LanternPeriod, LanternPlan, Notice, UnlockFeature, UnlockMoment
+
+Cases: bought, boughtAwaitingPass, waiting, cancelled, unconfirmed, failed
+
+### LanternHeld (struct)
+
+Declared: `Core/Support/LanternOffer.swift:15`
+
+Used by 1 files: `Backend/Support/Lantern+Shop.swift` 2
+
+Uses: LanternAsk, LanternBuy, LanternHolds, LanternOfferText, LanternPeriod, LanternPlan, Notice, UnlockFeature, UnlockMoment
+
+- `let plan: LanternPlan?` (Core/Support/LanternOffer.swift:16)
+- `let expires: Date?` (Core/Support/LanternOffer.swift:17)
+- `let revoked: Bool` (Core/Support/LanternOffer.swift:18)
+- `let upgraded: Bool` (Core/Support/LanternOffer.swift:19)
+
+### LanternHolds (enum)
+
+Declared: `Core/Support/LanternOffer.swift:22`
+
+Used by 1 files: `Backend/Support/Lantern+Shop.swift` 1
+
+Uses: LanternAsk, LanternBuy, LanternHeld, LanternOfferText, LanternPeriod, LanternPlan, Notice, UnlockFeature, UnlockMoment
+
+- `static func live(_ held: [LanternHeld], now: Date) -> Bool` (Core/Support/LanternOffer.swift:23)
+
+### LanternOfferText (enum)
+
+Declared: `Core/Support/LanternOffer.swift:89`
+
+Used by 2 files: `Backend/Support/Lantern+Shop.swift` 1, `Views/Settings/UnlockSheet.swift` 3
+
+Uses: LanternAsk, LanternBuy, LanternHeld, LanternHolds, LanternPeriod, LanternPlan, Notice, UnlockFeature, UnlockMoment
+
+- `static func freeDays(value: Int, unit: LanternPeriod) -> Int` (Core/Support/LanternOffer.swift:90)
+- `static func yearSaving(month: Decimal, year: Decimal) -> Int?` (Core/Support/LanternOffer.swift:99)
+- `static func button(_ plan: LanternPlan, price: String, freeDays: Int?) -> String` (Core/Support/LanternOffer.swift:107)
+- `static func fine(_ plan: LanternPlan, price: String, freeDays: Int?) -> String` (Core/Support/LanternOffer.swift:113)
+
+### LanternPeriod (enum)
+
+Declared: `Core/Support/LanternOffer.swift:85`
+
+Used by 1 files: `Backend/Support/Lantern+Shop.swift` 1
+
+Uses: LanternAsk, LanternBuy, LanternHeld, LanternHolds, LanternOfferText, LanternPlan, Notice, UnlockFeature, UnlockMoment
+
+Cases: day, week, month, year
+
+### LanternPlan (enum)
+
+Declared: `Core/Support/LanternOffer.swift:3`
+
+Used by 3 files: `Backend/Support/Lantern+Shop.swift` 7, `Backend/Support/Lantern+Store.swift` 1, `Views/Settings/UnlockSheet.swift` 2
+
+Uses: LanternAsk, LanternBuy, LanternHeld, LanternHolds, LanternOfferText, LanternPeriod, Notice, UnlockFeature, UnlockMoment
+
+Cases: month, year, keep
+
+- `var renews: Bool` (Core/Support/LanternOffer.swift:8)
 
 ### NamedScreen (enum)
 
@@ -63,7 +146,7 @@ Used by 2 files: `App/BackroomAppDelegate.swift` 1, `Backend/Support/PushDevices
 
 Declared: `Core/Support/SafeLog.swift:3`
 
-Used by 16 files: `Backend/Downloads/Downloads.swift` 1, `Backend/Modules/ModuleRegistry.swift` 2, `Backend/Modules/ModuleSearchFanout.swift` 1, `Backend/Playback/PlaybackCoordinator+Engine.swift` 1, `Backend/Playback/PlaybackCoordinator+Interruptions.swift` 1, `Backend/Playback/PlaybackCoordinator+Preload.swift` 1, `Backend/Playback/PlaybackCoordinator+QueueEdits.swift` 1, `Backend/Playback/PlaybackCoordinator+Session.swift` 1, `Backend/Playback/PlaybackCoordinator+Transport.swift` 1, `Backend/Playback/StreamAssetLoader.swift` 2, `Backend/Search/AppleStoreLookup.swift` 1, `Backend/Search/PlaybackResolver.swift` 2, `Backend/Support/PushDevices.swift` 2, `Views/Social/SocialProfile.swift` 1, `Views/Social/SocialSettings.swift` 2, `Views/Stats/RadioView.swift` 1
+Used by 17 files: `Backend/Downloads/Downloads.swift` 1, `Backend/Modules/ModuleRegistry.swift` 2, `Backend/Modules/ModuleSearchFanout.swift` 1, `Backend/Playback/PlaybackCoordinator+Engine.swift` 1, `Backend/Playback/PlaybackCoordinator+Interruptions.swift` 1, `Backend/Playback/PlaybackCoordinator+Preload.swift` 1, `Backend/Playback/PlaybackCoordinator+QueueEdits.swift` 1, `Backend/Playback/PlaybackCoordinator+Session.swift` 1, `Backend/Playback/PlaybackCoordinator+Transport.swift` 1, `Backend/Playback/StreamAssetLoader.swift` 2, `Backend/Search/AppleStoreLookup.swift` 1, `Backend/Search/PlaybackResolver.swift` 2, `Backend/Support/Lantern+Shop.swift` 1, `Backend/Support/PushDevices.swift` 2, `Views/Social/SocialProfile.swift` 1, `Views/Social/SocialSettings.swift` 2, `Views/Stats/RadioView.swift` 1
 
 - `static func error(_ error: Error) -> String` (Core/Support/SafeLog.swift:4)
 
@@ -174,6 +257,26 @@ Uses: MediaItem
 - `static func capped(_ text: String) -> String` (Core/Support/TagText.swift:6)
 - `static func cappedLine(_ text: String) -> String` (Core/Support/TagText.swift:11)
 
+### UnlockFeature (enum)
+
+Declared: `Core/Support/LanternOffer.swift:11`
+
+Used by: no other file.
+
+Uses: LanternAsk, LanternBuy, LanternHeld, LanternHolds, LanternOfferText, LanternPeriod, LanternPlan, Notice, UnlockMoment
+
+Cases: cleanSongs
+
+### UnlockMoment (enum)
+
+Declared: `Core/Support/LanternOffer.swift:35`
+
+Used by 1 files: `Views/Settings/UnlockSheet.swift` 1
+
+Uses: LanternAsk, LanternBuy, LanternHeld, LanternHolds, LanternOfferText, LanternPeriod, LanternPlan, Notice, UnlockFeature
+
+Cases: signedUp, settings, feature
+
 ## Extensions here of types from elsewhere
 
 ### MediaItem (from Core-Models)
@@ -186,8 +289,21 @@ Extended in: `Core/Support/TagText.swift:19`
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### changed (2 types)
+### allows (4 types)
 
+- Lantern: `Backend/Support/Lantern+Device.swift:49`
+- LanternAsk: `Core/Support/LanternOffer.swift:59`
+- ModuleHosts: `Core/Modules/ModuleHosts.swift:45`
+- SearchTapGuard: `Core/Search/SearchSwipeModel.swift:67`
+
+### button (2 types)
+
+- BackroomSelectLog: `Views/MCUIHost/BackroomAccessories.swift:90`
+- LanternOfferText: `Core/Support/LanternOffer.swift:107`
+
+### changed (3 types)
+
+- LanternShop: `Backend/Support/Lantern+Shop.swift:36`
 - PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:113`
 - ScreenSettle.Tick: `Core/Support/NamedScreen.swift:112`
 
@@ -203,11 +319,21 @@ Names declared here that other types declare too. Check whether one of them alre
 - NamedScreen: `Core/Support/NamedScreen.swift:53`
 - ScreenSettle: `Core/Support/NamedScreen.swift:132`
 
+### expires (2 types)
+
+- Lantern.Pass: `Backend/Support/Lantern.swift:20`
+- LanternHeld: `Core/Support/LanternOffer.swift:17`
+
 ### fingerprint (3 types)
 
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:64`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:391`
 - ScreenSettle.Tick: `Core/Support/NamedScreen.swift:111`
+
+### freeDays (2 types)
+
+- Lantern.Offer: `Backend/Support/Lantern+Shop.swift:13`
+- LanternOfferText: `Core/Support/LanternOffer.swift:90`
 
 ### hex (3 types)
 
@@ -243,6 +369,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenSettle: `Core/Support/NamedScreen.swift:133`
 - SpeedingMark: `Core/History/Speeding.swift:8`
 
+### live (4 types)
+
+- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:18`
+- LanternHolds: `Core/Support/LanternOffer.swift:23`
+- SealedPlace: `Core/Store/SealedPlace.swift:6`
+- SocialPerson: `Views/Social/SocialSample.swift:31`
+
 ### longest (4 types)
 
 - CleanFadeCheck: `Backend/Clean/CleanPipeline.swift:223`
@@ -271,6 +404,29 @@ Names declared here that other types declare too. Check whether one of them alre
 - TourController: `Views/Onboarding/Tour.swift:135`
 - YouTubeMusicLibrary.Page: `Core/Import/WebSession/YouTubeMusicLibrary.swift:11`
 
+### notice (9 types)
+
+- CommentNoticeRow: `Views/Social/CommentNoticeRows.swift:40`
+- DownloadPlan: `Core/Downloads/DownloadPlan.swift:38`
+- InboxFriendRow: `Views/Social/InboxNoticeRows.swift:76`
+- LanternAsk: `Core/Support/LanternOffer.swift:63`
+- PlayFailureReport: `Core/Playback/PlainReason.swift:6`
+- SourceBlock.Blocked: `Core/Playback/SourceBlock.swift:7`
+- SpotifyImportProblem: `Core/Import/SpotifyImportProblem.swift:29`
+- WebSignIn: `Core/Import/WebSignIn.swift:28`
+- WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:7`
+
+### plan (8 types)
+
+- CleanMapJoin: `Core/Clean/CleanPlan.swift:37`
+- CleanPlanner: `Core/Clean/CleanPlan.swift:47`
+- CleanPrune: `Core/Clean/CleanPlan.swift:151`
+- DefaultModules: `Core/Modules/DefaultModules.swift:43`
+- Lantern.Offer: `Backend/Support/Lantern+Shop.swift:7`
+- LanternHeld: `Core/Support/LanternOffer.swift:16`
+- ScanDiff: `Core/Library/ScanDiff.swift:15`
+- WeeklyRecapNotice: `Core/Stats/WeeklyRecapNotice.swift:16`
+
 ### route (2 types)
 
 - NamedScreen: `Core/Support/NamedScreen.swift:33`
@@ -280,6 +436,17 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - PushDevices: `Backend/Support/PushDevices.swift:9`
 - PushRules: `Core/Support/PushRules.swift:19`
+
+### shows (8 types)
+
+- ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:56`
+- BottomStack: `Core/Shared/BottomStack.swift:51`
+- CommentVersionShelf: `Core/Comments/CommentVersions.swift:88`
+- LanternAsk: `Core/Support/LanternOffer.swift:51`
+- LoadingSong: `Core/Playback/PlaybackRules.swift:111`
+- LyricReload: `Core/Lyrics/LyricReload.swift:31`
+- OfflineCopyHint: `Core/Playback/OfflineCopyHint.swift:4`
+- SongLoading: `Backend/Playback/StartPlayback.swift:104`
 
 ### step (3 types)
 

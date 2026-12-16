@@ -500,10 +500,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryMapBubbles: `Views/History/HistoryMapPieces.swift:7`
 - HistoryMapSpeedTicks: `Views/History/HistoryMapPieces.swift:307`
 
-### changes (5 types)
+### changes (6 types)
 
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:211`, `Backend/SavedData/AppDataRegistry.swift:288`
 - ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:115`
+- LanternShop: `Backend/Support/Lantern+Shop.swift:26`
 - LibraryChangesView.ChangeDay: `Views/History/LibraryChangesView.swift:28`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:107`, `Backend/History/LibraryLedger.swift:111`
 - ModuleReview: `Core/Modules/ModuleReview.swift:13`
@@ -590,7 +591,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - RevisionItems: `Core/History/HistoryModels.swift:57`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:141`
 
-### detail (13 types)
+### detail (14 types)
 
 - ActivityItem: `Backend/Support/WorkActivity.swift:35`
 - ActivityRow: `Backend/Support/WorkActivity.swift:206`
@@ -599,6 +600,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:9`
 - HistorySongLine: `Views/History/HistorySongSection.swift:5`
 - HistorySongRow: `Views/History/HistoryPieces.swift:6`
+- Lantern.Offer: `Backend/Support/Lantern+Shop.swift:9`
 - OperationText: `Core/History/OperationText.swift:91`
 - PictureCardLook: `Views/Shared/PictureCardLooks.swift:10`
 - SocialSign: `Views/Social/SocialSample.swift:89`

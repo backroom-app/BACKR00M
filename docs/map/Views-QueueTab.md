@@ -122,7 +122,7 @@ Extended in: `Views/QueueTab/DuplicatesView.swift:154`
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### detail (13 types)
+### detail (14 types)
 
 - ActivityItem: `Backend/Support/WorkActivity.swift:35`
 - ActivityRow: `Backend/Support/WorkActivity.swift:206`
@@ -131,6 +131,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:9`
 - HistorySongLine: `Views/History/HistorySongSection.swift:5`
 - HistorySongRow: `Views/History/HistoryPieces.swift:6`
+- Lantern.Offer: `Backend/Support/Lantern+Shop.swift:9`
 - OperationText: `Core/History/OperationText.swift:91`
 - PictureCardLook: `Views/Shared/PictureCardLooks.swift:10`
 - SocialSign: `Views/Social/SocialSample.swift:89`

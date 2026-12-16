@@ -899,10 +899,10 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### listen (2 types)
 
-- Lantern: `Backend/Support/Lantern+Store.swift:55`
+- Lantern: `Backend/Support/Lantern+Store.swift:67`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:59`
 
-### load (17 types)
+### load (18 types)
 
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:163`
 - ArtistLogo: `Backend/Search/SearchProvider.swift:132`
@@ -913,6 +913,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
 - ImageStore: `Backend/Artwork/ImageStore.swift:211`
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:24`
+- LanternShop: `Backend/Support/Lantern+Shop.swift:40`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:112`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:70`
@@ -1193,11 +1194,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongLoading: `Backend/Playback/StartPlayback.swift:92`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:58`
 
-### shows (7 types)
+### shows (8 types)
 
 - ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:56`
 - BottomStack: `Core/Shared/BottomStack.swift:51`
 - CommentVersionShelf: `Core/Comments/CommentVersions.swift:88`
+- LanternAsk: `Core/Support/LanternOffer.swift:51`
 - LoadingSong: `Core/Playback/PlaybackRules.swift:111`
 - LyricReload: `Core/Lyrics/LyricReload.swift:31`
 - OfflineCopyHint: `Core/Playback/OfflineCopyHint.swift:4`

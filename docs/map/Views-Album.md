@@ -1969,7 +1969,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDetailView: `Views/Album/AlbumDetailView.swift:151`
 - AlbumDrawClock: `Views/Album/AlbumDrawClock.swift:35`
 
-### load (17 types)
+### load (18 types)
 
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:163`
 - ArtistLogo: `Backend/Search/SearchProvider.swift:132`
@@ -1980,6 +1980,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
 - ImageStore: `Backend/Artwork/ImageStore.swift:211`
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:24`
+- LanternShop: `Backend/Support/Lantern+Shop.swift:40`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:112`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:70`
@@ -2034,6 +2035,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - InboxGroups: `Core/Models/InboxGroups.swift:45`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:119`
 - SessionArtists: `Core/History/SessionArtists.swift:32`
+
+### offer (2 types)
+
+- EmptiedFolderPrompt: `Views/Album/AlbumActionMenu.swift:192`, `Views/Album/AlbumActionMenu.swift:196`
+- LanternShop: `Backend/Support/Lantern+Shop.swift:32`
 
 ### onAddToPlaylist (7 types)
 
@@ -2433,13 +2439,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - ShelfItem: `Views/Album/OnlineAlbumView.swift:279`
 - SongComments: `Views/NowPlaying/SongComments.swift:87`
 
-### show (5 types)
+### show (6 types)
 
 - HomeChrome: `Core/Library/HomePage.swift:97`
 - LibraryChromeState: `Views/Library/LibraryView.swift:68`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:140`
 - SongComments: `Views/NowPlaying/SongComments.swift:231`
 - Toast: `Views/Shared/Toast.swift:31`, `Views/Shared/Toast.swift:35`
+- UnlockSheet: `Views/Settings/UnlockSheet.swift:16`
 
 ### showSwipeTip (2 types)
 
@@ -2581,9 +2588,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialInboxState: `Views/Social/SocialView.swift:10`
 - SongVideoChoice: `Views/Album/SongVideoSwitch.swift:25`
 
-### top (7 types)
+### top (8 types)
 
 - AlbumLightLayout: `Views/Album/AlbumLight.swift:15`
+- Design.Unlock: `Core/Shared/Design.swift:467`
 - MapDay: `Core/History/MapDays.swift:16`
 - MapDays: `Core/History/MapDays.swift:47`
 - ScreenFacts: `Debug/ScreenFacts.swift:9`

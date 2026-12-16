@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/NowPlaying`: 61 files, 109 types, 978 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (63), Views-Shared (57), Backend-Playback (26), Core-Comments (13), Core-Models (10), Backend-State (9), Debug (8), Views-Onboarding (8), Backend-Work (7), Backend-Artwork (6), Core-NowPlaying (6), Views-Album (5), Backend-Clean (4), Backend-Search (4), Core-Clean (4), Views-Library (4), Backend-Library (3), Views-MCUIHost (3), Backend-Lyrics (2), Backend-Settings (2), Core-Library (2), Core-Playback (2), Core-SongState (2), Views-Artist (2), App (1), Backend-AudioFiles (1), Backend-Comments (1), Backend-History (1), Backend-Support (1), Views-Lyrics (1), Vitrine (1).
+Uses types from: Core-Shared (63), Views-Shared (57), Backend-Playback (26), Core-Comments (13), Core-Models (10), Backend-State (9), Debug (8), Views-Onboarding (8), Backend-Work (7), Backend-Artwork (6), Core-NowPlaying (6), Backend-Clean (5), Views-Album (5), Backend-Search (4), Core-Clean (4), Views-Library (4), Backend-Library (3), Views-MCUIHost (3), Backend-Lyrics (2), Backend-Settings (2), Core-Library (2), Core-Playback (2), Core-SongState (2), Views-Artist (2), App (1), Backend-AudioFiles (1), Backend-Comments (1), Backend-History (1), Backend-Support (1), Views-Lyrics (1), Views-Settings (1), Vitrine (1).
 
 Its types are used from: App (14), Views-MCUIHost (7), Views-Library (6), Debug (4), Views-Lyrics (2), Backend-Playback (1), Views-Album (1), Views-QueueTab (1), Views-Search (1), Views-Shared (1), Views-Social (1), Views-Stats (1).
 
@@ -522,7 +522,7 @@ Declared: `Views/NowPlaying/CleanSongSheet.swift:3`
 
 Used by 1 files: `Views/NowPlaying/NowPlayingView.swift` 1
 
-Uses: CleanJobs, CleanLibrary, CleanRecord, CleanRun, CleanStep, CleanStepState, CleanText, Design, Design.Space, DownloadRing, ExplicitBadge, LibraryState, MediaItem, MusicBackend, SheetBottomStack, SongLength, TrailingSwipeMarker.View
+Uses: CleanAccess, CleanJobs, CleanLibrary, CleanRecord, CleanRun, CleanStep, CleanStepState, CleanText, Design, Design.Space, DownloadRing, ExplicitBadge, LibraryState, MediaItem, MusicBackend, SheetBottomStack, SongLength, TrailingSwipeMarker.View, UnlockSheet
 
 - `let track: MediaItem` (Views/NowPlaying/CleanSongSheet.swift:4)
 - `var body: some View` (Views/NowPlaying/CleanSongSheet.swift:13)
@@ -2401,7 +2401,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:58`
 - SongComments: `Views/NowPlaying/SongComments.swift:299`
 
-### detail (13 types)
+### detail (14 types)
 
 - ActivityItem: `Backend/Support/WorkActivity.swift:35`
 - ActivityRow: `Backend/Support/WorkActivity.swift:206`
@@ -2410,6 +2410,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:9`
 - HistorySongLine: `Views/History/HistorySongSection.swift:5`
 - HistorySongRow: `Views/History/HistoryPieces.swift:6`
+- Lantern.Offer: `Backend/Support/Lantern+Shop.swift:9`
 - OperationText: `Core/History/OperationText.swift:91`
 - PictureCardLook: `Views/Shared/PictureCardLooks.swift:10`
 - SocialSign: `Views/Social/SocialSample.swift:89`
@@ -2761,7 +2762,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongComments: `Views/NowPlaying/SongComments.swift:378`
 - WikipediaText: `Core/Search/DescriptionSource.swift:7`
 
-### load (17 types)
+### load (18 types)
 
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:163`
 - ArtistLogo: `Backend/Search/SearchProvider.swift:132`
@@ -2772,6 +2773,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
 - ImageStore: `Backend/Artwork/ImageStore.swift:211`
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:24`
+- LanternShop: `Backend/Support/Lantern+Shop.swift:40`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:112`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:70`
@@ -3255,13 +3257,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - ShelfItem: `Views/Album/OnlineAlbumView.swift:279`
 - SongComments: `Views/NowPlaying/SongComments.swift:87`
 
-### show (5 types)
+### show (6 types)
 
 - HomeChrome: `Core/Library/HomePage.swift:97`
 - LibraryChromeState: `Views/Library/LibraryView.swift:68`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:140`
 - SongComments: `Views/NowPlaying/SongComments.swift:231`
 - Toast: `Views/Shared/Toast.swift:31`, `Views/Shared/Toast.swift:35`
+- UnlockSheet: `Views/Settings/UnlockSheet.swift:16`
 
 ### showSwipeTip (2 types)
 
@@ -3457,9 +3460,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - PushDevices: `Backend/Support/PushDevices.swift:7`
 - SongCommentFocus: `Views/NowPlaying/SongComments.swift:73`
 
-### top (7 types)
+### top (8 types)
 
 - AlbumLightLayout: `Views/Album/AlbumLight.swift:15`
+- Design.Unlock: `Core/Shared/Design.swift:467`
 - MapDay: `Core/History/MapDays.swift:16`
 - MapDays: `Core/History/MapDays.swift:47`
 - ScreenFacts: `Debug/ScreenFacts.swift:9`

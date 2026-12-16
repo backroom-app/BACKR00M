@@ -530,10 +530,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - ClipRelease: `Core/Shared/ClipRelease.swift:19`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:135`
 
-### changes (5 types)
+### changes (6 types)
 
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:211`, `Backend/SavedData/AppDataRegistry.swift:288`
 - ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:115`
+- LanternShop: `Backend/Support/Lantern+Shop.swift:26`
 - LibraryChangesView.ChangeDay: `Views/History/LibraryChangesView.swift:28`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:107`, `Backend/History/LibraryLedger.swift:111`
 - ModuleReview: `Core/Modules/ModuleReview.swift:13`
@@ -729,7 +730,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ListenedPlay: `Core/History/SessionArtists.swift:4`
 - PlayHistoryEntry: `Backend/History/HistoryStore.swift:592`
 
-### load (17 types)
+### load (18 types)
 
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:163`
 - ArtistLogo: `Backend/Search/SearchProvider.swift:132`
@@ -740,6 +741,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
 - ImageStore: `Backend/Artwork/ImageStore.swift:211`
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:24`
+- LanternShop: `Backend/Support/Lantern+Shop.swift:40`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:112`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:70`
@@ -772,7 +774,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryLedger: `Backend/History/LibraryLedger.swift:181`
 - LibraryTwin: `Core/Search/CatalogIdentity.swift:220`
 - LyricSearchIndex: `Core/Lyrics/LyricMatch.swift:31`
-- SettingsSearch: `Views/Settings/BackendSettingsView.swift:541`
+- SettingsSearch: `Views/Settings/BackendSettingsView.swift:553`
 
 ### message (24 types)
 
@@ -976,12 +978,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayerSnapshot: `Core/History/ListeningSession.swift:93`
 - SessionRecorder: `Backend/History/SessionRecorder.swift:117`, `Backend/History/SessionRecorder.swift:125`
 
-### restore (8 types)
+### restore (9 types)
 
 - ClipRelease: `Core/Shared/ClipRelease.swift:42`
 - CoverPlayhead: `Views/Shared/AnimatedCover.swift:146`
 - HistoryStore: `Backend/History/HistoryStore.swift:417`
-- Lantern: `Backend/Support/Lantern+Store.swift:39`
+- Lantern: `Backend/Support/Lantern+Store.swift:51`
+- LanternShop: `Backend/Support/Lantern+Shop.swift:68`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:97`
 - SessionRecorder: `Backend/History/SessionRecorder.swift:159`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:14`

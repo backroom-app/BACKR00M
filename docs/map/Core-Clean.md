@@ -439,10 +439,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanPlan: `Core/Clean/CleanPlan.swift:31`
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:6`
 
-### failed (8 types)
+### failed (9 types)
 
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:8`
 - CleanBook: `Core/Clean/CleanRun.swift:79`
+- LanternShop: `Backend/Support/Lantern+Shop.swift:24`
 - LibraryImport: `Core/Library/LibraryArchive.swift:37`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:15`
 - PushDevices: `Backend/Support/PushDevices.swift:36`
@@ -612,19 +613,22 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanFade: `Core/Clean/CleanPlan.swift:21`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:63`
 
-### plan (6 types)
+### plan (8 types)
 
 - CleanMapJoin: `Core/Clean/CleanPlan.swift:37`
 - CleanPlanner: `Core/Clean/CleanPlan.swift:47`
 - CleanPrune: `Core/Clean/CleanPlan.swift:151`
 - DefaultModules: `Core/Modules/DefaultModules.swift:43`
+- Lantern.Offer: `Backend/Support/Lantern+Shop.swift:7`
+- LanternHeld: `Core/Support/LanternOffer.swift:16`
 - ScanDiff: `Core/Library/ScanDiff.swift:15`
 - WeeklyRecapNotice: `Core/Stats/WeeklyRecapNotice.swift:16`
 
-### ring (3 types)
+### ring (4 types)
 
 - CleanBook: `Core/Clean/CleanRun.swift:44`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:17`
+- Design.Unlock: `Core/Shared/Design.swift:462`
 - Picture: `Core/Shared/Picture.swift:45`
 
 ### run (13 types)

@@ -1030,11 +1030,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - FileTags: `Core/Library/FileTags.swift:10`
 - MediaItem: `Core/Models/MusicModels.swift:33`
 
-### group (8 types)
+### group (9 types)
 
 - AlbumEditions: `Core/Search/CatalogIdentity.swift:150`
 - ArtistAlbumIndex: `Backend/Search/ArtistAlbumIndex.swift:38`
 - CoverShade: `Core/Library/AlbumOrder.swift:68`
+- LanternShop: `Backend/Support/Lantern+Shop.swift:23`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:11`
 - LocalArtistSections.AlbumMatch: `Views/Artist/LocalArtistSections.swift:19`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:554`
@@ -1565,7 +1566,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DatabaseStore.TagOverride: `Backend/Library/DatabaseStore.swift:28`
 - FileTags: `Core/Library/FileTags.swift:9`
 - MediaItem: `Core/Models/MusicModels.swift:32`
-- Palette: `Views/Shared/Theme.swift:19`
+- Palette: `Views/Shared/Theme.swift:20`
 
 ### tracks (21 types)
 

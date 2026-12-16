@@ -365,7 +365,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### genreCards (2 types)
 
-- Palette: `Views/Shared/Theme.swift:38`
+- Palette: `Views/Shared/Theme.swift:39`
 - SearchView: `Views/Search/SearchView.swift:315`
 
 ### keyboardOverlap (2 types)
@@ -388,7 +388,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchView.LyricHit: `Views/Search/SearchView+Lyrics.swift:8`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:140`
 
-### load (17 types)
+### load (18 types)
 
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:163`
 - ArtistLogo: `Backend/Search/SearchProvider.swift:132`
@@ -399,6 +399,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
 - ImageStore: `Backend/Artwork/ImageStore.swift:211`
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:24`
+- LanternShop: `Backend/Support/Lantern+Shop.swift:40`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:112`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:70`
@@ -491,7 +492,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### suggestionRowHeight (2 types)
 
-- Design.Search: `Core/Shared/Design.swift:475`
+- Design.Search: `Core/Shared/Design.swift:491`
 - SearchGlassModel: `Views/Search/SearchGlassModel.swift:30`
 
 ### track (17 types)

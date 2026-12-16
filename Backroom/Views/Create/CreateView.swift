@@ -40,6 +40,7 @@ private struct CreateSignInView: View {
     @State private var typingEmail = false
     @State private var email = CreateService.shared.savedEmail.isEmpty ? Self.pseudoEmail : CreateService.shared.savedEmail
     @State private var showCode = false
+    @State private var askPlansAfterCode = false
     @State private var busy = false
     @State private var error: Notice?
     @State private var notice: Notice?
@@ -106,7 +107,7 @@ private struct CreateSignInView: View {
         .toast($error)
         .toast($service.callbackError)
         .toast($notice, icon: "envelope.fill")
-        .sheet(isPresented: $showCode) {
+        .sheet(isPresented: $showCode, onDismiss: askPlansAfterSignUp) {
             CodeSheet(email: email, busy: busy,
                       onCode: verify,
                       onChangeEmail: {
@@ -213,7 +214,10 @@ private struct CreateSignInView: View {
         passwordFocused = false
         run(authAction) {
             if signingIn { try await service.signIn(email: address, password: password) }
-            else { try await service.signUp(email: address, password: password) }
+            else {
+                try await service.signUp(email: address, password: password)
+                UnlockSheet.show(.signedUp)
+            }
         }
     }
 
@@ -235,8 +239,15 @@ private struct CreateSignInView: View {
             } else {
                 try await service.verify(email: address, code: code)
             }
+            askPlansAfterCode = !signingIn
             showCode = false
         }
+    }
+
+    private func askPlansAfterSignUp() {
+        guard askPlansAfterCode else { return }
+        askPlansAfterCode = false
+        UnlockSheet.show(.signedUp)
     }
 
     private var authAction: CreateService.AuthAction { signingIn ? .signIn : .signUp }

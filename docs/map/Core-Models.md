@@ -805,6 +805,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - OnlineArtistView: `Views/Artist/OnlineArtistView+Header.swift:18`
 - PlaySession: `Core/History/PlaySessions.swift:5`
 
+### headerGap (2 types)
+
+- ChatThreads: `Core/Models/ChatThreads.swift:56`
+- Design.Unlock: `Core/Shared/Design.swift:458`
+
 ### hides (2 types)
 
 - SocialReportStore: `Views/Social/SocialReportStore.swift:15`
@@ -1223,7 +1228,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DatabaseStore.TagOverride: `Backend/Library/DatabaseStore.swift:28`
 - FileTags: `Core/Library/FileTags.swift:9`
 - MediaItem: `Core/Models/MusicModels.swift:32`
-- Palette: `Views/Shared/Theme.swift:19`
+- Palette: `Views/Shared/Theme.swift:20`
 
 ### translation (2 types)
 

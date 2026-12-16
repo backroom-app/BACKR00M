@@ -62,6 +62,14 @@ struct CleanSongSheet: View {
         }
     }
 
+    private func clean() {
+        guard CleanAccess.allowed else {
+            UnlockSheet.show(.feature(.cleanSongs))
+            return
+        }
+        jobs.start(track)
+    }
+
     private var detail: String {
         guard let record else { return "Explicit words fade out of the vocals; the beat keeps playing. Lyrics still show every word." }
         return CleanText.found(record.wordCount) + ". The clean copy stays on this iPhone."
@@ -80,7 +88,7 @@ struct CleanSongSheet: View {
             }
             .buttonStyle(.glassPill)
         } else {
-            Button("Clean Song") { jobs.start(track) }
+            Button("Clean Song") { clean() }
                 .buttonStyle(.glassPill)
         }
     }
