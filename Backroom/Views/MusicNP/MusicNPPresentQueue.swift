@@ -33,7 +33,7 @@ protocol MusicNPPresentQueueSource: AnyObject {
 enum MusicNPPresentQueueHooks {
     static weak var source: MusicNPPresentQueueSource?
     static let opacityDelayTable: [TimeInterval] = [0, 0]
-    static let panelPreferenceKey = "AMRMusicNPNowPlayingPanel"
+    static let panelPreferenceKey = MusicNPLyricsPanelHooks.panelKey
     static let log = Logger(subsystem: "com.apple.Music", category: "NowPlaying")
 }
 
@@ -223,7 +223,7 @@ extension MusicNPNowPlayingViewController {
         queueViewController.didMove(toParent: controls)
         controls.view.insertSubview(containerView, aboveSubview: controls.backdropView)
         containerView.addSubview(queueView)
-        if layoutType != .layout1 {
+        if layoutType != .compactExtended {
             source?.refreshSquareMotion(controller: self, layout: layout)
         }
         source?.controlsUpdateLayout(controls: controls, layout: layout, animated: animated)
@@ -321,7 +321,7 @@ extension MusicNPNowPlayingViewController {
         let spring = UISpringTimingParameters(mass: 1.0, stiffness: 450, damping: 45, initialVelocity: .zero)
         let positionAnimator = UIViewPropertyAnimator(duration: 0, timingParameters: spring)
         let transform: CGAffineTransform
-        if toRegular && layoutType != .layout3, let controls = controlsViewController {
+        if toRegular && layoutType != .regularExtended, let controls = controlsViewController {
             let height = controls.contentLayoutGuide.layoutFrame.height
             transform = CGAffineTransform(translationX: 0, y: height).scaledBy(x: 0.95, y: 0.95)
         } else {
@@ -372,27 +372,6 @@ extension MusicNPNowPlayingViewController {
         data.containerView.frame = frame
         controls.view.insertSubview(data.containerView, aboveSubview: controls.backdropView)
         NSLayoutConstraint.deactivate(data.containerConstraints)
-    }
-
-    // 0x1006b2d8c
-    func closeQueue(animated: Bool) {
-        let source = MusicNPPresentQueueHooks.source
-        let previous = mode
-        if animated {
-            source?.updateMotionBackdropForPanel(controller: self)
-            if case .queue(let data) = previous {
-                placeQueueContainerBelowControls(data)
-            }
-        }
-        mode = .regular
-        source?.applyMode(controller: self, previous: previous)
-        guard let controls = controlsViewController else { return }
-        source?.controlsUpdateLayout(controls: controls, layout: 0, animated: animated)
-        controls.queueButton.isSelected = false
-        source?.controlsPanelButtonsDidChange(controls: controls, includesLyrics: false)
-        if case .queue(let data) = previous {
-            dismissQueue(data, animated: animated)
-        }
     }
 
     // 0x1006b74a0

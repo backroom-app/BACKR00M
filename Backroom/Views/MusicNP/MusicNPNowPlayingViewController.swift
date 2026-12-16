@@ -44,7 +44,7 @@ final class MusicNPNotificationObserver {
 @MainActor
 final class MusicNPNowPlayingViewController: UIViewController {
     enum Mode {
-        case queue(ModeData)
+        case queue(MusicNPNowPlayingViewControllerQueueModeData)
         case lyrics(ModeData)
         case regular
     }
@@ -53,8 +53,13 @@ final class MusicNPNowPlayingViewController: UIViewController {
         case currentItem, lyrics, queue, sharing, sharePlayTogether
     }
 
-    enum LayoutType: UInt8 {
-        case compact, compactExtended, regular, regularExtended
+    typealias LayoutType = MusicNPLayoutType
+    typealias AnimationData = MusicNPNowPlayingViewControllerAnimationData
+
+    struct ModeData {
+        var viewController: UIViewController
+        var containerView: UIView
+        var constraints: [NSLayoutConstraint]
     }
 
     static weak var source: (any MusicNPNowPlayingViewControllerSource)?
@@ -62,7 +67,7 @@ final class MusicNPNowPlayingViewController: UIViewController {
 
     var initialArtworkImage: UIImage?
     var nowPlaying: PlaybackCoordinator?
-    var controlsViewController: MusicNPNowPlayingControlsViewController?
+    var controlsViewController: MusicNPMusicNowPlayingControlsViewController?
     var playActivityFeature: String = ""
     var animationData: AnimationData?
     var isAnimatingDismissal = false
@@ -154,13 +159,6 @@ final class MusicNPNowPlayingViewController: UIViewController {
         }
     }
 
-    // 0x1006aafc8
-    func fn_1006aafc8() -> UInt8 {
-        guard let value = Self.source?.preference(forKey: 0) as? Int else { return 0 }
-        if value == 2 { return 2 }
-        return value == 1 ? 1 : 0
-    }
-
     // 0x1006a7a28
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -174,7 +172,7 @@ final class MusicNPNowPlayingViewController: UIViewController {
         backgroundView.frame = view.bounds
         backgroundView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.addSubview(backgroundView)
-        let controls = MusicNPNowPlayingControlsViewController()
+        let controls = MusicNPMusicNowPlayingControlsViewController()
         controlsViewController = controls
         if needsUpdateArtworkTransitionData {
             fn_10069d53c()
@@ -257,7 +255,7 @@ final class MusicNPNowPlayingViewController: UIViewController {
         if let nowPlaying, let item = nowPlaying.currentTrack,
            source?.isPlayingItemEligible(nowPlaying) == true,
            source?.isLiveContent(item) != true,
-           fn_1006aafc8() == 1 || opensQueue {
+           savedPanelPreference() == 1 || opensQueue {
             presented = true
             if let playingItem, source?.isSongFlagged(playingItem) == true {
                 source?.setPreference(0, forKey: 0)
@@ -270,7 +268,7 @@ final class MusicNPNowPlayingViewController: UIViewController {
                 controls.fn_1001bf054()
             }
         }
-        if !presented, fn_1006aafc8() == 2 {
+        if !presented, savedPanelPreference() == 2 {
             fn_1006ad080(false)
             controls.lyricsButton?.isSelected = true
             controls.queueButton?.isSelected = false

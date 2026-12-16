@@ -24,3 +24,5 @@ Next, in order
 - P38: lyric line springs confirmed from the binary (on 1/322/24, off 2/300/50). Not ported: TextLayer layout and progress (0x100e6fef4, 0x100e6e6c4, need TextLayer/TextContainer/Word). Still missing for P37: `MusicNPSBSTextContentLayer`, `targetFrame(forScrollState:)`, `startScrolling(with:)`, `animator`.
 
 Wave 2 finished Dec 16. All units but P2, P39 and the P14 frame calculation are written (parse only).
+- P39 done (MusicNPStaticLyricsViewController, standalone: Now Playing keeps Apple's own `staticLyricsTextView` ivar in P36).
+- Wiring pass 1 (Dec 16): one `MusicNPLayoutType` (compact, compactExtended, regular, regularExtended = 0..3; NPVC.LayoutType aliases it); controls VC name unified; `MusicNPPassthroughView` no longer final; one saved-panel reader (`savedPanelPreference`, key `MusicNPNowPlayingPanel`); P29's duplicate closeQueue removed (P30's dismissQueue now calls P29's container move and dismissQueue(data:)); `Mode.queue` carries P29's queue data, `ModeData` and `AnimationData` defined on NPVC.

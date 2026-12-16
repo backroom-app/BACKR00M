@@ -42,8 +42,6 @@ protocol MusicNPLyricsPanelSource: AnyObject {
     func motionBackgroundAnimations(_ content: MusicNPNowPlayingContentView, flag: Bool, scale: CGFloat, radius: CGFloat)
     func contentTraitValue(_ traits: UITraitCollection) -> UInt8
     func placeBelowBackdrop(_ view: UIView, constraints: [NSLayoutConstraint])
-    func placeQueueBelowBackdrop(previousMode: MusicNPNowPlayingViewController.Mode)
-    func dismissQueueSteps(previousMode: MusicNPNowPlayingViewController.Mode, animated: Bool)
     func presentQueue()
 }
 
@@ -284,8 +282,8 @@ extension MusicNPNowPlayingViewController {
         let previous = mode
         if animated {
             updateMotionBackgroundForPanel()
-            if case .queue = previous {
-                source?.placeQueueBelowBackdrop(previousMode: previous)
+            if case .queue(let data) = previous {
+                placeQueueContainerBelowControls(data)
             }
         }
         mode = .regular
@@ -294,8 +292,8 @@ extension MusicNPNowPlayingViewController {
         controlsViewController?.queueButton?.isSelected = false
         source?.controlsRefreshQueueButton()
         source?.controlsRefreshButtonRow()
-        if case .queue = previous {
-            source?.dismissQueueSteps(previousMode: previous, animated: animated)
+        if case .queue(let data) = previous {
+            dismissQueue(data, animated: animated)
         }
     }
 

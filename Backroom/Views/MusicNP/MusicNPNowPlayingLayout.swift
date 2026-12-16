@@ -1,10 +1,10 @@
 import UIKit
 
 enum MusicNPLayoutType: UInt8 {
-    case layout0 = 0
-    case layout1 = 1
-    case layout2 = 2
-    case layout3 = 3
+    case compact = 0
+    case compactExtended = 1
+    case regular = 2
+    case regularExtended = 3
 }
 
 enum MusicNPLayoutConstants {
@@ -20,14 +20,14 @@ enum MusicNPLayoutConstants {
     static func classify(width: Double, height: Double) -> MusicNPLayoutType {
         if width < 852.0 || 600.0 < height || width / height < 2.0 {
             if 1.25 <= width / height {
-                return height < 669.0 ? .layout1 : .layout3
+                return height < 669.0 ? .compactExtended : .regularExtended
             }
             if width <= height && width > 600.0 && height >= 1000.0 {
-                return .layout2
+                return .regular
             }
-            return .layout0
+            return .compact
         }
-        return .layout1
+        return .compactExtended
     }
 }
 
@@ -133,7 +133,7 @@ extension MusicNPNowPlayingViewController {
         if type.rawValue < 2 {
             topConstant = 16.0
             bottomOffset = 0.0
-        } else if type == .layout2 {
+        } else if type == .regular {
             topConstant = 16.0
             bottomOffset = 4.0
         } else {
@@ -146,12 +146,12 @@ extension MusicNPNowPlayingViewController {
         bottom = 0.0
 
         target.setBottomContentInset(CGFloat(slack + MusicNPLayoutConstants.queueBottomContentInsetExtra))
-        target.setOverrideLeadingMargin(type == .layout1 ? CGFloat(MusicNPLayoutConstants.overrideLeadingMargin) : nil)
+        target.setOverrideLeadingMargin(type == .compactExtended ? CGFloat(MusicNPLayoutConstants.overrideLeadingMargin) : nil)
 
         for constraint in target.itemConstraints {
             switch constraint.firstAttribute.rawValue {
             case 3:
-                constraint.constant = CGFloat(type == .layout3 ? topConstant : -slack)
+                constraint.constant = CGFloat(type == .regularExtended ? topConstant : -slack)
             case 4:
                 constraint.constant = CGFloat(-bottomOffset)
             case 6:
@@ -169,7 +169,7 @@ extension MusicNPNowPlayingViewController {
         for constraint in target.backdropConstraints {
             switch constraint.firstAttribute.rawValue {
             case 3:
-                constraint.constant = CGFloat(type == .layout3 ? 0.0 : slack)
+                constraint.constant = CGFloat(type == .regularExtended ? 0.0 : slack)
             case 5:
                 constraint.constant = CGFloat(backdropLeading)
             case 6:
@@ -178,7 +178,7 @@ extension MusicNPNowPlayingViewController {
                 break
             }
         }
-        target.bottomConstraint.constant = CGFloat(type == .layout3 ? 0.0 : slack)
+        target.bottomConstraint.constant = CGFloat(type == .regularExtended ? 0.0 : slack)
     }
 
     // 0x1006b2948
@@ -200,10 +200,10 @@ extension MusicNPNowPlayingViewController {
             if !source.lyricsLayoutUsesAlternatePath {
                 source.applyAlternateLyricsLayout()
             } else {
-                let topConstant = type == .layout1 ? MusicNPLayoutConstants.topConstantLayout1 : 0.0
+                let topConstant = type == .compactExtended ? MusicNPLayoutConstants.topConstantLayout1 : 0.0
                 let side = type.rawValue < 3 ? 0.0 : MusicNPLayoutConstants.lyricsSideConstant
                 target.setLayoutFlag(type.rawValue > 2)
-                target.setOverrideLeadingMargin(type == .layout1 ? CGFloat(MusicNPLayoutConstants.overrideLeadingMargin) : nil)
+                target.setOverrideLeadingMargin(type == .compactExtended ? CGFloat(MusicNPLayoutConstants.overrideLeadingMargin) : nil)
                 for constraint in target.itemConstraints {
                     switch constraint.firstAttribute.rawValue {
                     case 3:
@@ -218,7 +218,7 @@ extension MusicNPNowPlayingViewController {
                 }
             }
         case .regular:
-            if type != .layout3 { return }
+            if type != .regularExtended { return }
             if let scene = view.window?.windowScene, scene.activationState == .foregroundActive {
                 return
             }
@@ -248,7 +248,7 @@ extension MusicNPNowPlayingViewController {
                 if (current.rawValue & 0xfd) == 1 || (oldType.rawValue & 0xfd) == 1 {
                     needsMotionUpdate = true
                 }
-            } else if current == .layout1 || oldType == .layout1 {
+            } else if current == .compactExtended || oldType == .compactExtended {
                 needsMotionUpdate = true
             }
             if needsMotionUpdate {

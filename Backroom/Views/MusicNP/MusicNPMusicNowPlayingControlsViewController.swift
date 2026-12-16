@@ -187,7 +187,7 @@ class MusicNPMusicNowPlayingControlsViewController: UIViewController {
     var sessionWaitTimer: AnyObject?
     var goToMenu: UIMenu?
     var mode: UInt8 = 0
-    var currentLayoutType: MusicNPLayoutType = .layout0
+    var currentLayoutType: MusicNPLayoutType = .compact
     var bindings: [MusicNPWhitetailBinding] = []
     var previousArtworkFrame: CGRect = .zero
     var previousBounds: CGRect = .zero
