@@ -11,11 +11,24 @@ struct ModuleReview: Equatable, Sendable {
     static let longestLabel = 60
 
     static func shownName(_ name: String) -> String {
-        name
+        let line = oneLine(name)
+        return line.isEmpty ? "this module" : line
     }
 
     static func shownAuthor(_ author: String?) -> String? {
-        author
+        guard let author else { return nil }
+        let line = oneLine(author)
+        return line.isEmpty ? nil : "Author it names: \(line)"
+    }
+
+    private static func oneLine(_ text: String) -> String {
+        let kept = text.unicodeScalars.map { scalar -> String in
+            if CharacterSet.whitespacesAndNewlines.contains(scalar) { return " " }
+            if CharacterSet.controlCharacters.contains(scalar) || scalar.properties.generalCategory == .format { return "" }
+            return String(scalar)
+        }.joined()
+        let words = kept.split(separator: " ").joined(separator: " ")
+        return String(words.prefix(longestLabel))
     }
 
     let verified: Bool
