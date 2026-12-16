@@ -58,7 +58,7 @@ Every type and every non-private function and property in `Backroom/`, by folder
 | [Core-Create](Core-Create.md) | `Backroom/Core/Create` | 5 | 7 | 41 | BackroomLink, EmailCode, PausingClock, SocialSongFind, DropUpload |
 | [Core-Downloads](Core-Downloads.md) | `Backroom/Core/Downloads` | 6 | 15 | 40 | DownloadNames, AlbumDownloadSummary, DownloadJobSnapshot, AlbumDownloadPhase, TrackDownloadStatus, DownloadPlan |
 | [Core-Duplicates](Core-Duplicates.md) | `Backroom/Core/Duplicates` | 1 | 4 | 28 | DuplicateFinder |
-| [Core-History](Core-History.md) | `Backroom/Core/History` | 22 | 79 | 375 | PlaylistState, LibraryOperation, OperationText, HistoryText, SessionHeader, NetworkLedger |
+| [Core-History](Core-History.md) | `Backroom/Core/History` | 22 | 79 | 376 | PlaylistState, LibraryOperation, OperationText, HistoryText, SessionHeader, NetworkLedger |
 | [Core-Import](Core-Import.md) | `Backroom/Core/Import` | 12 | 31 | 162 | ImportedSong, ImportedList, ImportPace, LibraryImportFile, SpotifyImportProblem, DeezerProfile |
 | [Core-Library](Core-Library.md) | `Backroom/Core/Library` | 27 | 59 | 241 | PlayHistoryEntry, ArtistCredits, LibraryPin, HomePage, SongKey, AlbumEditionKey |
 | [Core-Lyrics](Core-Lyrics.md) | `Backroom/Core/Lyrics` | 4 | 5 | 14 | LyricSearchIndex, LyricSidecar, LRCParser, LyricReload, LyricMatch |
@@ -94,7 +94,7 @@ Every type and every non-private function and property in `Backroom/`, by folder
 | [Views-Trackers](Views-Trackers.md) | `Backroom/Views/Trackers` | 5 | 14 | 50 | ArtistCatalogView, CatalogRegroup, TrackerSongs, CatalogRegroupModel, HomeExploreView, TrackerArtistPhotos |
 | [Vitrine](Vitrine.md) | `Backroom/Vitrine` | 3 | 6 | 47 | VitrineFullscreenPlayer, VitrineLyricLine, VitrineMotionLoader, VitrineNowPlayingHost, VitrineWordTiming, VitrineNowPlayingAdapter |
 
-626 files, 1612 types, 9041 members, 927 names declared in several places.
+626 files, 1612 types, 9042 members, 927 names declared in several places.
 
 ## Same name in several places, most first
 

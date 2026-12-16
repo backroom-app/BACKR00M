@@ -1,6 +1,6 @@
 # Core-History
 
-Folder `Backroom/Core/History`: 22 files, 79 types, 375 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/History`: 22 files, 79 types, 376 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Shared (3), Core-Library (2), Core-Models (2).
 
@@ -753,14 +753,15 @@ Uses: LoadingRing.Point, OverpassFailure, OverpassRoads, RoadLimits, RoadSegment
 
 - `static let side` (Core/History/RoadLimits.swift:152)
 - `static let mostAtOnce` (Core/History/RoadLimits.swift:153)
-- `let south: Double` (Core/History/RoadLimits.swift:155)
-- `let west: Double` (Core/History/RoadLimits.swift:156)
-- `init(south: Double, west: Double)` (Core/History/RoadLimits.swift:158)
-- `init(latitude: Double, longitude: Double)` (Core/History/RoadLimits.swift:163)
-- `var name: String` (Core/History/RoadLimits.swift:168)
-- `var query: String` (Core/History/RoadLimits.swift:170)
-- `static func covering(_ points: [TrailPoint]) -> [RoadTile]` (Core/History/RoadLimits.swift:175)
-- `static func covering(south: Double, west: Double, north: Double, east: Double) -> [RoadTile]` (Core/History/RoadLimits.swift:185)
+- `static let mostAsked` (Core/History/RoadLimits.swift:154)
+- `let south: Double` (Core/History/RoadLimits.swift:156)
+- `let west: Double` (Core/History/RoadLimits.swift:157)
+- `init(south: Double, west: Double)` (Core/History/RoadLimits.swift:159)
+- `init(latitude: Double, longitude: Double)` (Core/History/RoadLimits.swift:164)
+- `var name: String` (Core/History/RoadLimits.swift:169)
+- `var query: String` (Core/History/RoadLimits.swift:171)
+- `static func covering(_ points: [TrailPoint]) -> [RoadTile]` (Core/History/RoadLimits.swift:176)
+- `static func covering(south: Double, west: Double, north: Double, east: Double) -> [RoadTile]` (Core/History/RoadLimits.swift:186)
 
 ### SessionArtists (enum)
 
@@ -1989,7 +1990,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### query (5 types)
 
-- RoadTile: `Core/History/RoadLimits.swift:170`
+- RoadTile: `Core/History/RoadLimits.swift:171`
 - SchoolSearch: `Core/Models/SchoolSearch.swift:14`
 - SearchSession: `Views/Search/SearchView.swift:9`
 - SearchView: `Views/Search/SearchView.swift:45`

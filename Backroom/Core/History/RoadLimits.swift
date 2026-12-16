@@ -186,16 +186,34 @@ struct RoadTile: Hashable, Codable, Sendable {
     static func covering(south: Double, west: Double, north: Double, east: Double) -> [RoadTile] {
         let low = RoadTile(latitude: min(south, north), longitude: min(west, east))
         let high = RoadTile(latitude: max(south, north), longitude: max(west, east))
-        var tiles: [RoadTile] = []
-        var latitude = low.south
-        while latitude <= high.south, tiles.count < mostAtOnce {
-            var longitude = low.west
-            while longitude <= high.west, tiles.count < mostAtOnce {
-                tiles.append(RoadTile(south: latitude, west: longitude))
-                longitude += side
+        let middle = (latitude: (south + north) / 2, longitude: (west + east) / 2)
+        var rows = Int(((high.south - low.south) / side).rounded()) + 1
+        var columns = Int(((high.west - low.west) / side).rounded()) + 1
+        let square = Int(Double(mostAtOnce).squareRoot().rounded(.up)) + 1
+        if rows * columns > mostAtOnce {
+            if rows > square && columns > square {
+                rows = square
+                columns = square
+            } else if rows <= square {
+                columns = min(columns, mostAtOnce / rows + 1)
+            } else {
+                rows = min(rows, mostAtOnce / columns + 1)
             }
-            latitude += side
         }
-        return tiles
+        let center = RoadTile(latitude: middle.latitude, longitude: middle.longitude)
+        let firstRow = min(max(center.south - Double(rows / 2) * side, low.south), high.south - Double(rows - 1) * side)
+        let firstColumn = min(max(center.west - Double(columns / 2) * side, low.west), high.west - Double(columns - 1) * side)
+        var tiles: [RoadTile] = []
+        for row in 0..<rows {
+            for column in 0..<columns {
+                tiles.append(RoadTile(south: firstRow + Double(row) * side, west: firstColumn + Double(column) * side))
+            }
+        }
+        func distance(_ tile: RoadTile) -> Double {
+            let dLat = tile.south + side / 2 - middle.latitude
+            let dLon = tile.west + side / 2 - middle.longitude
+            return dLat * dLat + dLon * dLon
+        }
+        return Array(tiles.sorted { (distance($0), $0.south, $0.west) < (distance($1), $1.south, $1.west) }.prefix(mostAtOnce))
     }
 }
