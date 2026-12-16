@@ -24,7 +24,7 @@ you allow it, and your exact location is never stored. The town's name is saved
 with each session in the app's files (the History folder), which you can see in the Files app and which
 goes into your device backups. You can turn it off in Settings or in your device's location settings.
 
-Keep a Listening Map is on unless you turn it off: while music plays and the app may use your location, it keeps
+Keep a Listening Map is on unless you turn it off: while music plays with the app open, it keeps
 a rough path of where you listened, rounded to about 100 meters, for the map in Stats. It stops when the music
 stops. The path is saved only in the app's files (the History folder), is never sent anywhere, and goes into your
 device backups. Places that can't be real, such as a jump no travel could make, are left out. When you look at the

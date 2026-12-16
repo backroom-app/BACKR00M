@@ -20,3 +20,13 @@ Trail kept on the phone; background location; map-tile ask; speed limits as in t
 - Compile on the IPA job and fix any errors (MapContentBuilder `if` blocks, `onTapGesture` on Map, `CLBackgroundActivitySession`).
 - Phone checks in mac-owed.md; tune `RoadLimits.near`, `Speeding.margin` and tile size on real drives.
 - Not built: a Clear Listening Map button; downloads continuing while the app is in the background (URLSession background session); naming downloads by state ("Florida") instead of nearest town.
+
+## Dec 16 round (branch claude/r4-toolbar-circles, from the owner's phone)
+Done here:
+- Toolbar circles: map ••• is `ellipsis`, Modules legend `list.bullet.rectangle`, Create Account `person.fill`; `scripts/tests/top-bar-no-circle.test.sh` + CLAUDE.md row (13674e7e2).
+- Blue location pill: the trail records only while music plays with the app open; no location background mode, no `CLBackgroundActivitySession`, no background flags (7241a6ddd). Lost: stretches listened to locked or with another app in front (significant-change and visits need Always permission).
+- Speed limit download failure: the toast now says the server's own error or the connection error (`OverpassRoads.problem`, `OverpassFailure`, `RoadPacks.cause`, test from a real mirror answer). Cause on the owner's phone NOT proven: overpass-api.de is unreachable from cloud sessions (connection reset by the proxy), and the mirror overpass.private.coffee answered a database error. Next: read the toast's words from the owner's next try; if it is HTTP 406/403, try an Accept header or a mirror; if "too big", shrink `RoadTile.side`.
+
+Still to do (next chat):
+1. Map panel width = the music bar's: wrap `HistoryMapBar` in chrome's `.barAccessory { }` (Backroom/Views/Shared/BarAccessory.swift, branch claude/floating-one-lane, session_017c3W6t3FbM55Nu14p9mTva sends the commit). Remove the bar's own `.padding(.horizontal, Design.Space.xl)` / bottom padding in HistoryMapView's `.safeAreaInset`. Their gate check covers it.
+2. The time slider must reuse Now Playing's old `ProgressBarView` (Backroom/Views/NowPlaying/NowPlayingProgressBars.swift:11), not `HistoryMapBar.track`. Add a song-free mode (a fraction over a date range) to that view without changing how it looks or behaves in Now Playing (owner: "super sick, works so well"). The two-handle range (`MapScrub`) then needs a decision: one ProgressBarView for the end handle (undraw from now) plus the range menu, or two; ask the manager.

@@ -747,3 +747,4 @@ Backroom/Core/Playback/LockScreenSync.swift	new != last || (showsPlaying && !adv
 Backroom/Core/Playback/LockScreenSync.swift	new != last || (showsPlaying && !advancing)	new != last	LockScreenSyncTests	a loading song keeps the lock screen clock still
 Backroom/Core/Playback/LockScreenSync.swift	rate: showsPlaying ? playbackRate : 0	rate: showsPlaying ? 1 : 0	LockScreenSyncTests	the lock screen shows the chosen speed, never a fixed 1
 Backroom/Core/Playback/LockScreenSync.swift	case .toggle: !showsPlaying	case .toggle: showsPlaying	LockScreenSyncTests	the headphone toggle does the opposite of what the app shows
+Backroom/Core/History/RoadLimits.swift	guard let range = text.range(of: "</strong>:") ?? text.range(of: "Error:") else { return notMapData }	guard let range = text.range(of: "Error:") else { return notMapData }	RoadLimitsTests	map: an Overpass error page says its own error line

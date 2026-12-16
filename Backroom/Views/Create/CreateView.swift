@@ -450,7 +450,7 @@ private struct CreateDropsView: View {
     }
 
     private var accountMenu: some View {
-        TopBarMenu(systemName: "person.crop.circle", label: "Account") {
+        TopBarMenu(systemName: "person.fill", label: "Account") {
             if let email = service.session?.email { Label(email, menuIcon: "envelope.fill") }
             if service.avatarsAvailable {
                 Button("Choose Photo", menuIcon: "photo") { pickingPhoto = true }

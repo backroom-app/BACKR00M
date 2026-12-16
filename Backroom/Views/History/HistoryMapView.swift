@@ -106,7 +106,7 @@ struct HistoryMapView: View {
         .toolbar(.hidden, for: .tabBar)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                TopBarMenu(systemName: "ellipsis.circle", label: "Map Options") {
+                TopBarMenu(systemName: "ellipsis", label: "Map Options") {
                     Button { downloadShownArea() } label: {
                         Label("Download Speed Limits Here", menuIcon: DownloadMenuSymbol.name)
                     }
@@ -126,7 +126,7 @@ struct HistoryMapView: View {
             switch problem {
             case .busy?: Toast.show("The speed limit server is busy. Try again later.")
             case .offline?: Toast.show("You're offline.")
-            case .failed?: Toast.show("Couldn't download speed limits.")
+            case .failed?: Toast.show(packs.cause.flatMap(Notice.error) ?? "Couldn't download speed limits.")
             case nil: break
             }
         }

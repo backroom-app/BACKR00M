@@ -1,8 +1,8 @@
 # Backend-History
 
-Folder `Backroom/Backend/History`: 14 files, 25 types, 177 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/History`: 14 files, 25 types, 178 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-History (69), Backend-SavedData (10), Backend-Library (6), Backend-Work (6), Core-Shared (6), Core-Stats (6), Core-Library (4), Backend-Playback (3), Backend-Settings (3), Backend-Store (3), Backend-State (2), Core-Models (2), Backend-Artwork (1), Core-Search (1), Views-Shared (1).
+Uses types from: Core-History (70), Backend-SavedData (10), Backend-Library (6), Backend-Work (6), Core-Shared (6), Core-Stats (6), Core-Library (4), Backend-Playback (3), Backend-Settings (3), Backend-Store (3), Backend-State (2), Core-Models (2), Backend-Artwork (1), Core-Search (1), Views-Shared (1).
 
 Its types are used from: Views-History (21), Backend-Playback (3), Views-Settings (3), Views-Social (2), Views-Stats (2), Backend-Library (1), Backend-Modules (1), Backend-State (1), Views-NowPlaying (1).
 
@@ -216,7 +216,7 @@ Declared: `Backend/History/RoadPacks.swift:6`
 
 Used by 5 files: `Backend/History/PlaceLookupStore.swift` 1, `Backend/Modules/ModuleEngine.swift` 2, `Views/History/HistoryMapPieces.swift` 1, `Views/History/HistoryMapView.swift` 1, `Views/Settings/BackendSettingsView.swift` 1
 
-Uses: DatabaseStore, HistoryStore, NetworkLedger, NetworkPath, NetworkVisit, OverpassRoads, PlaceNames, RecordingPick.Result, RoadLimits, RoadPacks, RoadPacks.Problem, RoadSegment, RoadTile, SavedFile, SavedFolder, Work
+Uses: DatabaseStore, HistoryStore, NetworkLedger, NetworkPath, NetworkVisit, OverpassFailure, OverpassRoads, PlaceNames, RecordingPick.Result, RoadLimits, RoadPacks, RoadPacks.Problem, RoadSegment, RoadTile, SavedFile, SavedFolder, Work
 
 - `static let shared` (Backend/History/RoadPacks.swift:7)
 - `private(set) var visits: [NetworkVisit]` (Backend/History/RoadPacks.swift:10)
@@ -301,7 +301,7 @@ Declared: `Backend/History/RoadPacks.swift:25`
 
 Used by 2 files: `Views/History/HistoryMapPieces.swift` 2, `Views/History/HistoryMapView.swift` 1
 
-Uses: DatabaseStore, HistoryStore, NetworkActivity, NetworkLedger, NetworkPath, NetworkVisit, OverpassRoads, PlaceNames, RecordingPick.Result, RoadLimits, RoadSegment, RoadTile, SavedFile, SavedFolder, Work
+Uses: DatabaseStore, HistoryStore, NetworkActivity, NetworkLedger, NetworkPath, NetworkVisit, OverpassFailure, OverpassRoads, PlaceNames, RecordingPick.Result, RoadLimits, RoadSegment, RoadTile, SavedFile, SavedFolder, Work
 
 - `static let shared` (Backend/History/RoadPacks.swift:26)
 - `static let host` (Backend/History/RoadPacks.swift:30)
@@ -309,11 +309,12 @@ Uses: DatabaseStore, HistoryStore, NetworkActivity, NetworkLedger, NetworkPath, 
 - `static let credit` (Backend/History/RoadPacks.swift:32)
 - `private(set) var progress: (done: Int, of: Int)?` (Backend/History/RoadPacks.swift:41)
 - `private(set) var problem: Problem?` (Backend/History/RoadPacks.swift:42)
-- `private(set) var version` (Backend/History/RoadPacks.swift:43)
-- `init(folder: URL)` (Backend/History/RoadPacks.swift:45)
-- `func missing(_ tiles: [RoadTile]) -> [RoadTile]` (Backend/History/RoadPacks.swift:58)
-- `func limits(for tiles: [RoadTile]) async -> RoadLimits` (Backend/History/RoadPacks.swift:62)
-- `func download(_ tiles: [RoadTile], onCellular: Bool) async` (Backend/History/RoadPacks.swift:72)
+- `private(set) var cause: (any Error)?` (Backend/History/RoadPacks.swift:43)
+- `private(set) var version` (Backend/History/RoadPacks.swift:44)
+- `init(folder: URL)` (Backend/History/RoadPacks.swift:46)
+- `func missing(_ tiles: [RoadTile]) -> [RoadTile]` (Backend/History/RoadPacks.swift:59)
+- `func limits(for tiles: [RoadTile]) async -> RoadLimits` (Backend/History/RoadPacks.swift:63)
+- `func download(_ tiles: [RoadTile], onCellular: Bool) async` (Backend/History/RoadPacks.swift:73)
 
 ### RoadPacks.Problem (enum)
 
@@ -321,7 +322,7 @@ Declared: `Backend/History/RoadPacks.swift:35`
 
 Used by: no other file.
 
-Uses: DatabaseStore, HistoryStore, NetworkActivity, NetworkLedger, NetworkPath, NetworkVisit, OverpassRoads, PlaceNames, RecordingPick.Result, RoadLimits, RoadSegment, RoadTile, SavedFile, SavedFolder, Work
+Uses: DatabaseStore, HistoryStore, NetworkActivity, NetworkLedger, NetworkPath, NetworkVisit, OverpassFailure, OverpassRoads, PlaceNames, RecordingPick.Result, RoadLimits, RoadSegment, RoadTile, SavedFile, SavedFolder, Work
 
 Cases: busy, offline, failed
 
@@ -390,13 +391,13 @@ Uses: ModSettings, TrailFilter, TrailFix, TrailStore, Work
 
 - `static let shared` (Backend/History/TrailRecorder.swift:6)
 - `nonisolated static let speedSlack` (Backend/History/TrailRecorder.swift:15)
-- `init(store: TrailStore)` (Backend/History/TrailRecorder.swift:20)
+- `init(store: TrailStore)` (Backend/History/TrailRecorder.swift:17)
 - `func heard(playing: Bool)` (Backend/History/TrailRecorder.swift:41)
 - `func askIfNeeded()` (Backend/History/TrailRecorder.swift:49)
 - `func settingChanged()` (Backend/History/TrailRecorder.swift:54)
-- `nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation])` (Backend/History/TrailRecorder.swift:88)
-- `nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: any Error)` (Backend/History/TrailRecorder.swift:99)
-- `nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager)` (Backend/History/TrailRecorder.swift:101)
+- `nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation])` (Backend/History/TrailRecorder.swift:87)
+- `nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: any Error)` (Backend/History/TrailRecorder.swift:98)
+- `nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager)` (Backend/History/TrailRecorder.swift:100)
 
 ### TrailStore (class)
 
@@ -594,7 +595,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ExportifyWebView.Catcher: `Views/Settings/ExportifyImportView.swift:186`, `Views/Settings/ExportifyImportView.swift:205`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:318`
 - RangedDownload: `Backend/Playback/RangedDownload.swift:72`
-- RoadPacks: `Backend/History/RoadPacks.swift:72`
+- RoadPacks: `Backend/History/RoadPacks.swift:73`
 - SongShown: `Core/SongState/SongState.swift:43`
 
 ### find (3 types)
@@ -719,7 +720,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### limits (2 types)
 
-- RoadPacks: `Backend/History/RoadPacks.swift:62`
+- RoadPacks: `Backend/History/RoadPacks.swift:63`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:8`
 
 ### listenedArtist (2 types)
@@ -757,12 +758,12 @@ Names declared here that other types declare too. Check whether one of them alre
 ### locationManager (2 types)
 
 - SessionPlaceFinder: `Backend/History/SessionPlaceFinder.swift:66`, `Backend/History/SessionPlaceFinder.swift:74`
-- TrailRecorder: `Backend/History/TrailRecorder.swift:88`, `Backend/History/TrailRecorder.swift:99`
+- TrailRecorder: `Backend/History/TrailRecorder.swift:87`, `Backend/History/TrailRecorder.swift:98`
 
 ### locationManagerDidChangeAuthorization (2 types)
 
 - SessionPlaceFinder: `Backend/History/SessionPlaceFinder.swift:83`
-- TrailRecorder: `Backend/History/TrailRecorder.swift:101`
+- TrailRecorder: `Backend/History/TrailRecorder.swift:100`
 
 ### matches (5 types)
 
@@ -802,7 +803,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### missing (2 types)
 
 - PlaylistBook: `Core/Library/PlaylistBook.swift:44`
-- RoadPacks: `Backend/History/RoadPacks.swift:58`
+- RoadPacks: `Backend/History/RoadPacks.swift:59`
 
 ### month (2 types)
 
@@ -875,9 +876,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongShown: `Core/SongState/SongState.swift:42`
 - Toast: `Views/Shared/Toast.swift:63`
 
-### problem (2 types)
+### problem (3 types)
 
 - CommentTimeRule: `Core/Comments/CommentWire.swift:56`
+- OverpassRoads: `Core/History/RoadLimits.swift:47`
 - RoadPacks: `Backend/History/RoadPacks.swift:42`
 
 ### progress (12 types)
@@ -1110,7 +1112,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:15`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:37`
 - PlaylistHistoryModel: `Core/History/PlaylistHistoryModel.swift:43`
-- RoadPacks: `Backend/History/RoadPacks.swift:43`
+- RoadPacks: `Backend/History/RoadPacks.swift:44`
 - ScanDiff.Row: `Core/Library/ScanDiff.swift:6`
 - SongComment: `Views/NowPlaying/SongComments.swift:11`
 - SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:478`

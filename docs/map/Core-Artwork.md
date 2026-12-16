@@ -414,7 +414,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryPinList: `Core/Library/LibraryPinList.swift:36`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:23`, `Core/Library/PlayHistoryList.swift:30`
 - RecentSearches: `Backend/Search/RecentSearches.swift:7`
-- RoadLimits: `Core/History/RoadLimits.swift:89`
+- RoadLimits: `Core/History/RoadLimits.swift:117`
 - RoadSegment: `Core/History/RoadLimits.swift:28`
 - ScreenSettle: `Core/Support/NamedScreen.swift:133`
 - SpeedingMark: `Core/History/Speeding.swift:8`

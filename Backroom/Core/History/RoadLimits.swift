@@ -28,7 +28,35 @@ struct RoadSegment: Codable, Equatable, Sendable {
     let limit: Double
 }
 
+struct OverpassFailure: LocalizedError, Equatable, Sendable {
+    let said: String
+
+    var errorDescription: String? { "The speed limit server says: \(said)" }
+}
+
 enum OverpassRoads {
+    static let notMapData = "The speed limit server sent something that isn't map data."
+
+    private struct Remark: Decodable {
+        let remark: String?
+        let elements: [Ignored]?
+
+        struct Ignored: Decodable {}
+    }
+
+    static func problem(_ data: Data) -> String? {
+        if let answer = try? JSONDecoder().decode(Remark.self, from: data), answer.elements != nil {
+            guard let remark = answer.remark?.trimmingCharacters(in: .whitespacesAndNewlines),
+                  remark.contains("error") else { return nil }
+            return remark
+        }
+        let text = String(decoding: data, as: UTF8.self)
+        guard let range = text.range(of: "</strong>:") ?? text.range(of: "Error:") else { return notMapData }
+        let rest = text[range.upperBound...]
+        let line = rest.prefix { $0 != "<" && $0 != "\n" }.trimmingCharacters(in: .whitespacesAndNewlines)
+        return line.isEmpty ? notMapData : line
+    }
+
     private struct Answer: Decodable {
         struct Element: Decodable {
             struct Point: Decodable {

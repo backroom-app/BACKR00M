@@ -1,10 +1,10 @@
 # Core-History
 
-Folder `Backroom/Core/History`: 22 files, 78 types, 372 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/History`: 22 files, 79 types, 376 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Shared (3), Core-Library (2), Core-Models (2).
 
-Its types are used from: Backend-History (69), Views-History (50), Backend-State (3), Backend-Library (2), Backend-Settings (2), Views-Settings (2), Views-Social (2), Backend-Modules (1), Core-Library (1), Views-Shared (1).
+Its types are used from: Backend-History (70), Views-History (50), Backend-State (3), Backend-Library (2), Backend-Settings (2), Views-Settings (2), Views-Social (2), Backend-Modules (1), Core-Library (1), Views-Shared (1).
 
 ## Files
 
@@ -24,7 +24,7 @@ Its types are used from: Backend-History (69), Views-History (50), Backend-State
 - `Core/History/PlaySessions.swift`: PlaySession, PlaySessions, PlaySessions.Key, PlaySessions.Listing, PlaySessions.Order, SessionFolds
 - `Core/History/PlaylistHistoryChange.swift`: PlaylistHistoryChange
 - `Core/History/PlaylistHistoryModel.swift`: PlaylistHistoryModel, PlaylistHistoryModel.Comparison, PlaylistHistoryModel.VersionLine
-- `Core/History/RoadLimits.swift`: OverpassRoads, RoadLimits, RoadSegment, RoadTile, SpeedLimit
+- `Core/History/RoadLimits.swift`: OverpassFailure, OverpassRoads, RoadLimits, RoadSegment, RoadTile, SpeedLimit
 - `Core/History/SessionArtists.swift`: ListenedPlay, SessionArtists
 - `Core/History/SessionPlaceSteps.swift`: SessionPlaceSteps, SessionPlaceSteps.Access, SessionPlaceSteps.Failure, SessionPlaceSteps.Step, SessionPlaceSteps.Wait
 - `Core/History/Speeding.swift`: Speeding, SpeedingMark
@@ -464,15 +464,28 @@ Uses: LibraryOperation, Notice, OperationSummary
 - `static func counts(_ summary: OperationSummary) -> String?` (Core/History/OperationText.swift:84)
 - `static func detail(_ summary: OperationSummary) -> [String]` (Core/History/OperationText.swift:91)
 
-### OverpassRoads (enum)
+### OverpassFailure (struct)
 
 Declared: `Core/History/RoadLimits.swift:31`
 
-Used by 1 files: `Backend/History/RoadPacks.swift` 1
+Used by 1 files: `Backend/History/RoadPacks.swift` 2
 
-Uses: LoadingRing.Point, RoadLimits, RoadSegment, RoadTile, SpeedLimit, TrailGeo, TrailPoint
+Uses: LoadingRing.Point, OverpassRoads, RoadLimits, RoadSegment, RoadTile, SpeedLimit, TrailGeo, TrailPoint
 
-- `static func parse(_ data: Data) throws -> [RoadSegment]` (Core/History/RoadLimits.swift:47)
+- `let said: String` (Core/History/RoadLimits.swift:32)
+- `var errorDescription: String?` (Core/History/RoadLimits.swift:34)
+
+### OverpassRoads (enum)
+
+Declared: `Core/History/RoadLimits.swift:37`
+
+Used by 1 files: `Backend/History/RoadPacks.swift` 3
+
+Uses: LoadingRing.Point, OverpassFailure, RoadLimits, RoadSegment, RoadTile, SpeedLimit, TrailGeo, TrailPoint
+
+- `static let notMapData` (Core/History/RoadLimits.swift:38)
+- `static func problem(_ data: Data) -> String?` (Core/History/RoadLimits.swift:47)
+- `static func parse(_ data: Data) throws -> [RoadSegment]` (Core/History/RoadLimits.swift:75)
 
 ### PlaceLookup (enum)
 
@@ -707,15 +720,15 @@ Uses: HistorySchema, ItemDelta, ItemDelta.Insert, LibraryHeads, LibraryIndex, Li
 
 ### RoadLimits (struct)
 
-Declared: `Core/History/RoadLimits.swift:59`
+Declared: `Core/History/RoadLimits.swift:87`
 
 Used by 2 files: `Backend/History/PlayHistory.swift` 1, `Backend/History/RoadPacks.swift` 2
 
-Uses: LoadingRing.Point, OverpassRoads, RoadSegment, RoadTile, SpeedLimit, TrailGeo, TrailPoint
+Uses: LoadingRing.Point, OverpassFailure, OverpassRoads, RoadSegment, RoadTile, SpeedLimit, TrailGeo, TrailPoint
 
-- `static let near` (Core/History/RoadLimits.swift:60)
-- `init(_ segments: [RoadSegment])` (Core/History/RoadLimits.swift:70)
-- `func limit(latitude: Double, longitude: Double) -> Double?` (Core/History/RoadLimits.swift:89)
+- `static let near` (Core/History/RoadLimits.swift:88)
+- `init(_ segments: [RoadSegment])` (Core/History/RoadLimits.swift:98)
+- `func limit(latitude: Double, longitude: Double) -> Double?` (Core/History/RoadLimits.swift:117)
 
 ### RoadSegment (struct)
 
@@ -723,7 +736,7 @@ Declared: `Core/History/RoadLimits.swift:23`
 
 Used by 1 files: `Backend/History/RoadPacks.swift` 4
 
-Uses: LoadingRing.Point, OverpassRoads, RoadLimits, RoadTile, SpeedLimit, TrailGeo, TrailPoint
+Uses: LoadingRing.Point, OverpassFailure, OverpassRoads, RoadLimits, RoadTile, SpeedLimit, TrailGeo, TrailPoint
 
 - `let fromLatitude: Double` (Core/History/RoadLimits.swift:24)
 - `let fromLongitude: Double` (Core/History/RoadLimits.swift:25)
@@ -733,22 +746,22 @@ Uses: LoadingRing.Point, OverpassRoads, RoadLimits, RoadTile, SpeedLimit, TrailG
 
 ### RoadTile (struct)
 
-Declared: `Core/History/RoadLimits.swift:123`
+Declared: `Core/History/RoadLimits.swift:151`
 
 Used by 2 files: `Backend/History/RoadPacks.swift` 9, `Views/History/HistoryMapView.swift` 3
 
-Uses: LoadingRing.Point, OverpassRoads, RoadLimits, RoadSegment, SpeedLimit, TrailGeo, TrailPoint
+Uses: LoadingRing.Point, OverpassFailure, OverpassRoads, RoadLimits, RoadSegment, SpeedLimit, TrailGeo, TrailPoint
 
-- `static let side` (Core/History/RoadLimits.swift:124)
-- `static let mostAtOnce` (Core/History/RoadLimits.swift:125)
-- `let south: Double` (Core/History/RoadLimits.swift:127)
-- `let west: Double` (Core/History/RoadLimits.swift:128)
-- `init(south: Double, west: Double)` (Core/History/RoadLimits.swift:130)
-- `init(latitude: Double, longitude: Double)` (Core/History/RoadLimits.swift:135)
-- `var name: String` (Core/History/RoadLimits.swift:140)
-- `var query: String` (Core/History/RoadLimits.swift:142)
-- `static func covering(_ points: [TrailPoint]) -> [RoadTile]` (Core/History/RoadLimits.swift:147)
-- `static func covering(south: Double, west: Double, north: Double, east: Double) -> [RoadTile]` (Core/History/RoadLimits.swift:157)
+- `static let side` (Core/History/RoadLimits.swift:152)
+- `static let mostAtOnce` (Core/History/RoadLimits.swift:153)
+- `let south: Double` (Core/History/RoadLimits.swift:155)
+- `let west: Double` (Core/History/RoadLimits.swift:156)
+- `init(south: Double, west: Double)` (Core/History/RoadLimits.swift:158)
+- `init(latitude: Double, longitude: Double)` (Core/History/RoadLimits.swift:163)
+- `var name: String` (Core/History/RoadLimits.swift:168)
+- `var query: String` (Core/History/RoadLimits.swift:170)
+- `static func covering(_ points: [TrailPoint]) -> [RoadTile]` (Core/History/RoadLimits.swift:175)
+- `static func covering(south: Double, west: Double, north: Double, east: Double) -> [RoadTile]` (Core/History/RoadLimits.swift:185)
 
 ### SessionArtists (enum)
 
@@ -980,7 +993,7 @@ Declared: `Core/History/RoadLimits.swift:3`
 
 Used by 1 files: `Core/History/Speeding.swift` 2
 
-Uses: LoadingRing.Point, OverpassRoads, RoadLimits, RoadSegment, RoadTile, TrailGeo, TrailPoint
+Uses: LoadingRing.Point, OverpassFailure, OverpassRoads, RoadLimits, RoadSegment, RoadTile, TrailGeo, TrailPoint
 
 - `static let mile` (Core/History/RoadLimits.swift:4)
 - `static let knot` (Core/History/RoadLimits.swift:5)
@@ -1082,7 +1095,7 @@ Declared: `Core/History/TrailFilter.swift:3`; extended: `Views/History/HistoryMa
 
 Used by 5 files: `Backend/History/PlayHistory.swift` 2, `Backend/History/TrailStore.swift` 5, `Core/History/MapDays.swift` 6, `Core/History/RoadLimits.swift` 1, `Core/History/Speeding.swift` 2
 
-Uses: AlbumBackdropBlur, Design, Design.Map, Design.Space, DownloadMenuSymbol, HistoryMapBar, HistoryMapBubbles, HistoryMapSpeedTicks, HistoryMapSpeedingCallout, HistoryMapView, HistoryMapView.Stroke, MapCameraClock, MapColorBy, MapDay, MapDays, MapScrub, MapSpan, MapTop, ModSettings, NetworkActivity, NetworkActivityView, NetworkLedger, Palette, PlayHistory, RoadPacks, RoadTile, SpeedTick, Speeding, SpeedingMark, Toast, TopBarMenu, TrailColor, TrailFilter, TrailFix, TrailGeo, TrailPaint, TrailRGB, TrailRecorder, TrailStore, TrailingSwipeMarker.View, Work
+Uses: AlbumBackdropBlur, Design, Design.Map, Design.Space, DownloadMenuSymbol, HistoryMapBar, HistoryMapBubbles, HistoryMapSpeedTicks, HistoryMapSpeedingCallout, HistoryMapView, HistoryMapView.Stroke, MapCameraClock, MapColorBy, MapDay, MapDays, MapScrub, MapSpan, MapTop, ModSettings, NetworkActivity, NetworkActivityView, NetworkLedger, Notice, Palette, PlayHistory, RoadPacks, RoadTile, SpeedTick, Speeding, SpeedingMark, Toast, TopBarMenu, TrailColor, TrailFilter, TrailFix, TrailGeo, TrailPaint, TrailRGB, TrailRecorder, TrailStore, TrailingSwipeMarker.View, Work
 
 - `let latitude: Double` (Core/History/TrailFilter.swift:4)
 - `let longitude: Double` (Core/History/TrailFilter.swift:5)
@@ -1449,6 +1462,20 @@ Names declared here that other types declare too. Check whether one of them alre
 - ListeningSession: `Core/History/ListeningSession.swift:32`
 - SessionHeader: `Core/History/ListeningSession.swift:56`
 
+### errorDescription (11 types)
+
+- CreateService.APIError: `Backend/Create/CreateService.swift:42`
+- FramedAudioCut.Unreadable: `Core/AudioFiles/FramedAudioCut.swift:6`
+- LastFMClient.LastFMError: `Backend/LastFM/LastFMClient.swift:18`
+- ModuleError: `Backend/Modules/ModuleEngine.swift:819`
+- OverpassFailure: `Core/History/RoadLimits.swift:34`
+- PlaybackCoordinator.PlaybackError: `Backend/Playback/PlaybackCoordinator.swift:17`
+- PlaybackResolver.ResolveError: `Backend/Search/PlaybackResolver.swift:44`
+- PreviewRefused: `Core/Playback/PlayedSource.swift:51`
+- SearchError: `Backend/Search/SearchProvider.swift:176`
+- SilenceTrimmer.TrimError: `Backend/AudioFiles/SilenceTrimmer.swift:240`
+- StallError: `Core/Playback/StallWatch.swift:41`
+
 ### fade (3 types)
 
 - CleanPlanner: `Core/Clean/CleanPlan.swift:68`
@@ -1687,7 +1714,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryPinList: `Core/Library/LibraryPinList.swift:36`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:23`, `Core/Library/PlayHistoryList.swift:30`
 - RecentSearches: `Backend/Search/RecentSearches.swift:7`
-- RoadLimits: `Core/History/RoadLimits.swift:89`
+- RoadLimits: `Core/History/RoadLimits.swift:117`
 - RoadSegment: `Core/History/RoadLimits.swift:28`
 - ScreenSettle: `Core/Support/NamedScreen.swift:133`
 - SpeedingMark: `Core/History/Speeding.swift:8`
@@ -1856,7 +1883,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:203`, `Backend/Search/AppleSearchRanking.swift:207`
 - FLACTags: `Core/AudioFiles/FLACTags.swift:58`
 - LRCParser: `Core/Lyrics/LRCParser.swift:4`
-- OverpassRoads: `Core/History/RoadLimits.swift:47`
+- OverpassRoads: `Core/History/RoadLimits.swift:75`
 - SpeedLimit: `Core/History/RoadLimits.swift:7`
 - TTMLParser: `Backend/Lyrics/TTMLParser.swift:4`
 
@@ -1951,6 +1978,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - ListeningSession: `Core/History/ListeningSession.swift:37`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:90`
 
+### problem (3 types)
+
+- CommentTimeRule: `Core/Comments/CommentWire.swift:56`
+- OverpassRoads: `Core/History/RoadLimits.swift:47`
+- RoadPacks: `Backend/History/RoadPacks.swift:42`
+
 ### purpose (3 types)
 
 - NetworkHost: `Core/History/NetworkLedger.swift:14`
@@ -1959,7 +1992,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### query (5 types)
 
-- RoadTile: `Core/History/RoadLimits.swift:142`
+- RoadTile: `Core/History/RoadLimits.swift:170`
 - SchoolSearch: `Core/Models/SchoolSearch.swift:14`
 - SearchSession: `Views/Search/SearchView.swift:9`
 - SearchView: `Views/Search/SearchView.swift:45`
@@ -2310,7 +2343,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:15`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:37`
 - PlaylistHistoryModel: `Core/History/PlaylistHistoryModel.swift:43`
-- RoadPacks: `Backend/History/RoadPacks.swift:43`
+- RoadPacks: `Backend/History/RoadPacks.swift:44`
 - ScanDiff.Row: `Core/Library/ScanDiff.swift:6`
 - SongComment: `Views/NowPlaying/SongComments.swift:11`
 - SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:478`
