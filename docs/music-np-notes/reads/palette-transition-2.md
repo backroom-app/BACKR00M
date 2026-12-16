@@ -1,0 +1,146 @@
+# Palette transition, part 2 (mini player to Now Playing): reads of /home/user/ghidra-out/batches/palette2/p1.c, p2.c, p3.c
+
+Source: Ghidra decompiles of Apple's iOS 27 Music.app. `unaff_x20` is Swift self; `objc_stub::FUN_1010xxxxx` are ObjC sends whose selector Ghidra did not name (meaning is "inferred"). Continues `palette-transition.md` (called "note 1" below). Doubles were decoded from hex bit patterns. This batch holds the animation closures, the NowPlayingViewController init and the TabBarController builder. It does NOT hold any dismissal gesture (see Summary 5) and no sheet detent code.
+
+## Summary
+
+### 1. How NowPlayingViewController is built (0x10085d6ec, a TabBarController method, called by the opener 0x1009a3c38)
+
+1. `self.view.window.windowScene.activationState`: if the scene is foreground active (state 0), the size is `self.view.bounds.size` and the "has size" flag is on; otherwise the size is (0, 0) with the "no size" flag (that flag is the third argument of the init, stored as the last byte of `finalSize`; 1 = none).
+2. `FUN_1006c0270` gets the class metadata; `objc_allocWithZone`; `FUN_1006a6fe0(w, h, flag)` is the designated init (details below). It ends with `[super initWithNibName:nil bundle:nil]`.
+3. Play activity: `PlayActivityData.defaultValue` is appended with `NowPlayingViewController.playActivityFeature` (the string `MusicUI.Metrics.FeatureName.nowPlaying.rawValue`) via `PlayActivityData.appending(_, recommendation: nil)`, then written to the new controller's `traitOverrides` with `UIMutableTraits.playActivityData` setter (get overrides, set data, set overrides back). So the Now Playing tree gets the "nowPlaying" play-activity feature through the trait collection.
+4. `initialArtworkImage` = `miniPlayer.artworkView.artworkView.imageView.image` (`Artwork.View.currentImage`).
+5. `FUN_10069c890` (prewarm the animated backdrop, only when `finalSize` is not "none"): lazily builds `animatedBackgroundView` (`FUN_10069ca20`), `setFrame:(0, 0, finalSize.w, finalSize.h)`; if the lyrics-background view has a renderer, `CompositeRenderer.setImage(initialArtworkImage, animated: true)`; if `isPaused` and a `metalView` exists, one unnamed send with 0; then on `metalView`: unnamed send with 1 (`FUN_101029e40`), unnamed send with 0 (`FUN_101027e40`), `setNeedsLayout`, `layoutIfNeeded`, unnamed send (`FUN_10101b5a0`). Inferred: this draws the backdrop once before the sheet appears, so it is ready on the first frame.
+6. Motion artwork: `currentMotionData` = `miniPlayer.artworkView.motionData`; `FUN_1006a26b4` stores `previousMotionVideoArtwork` and `previousMotionBackgroundDataWasReady` (see per-function). `motionArtworkManager` = `BottomPlayerViewController.motionArtworkManager`; `FUN_1006a0e8c` wires two Combine observers (`videoArtworksObserver`, `availableMotionDataObserver`) to the manager.
+7. `nowPlaying` = `BottomPlayerViewController.nowPlaying`; `FUN_10069caa4` is its handler (see per-function).
+8. Motion-artwork handoff animation, only if the mini artwork has `motionData` and Cross-Fade Transitions is not preferred (exact values in 3 below).
+9. Returns `(NowPlayingViewController, witness table 0x101331258)`.
+
+Designated init `FUN_1006a6fe0(w, h, flag)` sets: `finalSize` = (w, h, flag); `mode` = enum payload (0,0,0,0x8000000000000000,0,0,0) (first case, payload empty); `layoutType = 0`; `playActivityFeature` = nowPlaying rawValue; `nowPlayingRequestingID` = 25-char literal (a prefix; a new UUID string is appended, order unclear); `isInTransition = false`, `isAnimatingDismissal = false`, `didViewAppear = false`, `isViewTransitioning = false`, `didAppearOnce = false`, `viewSupportsMotionBackground = true`, `shouldShowSmartTransition = false`, `shouldShowMotionBackground = false`, `artworkTransitionData` = (0x200 word, 0), `morphingMotionLayoutGuide = UILayoutGuide()`, `availableMotionData` = empty dictionary, three constraint arrays empty, `viewTransitionCompletions = []`, `artworkCachingReference = Artwork.Caching.Reference()` (0x10 byte object), `previousFrame` = 0 rect, all observers/timers (`videoArtworksObserver`, `availableMotionDataObserver`, `nowPlayingSubscription`, `windowEventNotificationObserver`, `lyricsFullScreenTimer`, `presentLyricsTimer`, `backgroundObserver`, `didActivateObserver`, `screenTraitCollectionObserver`, `dismissalObserver`) nil. After super init it calls a global singleton's vtable +0x60 with self (`DAT_10143fd90`, once-initialized; inferred: registers the controller in an instance tracker). Field names `isAnimatingDismissal` and `dismissalObserver` prove NPVC tracks its own dismissal, but their uses are not in this export.
+
+### 2. How it is presented (what 0x1009a3c38 sets; all that is in these files)
+
+Only these sheet-related calls exist in `FUN_1009a3c38`:
+
+| Call | Value | Note |
+|---|---|---|
+| `objc_stub::FUN_10102c400(npvc)` | none shown | only if `!UIAccessibilityPrefersCrossFadeTransitions()`; inferred `setTransitioningDelegate:` |
+| `objc_stub::FUN_1010296a0(npvc, 2)` | 2 | inferred `setModalPresentationStyle:` (2 = form sheet) |
+| `objc_stub::FUN_1010238e0(npvc)` | | inferred `presentationController`; cast with `swift_dynamicCastObjCClass(.., UISheetPresentationController)`; if the cast fails everything below is skipped |
+| `FUN_1010161c0(sheet, 1)` | true | selector unknown |
+| `FUN_101015ac0(sheet, 1)` | true | selector unknown |
+| `FUN_101016040(sheet, 1)` | true | selector unknown |
+| `setSourceView:` | mini player view | `BottomPlayerViewController.view` through viewProvider -> TabBarController; if the provider, the bottom player or its view is nil: `interaction.view.superview` |
+
+The three unnamed booleans may be among `prefersGrabberVisible`, `prefersEdgeAttachedInCompactHeight`, `widthFollowsPreferredContentSizeWhenEdgeAttached`, `prefersScrollingExpandsWhenScrolledToEdge` or private flags: this is a guess; the code does not say. NOT set anywhere in this batch: `detents`, `selectedDetentIdentifier`, `prefersGrabberVisible` (by name), `preferredCornerRadius`, `largestUndimmedDetentIdentifier`, `prefersEdgeAttachedInCompactHeight` (by name), `delegate`, `preferredContentSize`, `isModalInPresentation`. If they are set, it is in `NowPlayingViewController` (viewDidLoad/init, not exported) or the private `_UISheetAnimationController` defaults. Sheet corner radius and dimming during the transition come from UIKit.
+
+Then: post NSNotification `DAT_1014d3780`, `presentViewController:animated:completion:` with animated = true on the interaction's `delegate` (the TabBarController); the completion block (`FUN_1009a493c` -> `FUN_1009a412c`) ends the "Presentation" signpost (if the weak interaction is still alive), posts notification `DAT_1014d3788` (object nil) and then calls the optional completion passed to the opener (nil for gestures). `presentedViewController` (weak) is then set.
+
+### 3. What the fade and alongside closures animate with (exact values)
+
+The sheet motion itself is `_UISheetAnimationController` (UIKit, not in this binary). Music adds these closures; all run inside the sheet's own animation, and both Music animators are started by the alongside block.
+
+Animators (note 1, step 2): `basicAnimator = UIViewPropertyAnimator(duration 0.5, UICubicTimingParameters())`; `easingAnimator = MPCubicSpringAnimator(duration 0, MPCubicSpringTimingParameters(mass 3.0, stiffness 500.0, damping 1000.0, initialVelocity (0,0)) with cubic curve control points (0.1878, 0.0023) and (0.5399, 0.9629))`. Note: mass/stiffness/damping order is inferred in note 1.
+
+Closures (installed in `FUN_1005d066c`, note 1 step 4; here are their bodies):
+- Alongside block `FUN_1005d2594` -> `FUN_1005d1218` (0x1005d1218). Order of work, inferred field roles:
+  1. Weak-load the animation controller and the transition context; return if either is gone.
+  2. `UIView.performWithoutAnimation { FUN_1005d280c }` (unexported; context holds 5 captured values; sets up layout with no animation).
+  3. Call every participant's witness +0x20 with (context, items, controller): the participants' own "animate alongside" hook.
+  4. `objc_stub::FUN_101028420(CATransaction, 1)` (inferred `+[CATransaction setDisableActions:]`, argument true).
+  5. `basicAnimator.startAnimation()`, `easingAnimator.startAnimation()`. So both animators begin here, in the same pass, not in the setup function.
+  6. For each item that has a counterpart (`item+0x28`): call counterpart closure +0x28 (item) to get an x origin (double), optional closure +0x58 (item), item class vtable +0x100 (counterpart) to get a view; unless `item.kind (+0x30) & 1`: `convertRect:toCoordinateSpace:` of that rect into the container's (`FUN_101019a20(context, item.view)`) space; when dismissing (`FUN_1010203c0` true) it shifts x/y by the difference of the `MinX/MinY` of the presented frame and a second frame (`FUN_10102da80`, unnamed) when they differ. If `kind & 1`: compares `MaxX` of the computed rect with the `MaxX` of the other frame and, when it overruns, moves x left by `(width of frame - width of other)`. Final `setFrame:` on the item's view (`item+0x20`) with the result (`item+0x20` is the same view the setup stage added into the container). Inferred: this is the artwork fly-in: mini artwork frame to Now Playing artwork frame, with an RTL / right-edge correction.
+- Second block `FUN_1005d2614` -> `FUN_1005d17fc` (0x1005d17fc): `setUserInteractionEnabled:true` on the captured view; for every item with a counterpart: counterpart closure +0x38 (item), item vtable +0x108 (counterpart, 1), counterpart closure +0x68 (1, item). Inferred: the end/cleanup hook (interaction back on, finish callbacks with completed = true).
+- Mini player fade out (presenting): `FUN_1005d2654` -> `FUN_1005d103c`: `UIView` class send of an unnamed 6-argument animate method (`FUN_101017560`: class, duration from d0 (not visible), 0, 0, block, nil) with a block `FUN_1005d27bc` (unexported body). Inferred: `UIView.animate(withDuration: ?, delay: 0, options: 0, animations: { ... }, completion: nil)` that fades the mini player out. The alpha target is NOT visible. It is added to `basicAnimator` with `addModifiedAnimations(with: UpdateReason 0)`, so it runs on the 0.5 s animator.
+- Mini player fade in (dismissing): `miniView.alpha = 0` immediately, then `FUN_1005d2734` on `basicAnimator`: `setAlpha:` **1.0** (0x3ff0000000000000). Same function is reused for the motion keyframe fade (below).
+- Completion (appended to `completionBlocks`, `FUN_1005d272c` -> `FUN_1005d26a4`): `TabBarController.FUN_10085847c(miniView)`, then `miniView.alpha = 1.0`. `FUN_10085847c` (the restore) does: `miniView.translatesAutoresizingMaskIntoConstraints = true`; removes three trait overrides from `bottomPlayerViewController.view`'s `traitOverrides`: `UITraitPreferredContentSizeCategory`, `UITraitUserInterfaceStyle`, `UITraitHorizontalSizeClass`; on `bottomAccessoryContainerView` sets `useGlass = true`, and if it was false rewrites its `_background` from `_cachedBackground` (a material); sets `isLayoutFrozen = false` and, if it had been frozen, `setNeedsLayout` + `layoutIfNeeded`. Inferred: during the transition the mini player's content size category, interface style and size class are overridden and its glass is off and layout frozen (done in unexported participant code); the completion undoes all of it.
+- `FUN_1005d245c` -> `FUN_1005d0f9c(ctx, a, b, c)`: `FUN_10085822c`, `a.addSubview(b)`, `b.frame` read, `setFrame:` with `CGRect.centering(along: axes, in: a)` where the axes argument is 1 (inferred: horizontal; with `UIAxis` raw 1 = horizontal), an unnamed send on `b` with 0x25 (37, inferred an autoresizing mask or similar), then writes `true` to a bool in the third object. Used as a prepare item closure (centers a view in a container).
+
+Motion artwork handoff animations (TabBarController side, `FUN_10085d6ec`, only when the mini artwork has `motionData` and `UIAccessibilityPrefersCrossFadeTransitions()` is false):
+- `artworkView.nowPlayingShouldShowMotionBackground = npvc.shouldShowMotionBackground`.
+- `fits = FUN_10025ac18(window.frame.size)` (see per-function: the aspect check). If `!fits` and the Published motion state byte (key path) is not 1 and not "none" (-1): `FUN_100773214` (build a SwiftUI `MotionView(url: videoArtwork.url, previewFrame..., fallback...)` as `squareMotionContainer`) and `FUN_1007717a8` (when idiom is not phone, feature flag gated; hides `artworkView`, builds a `_UIHostingView` `squareMotionContainerView` sized to the artwork and adds it).
+- If `controlsViewController.allowsMotion`:
+  - if NOT (`FUN_10025ac18(...)` and `FUN_1006a0910(...)`): square keyframe path: `FUN_100772bd4` (UIImageView of the keyframe, `clipsToBounds = true`, `setFrame: artworkView.bounds`), `FUN_100772d98` (keyframe view alpha set to 0, artworkView corner configuration copied to the keyframe view or `.none`, four edge constraints pinning it to the artwork view), then `UIView.animate(withDuration: 0.2 (0x3fc999999999999a), animations: FUN_1006c5604)` and `FUN_1007731f8` sets the keyframe view `alpha = 1.0`.
+  - else (tall motion): `FUN_100774000`: if `motionData.keyframeSnapshot` exists: set it, `removeFromSuperview`, copy the artwork frame onto it unless `windowSize` is none, `alpha = 0`, `FUN_10077419c`, then `UIView.animate(withDuration: 0.15 (0x3fc3333333333333), animations: setAlpha(1.0))`. Then `containerView.clipsToBounds = true` and `UIView.animate(withDuration: 0.35 (0x3fd6666666666666), delay: 0, options: 4 (beginFromCurrentState), animations: FUN_1006c7a0c, completion: nil)`.
+  - Corner radius target `uVar12` by `NowPlayingContentView.mode` (UInt16, `mode >> 14` is the case): case 0: 7.0 (0x401c000000000000) if `traitCollection.horizontalSizeClass == 2` (regular) else 5.5 (0x4016000000000000); case 1: if `(mode ^ 0xffff) & 0x101 == 0` and a trait value test `(v & 0xfe) == 2` is false then 0, otherwise 10.0 (0x4024000000000000); other cases: 10.0 only if `mode == 0x8000`, else 0. The animation body `FUN_1006c7a0c` -> `FUN_100773f38(ctx+0x20, ctx+0x28, view, flag ctx+0x18)`: sets `containerView.layer.cornerRadius` to arg1 when `flag & 1` (continuous curve `kCACornerCurveContinuous`) else arg2 (circular curve `kCACornerCurveCircular`). The flag is stored as 1, so arg1 (`ctx+0x20`, an unnamed double that is a leftover d0 value in the decompile, probably the result of `FUN_10101b2e0(traitCollection)`) is the radius used and `uVar12` (`ctx+0x28`) is only used with flag 0. Unsure which one is the real target; both are listed.
+
+### 4. What drives the opening (from note 1, restated with the confirmed pieces)
+
+Opening: tap (state 3) or upward pan (state 1) on the mini player calls `FUN_1009a3c38`. It is a plain animated present, not frame by frame under the finger (nothing in either file maps pan translation to progress). The animation controller starts both animators inside its alongside block, so timing is 0.5 s `basicAnimator` for the mini player fade (and anything else added with `addModifiedAnimations`) plus the sheet's own UIKit spring.
+
+### 5. Dismissal: what is and is not in this batch
+
+- Address 0x10062e090 is NOT Now Playing dismissal. It is a tooltip queue manager (see per-function). It logs "Dropping `Tooltip(<name>)` from queue" and "Programmatically dismissing ..." and sends `dismissViewControllerAnimated:true completion:nil` to a weakly held tooltip view controller. Correct note 1 section 4 / PLAN.md 4A, which listed 0x10062e090 as the dismissal.
+- The dismissal animation controller path (`animationControllerForDismissedController:`, same `PalettePresentationAnimationController`, source frame = mini player frame converted into `presentingViewController.view`) is described in note 1. In this batch the only dismissal-related code is the `isDismissing` branch of the closures: mini player `alpha` forced to 0 then faded to 1.0 on `basicAnimator`; items converted with the dismissing position correction (3 above); completion `FUN_10085847c` + `alpha = 1.0`.
+- Which gesture drives the close: not shown anywhere here. The interaction class has no dismiss gesture and no `interactionControllerFor` method (note 1). NowPlayingViewController has `isAnimatingDismissal` and `dismissalObserver` fields (set in init, not used in this export), so NPVC runs its own dismissal tracking. Best inference (not proven): the interactive close is `UISheetPresentationController`'s own drag-down pan, with the Music animation controller animating the mini player/artwork alongside. Needs the NPVC methods (`viewDidLoad`, dismissal observers, `presentationControllerWillDismiss`-style delegate) exported.
+
+### 6. Addresses to export next
+
+`0x1005d280c` (performWithoutAnimation body), `0x1005d27bc` (fade-out closure body), `0x1005d2780` (thunk), `0x1007731f8`/`0x10077419c` (small), `0x10085822c`, `0x1006c7bdc`, `0x1006c7c1c`, `0x1006c7c24`, `0x1006c7c54` (motion observers), NPVC `viewDidLoad`/`viewWillAppear`/`viewDidAppear`/`viewWillDisappear`, anything reading `isAnimatingDismissal`, `dismissalObserver`, `presentationController`, `isModalInPresentation`, and the unresolved selector stubs `FUN_1010161c0`, `FUN_101015ac0`, `FUN_101016040`, `FUN_10102c400`, `FUN_1010296a0`, `FUN_1010238e0`, `FUN_101017560`, `FUN_1010175c0`, `FUN_101028420`, `FUN_10101b2e0`, `FUN_10102da80`, `FUN_101019a20`.
+
+## Per-function notes
+
+### 0x1009a3c38 FUN_1009a3c38 (opener; repeated here because it is the only place sheet properties appear)
+- Does: starts "PresentationSetup" signpost; weak-load `delegate`; builds the Now Playing VC (`FUN_10085d6ec`); sets transitioning delegate (unless cross-fade preferred); style 2; configures the `UISheetPresentationController`; ends the setup signpost, begins "Presentation"; posts `DAT_1014d3780`; allocates the completion block `FUN_1009a493c` (context holds a weak ref (`0x18` object), the two words of the caller's optional completion, the NPVC, the witness table); `presentViewController(npvc, animated: true, completion: block)` on the delegate; assigns `presentedViewController` (weak).
+- Fields: `delegate`, `viewProvider`, `view`, `presentedViewController`, `TabBarController::bottomPlayerViewController`.
+- Calls: see Summary 2.
+- Values: style 2; animated 1; three setters 1.
+- Unsure: the decompile shows `presentViewController_animated_completion_(self_00, aBlock, 1, aBlock)`: the first argument (the VC being presented, `self`) is dropped; the last argument is the completion block (both are `aBlock`). The weak assign passes `aBlock` as value where it should be `self` (decompile artifact).
+
+### 0x1009a412c / 0x1009a493c present completion
+- Does: if the weak interaction (context +0x10) is alive, ends the "Presentation" signpost; posts NSNotification `DAT_1014d3788`; calls the optional completion (closure in context) with `param_4`.
+- Fields: none. Values: none. Unsure: what the two notification names are (lazy strings `FUN_1009a4768`, `FUN_1009a47a0`, unexported).
+
+### 0x1009a349c / 0x1009a49c4 clear animationController (completion block)
+- Does: weak-load the interaction; if `animationController` is nil return; reads `FUN_1010203c0` (inferred `isDismissing`) twice and the Bool argument `completed`: `x = isDismissing | completed`; unless (`!isDismissing && x`) or (`isDismissing && x && !completed`), it sets weak `presentedViewController = nil`. Then `FUN_1009a3558(0)` (sets `animationController = nil` and removes/replaces; see note 1). Inferred: the presented VC pointer is cleared when a dismissal finished or a presentation was cancelled; kept after a completed presentation.
+- Unsure: argument roles (the Bool is in param_1).
+
+### 0x1009a31a8 / 0x1009a31c0: signposts "PresentationSetup" (17 chars) and "Presentation" (12 chars). 0x100006338, 0x1000078b4, 0x100021884, 0x10000793c: Signpost metadata, `begin(dso:)`, `end(dso:)`, copy helper.
+
+### 0x10085d6ec FUN_10085d6ec (TabBarController: build Now Playing VC and motion handoff)
+- Does: Summary 1 and 3.
+- Fields: `TabBarController::bottomPlayerViewController`; `NowPlayingViewController::{playActivityFeature, initialArtworkImage, currentMotionData, motionArtworkManager, nowPlaying, controlsViewController, shouldShowMotionBackground}`; `BottomPlayerViewController::{motionArtworkManager, nowPlaying, artworkView}`; `NowPlayingContentView::{artworkView, motionData, containerView, mode, nowPlayingShouldShowMotionBackground}`; `MusicNowPlayingControlsViewController::allowsMotion`.
+- Calls: all functions listed; `UIView.animate` (2 variants), `UIAccessibilityPrefersCrossFadeTransitions`.
+- Values: 0.2, 0.35, 0.15 (via `FUN_100774000`), options 4, radii 7.0 / 5.5 / 10.0 / 0.
+- Unsure: argument and register recovery (the function takes the w,h in registers lost by the decompile; `uVar12/uVar13` reuse them for `FUN_10025ac18`); the three-case `mode` decoding (`0x8000`, `0x101` mask).
+
+### 0x1006a6fe0 FUN_1006a6fe0 (NowPlayingViewController init): Summary 1. `finalSize` = (param_1, param_2, byte param_3). Unsure: UUID/prefix order for `nowPlayingRequestingID`; the singleton registration call (`DAT_10143fd90` + 0x60).
+
+### 0x10069c890 FUN_10069c890: backdrop prewarm. Summary 1 step 5. Fields: `finalSize` (last byte 1 = none: returns immediately), `___lazy_storage___animatedBackgroundView`, `initialArtworkImage`, `MusicLyricsBackgroundView::{renderer, isPaused, metalView}`. Unsure: the four unnamed sends (`FUN_1010298c0`, `FUN_101029e40`, `FUN_101027e40`, `FUN_10101b5a0`) are probably pause/hidden/alpha/draw on the Metal view.
+
+### 0x10069caa4 FUN_10069caa4 (NowPlayingViewController `nowPlaying` didSet; param = old value)
+- Does: logs (info) "New playing response %{public}s with videoOutput %{public}s". Sets `playingItem = nowPlaying.tracklist.playingItem`; sets `isInTransition` from the item's `duration` result byte (a flag, `local_6e`); if Reduce Motion is off: computes whether the item changed (`contentItemIdentifier` of old vs new differ), reads a UserDefaults bool (key string `d000000000000029` immediate, unreadable) and, if on and `controlsViewController` exists and `allowsMotion`, decides `shouldShowSmartTransition` from the window scene being foreground; calls `FUN_10069da24` (smart transition) when not in transition and (item changed or `nowPlaying.state == 4`). Updates the controls VC's `nowPlaying`; handles the lyrics full-screen timer (`FUN_10069dcec(5.0 = 0x4014..., ...)` and 4.0 = 0x4010...), the lyrics `mode` payload (when case 1: sets the lyrics VC's `nowPlaying`, calls `FUN_1001cf898`, `FUN_100281dd0`, and `FUN_10069e0b0` when `state == 1`), the morphing motion artwork container state (`state == 2` compared with a stored bool at +0x29, with an Observation `withMutation` on `MorphingMotionArtworkState`), then `FUN_10069e350`, `FUN_10069e5e4(didAppearOnce)`, `FUN_10069efe0`, `FUN_10069f494`.
+- Fields: `nowPlaying`, `playingItem`, `isInTransition`, `controlsViewController`, `shouldShowSmartTransition`, `lyricsFullScreenTimer`, `mode`, `morphingMotionArtworkContainer`, `didAppearOnce`.
+- Values: 5.0 and 4.0 timers; `state == 4`, `== 1`, `== 2`.
+- Unsure: which `state` constants these are (playing, paused...); the UserDefaults key.
+
+### 0x1006a0910 FUN_1006a0910(w, h) (can show tall motion on this screen)
+- Does: returns true when `layoutType != 1`, `traitCollection.accessibilityContrast != 1` (not high), invert colors off, and the editorial video artwork flavor chosen by `FUN_10025a19c(w,h)` is not equal to `motionDetailSquare` (equality via `EditorialVideoArtworkFlavor ==`); false otherwise. Unsure: flavor fetch via `FUN_10025a19c` not exported.
+
+### 0x10025ac18 FUN_10025ac18(w, h) (motion background fits the screen)
+- Does: `r = h / w`. If `r <= 1.75`: `h <= 1000` requires `r >= 1.4`, otherwise `r >= 1.3`, else returns false; flavor = `motionDetailSquare`. If `r > 2.2` returns false; else flavor = `motionDetailTall`. Compares the flavor with the Published state's flavor and returns whether the available motion data matches the chosen flavor (result `local_78 == 1`, or `!= 1` for the other branch).
+- Values: 1.75, 2.2, 1.4, 1.3, 1000.0.
+
+### 0x1006a0e8c FUN_1006a0e8c (wire motion observers): releases old observers; if `motionArtworkManager` is nil: `currentMotionData = nil`, `FUN_1006a26b4`, `availableMotionData = empty`. Otherwise: sink on `manager.$currentNowPlayingMotionData` `.receive(on: DispatchQueue.main)` (`FUN_1006c7bdc` closure, weak self) stored as `videoArtworksObserver`; sets the manager's `shouldPrewarm`-like Published (key paths `DAT_1011151b8`/`1e0`, value from `FUN_10010533c(…, 0)`, inferred); sink on `manager.$availableNowPlayingMotionData` (`FUN_1006c7c54`) stored as `availableMotionDataObserver`.
+
+### 0x1006a26b4 FUN_1006a26b4(oldMotionData): stores `previousMotionVideoArtwork` = `currentMotionData.videoArtwork` (or none), and `previousMotionBackgroundDataWasReady = (motionData != nil) && FUN_10025ac18(view.bounds.size)`; calls `FUN_1006a1d30`.
+
+### 0x100772bd4, 0x100772d98, 0x1007731f8, 0x100773214, 0x1007717a8, 0x100774000, 0x100773f38 (NowPlayingContentView motion helpers): see Summary 3. Fields: `squareMotionKeyframeView`, `squareMotionContainer`, `squareMotionContainerView`, `squareMotionState`, `motionData`, `windowSize`, `artworkView`, `containerView`, `mode`, `isBeingDonated`, `MotionData::keyframeSnapshot`.
+- `FUN_100772d98` Unsure: it reads the artwork view's `typedConfiguration` corner configuration and writes it (or `.none`) as `cornerConfiguration`; `border` setter; only runs if a keyframe view exists.
+- `FUN_1007717a8`: returns early on idiom 1 (pad) unless a feature flag is on.
+
+### 0x1005d1218 / 0x1005d2594: alongside block (Summary 3). Context 0x68 bytes: eleven captured words. Unsure: roles of param_5/param_6/param_7/param_8..13 beyond the inferred (controller weak, context weak, a view, item arrays).
+
+### 0x1005d17fc / 0x1005d2614: end block. Summary 3.
+
+### 0x1005d1c54 FUN_1005d1c54 (prepare items, once): see note 1 step 5; this batch confirms: kind byte at item+0x30, closures at item+0x38/+0x40 and counterpart+0x48/+0x50; adds the fade (basicAnimator, `addModifiedAnimations(.., UpdateReason 0)`) and the completion closure holding the TabBarController existential (`local_b0`, witness table 0x10133b410). `miniView.userInteractionEnabled = false` is `param_9`; the faded view is `param_10`.
+
+### 0x1005d245c, 0x1005d24a4, 0x1005d2594, 0x1005d2614, 0x1005d2654, 0x1005d26a4, 0x1005d272c, 0x1005d2734: closure thunks (unaff_x20 = captured context). `0x1005d24a4` unpacks the 8-word context and calls `FUN_1005d1c54`; `0x1005d2734`: `alpha = 1.0`; `0x1005d26a4`: `FUN_10085847c` + `alpha = 1.0`; `0x1005d272c`: calls the stored closure with a Bool.
+
+### 0x10062e090 FUN_10062e090(tooltipId: UInt8, reason: Int32) (tooltip queue, NOT Now Playing dismissal)
+- Does: finds the tooltip with id `param_1` in the queue dictionary at `self+0x70` (`FUN_1006295e0`); if found, logs "Dropping `Tooltip(<name>)` from queue" and removes it (`FUN_100909830`). If the active tooltip (`self+0x10`, optional struct) has the same id: logs "Programmatically dismissing %{public}s", `FUN_100105320` (state update, arg 0), `dismissViewControllerAnimated:true completion:nil` on the weakly held presented tooltip VC, calls the stored dismissal closure with the id, clears the active slot (`FUN_100632f4c`), and `FUN_10062cf34` logs "Resigned active %{public}s" (or "Become active ..." for a new one; skipped with the log "ToolTips are disabled, skipping p..." when the global switch `DAT_10143d6f8 == 1`). Finally `FUN_10062e714(reason, queue, id)` logs "Acknowledging %{public}s after b..." for reason != 3 and calls `FUN_10062b5c4`, `FUN_100631eb8`.
+- `FUN_100632a70(id)`: tooltip enum to name: 0 `Sing`, 1 `SharePlayTogether`, 2 `LyricsTranslation`, 3 `LyricsTransliteration`, 4 `LyricsTransliterationSing`, 5 `LyricsTranslationAndTransliteration`, 6 `SmartTransition`, other `LibraryView.RecentlyAdded` (all under `com.apple.Music.Tooltip.`; exact prefix splitting by pointer offsets is garbled; mapping is inferred from the compare chain) and appends the suffix string "(NowPlaying)".
+- Unsure: only the case numbering of the names.
+
+### Helpers (no behavior of the transition)
+`0x100005f84` (Logger metadata unwrap), `0x100008748` (existential destroy), `0x10000ab18` (existential value projection), `0x100012840` (log argument string building), `0x100033874` (retain if non-nil), `0x100039dfc`/`0x100039e50` (witness table cache), `0x100049454`, `0x10004d9c4`, `0x10004f5f0` (enum payload retain/release), `0x10007093c`, `0x100070b38`, `0x100070d90` (PlayActivityData default/appending/trait setter), `0x1000efc3c` (build dictionary from array), `0x1000f22b0`, `0x1000f5e60`, `0x100105320`, `0x100112ac4`, `0x1001147c4`, `0x100114818` (value witness copy/destroy), `0x1002a5ea4` (call closure with a Bool), `0x1004b1920`, `0x1006295e0` (hash table find), `0x10062cf34` (tooltip active-state log), `0x10062e714`, `0x10069c590` (`(v & 0xfe) == 2`), `0x1006c0270`, `0x1006c0470` (type metadata), `0x1006c5604` (thunk to `0x1007731f8`), `0x1006c7a0c` (thunk to `0x100773f38`), `0x100909830` (dictionary remove), `0x100ce8e04` (`Artwork.View.currentImage` = `imageView.image`), `0x100ceb27c` (metadata of `Artwork.Caching.Reference`, class at 0x10145cec0).
