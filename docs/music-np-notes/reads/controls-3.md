@@ -325,7 +325,7 @@ Naming: `unaff_x20` is treated as Swift self. Field names below are the Apple of
 ## 0x1001a84ec MusicNowPlayingControlsViewController motion-background update (FUN_1001a84ec)
 - Does: Computes whether the artwork should show the motion background from `mode` and `shouldUseCollapsedModeInCompactExtended`, then calls FUN_100198294 (allowsMotion setter) with that flag. If an artwork view exists it first calls FUN_1001b3a10 and FUN_1001bdf30.
 - Fields: r `MusicNowPlayingControlsViewController::artworkView`, `::mode`, `::shouldUseCollapsedModeInCompactExtended`.
-- Values: mode 3 → allows motion unless collapsed. Modes where `(mode & 0xfb) == 0` (0 or 2) → allows motion. Other modes → no motion.
+- Values: mode 3 → allows motion unless `shouldUseCollapsedModeInCompactExtended` is set. Modes where `(mode & 0xfb) == 0` (0 and 4) → allows motion. Other modes → no motion.
 - Unsure: the mode case names.
 
 ## 0x1001b4204 MusicNowPlayingControlsViewController deferred top-views update (FUN_1001b4204)
@@ -344,11 +344,11 @@ Naming: `unaff_x20` is treated as Swift self. Field names below are the Apple of
 - Does: Returns `mode - 1` if `mode > 1` (mode is a byte at +0x20), else 0. Small enum-to-index helper.
 
 ## 0x1001be738 MusicNowPlayingControlsViewController queue-mode badge update (FUN_1001be738)
-- Does: Updates the queue mode badge (`queueModeBadgeView`) and its mask layer based on the playing item and tracklist. It chooses an image: for `repeatType == 1` it uses SF symbol "repeat.1"; for shuffle `shuffleType == 0` with repeat type 2 it uses "repeat" (or "shuffle" when shuffle is on). It uses a configured symbol (point size 0x4024000000000000 = 10.0, weight 7 = bold, inferred). It sets content mode (1 or 4), hides the badge and clears the queue-button compositing (`layer`) when there is no badge image, and shows the badge when `queueButton` is unselected (or always when the trait is true). The mask layer is set to hide when the badge is hidden.
+- Does: Updates the queue mode badge (`queueModeBadgeView`) and its mask layer based on the playing item and tracklist. The image is chosen as: `repeatType == 1` → "repeat.1"; otherwise `shuffleType == 0` with `repeatType == 2` → "repeat"; `shuffleType != 0` → "shuffle"; otherwise no image (badge hidden, content mode 1). When the trait flag is set it uses "infinity" with a symbol configuration (weight 3) instead. A symbol configuration with point size 10.0 (0x4024000000000000) and weight 7 is built first. The badge is shown when the queue button is not selected (or always when the trait flag is set). The mask layer is set on the queue button's layer only while the badge is visible.
 - Fields: r `MusicNowPlayingControlsViewController::nowPlaying`, `::currentLayoutType`, `::queueModeBadgeView`, `::queueButton`, `::queueModeBadgeMaskLayer`. Read through `objc_stub::tracklist`, `playingItem`, `repeatType`, `shuffleType`, `isSelected`, `isHidden`.
-- Calls out: `UIImage.systemImageNamed:` and `systemImageNamed:withConfiguration:`, `setImage:`, `setContentMode:` (1 = aspect-fit inferred, 4 = other), `setHidden:`, `layer`, FUN_101029220 (set mask), FUN_10069c590, FUN_10101f8e0, FUN_101016780, FUN_101020580, FUN_10101d580.
-- Values: symbol configuration point size 10.0 (0x4024000000000000), weight 7 (inferred bold). Symbol names are "repeat.1" (0x312e746165706572 / 0xe800000000000000), "repeat" (0x746165706572), "shuffle" (0x656c6666756873), and "infinity" (inferred from 0x7974696e69666e69 "infinity"). Content mode 1 and 4 (raw values).
-- Unsure: which enum case each raw value is.
+- Calls out: `UIImage.systemImageNamed:` and `systemImageNamed:withConfiguration:`, `setImage:`, `setContentMode:`, `setHidden:`, `layer`, FUN_101029220 (mask set), FUN_10069c590, FUN_10101f8e0, FUN_101016780, FUN_101020580, FUN_10101d580, FUN_101019300 (symbol configuration).
+- Values: symbol configuration point size 10.0 (0x4024000000000000) with weight 7. Symbol names decoded from the constants: "repeat.1", "repeat", "shuffle", and "infinity" (with weight 3). `setContentMode:` raw values 1 and 4 (enum case names not shown).
+- Unsure: the meaning of the raw content-mode values and the exact weight enum names.
 
 ## 0x1001aec18 accessibility image for audio badge (FUN_1001aec18)
 - Does: Returns a SF Symbol UIImage for the audio badge by switching on an audio-trait byte. Cases: 0 → "apple.haptics.and.music.note"; 1 → "music.note.slash" (string "d.music.note.slash", with a leading character mismatch in the decompile); 2 → "Hi-Res Lossless" image (unresolved symbol); 3 → "detail.label.dolby.atmos" image (localized, `DAT_10143bd90`); 4 → "detail.label.dolby.audio"; 5 and 6 → "detail.label.dolby.atmos" (localized); 7 → nil; default → "d.exclamationmark.triangle".
@@ -369,7 +369,7 @@ Naming: `unaff_x20` is treated as Swift self. Field names below are the Apple of
 - Does: Lazy `swift_once` accessors that return the static accessibility identifier strings for the audio-badge buttons. The identifier text is not in this file.
 
 ## 0x1001aedec audio badge accessibility label (FUN_1001aedec)
-- Does: Returns a localized accessibility label for the audio badge by switching on a byte. Cases 0, 1 and 2 use fixed strings: case 0 is a 19-char literal (0xd000000000000013 with 0x800000010107dc00); case 1 is "Music Pass" ("Music" 0x614820636973754d / "pass"-like 0xed00007363697470, decoded as "Music Pass" style text, partly inferred); case 2 is "Hi-Res..." (0x2073636974706148 / 0xee00646573756150 decoded as "Hapticas Music"-like text; unresolved). Cases 5 and up are handled in a continuation not yet read. Default returns.
+- Does: Returns a localized accessibility label by switching on a byte. Case 0 is a 19-byte string literal (0xd000000000000013 with 0x800000010107dc00, not decoded). Case 1 is "Music Haptics" (0x614820636973754d / 0xed00007363697470). Case 2 is "Haptics Paused" (0x2073636974706148 / 0xee00646573756150). The result is passed to `LocalizationValue` and `localized(table:bundle:locale:comment:)`. Cases 3 and up are not handled here (return without a value).
 - Calls out: `Locale.current`, `LocalizationValue(stringLiteral:)`, `String.localized(table:bundle:locale:comment:)`.
 - Unsure: the decoded strings are partial. Only the case split is confident.
 
