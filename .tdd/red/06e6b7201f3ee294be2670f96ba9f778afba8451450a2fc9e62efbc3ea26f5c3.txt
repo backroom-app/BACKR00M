@@ -1,0 +1,45 @@
+test: Tests/BackroomCoreTests/SheetFitTests.swift
+time: 2026-12-16T16:59:26Z
+tree: e29c7662c94221c949f548a17cfe1e883659f872
+exit: 1
+failure:
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite SheetFitTests started.
+◇ Test smallChangesDoNotMoveTheSheet() started.
+◇ Test everySheetSettlesInOneStep() started.
+◇ Test oneSheetHasOneBottomRow() started.
+◇ Test aSheetNeverSwitchesBackAndForthBetweenTwoHeights() started.
+◇ Test aListAndItsReplyBarFitTogether() started.
+◇ Test contentThatDoesNotFitGrows() started.
+◇ Test aSheetWithNoListFitsWhatItShows() started.
+◇ Test aSheetWaitsForItsBottomButtons() started.
+◇ Test aSheetOpensAtTheHeightItSettledOnBefore() started.
+◇ Test aSheetThatFillsItsRoomKeepsHalfAndFull() started.
+◇ Test onlyAGrowingSheetShowsTheDragBar() started.
+◇ Test aSheetOpensAtItsContentsHeight() started.
+◇ Test nothingIsDecidedTooEarly() started.
+◇ Test aListIsMeasuredByItsContentNotTheSheet() started.
+◇ Test oneRuleDecidesWhenAListGrows() started.
+✔ Test smallChangesDoNotMoveTheSheet() passed after 0.002 seconds.
+◇ Test aListTallerThanHalfOpensHalfAndGrows() started.
+✔ Test oneSheetHasOneBottomRow() passed after 0.003 seconds.
+✔ Test aSheetWithNoListFitsWhatItShows() passed after 0.003 seconds.
+✔ Test contentThatDoesNotFitGrows() passed after 0.003 seconds.
+✔ Test aSheetWaitsForItsBottomButtons() passed after 0.003 seconds.
+✔ Test aSheetThatFillsItsRoomKeepsHalfAndFull() passed after 0.003 seconds.
+✔ Test aSheetOpensAtTheHeightItSettledOnBefore() passed after 0.003 seconds.
+✔ Test onlyAGrowingSheetShowsTheDragBar() passed after 0.003 seconds.
+✔ Test aSheetOpensAtItsContentsHeight() passed after 0.003 seconds.
+✔ Test nothingIsDecidedTooEarly() passed after 0.003 seconds.
+✔ Test aListIsMeasuredByItsContentNotTheSheet() passed after 0.003 seconds.
+✔ Test oneRuleDecidesWhenAListGrows() passed after 0.001 seconds.
+✔ Test aListAndItsReplyBarFitTogether() passed after 0.003 seconds.
+✔ Test aListTallerThanHalfOpensHalfAndGrows() passed after 0.001 seconds.
+✘ Test aSheetNeverSwitchesBackAndForthBetweenTwoHeights() recorded an issue at SheetFitTests.swift:247:9: Expectation failed: (fitter.heights → .fits(300.0)) == (.fits(360) → .fits(360.0))
+↳ going back to a height it already left is a loop: the sheet keeps the taller one (owner, Dec 16: no jitter between sizes)
+✘ Test aSheetNeverSwitchesBackAndForthBetweenTwoHeights() failed after 0.003 seconds with 1 issue.
+✔ Test everySheetSettlesInOneStep() passed after 0.010 seconds.
+✘ Suite SheetFitTests failed after 0.011 seconds with 1 issue.
+✘ Test run with 16 tests in 1 suite failed after 0.011 seconds with 1 issue.

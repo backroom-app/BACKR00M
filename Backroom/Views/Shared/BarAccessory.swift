@@ -73,6 +73,7 @@ private struct BarAccessory<Accessory: View>: ViewModifier {
             }
             .onChange(of: pinned) { _, now in
                 settling = !now && !BottomStack.settled(live: bar.lane, held: held)
+                MiniBarFrame.shared.refresh()
             }
             .onChange(of: bar.lane, initial: true) { _, lane in
                 settling = settling && !BottomStack.settled(live: lane, held: held)

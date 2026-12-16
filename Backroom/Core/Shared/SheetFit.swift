@@ -72,6 +72,7 @@ enum SheetFit {
         private var list: CGFloat?
         private var footer = Footer.none
         private var fillsRoom = false
+        private var shownBefore: [CGFloat] = []
 
         init(starting: Heights = .measuring) {
             heights = starting
@@ -91,7 +92,11 @@ enum SheetFit {
             if list == nil, heights == .measuring, own > 0, room > 0, abs(own - room) <= 1 { fillsRoom = true }
             if list == nil, fillsRoom { return }
             let need = list.map { $0 + footer.height } ?? (own > 0 && room > 0 && abs(own - room) > 1 ? own : nil)
-            heights = SheetFit.heights(after: heights, need: need, list: list != nil, screen: screen)
+            let next = SheetFit.heights(after: heights, need: need, list: list != nil, screen: screen)
+            if case .fits(let new) = next, case .fits(let now) = heights, new < now - 1,
+               shownBefore.contains(where: { abs($0 - new) < 1 }) { return }
+            if next != heights, case .fits(let now) = heights { shownBefore.append(now) }
+            heights = next
         }
     }
 }

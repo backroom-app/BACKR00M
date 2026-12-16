@@ -20,7 +20,27 @@ extension View {
 
 @MainActor
 private enum SheetMemory {
-    static var settled: [String: SheetFit.Heights] = [:]
+    private static let key = "sheetHeights"
+    private static let most = 200
+    private static var saved: [String: Double] = (FileDefaults.shared.dictionary(forKey: key) ?? [:]).compactMapValues { ($0 as? NSNumber)?.doubleValue }
+
+    static func settled(_ place: String) -> SheetFit.Heights? {
+        guard let height = saved[place] else { return nil }
+        return height < 0 ? .grows : .fits(CGFloat(height))
+    }
+
+    static func remember(_ heights: SheetFit.Heights, at place: String) {
+        let height: Double
+        switch heights {
+        case .measuring: return
+        case .grows: height = -1
+        case .fits(let fits): height = Double(fits)
+        }
+        guard saved[place] != height else { return }
+        if saved[place] == nil, saved.count >= most { saved.removeAll() }
+        saved[place] = height
+        FileDefaults.shared.set(saved, forKey: key)
+    }
 }
 
 private struct FittedSheetHeights: ViewModifier {
@@ -33,7 +53,7 @@ private struct FittedSheetHeights: ViewModifier {
         self.fitted = fitted
         self.measured = measured
         self.place = place
-        _fitter = State(initialValue: SheetFit.Fitter(starting: SheetFit.opening(remembered: SheetMemory.settled[place])))
+        _fitter = State(initialValue: SheetFit.Fitter(starting: SheetFit.opening(remembered: SheetMemory.settled(place))))
     }
 
     func body(content: Content) -> some View {
@@ -51,9 +71,7 @@ private struct FittedSheetHeights: ViewModifier {
                 .presentationDetents(detents)
                 .presentationDragIndicator(heights.showsDragBar ? .visible : .hidden)
                 .presentationContentInteraction(.resizes)
-                .onChange(of: heights) { _, settled in
-                    if settled != .measuring { SheetMemory.settled[place] = settled }
-                }
+                .onChange(of: heights) { _, settled in SheetMemory.remember(settled, at: place) }
         } else {
             content.coversBars()
         }
@@ -116,6 +134,9 @@ enum FittedSheet {
         host.rootView = AnyView(make { [weak host] in host?.dismiss(animated: true) }.coversBars())
         host.sizingOptions = .preferredContentSize
         host.modalPresentationStyle = .pageSheet
+        let width = top.view.window?.bounds.width ?? top.view.bounds.width
+        let fitted = host.sizeThatFits(in: CGSize(width: width, height: .greatestFiniteMagnitude))
+        if fitted.height > 0, fitted.height.isFinite { host.preferredContentSize = CGSize(width: width, height: fitted.height) }
         if let sheet = host.sheetPresentationController {
             sheet.prefersGrabberVisible = false
             sheet.detents = [.custom(identifier: FittedSheetHost.fitted) { [weak host] context in

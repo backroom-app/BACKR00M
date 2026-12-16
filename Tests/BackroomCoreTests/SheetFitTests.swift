@@ -235,4 +235,19 @@ struct SheetFitTests {
         fitter.own(380, screen: screen)
         #expect(fitter.heights == .fits(380), "content that grew since last time still refits")
     }
+
+    @Test func aSheetNeverSwitchesBackAndForthBetweenTwoHeights() {
+        var fitter = SheetFit.Fitter()
+        fitter.room(426, screen: screen)
+        fitter.own(300, screen: screen)
+        #expect(fitter.heights == .fits(300))
+        fitter.own(360, screen: screen)
+        #expect(fitter.heights == .fits(360), "content that grew moves the sheet once")
+        fitter.own(300, screen: screen)
+        #expect(fitter.heights == .fits(360), "going back to a height it already left is a loop: the sheet keeps the taller one (owner, Dec 16: no jitter between sizes)")
+        fitter.own(420, screen: screen)
+        #expect(fitter.heights == .fits(420), "real growth still moves it")
+        fitter.own(250, screen: screen)
+        #expect(fitter.heights == .fits(250), "a shrink to a height never shown before still fits the content")
+    }
 }

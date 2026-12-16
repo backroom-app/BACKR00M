@@ -1,0 +1,26 @@
+test: Tests/BackroomCoreTests/BottomStackTests.swift
+time: 2026-12-16T17:01:02Z
+tree: e29c7662c94221c949f548a17cfe1e883659f872
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-16 17:01:01.420
+Test Suite 'Selected tests' passed at 2026-12-16 17:01:01.422
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite BottomStackTests started.
+◇ Test anAccessoryWaitsWhileTheBarsPlaceIsUnknown() started.
+◇ Test theListMakesRoomForTheAccessoryAboveTheBar() started.
+◇ Test placement() started.
+◇ Test risesOnceAboveTheKeyboard() started.
+◇ Test anAccessoryHoldsItsLaneOnlyWhileAskedTo() started.
+✔ Test theListMakesRoomForTheAccessoryAboveTheBar() passed after 0.001 seconds.
+✔ Test anAccessoryHoldsItsLaneOnlyWhileAskedTo() passed after 0.001 seconds.
+✔ Test risesOnceAboveTheKeyboard() passed after 0.001 seconds.
+✘ Test anAccessoryWaitsWhileTheBarsPlaceIsUnknown() recorded an issue at BottomStackTests.swift:242:9: Expectation failed: !(BottomStack.settled(live: nil, held: (held → Lane(minX: 16.0, maxX: 386.0, maxY: 760.0))) → true)
+↳ after Now Playing closes the bar's place can be unknown for a moment: the accessory keeps its place instead of falling to its default spot over the music bar (owner, Dec 16)
+✘ Test anAccessoryWaitsWhileTheBarsPlaceIsUnknown() failed after 0.002 seconds with 1 issue.
+✔ Test placement() passed after 0.004 seconds.
+✘ Suite BottomStackTests failed after 0.005 seconds with 1 issue.
+✘ Test run with 5 tests in 1 suite failed after 0.006 seconds with 1 issue.
