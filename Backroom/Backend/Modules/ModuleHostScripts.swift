@@ -14,6 +14,16 @@ struct ModuleFetchReply: Sendable {
         body = text
         bytes = data.count
     }
+
+    private init(meta: String, body: String, bytes: Int) {
+        self.meta = meta
+        self.body = body
+        self.bytes = bytes
+    }
+
+    func hiding(_ hide: (String) -> String) -> ModuleFetchReply {
+        ModuleFetchReply(meta: hide(meta), body: hide(body), bytes: bytes)
+    }
 }
 
 extension ModuleEngine {

@@ -22,6 +22,7 @@ final class ModuleEngine {
             didSet { redirects.hosts.set(hosts) }
         }
         var media: [String] = []
+        var secrets = ModuleSecrets()
         let redirects = ModuleRedirects()
         let session: URLSession
 
@@ -95,8 +96,28 @@ final class ModuleEngine {
         }
         context.setObject(log, forKeyedSubscript: "__nativeLog" as NSString)
 
-        let nativeFetch: @convention(block) (String, String, JSValue) -> Void = { [weak namespace] urlString, optsJSON, callback in
+        let nativeFetch: @convention(block) (String, String, JSValue) -> Void = { [weak namespace] givenURL, optsJSON, callback in
             let callbackBox = JSValueBox(callback)
+            var opts = (try? JSONSerialization.jsonObject(with: Data(optsJSON.utf8))) as? [String: Any] ?? [:]
+            var urlString = givenURL
+            var carriesSecret = false
+            if let namespace, !namespace.secrets.minted.isEmpty {
+                let asked = Self.secretRequest(url: givenURL, opts: opts)
+                guard let filled = namespace.secrets.fill(asked) else {
+                    let name = namespace.name
+                    let host = namespace.secrets.host(of: givenURL) ?? "another server"
+                    Work.onMain {
+                        if !name.isEmpty { NetworkActivity.shared.record(host: host, purpose: NetworkLedger.refused(name)) }
+                        callbackBox.value.call(withArguments: [ModuleSecrets.refusal as NSString, NSNull()])
+                    }
+                    return
+                }
+                if filled != asked {
+                    carriesSecret = true
+                    urlString = filled.url
+                    opts = Self.options(opts, filled: filled)
+                }
+            }
             guard let url = Self.webURL(urlString) else {
                 Work.onMain {
                     callbackBox.value.call(withArguments: [
@@ -122,11 +143,12 @@ final class ModuleEngine {
                 }
                 return
             }
-            let opts = (try? JSONSerialization.jsonObject(with: Data(optsJSON.utf8))) as? [String: Any] ?? [:]
-            Self.startFetch(url: url, options: opts, session: session) { answer in
+            let secrets = namespace.secrets
+            Self.startFetch(url: url, options: opts, session: session, carriesSecret: carriesSecret) { answer in
                 Work.onMain {
                     switch answer {
-                    case .success(let reply):
+                    case .success(let found):
+                        let reply = secrets.minted.isEmpty ? found : found.hiding(secrets.hide)
                         if !name.isEmpty {
                             NetworkActivity.shared.record(host: host, purpose: NetworkLedger.module(name), bytes: reply.bytes)
                         }
@@ -258,12 +280,16 @@ final class ModuleEngine {
             return Data(bytes).base64EncodedString()
         }
         context.setObject(nativeRandom, forKeyedSubscript: "__nativeRandom" as NSString)
-        let nativeDigest: @convention(block) (String, String) -> String = { algorithm, b64 in
-            ModuleHash(name: algorithm)?.digest(Data(base64Encoded: b64) ?? Data()).base64EncodedString() ?? ""
+        let nativeDigest: @convention(block) (String, String) -> String = { [weak namespace] algorithm, b64 in
+            guard let data = namespace?.secrets.signing(Data(base64Encoded: b64) ?? Data()) else { return "" }
+            return ModuleHash(name: algorithm)?.digest(data).base64EncodedString() ?? ""
         }
         context.setObject(nativeDigest, forKeyedSubscript: "__nativeDigest" as NSString)
-        let nativeHmac: @convention(block) (String, String, String) -> String = { algorithm, keyB64, dataB64 in
-            ModuleHash(name: algorithm)?.hmac(Data(base64Encoded: dataB64) ?? Data(), key: Data(base64Encoded: keyB64) ?? Data())?.base64EncodedString() ?? ""
+        let nativeHmac: @convention(block) (String, String, String) -> String = { [weak namespace] algorithm, keyB64, dataB64 in
+            guard let secrets = namespace?.secrets,
+                  let data = secrets.signing(Data(base64Encoded: dataB64) ?? Data()),
+                  let key = secrets.signing(Data(base64Encoded: keyB64) ?? Data()) else { return "" }
+            return ModuleHash(name: algorithm)?.hmac(data, key: key)?.base64EncodedString() ?? ""
         }
         context.setObject(nativeHmac, forKeyedSubscript: "__nativeHmac" as NSString)
 
@@ -271,9 +297,24 @@ final class ModuleEngine {
         context.evaluateScript(Self.webPolyfills)
     }
 
+    private nonisolated static func secretRequest(url: String, opts: [String: Any]) -> ModuleSecrets.Request {
+        let body = (opts["bodyBase64"] as? String).flatMap { Data(base64Encoded: $0) }
+            ?? (opts["body"] as? String).map { Data($0.utf8) }
+        return ModuleSecrets.Request(url: url, headers: opts["headers"] as? [String: String] ?? [:], body: body)
+    }
+
+    private nonisolated static func options(_ opts: [String: Any], filled: ModuleSecrets.Request) -> [String: Any] {
+        var changed = opts
+        changed["headers"] = filled.headers
+        changed["body"] = nil
+        changed["bodyBase64"] = filled.body?.base64EncodedString()
+        return changed
+    }
+
     private nonisolated static func startFetch(url: URL,
                                               options: [String: Any],
                                               session: URLSession,
+                                              carriesSecret: Bool = false,
                                               completion: @escaping @Sendable (Result<ModuleFetchReply, Error>) -> Void) {
         var request = URLRequest(url: url)
         request.httpMethod = (options["method"] as? String) ?? "GET"
@@ -302,7 +343,7 @@ final class ModuleEngine {
             request.timeoutInterval = 30
         }
 
-        session.dataTask(with: request) { data, response, error in
+        let task = session.dataTask(with: request) { data, response, error in
             if let error, response == nil {
                 completion(.failure(error))
                 return
@@ -318,7 +359,11 @@ final class ModuleEngine {
                 url: http?.url?.absoluteString ?? url.absoluteString,
                 headers: headers,
                 statusText: Self.reasonPhrase(status))))
-        }.resume()
+        }
+        if carriesSecret, let redirects = session.delegate as? ModuleRedirects {
+            redirects.keepsHost.withLock { _ = $0.insert(task.taskIdentifier) }
+        }
+        task.resume()
     }
 
     private final class JSValueBox: @unchecked Sendable {
@@ -435,20 +480,15 @@ final class ModuleEngine {
         guard case .hosts(let hosts) = listed else { throw ModuleError.loadFailed(ModuleHosts.missingList) }
         let capabilities = Self.capabilities(of: result)
 
-        if type == "MODULE", !capabilities.contains("search") {
-            throw ModuleError.loadFailed("\(shown): a source module must export `searchTracks`.")
+        if let problem = ModuleKind.typeProblem(type: type, capabilities: capabilities, shown: shown) {
+            throw ModuleError.loadFailed(problem)
         }
-        if type == "TRACKER", !capabilities.contains("tracker") {
-            throw ModuleError.loadFailed("\(shown): a tracker module must export `resolveLinks`.")
-        }
-        if type == "WEB", !capabilities.contains("web") {
-            throw ModuleError.loadFailed("\(shown): a web module must export `applePage` or `ampGet`.")
-        }
-        if type == "LYRICS", !capabilities.contains("lyrics") {
-            throw ModuleError.loadFailed("\(shown): a lyrics module must export `getLyrics`.")
-        }
-        if type == "ARTWORK", !capabilities.contains("animatedArtwork") {
-            throw ModuleError.loadFailed("\(shown): an artwork module must export `getAnimatedArtwork` or `getAnimatedArtistArtwork`.")
+
+        let declaredSettings = Self.settings(from: result.objectForKeyedSubscript("settings"))
+        for setting in declaredSettings where ModuleSecrets.isSecret(type: setting.type) {
+            if let problem = ModuleSecrets.sendsToProblem(label: setting.label, declared: setting.sendsTo, hosts: hosts) {
+                throw ModuleError.loadFailed("\(shown): \(problem)")
+            }
         }
 
         let info = ModuleInfo(
@@ -459,31 +499,17 @@ final class ModuleEngine {
             description: result.text("description"),
             capabilities: capabilities,
             sourceURL: sourceURL,
-            settings: Self.settings(from: result.objectForKeyedSubscript("settings")),
+            settings: declaredSettings,
             hosts: hosts
         )
         return Prepared(info: info, object: result, runtime: namespace)
     }
 
     private static func capabilities(of object: JSValue) -> [String] {
-        func has(_ method: String) -> Bool {
+        ModuleCapability.of { method in
             guard let value = object.objectForKeyedSubscript(method) else { return false }
             return !value.isUndefined && !value.isNull && !value.toString().isEmpty
         }
-        var capabilities: [String] = []
-        if has("searchTracks") { capabilities.append("search") }
-        if has("getAlbum") { capabilities.append("album") }
-        if has("getArtist") { capabilities.append("artist") }
-        if has("getPlaylist") { capabilities.append("playlist") }
-        if has("getAnimatedArtwork") || has("getAnimatedArtistArtwork") {
-            capabilities.append("animatedArtwork")
-        }
-        if has("getLyrics") { capabilities.append("lyrics") }
-        if has("applePage") || has("ampGet") { capabilities.append("web") }
-        if has("resolveLinks") { capabilities.append("tracker") }
-        if has("getArtistBio") { capabilities.append("artistBio") }
-        if has("getDescription") { capabilities.append("description") }
-        return capabilities
     }
 
     func remove(moduleID: String) {
@@ -591,12 +617,12 @@ final class ModuleEngine {
         return box.value
     }
 
-    private func call(_ name: String, moduleID: String, args: [Any]) async throws -> JSValue {
+    private func call(_ name: String, moduleID: String, args: [Any], handing: [ModuleHandoff.Credential] = []) async throws -> JSValue {
         let object = try moduleObject(moduleID)
         guard let method = object.objectForKeyedSubscript(name), !method.isUndefined else {
             throw ModuleError.methodMissing(name)
         }
-        return try await awaitJS(method, args: args + [callContext(moduleID)], runtime: runtimes[moduleID], moduleID: moduleID)
+        return try await awaitJS(method, args: args + [callContext(moduleID, handing: handing)], runtime: runtimes[moduleID], moduleID: moduleID)
     }
 
     func searchTracks(moduleID: String, query: String, limit: Int = 25) async throws -> [ModuleTrack] {
@@ -640,8 +666,8 @@ final class ModuleEngine {
         return nil
     }
 
-    func callAny(moduleID: String, method name: String, args: [Any]) async throws -> Any? {
-        Self.plainValue(try await call(name, moduleID: moduleID, args: args))
+    func callAny(moduleID: String, method name: String, args: [Any], handing: [ModuleHandoff.Credential] = []) async throws -> Any? {
+        Self.plainValue(try await call(name, moduleID: moduleID, args: args, handing: handing))
     }
 
     private static func plainValue(_ value: JSValue) -> Any? {
@@ -715,16 +741,30 @@ final class ModuleEngine {
         }
     }
 
-    private func callContext(_ moduleID: String) -> [String: Any] {
+    private func callContext(_ moduleID: String, handing: [ModuleHandoff.Credential] = []) -> [String: Any] {
         guard let object = moduleObjects[moduleID] else { return ["settings": [String: Any]()] }
-        let namespace = runtimes[moduleID]?.settingNamespace
+        let runtime = runtimes[moduleID]
+        let namespace = runtime?.settingNamespace
         var settings: [String: Any] = [:]
         var context: [String: Any] = [:]
         for setting in Self.settings(from: object.objectForKeyedSubscript("settings")) {
-            let value = Self.saved(setting.key, in: namespace) ?? setting.defaultValue ?? ""
+            var value = Self.saved(setting.key, in: namespace) ?? setting.defaultValue ?? ""
+            if ModuleSecrets.isSecret(type: setting.type) { value = value.trimmingCharacters(in: .whitespacesAndNewlines) }
+            if ModuleSecrets.isSecret(type: setting.type), !value.isEmpty {
+                guard let runtime else { continue }
+                value = runtime.secrets.placeholder(for: value, hosts: ModuleSecrets.sendsTo(setting.sendsTo, hosts: runtime.hosts),
+                                                    signs: setting.signs)
+            }
             settings[setting.key] = ["value": setting.type == "toggle" ? (value == "true") as Any : value as Any]
         }
         context["settings"] = settings
+        if let runtime, !handing.isEmpty {
+            var credentials: [String: String] = [:]
+            for credential in handing where !credential.value.isEmpty {
+                credentials[credential.name] = runtime.secrets.placeholder(for: credential.value, hosts: credential.hosts, signs: credential.signs)
+            }
+            context["credentials"] = credentials
+        }
         return context
     }
 
@@ -806,18 +846,22 @@ final class ModuleEngine {
                                  type: setting["type"] as? String ?? "selector",
                                  description: setting["description"] as? String,
                                  options: options,
-                                 defaultValue: Self.settingString(setting["defaultValue"]))
+                                 defaultValue: Self.settingString(setting["defaultValue"]),
+                                 sendsTo: (setting["sendsTo"] as? [Any])?.map { "\($0)" },
+                                 signs: setting["signs"] as? Bool ?? false)
         }
     }
 }
 
 final class ModuleRedirects: NSObject, URLSessionTaskDelegate, Sendable {
     let hosts = Locked<[String]>([])
+    let keepsHost = Locked<Set<Int>>([])
 
     func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
                     newRequest request: URLRequest) async -> URLRequest? {
         guard let from = task.currentRequest?.url ?? response.url, let to = request.url,
               ModuleHosts.allowsRedirect(from: from, to: to, hosts: hosts.current) else { return nil }
+        if keepsHost.current.contains(task.taskIdentifier), from.host?.lowercased() != to.host?.lowercased() { return nil }
         return request
     }
 }

@@ -28,6 +28,7 @@ Rules for every chat:
 | Import Library, Spotify sign-in | session_017c3W6su3EpyrxWQ5SMeF7M | claude/r6-spotify-signin, claude/r5-import-autocontinue | |
 | Module security (server lock, review sheet) | session_017c3W6t18MVSTbo361TP6Rq | claude/r5-module-server-lock | docs/HANDOFF-2026-12-15-module-server-lock.md, docs/HANDOFF-2026-12-15-module-security.md |
 | App security | session_017c3W6pKoeSsZRDnjuwgrHA | claude/r6-app-security | |
+| Module kinds help, moving import, scrobble, Genius, cover art and translation into modules | session_017c3W6pi7ajkf2v5whviZLU | claude/r6-modules-move | |
 | Wikipedia module | session_017c3W6qmm8U2Z8dGFkCXqVu | claude/r6-wikipedia-module | |
 | Scrobbling | session_017c3W6rUttuPCV5rPMYs9pp | claude/r6-scrobble | |
 | Pro, plans sheet | session_017c3W6qntqVpeukzR1aK2sP | claude/r6-pro | |

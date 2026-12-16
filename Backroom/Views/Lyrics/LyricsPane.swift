@@ -429,6 +429,12 @@ struct LyricsPane: View {
                     // contrast comes from the accent fill + opacity only.
                     .font(.system(size: Design.Lyrics.lyricsLineFontSize, weight: .bold))
                     .multilineTextAlignment(isBackdrop ? .trailing : .leading)
+                if let romanized = line.romanized, !romanized.isEmpty {
+                    Text(romanized)
+                        .font(.system(size: Design.TextSize.subheadline, weight: .medium))
+                        .foregroundStyle(.white.opacity(isActive ? 0.75 : 0.4))
+                        .multilineTextAlignment(isBackdrop ? .trailing : .leading)
+                }
                 // Auto-translation (QQ `trans`, aligned 1:1): a quiet line
                 // under the lyric, never tappable on its own.
                 if let translation = line.translation, !translation.isEmpty {
@@ -555,10 +561,17 @@ struct LyricsPane: View {
 
     private func annotate(_ sheet: Lyrics, for track: MediaItem) {
         Task {
-            guard let marked = await LyricsService.GeniusMeanings.annotated(sheet, for: track) else { return }
-            guard self.lyrics?.lines.first?.id == sheet.lines.first?.id else { return }
-            TouchLog.log("lyrics sheet marked meanings=\(marked.lines.filter { $0.meaning != nil }.count)")
-            self.lyrics = marked
+            var shown = sheet
+            if let marked = await LyricsService.GeniusMeanings.annotated(shown, for: track) {
+                guard self.lyrics?.lines.first?.id == sheet.lines.first?.id else { return }
+                TouchLog.log("lyrics sheet marked meanings=\(marked.lines.filter { $0.meaning != nil }.count)")
+                shown = marked
+                self.lyrics = marked
+            }
+            guard let worded = await LyricTranslation.annotated(shown, for: track),
+                  self.lyrics?.lines.first?.id == sheet.lines.first?.id else { return }
+            TouchLog.log("lyrics sheet translated=\(worded.lines.filter { $0.translation != nil }.count) romanized=\(worded.lines.filter { $0.romanized != nil }.count)")
+            self.lyrics = worded
         }
     }
 

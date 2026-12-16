@@ -159,13 +159,14 @@ struct LyricWord: Identifiable, Hashable, Sendable, Codable {
 }
 
 struct LyricLine: Identifiable, Hashable, Sendable, Codable {
-    private enum CodingKeys: String, CodingKey { case time, text, words, meaning, translation }
+    private enum CodingKeys: String, CodingKey { case time, text, words, meaning, translation, romanized }
     let id = UUID()
     let time: TimeInterval?
     let text: String
     var words: [LyricWord] = []
     var meaning: String? = nil
     var translation: String? = nil
+    var romanized: String? = nil
 }
 
 struct Lyrics: Hashable, Sendable, Codable {
