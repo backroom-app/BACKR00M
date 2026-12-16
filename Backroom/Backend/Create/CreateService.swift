@@ -256,9 +256,9 @@ final class CreateService: ObservableObject {
 
     private static let usedLinksKept = 50
 
-    func verify(email: String, code: String) async throws {
+    func verify(email: String, code: String, type: String = "email") async throws {
         let token = code.trimmingCharacters(in: .whitespacesAndNewlines)
-        let data = try await call("auth/v1/verify", body: ["type": "email", "email": email, "token": token], auth: false)
+        let data = try await call("auth/v1/verify", body: ["type": type, "email": email, "token": token], auth: false)
         try store(tokenResponse: data, email: email)
         remember(email: email)
     }
@@ -308,10 +308,7 @@ final class CreateService: ObservableObject {
     }
 
     func verifyReset(email: String, code: String) async throws {
-        let token = code.trimmingCharacters(in: .whitespacesAndNewlines)
-        let data = try await call("auth/v1/verify", body: ["type": "recovery", "email": email, "token": token], auth: false)
-        try store(tokenResponse: data, email: email)
-        remember(email: email)
+        try await verify(email: email, code: code, type: "recovery")
         needsNewPassword = true
     }
 

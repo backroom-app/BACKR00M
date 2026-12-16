@@ -25,7 +25,7 @@ need "signing in says who is signed in" "$form" 'Signed in as'
 svc=$(cat $service)
 need "the server's weak-password reasons are read" "$(cat $app/Core/Create/AuthReason.swift)" 'reasons\.contains\("pwned"\)'
 need "sign-up returns whether it signed in or waits for the email" "$svc" 'func signUp\(email: String, password: String\) async throws -> SignUpReply'
-need "a reset code signs in through the recovery verify" "$svc" '"type": "recovery"'
+need "a reset code signs in through the recovery verify" "$svc" 'verify\(email: email, code: code, type: "recovery"\)'
 need "the new password is saved on the account" "$svc" '"auth/v1/user", method: "PUT", body: \["password": password\]'
 need "a reset link back into the app asks for the new password" "$svc" 'if recovery \{ self\.needsNewPassword = true \}'
 need "the new-password sheet opens wherever Create shows" "$(awk '/^struct CreateView: View/,/^}/' $create)" 'needsNewPassword'
