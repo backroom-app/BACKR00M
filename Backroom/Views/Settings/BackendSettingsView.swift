@@ -268,6 +268,10 @@ struct BackendSettingsView: View {
             }
         }
         Section("Privacy") {
+            SettingRow {
+                Toggle("Share Crash Reports", isOn: $mod.shareCrashReports)
+                settingDescription("When Backroom crashes or freezes, sends what went wrong in the app, with no account, name, song or file in it, so it can be fixed.")
+            }
             PageLink {
                 NetworkActivityView()
             } label: {
@@ -580,7 +584,8 @@ enum SettingsSearch {
         "Plans": ["Upgrade", "Restore", "Lifetime", "Monthly", "Yearly", "Free Week", "Manage"],
         "Credentials": ["Last.fm", "Scrobble", "Sign In", "Password", "Spotify", "Client ID"],
         "General": ["Preload", "Download", "Wi-Fi", "Cellular", "Animated Covers", "Lyrics", "Lock Screen", "Accent Color",
-                    "Color", "Speed", "Sleep Timer", "Sessions", "Place", "Location", "Clean", "Explicit", "Appearance"],
+                    "Color", "Speed", "Sleep Timer", "Sessions", "Place", "Location", "Clean", "Explicit", "Appearance",
+                    "Crash Reports", "Privacy", "Network Activity"],
         "Equalizer": ["EQ", "Bass", "Treble", "Preset", "AutoEQ", "Headphones", "AirPods", "Preamp", "Balance", "Parametric", "Graphic"],
         "Modules": ["Sources", "YouTube Music", "Trackers", "Streaming", "Quality"],
         "Social": ["School", "Rankings", "Friend Requests", "Messages", "Favorite Four", "Share What I'm Playing", "Ghost"],

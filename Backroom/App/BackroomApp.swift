@@ -20,6 +20,7 @@ struct BackroomApp: App {
         ScreenLaunch.start()
         #endif
         LibraryMirrors.start()
+        CrashReports.start()
         // Animated covers ask the catalog only through an added web module (Web Catalog's ampGet).
         #if DEBUG
         SGSetCatalogFetch { path, done in

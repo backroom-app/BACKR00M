@@ -15,6 +15,7 @@ This policy says what the app and our online services do with your data. Some fe
 - **Past recaps:** when you are signed in, your saved weekly recaps are copied to your account.
 - **Purchases (when available):** a purchase made in the App Store. Apple sends us the transaction, which we check with Apple and keep with its product, purchase and expiry dates and Apple's transaction IDs. Apple sends us notices about your subscription. Apple receives your account ID with each purchase.
 - **Device checks (when available):** Apple's App Attest sends a signed check that your copy of the app is genuine. We keep a key ID and public key for your device. Pro is limited to five devices, using a hash of your device and a random install ID.
+- **Crash reports:** cleaned reports of crashes and freezes, not linked to you (see below).
 - **Technical data** our hosting providers log, such as IP address and requests.
 
 Your library, play history, playlists, favorites, settings, lyrics and module settings stay on your device, and we don't receive them. Secrets you enter for modules or Last.fm are stored encrypted on your device.
@@ -24,6 +25,8 @@ Your library, play history, playlists, favorites, settings, lyrics and module se
 **Keep a Listening Map** is on unless you turn it off. While music plays with the app open, the app keeps a rough path of where you listened, rounded to about 100 meters, for the map in Stats. It stops when the music stops. Places that can't be real, such as a jump no travel could make, are left out. The path is saved only in the app's files (the History folder), is never sent to us, and is included in your device backups. The map asks for location permission when you open it. Map pictures of the area on screen load from Apple, and the app asks you once before the first load.
 
 **Speed limits** for the map come from OpenStreetMap data. The app downloads them from our road packs (roads.joinbackroom.app) and from OpenStreetMap's public server (overpass-api.de) for squares around where you listened. Downloads happen on Wi-Fi, or for the area on screen when you tap Download Speed Limits Here. Only the square's coordinates are sent, never your path or your speed.
+
+**Crash reports** are on unless you turn them off (Settings › General › Privacy › Share Crash Reports). When the app crashes or freezes, iOS gives it a report the next time it opens, and the app sends a cleaned copy to us (Supabase) so we can fix the problem. The copy keeps only: the app version and build, the iOS version, the device family (for example "iPhone17", not the exact model), the processor type, the kind of crash (exception type, code, signal and name), the reason iOS gives, how long a freeze lasted, and up to 64 stack frames: the position in Backroom's own code, and only the name of any Apple library in the stack. Before it leaves your device, the app removes everything else: your account, email, username and any ID, file and folder paths, song, artist, album and playlist names, web addresses, IP addresses, long codes or tokens, and any quoted or free text, which are replaced with placeholders such as <path>. Reports are sent without signing in and without any device or install ID, so they are not linked to your account or to you, and we can't tell which reports came from the same device. Reports that can't be sent wait on your device for up to 30 days (at most 20). We keep reports for 90 days, then delete them. Turning the switch off stops sending and deletes reports waiting on your device.
 
 **Network Activity** lists, on your device, the servers the app contacted (by domain), how many requests it made and how much it downloaded. The last 200 requests are kept on your device and are not sent anywhere. You can see it in Settings.
 
@@ -55,7 +58,7 @@ To run the Service, keep it secure, handle reports and copyright notices, and me
 
 ## Who else processes it
 
-- **Supabase** (accounts, upload details, reports, notifications and recaps) and **Cloudflare** (audio files).
+- **Supabase** (accounts, upload details, reports, notifications, recaps and crash reports) and **Cloudflare** (audio files).
 - **Apple:** App Store distribution, push notifications, App Attest, purchases and subscription notices (when available), and the place name lookup, only if you allow it.
 - **Map and speed-limit sources** described above: Apple map pictures, roads.joinbackroom.app and overpass-api.de.
 - **Third-party services** that your imports, Last.fm, modules and the artist and lyric features contact, as described above.
@@ -69,12 +72,13 @@ Features you use, and modules you add, may connect your device directly to third
 - **Account and uploads:** as long as your account exists. Deleting your account deletes your uploaded audio, your profile photo and your account record, and reports that name you are removed.
 - **Removed files:** deleted from storage 30 days after they are removed (when available).
 - **Pro device records (when available):** kept for 60 days after we last see the device.
+- **Crash reports:** deleted 90 days after we receive them. We keep only the day a report arrived, not the time.
 - **On your device:** until you delete the item or the app. Some caches can be cleared by iOS when storage runs low.
 - **Apple:** Apple keeps its own records under its policies.
 
 ## Your choices
 
-You can delete your account from the Account menu on the Create tab. That removes your uploads and your account. Inside the app you can turn off Name Sessions by Place, Keep a Listening Map, Look Up Place Names with Apple, Last.fm and, when available, sharing features. You can remove modules in Settings. You can change location and other permissions in your device's settings. For anything else about your data, email support@joinbackroom.app. The app doesn't respond to browser "Do Not Track" signals.
+You can delete your account from the Account menu on the Create tab. That removes your uploads and your account. Inside the app you can turn off Share Crash Reports, Name Sessions by Place, Keep a Listening Map, Look Up Place Names with Apple, Last.fm and, when available, sharing features. You can remove modules in Settings. You can change location and other permissions in your device's settings. For anything else about your data, email support@joinbackroom.app. The app doesn't respond to browser "Do Not Track" signals.
 
 ## EU, EEA and UK users
 

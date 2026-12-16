@@ -55,3 +55,4 @@ version	area	key	plan	text
 1.0	Files and Storage	file-tools	no	Browse your files, manage album artwork, merge split albums, and recover deleted songs.
 1.0	Settings	settings-search	no	Search Settings.
 1.0	Settings	network-activity	no	Network Activity shows which servers the app talked to and how much it sent.
+Unreleased	Settings	crash-reports	no	Share Crash Reports sends anonymous, cleaned reports when the app crashes or freezes, and can be turned off.
