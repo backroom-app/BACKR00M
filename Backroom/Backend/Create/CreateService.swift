@@ -178,6 +178,10 @@ final class CreateService: ObservableObject {
     }
 
     static let callback = "backroom://auth-callback"
+
+    static func isCallback(_ url: URL) -> Bool {
+        url.scheme == "backroom" && url.host == URL(string: callback)?.host
+    }
     @Published var callbackError: Notice?
     @Published private(set) var avatarsAvailable = true
     private var inboxActorsAvailable = true
@@ -192,6 +196,10 @@ final class CreateService: ObservableObject {
 
     private func takeLinkRequest() -> String? {
         defer { KeychainStore.rawDelete(account: key.linkRequest) }
+        return pendingLinkRequest()
+    }
+
+    private func pendingLinkRequest() -> String? {
         guard let raw = KeychainStore.rawRead(account: key.linkRequest) else { return nil }
         let parts = raw.split(separator: "\n", maxSplits: 1).map(String.init)
         guard parts.count == 2, let asked = TimeInterval(parts[0]),
@@ -201,8 +209,7 @@ final class CreateService: ObservableObject {
 
     @discardableResult
     func handleCallback(_ url: URL) -> Task<Void, Never>? {
-        guard url.host == URL(string: Self.callback)?.host, session == nil,
-              let requested = takeLinkRequest() else { return nil }
+        guard Self.isCallback(url), session == nil, pendingLinkRequest() != nil else { return nil }
         var f = URLComponents()
         f.query = url.fragment
         let v = { (k: String) in f.queryItems?.first(where: { $0.name == k })?.value
@@ -211,6 +218,7 @@ final class CreateService: ObservableObject {
             callbackError = Self.brokenLink
             return nil
         }
+        guard let requested = takeLinkRequest() else { return nil }
         guard markLinkUsed(refresh) else { return nil }
         let changes = sessionChanges
         return Task {
