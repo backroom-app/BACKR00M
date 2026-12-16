@@ -201,6 +201,7 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | Finish every item of a multi-item request before reporting | judgment: checklist with every ask, report only when all are done |
 
 The backend's API files and their rules: `docs/API.md`; the code map: `docs/map/INDEX.md`
+Who owns what: `docs/OWNERS.md` (every new chat reads it first; work outside your area goes to the manager with send_message, not into your branch)
 Start here: `docs/mcui-notes/HANDOFF-2026-11-23.md`
 Buttons/favorites/swipe work: `docs/HANDOFF-2026-11-24-night.md`
 

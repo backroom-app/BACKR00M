@@ -16,7 +16,7 @@ From the last 25 Gate runs on GitHub (Dec 16, every one failed) and a local run.
 
 - `scripts/mutations-rows.sh` and its test: rows for `Backroom/Core/Downloads/DownloadHandoff.swift` (file gone) and `hasStreams && !(error is ListenerFacingError)` (text gone from PlainReason.swift).
 - `scripts/tests/listener-facing-error.test.sh`: OfflineCopyHint.swift and SourceBlock.swift name ListenerFacingError outside its list.
-- `scripts/tests/list-box-gap.test.sh`, `scripts/tests/play-failure-toast.test.sh`, `scripts/selection-one-path.sh` (CreateView.swift:180), `scripts/tests/create-see-through-text.test.sh`, `scripts-leave-app-tree-alone` (account-autofill.test.sh points at Backroom/).
+- `scripts/tests/list-box-gap.test.sh`, `scripts/tests/play-failure-toast.test.sh`, `scripts/selection-one-path.sh` (CreateView.swift:180), `scripts/tests/create-see-through-text.test.sh`, `scripts/tests-leave-app-tree-alone.sh` (account-autofill.test.sh points at Backroom/).
 
 ## Machine, not code
 
