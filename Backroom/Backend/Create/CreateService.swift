@@ -6,7 +6,7 @@ import os
 final class CreateService: ObservableObject {
     static let shared = CreateService()
 
-    private let base = URL(string: "https://vijczwrpucywnpjxfoex.supabase.co")!
+    let base = URL(string: "https://vijczwrpucywnpjxfoex.supabase.co")!
     private let apiKey = "sb_publishable_ewKOm3nu2vOjjPqr2zwmZg_lqT7ieyb"
 
     struct Session: Codable {
@@ -657,7 +657,7 @@ final class CreateService: ObservableObject {
 
     private func send(_ req: URLRequest) async throws -> (Data, URLResponse) {
         NetworkActivity.note(req.url, "Backroom account and Social")
-        try await http.data(for: req)
+        return try await http.data(for: req)
     }
 
     private nonisolated static func status(of response: URLResponse) -> Int {

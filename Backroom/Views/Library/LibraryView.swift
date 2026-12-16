@@ -300,10 +300,10 @@ struct LibraryView: View {
                 .sharedBackgroundVisibility(.hidden)
                 LibraryTrailingToolbar(page: libraryPage, chrome: chrome, editing: $pinEdit.editing, open: openTopButton)
             }
-            .navigationDestination(isPresented: $showSettings) { BackendSettingsView() }
-            .navigationDestination(isPresented: $showFavorites) { FavoritesView() }
+            .pageDestination(isPresented: $showSettings) { BackendSettingsView() }
+            .pageDestination(isPresented: $showFavorites) { FavoritesView() }
             .sheet(isPresented: $showLibraryImport) { ImportLibrarySheet() }
-            .navigationDestination(isPresented: $pinEdit.showingHistory) { PinHistoryView() }
+            .pageDestination(isPresented: $pinEdit.showingHistory) { PinHistoryView() }
             .albumDeleteAlerts($albumPendingDeletion)
             #if DEBUG
             .environment(\.socialZoom, zoomGrid)

@@ -556,7 +556,7 @@ private struct CreateDropsView: View {
         .toast($error)
         .fadingTitleBar("Create") { _ in accountMenu }
         .hidesToolbarBackground()
-        .navigationDestination(item: $pushed) { drop in
+        .pageDestination(item: $pushed) { drop in
             dropPage(drop)
         }
         .albumZoomProbe(zoomGrid)

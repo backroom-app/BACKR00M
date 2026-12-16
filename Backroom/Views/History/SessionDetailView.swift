@@ -143,13 +143,13 @@ struct SessionDetailView: View {
         if header.parent != nil || !continuations.isEmpty {
             Section("Related Sessions") {
                 if let parent = ancestry.first {
-                    NavigationLink {
+                    PageLink {
                         SessionDetailView(sessionID: parent.id)
                     } label: {
                         relatedRow(HistoryText.continued(header, parent: parent) ?? "", parent)
                     }
                     if let original = ancestry.last, ancestry.count > 1 {
-                        NavigationLink {
+                        PageLink {
                             SessionDetailView(sessionID: original.id)
                         } label: {
                             relatedRow(HistoryText.originalSession, original)
@@ -160,7 +160,7 @@ struct SessionDetailView: View {
                         .foregroundStyle(.secondary)
                 }
                 ForEach(continuations) { child in
-                    NavigationLink {
+                    PageLink {
                         SessionDetailView(sessionID: child.id)
                     } label: {
                         relatedRow(HistoryText.continuations(continuations.count), child)

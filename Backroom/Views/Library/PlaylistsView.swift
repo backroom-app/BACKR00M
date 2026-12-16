@@ -23,7 +23,7 @@ struct PlaylistsView: View {
                 favoritesTile
                 newPlaylistTile
                 ForEach(state.playlistIDs.compactMap(UUID.init(uuidString:)), id: \.self) { id in
-                    NavigationLink {
+                    PageLink {
                         PlaylistDetailView(playlistID: id)
                     } label: {
                         playlistCell(id)
@@ -71,7 +71,7 @@ struct PlaylistsView: View {
     }
 
     private var favoritesTile: some View {
-        NavigationLink {
+        PageLink {
             FavoritesView()
         } label: {
             tileCell(name: "Favorites", items: state.favoriteSongs)
@@ -144,7 +144,7 @@ struct PlaylistDetailView: View {
                 )
             }
         }
-        .navigationDestination(isPresented: $showHistory) {
+        .pageDestination(isPresented: $showHistory) {
             PlaylistHistoryView(playlistID: playlistID)
         }
     }

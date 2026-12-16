@@ -77,7 +77,7 @@ struct SocialChatPage: View {
                 }
             }
             .padding(.horizontal, TileGrid.inset)
-            .padding(.vertical, Design.Space.l)
+            .padding(.top, Design.Space.l)
         }
         .defaultScrollAnchor(.bottom)
         .tabBarFollowsShownPage(0)
@@ -89,7 +89,7 @@ struct SocialChatPage: View {
             timesDrag = PageSwipeDrag()
             withAnimation(.spring(PageSwipeLanding.settleSpring)) { reveal = 0 }
         })
-        .floatingRowBelowContent { composer }
+        .floatingRowOverContent { composer }
         .task(id: account.socialUserID) { await loadLive() }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

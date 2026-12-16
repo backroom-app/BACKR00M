@@ -522,6 +522,7 @@ enum Design {
         static let barAccessoryUnplacedRoom: CGFloat = 72
         static let pictureGlassRim: CGFloat = 2
         static let pictureGlassRimWide: CGFloat = 3
+        static let pictureGlassRimWhite: CGFloat = 0.4
         static let pictureGlassFadeBand: CGFloat = 6
         static let pictureGlassRimHairline: CGFloat = 0.5
         static let pictureGlassRimFrom: CGFloat = 24

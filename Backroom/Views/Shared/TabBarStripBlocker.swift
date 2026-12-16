@@ -65,6 +65,7 @@ struct TabBarStripBlocker: ViewModifier {
     @MainActor private static func install(on tabs: UITabBarController) {
         let tabBar = tabs.tabBar
         MiniBarFrame.shared.tabBar = tabBar
+        BarCover.shared.tabs = tabs
         guard let parent = tabBar.superview else { return }
         if parent.subviews.contains(where: { $0 is TabBarStripBlockerView }) { return }
         let blocker = TabBarStripBlockerView(frame: parent.bounds)

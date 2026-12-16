@@ -6,7 +6,7 @@ here = os.path.dirname(os.path.abspath(__file__))
 root = sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, '..', 'Backroom')
 SKIP_DIRS = ('MCUI', 'Chroma')
 MENU = re.compile(r'\.contextMenu\s*(\(menuItems:\s*)?\{')
-ITEM = re.compile(r'(?:Button|NavigationLink)\(\s*"((?:Open|Show|Go to|View)\b[^"]*)"[^{]*\{\s*([^{}]+?)\s*\}')
+ITEM = re.compile(r'(?:Button|NavigationLink|PageLink)\(\s*"((?:Open|Show|Go to|View)\b[^"]*)"[^{]*\{\s*([^{}]+?)\s*\}')
 NAMED = re.compile(r'Button\(\s*"((?:Open|Show|Go to|View)\b[^"]*)"[^{)]*?action:\s*([A-Za-z_][A-Za-z0-9_.]*)\s*\)')
 REACH = 60
 

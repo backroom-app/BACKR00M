@@ -145,6 +145,7 @@ scripts/tests/floating-row-one-layout.test.sh
 scripts/tests/swipe-no-chase.test.sh
 scripts/one-bar-accessory.sh
 scripts/tests/one-bar-accessory.test.sh
+scripts/tests/one-pushed-page.test.sh
 scripts/tests/apple-store-lookup.test.sh
 scripts/tests/store-restore.test.sh
 scripts/tests/search-order.test.sh
@@ -362,6 +363,7 @@ scripts/tests/inbox-live.test.sh
 scripts/tests/social-chat-live.test.sh
 scripts/tests/create-actions-one-list.test.sh
 scripts/tests/create-see-through-text.test.sh
+scripts/tests/profile-zoom-from-messages.test.sh
 scripts/tests/social-settings-menus.test.sh
 scripts/tests/social-report.test.sh
 scripts/tests/profile-colors.test.sh
@@ -468,3 +470,4 @@ scripts/tests/debug-choices.test.sh
 scripts/tests/create-sign-up.test.sh
 scripts/tests/equalizer-wiring.test.sh
 scripts/tests/equalizer-screen.test.sh
+scripts/tests/profile-menu.test.sh

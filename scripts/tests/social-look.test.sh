@@ -29,7 +29,7 @@ need Backroom/Views/Album/AlbumArtistsPopover.swift 'PickListPopover\(' "the son
 if grep -rnE 'SocialProfileSheet|socialSheet|SocialSheetCloser' Backroom --include='*.swift'; then
   print -r -- "FAIL profiles, Messages and the school page are pushed full pages, never sheets (owner, Dec 11 round 2)"; fail=1
 fi
-if grep -rn 'NavigationLink' Backroom/Views/Social | grep -v 'SocialSettings.swift'; then
+if grep -rnE 'NavigationLink|PageLink' Backroom/Views/Social | grep -v 'SocialSettings.swift'; then
   print -r -- "FAIL Social pages open through the push (SocialPage / SocialPageHost), so each page can push the next as a full page"; fail=1
 fi
 need Backroom/Views/Social/SocialView.swift 'highPriorityGesture\(TapGesture\(\)\.onEnded \{ push\(\.person\(' "tapping a picture or name pushes that profile"

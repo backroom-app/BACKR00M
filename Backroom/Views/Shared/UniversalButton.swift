@@ -174,6 +174,10 @@ extension View {
         })
     }
 
+    func floatingRowOverContent<Row: View>(@ViewBuilder _ row: () -> Row) -> some View {
+        modifier(FloatingBottomRow(contentEndsAbove: false, row: row))
+    }
+
     func floatingRowBelowContent<Row: View>(@ViewBuilder _ row: () -> Row) -> some View {
         modifier(FloatingBottomRow(contentEndsAbove: true, row: row))
     }

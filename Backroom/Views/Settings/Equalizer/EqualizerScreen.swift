@@ -52,10 +52,10 @@ struct EqualizerScreen: View {
             }
             levelSection
             Section("Presets") {
-                NavigationLink { EqualizerPresetsScreen() } label: {
+                PageLink { EqualizerPresetsScreen() } label: {
                     LabeledContent("Presets", value: eq.state.presetName)
                 }
-                NavigationLink { EqualizerOutputsScreen() } label: {
+                PageLink { EqualizerOutputsScreen() } label: {
                     LabeledContent("Outputs", value: eq.output?.name ?? "")
                 }
             }

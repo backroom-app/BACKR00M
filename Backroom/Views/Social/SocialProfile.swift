@@ -511,9 +511,7 @@ struct SocialProfilePage: View {
                 }
             }
             ToolbarItem(placement: .topBarTrailing) {
-                TopBarMenu(systemName: "ellipsis", label: "More") {
-                    SocialReportMenu(person: profile.person, subject: "profile")
-                }
+                SocialProfileMenu(profile: profile)
             }
         }
         .picturesOpen()

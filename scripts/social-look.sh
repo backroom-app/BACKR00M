@@ -9,7 +9,7 @@ current=$(find "$root" -name '*.swift' -exec awk '
   { s = $0; gsub(/^[ \t]+|[ \t]+$/, "", s) }
   s ~ /^\/\// { next }
   /\.lineLimit\(1\)|\.truncationMode\(/ { print FILENAME "\tname ends in dots\t" s; next }
-  /(^|[^A-Za-z0-9_])(Button|NavigationLink)\([^{]*"(Add Friend|Add|Friends|Friend|Requested|Accept|Message)"/ { print FILENAME "\tfriend state in words\t" s; next }
+  /(^|[^A-Za-z0-9_])(Button|NavigationLink|PageLink)\([^{]*"(Add Friend|Add|Friends|Friend|Requested|Accept|Message)"/ { print FILENAME "\tfriend state in words\t" s; next }
   /sheetHeights\(\[\.large\]\)/ { print FILENAME "\tsheet opens full screen\t" s; next }
   inbg { bgdepth += gsub(/[({]/, "&") - gsub(/[)}]/, "&"); if (/(^|[^A-Za-z0-9_.])(Color)?\.black([^A-Za-z0-9_]|$)/) print FILENAME "\thard-coded black\t" s; if (bgdepth <= 0) inbg = 0; next }
   /\.background[ ({].*\.black([^A-Za-z0-9_]|$)/ { print FILENAME "\thard-coded black\t" s; next }

@@ -1,0 +1,45 @@
+test: scripts/tests/one-pushed-page.test.sh
+time: 2026-12-16T11:58:12Z
+tree: 1e216d271aad0c8be010df78ff672bf8d3825283
+exit: 1
+failure:
+FAIL Views/Shared/PushedPage.swift:0: the shared pushed-page file is missing
+FAIL Views/QueueTab/QueueFileRows.swift:18: a raw NavigationLink pushes a page that keeps the tab bar: use PageLink (Views/Shared/PushedPage.swift), which hides it so the music bar settles into its spot
+FAIL Views/QueueTab/QueueFileRows.swift:26: a raw NavigationLink pushes a page that keeps the tab bar: use PageLink (Views/Shared/PushedPage.swift), which hides it so the music bar settles into its spot
+FAIL Views/QueueTab/QueueFileRows.swift:31: a raw NavigationLink pushes a page that keeps the tab bar: use PageLink (Views/Shared/PushedPage.swift), which hides it so the music bar settles into its spot
+FAIL Views/QueueTab/QueueFileRows.swift:40: a raw NavigationLink pushes a page that keeps the tab bar: use PageLink (Views/Shared/PushedPage.swift), which hides it so the music bar settles into its spot
+FAIL Views/QueueTab/QueueFileRows.swift:44: a raw NavigationLink pushes a page that keeps the tab bar: use PageLink (Views/Shared/PushedPage.swift), which hides it so the music bar settles into its spot
+FAIL Views/QueueTab/DuplicatesView.swift:85: a raw .navigationDestination pushes a page that keeps the tab bar: use .pageDestination (Views/Shared/PushedPage.swift)
+FAIL Views/Trackers/HomeExploreView.swift:61: a raw .navigationDestination pushes a page that keeps the tab bar: use .pageDestination (Views/Shared/PushedPage.swift)
+FAIL Views/Trackers/HomeExploreView.swift:64: a raw .navigationDestination pushes a page that keeps the tab bar: use .pageDestination (Views/Shared/PushedPage.swift)
+FAIL Views/Album/AlbumPageLink.swift:49: a raw NavigationLink pushes a page that keeps the tab bar: use PageLink (Views/Shared/PushedPage.swift), which hides it so the music bar settles into its spot
+FAIL Views/Album/AlbumPageLink.swift:67: a raw .navigationDestination pushes a page that keeps the tab bar: use .pageDestination (Views/Shared/PushedPage.swift)
+FAIL Views/Album/AlbumZoomPush.swift:265: a UIKit push without PushedPage.prepare(host) on the lines before it keeps the tab bar on the pushed page
+FAIL Views/History/SessionDetailView.swift:146: a raw NavigationLink pushes a page that keeps the tab bar: use PageLink (Views/Shared/PushedPage.swift), which hides it so the music bar settles into its spot
+FAIL Views/History/SessionDetailView.swift:152: a raw NavigationLink pushes a page that keeps the tab bar: use PageLink (Views/Shared/PushedPage.swift), which hides it so the music bar settles into its spot
+FAIL Views/History/SessionDetailView.swift:163: a raw NavigationLink pushes a page that keeps the tab bar: use PageLink (Views/Shared/PushedPage.swift), which hides it so the music bar settles into its spot
+FAIL Views/History/PlaylistHistoryView.swift:25: a raw NavigationLink pushes a page that keeps the tab bar: use PageLink (Views/Shared/PushedPage.swift), which hides it so the music bar settles into its spot
+FAIL Views/History/PlaylistHistoryView.swift:48: a raw NavigationLink pushes a page that keeps the tab bar: use PageLink (Views/Shared/PushedPage.swift), which hides it so the music bar settles into its spot
+FAIL Views/History/HistoryMapView.swift:104: only PushedPage decides the tab bar's visibility on a page: a page cannot hide or bring back the tab bar on its own
+FAIL Views/History/HistoryMapView.swift:122: a raw .navigationDestination pushes a page that keeps the tab bar: use .pageDestination (Views/Shared/PushedPage.swift)
+FAIL Views/History/HistorySessionPlays.swift:55: a raw .navigationDestination pushes a page that keeps the tab bar: use .pageDestination (Views/Shared/PushedPage.swift)
+FAIL Views/History/LibraryChangesView.swift:52: a raw NavigationLink pushes a page that keeps the tab bar: use PageLink (Views/Shared/PushedPage.swift), which hides it so the music bar settles into its spot
+FAIL Views/History/LibraryChangesView.swift:70: a raw NavigationLink pushes a page that keeps the tab bar: use PageLink (Views/Shared/PushedPage.swift), which hides it so the music bar settles into its spot
+FAIL Views/History/LibraryChangesView.swift:272: a raw NavigationLink pushes a page that keeps the tab bar: use PageLink (Views/Shared/PushedPage.swift), which hides it so the music bar settles into its spot
+FAIL Views/History/LibraryChangesView.swift:312: a raw .navigationDestination pushes a page that keeps the tab bar: use .pageDestination (Views/Shared/PushedPage.swift)
+FAIL Views/Stats/RadioView.swift:241: a raw .navigationDestination pushes a page that keeps the tab bar: use .pageDestination (Views/Shared/PushedPage.swift)
+FAIL Views/Stats/RadioView.swift:244: a raw .navigationDestination pushes a page that keeps the tab bar: use .pageDestination (Views/Shared/PushedPage.swift)
+FAIL Views/Stats/RadioView.swift:256: a raw .navigationDestination pushes a page that keeps the tab bar: use .pageDestination (Views/Shared/PushedPage.swift)
+FAIL Views/Stats/RadioView.swift:261: a raw .navigationDestination pushes a page that keeps the tab bar: use .pageDestination (Views/Shared/PushedPage.swift)
+FAIL Views/Stats/RadioView.swift:264: a raw .navigationDestination pushes a page that keeps the tab bar: use .pageDestination (Views/Shared/PushedPage.swift)
+FAIL Views/Stats/RadioView.swift:543: a raw NavigationLink pushes a page that keeps the tab bar: use PageLink (Views/Shared/PushedPage.swift), which hides it so the music bar settles into its spot
+FAIL Views/Stats/RadioView.swift:566: a raw NavigationLink pushes a page that keeps the tab bar: use PageLink (Views/Shared/PushedPage.swift), which hides it so the music bar settles into its spot
+FAIL Views/Settings/ModulesView.swift:88: a raw .navigationDestination pushes a page that keeps the tab bar: use .pageDestination (Views/Shared/PushedPage.swift)
+FAIL Views/Settings/BackendSettingsView.swift:53: a raw NavigationLink pushes a page that keeps the tab bar: use PageLink (Views/Shared/PushedPage.swift), which hides it so the music bar settles into its spot
+FAIL Views/Settings/BackendSettingsView.swift:64: a raw NavigationLink pushes a page that keeps the tab bar: use PageLink (Views/Shared/PushedPage.swift), which hides it so the music bar settles into its spot
+FAIL Views/Settings/BackendSettingsView.swift:68: a raw NavigationLink pushes a page that keeps the tab bar: use PageLink (Views/Shared/PushedPage.swift), which hides it so the music bar settles into its spot
+FAIL Views/Settings/BackendSettingsView.swift:69: a raw NavigationLink pushes a page that keeps the tab bar: use PageLink (Views/Shared/PushedPage.swift), which hides it so the music bar settles into its spot
+FAIL Views/Settings/BackendSettingsView.swift:218: a raw NavigationLink pushes a page that keeps the tab bar: use PageLink (Views/Shared/PushedPage.swift), which hides it so the music bar settles into its spot
+FAIL Views/Settings/BackendSettingsView.swift:255: a raw NavigationLink pushes a page that keeps the tab bar: use PageLink (Views/Shared/PushedPage.swift), which hides it so the music bar settles into its spot
+FAIL Views/Settings/UnlockSheet.swift:191: a raw NavigationLink pushes a page that keeps the tab bar: use PageLink (Views/Shared/PushedPage.swift), which hides it so the music bar settles into its spot
+FAIL Views/Settings/DirectoryListingView.swift:25: a raw NavigationLink pushes a page that keeps the tab bar: use PageLink (Views/Shared/PushedPage.swift), which hides it so the music bar settles into its spot

@@ -174,6 +174,20 @@ extension CreateService {
         _ = try await call(try Self.checked(SocialFriends.pairPath(me: me, other: id)), method: "DELETE", body: nil)
     }
 
+    func block(_ id: String) async throws {
+        guard let id = SocialFriends.checkedID(id) else { throw APIError(message: APIError.somethingWentWrong) }
+        _ = try await call("rest/v1/blocks?on_conflict=blocker,blocked", body: ["blocked": id],
+                           extraHeaders: ["Prefer": "resolution=ignore-duplicates"])
+    }
+
+    func unblock(_ id: String) async throws {
+        _ = try await call(try Self.checked(SocialFriends.blockPath(other: id)), method: "DELETE", body: nil)
+    }
+
+    func blockedPeople() async throws -> [BlockedPerson] {
+        try await get("rest/v1/rpc/blocked_people", method: "POST", body: [String: Any]())
+    }
+
     func avatarURL(_ path: String) -> URL? {
         guard SocialFriends.isAvatarPath(path) else { return nil }
         return URL(string: "storage/v1/object/public/avatars/\(path)", relativeTo: base)?.absoluteURL

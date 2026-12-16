@@ -85,7 +85,7 @@ struct ModulesScreen: View {
         .navigationTitle("Modules")
         .navigationBarTitleDisplayMode(.inline)
         .hidesToolbarBackground()
-        .navigationDestination(item: $detail) { ModuleSettingsView(module: $0) }
+        .pageDestination(item: $detail) { ModuleSettingsView(module: $0) }
         .sheet(item: $pending, onDismiss: dropPending) { module in
             ModuleReviewSheet(module: module) { confirm(module) }
         }

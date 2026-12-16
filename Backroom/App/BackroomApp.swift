@@ -227,6 +227,7 @@ struct BackroomApp: App {
                         TourController.shared.start()
                     }) {
                         FirstLaunchView { showOnboarding = false }
+                            .coversBars()
                     }
                     .task {
                         guard !AppDataRegistry.hasManifest else { return }

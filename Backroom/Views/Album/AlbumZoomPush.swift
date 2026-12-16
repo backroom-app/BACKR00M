@@ -197,7 +197,7 @@ final class AlbumZoomGrid {
             follow: { [weak host] moved in host?.follow(moved) },
             release: { [weak host] closes in host?.release(closes: closes) }
         )
-        host.rootView = AnyView(page.tint(nil).environment(\.albumPageCloser, closer))
+        host.rootView = AnyView(page.tint(nil).environment(\.albumPageCloser, closer).coversBars())
         host.onClosed = onClosed
         host.onClosing = onClosing
         let zoom = anchors[id]?.view?.window != nil
@@ -262,6 +262,7 @@ struct AlbumPageNavigator {
         #endif
         AlbumPageRetirement.shared.follow(nav)
         noteAlbumDraw("push start")
+        PushedPage.prepare(host)
         nav.pushViewController(host, animated: true)
         noteAlbumDraw("push returned")
     }

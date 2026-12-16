@@ -12,7 +12,6 @@
 ## Confirmed by owner
 - The target look is Control Center glass laid over the art ("that's how our UI would be, it's just cleaner"), not Chroma's.
 
-## Next
-- The owner tries all six on the phone after the next build and names one.
-- Then make the picked variant GlassRim's body, delete EdgeGlassPick.swift and its Settings entry, update one-picture.sh and its test to the picked look (prove the test red first), and drop the temporary note from CLAUDE.md.
-- Not compiled for iOS yet. Watch the IPA job for SwiftUI `Glass` and `strokeBorder` type errors in EdgeGlassPick.swift.
+## Owner's pick (Dec 16, 227ce56ac)
+- Option 1, clear glass, with "more white on edges and less of an actual reflection". GlassRim is now `.clear.tint(.white.opacity(Design.Shared.pictureGlassRimWhite))` (0.4), masked to the ring that narrows with the picture. The picker, its Settings section, the DEBUG-CHOICES entry and CLAUDE.md's temporary wording are gone.
+- Next: the owner checks the white edge on the phone. If it needs to be whiter or softer, only pictureGlassRimWhite changes.

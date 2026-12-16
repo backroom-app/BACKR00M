@@ -52,7 +52,7 @@ struct HistorySessionPlays<Row: View>: View {
                 .onChange(of: jump.range) { _, range in jumpTo(range, proxy) }
             }
         }
-        .navigationDestination(item: $opened) { SessionDetailView(sessionID: $0) }
+        .pageDestination(item: $opened) { SessionDetailView(sessionID: $0) }
         .task(id: key) {
             let built = await plays.sessions(key)
             guard !Task.isCancelled else { return }

@@ -14,15 +14,12 @@ struct GlassRim: View {
     var side: CGFloat = .infinity
 
     var body: some View {
-        stock
-    }
-
-    @ViewBuilder var stock: some View {
         let width = Picture.rim(side, base: Design.Shared.pictureGlassRim)
         if width > 0 {
-            Color.clear
-                .glassEffect(.clear, in: RoundedRectangle(cornerRadius: corner, style: .continuous))
-                .mask { GlassRimRing(corner: corner, width: width).fill(style: FillStyle(eoFill: true)) }
+            RoundedRectangle(cornerRadius: corner, style: .continuous)
+                .strokeBorder(.white.opacity(Design.Shared.pictureGlassRimWhite), lineWidth: width)
+                .blur(radius: width / 2)
+                .clipShape(RoundedRectangle(cornerRadius: corner, style: .continuous))
                 .allowsHitTesting(false)
         }
     }

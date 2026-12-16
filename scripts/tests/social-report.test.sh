@@ -13,8 +13,8 @@ if [[ ! -f $store ]] || ! grep -q 'SocialReports.adding(' $store || ! grep -q 'S
   fail=1
 fi
 grep -q 'SocialReportMenu(person: note.person' $social/SocialView.swift || { print -r -- "FAIL holding a friend's note offers Report"; fail=1 }
-grep -q 'SocialReportMenu(person: profile.person' $social/SocialProfile.swift || { print -r -- "FAIL a profile's ••• offers Report"; fail=1 }
-if ! grep -q 'reports.hides(\$0.person)' $social/SocialView.swift; then
+grep -q 'SocialReportMenu(person: profile.person' $social/SocialBlocks.swift || { print -r -- "FAIL a profile's ••• offers Report"; fail=1 }
+if ! grep -q '!reports.hides(person)' $social/SocialView.swift; then
   print -r -- "FAIL someone you reported is hidden from your Social (notes and chats)"
   fail=1
 fi
