@@ -111,6 +111,8 @@ struct HistoryMapBar: View {
     let range: DateInterval
     let downloading: (done: Int, of: Int)?
 
+    @State private var knobExpanded = false
+
     private static let spanIcons: [MapSpan: String] = [.month: "calendar", .year: "calendar.badge.clock", .all: "clock"]
 
     var body: some View {
@@ -124,9 +126,18 @@ struct HistoryMapBar: View {
                     .fixedSize()
             }
             GeometryReader { geometry in
-                track(width: geometry.size.width, height: geometry.size.height)
+                VStack(spacing: Design.Space.xs) {
+                    markRow(width: geometry.size.width)
+                    ProgressBarView(progress: Binding(get: { CGFloat(scrub.start) },
+                                                      set: { scrub.drag(.start, to: Double($0)) }),
+                                    expanded: $knobExpanded,
+                                    width: geometry.size.width * Design.Map.barKnobRestShare,
+                                    expandedWidth: geometry.size.width,
+                                    expandedHeight: Design.Map.barKnobSlot)
+                        .accessibilityLabel("Show From")
+                }
             }
-            .frame(height: Design.Map.barHandle)
+            .frame(height: Design.Map.barMarkRow + Design.Space.xs + Design.Map.barKnobSlot)
             HStack {
                 Text(range.start, format: .dateTime.month(.abbreviated).day().year())
                 Spacer()
@@ -166,17 +177,12 @@ struct HistoryMapBar: View {
         }
     }
 
-    private func track(width: CGFloat, height: CGFloat) -> some View {
-        let middle = height / 2
+    private func markRow(width: CGFloat) -> some View {
+        let middle = Design.Map.barMarkRow - Design.Map.barMarkHeight / 2
         return ZStack {
-            Capsule()
-                .fill(.white.opacity(0.2))
-                .frame(width: width, height: Design.Map.barTrackHeight)
-                .position(x: width / 2, y: middle)
             ForEach(Array(marks.enumerated()), id: \.offset) { _, mark in
-                let inside = mark.upperBound >= scrub.start && mark.lowerBound <= scrub.end
                 Capsule()
-                    .fill(.white.opacity(inside ? 1 : 0.35))
+                    .fill(.white.opacity(mark.upperBound >= scrub.start ? 1 : 0.35))
                     .frame(width: max(width * CGFloat(mark.upperBound - mark.lowerBound), Design.Map.barMarkHeight),
                            height: Design.Map.barMarkHeight)
                     .position(x: width * CGFloat((mark.lowerBound + mark.upperBound) / 2), y: middle)
@@ -186,29 +192,11 @@ struct HistoryMapBar: View {
                     Capsule()
                         .fill(Palette.destructive)
                         .frame(width: Design.Map.speedingTickWidth, height: Design.Map.speedingTickHeight)
-                        .position(x: width * CGFloat(min(max(at, 0), 1)), y: middle - Design.Map.barTrackHeight - Design.Map.speedingTickHeight / 2)
+                        .position(x: width * CGFloat(min(max(at, 0), 1)), y: Design.Map.speedingTickHeight / 2)
                 }
             }
-            handle(.start, at: scrub.start, width: width, middle: middle)
-            handle(.end, at: scrub.end, width: width, middle: middle)
         }
-        .coordinateSpace(.named(Self.space))
-    }
-
-    private static let space = "map-bar"
-
-    private func handle(_ which: MapScrub.Handle, at fraction: Double, width: CGFloat, middle: CGFloat) -> some View {
-        Circle()
-            .fill(.white)
-            .frame(width: Design.Map.barHandleGrip, height: Design.Map.barHandleGrip)
-            .frame(width: Design.Map.barHandle, height: Design.Map.barHandle)
-            .contentShape(Rectangle())
-            .position(x: width * CGFloat(fraction), y: middle)
-            .gesture(DragGesture(coordinateSpace: .named(Self.space)).onChanged { drag in
-                guard width > 0 else { return }
-                scrub.drag(which, to: Double(drag.location.x / width))
-            })
-            .accessibilityLabel(which == .start ? "Start" : "End")
+        .frame(width: width, height: Design.Map.barMarkRow)
     }
 }
 

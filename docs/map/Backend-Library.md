@@ -1330,7 +1330,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Activity.Snapshot: `Backend/Support/WorkActivity.swift:22`
 - ActivityFeed: `Backend/Support/WorkActivity.swift:196`
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:16`
-- NetworkActivityView: `Views/History/HistoryMapPieces.swift:295`
+- NetworkActivityView: `Views/History/HistoryMapPieces.swift:283`
 
 ### recentAlbums (2 types)
 

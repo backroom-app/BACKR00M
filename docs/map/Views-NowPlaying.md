@@ -4,7 +4,7 @@ Folder `Backroom/Views/NowPlaying`: 61 files, 111 types, 984 members (not privat
 
 Uses types from: Core-Shared (63), Views-Shared (58), Backend-Playback (26), Core-Comments (13), Core-Models (10), Backend-State (9), Core-NowPlaying (8), Debug (8), Views-Onboarding (8), Backend-Work (7), Backend-Artwork (6), Views-Album (5), Backend-Clean (4), Backend-Search (4), Core-Clean (4), Core-Playback (4), Views-Library (4), Backend-Library (3), Views-MCUIHost (3), Backend-Lyrics (2), Backend-Settings (2), Core-Library (2), Core-SongState (2), Views-Artist (2), App (1), Backend-AudioFiles (1), Backend-Comments (1), Backend-History (1), Backend-Support (1), Views-Lyrics (1), Vitrine (1).
 
-Its types are used from: App (14), Views-MCUIHost (7), Views-Library (6), Debug (4), Views-Lyrics (2), Backend-Playback (1), Views-Album (1), Views-QueueTab (1), Views-Search (1), Views-Shared (1), Views-Social (1), Views-Stats (1).
+Its types are used from: App (14), Views-MCUIHost (7), Views-Library (6), Debug (4), Views-Lyrics (2), Backend-Playback (1), Views-Album (1), Views-History (1), Views-QueueTab (1), Views-Search (1), Views-Shared (1), Views-Social (1), Views-Stats (1).
 
 ## Files
 
@@ -1452,7 +1452,7 @@ Uses: ArtMorphController, ArtworkLoader, ChoreographedBackdrop, Design, Design.S
 
 Declared: `Views/NowPlaying/NowPlayingProgressBars.swift:11`
 
-Used by 1 files: `Views/NowPlaying/NowPlayingView+Volume.swift` 1
+Used by 2 files: `Views/History/HistoryMapPieces.swift` 1, `Views/NowPlaying/NowPlayingView+Volume.swift` 1
 
 Uses: AudioEnvelope, Design, Design.Control, Design.TextSize, Palette, PlaybackBarRow, PlaybackClock, ScrubSnap, SongCommentBubble, SongCommentBubbleLane, SongCommentTail, SongCommentVersionSwipe, SongComments, SongLength, SongLoudness, TrailingSwipeMarker.View, WaveformBars, Work
 
@@ -2491,14 +2491,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - SwipePager: `Views/Shared/SwipePager.swift:22`
 - TransitionFrameCapture: `Views/NowPlaying/TransitionFrameCapture.swift:17`
 
-### end (13 types)
+### end (12 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:76`
 - CleanFade: `Core/Clean/CleanPlan.swift:19`
 - DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:254`
 - HeardWord: `Core/Clean/CleanPlan.swift:6`
 - LyricWord: `Core/Models/MusicModels.swift:157`
-- MapScrub: `Core/History/MapSpan.swift:35`
 - PlaySession: `Core/History/PlaySessions.swift:8`
 - SearchSwipeModel: `Core/Search/SearchSwipeModel.swift:20`
 - SessionPlaceSteps.Wait: `Core/History/SessionPlaceSteps.swift:25`

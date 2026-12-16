@@ -660,8 +660,11 @@ Backroom/Core/History/TrailFilter.swift	if TrailGeo.meters(held, point) <= Self.
 Backroom/Core/History/MapDays.swift	point.at.timeIntervalSince(previous.at) <= breakGap	true	MapDaysTests	map: gaps with no listening are never drawn across
 Backroom/Core/History/MapDays.swift	$0.isCounted && 	true && 	MapDaysTests	map: uncounted plays never color a path
 Backroom/Core/History/MapDays.swift	Dictionary(grouping: shown) { calendar.startOfDay(for: $0.at) }	Dictionary(grouping: shown) { _ in window.start }	MapDaysTests	map: each day is its own path
-Backroom/Core/History/MapSpan.swift	case .start: start = min(wanted, end - Self.smallest)	case .start: start = wanted	MapSpanTests	map: the bar's start never passes its end
 Backroom/Core/History/MapSpan.swift	return DateInterval(start: start, end: now)	return DateInterval(start: start, end: now.addingTimeInterval(1))	MapSpanTests	map: the bar ends right now
+Backroom/Core/History/MapSpan.swift	let from = min(range.start.addingTimeInterval(range.duration * start), latest)	let from = range.start.addingTimeInterval(range.duration * start)	MapKnobTests	map: the knob dragged to now still shows the last day
+Backroom/Core/History/MapSpan.swift	let latest = range.end.addingTimeInterval(-min(Self.shortest, range.duration))	let latest = range.end.addingTimeInterval(-Self.shortest)	MapKnobTests	map: a bar shorter than a day shows whole
+Backroom/Core/History/MapSpan.swift	return DateInterval(start: from, end: range.end)	return DateInterval(start: from, end: range.end.addingTimeInterval(-1))	MapKnobTests	map: the trail runs from the knob up to now
+Backroom/Core/History/MapSpan.swift	start = min(max(fraction.isFinite ? fraction : 0, 0), 1)	start = min(fraction.isFinite ? fraction : 0, 1)	MapKnobTests	map: the knob stops at the bar's left end
 Backroom/Core/History/TrailColor.swift	guard found.chroma >= grayBelow else { return rgb(named) }	guard true else { return rgb(named) }	TrailColorTests	map: a gray cover gets a steady color from its name
 Backroom/Core/History/TrailColor.swift	max(found.saturation, leastSaturation)	found.saturation	TrailColorTests	map: paths are never beige or gray
 Backroom/Core/History/MapBubble.swift	let wide = width >= height	let wide = true	MapBubbleTests	map: a tall path gets its art beside its vertical middle
@@ -675,7 +678,9 @@ Backroom/Core/History/RoadLimits.swift	case "mph": return value * mile	case "mph
 Backroom/Core/History/RoadLimits.swift	guard !digits.isEmpty, let value = Double(digits), value > 0 else { return nil }	guard let value = Double(digits) ?? 1 as Double? else { return nil }	RoadLimitsTests	map: a tag with no number gives no limit
 Backroom/Core/History/RoadLimits.swift	RoadSegment(fromLatitude: a.lat, fromLongitude: a.lon, toLatitude: b.lat, toLongitude: b.lon, limit: limit)	RoadSegment(fromLatitude: a.lat, fromLongitude: a.lon, toLatitude: b.lat, toLongitude: b.lon, limit: 1)	RoadLimitsTests	map: each stretch carries its way's limit
 Backroom/Core/History/RoadLimits.swift	if distance <= Self.near, distance < (best?.distance ?? .infinity) {	if distance <= Self.near, best == nil {	RoadLimitsTests	map: the closer road's limit wins
-Backroom/Core/History/RoadLimits.swift	while longitude <= high.west, tiles.count < mostAtOnce {	while longitude <= high.west {	RoadLimitsTests	map: one download takes at most mostAtOnce tiles
+Backroom/Core/History/RoadLimits.swift	return Array(tiles.sorted { (distance($0), $0.south, $0.west) < (distance($1), $1.south, $1.west) }.prefix(mostAtOnce))	return Array(tiles.prefix(mostAtOnce))	RoadTileOrderTests	map: one download takes the tiles nearest the middle of the screen first
+Backroom/Core/History/RoadLimits.swift	return Array(tiles.sorted { (distance($0), $0.south, $0.west) < (distance($1), $1.south, $1.west) }.prefix(mostAtOnce))	return tiles.sorted { (distance($0), $0.south, $0.west) < (distance($1), $1.south, $1.west) }	RoadLimitsTests	map: one download takes at most mostAtOnce tiles
+Backroom/Core/History/RoadLimits.swift	columns = min(columns, mostAtOnce / rows + 1)	columns = min(columns, mostAtOnce / rows - 1)	RoadLimitsTests	map: a long row of tiles still fills one download
 Backroom/Core/History/Speeding.swift	speed >= limit + margin else { return nil }	speed > limit else { return nil }	SpeedingTests	map: only clearly over the limit is marked
 Backroom/Core/History/Speeding.swift	point.at.timeIntervalSince($0.playedAt) <= songWindow	true	SpeedingTests	map: no song named when nothing started just before
 Backroom/Core/History/Speeding.swift	marks.max { ($0.speed - $0.limit) < ($1.speed - $1.limit) }	marks.max { $0.speed < $1.speed }	SpeedingTests	map: the callout is the mark furthest over its limit

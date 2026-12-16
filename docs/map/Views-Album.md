@@ -1632,7 +1632,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ActionWheel: `Views/Album/AlbumActionRow.swift:229`
 - HistoryMapBubbles: `Views/History/HistoryMapPieces.swift:7`
-- HistoryMapSpeedTicks: `Views/History/HistoryMapPieces.swift:307`
+- HistoryMapSpeedTicks: `Views/History/HistoryMapPieces.swift:295`
 
 ### cancel (10 types)
 
@@ -2020,10 +2020,10 @@ Names declared here that other types declare too. Check whether one of them alre
 ### mark (6 types)
 
 - AlbumDrawClock: `Views/Album/AlbumDrawClock.swift:41`, `Views/Album/AlbumDrawClock.swift:77`
-- HistoryMapSpeedingCallout: `Views/History/HistoryMapPieces.swift:216`
+- HistoryMapSpeedingCallout: `Views/History/HistoryMapPieces.swift:204`
 - HistorySongSection: `Views/History/HistorySongSection.swift:35`
 - LaunchProbe: `App/BackroomApp.swift:377`, `App/BackroomApp.swift:384`
-- SpeedTick: `Views/History/HistoryMapPieces.swift:299`
+- SpeedTick: `Views/History/HistoryMapPieces.swift:287`
 - ToastPlacement: `Views/Shared/Toast.swift:164`, `Views/Shared/Toast.swift:168`
 
 ### marksFavorites (2 types)
@@ -2590,7 +2590,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### ticks (2 types)
 
 - ActionWheel: `Views/Album/AlbumActionRow.swift:234`
-- HistoryMapSpeedTicks: `Views/History/HistoryMapPieces.swift:305`
+- HistoryMapSpeedTicks: `Views/History/HistoryMapPieces.swift:293`
 
 ### to (2 types)
 

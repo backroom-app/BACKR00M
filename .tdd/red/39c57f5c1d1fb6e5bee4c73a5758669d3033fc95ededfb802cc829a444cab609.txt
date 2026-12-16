@@ -1,0 +1,20 @@
+test: Tests/BackroomCoreTests/RoadTileOrderTests.swift
+time: 2026-12-16T07:20:17Z
+tree: c66da45d7b5b439f884e3d8fa4a93da9e325d61c
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-16 07:20:16.682
+Test Suite 'Selected tests' passed at 2026-12-16 07:20:16.684
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite RoadTileOrderTests started.
+◇ Test theTilesInTheMiddleOfTheScreenComeFirst() started.
+✘ Test theTilesInTheMiddleOfTheScreenComeFirst() recorded an issue at RoadTileOrderTests.swift:8:9: Expectation failed: (area.first → RoadTile(south: 26.0, west: -84.5)) == (RoadTile(latitude: 27.95, longitude: -82.25) → RoadTile(south: 27.5, west: -82.5))
+↳ the tile holding the middle of the screen is asked first
+✘ Test theTilesInTheMiddleOfTheScreenComeFirst() recorded an issue at RoadTileOrderTests.swift:13:9: Expectation failed: (farthestAsked → 6.889999999999997) <= (nearestLeft → 0.039999999999999716)
+↳ one download takes the tiles nearest the middle, never the screen's corner
+✘ Test theTilesInTheMiddleOfTheScreenComeFirst() failed after 0.002 seconds with 2 issues.
+✘ Suite RoadTileOrderTests failed after 0.002 seconds with 2 issues.
+✘ Test run with 1 test in 1 suite failed after 0.003 seconds with 2 issues.
