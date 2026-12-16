@@ -27,7 +27,7 @@ Uses: Design, Design.Space
 - `static let paneGap: CGFloat` (Core/NowPlaying/NowPlayingPlacement.swift:4)
 - `static func paneBottom(barRowTop: CGFloat) -> CGFloat` (Core/NowPlaying/NowPlayingPlacement.swift:6)
 - `static let queueArtCenter` (Core/NowPlaying/NowPlayingPlacement.swift:10)
-- `static func queueArtShift(artRest: CGRect) -> CGSize` (Core/NowPlaying/NowPlayingPlacement.swift:13)
+- `static func queueArtShift(artRest: CGRect, headerSlot: CGRect? = nil) -> CGSize` (Core/NowPlaying/NowPlayingPlacement.swift:13)
 
 ### ScrubSnap (struct)
 

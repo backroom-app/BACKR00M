@@ -764,3 +764,5 @@ Backroom/Core/Import/ImportModuleTurn.swift	order.first { !tried.contains($0) &&
 Backroom/Core/Playback/PlainReason.swift	hasStreams && !(error is ListenerFacingError)	hasStreams	PlainReasonTests	a source's own refusal (YouTube's bot check) gets the unrelated saved-streams line again (owner, Dec 16)
 Backroom/Core/Shared/Picture.swift	guard side >= Design.Shared.pictureGlassRimFrom else { return 0 }	guard side >= 0 else { return 0 }	GlassRimSizeTests	owner, Dec 16: tiny art (22 pt chips) gets a glass rim
 Backroom/Core/Shared/Picture.swift	return min(base, side / Design.Shared.pictureGlassRimSidePerPoint)	return base	GlassRimSizeTests	owner, Dec 16: the glass rim on a playlist row thumbnail is as thick as on big art
+Backroom/Core/NowPlaying/NowPlayingPlacement.swift	let target = headerSlot.flatMap { $0.isEmpty ? nil : CGPoint(x: $0.midX, y: $0.midY) } ?? queueArtCenter	let target = queueArtCenter	NpPlacementTests	Now Playing queue: the art lands on the measured header slot
+Backroom/Core/NowPlaying/NowPlayingPlacement.swift	$0.isEmpty ? nil : CGPoint	CGPoint	NpPlacementTests	Now Playing queue: a folded header slot is not a target

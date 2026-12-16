@@ -5,7 +5,7 @@ import AVKit
 import LNPopupUI // .popupTransitionTarget() — popup bar artwork handoff
 
 extension NowPlayingView {
-    var queueArtShift: CGSize { NowPlayingPlacement.queueArtShift(artRest: artRest) }
+    var queueArtShift: CGSize { NowPlayingPlacement.queueArtShift(artRest: artRest, headerSlot: queueArtSlot) }
     var fullBleedActive: Bool {
         tallCoverURL != nil && modSettings.animatedCovers && !isLandscapeNP && videoPlayer == nil
     }

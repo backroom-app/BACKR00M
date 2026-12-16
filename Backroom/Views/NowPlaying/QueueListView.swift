@@ -73,6 +73,7 @@ struct QueueHeaderOverlay: View {
     var showsComments = false
     var onComments: () -> Void = {}
     var onOpenFullHistory: (() -> Void)? = nil
+    var onArtSlot: (CGRect) -> Void = { _ in }
     /// Live playback state for the mode pills (shuffle / repeat / crossfade).
     @ObservedObject private var player = MusicBackend.shared.player
 
@@ -99,6 +100,9 @@ struct QueueHeaderOverlay: View {
             HStack(alignment: .center, spacing: 0) {
                 // art slot: the big artwork animates into this spot
                 Color.clear.frame(width: Design.NowPlaying.queueHeaderArt, height: Design.NowPlaying.queueHeaderArt)
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { slot in
+                        onArtSlot(visible ? slot : slot.offsetBy(dx: 0, dy: -Design.NowPlaying.queueHeaderHiddenDrop))
+                    }
 
                 VStack(alignment: .leading, spacing: Design.NowPlaying.queueHeaderTextGap) {
                     TileLabel(text: song.title, font: .body.weight(.semibold), color: .white)
@@ -160,7 +164,7 @@ struct QueueHeaderOverlay: View {
             // on close they fade back out immediately with everything else
             .opacity(visible ? 1 : 0)
             // slide UP into place (start below, rise to final position)
-            .offset(y: visible ? 0 : 10)
+            .offset(y: visible ? 0 : Design.NowPlaying.queueHeaderHiddenDrop)
             // CHOREOGRAPHY: the compact header fades in at the top right after
             // the original song/artist/2-dot row starts flying up + fading out.
             // Delay 0.12: lands the text ~0.24s, right as the (spring) artwork
