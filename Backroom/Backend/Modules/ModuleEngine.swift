@@ -21,6 +21,7 @@ final class ModuleEngine {
         var hosts: [String] = [] {
             didSet { redirects.hosts.set(hosts) }
         }
+        var media: [String] = []
         let redirects = ModuleRedirects()
         let session: URLSession
 
@@ -352,6 +353,7 @@ final class ModuleEngine {
         module.runtime.prefix = prefix
         module.runtime.settingNamespace = Self.settingNamespace(of: module.info)
         module.runtime.name = module.info.name
+        module.runtime.media = ModulePins.media(for: module.info.sourceURL.absoluteString)
         module.runtime.hosts = ModuleHostConsent.reachable(
             declared: module.info.hosts,
             allowed: FileDefaults.shared.stringArray(forKey: ModuleHostConsent.key(for: module.info.sourceURL.absoluteString)))
@@ -516,6 +518,10 @@ final class ModuleEngine {
         runtimes[moduleID]?.hosts ?? []
     }
 
+    func handBackHosts(_ moduleID: String) -> [String] {
+        reachableHosts(moduleID) + (runtimes[moduleID]?.media ?? [])
+    }
+
     static func unwrapModuleScript(_ script: String) -> String {
         if let range = script.range(of: #"export\s+const\s+\w+\s*=\s*`"#, options: .regularExpression) {
             let afterOpen = script[range.upperBound...]
@@ -592,7 +598,7 @@ final class ModuleEngine {
 
     func searchTracks(moduleID: String, query: String, limit: Int = 25) async throws -> [ModuleTrack] {
         let result = try await call("searchTracks", moduleID: moduleID, args: [query, limit])
-        let hosts = reachableHosts(moduleID)
+        let hosts = handBackHosts(moduleID)
         return Self.rows(result.property("tracks")?.toArray()).compactMap { Self.decodeTrack($0, hosts: hosts) }
     }
 
@@ -601,7 +607,7 @@ final class ModuleEngine {
         let requested = quality(moduleID, object)
         let result = try await call("getTrackStreamUrl", moduleID: moduleID, args: [trackID, requested])
         guard let url = result.text("streamUrl").flatMap(Self.webURL)
-                .flatMap({ ModuleHosts.handsBack($0, hosts: reachableHosts(moduleID)) ? $0 : nil }) else {
+                .flatMap({ ModuleHosts.handsBack($0, hosts: handBackHosts(moduleID)) ? $0 : nil }) else {
             throw ModuleError.noStream("Module returned no usable stream URL.")
         }
         let echoed = result.objectForKeyedSubscript("track")
@@ -624,7 +630,7 @@ final class ModuleEngine {
         let requested = quality(moduleID, object)
         let result = try await call("getTrackDownloadUrl", moduleID: moduleID, args: [trackID, requested])
         for key in ["downloadUrl", "streamUrl"] {
-            if let url = result.text(key).flatMap(Self.webURL), ModuleHosts.handsBack(url, hosts: reachableHosts(moduleID)) {
+            if let url = result.text(key).flatMap(Self.webURL), ModuleHosts.handsBack(url, hosts: handBackHosts(moduleID)) {
                 return url
             }
         }

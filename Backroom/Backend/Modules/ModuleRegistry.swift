@@ -206,6 +206,9 @@ final class ModuleRegistry: ObservableObject {
         guard data.count <= ModuleMoves.longestScript else {
             throw ModuleError.loadFailed("That module file is too big to be a module.")
         }
+        if let problem = ModulePins.problem(url: url.absoluteString, sha256: Hashing.sha256Hex(data)) {
+            throw ModuleError.loadFailed(problem)
+        }
         if let http = response as? HTTPURLResponse, let problem = ModuleMoves.downloadProblem(status: http.statusCode) {
             throw ModuleError.loadFailed(problem)
         }
@@ -373,7 +376,7 @@ final class ModuleRegistry: ObservableObject {
     private func resolveLinks(moduleID: String, _ urls: [String]) async -> LinkAnswer {
         do {
             let resolved = try await engine.callAny(moduleID: moduleID, method: "resolveLinks", args: [urls])
-            let hosts = engine.reachableHosts(moduleID)
+            let hosts = engine.handBackHosts(moduleID)
             return (resolved as? String).flatMap(ModuleEngine.webURL)
                 .flatMap { ModuleHosts.handsBack($0, hosts: hosts) ? $0 : nil }
                 .map(LinkAnswer.found) ?? LinkAnswer.none
