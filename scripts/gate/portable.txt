@@ -267,6 +267,7 @@ scripts/tests/spotify-import-reasons.test.sh
 scripts/tests/import-through-modules.test.sh
 scripts/tests/spotify-sign-in.test.sh
 scripts/tests/tab-bar-follows-page.test.sh
+scripts/tests/stats-shared-controls.test.sh
 scripts/tests/np-fits-screen.test.sh
 scripts/tests/mini-bar-menu.test.sh
 scripts/tests/np-glass-buttons.test.sh
