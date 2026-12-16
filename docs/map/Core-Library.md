@@ -1435,7 +1435,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### pillHeight (2 types)
 
-- Design.Create: `Core/Shared/Design.swift:190`
+- Design.Create: `Core/Shared/Design.swift:191`
 - PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:5`
 
 ### plan (6 types)

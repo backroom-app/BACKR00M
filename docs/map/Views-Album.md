@@ -212,7 +212,7 @@ Uses: ActionPill, ActionWheel, AlbumActionRow, AlbumArtistTarget, AlbumArtistsPo
 - `func shownByID(_ rows: [Song]) -> [String: SongShown]` (Views/Album/AlbumDetailView+Sections.swift:117)
 - `var discBackdrops: [(disc: Int, url: URL)]` (Views/Album/AlbumDetailView+SongList.swift:11)
 - `var songList: some View` (Views/Album/AlbumDetailView+SongList.swift:21)
-- `var fullDivider: some View` (Views/Album/AlbumDetailView+SongList.swift:125)
+- `var fullDivider: some View` (Views/Album/AlbumDetailView+SongList.swift:127)
 - `func subtitleLine(light: Bool) -> some View` (Views/Album/AlbumDetailView+Subtitle.swift:22)
 - `func addAlbumToLibrary()` (Views/Album/AlbumDetailView+Wheel.swift:9)
 - `var hasThirdButton: Bool` (Views/Album/AlbumDetailView+Wheel.swift:19)
@@ -2356,7 +2356,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### rowPitch (2 types)
 
 - AlbumLightLayout: `Views/Album/AlbumLight.swift:9`
-- Design.Album: `Core/Shared/Design.swift:144`
+- Design.Album: `Core/Shared/Design.swift:145`
 
 ### rowsSwipe (3 types)
 
@@ -2367,12 +2367,12 @@ Names declared here that other types declare too. Check whether one of them alre
 ### ruleLeading (2 types)
 
 - AlbumLightLayout: `Views/Album/AlbumLight.swift:7`
-- Design.Album: `Core/Shared/Design.swift:145`
+- Design.Album: `Core/Shared/Design.swift:146`
 
 ### ruleTrailing (2 types)
 
 - AlbumLightLayout: `Views/Album/AlbumLight.swift:8`
-- Design.Album: `Core/Shared/Design.swift:146`
+- Design.Album: `Core/Shared/Design.swift:147`
 
 ### save (10 types)
 

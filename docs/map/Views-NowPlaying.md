@@ -2329,12 +2329,12 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### commentWaveExpandedHeight (2 types)
 
-- Design.NowPlaying: `Core/Shared/Design.swift:307`
+- Design.NowPlaying: `Core/Shared/Design.swift:308`
 - PlaybackBarRow: `Views/NowPlaying/NowPlayingProgressBars.swift:217`
 
 ### commentWaveHeight (2 types)
 
-- Design.NowPlaying: `Core/Shared/Design.swift:308`
+- Design.NowPlaying: `Core/Shared/Design.swift:309`
 - PlaybackBarRow: `Views/NowPlaying/NowPlayingProgressBars.swift:216`
 
 ### comments (2 types)
@@ -2344,7 +2344,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### commentsOpenDrop (2 types)
 
-- Design.NowPlaying: `Core/Shared/Design.swift:306`
+- Design.NowPlaying: `Core/Shared/Design.swift:307`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:125`
 
 ### commit (3 types)
@@ -3456,7 +3456,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### swipeTextGap (2 types)
 
-- Design.NowPlaying: `Core/Shared/Design.swift:375`
+- Design.NowPlaying: `Core/Shared/Design.swift:376`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView+Title.swift:14`
 
 ### tab (4 types)

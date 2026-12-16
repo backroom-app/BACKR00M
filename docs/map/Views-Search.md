@@ -491,7 +491,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### suggestionRowHeight (2 types)
 
-- Design.Search: `Core/Shared/Design.swift:476`
+- Design.Search: `Core/Shared/Design.swift:477`
 - SearchGlassModel: `Views/Search/SearchGlassModel.swift:30`
 
 ### track (18 types)

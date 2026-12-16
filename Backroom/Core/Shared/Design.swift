@@ -63,6 +63,7 @@ enum Design {
     }
 
     enum Album {
+        static let listBottomRoom: CGFloat = 160
         static let actionCircle: CGFloat = 48
         static let actionCircleGlyph: CGFloat = 19
         static let actionPillFont: CGFloat = 17.3
