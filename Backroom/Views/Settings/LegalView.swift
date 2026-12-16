@@ -106,3 +106,14 @@ struct LegalDocView: View {
         })
     }
 }
+
+struct TakedownRequestView: View {
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        LegalDocView(doc: .copyright)
+            .floatingUniversalButton("Email a Takedown Notice") {
+                if let url = TakedownMail.url { openURL(url) }
+            }
+    }
+}

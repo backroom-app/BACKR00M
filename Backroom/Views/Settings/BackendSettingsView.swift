@@ -65,12 +65,14 @@ struct BackendSettingsView: View {
             }
             Section {
                 if shows("Changelog") { PageLink { RoadmapView() } label: { settingsTile("Changelog", icon: "list.bullet.rectangle.fill") } }
-                if shows("Legal") { PageLink { LegalListView() } label: { settingsTile("Legal", icon: "doc.text.fill") } }
                 if shows("Suggest a feature/change"), let url = URL(string: "mailto:support@joinbackroom.app?subject=Feedback") {
                     Link(destination: url) { settingsTile("Suggest a feature/change", icon: "envelope.fill") }
                 }
             } footer: {
-                if query.isEmpty { Text(BuildStamp.text) }
+                VStack(alignment: .leading, spacing: Design.Space.m) {
+                    if shows("Legal") || shows("DMCA Requests") { SettingsLegalLinks() }
+                    if query.isEmpty { Text(BuildStamp.text) }
+                }
             }
         }
         .overlay {
@@ -536,6 +538,18 @@ enum CleanSongs {
     }
 }
 
+struct SettingsLegalLinks: View {
+    var body: some View {
+        HStack(spacing: Design.Space.xl) {
+            PageLink("Legal") { LegalListView() }
+            PageLink("DMCA Requests") { TakedownRequestView() }
+        }
+        .font(.footnote)
+        .linkStyle()
+        .frame(maxWidth: .infinity)
+    }
+}
+
 enum SettingsSearch {
     static let pages: [String: [String]] = [
         "Plans": ["Upgrade", "Restore", "Lifetime", "Monthly", "Yearly", "Free Week", "Manage"],
@@ -548,6 +562,7 @@ enum SettingsSearch {
         "Corners": ["Pictures", "Cards"],
         "Changelog": ["Roadmap", "What's New"],
         "Legal": ["Privacy", "Terms", "Licenses"],
+        "DMCA Requests": ["Copyright", "Takedown", "DMCA"],
         "Suggest a feature/change": ["Feedback", "Support", "Email"],
     ]
 
