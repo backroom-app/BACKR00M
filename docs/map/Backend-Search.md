@@ -431,7 +431,7 @@ Declared: `Backend/Search/SearchProvider.swift:96`; extended: `Views/Artist/Arti
 
 Used by 7 files: `Backend/Search/SearchService.swift` 8, `Debug/LaunchHooks.swift` 1, `Views/Album/AlbumDetailView+Artists.swift` 1, `Views/Artist/OnlineArtistView+Similar.swift` 1, `Views/Artist/OnlineArtistView.swift` 2, `Views/NowPlaying/TrackDestination.swift` 2, `Views/Search/SearchView+Open.swift` 1
 
-Uses: AddressCheck, AlbumEditionKey, AlbumEditions, AlbumTrackList, ArtistLogo, ArtistPageLink, ArtistPageView, ArtistSectionOrder, ArtistSectionStore, ArtistSectionsSheet, ArtistShelf, AudioQuality, CacheMisses, CatalogMerge, Covers, Design.List, FileDefaults, LibraryAlbumIndex, LoadingRingView, MediaItem, ModuleRank, ModuleRegistry, OnlineAlbum, OnlineArtistView, OnlineVideo, ProviderHealth, SearchError, SearchHTTP, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, TrailingSwipeMarker.View, Work
+Uses: AddressCheck, AlbumEditionKey, AlbumEditions, AlbumTrackList, ArtistLogo, ArtistPageLink, ArtistPageView, ArtistSectionOrder, ArtistSectionStore, ArtistSectionsSheet, ArtistShelf, AudioQuality, CacheMisses, CatalogMerge, Covers, Design.List, FileDefaults, LibraryAlbumIndex, MediaItem, ModuleRank, ModuleRegistry, OnlineAlbum, OnlineArtistView, OnlineVideo, ProviderHealth, SearchError, SearchHTTP, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, TrailingSwipeMarker.View, Work
 
 - `let provider: SearchProviderID` (Backend/Search/SearchProvider.swift:97)
 - `let artistID: String` (Backend/Search/SearchProvider.swift:98)
