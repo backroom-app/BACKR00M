@@ -298,7 +298,7 @@ final class CreateService: ObservableObject {
 
     func sendPasswordReset(to email: String) async throws {
         _ = try await call("auth/v1/recover?redirect_to=\(Self.callback)", body: linkBody(["email": email]), auth: false)
-        noteLinkRequested(for: email)
+        noteLinkRequested(for: email, recovery: true)
     }
 
     func verifyReset(email: String, code: String) async throws {
