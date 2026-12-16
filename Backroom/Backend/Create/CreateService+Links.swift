@@ -1,7 +1,7 @@
 import Foundation
 
 extension CreateService {
-    static let pkceLinks = false
+    static let pkceLinks = true
 
     func linkBody(_ body: [String: Any]) -> [String: Any] {
         guard Self.pkceLinks else { return body }

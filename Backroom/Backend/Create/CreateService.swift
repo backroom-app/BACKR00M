@@ -179,8 +179,7 @@ final class CreateService: ObservableObject {
     var isSignedIn: Bool { session != nil }
 
     func sendCode(to email: String, create: Bool = true) async throws {
-        _ = try await call("auth/v1/otp?redirect_to=\(Self.callback)",
-                           body: linkBody(["email": email, "create_user": create]), auth: false)
+        _ = try await call("auth/v1/otp?redirect_to=\(Self.callback)", body: linkBody(["email": email, "create_user": create]), auth: false)
         noteLinkRequested(for: email)
     }
 
@@ -204,7 +203,7 @@ final class CreateService: ObservableObject {
         f.query = url.fragment
         let v = { (k: String) in f.queryItems?.first(where: { $0.name == k })?.value
             ?? URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == k })?.value }
-        if Self.pkceLinks { return exchange(code: v("code"), tokensInLink: v("access_token") != nil, recovery: v("type") == "recovery") }
+        if Self.pkceLinks { return exchange(code: v("code"), tokensInLink: v("access_token") != nil || v("refresh_token") != nil, recovery: v("type") == "recovery") }
         guard let access = v("access_token"), let refresh = v("refresh_token") else {
             callbackError = Self.brokenLink
             return nil
