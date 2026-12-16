@@ -33,12 +33,12 @@ plant() {
   fi
   mv "$probe_root/kept.plant" "$target"
 }
-pane=Backroom/Views/Lyrics/LyricsPane.swift
-plant "no blur on other lines" $pane '.blur(radius: CGFloat(look.blur))' '.blur(radius: 0)'
-plant "no scale on other lines" $pane '.scaleEffect(CGFloat(look.scale), anchor:' '.scaleEffect(1, anchor:'
-plant "no cascade" $pane '.delay(look.delay), value: look)' ', value: look)'
-plant "the old Apple fade back" $pane 'return Text(line.text)' 'return Text(line.text).foregroundColor(.white.opacity(0.42))'
-plant "words lit at their start, no sweep" $pane 'SungWord(fill: LyricLook.fill(start: word.start, end: word.end, now: now))' 'SungWord(fill: word.start <= now ? 1 : 0)'
-plant "no break dots" $pane 'let progress = LyricLook.progress(of: gap, now: lyricNow)' 'let progress = Optional<Double>.none'
-plant "blur kept while scrolling" $pane 'scrolling: userScrolling, reduceMotion: reduceMotion))' 'scrolling: false, reduceMotion: reduceMotion))'
+pane=Views/Lyrics/LyricsPane.swift
+plant "no blur on other lines" Backroom/$pane '.blur(radius: CGFloat(look.blur))' '.blur(radius: 0)'
+plant "no scale on other lines" Backroom/$pane '.scaleEffect(CGFloat(look.scale), anchor:' '.scaleEffect(1, anchor:'
+plant "no cascade" Backroom/$pane '.delay(look.delay), value: look)' ', value: look)'
+plant "the old Apple fade back" Backroom/$pane 'return Text(line.text)' 'return Text(line.text).foregroundColor(.white.opacity(0.42))'
+plant "words lit at their start, no sweep" Backroom/$pane 'SungWord(fill: LyricLook.fill(start: word.start, end: word.end, now: now))' 'SungWord(fill: word.start <= now ? 1 : 0)'
+plant "no break dots" Backroom/$pane 'let progress = LyricLook.progress(of: gap, now: lyricNow)' 'let progress = Optional<Double>.none'
+plant "blur kept while scrolling" Backroom/$pane 'scrolling: userScrolling, reduceMotion: reduceMotion))' 'scrolling: false, reduceMotion: reduceMotion))'
 exit $fail
