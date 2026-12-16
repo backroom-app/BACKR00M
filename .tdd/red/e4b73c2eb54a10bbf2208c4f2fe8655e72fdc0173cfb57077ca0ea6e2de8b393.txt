@@ -1,0 +1,27 @@
+test: scripts/tests/equalizer-screen.test.sh
+time: 2026-12-16T12:50:04Z
+tree: 64db754ee56c82a015034a5de444b552dbbfbb86
+exit: 1
+failure:
+FAIL: /tmp/amr-probe.0o7kgh/Backroom/Views/Settings/Equalizer/EqualizerUnlock.swift holds the locked equalizer's ask (Equalizer.change, .unlockToEdit())
+FAIL: the screens and menus change the EQ through eq.change, which asks for the plans while locked:
+/tmp/amr-probe.0o7kgh/Backroom/Views/Settings/Equalizer/EqualizerMenu.swift:10:            eq.update { $0.on.toggle() }
+/tmp/amr-probe.0o7kgh/Backroom/Views/Settings/Equalizer/EqualizerMenu.swift:15:                eq.update {
+/tmp/amr-probe.0o7kgh/Backroom/Views/Settings/Equalizer/EqualizerPresetsScreen.swift:25:                                    eq.update { $0.delete(preset.id) }
+/tmp/amr-probe.0o7kgh/Backroom/Views/Settings/Equalizer/EqualizerPresetsScreen.swift:28:                            .deleteSwipeAction { eq.update { $0.delete(preset.id) } }
+/tmp/amr-probe.0o7kgh/Backroom/Views/Settings/Equalizer/EqualizerPresetsScreen.swift:54:                if let renaming { eq.update { $0.rename(renaming.id, to: name) } }
+/tmp/amr-probe.0o7kgh/Backroom/Views/Settings/Equalizer/EqualizerPresetsScreen.swift:62:            eq.update { $0.choose(preset.id) }
+/tmp/amr-probe.0o7kgh/Backroom/Views/Settings/Equalizer/EqualizerPresetsScreen.swift:107:                    Toggle("Switch by Output", isOn: Binding(get: { eq.state.followsOutput }, set: { on in eq.update { $0.followsOutput = on } }))
+/tmp/amr-probe.0o7kgh/Backroom/Views/Settings/Equalizer/EqualizerPresetsScreen.swift:117:                        eq.update {
+/tmp/amr-probe.0o7kgh/Backroom/Views/Settings/Equalizer/EqualizerPresetsScreen.swift:134:                            .deleteSwipeAction { eq.update { $0.assign(rule.output, to: nil) } }
+/tmp/amr-probe.0o7kgh/Backroom/Views/Settings/Equalizer/EqualizerScreen.swift:16:                    Toggle("Equalizer", isOn: Binding(get: { eq.state.on }, set: { on in eq.update { $0.on = on } }))
+/tmp/amr-probe.0o7kgh/Backroom/Views/Settings/Equalizer/EqualizerScreen.swift:78:            Button("Save") { eq.update { $0.saveAs(name, id: "user.\(UUID().uuidString)") } }
+/tmp/amr-probe.0o7kgh/Backroom/Views/Settings/Equalizer/EqualizerScreen.swift:125:        eq.update { $0.edit(next) }
+FAIL: every control on the Equalizer page (switch, curve, compare, mode, bands, add band, level, save) carries .unlockToEdit(), found 0
+FAIL: the page redraws when the plan changes (it observes Lantern.Plan.shared)
+FAIL: a band's sliders move on EQSlider's scale, the curve dots' scale
+FAIL: the band has a slider for "Frequency", .frequency with its live value
+FAIL: the band has a slider for "Gain", .gain with its live value
+FAIL: the band has a slider for "Q", .q with its live value
+FAIL: the band rows hand-roll a log scale instead of EQSlider
+FAIL: importing a profile while locked opens the plans

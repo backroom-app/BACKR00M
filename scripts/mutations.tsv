@@ -857,9 +857,35 @@ Backroom/Core/History/NetworkLedger.swift	        return labels.suffix(shortPair
 Backroom/Core/Shared/PKCE.swift	        urlSafe(Data(Hashing.sha256(Data(verifier.utf8))))	        urlSafe(Data(verifier.utf8))	PKCETests	r6: the PKCE challenge is the plain verifier, so a caught link can be exchanged
 Backroom/Core/Library/LibraryEmpty.swift	loaded && albums == 0 && playlists == 0 && favorites == 0	loaded && albums == 0	LibraryEmptyTests	empty Library: a playlist or a favorite alone is not empty
 Backroom/Core/Library/LibraryEmpty.swift	loaded && albums == 0 && playlists == 0 && favorites == 0	albums == 0 && playlists == 0 && favorites == 0	LibraryEmptyTests	empty Library: not shown before the library loaded
+Backroom/Core/Equalizer/Biquad.swift	d = (1 + alpha / a, -2 * c, 1 - alpha / a)	d = (1 + alpha * a, -2 * c, 1 - alpha * a)	EqualizerMathTests	eq: peak denominator uses A instead of 1/A, so a boost is flat
+Backroom/Core/Equalizer/Biquad.swift	let alpha = sin(w) / (2 * band.q)	let alpha = sin(w) / band.q	EqualizerMathTests	eq: bandwidth from Q off by two
+Backroom/Core/Equalizer/Biquad.swift	let frequency = min(band.frequency, sampleRate * EQLimits.nyquistShare)	let frequency = band.frequency	EqualizerMathTests	eq: a band past the Nyquist makes an unstable filter
+Backroom/Core/Equalizer/Biquad.swift	let bottom = 1 + a1 * a1 + a2 * a2 + 2 * (a1 + a1 * a2) * c1 + 2 * a2 * c2	let bottom = 1 + a1 * a1 + a2 * a2 + 2 * (a1 - a1 * a2) * c1 + 2 * a2 * c2	EqualizerMathTests	eq: response curve drawn from the wrong denominator
+Backroom/Core/Equalizer/EQSettings.swift	preamp = settings.autoHeadroom && peak > 0 ? settings.preamp - peak : settings.preamp	preamp = settings.autoHeadroom ? settings.preamp - peak : settings.preamp	EqualizerMathTests	eq: auto headroom raises the level when the curve only cuts
+Backroom/Core/Equalizer/EQChain.swift	return gain * min(1, 1 + side)	return gain * (1 + side)	EqualizerMathTests	eq: balance boosts one side past full level
+Backroom/Core/Equalizer/EQChain.swift	let share = Float(left) / Float(Self.fadeFrames)	let share = Float(0)	EqualizerMathTests	eq: a change jumps at once and clicks
+Backroom/Core/Equalizer/EQChain.swift	guard size > knee else { return x }	guard size > 1 else { return x }	EqualizerMathTests	eq: limiter lets full scale through and clips
+Backroom/Core/Equalizer/EQPresetText.swift	on: lower[switchIndex] == "on").clamped	on: true).clamped	EqualizerPresetTextTests	eq: an OFF filter in a profile is played
+Backroom/Core/Equalizer/EQPresetText.swift	q = spread.squareRoot() / (spread - 1)	q = spread	EqualizerPresetTextTests	eq: BW Oct bandwidth read as Q
+Backroom/Core/Equalizer/EQPresetText.swift	let cut = max(0, bands.count - EQLimits.mostBands)	let cut = 0	EqualizerPresetTextTests	eq: an import dropping filters does not say so
+Backroom/Core/Equalizer/EQPresets.swift	a.uid.isEmpty || b.uid.isEmpty ? a.name == b.name : a.uid == b.uid	a.name == b.name	EqualizerPresetTextTests	eq: removing one output's preset removes another with the same name
+Backroom/Core/Equalizer/EQPresets.swift	if !name.isEmpty, let byName	if false, !name.isEmpty, let byName	EqualizerPresetTextTests	eq: a second pair of the same headphones gets no preset
+Backroom/Core/Equalizer/EQState.swift	if preset(presetID)?.settings != next { presetID = nil }	if false { presetID = nil }	EqualizerStateTests	eq: an edited preset keeps the preset's name
+Backroom/Core/Equalizer/EQState.swift	} else if fromRule {	} else {	EqualizerStateTests	eq: moving to an output with no preset wipes hand edits
+Backroom/Core/Equalizer/EQState.swift	outputRules.removeAll { $0.presetID == id }	outputRules.removeAll { _ in false }	EqualizerStateTests	eq: a deleted preset stays assigned to an output
+Backroom/Core/Equalizer/EQCurveScale.swift	if band.kind.hasGain { next.gain = (gain(y: y) * 10).rounded() / 10 }	next.gain = (gain(y: y) * 10).rounded() / 10	EqualizerCurveScaleTests	eq: dragging a pass filter gives it a gain
+Backroom/Core/Equalizer/EQCurveScale.swift	next.q = (band.q / scale * 100).rounded() / 100	next.q = (band.q * scale * 100).rounded() / 100	EqualizerCurveScaleTests	eq: pinching out narrows the band
+Backroom/Core/Equalizer/EQCurveScale.swift	for (low, high) in zip(marks, marks.dropFirst()) where high - low > best.gap {	for (low, high) in zip(marks, marks.dropFirst()) where high - low < best.gap {	EqualizerCurveScaleTests	eq: a new band lands on top of another
 Backroom/Core/Models/ProfileMenu.swift	return [top, person, [.report]].filter { !$0.isEmpty }	return [top, [.report], person].filter { !$0.isEmpty }	ProfileMenuTests	owner: Report stays last under a divider
 Backroom/Core/Models/ProfileMenu.swift	(friends ? [.removeFriend] : [])	[.removeFriend]	ProfileMenuTests	owner: Remove Friend shows only when you're friends
 Backroom/Core/Models/ProfileMenu.swift	hides(person: person.id, in: list) ? list : [person] + list	[person] + list	ProfileMenuTests	review: blocking twice keeps one Unblock row
 Backroom/Core/Models/ProfileMenu.swift	return blocked.contains { $0.id.lowercased() == key }	return blocked.contains { $0.id == key }	ProfileMenuTests	review: the server's lowercase id must match a blocked person
 Backroom/Core/Shared/SheetFit.swift	if list == nil, fillsRoom { return }	if list == nil, fillsRoom, room < 0 { return }	SheetFitTests	a page that fills its room drops to one height mid-drag, and the sheet cannot go back to half (owner, Dec 16)
 Backroom/Core/Shared/SheetFit.swift	if list == nil, heights == .measuring, own > 0, room > 0, abs(own - room) <= 1 { fillsRoom = true }	if list == nil, heights == .measuring, own > 0, room > 0, abs(own - room) <= 1 { fillsRoom = false }	SheetFitTests	a page that fills its room is never seen as one, so it fits the height it had mid-drag
+Backroom/Core/Equalizer/EQGate.swift	state.on && unlocked	state.on	EqualizerGateTests	owner: a lapsed plan plays the EQ flat (EQ is paid, Dec 16)
+Backroom/Core/Equalizer/EQGate.swift	guard unlocked else { return nil }	guard unlocked || true else { return nil }	EqualizerGateTests	owner: a locked edit opens the plans instead of changing the EQ
+Backroom/Core/Equalizer/EQGate.swift	LanternAsk.allows(debug: debug, unlocked: pass)	pass()	EqualizerGateTests	owner: Debug builds keep the EQ unlocked
+Backroom/Core/Equalizer/EQGate.swift	next.frequency = (EQCurveScale.frequency(x: share) * 10).rounded() / 10	next.frequency = 20 + 19_980 * share	EqualizerGateTests	owner: the frequency slider is a log scale, synced with the curve dots
+Backroom/Core/Equalizer/EQGate.swift	next.q = (EQLimits.lowestQ * pow(EQLimits.highestQ / EQLimits.lowestQ, share) * 100).rounded() / 100	next.q = EQLimits.lowestQ + (EQLimits.highestQ - EQLimits.lowestQ) * share	EqualizerGateTests	eq: the Q slider is a log scale
+Backroom/Core/Equalizer/EQGate.swift	guard band.kind.hasGain else { return band }	guard band.kind.hasGain || true else { return band }	EqualizerGateTests	eq: a filter with no gain ignores the gain slider
+Backroom/Core/Equalizer/EQGate.swift	case .frequency: next.frequency = value * scale	case .frequency: next.frequency = value	EqualizerGateTests	eq: a typed 2.5k reads as 2500 Hz
