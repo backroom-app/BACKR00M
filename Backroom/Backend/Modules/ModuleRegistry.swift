@@ -364,10 +364,20 @@ final class ModuleRegistry: ObservableObject {
 
     var describes: Bool { !catalogModules(with: "description").isEmpty }
 
-    func description(_ query: [String: Any]) async -> WikipediaText? {
-        await firstAnswer(catalogModules(with: "description"), method: "getDescription", args: [query]) {
-            DescriptionSource.moduleText($0 as? [String: Any])
+    func description(_ query: [String: Any]) async throws -> WikipediaText? {
+        warmUp()
+        var failure: (any Error)?
+        for module in catalogModules(with: "description") {
+            do {
+                if let text = DescriptionSource.moduleText(try await reply(from: module, method: "getDescription", args: [query]) as? [String: Any]) {
+                    return text
+                }
+            } catch {
+                failure = error
+            }
         }
+        if let failure { throw failure }
+        return nil
     }
 
     func meanings(_ query: [String: Any]) async -> [[String: Any]] {

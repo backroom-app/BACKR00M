@@ -1,0 +1,8 @@
+test: scripts/tests/description-module-failure.test.sh
+time: 2026-12-16T05:59:02Z
+tree: 71dcc0a749d19f64e23437b20f37ff512d9946c4
+exit: 1
+failure:
+FAIL ModuleRegistry.description gives nil both when the module found no description and when its call failed, so DescriptionLookup saves one timeout as no description for a week
+FAIL ModuleRegistry.description reads modules through firstAnswer, which swallows a failed call as no answer
+FAIL DescriptionLookup does not let a failed description call throw, so the Store saves it as a miss
