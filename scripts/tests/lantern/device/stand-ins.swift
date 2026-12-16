@@ -154,3 +154,15 @@ final class CreateService {
         return try await claimAnswer(jws, nonce)
     }
 }
+
+extension Lantern {
+    @MainActor
+    final class Plan {
+        static let shared = Plan()
+        private(set) var refreshes = 0
+
+        func refresh() async {
+            refreshes += 1
+        }
+    }
+}
