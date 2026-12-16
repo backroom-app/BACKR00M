@@ -36,6 +36,12 @@ Nothing yet.
 - App Store Connect products and the server go-live steps: TODO.md, "Plans sheet".
 
 ## Next
+- The manager merged claude/r6-attest-pro into build-dec14 (2b7b293aa). It adds `Lantern.Plan.shared` (Backend/Support/LanternPlan.swift: `state: PlanState` with level, until, sandbox and source; `active`; `refresh()`), and its `Lantern.buy` now claims and then refreshes Plan. Steps:
+  1. Merge build-dec14 into r6-pro. Expect a conflict in `Lantern+Store.swift`: both sides changed `buy`; keep `buying` (the outcome) and its Plan refresh.
+  2. Have UnlockSheet, the Settings Plans row and `UnlockSheet.show` read `Plan.shared` where they now call `Lantern.allows(.extras)`.
+  3. Keep the "Your plan is active. Backroom unlocks as soon as it reaches its server." state.
+  4. Keep the pass as the only unlock until the owner answers.
+  5. Run lantern-one-path.sh, lantern.test.sh and unlock-sheet.test.sh.
 - After the merge: fix any IPA compile errors in UnlockSheet.swift and Lantern+Shop.swift.
 - Then check on the phone with the StoreKit file:
   - the sheet after a sign-up
