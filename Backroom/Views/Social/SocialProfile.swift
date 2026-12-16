@@ -499,6 +499,7 @@ struct SocialProfilePage: View {
                     }
                     .padding(.horizontal, TileGrid.inset)
                 }
+                SocialGames(profile: profile)
             }
             .padding(.bottom, Design.Space.xxxl)
         }

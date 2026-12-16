@@ -188,6 +188,11 @@ extension CreateService {
         try await get("rest/v1/rpc/blocked_people", method: "POST", body: [String: Any]())
     }
 
+    func compareTaste(_ id: String) async throws -> TasteMatch {
+        guard let id = SocialFriends.checkedID(id) else { throw APIError(message: APIError.somethingWentWrong) }
+        return try await get("rest/v1/rpc/compare_taste", method: "POST", body: ["other": id])
+    }
+
     func avatarURL(_ path: String) -> URL? {
         guard SocialFriends.isAvatarPath(path) else { return nil }
         return URL(string: "storage/v1/object/public/avatars/\(path)", relativeTo: base)?.absoluteURL
