@@ -11,15 +11,61 @@ enum AuthReason: Equatable, Sendable {
     case signupsOff
     case server(Int)
 
+    private struct Body: Decodable {
+        let code: String?
+        let errorCode: String?
+        let words: String?
+
+        enum Keys: String, CodingKey {
+            case code, msg, message, error, error_code, error_description
+        }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: Keys.self)
+            code = try? c.decode(String.self, forKey: .code)
+            errorCode = try? c.decode(String.self, forKey: .error_code)
+            words = [Keys.msg, .message, .error_description, .error].lazy
+                .compactMap { try? c.decode(String.self, forKey: $0) }.first
+        }
+    }
+
     static func of(status: Int, body: Data) -> AuthReason {
-        .server(status)
+        let parsed = try? JSONDecoder().decode(Body.self, from: body)
+        let code = parsed?.errorCode ?? parsed?.code
+        let words = parsed?.words?.lowercased() ?? ""
+        switch code {
+        case "invalid_credentials": return .wrongPassword
+        case "otp_expired": return .codeExpired
+        case "weak_password": return .passwordTooShort(minimum(in: words))
+        case "user_already_exists", "email_exists": return .alreadyRegistered
+        case "email_not_confirmed": return .notConfirmed
+        case "over_request_rate_limit", "over_email_send_rate_limit", "over_sms_send_rate_limit": return .rateLimited
+        case "email_address_invalid", "email_address_not_authorized": return .invalidEmail
+        case "signup_disabled", "email_provider_disabled": return .signupsOff
+        default: break
+        }
+        if status == 429 { return .rateLimited }
+        if words.contains("already registered") { return .alreadyRegistered }
+        if words.contains("password should be at least") { return .passwordTooShort(minimum(in: words)) }
+        if words.contains("email not confirmed") { return .notConfirmed }
+        if words.contains("invalid login credentials") { return .wrongPassword }
+        return .server(status)
+    }
+
+    private static func minimum(in words: String) -> Int {
+        guard let range = words.range(of: #"at least (\d+)"#, options: .regularExpression) else { return PasswordRule.minLength }
+        return Int(words[range].filter(\.isNumber)) ?? PasswordRule.minLength
     }
 }
 
 enum PasswordRule {
-    static let minLength = 0
+    static let minLength = 6
 
-    static func left(_ password: String) -> Int { 0 }
+    static func left(_ password: String) -> Int {
+        max(minLength - password.count, 0)
+    }
 
-    static func isReady(_ password: String) -> Bool { true }
+    static func isReady(_ password: String) -> Bool {
+        left(password) == 0 && !password.allSatisfy(\.isWhitespace)
+    }
 }
