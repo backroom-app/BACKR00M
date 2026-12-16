@@ -81,11 +81,11 @@ final class CreateSignInLinkTests: XCTestCase {
         XCTAssertNil(service.session)
     }
 
-    func testRequestedSignInLinkSignsIn() async {
+    func testRequestedLinkCarryingTokensIsRefused() async {
         service.noteLinkRequested(for: "T@Example.com")
         await service.handleCallback(link)?.value
-        XCTAssertEqual(service.session?.refreshToken, "r")
-        XCTAssertEqual(service.session?.email, "t@example.com")
+        XCTAssertNil(service.session)
+        XCTAssertEqual(service.callbackError?.text, brokenLink)
     }
 
     func testLinkToAnotherAddressIsIgnored() {
