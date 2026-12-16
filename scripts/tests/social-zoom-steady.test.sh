@@ -9,6 +9,6 @@ if ! print -r -- "$host" | grep -q '.steadyBottom(Design.Social.pageBottomRoom)'
   print -r -- "FAIL Social pages (profiles opened with the zoom) lay out like the album page: a fixed bottom room under the bottom edge, never the bottom inset the music bar changes as it settles after the push, so the zoom lands once (owner, Dec 16: the profile expands, then adjusts to full screen)"
   fail=1
 fi
-grep -q 'static let pageBottomRoom: CGFloat = Design.Album.listBottomRoom' Backroom/Core/Shared/Design.swift \
+grep -q 'static let pageBottomRoom: CGFloat = 160' Backroom/Core/Shared/Design.swift && grep -q 'static let listBottomRoom: CGFloat = 160' Backroom/Core/Shared/Design.swift \
   || { print -r -- "FAIL Social's page bottom room is the album list's (Design.Social.pageBottomRoom)"; fail=1 }
 exit $fail

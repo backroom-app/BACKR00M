@@ -584,7 +584,7 @@ enum Design {
         static let noteAvatar: CGFloat = 32
         static let noteHang: CGFloat = 10
         static let noteSide: CGFloat = 84
-        static let pageBottomRoom: CGFloat = Design.Album.listBottomRoom
+        static let pageBottomRoom: CGFloat = 160
         static let podiumBadge: CGFloat = 34
         static let podiumBadgeBorder: CGFloat = 2.5
         static let podiumDrop: CGFloat = 64

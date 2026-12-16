@@ -2,9 +2,8 @@
 cd "${0:A:h}/../.."
 fail=0
 no() { print -r -- "FAIL $1"; fail=1 }
-lib=Backroom/Views/Library/LibraryView.swift
-grep -q 'SharePromptMemory.socialOpened()' $lib || no "opening Social counts toward the Share What I'm Playing prompt (owner, Dec 16: ask the second time Social opens)"
-grep -q 'modifier(SharePromptAlert(' $lib || no "the prompt is the system alert, over the music bar and tab bar"
+grep -q 'SharePromptMemory.socialOpened()' Backroom/Views/Library/LibraryView.swift || no "opening Social counts toward the Share What I'm Playing prompt (owner, Dec 16: ask the second time Social opens)"
+grep -q 'modifier(SharePromptAlert(' Backroom/Views/Library/LibraryView.swift || no "the prompt is the system alert, over the music bar and tab bar"
 mem=$(awk '/^enum SharePromptMemory/,/^}/' Backroom/Views/Social/SocialSettings.swift)
 print -r -- "$mem" | grep -q 'SharePrompt.asks(' || no "whether to ask comes from SharePrompt (Core)"
 print -r -- "$mem" | grep -q 'FileDefaults.shared' || no "the open count and the asked flag live in the settings file, never on the server"
