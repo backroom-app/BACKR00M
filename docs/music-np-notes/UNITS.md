@@ -8,3 +8,10 @@ Next, in order
 1. When all running units land: one integration pass (Opus): name check across files (types defined once, properties used = properties defined), resolve the cross-unit needs listed in each unit's report (WIRING.md), apply WIRING.md.
 2. P2 from UIKitCore's sheet animator + palette reads.
 3. First real compile: IPA job on GitHub Actions; fix its errors.
+
+## Integration notes from wave 2 reports
+- P6: `nowPlaying` is never set (sink 0x1006c804c is an empty `unread_` stub) and `isViewTransitioning` never goes back to false. Calls to other units use `fn_<addr>` names; rename to the owners' names. Expects `ModeData`/`AnimationData` from P29/P30. May clash with P4 on `MusicNPNotificationObserver` / `MusicNPArtworkCachingReference`. Settings go through the source by Apple's numeric keys: map to `FileDefaults`.
+- P24: gesture numbers are not Apple's (Gliss lives in MusicCore). `MusicNPGlissCoordinator` is not wired: the controls VC must call `install(on:)` / `coordinate(_:)`.
+- P26: `MusicNPSliderView` is a stand-in; release seeks only when `timeDidChangeHandler` is nil.
+- P32: needs P33's `MusicNPNowPlayingQueueCell` (`reuseIdentifier`, `configure(with: MediaItem)`), `MusicNPNowPlayingQueueHeaderView`, `MusicNPNowPlayingAutoPlayHeaderView`.
+- P36/P37: P37 must give `MusicNPSyncedLyricsViewController` `init()`, `lyrics: Lyrics?` (Equatable), `isBackgrounded`. P37 needs P38's line layer and text content layer names (in P37's report: lineLayer, targetFrame(forScrollState:), setFocused, startScrolling, progress).
