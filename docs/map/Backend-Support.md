@@ -562,7 +562,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Lantern: `Backend/Support/Lantern.swift:85`
 - SameRecording: `Backend/Albums/AlbumVersions.swift:180`
 
-### count (20 types)
+### count (21 types)
 
 - ActivityItem: `Backend/Support/WorkActivity.swift:36`
 - ActivityRow: `Backend/Support/WorkActivity.swift:207`
@@ -574,6 +574,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LRUCache: `Core/Shared/LRUCache.swift:23`
 - LibraryArtistRow: `Core/Library/LibraryLists.swift:22`
 - LoudnessBars: `Backend/Playback/SongLoudness.swift:4`
+- NoteMorph: `Core/Shared/NoteMorph.swift:11`
 - RevisionHeader: `Core/History/HistoryModels.swift:67`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
 - SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
@@ -1022,11 +1023,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialReport: `Core/Models/SocialReport.swift:22`
 - SongOutbox: `Views/Social/SongShareSheet.swift:244`
 
-### share (5 types)
+### share (6 types)
 
 - BackroomCodeImage: `Views/Social/SocialProfileCode.swift:123`
 - BackroomCodeSheetBody: `Views/Social/SocialProfileCode.swift:101`
 - MapBubble: `Core/History/MapBubble.swift:29`
+- NoteMorph: `Core/Shared/NoteMorph.swift:26`
 - StatsShareBar: `Views/Shared/StatsLook.swift:107`
 - StorageBreakdown.Row: `Backend/Support/StorageBreakdown.swift:30`
 

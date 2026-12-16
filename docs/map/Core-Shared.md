@@ -1,6 +1,6 @@
 # Core-Shared
 
-Folder `Backroom/Core/Shared`: 29 files, 74 types, 766 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Shared`: 30 files, 76 types, 775 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Library (1).
 
@@ -26,6 +26,7 @@ Its types are used from: Views-Album (74), Views-NowPlaying (63), Views-Shared (
 - `Core/Shared/LRUCache.swift`: LRUCache, LRUCache (extension), LRUCache.Eviction, LRUEntry (extension)
 - `Core/Shared/ListeningRow.swift`: ListeningRow
 - `Core/Shared/LoadingRing.swift`: LoadingRing, LoadingRing.Light, LoadingRing.Point, LoadingRing.Pose, LoadingRing.Transform
+- `Core/Shared/NoteMorph.swift`: NoteMorph, NoteMorph.Outline
 - `Core/Shared/Notice.swift`: Notice, Notice.StringInterpolation
 - `Core/Shared/PagerPages.swift`: ListRowIDs, PagerPages
 - `Core/Shared/Picture.swift`: Picture, PictureFit, PictureNest
@@ -1171,7 +1172,7 @@ Used by 1 files: `Views/Social/SocialView.swift` 2
 
 Declared: `Core/Shared/LoadingRing.swift:3`
 
-Used by 1 files: `Views/Shared/LoadingRingView.swift` 4
+Used by 2 files: `Core/Shared/NoteMorph.swift` 1, `Views/Shared/LoadingRingView.swift` 4
 
 - `static let spinPeriod` (Core/Shared/LoadingRing.swift:29)
 - `static let tipPeriod` (Core/Shared/LoadingRing.swift:30)
@@ -1204,7 +1205,7 @@ Uses: LoadingRing.Point, LoadingRing.Pose, LoadingRing.Transform
 
 Declared: `Core/Shared/LoadingRing.swift:10`
 
-Used by 1 files: `Core/History/RoadLimits.swift` 2
+Used by 2 files: `Core/History/RoadLimits.swift` 2, `Core/Shared/NoteMorph.swift` 4
 
 Uses: LoadingRing.Light, LoadingRing.Pose, LoadingRing.Transform
 
@@ -1251,6 +1252,33 @@ Cases: sha1, sha256, sha384, sha512, md5
 - `init?(name: String)` (Core/Shared/Hashing.swift:35)
 - `func digest(_ data: Data) -> Data` (Core/Shared/Hashing.swift:39)
 - `func hmac(_ data: Data, key: Data) -> Data?` (Core/Shared/Hashing.swift:49)
+
+### NoteMorph (enum)
+
+Declared: `Core/Shared/NoteMorph.swift:3`
+
+Used by: no other file.
+
+Uses: LoadingRing, LoadingRing.Point
+
+- `static let count` (Core/Shared/NoteMorph.swift:11)
+- `static let period` (Core/Shared/NoteMorph.swift:12)
+- `static func ring(band: Double) -> Outline` (Core/Shared/NoteMorph.swift:14)
+- `static func wholeNote() -> Outline` (Core/Shared/NoteMorph.swift:18)
+- `static func between(_ from: Outline, _ to: Outline, t: Double) -> Outline` (Core/Shared/NoteMorph.swift:22)
+- `static func share(at time: Double) -> Double` (Core/Shared/NoteMorph.swift:26)
+- `static func outline(at time: Double, band: Double) -> Outline` (Core/Shared/NoteMorph.swift:30)
+
+### NoteMorph.Outline (struct)
+
+Declared: `Core/Shared/NoteMorph.swift:6`
+
+Used by: no other file.
+
+Uses: LoadingRing, LoadingRing.Point
+
+- `let outer: [Point]` (Core/Shared/NoteMorph.swift:7)
+- `let inner: [Point]` (Core/Shared/NoteMorph.swift:8)
 
 ### Notice (struct)
 
@@ -1607,7 +1635,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - GlassRimRing: `Views/Shared/ArtworkView.swift:144`
 - Picture: `Core/Shared/Picture.swift:20`
 
-### count (20 types)
+### count (21 types)
 
 - ActivityItem: `Backend/Support/WorkActivity.swift:36`
 - ActivityRow: `Backend/Support/WorkActivity.swift:207`
@@ -1619,6 +1647,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LRUCache: `Core/Shared/LRUCache.swift:23`
 - LibraryArtistRow: `Core/Library/LibraryLists.swift:22`
 - LoudnessBars: `Backend/Playback/SongLoudness.swift:4`
+- NoteMorph: `Core/Shared/NoteMorph.swift:11`
 - RevisionHeader: `Core/History/HistoryModels.swift:67`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
 - SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
@@ -1869,6 +1898,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - LoadingRing.Light: `Core/Shared/LoadingRing.swift:17`
 - MapBubblePlace: `Core/History/MapBubble.swift:17`
 
+### outline (2 types)
+
+- LoadingRing: `Core/Shared/LoadingRing.swift:82`
+- NoteMorph: `Core/Shared/NoteMorph.swift:30`
+
 ### own (2 types)
 
 - SheetFit.Fitter: `Core/Shared/SheetFit.swift:72`
@@ -1896,6 +1930,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - Shelf: `Backend/Store/Cache.swift:341`
 - Store: `Backend/Store/Cache.swift:102`
 - VersionedMemo: `Core/Library/VersionedMemo.swift:19`
+
+### period (2 types)
+
+- NoteMorph: `Core/Shared/NoteMorph.swift:12`
+- SessionCalendar: `Core/History/ListeningSession.swift:222`
 
 ### picture (5 types)
 
@@ -1956,10 +1995,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:14`
 - Store: `Backend/Store/Cache.swift:143`
 
-### ring (3 types)
+### ring (4 types)
 
 - CleanBook: `Core/Clean/CleanRun.swift:44`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:17`
+- NoteMorph: `Core/Shared/NoteMorph.swift:14`
 - Picture: `Core/Shared/Picture.swift:40`
 
 ### room (5 types)
@@ -1998,6 +2038,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialInboxState: `Views/Social/SocialView.swift:14`
 - SongLoading: `Backend/Playback/StartPlayback.swift:71`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:58`
+
+### share (6 types)
+
+- BackroomCodeImage: `Views/Social/SocialProfileCode.swift:123`
+- BackroomCodeSheetBody: `Views/Social/SocialProfileCode.swift:101`
+- MapBubble: `Core/History/MapBubble.swift:29`
+- NoteMorph: `Core/Shared/NoteMorph.swift:26`
+- StatsShareBar: `Views/Shared/StatsLook.swift:107`
+- StorageBreakdown.Row: `Backend/Support/StorageBreakdown.swift:30`
 
 ### shows (6 types)
 
