@@ -1638,7 +1638,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsDaily: `Backend/History/StatsDaily.swift:22`
 - StatsGraphView: `Views/Stats/StatsGraph.swift:8`
 
-### detail (13 types)
+### detail (14 types)
 
 - ActivityItem: `Core/Support/ActivityItem.swift:34`
 - ActivityRow: `Backend/Support/WorkActivity.swift:158`
@@ -1647,6 +1647,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:9`
 - HistorySongLine: `Views/History/HistorySongSection.swift:5`
 - HistorySongRow: `Views/History/HistoryPieces.swift:6`
+- ModuleError: `Backend/Modules/ModuleEngine.swift:846`
 - OperationText: `Core/History/OperationText.swift:91`
 - PictureCardLook: `Views/Shared/PictureCardLooks.swift:10`
 - SocialSign: `Views/Social/SocialSample.swift:89`
@@ -1679,7 +1680,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - LibraryHomeShelves: `Core/Library/LibraryPinList.swift:105`
 - LibraryState: `Backend/State/LibraryState.swift:240`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:549`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:550`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:13`
 - SocialProfile: `Views/Social/SocialSample.swift:138`
 - SongShown.State: `Core/SongState/SongState.swift:23`
@@ -1776,7 +1777,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### info (4 types)
 
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:21`
-- ModuleEngine.Prepared: `Backend/Modules/ModuleEngine.swift:339`
+- ModuleEngine.Prepared: `Backend/Modules/ModuleEngine.swift:340`
 - ModuleRegistry.PendingModule: `Backend/Modules/ModuleRegistry.swift:60`
 - SocialProfileHeader: `Views/Social/SocialProfile.swift:60`
 
@@ -1797,7 +1798,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:59`
 - LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
 - MapTop: `Core/History/MapDays.swift:9`
-- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:535`
+- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:536`
 - PlayArt.Cover: `Core/History/PlayArt.swift:19`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:120`
@@ -1988,7 +1989,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### people (5 types)
 
 - ChatThreads: `Core/Models/ChatThreads.swift:102`
-- CreateService: `Backend/Create/CreateService.swift:748`
+- CreateService: `Backend/Create/CreateService.swift:787`
 - InboxGroup: `Core/Models/InboxGroups.swift:18`
 - InboxNotices: `Core/Models/InboxNotices.swift:79`
 - SocialFaces: `Views/Social/SocialProfile.swift:646`
@@ -2023,7 +2024,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:118`
 - ListeningSession: `Core/History/ListeningSession.swift:41`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:28`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:976`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:1015`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:14`
 - PlaySession: `Core/History/PlaySessions.swift:6`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:23`
@@ -2074,7 +2075,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### recap (5 types)
 
-- PastRecapRow: `Backend/Create/CreateService.swift:984`
+- PastRecapRow: `Backend/Create/CreateService.swift:1023`
 - PictureCardLook: `Views/Shared/PictureCardLooks.swift:37`
 - SocialRecapCard: `Views/Social/SocialInbox.swift:231`
 - SocialRecapReveal: `Views/Social/SocialRecapReveal.swift:21`
@@ -2083,7 +2084,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### report (6 types)
 
 - CommentsService: `Backend/Comments/CommentsService.swift:106`
-- CreateService: `Backend/Create/CreateService.swift:526`, `Backend/Create/CreateService.swift:530`
+- CreateService: `Backend/Create/CreateService.swift:563`, `Backend/Create/CreateService.swift:567`
 - PlainReason: `Core/Playback/PlainReason.swift:12`
 - SavedFiles: `Backend/SavedData/SavedFile.swift:45`
 - SocialReportStore: `Views/Social/SocialReportStore.swift:19`
@@ -2121,7 +2122,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentNoticeSamples: `Views/Social/CommentNoticeRows.swift:71`
 - LibraryImportFile: `Core/Import/LibraryImportFile.swift:182`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
-- ModuleEngine: `Backend/Modules/ModuleEngine.swift:50`
+- ModuleEngine: `Backend/Modules/ModuleEngine.swift:51`
 - SchoolFinder: `Views/Social/SocialSchoolSearch.swift:7`
 - SchoolSearch: `Core/Models/SchoolSearch.swift:23`
 - SearchService: `Backend/Search/SearchService.swift:28`
@@ -2170,7 +2171,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryFiles: `Backend/State/LibraryFiles.swift:31`
 - LibraryState: `Backend/State/LibraryState.swift:890`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:35`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:437`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:446`
 - MusicBackend: `Backend/Playback/MusicBackend.swift:9`
 - SchoolFinder: `Views/Social/SocialSchoolSearch.swift:20`
 - SearchProvider: `Backend/Search/SearchProvider.swift:156`
@@ -2180,7 +2181,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### send (8 types)
 
 - AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:99`
-- CreateService: `Backend/Create/CreateService.swift:799`
+- CreateService: `Backend/Create/CreateService.swift:838`
 - DropUpload: `Core/Create/DropUpload.swift:5`
 - MessageBar: `Views/Shared/MessageBar.swift:6`
 - SocialChats: `Views/Social/SocialChats.swift:32`
@@ -2210,7 +2211,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### settings (4 types)
 
-- ModuleEngine: `Backend/Modules/ModuleEngine.swift:781`
+- ModuleEngine: `Backend/Modules/ModuleEngine.swift:794`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:42`
 - ModuleOrigin: `Core/Modules/ModuleMoves.swift:88`
 - SocialSettingsSync: `Views/Social/SocialSettings.swift:23`
@@ -2226,7 +2227,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### sharePlay (2 types)
 
-- CreateService: `Backend/Create/CreateService.swift:838`
+- CreateService: `Backend/Create/CreateService.swift:877`
 - SocialListening: `Views/Social/SocialProfile.swift:355`
 
 ### sign (4 types)
@@ -2344,7 +2345,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:29`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:977`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:1016`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:54`
@@ -2369,7 +2370,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:667`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
-- CreateService: `Backend/Create/CreateService.swift:559`
+- CreateService: `Backend/Create/CreateService.swift:596`
 - CreateService.Drop: `Backend/Create/CreateService.swift:22`
 - DeezerProfile: `Core/Import/ImportBatch.swift:64`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:20`
@@ -2377,7 +2378,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel.Snapshot: `Views/Album/LocalAlbumView.swift:17`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:10`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:25`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:433`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:442`
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:274`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
 - SearchService: `Backend/Search/SearchService.swift:366`

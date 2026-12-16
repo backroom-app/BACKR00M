@@ -47,13 +47,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - SavedFile: `Backend/SavedData/SavedFile.swift:70`
 - SealedPlace: `Core/Store/SealedPlace.swift:14`
 
-### folder (8 types)
+### folder (9 types)
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:5`
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:74`
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:19`
 - DatabaseStore: `Backend/Library/DatabaseStore.swift:6`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:5`
+- ModuleLoadMark: `Core/Modules/ModuleLoadMark.swift:6`
 - PreloadStore: `Backend/Playback/PreloadStore.swift:4`
 - ScreenPictures: `Debug/ScreenPictures.swift:7`
 - SealedPlace: `Core/Store/SealedPlace.swift:4`

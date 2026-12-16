@@ -163,10 +163,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - LaunchSwitch: `Views/NowPlaying/NowPlayingHost.swift:7`
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:9`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:45`
-- SoundCloudSession: `Backend/Import/WebSessionImport/SoundCloudSession.swift:57`
-- SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:69`
+- SoundCloudSession: `Backend/Import/WebSessionImport/SoundCloudSession.swift:58`
+- SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:70`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
-- TidalSession: `Backend/Import/WebSessionImport/TidalSession.swift:38`
+- TidalSession: `Backend/Import/WebSessionImport/TidalSession.swift:39`
 - WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:129`
 - Work.Lane: `Backend/Work/Work.swift:56`
 - YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:187`

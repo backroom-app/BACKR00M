@@ -786,7 +786,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayArt.Cover: `Core/History/PlayArt.swift:26`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:50`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:64`
-- TrailStore: `Backend/History/TrailStore.swift:27`
+- TrailStore: `Backend/History/TrailStore.swift:50`
 
 ### albumIDs (2 types)
 
@@ -1047,7 +1047,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:59`
 - LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
 - MapTop: `Core/History/MapDays.swift:9`
-- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:535`
+- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:536`
 - PlayArt.Cover: `Core/History/PlayArt.swift:19`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:120`
@@ -1072,7 +1072,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryStore: `Backend/History/HistoryStore.swift:370`
 - LibraryLedger.Recorded: `Backend/History/LibraryLedger.swift:9`
 - MosaicArtworkView: `Views/Library/PlaylistsView.swift:219`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:546`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:547`
 - PickListPopover: `Views/Shared/ArrowPopover.swift:43`
 - PlaylistState: `Core/History/HistoryModels.swift:9`
 - ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:79`
@@ -1211,14 +1211,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - SwipePager: `Views/Shared/SwipePager.swift:20`
 - TrackDestination: `Views/NowPlaying/TrackDestination.swift:27`
 
-### pin (4 types)
+### pin (5 types)
 
 - LibraryPinnedEntry: `Views/Library/LibraryHome.swift:82`
 - LibraryPins: `Views/Library/LibraryPins.swift:49`
+- ModulePins: `Core/Modules/ModulePins.swift:26`
 - PinManageMenuItems: `Views/Library/LibraryPins.swift:91`
 - PinMenuItem: `Views/Library/LibraryPins.swift:111`
 
-### place (13 types)
+### place (14 types)
 
 - ArtistMenu.From: `Views/Library/LibraryPins.swift:163`
 - HomeScrollFade: `Views/Library/LibraryView.swift:113`
@@ -1233,6 +1234,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SettingsSongRow: `Views/Settings/SettingRow.swift:24`
 - SongShown: `Core/SongState/SongState.swift:42`
 - Toast: `Views/Shared/Toast.swift:63`
+- TrailStore: `Backend/History/TrailStore.swift:7`
 
 ### playlist (7 types)
 
@@ -1280,7 +1282,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryChunks: `Backend/History/HistoryChunks.swift:64`
 - ImageStore: `Backend/Artwork/ImageStore.swift:204`
 - LibraryState: `Backend/State/LibraryStateFiles.swift:17`
-- ModuleEngine: `Backend/Modules/ModuleEngine.swift:486`
+- ModuleEngine: `Backend/Modules/ModuleEngine.swift:489`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:49`
 - OwnCopies: `Backend/Downloads/OwnCopies.swift:26`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:54`
@@ -1351,7 +1353,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricVideoRenderer: `Backend/Artwork/LyricVideoRenderer.swift:8`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:14`
 - MosaicArtworkView: `Views/Library/PlaylistsView.swift:220`
-- NetworkLedger: `Core/History/NetworkLedger.swift:72`
+- NetworkLedger: `Core/History/NetworkLedger.swift:79`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:112`
 - RealFFT: `Backend/Clean/CleanAudio.swift:114`
 - ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:59`

@@ -341,14 +341,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:17`
 - ImportPace: `Core/Import/ImportPace.swift:10`
 
-### clear (6 types)
+### clear (7 types)
 
 - CleanBook: `Core/Clean/CleanRun.swift:84`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:59`
+- ModuleLoadMark: `Core/Modules/ModuleLoadMark.swift:25`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:106`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:82`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:67`
-- TrailStore: `Backend/History/TrailStore.swift:51`
+- TrailStore: `Backend/History/TrailStore.swift:74`
 
 ### collapsed (2 types)
 
@@ -435,7 +436,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### fades (3 types)
 
-- CleanMapRow: `Backend/Create/CreateService.swift:940`
+- CleanMapRow: `Backend/Create/CreateService.swift:979`
 - CleanPlan: `Core/Clean/CleanPlan.swift:31`
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:6`
 
@@ -571,7 +572,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchSwipeModel: `Core/Search/SearchSwipeModel.swift:10`
 - SessionOrigin: `Core/History/ListeningSession.swift:6`
 - StatsGraphView: `Views/Stats/StatsGraph.swift:9`
-- TrackJumpPage: `Views/NowPlaying/TrackDestination.swift:84`
+- TrackJumpPage: `Views/NowPlaying/TrackDestination.swift:85`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:74`
 
 ### length (5 types)
@@ -707,12 +708,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:37`
 - PlaylistHistoryModel: `Core/History/PlaylistHistoryModel.swift:43`
 - RoadPack: `Core/History/RoadPack.swift:11`
-- RoadPacks: `Backend/History/RoadPacks.swift:46`
+- RoadPacks: `Backend/History/RoadPacks.swift:52`
 - ScanDiff.Row: `Core/Library/ScanDiff.swift:6`
 - SongComment: `Views/NowPlaying/SongComments.swift:11`
 - SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:478`
 - StorePolicy: `Backend/Store/Cache.swift:13`
-- TrailStore: `Backend/History/TrailStore.swift:10`
+- TrailStore: `Backend/History/TrailStore.swift:33`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:4`
 
 ### weight (3 types)
@@ -731,7 +732,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### wordCount (3 types)
 
-- CleanMapRow: `Backend/Create/CreateService.swift:941`
+- CleanMapRow: `Backend/Create/CreateService.swift:980`
 - CleanPlan: `Core/Clean/CleanPlan.swift:32`
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:7`
 

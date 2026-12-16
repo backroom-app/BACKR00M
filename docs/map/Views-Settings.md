@@ -416,7 +416,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ExportifyWebView.Catcher: `Views/Settings/ExportifyImportView.swift:271`, `Views/Settings/ExportifyImportView.swift:290`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:318`
 - RangedDownload: `Backend/Playback/RangedDownload.swift:72`
-- RoadPacks: `Backend/History/RoadPacks.swift:90`
+- RoadPacks: `Backend/History/RoadPacks.swift:96`
 - SongShown: `Core/SongState/SongState.swift:43`
 
 ### handle (4 types)
@@ -453,7 +453,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### module (3 types)
 
 - ModuleReviewSheet: `Views/Settings/ModuleReviewSheet.swift:4`
-- NetworkLedger: `Core/History/NetworkLedger.swift:23`
+- NetworkLedger: `Core/History/NetworkLedger.swift:30`
 - SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:88`
 
 ### onFile (2 types)
@@ -477,7 +477,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SettingsSearch: `Views/Settings/BackendSettingsView.swift:529`
 - SongPages: `Views/Shared/SongPages.swift:8`
 
-### place (13 types)
+### place (14 types)
 
 - ArtistMenu.From: `Views/Library/LibraryPins.swift:163`
 - HomeScrollFade: `Views/Library/LibraryView.swift:113`
@@ -492,6 +492,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SettingsSongRow: `Views/Settings/SettingRow.swift:24`
 - SongShown: `Core/SongState/SongState.swift:42`
 - Toast: `Views/Shared/Toast.swift:63`
+- TrailStore: `Backend/History/TrailStore.swift:7`
 
 ### roles (2 types)
 
@@ -503,11 +504,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchView: `Views/Search/SearchView.swift:41`
 - TrimManagerView: `Views/Settings/TrimManagerView.swift:10`
 
-### site (4 types)
+### site (5 types)
 
 - BackroomLink: `Core/Create/BackroomLink.swift:4`
 - ExportifyImportSheet: `Views/Settings/ExportifyImportView.swift:5`
 - ExportifyWebView: `Views/Settings/ExportifyImportView.swift:190`
+- NetworkLedger: `Core/History/NetworkLedger.swift:23`
 - WebViewHandle: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:6`
 
 ### subtitle (18 types)

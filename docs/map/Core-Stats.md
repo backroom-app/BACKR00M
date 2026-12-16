@@ -297,7 +297,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### adding (3 types)
 
-- NetworkLedger: `Core/History/NetworkLedger.swift:31`
+- NetworkLedger: `Core/History/NetworkLedger.swift:38`
 - PastRecaps: `Core/Stats/WeeklyRecapNotice.swift:33`
 - SocialReports: `Core/Models/SocialReport.swift:50`
 
@@ -384,7 +384,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsDaily: `Backend/History/StatsDaily.swift:22`
 - StatsGraphView: `Views/Stats/StatsGraph.swift:8`
 
-### detail (13 types)
+### detail (14 types)
 
 - ActivityItem: `Core/Support/ActivityItem.swift:34`
 - ActivityRow: `Backend/Support/WorkActivity.swift:158`
@@ -393,6 +393,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:9`
 - HistorySongLine: `Views/History/HistorySongSection.swift:5`
 - HistorySongRow: `Views/History/HistoryPieces.swift:6`
+- ModuleError: `Backend/Modules/ModuleEngine.swift:846`
 - OperationText: `Core/History/OperationText.swift:91`
 - PictureCardLook: `Views/Shared/PictureCardLooks.swift:10`
 - SocialSign: `Views/Social/SocialSample.swift:89`
@@ -442,7 +443,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:59`
 - LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
 - MapTop: `Core/History/MapDays.swift:9`
-- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:535`
+- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:536`
 - PlayArt.Cover: `Core/History/PlayArt.swift:19`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:120`
@@ -524,7 +525,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:118`
 - ListeningSession: `Core/History/ListeningSession.swift:41`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:28`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:976`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:1015`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:14`
 - PlaySession: `Core/History/PlaySessions.swift:6`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:23`
@@ -540,7 +541,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### prefix (2 types)
 
-- ModuleHostConsent: `Core/Modules/ModuleHosts.swift:98`
+- ModuleHostConsent: `Core/Modules/ModuleHosts.swift:102`
 - WeeklyRecapNotice: `Core/Stats/WeeklyRecapNotice.swift:4`
 
 ### range (3 types)
@@ -597,7 +598,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:29`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:977`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:1016`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:54`
@@ -628,7 +629,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScrobbleItem: `Core/Models/MusicModels.swift:182`
 - SearchView.LyricHit: `Views/Search/SearchView+Lyrics.swift:7`
 - SongStats: `Core/Stats/PlayStats.swift:62`
-- TrackJumpPage: `Views/NowPlaying/TrackDestination.swift:83`
+- TrackJumpPage: `Views/NowPlaying/TrackDestination.swift:84`
 - VitrineNowPlayingHost: `Vitrine/VitrineNowPlayingAdapter.swift:74`
 
 ### trackCount (4 types)
@@ -643,7 +644,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:667`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
-- CreateService: `Backend/Create/CreateService.swift:559`
+- CreateService: `Backend/Create/CreateService.swift:596`
 - CreateService.Drop: `Backend/Create/CreateService.swift:22`
 - DeezerProfile: `Core/Import/ImportBatch.swift:64`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:20`
@@ -651,7 +652,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel.Snapshot: `Views/Album/LocalAlbumView.swift:17`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:10`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:25`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:433`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:442`
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:274`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
 - SearchService: `Backend/Search/SearchService.swift:366`

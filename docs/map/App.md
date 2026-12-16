@@ -110,10 +110,11 @@ Uses: AMRFileListDump, AlbumFactsStore, AppDataRegistry, AppRouter, AppTips, App
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### commit (3 types)
+### commit (4 types)
 
 - BuildStamp: `App/BuildStamp.swift:4`
 - HistoryStore: `Backend/History/HistoryStore.swift:546`
+- ModulePins.Pin: `Core/Modules/ModulePins.swift:6`
 - ProgressBarView: `Views/NowPlaying/NowPlayingProgressBars.swift:20`
 
 ### install (8 types)
@@ -125,14 +126,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - MiniBarLoading: `Views/NowPlaying/PopupBar.swift:68`
 - MiniBarMenu: `Views/NowPlaying/PlaybackMenuContent.swift:270`
 - MiniBarSlide: `Views/NowPlaying/PopupBar.swift:86`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:231`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:238`
 
-### mark (6 types)
+### mark (7 types)
 
 - AlbumDrawClock: `Views/Album/AlbumDrawClock.swift:41`, `Views/Album/AlbumDrawClock.swift:77`
 - HistoryMapSpeedingCallout: `Views/History/HistoryMapPieces.swift:204`
 - HistorySongSection: `Views/History/HistorySongSection.swift:35`
 - LaunchProbe: `App/BackroomApp.swift:377`, `App/BackroomApp.swift:384`
+- ModuleLoadMark: `Core/Modules/ModuleLoadMark.swift:19`
 - SpeedTick: `Views/History/HistoryMapPieces.swift:287`
 - ToastPlacement: `Views/Shared/Toast.swift:164`, `Views/Shared/Toast.swift:168`
 

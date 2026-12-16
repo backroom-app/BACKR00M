@@ -609,7 +609,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - LibraryHomeShelves: `Core/Library/LibraryPinList.swift:105`
 - LibraryState: `Backend/State/LibraryState.swift:240`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:549`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:550`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:13`
 - SocialProfile: `Views/Social/SocialSample.swift:138`
 - SongShown.State: `Core/SongState/SongState.swift:23`
@@ -621,7 +621,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - NetworkVisit: `Core/History/NetworkLedger.swift:4`
 - NowPlayingHostMount: `Views/NowPlaying/NowPlayingHost.swift:41`
 - RoadPack: `Core/History/RoadPack.swift:10`
-- RoadPacks: `Backend/History/RoadPacks.swift:30`
+- RoadPacks: `Backend/History/RoadPacks.swift:36`
 - SoundCloudLibrary: `Core/Import/WebSession/SoundCloudLibrary.swift:28`
 - SpotifyLibrary: `Core/Import/WebSession/SpotifyLibrary.swift:15`
 - TidalLibrary: `Core/Import/WebSession/TidalLibrary.swift:15`
@@ -641,7 +641,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryStore: `Backend/History/HistoryStore.swift:370`
 - LibraryLedger.Recorded: `Backend/History/LibraryLedger.swift:9`
 - MosaicArtworkView: `Views/Library/PlaylistsView.swift:219`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:546`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:547`
 - PickListPopover: `Views/Shared/ArrowPopover.swift:43`
 - PlaylistState: `Core/History/HistoryModels.swift:9`
 - ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:79`
@@ -697,7 +697,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentNotice: `Core/Comments/CommentNotice.swift:36`
 - CommentNoticeText: `Core/Comments/CommentNotice.swift:48`
 - ImportPace: `Core/Import/ImportPace.swift:88`
-- NetworkLedger: `Core/History/NetworkLedger.swift:51`
+- NetworkLedger: `Core/History/NetworkLedger.swift:58`
 - PlaylistHistoryModel.VersionLine: `Core/History/PlaylistHistoryModel.swift:6`
 - SearchView.LyricHit: `Views/Search/SearchView+Lyrics.swift:8`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:140`
@@ -740,13 +740,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - TourController: `Views/Onboarding/Tour.swift:135`
 - YouTubeMusicLibrary.Page: `Core/Import/WebSession/YouTubeMusicLibrary.swift:11`
 
-### note (8 types)
+### note (9 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:88`
 - ArtworkDiary: `Backend/Artwork/ArtworkCache.swift:111`
 - DescriptionSource: `Core/Search/DescriptionSource.swift:23`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:60`
 - HistorySongSection: `Views/History/HistorySongSection.swift:36`
+- NetworkActivity: `Backend/History/RoadPacks.swift:16`
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:57`
 - TransitionFrameCapture: `Views/NowPlaying/TransitionFrameCapture.swift:93`
 - WebImportSite: `Core/Import/LibraryImportFile.swift:47`
@@ -861,7 +862,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### refused (2 types)
 
 - ImportPace: `Core/Import/ImportPace.swift:44`
-- NetworkLedger: `Core/History/NetworkLedger.swift:27`
+- NetworkLedger: `Core/History/NetworkLedger.swift:34`
 
 ### reset (2 types)
 
@@ -885,7 +886,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentNoticeSamples: `Views/Social/CommentNoticeRows.swift:71`
 - LibraryImportFile: `Core/Import/LibraryImportFile.swift:182`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
-- ModuleEngine: `Backend/Modules/ModuleEngine.swift:50`
+- ModuleEngine: `Backend/Modules/ModuleEngine.swift:51`
 - SchoolFinder: `Views/Social/SocialSchoolSearch.swift:7`
 - SchoolSearch: `Core/Models/SchoolSearch.swift:23`
 - SearchService: `Backend/Search/SearchService.swift:28`
@@ -972,7 +973,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActivityScan: `Backend/Support/WorkActivity.swift:9`
 - LibraryImport: `Core/Library/LibraryArchive.swift:35`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:12`
-- NetworkLedger: `Core/History/NetworkLedger.swift:68`
+- NetworkLedger: `Core/History/NetworkLedger.swift:75`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:34`
 - TidalLibrary.Page: `Core/Import/WebSession/TidalLibrary.swift:11`
 
@@ -981,7 +982,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:667`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
-- CreateService: `Backend/Create/CreateService.swift:559`
+- CreateService: `Backend/Create/CreateService.swift:596`
 - CreateService.Drop: `Backend/Create/CreateService.swift:22`
 - DeezerProfile: `Core/Import/ImportBatch.swift:64`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:20`
@@ -989,7 +990,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel.Snapshot: `Views/Album/LocalAlbumView.swift:17`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:10`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:25`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:433`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:442`
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:274`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
 - SearchService: `Backend/Search/SearchService.swift:366`

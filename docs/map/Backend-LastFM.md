@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/LastFM`: 3 files, 8 types, 41 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Models (3), Backend-Support (2), Core-Shared (2), Backend-SavedData (1), Core-Playback (1).
+Uses types from: Core-Models (3), Backend-Support (2), Core-Shared (2), Backend-History (1), Backend-SavedData (1), Core-Playback (1).
 
 Its types are used from: Backend-Playback (2), Views-Settings (2), Views-Stats (1).
 
@@ -16,22 +16,22 @@ Its types are used from: Backend-Playback (2), Views-Settings (2), Views-Stats (
 
 ### FMResponse (struct)
 
-Declared: `Backend/LastFM/LastFMClient.swift:177`
+Declared: `Backend/LastFM/LastFMClient.swift:178`
 
 Used by: no other file.
 
-Uses: Hashing, KeychainStore, LastFMClient, LastFMClient.LastFMError, LastFMClient.ScrobbleReceipt, LastFMSettings, ScrobbleItem, SongLength
+Uses: Hashing, KeychainStore, LastFMClient, LastFMClient.LastFMError, LastFMClient.ScrobbleReceipt, LastFMSettings, NetworkActivity, ScrobbleItem, SongLength
 
-- `let status: String` (Backend/LastFM/LastFMClient.swift:178)
-- `let sawEnvelope: Bool` (Backend/LastFM/LastFMClient.swift:179)
-- `let errorCode: Int?` (Backend/LastFM/LastFMClient.swift:180)
-- `let errorMessage: String?` (Backend/LastFM/LastFMClient.swift:181)
-- `let sessionName: String?` (Backend/LastFM/LastFMClient.swift:182)
-- `let sessionKey: String?` (Backend/LastFM/LastFMClient.swift:183)
-- `let accepted: Int?` (Backend/LastFM/LastFMClient.swift:184)
-- `let ignored: Int?` (Backend/LastFM/LastFMClient.swift:185)
-- `init(data: Data)` (Backend/LastFM/LastFMClient.swift:187)
-- `var error: LastFMClient.LastFMError?` (Backend/LastFM/LastFMClient.swift:199)
+- `let status: String` (Backend/LastFM/LastFMClient.swift:179)
+- `let sawEnvelope: Bool` (Backend/LastFM/LastFMClient.swift:180)
+- `let errorCode: Int?` (Backend/LastFM/LastFMClient.swift:181)
+- `let errorMessage: String?` (Backend/LastFM/LastFMClient.swift:182)
+- `let sessionName: String?` (Backend/LastFM/LastFMClient.swift:183)
+- `let sessionKey: String?` (Backend/LastFM/LastFMClient.swift:184)
+- `let accepted: Int?` (Backend/LastFM/LastFMClient.swift:185)
+- `let ignored: Int?` (Backend/LastFM/LastFMClient.swift:186)
+- `init(data: Data)` (Backend/LastFM/LastFMClient.swift:188)
+- `var error: LastFMClient.LastFMError?` (Backend/LastFM/LastFMClient.swift:200)
 
 ### LastFMClient (actor)
 
@@ -39,7 +39,7 @@ Declared: `Backend/LastFM/LastFMClient.swift:3`
 
 Used by 3 files: `Backend/LastFM/ScrobbleService.swift` 9, `Views/Settings/BackendSettingsView.swift` 2, `Views/Stats/RadioView.swift` 1
 
-Uses: FMResponse, Hashing, KeychainStore, LastFMSettings, ScrobbleItem, SongLength
+Uses: FMResponse, Hashing, KeychainStore, LastFMSettings, NetworkActivity, ScrobbleItem, SongLength
 
 - `static let endpoint` (Backend/LastFM/LastFMClient.swift:4)
 - `nonisolated static func storedAPIKey() -> String?` (Backend/LastFM/LastFMClient.swift:39)
@@ -49,8 +49,8 @@ Uses: FMResponse, Hashing, KeychainStore, LastFMSettings, ScrobbleItem, SongLeng
 - `func signOut()` (Backend/LastFM/LastFMClient.swift:79)
 - `func updateNowPlaying(_ item: ScrobbleItem) async throws` (Backend/LastFM/LastFMClient.swift:85)
 - `func scrobble(_ items: [ScrobbleItem]) async throws -> ScrobbleReceipt` (Backend/LastFM/LastFMClient.swift:97)
-- `nonisolated static func signature(for params: [String: String], secret: String) -> String` (Backend/LastFM/LastFMClient.swift:156)
-- `static func urlEncodedBody(for params: [String: String]) -> Data?` (Backend/LastFM/LastFMClient.swift:162)
+- `nonisolated static func signature(for params: [String: String], secret: String) -> String` (Backend/LastFM/LastFMClient.swift:157)
+- `static func urlEncodedBody(for params: [String: String]) -> Data?` (Backend/LastFM/LastFMClient.swift:163)
 
 ### LastFMClient.LastFMError (enum)
 
@@ -58,7 +58,7 @@ Declared: `Backend/LastFM/LastFMClient.swift:11`
 
 Used by 1 files: `Backend/LastFM/ScrobbleService.swift` 4
 
-Uses: FMResponse, Hashing, KeychainStore, LastFMClient.ScrobbleReceipt, LastFMSettings, ScrobbleItem, SongLength
+Uses: FMResponse, Hashing, KeychainStore, LastFMClient.ScrobbleReceipt, LastFMSettings, NetworkActivity, ScrobbleItem, SongLength
 
 Cases: notConfigured, notAuthenticated, invalidSession, retryable, rejected
 
@@ -70,7 +70,7 @@ Declared: `Backend/LastFM/LastFMClient.swift:29`
 
 Used by: no other file.
 
-Uses: FMResponse, Hashing, KeychainStore, LastFMClient.LastFMError, LastFMSettings, ScrobbleItem, SongLength
+Uses: FMResponse, Hashing, KeychainStore, LastFMClient.LastFMError, LastFMSettings, NetworkActivity, ScrobbleItem, SongLength
 
 - `let accepted: Int` (Backend/LastFM/LastFMClient.swift:30)
 - `let ignored: Int` (Backend/LastFM/LastFMClient.swift:31)
@@ -81,7 +81,7 @@ Declared: `Backend/LastFM/LastFMClient.swift:6`
 
 Used by: not traced (another type has the same name).
 
-Uses: FMResponse, Hashing, KeychainStore, LastFMClient.LastFMError, LastFMClient.ScrobbleReceipt, LastFMSettings, ScrobbleItem, SongLength
+Uses: FMResponse, Hashing, KeychainStore, LastFMClient.LastFMError, LastFMClient.ScrobbleReceipt, LastFMSettings, NetworkActivity, ScrobbleItem, SongLength
 
 - `let username: String` (Backend/LastFM/LastFMClient.swift:7)
 - `let key: String` (Backend/LastFM/LastFMClient.swift:8)
@@ -135,7 +135,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### accepted (2 types)
 
-- FMResponse: `Backend/LastFM/LastFMClient.swift:184`
+- FMResponse: `Backend/LastFM/LastFMClient.swift:185`
 - LastFMClient.ScrobbleReceipt: `Backend/LastFM/LastFMClient.swift:30`
 
 ### apiKey (2 types)
@@ -150,7 +150,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### error (4 types)
 
-- FMResponse: `Backend/LastFM/LastFMClient.swift:199`
+- FMResponse: `Backend/LastFM/LastFMClient.swift:200`
 - Notice: `Core/Shared/Notice.swift:20`
 - OfflineDownloadManager.JobProgress: `Backend/Library/OfflineDownloadManager.swift:31`
 - SafeLog: `Core/Support/SafeLog.swift:4`
@@ -160,7 +160,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CreateService.APIError: `Backend/Create/CreateService.swift:43`
 - FramedAudioCut.Unreadable: `Core/AudioFiles/FramedAudioCut.swift:6`
 - LastFMClient.LastFMError: `Backend/LastFM/LastFMClient.swift:18`
-- ModuleError: `Backend/Modules/ModuleEngine.swift:819`
+- ModuleError: `Backend/Modules/ModuleEngine.swift:834`
 - OverpassFailure: `Core/History/RoadLimits.swift:34`
 - PlaybackCoordinator.PlaybackError: `Backend/Playback/PlaybackCoordinator.swift:17`
 - PlaybackResolver.ResolveError: `Backend/Search/PlaybackResolver.swift:44`
@@ -173,7 +173,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### ignored (2 types)
 
-- FMResponse: `Backend/LastFM/LastFMClient.swift:185`
+- FMResponse: `Backend/LastFM/LastFMClient.swift:186`
 - LastFMClient.ScrobbleReceipt: `Backend/LastFM/LastFMClient.swift:31`
 
 ### isConfigured (3 types)
@@ -190,7 +190,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### signOut (2 types)
 
-- CreateService: `Backend/Create/CreateService.swift:329`
+- CreateService: `Backend/Create/CreateService.swift:366`
 - LastFMClient: `Backend/LastFM/LastFMClient.swift:79`
 
 ### status (8 types)
@@ -199,7 +199,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BoundedFetch.Answer: `Backend/Support/BoundedFetch.swift:6`
 - CommentRow: `Core/Comments/CommentWire.swift:84`
 - CreateService.APIError: `Backend/Create/CreateService.swift:39`
-- FMResponse: `Backend/LastFM/LastFMClient.swift:178`
+- FMResponse: `Backend/LastFM/LastFMClient.swift:179`
 - KeychainStore.KeyUnavailable: `Backend/Support/KeychainStore.swift:7`
 - RowDownloadMark: `Views/Album/AlbumRowDownloads.swift:257`
 - SocialFriends.Friendship: `Backend/Create/SocialFriends.swift:44`

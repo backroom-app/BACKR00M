@@ -465,7 +465,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MiniBarLoading: `Views/NowPlaying/PopupBar.swift:68`
 - MiniBarMenu: `Views/NowPlaying/PlaybackMenuContent.swift:270`
 - MiniBarSlide: `Views/NowPlaying/PopupBar.swift:86`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:231`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:238`
 
 ### isActive (5 types)
 
@@ -550,7 +550,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:76`
 - PopupTransitionProgress: `Views/NowPlaying/PopupTransition.swift:59`
 - ProgressBarView: `Views/NowPlaying/NowPlayingProgressBars.swift:12`
-- RoadPacks: `Backend/History/RoadPacks.swift:43`
+- RoadPacks: `Backend/History/RoadPacks.swift:49`
 - RowDownloadRing: `Views/Album/AlbumActionMenu.swift:135`
 
 ### push (2 types)
@@ -605,7 +605,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentNoticeSamples: `Views/Social/CommentNoticeRows.swift:71`
 - LibraryImportFile: `Core/Import/LibraryImportFile.swift:182`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
-- ModuleEngine: `Backend/Modules/ModuleEngine.swift:50`
+- ModuleEngine: `Backend/Modules/ModuleEngine.swift:51`
 - SchoolFinder: `Views/Social/SocialSchoolSearch.swift:7`
 - SchoolSearch: `Core/Models/SchoolSearch.swift:23`
 - SearchService: `Backend/Search/SearchService.swift:28`
@@ -683,7 +683,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:29`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:977`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:1016`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:54`
@@ -714,7 +714,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScrobbleItem: `Core/Models/MusicModels.swift:182`
 - SearchView.LyricHit: `Views/Search/SearchView+Lyrics.swift:7`
 - SongStats: `Core/Stats/PlayStats.swift:62`
-- TrackJumpPage: `Views/NowPlaying/TrackDestination.swift:83`
+- TrackJumpPage: `Views/NowPlaying/TrackDestination.swift:84`
 - VitrineNowPlayingHost: `Vitrine/VitrineNowPlayingAdapter.swift:74`
 
 ### trackID (7 types)

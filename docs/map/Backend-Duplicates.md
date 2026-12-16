@@ -135,7 +135,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### info (4 types)
 
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:21`
-- ModuleEngine.Prepared: `Backend/Modules/ModuleEngine.swift:339`
+- ModuleEngine.Prepared: `Backend/Modules/ModuleEngine.swift:340`
 - ModuleRegistry.PendingModule: `Backend/Modules/ModuleRegistry.swift:60`
 - SocialProfileHeader: `Views/Social/SocialProfile.swift:60`
 
@@ -185,7 +185,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - Album: `Backend/Models/Models.swift:94`
 - DuplicateLibrary.Info: `Backend/Duplicates/DuplicateLibrary.swift:9`
-- ModuleEngine: `Backend/Modules/ModuleEngine.swift:731`
+- ModuleEngine: `Backend/Modules/ModuleEngine.swift:743`
 - QualityPopover: `Views/Album/AlbumDetailPieces.swift:169`
 
 ### recordings (4 types)
@@ -210,7 +210,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:667`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
-- CreateService: `Backend/Create/CreateService.swift:559`
+- CreateService: `Backend/Create/CreateService.swift:596`
 - CreateService.Drop: `Backend/Create/CreateService.swift:22`
 - DeezerProfile: `Core/Import/ImportBatch.swift:64`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:20`
@@ -218,7 +218,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel.Snapshot: `Views/Album/LocalAlbumView.swift:17`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:10`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:25`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:433`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:442`
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:274`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
 - SearchService: `Backend/Search/SearchService.swift:366`

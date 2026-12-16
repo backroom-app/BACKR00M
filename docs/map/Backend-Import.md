@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Import`: 8 files, 15 types, 34 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Import (31), Backend-Modules (2), Backend-Store (2), Backend-Work (2), Backend-Search (1), Backend-State (1), Core-Models (1), Core-Search (1), Core-Shared (1).
+Uses types from: Core-Import (31), Backend-History (4), Backend-Modules (3), Backend-Store (2), Backend-Work (2), Backend-Search (1), Backend-State (1), Core-Models (1), Core-Search (1), Core-Shared (1).
 
 Its types are used from: Views-Settings (8), Views-Search (1).
 
@@ -25,7 +25,7 @@ Declared: `Backend/Import/DeezerClient.swift:3`
 
 Used by 1 files: `Views/Settings/ImportLibraryView.swift` 1
 
-Uses: DeezerProfile, ImportedList
+Uses: DeezerProfile, ImportedList, NetworkActivity
 
 - `static func profile(_ userID: String) async -> [ImportedList]?` (Backend/Import/DeezerClient.swift:7)
 
@@ -58,7 +58,7 @@ Declared: `Backend/Import/LibraryImporter.swift:6`
 
 Used by 1 files: `Views/Settings/ImportLibraryView.swift` 2
 
-Uses: CatalogMerge, ImportMatch, ImportModuleTurn, ImportPace, ImportPlaylist, ImportWindow, ImportedList, ImportedSong, LibraryImportFile, LibraryState, MediaItem, ModuleInfo, ModuleRegistry, Work
+Uses: CatalogMerge, ImportMatch, ImportModuleTurn, ImportPace, ImportPlaylist, ImportWindow, ImportedList, ImportedSong, LibraryImportFile, LibraryState, MediaItem, ModuleError, ModuleInfo, ModuleRegistry, Work
 
 - `static let shared` (Backend/Import/LibraryImporter.swift:7)
 - `private(set) var phase` (Backend/Import/LibraryImporter.swift:23)
@@ -74,7 +74,7 @@ Declared: `Backend/Import/LibraryImporter.swift:16`
 
 Used by 1 files: `Views/Search/PullDownToOpen.swift` 2
 
-Uses: CatalogMerge, ImportMatch, ImportModuleTurn, ImportPace, ImportPlaylist, ImportWindow, ImportedList, ImportedSong, LibraryImportFile, LibraryImporter.Summary, LibraryState, MediaItem, ModuleInfo, ModuleRegistry, Work
+Uses: CatalogMerge, ImportMatch, ImportModuleTurn, ImportPace, ImportPlaylist, ImportWindow, ImportedList, ImportedSong, LibraryImportFile, LibraryImporter.Summary, LibraryState, MediaItem, ModuleError, ModuleInfo, ModuleRegistry, Work
 
 Cases: idle, working, stopped, finished
 
@@ -84,7 +84,7 @@ Declared: `Backend/Import/LibraryImporter.swift:9`
 
 Used by: no other file.
 
-Uses: CatalogMerge, ImportMatch, ImportModuleTurn, ImportPace, ImportPlaylist, ImportWindow, ImportedList, ImportedSong, LibraryImportFile, LibraryImporter.Phase, LibraryState, MediaItem, ModuleInfo, ModuleRegistry, Work
+Uses: CatalogMerge, ImportMatch, ImportModuleTurn, ImportPace, ImportPlaylist, ImportWindow, ImportedList, ImportedSong, LibraryImportFile, LibraryImporter.Phase, LibraryState, MediaItem, ModuleError, ModuleInfo, ModuleRegistry, Work
 
 - `var lists` (Backend/Import/LibraryImporter.swift:10)
 - `var found` (Backend/Import/LibraryImporter.swift:11)
@@ -97,9 +97,9 @@ Declared: `Backend/Import/WebSessionImport/SoundCloudSession.swift:4`
 
 Used by 1 files: `Views/Settings/ExportifyImportView.swift` 1
 
-Uses: ImportedList, ImportedSong, SoundCloudLibrary
+Uses: ImportedList, ImportedSong, NetworkActivity, SoundCloudLibrary
 
-- `static func read(authorization: String, clientID: String, progress: (String) -> Void) async -> Outcome` (Backend/Import/WebSessionImport/SoundCloudSession.swift:57)
+- `static func read(authorization: String, clientID: String, progress: (String) -> Void) async -> Outcome` (Backend/Import/WebSessionImport/SoundCloudSession.swift:58)
 
 ### SoundCloudSession.Outcome (enum)
 
@@ -107,7 +107,7 @@ Declared: `Backend/Import/WebSessionImport/SoundCloudSession.swift:8`
 
 Used by: not traced (another type has the same name).
 
-Uses: ImportedList, ImportedSong, SoundCloudLibrary
+Uses: ImportedList, ImportedSong, NetworkActivity, SoundCloudLibrary
 
 Cases: anonymous, lists, failed
 
@@ -117,10 +117,10 @@ Declared: `Backend/Import/WebSessionImport/SpotifySession.swift:4`
 
 Used by 1 files: `Views/Settings/ExportifyImportView.swift` 1
 
-Uses: ImportPace, ImportedList, Notice, SpotifyImportProblem, SpotifyLibrary, Work
+Uses: ImportPace, ImportedList, NetworkActivity, Notice, SpotifyImportProblem, SpotifyLibrary, Work
 
-- `static func isSignedIn(token: String) async -> Bool` (Backend/Import/WebSessionImport/SpotifySession.swift:29)
-- `static func read(token: String, progress: (String) -> Void) async -> Outcome` (Backend/Import/WebSessionImport/SpotifySession.swift:69)
+- `static func isSignedIn(token: String) async -> Bool` (Backend/Import/WebSessionImport/SpotifySession.swift:30)
+- `static func read(token: String, progress: (String) -> Void) async -> Outcome` (Backend/Import/WebSessionImport/SpotifySession.swift:70)
 
 ### SpotifySession.Outcome (enum)
 
@@ -128,7 +128,7 @@ Declared: `Backend/Import/WebSessionImport/SpotifySession.swift:8`
 
 Used by: not traced (another type has the same name).
 
-Uses: ImportPace, ImportedList, Notice, SpotifyImportProblem, SpotifyLibrary, Work
+Uses: ImportPace, ImportedList, NetworkActivity, Notice, SpotifyImportProblem, SpotifyLibrary, Work
 
 Cases: anonymous, lists, failed
 
@@ -138,9 +138,9 @@ Declared: `Backend/Import/WebSessionImport/TidalSession.swift:4`
 
 Used by 1 files: `Views/Settings/ExportifyImportView.swift` 1
 
-Uses: ImportedList, TidalLibrary
+Uses: ImportedList, NetworkActivity, TidalLibrary
 
-- `static func read(token: String, progress: (String) -> Void) async -> Outcome` (Backend/Import/WebSessionImport/TidalSession.swift:38)
+- `static func read(token: String, progress: (String) -> Void) async -> Outcome` (Backend/Import/WebSessionImport/TidalSession.swift:39)
 
 ### TidalSession.Outcome (enum)
 
@@ -148,7 +148,7 @@ Declared: `Backend/Import/WebSessionImport/TidalSession.swift:8`
 
 Used by: not traced (another type has the same name).
 
-Uses: ImportedList, TidalLibrary
+Uses: ImportedList, NetworkActivity, TidalLibrary
 
 Cases: anonymous, lists, failed
 
@@ -206,8 +206,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:77`
 - LyricVideoRenderer.CancellationHandle: `Backend/Artwork/LyricVideoRenderer.swift:700`
 - LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:468`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:227`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:639`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:234`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:640`
 
 ### configure (2 types)
 
@@ -232,8 +232,8 @@ Names declared here that other types declare too. Check whether one of them alre
 ### isSignedIn (3 types)
 
 - CommentsService: `Backend/Comments/CommentsService.swift:12`
-- CreateService: `Backend/Create/CreateService.swift:176`
-- SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:29`
+- CreateService: `Backend/Create/CreateService.swift:178`
+- SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:30`
 
 ### lists (3 types)
 
@@ -297,10 +297,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - LaunchSwitch: `Views/NowPlaying/NowPlayingHost.swift:7`
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:9`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:45`
-- SoundCloudSession: `Backend/Import/WebSessionImport/SoundCloudSession.swift:57`
-- SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:69`
+- SoundCloudSession: `Backend/Import/WebSessionImport/SoundCloudSession.swift:58`
+- SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:70`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
-- TidalSession: `Backend/Import/WebSessionImport/TidalSession.swift:38`
+- TidalSession: `Backend/Import/WebSessionImport/TidalSession.swift:39`
 - WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:129`
 - Work.Lane: `Backend/Work/Work.swift:56`
 - YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:187`
@@ -328,11 +328,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - Toast.Action: `Views/Shared/Toast.swift:14`
 - WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:116`
 
-### site (4 types)
+### site (5 types)
 
 - BackroomLink: `Core/Create/BackroomLink.swift:4`
 - ExportifyImportSheet: `Views/Settings/ExportifyImportView.swift:5`
 - ExportifyWebView: `Views/Settings/ExportifyImportView.swift:190`
+- NetworkLedger: `Core/History/NetworkLedger.swift:23`
 - WebViewHandle: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:6`
 
 ### total (6 types)
@@ -340,7 +341,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActivityScan: `Backend/Support/WorkActivity.swift:9`
 - LibraryImport: `Core/Library/LibraryArchive.swift:35`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:12`
-- NetworkLedger: `Core/History/NetworkLedger.swift:68`
+- NetworkLedger: `Core/History/NetworkLedger.swift:75`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:34`
 - TidalLibrary.Page: `Core/Import/WebSession/TidalLibrary.swift:11`
 

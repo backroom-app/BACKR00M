@@ -474,7 +474,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayArt.Cover: `Core/History/PlayArt.swift:26`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:50`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:64`
-- TrailStore: `Backend/History/TrailStore.swift:27`
+- TrailStore: `Backend/History/TrailStore.swift:50`
 
 ### authorID (2 types)
 
@@ -623,12 +623,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchSwipeModel: `Core/Search/SearchSwipeModel.swift:10`
 - SessionOrigin: `Core/History/ListeningSession.swift:6`
 - StatsGraphView: `Views/Stats/StatsGraph.swift:9`
-- TrackJumpPage: `Views/NowPlaying/TrackDestination.swift:84`
+- TrackJumpPage: `Views/NowPlaying/TrackDestination.swift:85`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:74`
 
 ### lengthMs (5 types)
 
-- CleanMapRow: `Backend/Create/CreateService.swift:938`
+- CleanMapRow: `Backend/Create/CreateService.swift:977`
 - CommentRecording: `Core/Comments/CommentVersions.swift:6`
 - CommentVersion: `Core/Comments/CommentVersions.swift:20`
 - PendingComment.NewSong: `Core/Comments/CommentWire.swift:218`
@@ -667,7 +667,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentNotice: `Core/Comments/CommentNotice.swift:36`
 - CommentNoticeText: `Core/Comments/CommentNotice.swift:48`
 - ImportPace: `Core/Import/ImportPace.swift:88`
-- NetworkLedger: `Core/History/NetworkLedger.swift:51`
+- NetworkLedger: `Core/History/NetworkLedger.swift:58`
 - PlaylistHistoryModel.VersionLine: `Core/History/PlaylistHistoryModel.swift:6`
 - SearchView.LyricHit: `Views/Search/SearchView+Lyrics.swift:8`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:140`
@@ -763,11 +763,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentVersionShelf: `Core/Comments/CommentVersions.swift:33`
 - EqualizerBars: `Views/Album/AlbumSongRow.swift:279`
 
-### problem (3 types)
+### problem (4 types)
 
 - CommentTimeRule: `Core/Comments/CommentWire.swift:56`
+- ModulePins: `Core/Modules/ModulePins.swift:30`
 - OverpassRoads: `Core/History/RoadLimits.swift:47`
-- RoadPacks: `Backend/History/RoadPacks.swift:44`
+- RoadPacks: `Backend/History/RoadPacks.swift:50`
 
 ### recordingID (6 types)
 
@@ -782,7 +783,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:39`
 - CommentMatchMemory: `Core/Comments/CommentMatch.swift:66`
-- CreateService: `Backend/Create/CreateService.swift:290`
+- CreateService: `Backend/Create/CreateService.swift:327`
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:128`
 - Lantern: `Backend/Support/Lantern+Device.swift:209`
 - LibraryWriter: `Backend/State/LibraryState.swift:40`
@@ -888,7 +889,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BoundedFetch.Answer: `Backend/Support/BoundedFetch.swift:6`
 - CommentRow: `Core/Comments/CommentWire.swift:84`
 - CreateService.APIError: `Backend/Create/CreateService.swift:39`
-- FMResponse: `Backend/LastFM/LastFMClient.swift:178`
+- FMResponse: `Backend/LastFM/LastFMClient.swift:179`
 - KeychainStore.KeyUnavailable: `Backend/Support/KeychainStore.swift:7`
 - RowDownloadMark: `Views/Album/AlbumRowDownloads.swift:257`
 - SocialFriends.Friendship: `Backend/Create/SocialFriends.swift:44`

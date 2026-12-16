@@ -154,14 +154,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - ExportifyWebView.Catcher: `Views/Settings/ExportifyImportView.swift:271`, `Views/Settings/ExportifyImportView.swift:290`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:318`
 - RangedDownload: `Backend/Playback/RangedDownload.swift:72`
-- RoadPacks: `Backend/History/RoadPacks.swift:90`
+- RoadPacks: `Backend/History/RoadPacks.swift:96`
 - SongShown: `Core/SongState/SongState.swift:43`
 
 ### favorites (7 types)
 
 - LibraryHomeShelves: `Core/Library/LibraryPinList.swift:105`
 - LibraryState: `Backend/State/LibraryState.swift:240`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:549`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:550`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:13`
 - SocialProfile: `Views/Social/SocialSample.swift:138`
 - SongShown.State: `Core/SongState/SongState.swift:23`
@@ -231,7 +231,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Song: `Backend/Models/Models.swift:8`
 - SongShown: `Core/SongState/SongState.swift:37`
 
-### place (13 types)
+### place (14 types)
 
 - ArtistMenu.From: `Views/Library/LibraryPins.swift:163`
 - HomeScrollFade: `Views/Library/LibraryView.swift:113`
@@ -246,6 +246,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SettingsSongRow: `Views/Settings/SettingRow.swift:24`
 - SongShown: `Core/SongState/SongState.swift:42`
 - Toast: `Views/Shared/Toast.swift:63`
+- TrailStore: `Backend/History/TrailStore.swift:7`
 
 ### showsPlaying (3 types)
 

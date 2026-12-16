@@ -1,10 +1,10 @@
 # Core-Shared
 
-Folder `Backroom/Core/Shared`: 31 files, 78 types, 795 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Shared`: 32 files, 79 types, 797 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Library (1).
 
-Its types are used from: Views-Album (74), Views-Shared (67), Views-NowPlaying (66), Views-Social (45), Views-Library (38), Views-Settings (35), Views-Search (28), Views-Artist (26), Views-History (23), Views-Onboarding (15), Views-Stats (13), Views-Create (12), Backend-Artwork (11), Views-Lyrics (11), Views-Trackers (11), Views-QueueTab (8), Debug (7), Backend-History (6), Backend-Library (5), Backend-Search (5), Core-Library (5), Backend-Store (4), Backend-Create (3), Core-History (3), Core-NowPlaying (3), Backend-LastFM (2), Backend-Lyrics (2), Backend-Models (2), Backend-Modules (2), Backend-Playback (2), Core-Create (2), Core-Import (2), Core-Models (2), Core-Playback (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-Import (1), Backend-SavedData (1), Backend-Support (1), Core-Album (1), Core-Artwork (1), Core-Downloads (1), Core-Tracker (1), Views-MCUIHost (1), Vitrine (1).
+Its types are used from: Views-Album (74), Views-Shared (67), Views-NowPlaying (66), Views-Social (45), Views-Library (38), Views-Settings (35), Views-Search (28), Views-Artist (26), Views-History (23), Views-Onboarding (15), Views-Stats (13), Views-Create (12), Backend-Artwork (11), Views-Lyrics (11), Views-Trackers (11), Views-QueueTab (8), Debug (7), Backend-History (6), Backend-Library (5), Backend-Search (5), Core-Library (5), Backend-Create (4), Backend-Store (4), Backend-Modules (3), Core-History (3), Core-NowPlaying (3), Backend-LastFM (2), Backend-Lyrics (2), Backend-Models (2), Backend-Playback (2), Core-Create (2), Core-Import (2), Core-Models (2), Core-Playback (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-Import (1), Backend-SavedData (1), Backend-Support (1), Core-Album (1), Core-Artwork (1), Core-Downloads (1), Core-Tracker (1), Views-MCUIHost (1), Vitrine (1).
 
 ## Files
 
@@ -29,6 +29,7 @@ Its types are used from: Views-Album (74), Views-Shared (67), Views-NowPlaying (
 - `Core/Shared/LoadingRing.swift`: LoadingRing, LoadingRing.Light, LoadingRing.Point, LoadingRing.Pose, LoadingRing.Transform
 - `Core/Shared/NoteMorph.swift`: NoteMorph, NoteMorph.Outline
 - `Core/Shared/Notice.swift`: Notice, Notice.StringInterpolation
+- `Core/Shared/PKCE.swift`: PKCE
 - `Core/Shared/PagerPages.swift`: ListRowIDs, PagerPages
 - `Core/Shared/Picture.swift`: Picture, PictureFit, PictureNest
 - `Core/Shared/RectEdge.swift`: no types
@@ -1130,7 +1131,7 @@ Uses: Design
 
 Declared: `Core/Shared/Hashing.swift:8`
 
-Used by 12 files: `Backend/Albums/AlbumQuality.swift` 1, `Backend/Artwork/AnimatedArtworkService.swift` 1, `Backend/Artwork/ImageStore.swift` 1, `Backend/Create/CreateService.swift` 1, `Backend/History/HistoryHash.swift` 2, `Backend/History/SessionRecorder.swift` 1, `Backend/LastFM/LastFMClient.swift` 1, `Backend/Playback/PreloadStore.swift` 1, `Backend/SavedData/AppDataRegistry.swift` 1, `Backend/Store/Cache.swift` 1, `Core/Models/ChatThreads.swift` 1, `Core/Models/SocialReport.swift` 1
+Used by 14 files: `Backend/Albums/AlbumQuality.swift` 1, `Backend/Artwork/AnimatedArtworkService.swift` 1, `Backend/Artwork/ImageStore.swift` 1, `Backend/Create/CreateService.swift` 1, `Backend/History/HistoryHash.swift` 2, `Backend/History/SessionRecorder.swift` 1, `Backend/LastFM/LastFMClient.swift` 1, `Backend/Modules/ModuleRegistry.swift` 1, `Backend/Playback/PreloadStore.swift` 1, `Backend/SavedData/AppDataRegistry.swift` 1, `Backend/Store/Cache.swift` 1, `Core/Models/ChatThreads.swift` 1, `Core/Models/SocialReport.swift` 1, `Core/Shared/PKCE.swift` 1
 
 Uses: ModuleHash
 
@@ -1341,6 +1342,17 @@ Uses: ErrorNotice
 - `mutating func appendInterpolation(_ number: Int)` (Core/Shared/Notice.swift:35)
 - `mutating func appendInterpolation(name: String)` (Core/Shared/Notice.swift:39)
 - `mutating func appendInterpolation(_ notice: Notice)` (Core/Shared/Notice.swift:43)
+
+### PKCE (enum)
+
+Declared: `Core/Shared/PKCE.swift:3`
+
+Used by 1 files: `Backend/Create/CreateService.swift` 2
+
+Uses: Hashing
+
+- `static func verifier(from bytes: [UInt8]) -> String` (Core/Shared/PKCE.swift:4)
+- `static func challenge(for verifier: String) -> String` (Core/Shared/PKCE.swift:8)
 
 ### PagerPages (enum)
 
@@ -1572,7 +1584,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayArt.Cover: `Core/History/PlayArt.swift:26`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:50`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:64`
-- TrailStore: `Backend/History/TrailStore.swift:27`
+- TrailStore: `Backend/History/TrailStore.swift:50`
 
 ### at (21 types)
 
@@ -1715,7 +1727,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### error (4 types)
 
-- FMResponse: `Backend/LastFM/LastFMClient.swift:199`
+- FMResponse: `Backend/LastFM/LastFMClient.swift:200`
 - Notice: `Core/Shared/Notice.swift:20`
 - OfflineDownloadManager.JobProgress: `Backend/Library/OfflineDownloadManager.swift:31`
 - SafeLog: `Core/Support/SafeLog.swift:4`
@@ -2105,6 +2117,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - NoteMorph: `Core/Shared/NoteMorph.swift:12`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:9`
 
+### sha256 (2 types)
+
+- Hashing: `Core/Shared/Hashing.swift:9`
+- ModulePins.Pin: `Core/Modules/ModulePins.swift:7`
+
 ### share (6 types)
 
 - BackroomCodeImage: `Views/Social/SocialProfileCode.swift:123`
@@ -2142,7 +2159,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricVideoRenderer: `Backend/Artwork/LyricVideoRenderer.swift:8`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:14`
 - MosaicArtworkView: `Views/Library/PlaylistsView.swift:220`
-- NetworkLedger: `Core/History/NetworkLedger.swift:72`
+- NetworkLedger: `Core/History/NetworkLedger.swift:79`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:112`
 - RealFFT: `Backend/Clean/CleanAudio.swift:114`
 - ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:59`

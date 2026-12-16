@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Support`: 13 files, 25 types, 161 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Create (6), Backend-SavedData (6), Core-Support (5), Backend-Library (4), Backend-Work (4), Core-Stats (3), Backend-Store (2), Debug (2), Core-Shared (1), Core-Store (1).
+Uses types from: Backend-Create (6), Backend-SavedData (6), Core-Support (5), Backend-Library (4), Backend-Work (4), Core-Stats (3), Backend-Store (2), Debug (2), Backend-History (1), Core-Shared (1), Core-Store (1).
 
 Its types are used from: App (4), Backend-Library (4), Backend-Create (3), Backend-Search (3), Backend-Store (3), Debug (3), Views-QueueTab (3), Backend-Artwork (2), Backend-LastFM (2), Backend-Playback (2), Backend-SavedData (2), Views-Social (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-Lyrics (1), Backend-Modules (1), Backend-State (1), Views-Album (1), Views-NowPlaying (1).
 
@@ -122,7 +122,7 @@ Declared: `Backend/Support/BoundedFetch.swift:3`
 
 Used by 3 files: `Backend/Artwork/ArtworkDownload.swift` 1, `Backend/Playback/RangedDownload.swift` 1, `Backend/Search/ArtistPhotos.swift` 1
 
-Uses: BoundedIntake, Locked
+Uses: BoundedIntake, Locked, NetworkActivity
 
 - `static func data(for request: URLRequest, limit: Int) async -> Data?` (Backend/Support/BoundedFetch.swift:10)
 - `static func answer(for request: URLRequest, limit: Int, onlyTooBigRefused: Bool, within: TimeInterval? = nil) async -> Answer` (Backend/Support/BoundedFetch.swift:14)
@@ -133,7 +133,7 @@ Declared: `Backend/Support/BoundedFetch.swift:4`
 
 Used by: not traced (another type has the same name).
 
-Uses: BoundedIntake, Locked
+Uses: BoundedIntake, Locked, NetworkActivity
 
 - `let outcome: BoundedIntake.Outcome` (Backend/Support/BoundedFetch.swift:5)
 - `let status: Int?` (Backend/Support/BoundedFetch.swift:6)
@@ -187,7 +187,7 @@ Used by 4 files: `Backend/Downloads/AutoLibraryDownloader.swift` 1, `Backend/Lib
 
 Declared: `Backend/Support/KeychainStore.swift:5`
 
-Used by 6 files: `Backend/Create/CreateService.swift` 24, `Backend/LastFM/LastFMClient.swift` 9, `Backend/LastFM/LastFMSettings.swift` 4, `Backend/Modules/ModuleEngine.swift` 10, `Backend/Search/SpotifySettings.swift` 2, `Backend/Support/Lantern+Device.swift` 21
+Used by 6 files: `Backend/Create/CreateService.swift` 27, `Backend/LastFM/LastFMClient.swift` 9, `Backend/LastFM/LastFMSettings.swift` 4, `Backend/Modules/ModuleEngine.swift` 10, `Backend/Search/SpotifySettings.swift` 2, `Backend/Support/Lantern+Device.swift` 21
 
 Uses: AppDataRegistry, CredentialsFile, DatabaseStore, Locked, SavedFile, SavedFiles, SealedPlace
 
@@ -435,7 +435,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayArt.Cover: `Core/History/PlayArt.swift:26`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:50`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:64`
-- TrailStore: `Backend/History/TrailStore.swift:27`
+- TrailStore: `Backend/History/TrailStore.swift:50`
 
 ### allows (3 types)
 
@@ -576,7 +576,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:58`
 - SongComments: `Views/NowPlaying/SongComments.swift:299`
 
-### detail (13 types)
+### detail (14 types)
 
 - ActivityItem: `Core/Support/ActivityItem.swift:34`
 - ActivityRow: `Backend/Support/WorkActivity.swift:158`
@@ -585,6 +585,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:9`
 - HistorySongLine: `Views/History/HistorySongSection.swift:5`
 - HistorySongRow: `Views/History/HistoryPieces.swift:6`
+- ModuleError: `Backend/Modules/ModuleEngine.swift:846`
 - OperationText: `Core/History/OperationText.swift:91`
 - PictureCardLook: `Views/Shared/PictureCardLooks.swift:10`
 - SocialSign: `Views/Social/SocialSample.swift:89`
@@ -639,13 +640,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:95`
 - TrackerLinks.Saved: `Backend/Tracker/TrackerLinks.swift:7`
 
-### folder (8 types)
+### folder (9 types)
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:5`
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:74`
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:19`
 - DatabaseStore: `Backend/Library/DatabaseStore.swift:6`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:5`
+- ModuleLoadMark: `Core/Modules/ModuleLoadMark.swift:6`
 - PreloadStore: `Backend/Playback/PreloadStore.swift:4`
 - ScreenPictures: `Debug/ScreenPictures.swift:7`
 - SealedPlace: `Core/Store/SealedPlace.swift:4`
@@ -653,7 +655,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### forget (9 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:157`
-- AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:292`
+- AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:293`
 - Lantern: `Backend/Support/Lantern+Device.swift:189`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:342`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:73`
@@ -781,13 +783,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - Lantern.Ask: `Backend/Support/Lantern+Device.swift:26`
 - Lantern.Pass: `Backend/Support/Lantern.swift:21`
 
-### note (8 types)
+### note (9 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:88`
 - ArtworkDiary: `Backend/Artwork/ArtworkCache.swift:111`
 - DescriptionSource: `Core/Search/DescriptionSource.swift:23`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:60`
 - HistorySongSection: `Views/History/HistorySongSection.swift:36`
+- NetworkActivity: `Backend/History/RoadPacks.swift:16`
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:57`
 - TransitionFrameCapture: `Views/NowPlaying/TransitionFrameCapture.swift:93`
 - WebImportSite: `Core/Import/LibraryImportFile.swift:47`
@@ -818,10 +821,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - LaunchSwitch: `Views/NowPlaying/NowPlayingHost.swift:7`
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:9`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:45`
-- SoundCloudSession: `Backend/Import/WebSessionImport/SoundCloudSession.swift:57`
-- SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:69`
+- SoundCloudSession: `Backend/Import/WebSessionImport/SoundCloudSession.swift:58`
+- SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:70`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
-- TidalSession: `Backend/Import/WebSessionImport/TidalSession.swift:38`
+- TidalSession: `Backend/Import/WebSessionImport/TidalSession.swift:39`
 - WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:129`
 - Work.Lane: `Backend/Work/Work.swift:56`
 - YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:187`
@@ -847,7 +850,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:39`
 - CommentMatchMemory: `Core/Comments/CommentMatch.swift:66`
-- CreateService: `Backend/Create/CreateService.swift:290`
+- CreateService: `Backend/Create/CreateService.swift:327`
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:128`
 - Lantern: `Backend/Support/Lantern+Device.swift:209`
 - LibraryWriter: `Backend/State/LibraryState.swift:40`
@@ -888,7 +891,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentNoticeSamples: `Views/Social/CommentNoticeRows.swift:71`
 - LibraryImportFile: `Core/Import/LibraryImportFile.swift:182`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
-- ModuleEngine: `Backend/Modules/ModuleEngine.swift:50`
+- ModuleEngine: `Backend/Modules/ModuleEngine.swift:51`
 - SchoolFinder: `Views/Social/SocialSchoolSearch.swift:7`
 - SchoolSearch: `Core/Models/SchoolSearch.swift:23`
 - SearchService: `Backend/Search/SearchService.swift:28`
@@ -978,7 +981,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricVideoRenderer: `Backend/Artwork/LyricVideoRenderer.swift:8`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:14`
 - MosaicArtworkView: `Views/Library/PlaylistsView.swift:220`
-- NetworkLedger: `Core/History/NetworkLedger.swift:72`
+- NetworkLedger: `Core/History/NetworkLedger.swift:79`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:112`
 - RealFFT: `Backend/Clean/CleanAudio.swift:114`
 - ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:59`
@@ -1002,7 +1005,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BoundedFetch.Answer: `Backend/Support/BoundedFetch.swift:6`
 - CommentRow: `Core/Comments/CommentWire.swift:84`
 - CreateService.APIError: `Backend/Create/CreateService.swift:39`
-- FMResponse: `Backend/LastFM/LastFMClient.swift:178`
+- FMResponse: `Backend/LastFM/LastFMClient.swift:179`
 - KeychainStore.KeyUnavailable: `Backend/Support/KeychainStore.swift:7`
 - RowDownloadMark: `Views/Album/AlbumRowDownloads.swift:257`
 - SocialFriends.Friendship: `Backend/Create/SocialFriends.swift:44`
@@ -1020,7 +1023,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:29`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:977`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:1016`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:54`
@@ -1043,7 +1046,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActivityScan: `Backend/Support/WorkActivity.swift:9`
 - LibraryImport: `Core/Library/LibraryArchive.swift:35`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:12`
-- NetworkLedger: `Core/History/NetworkLedger.swift:68`
+- NetworkLedger: `Core/History/NetworkLedger.swift:75`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:34`
 - TidalLibrary.Page: `Core/Import/WebSession/TidalLibrary.swift:11`
 
@@ -1057,7 +1060,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### verified (3 types)
 
 - Lantern: `Backend/Support/Lantern.swift:90`
-- ModuleHostConsent: `Core/Modules/ModuleHosts.swift:105`
+- ModuleHostConsent: `Core/Modules/ModuleHosts.swift:109`
 - ModuleReview: `Core/Modules/ModuleReview.swift:34`
 
 ### watch (8 types)

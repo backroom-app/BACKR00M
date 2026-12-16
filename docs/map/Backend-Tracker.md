@@ -81,7 +81,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### forget (9 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:157`
-- AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:292`
+- AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:293`
 - Lantern: `Backend/Support/Lantern+Device.swift:189`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:342`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:73`

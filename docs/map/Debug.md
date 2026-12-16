@@ -534,8 +534,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:77`
 - LyricVideoRenderer.CancellationHandle: `Backend/Artwork/LyricVideoRenderer.swift:700`
 - LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:468`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:227`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:639`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:234`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:640`
 
 ### corner (4 types)
 
@@ -614,7 +614,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:5`
 - FreezeLog: `Debug/FreezeLog.swift:9`
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:64`
-- ModuleLoadMark: `Core/Modules/ModuleLoadMark.swift:6`
+- ModuleLoadMark: `Core/Modules/ModuleLoadMark.swift:11`
 - SongCover.Shown: `Core/Artwork/SongCover.swift:15`
 - SongDownload: `Backend/Playback/RangedDownload.swift:133`
 
@@ -645,13 +645,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchRepeat: `Core/Search/SearchRepeat.swift:22`
 - TourController: `Views/Onboarding/Tour.swift:145`
 
-### folder (8 types)
+### folder (9 types)
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:5`
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:74`
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:19`
 - DatabaseStore: `Backend/Library/DatabaseStore.swift:6`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:5`
+- ModuleLoadMark: `Core/Modules/ModuleLoadMark.swift:6`
 - PreloadStore: `Backend/Playback/PreloadStore.swift:4`
 - ScreenPictures: `Debug/ScreenPictures.swift:7`
 - SealedPlace: `Core/Store/SealedPlace.swift:4`
@@ -692,7 +693,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### limits (2 types)
 
-- RoadPacks: `Backend/History/RoadPacks.swift:66`
+- RoadPacks: `Backend/History/RoadPacks.swift:72`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:8`
 
 ### link (13 types)
@@ -729,13 +730,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenLaunch: `Debug/ScreenLaunch.swift:71`
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:65`
 
-### note (8 types)
+### note (9 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:88`
 - ArtworkDiary: `Backend/Artwork/ArtworkCache.swift:111`
 - DescriptionSource: `Core/Search/DescriptionSource.swift:23`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:60`
 - HistorySongSection: `Views/History/HistorySongSection.swift:36`
+- NetworkActivity: `Backend/History/RoadPacks.swift:16`
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:57`
 - TransitionFrameCapture: `Views/NowPlaying/TransitionFrameCapture.swift:93`
 - WebImportSite: `Core/Import/LibraryImportFile.swift:47`
@@ -778,7 +780,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FlightRecorder: `Debug/LaunchHooks.swift:528`
 - HistoryStore: `Backend/History/HistoryStore.swift:211`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:188`
-- NetworkActivity: `Backend/History/RoadPacks.swift:16`
+- NetworkActivity: `Backend/History/RoadPacks.swift:22`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:95`
 - PlayedSources: `Backend/Playback/PlayedSources.swift:13`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:89`

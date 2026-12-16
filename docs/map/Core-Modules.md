@@ -1,8 +1,8 @@
 # Core-Modules
 
-Folder `Backroom/Core/Modules`: 6 files, 15 types, 84 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Modules`: 7 files, 17 types, 98 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Its types are used from: Backend-Modules (15), Views-Settings (2), Backend-Lyrics (1), Backend-Search (1).
+Its types are used from: Backend-Modules (19), Views-Settings (2), Backend-Artwork (1), Backend-Lyrics (1), Backend-Search (1).
 
 ## Files
 
@@ -10,6 +10,7 @@ Its types are used from: Backend-Modules (15), Views-Settings (2), Backend-Lyric
 - `Core/Modules/ModuleHosts.swift`: ModuleHostConsent, ModuleHosts, ModuleHosts.Listed
 - `Core/Modules/ModuleLoadMark.swift`: ModuleLoadMark
 - `Core/Modules/ModuleMoves.swift`: ModuleMoves, ModuleOrigin, ModuleStreamLinks, ModuleStreamLinks.Source
+- `Core/Modules/ModulePins.swift`: ModulePins, ModulePins.Pin
 - `Core/Modules/ModuleRank.swift`: ModuleRank
 - `Core/Modules/ModuleReview.swift`: ModuleReview, ModuleReview.Previous
 
@@ -65,24 +66,25 @@ Uses: DefaultModules.Module, ModuleMoves
 
 ### ModuleHostConsent (enum)
 
-Declared: `Core/Modules/ModuleHosts.swift:97`
+Declared: `Core/Modules/ModuleHosts.swift:101`
 
-Used by 3 files: `Backend/Modules/ModuleEngine.swift` 2, `Backend/Modules/ModuleRegistry.swift` 4, `Core/Modules/ModuleReview.swift` 1
+Used by 3 files: `Backend/Modules/ModuleEngine.swift` 2, `Backend/Modules/ModuleRegistry.swift` 5, `Core/Modules/ModuleReview.swift` 1
 
 Uses: ModuleHosts, ModuleHosts.Listed
 
-- `static let prefix` (Core/Modules/ModuleHosts.swift:98)
-- `static let ourAddress` (Core/Modules/ModuleHosts.swift:99)
-- `static func key(for address: String) -> String` (Core/Modules/ModuleHosts.swift:101)
-- `static func verified(_ address: String) -> Bool` (Core/Modules/ModuleHosts.swift:105)
-- `static func asks(declared: [String], allowed: [String]?, verified: Bool, automatic: Bool) -> [String]` (Core/Modules/ModuleHosts.swift:119)
-- `static func reachable(declared: [String], allowed: [String]?) -> [String]` (Core/Modules/ModuleHosts.swift:125)
+- `static let prefix` (Core/Modules/ModuleHosts.swift:102)
+- `static let ourAddress` (Core/Modules/ModuleHosts.swift:103)
+- `static func key(for address: String) -> String` (Core/Modules/ModuleHosts.swift:105)
+- `static func verified(_ address: String) -> Bool` (Core/Modules/ModuleHosts.swift:109)
+- `static func asks(declared: [String], allowed: [String]?, verified: Bool, automatic: Bool) -> [String]` (Core/Modules/ModuleHosts.swift:123)
+- `static func reviews(asks: [String], codeChanged: Bool, verified: Bool) -> Bool` (Core/Modules/ModuleHosts.swift:129)
+- `static func reachable(declared: [String], allowed: [String]?) -> [String]` (Core/Modules/ModuleHosts.swift:133)
 
 ### ModuleHosts (enum)
 
 Declared: `Core/Modules/ModuleHosts.swift:3`
 
-Used by 4 files: `Backend/Modules/ModuleEngine.swift` 6, `Backend/Modules/ModuleRegistry.swift` 2, `Core/Modules/ModuleReview.swift` 1, `Views/Settings/ModulesView.swift` 1
+Used by 5 files: `Backend/Artwork/AnimatedArtworkService.swift` 1, `Backend/Modules/ModuleEngine.swift` 9, `Backend/Modules/ModuleRegistry.swift` 3, `Core/Modules/ModuleReview.swift` 1, `Views/Settings/ModulesView.swift` 1
 
 Uses: ModuleHostConsent
 
@@ -91,11 +93,12 @@ Uses: ModuleHostConsent
 - `static func loadProblem(_ listed: Listed) -> String?` (Core/Modules/ModuleHosts.swift:23)
 - `static func name(_ text: String) -> String?` (Core/Modules/ModuleHosts.swift:31)
 - `static func allows(_ url: URL, hosts: [String]) -> Bool` (Core/Modules/ModuleHosts.swift:45)
-- `static func allowsRedirect(from: URL, to: URL, hosts: [String]) -> Bool` (Core/Modules/ModuleHosts.swift:55)
-- `static func talksTo(_ hosts: [String]) -> String` (Core/Modules/ModuleHosts.swift:60)
-- `static func passes(_ address: URL, hosts: [String]) -> URL?` (Core/Modules/ModuleHosts.swift:64)
-- `static func scrubbed(_ value: Any?, hosts: [String]) -> Any?` (Core/Modules/ModuleHosts.swift:68)
-- `static func refusal(_ url: URL) -> String` (Core/Modules/ModuleHosts.swift:88)
+- `static func handsBack(_ url: URL, hosts: [String]) -> Bool` (Core/Modules/ModuleHosts.swift:55)
+- `static func allowsRedirect(from: URL, to: URL, hosts: [String]) -> Bool` (Core/Modules/ModuleHosts.swift:60)
+- `static func talksTo(_ hosts: [String]) -> String` (Core/Modules/ModuleHosts.swift:64)
+- `static func passes(_ address: URL, hosts: [String]) -> URL?` (Core/Modules/ModuleHosts.swift:68)
+- `static func scrubbed(_ value: Any?, hosts: [String]) -> Any?` (Core/Modules/ModuleHosts.swift:72)
+- `static func refusal(_ url: URL) -> String` (Core/Modules/ModuleHosts.swift:92)
 
 ### ModuleHosts.Listed (enum)
 
@@ -111,16 +114,22 @@ Cases: hosts, missing, notAServer
 
 Declared: `Core/Modules/ModuleLoadMark.swift:3`
 
-Used by 1 files: `Backend/Modules/ModuleRegistry.swift` 4
+Used by 2 files: `Backend/Modules/ModuleEngine.swift` 2, `Backend/Modules/ModuleRegistry.swift` 4
+
+Uses: ModuleMoves
 
 - `static let froze` (Core/Modules/ModuleLoadMark.swift:4)
-- `static func file(for moduleID: String, in folder: URL) -> URL` (Core/Modules/ModuleLoadMark.swift:6)
+- `static var folder: URL` (Core/Modules/ModuleLoadMark.swift:6)
+- `static func file(for moduleID: String, in folder: URL) -> URL` (Core/Modules/ModuleLoadMark.swift:11)
+- `static func froze(_ moduleID: String, in folder: URL = folder) -> Bool` (Core/Modules/ModuleLoadMark.swift:15)
+- `static func mark(_ moduleID: String, in folder: URL = folder)` (Core/Modules/ModuleLoadMark.swift:19)
+- `static func clear(_ moduleID: String, in folder: URL = folder)` (Core/Modules/ModuleLoadMark.swift:25)
 
 ### ModuleMoves (enum)
 
 Declared: `Core/Modules/ModuleMoves.swift:3`
 
-Used by 3 files: `Backend/Modules/ModuleEngine.swift` 1, `Backend/Modules/ModuleRegistry.swift` 14, `Core/Modules/DefaultModules.swift` 4
+Used by 5 files: `Backend/Modules/ModuleEngine.swift` 1, `Backend/Modules/ModuleRegistry.swift` 14, `Core/Modules/DefaultModules.swift` 4, `Core/Modules/ModuleLoadMark.swift` 2, `Core/Modules/ModulePins.swift` 4
 
 Uses: ModuleOrigin, ModuleStreamLinks
 
@@ -162,6 +171,32 @@ Uses: ModuleMoves, ModuleStreamLinks
 - `static func sealPlainSettings(keys: [String], plain: (String) -> String?, drop: (String) -> Void, seal: ((inout [String: String]) -> Void) -> Bool)` (Core/Modules/ModuleMoves.swift:120)
 - `static func legacySettings(saved: [String], installed: [(moduleID: String, origin: String, keys: [String])]) -> (copy: [String: String], drop: [String])` (Core/Modules/ModuleMoves.swift:129)
 
+### ModulePins (enum)
+
+Declared: `Core/Modules/ModulePins.swift:3`
+
+Used by 2 files: `Backend/Modules/ModuleEngine.swift` 1, `Backend/Modules/ModuleRegistry.swift` 1
+
+Uses: ModuleMoves
+
+- `static let all: [Pin]` (Core/Modules/ModulePins.swift:11)
+- `static func pin(for url: String) -> Pin?` (Core/Modules/ModulePins.swift:26)
+- `static func problem(url: String, sha256: String) -> String?` (Core/Modules/ModulePins.swift:30)
+- `static func media(for url: String) -> [String]` (Core/Modules/ModulePins.swift:35)
+
+### ModulePins.Pin (struct)
+
+Declared: `Core/Modules/ModulePins.swift:4`
+
+Used by: no other file.
+
+Uses: ModuleMoves
+
+- `let url: String` (Core/Modules/ModulePins.swift:5)
+- `let commit: String` (Core/Modules/ModulePins.swift:6)
+- `let sha256: String` (Core/Modules/ModulePins.swift:7)
+- `let media: [String]` (Core/Modules/ModulePins.swift:8)
+
 ### ModuleRank (enum)
 
 Declared: `Core/Modules/ModuleRank.swift:3`
@@ -180,7 +215,7 @@ Used by 4 files: `Backend/Lyrics/LyricsService.swift` 1, `Backend/Modules/Module
 
 Declared: `Core/Modules/ModuleReview.swift:3`
 
-Used by 2 files: `Backend/Modules/ModuleRegistry.swift` 2, `Views/Settings/ModuleReviewSheet.swift` 2
+Used by 3 files: `Backend/Modules/ModuleEngine.swift` 1, `Backend/Modules/ModuleRegistry.swift` 3, `Views/Settings/ModuleReviewSheet.swift` 2
 
 Uses: ModuleHostConsent, ModuleHosts
 
@@ -235,12 +270,13 @@ Uses: ModuleMoves, ModuleOrigin
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### all (4 types)
+### all (5 types)
 
 - AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:12`
 - DefaultModules: `Core/Modules/DefaultModules.swift:14`
+- ModulePins: `Core/Modules/ModulePins.swift:11`
 - TourStep: `Views/Onboarding/Tour.swift:57`
-- TrailStore: `Backend/History/TrailStore.swift:35`
+- TrailStore: `Backend/History/TrailStore.swift:58`
 
 ### allows (3 types)
 
@@ -250,7 +286,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### asks (2 types)
 
-- ModuleHostConsent: `Core/Modules/ModuleHosts.swift:119`
+- ModuleHostConsent: `Core/Modules/ModuleHosts.swift:123`
 - PlaceLookup: `Core/History/PlaceLookup.swift:6`
 
 ### changes (5 types)
@@ -260,6 +296,23 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryChangesView.ChangeDay: `Views/History/LibraryChangesView.swift:28`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:107`, `Backend/History/LibraryLedger.swift:111`
 - ModuleReview: `Core/Modules/ModuleReview.swift:36`
+
+### clear (7 types)
+
+- CleanBook: `Core/Clean/CleanRun.swift:84`
+- CleanJobs: `Backend/Clean/CleanJobs.swift:59`
+- ModuleLoadMark: `Core/Modules/ModuleLoadMark.swift:25`
+- PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:106`
+- PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:82`
+- SongLoudness: `Backend/Playback/SongLoudness.swift:67`
+- TrailStore: `Backend/History/TrailStore.swift:74`
+
+### commit (4 types)
+
+- BuildStamp: `App/BuildStamp.swift:4`
+- HistoryStore: `Backend/History/HistoryStore.swift:546`
+- ModulePins.Pin: `Core/Modules/ModulePins.swift:6`
+- ProgressBarView: `Views/NowPlaying/NowPlayingProgressBars.swift:20`
 
 ### current (19 types)
 
@@ -295,14 +348,26 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:5`
 - FreezeLog: `Debug/FreezeLog.swift:9`
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:64`
-- ModuleLoadMark: `Core/Modules/ModuleLoadMark.swift:6`
+- ModuleLoadMark: `Core/Modules/ModuleLoadMark.swift:11`
 - SongCover.Shown: `Core/Artwork/SongCover.swift:15`
 - SongDownload: `Backend/Playback/RangedDownload.swift:133`
+
+### folder (9 types)
+
+- ActivityScan: `Backend/Support/WorkActivity.swift:5`
+- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:74`
+- CleanLibrary: `Backend/Clean/CleanLibrary.swift:19`
+- DatabaseStore: `Backend/Library/DatabaseStore.swift:6`
+- HistoryChunks: `Backend/History/HistoryChunks.swift:5`
+- ModuleLoadMark: `Core/Modules/ModuleLoadMark.swift:6`
+- PreloadStore: `Backend/Playback/PreloadStore.swift:4`
+- ScreenPictures: `Debug/ScreenPictures.swift:7`
+- SealedPlace: `Core/Store/SealedPlace.swift:4`
 
 ### forget (9 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:157`
-- AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:292`
+- AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:293`
 - Lantern: `Backend/Support/Lantern+Device.swift:189`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:342`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:73`
@@ -320,7 +385,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### hosts (3 types)
 
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:43`
-- ModuleRedirects: `Backend/Modules/ModuleEngine.swift:802`
+- ModuleRedirects: `Backend/Modules/ModuleEngine.swift:815`
 - ModuleReview.Previous: `Core/Modules/ModuleReview.swift:6`
 
 ### install (8 types)
@@ -332,7 +397,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MiniBarLoading: `Views/NowPlaying/PopupBar.swift:68`
 - MiniBarMenu: `Views/NowPlaying/PlaybackMenuContent.swift:270`
 - MiniBarSlide: `Views/NowPlaying/PopupBar.swift:86`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:231`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:238`
 
 ### keep (9 types)
 
@@ -395,6 +460,21 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricsService: `Backend/Lyrics/LyricsService.swift:36`
 - ModuleMoves: `Core/Modules/ModuleMoves.swift:6`
 
+### mark (7 types)
+
+- AlbumDrawClock: `Views/Album/AlbumDrawClock.swift:41`, `Views/Album/AlbumDrawClock.swift:77`
+- HistoryMapSpeedingCallout: `Views/History/HistoryMapPieces.swift:204`
+- HistorySongSection: `Views/History/HistorySongSection.swift:35`
+- LaunchProbe: `App/BackroomApp.swift:377`, `App/BackroomApp.swift:384`
+- ModuleLoadMark: `Core/Modules/ModuleLoadMark.swift:19`
+- SpeedTick: `Views/History/HistoryMapPieces.swift:287`
+- ToastPlacement: `Views/Shared/Toast.swift:164`, `Views/Shared/Toast.swift:168`
+
+### media (2 types)
+
+- ModulePins: `Core/Modules/ModulePins.swift:35`
+- ModulePins.Pin: `Core/Modules/ModulePins.swift:8`
+
 ### moduleID (4 types)
 
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:35`
@@ -443,6 +523,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryLists: `Core/Library/LibraryLists.swift:45`
 - ModuleRank: `Core/Modules/ModuleRank.swift:11`
 
+### pin (5 types)
+
+- LibraryPinnedEntry: `Views/Library/LibraryHome.swift:82`
+- LibraryPins: `Views/Library/LibraryPins.swift:49`
+- ModulePins: `Core/Modules/ModulePins.swift:26`
+- PinManageMenuItems: `Views/Library/LibraryPins.swift:91`
+- PinMenuItem: `Views/Library/LibraryPins.swift:111`
+
 ### plan (7 types)
 
 - CleanMapJoin: `Core/Clean/CleanPlan.swift:37`
@@ -455,8 +543,15 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### prefix (2 types)
 
-- ModuleHostConsent: `Core/Modules/ModuleHosts.swift:98`
+- ModuleHostConsent: `Core/Modules/ModuleHosts.swift:102`
 - WeeklyRecapNotice: `Core/Stats/WeeklyRecapNotice.swift:4`
+
+### problem (4 types)
+
+- CommentTimeRule: `Core/Comments/CommentWire.swift:56`
+- ModulePins: `Core/Modules/ModulePins.swift:30`
+- OverpassRoads: `Core/History/RoadLimits.swift:47`
+- RoadPacks: `Backend/History/RoadPacks.swift:50`
 
 ### read (17 types)
 
@@ -470,10 +565,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - LaunchSwitch: `Views/NowPlaying/NowPlayingHost.swift:7`
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:9`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:45`
-- SoundCloudSession: `Backend/Import/WebSessionImport/SoundCloudSession.swift:57`
-- SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:69`
+- SoundCloudSession: `Backend/Import/WebSessionImport/SoundCloudSession.swift:58`
+- SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:70`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
-- TidalSession: `Backend/Import/WebSessionImport/TidalSession.swift:38`
+- TidalSession: `Backend/Import/WebSessionImport/TidalSession.swift:39`
 - WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:129`
 - Work.Lane: `Backend/Work/Work.swift:56`
 - YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:187`
@@ -481,7 +576,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### refusal (2 types)
 
 - DownloadPlan: `Core/Downloads/DownloadPlan.swift:25`
-- ModuleHosts: `Core/Modules/ModuleHosts.swift:88`
+- ModuleHosts: `Core/Modules/ModuleHosts.swift:92`
 
 ### removeAll (6 types)
 
@@ -499,10 +594,15 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### settings (4 types)
 
-- ModuleEngine: `Backend/Modules/ModuleEngine.swift:781`
+- ModuleEngine: `Backend/Modules/ModuleEngine.swift:794`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:42`
 - ModuleOrigin: `Core/Modules/ModuleMoves.swift:88`
 - SocialSettingsSync: `Views/Social/SocialSettings.swift:23`
+
+### sha256 (2 types)
+
+- Hashing: `Core/Shared/Hashing.swift:9`
+- ModulePins.Pin: `Core/Modules/ModulePins.swift:7`
 
 ### shownName (3 types)
 
@@ -528,7 +628,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### verified (3 types)
 
 - Lantern: `Backend/Support/Lantern.swift:90`
-- ModuleHostConsent: `Core/Modules/ModuleHosts.swift:105`
+- ModuleHostConsent: `Core/Modules/ModuleHosts.swift:109`
 - ModuleReview: `Core/Modules/ModuleReview.swift:34`
 
 ### write (4 types)

@@ -86,14 +86,14 @@ Used by 3 files: `Debug/CornersView.swift` 2, `Views/Shared/ShareKit.swift` 1, `
 
 ### DropUpload (enum)
 
-Declared: `Core/Create/DropUpload.swift:4`; extended: `Views/Create/CreateView.swift:649`
+Declared: `Core/Create/DropUpload.swift:4`; extended: `Views/Create/CreateView.swift:653`
 
 Used by: no other file.
 
 Uses: AccountEmail, AccountField, AccountFlow, AlbumDetailView, AlbumEditCart, AlbumMenuAction, AlbumPresentation, AlbumZoomGrid, AppleSignInFlag, ArtworkView, CreateAction, CreateService, CreateService.APIError, CreateService.AuthAction, CreateService.Drop, CreateView, Design, Design.Corner, Design.Create, Design.List, Design.Space, Design.TextSize, EmailCode, FilePicker, IconBox, LegalAgreementText, MediaItem, ModSettings, MusicBackend, NewPasswordSheet, Notice, OwnAvatar, Palette, PasswordRule, PausingClock, ReportSheet, SearchService.Section, ShareKit, ShareText, SheetBottomStack, SolidGlassButtonStyle, StartPlayback, Toast, Toast.Action, TopBarMenu, TrailingSwipeMarker.View
 
 - `static func send(_ picked: [URL], with upload: (URL) async throws -> Void) async -> Notice?` (Core/Create/DropUpload.swift:5)
-- `static let types: [UTType]` (Views/Create/CreateView.swift:650)
+- `static let types: [UTType]` (Views/Create/CreateView.swift:654)
 
 ### EmailCode (enum)
 
@@ -254,7 +254,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:59`
 - LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
 - MapTop: `Core/History/MapDays.swift:9`
-- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:535`
+- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:536`
 - PlayArt.Cover: `Core/History/PlayArt.swift:19`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:120`
@@ -406,7 +406,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### send (8 types)
 
 - AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:99`
-- CreateService: `Backend/Create/CreateService.swift:799`
+- CreateService: `Backend/Create/CreateService.swift:838`
 - DropUpload: `Core/Create/DropUpload.swift:5`
 - MessageBar: `Views/Shared/MessageBar.swift:6`
 - SocialChats: `Views/Social/SocialChats.swift:32`
@@ -420,11 +420,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - MapScrub: `Core/History/MapSpan.swift:32`
 - PlayCount: `Core/Library/PlayHistoryList.swift:15`
 
-### site (4 types)
+### site (5 types)
 
 - BackroomLink: `Core/Create/BackroomLink.swift:4`
 - ExportifyImportSheet: `Views/Settings/ExportifyImportView.swift:5`
 - ExportifyWebView: `Views/Settings/ExportifyImportView.swift:190`
+- NetworkLedger: `Core/History/NetworkLedger.swift:23`
 - WebViewHandle: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:6`
 
 ### song (25 types)
@@ -488,7 +489,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:29`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:977`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:1016`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:54`

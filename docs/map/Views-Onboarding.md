@@ -418,12 +418,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:151`
 - TourStep: `Views/Onboarding/Tour.swift:52`
 
-### all (4 types)
+### all (5 types)
 
 - AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:12`
 - DefaultModules: `Core/Modules/DefaultModules.swift:14`
+- ModulePins: `Core/Modules/ModulePins.swift:11`
 - TourStep: `Views/Onboarding/Tour.swift:57`
-- TrailStore: `Backend/History/TrailStore.swift:35`
+- TrailStore: `Backend/History/TrailStore.swift:58`
 
 ### back (2 types)
 

@@ -531,10 +531,11 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 
 ## App security (Dec 16, branch claude/r6-app-security; docs/security-review-2026-12-16-app.md)
 - [x] Fixed (written on Linux, the IPA job compiles them): a module that never finishes loading is skipped at the next launch instead of hanging the app; Made by Backroom only for backroom-app modules on main; sign-in imports take a token only from the site's own main page; the module review sheet shows name and author as one line; a junk auth-callback no longer cancels a sign-in; module code downloads uncached, capped at 4 MB; guard `app-network-guard.sh`.
-- [ ] (?) Sign-in links: switch to PKCE (another app claiming backroom:// can catch the tokens today); needs a live check against Supabase Auth.
-- [ ] (?) Pin the four default modules (commit or SHA-256) and protect main in the backroom-app repos: a push there reaches every new install.
-- [ ] (?) Listening Map trail sits in Documents (Files app, backups): move to Application Support, or change the "stays on your iPhone" wording.
-- [ ] Module error text goes to toasts as written by the module: show a fixed sentence; ask on any code change of an unverified module; run module calls off the main thread with a deadline.
+- [x] Second round (manager, Dec 16): module-returned addresses held to the module's servers; the four defaults pinned (`ModulePins`, update with `scripts/module-pins.sh`); Debug's no-email shortcut only for @backroom.test; trail in Application Support; fixed words for module errors; review on any module code change; freeze mark around module calls; https only for modules; Network Activity counts the app's own requests; privacy manifest complete.
+- [ ] (?) PKCE sign-in links are written but off (`CreateService.pkceLinks`): owner to decide; try live with a throwaway account first.
+- [ ] (?) Owner: protect main (required review) in backroom-app/streaming, web-catalog, lyrics and trackers.
+- [ ] Module calls still run on the main thread with no time limit (a hang is now skipped at the next launch): move JavaScriptCore to its own thread with a deadline, on a Mac where it compiles.
+- [ ] Before moving a default module's pin: the default modules should list their media domains (googlevideo.com, mzstatic.com, ...) in `hosts`, so ModulePins.media can go.
 
 ## Backend security (Dec 16, branch claude/r6-backend-security; deploy steps in supabase/README.md)
 - [x] Live review (read-only): every repo migration is applied live (by name); every table has row level security; anon holds nothing but the six comment reads the app makes signed out; the app ships only the publishable key; no live key in the repo or its history (the mitmproxy CA key and the public YouTube key are the known old ones).

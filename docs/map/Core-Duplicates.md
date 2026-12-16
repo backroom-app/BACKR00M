@@ -95,7 +95,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - DownloadBatchSnapshot: `Core/Downloads/DownloadBatchSnapshot.swift:7`
 - DuplicateFinder: `Core/Duplicates/DuplicateFinder.swift:21`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:547`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:548`
 
 ### bitrate (3 types)
 

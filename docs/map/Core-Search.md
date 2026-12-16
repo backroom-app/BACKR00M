@@ -566,7 +566,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:11`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:104`
 - ArtistPhotos: `Backend/Search/ArtistPhotos.swift:24`
-- RoadPacks: `Backend/History/RoadPacks.swift:32`
+- RoadPacks: `Backend/History/RoadPacks.swift:38`
 
 ### distinct (2 types)
 
@@ -741,7 +741,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchSwipeModel: `Core/Search/SearchSwipeModel.swift:10`
 - SessionOrigin: `Core/History/ListeningSession.swift:6`
 - StatsGraphView: `Views/Stats/StatsGraph.swift:9`
-- TrackJumpPage: `Views/NowPlaying/TrackDestination.swift:84`
+- TrackJumpPage: `Views/NowPlaying/TrackDestination.swift:85`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:74`
 
 ### lead (2 types)
@@ -804,13 +804,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:119`
 - SessionArtists: `Core/History/SessionArtists.swift:32`
 
-### note (8 types)
+### note (9 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:88`
 - ArtworkDiary: `Backend/Artwork/ArtworkCache.swift:111`
 - DescriptionSource: `Core/Search/DescriptionSource.swift:23`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:60`
 - HistorySongSection: `Views/History/HistorySongSection.swift:36`
+- NetworkActivity: `Backend/History/RoadPacks.swift:16`
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:57`
 - TransitionFrameCapture: `Views/NowPlaying/TransitionFrameCapture.swift:93`
 - WebImportSite: `Core/Import/LibraryImportFile.swift:47`

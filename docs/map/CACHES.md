@@ -25,7 +25,7 @@ Every cache in `Backroom/`: each `Store` and `Shelf` built (`Backroom/Backend/St
 | BackdropPalettes (Shelf `paletteByKey`) | `Views/NowPlaying/BackdropEngine.swift:121` | String → [SIMD4<Float>] | 24 in memory, all dropped when full | memory only, until the app quits or it is dropped | fetched again |
 | BackdropVerticalDeltas (Shelf `verticalDeltaByKey`) | `Views/NowPlaying/BackdropEngine.swift:130` | String → Float | 24 in memory, all dropped when full | memory only, until the app quits or it is dropped | fetched again |
 | BarArt (Shelf `barArt`) | `App/ContentView.swift:50` | String → UIImage | 3 in memory, least recent dropped first | memory only, until the app quits or it is dropped | worked out again by the caller and put back |
-| CappedModules (Store `cappedModules`) | `Backend/Modules/ModuleRegistry.swift:527` | String → Bool | 1000 in memory | memory only; never goes stale | worked out again by the caller and put back |
+| CappedModules (Store `cappedModules`) | `Backend/Modules/ModuleRegistry.swift:536` | String → Bool | 1000 in memory | memory only; never goes stale | worked out again by the caller and put back |
 | CoverColors (Store `store`) | `Backend/Library/CoverColors.swift:15` | String → CoverShade | 8000 in memory | saved in Caches/CoverColors, kept until its version changes; never goes stale | loaded again by its `load:` (one load per key; a stale copy shows meanwhile) |
 | CoverLastFrames (Shelf `lastFrames`) | `Views/Shared/AnimatedCover.swift:195` | URL → CGImage | 4 in memory, least recent dropped first | memory only, until the app quits or it is dropped | worked out again by the caller and put back |
 | EmbeddedLyricLines (Store `embeddedLines`) | `Backend/Lyrics/LyricsService.swift:14` | String → [String]? | 50000 in memory | memory only; never goes stale | worked out again by the caller and put back |
@@ -47,7 +47,7 @@ Every cache in `Backroom/`: each `Store` and `Shelf` built (`Backroom/Backend/St
 | SocialSongs (Store `found`) | `Backend/Create/SocialSongFinder.swift:7` | String → MediaItem | 200 in memory | saved in Caches/SocialSongs, deleted after 30 days; never goes stale | handed to `SocialSongFind.ready`, which decides |
 | SoundMatch (Store `verdicts`) | `Backend/Albums/AlbumVersions.swift:183` | String → Bool | 2000 in memory | saved in Caches/SoundMatch, kept until its version changes; never goes stale | loaded again by its `load:` (one load per key; a stale copy shows meanwhile) |
 | SoundMatchTries (Store `tries`) | `Backend/Albums/AlbumVersions.swift:191` | String → Int | 2000 in memory | saved in Caches/SoundMatchTries, deleted after 30 days; never goes stale | worked out again by the caller and put back |
-| StreamLengths (Shelf `lengths`) | `Backend/Playback/StreamAssetLoader.swift:107` | String → Head | 64 in memory, oldest added dropped first | memory only, until the app quits or it is dropped | worked out again by the caller and put back |
+| StreamLengths (Shelf `lengths`) | `Backend/Playback/StreamAssetLoader.swift:109` | String → Head | 64 in memory, oldest added dropped first | memory only, until the app quits or it is dropped | worked out again by the caller and put back |
 | TrackerLinks (Store `links`) | `Backend/Tracker/TrackerLinks.swift:13` | String → Saved | 20 in memory | saved in Caches/TrackerLinks, kept until its version changes; never goes stale | worked out again by the caller and put back |
 | WikipediaDescriptions (Store `saved`) | `Backend/Search/DescriptionLookup.swift:9` | String → WikipediaFind | 200 in memory | saved in Caches/WikipediaDescriptions, deleted after 90 days; fresh while `DescriptionSource.isFresh(found: find.text != nil, age: age)`; saved only when `true` | loaded again by its `load:` (one load per key; a stale copy shows meanwhile) |
 
@@ -55,7 +55,7 @@ Every cache in `Backroom/`: each `Store` and `Shelf` built (`Backroom/Backend/St
 
 | Name | File | When a miss is tried again |
 |---|---|---|
-| `freshMisses()` | `Backend/Artwork/AnimatedArtworkService.swift:313` | waits 15 minutes after a miss |
+| `freshMisses()` | `Backend/Artwork/AnimatedArtworkService.swift:314` | waits 15 minutes after a miss |
 | `failedClips` | `Backend/Artwork/LyricVideoStore.swift:19` | waits 30 seconds after a miss; forgets every miss when 129 keys are held |
 | `artlessClips` | `Backend/Artwork/LyricVideoStore.swift:20` | waits 6 seconds after a miss; forgets every miss when 129 keys are held |
 | `motionFails` | `Backend/Artwork/LyricVideoStore.swift:297` | waits 1 minute after a miss; the first miss waits nothing |

@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Search`: 18 files, 48 types, 304 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Search (31), Backend-Store (18), Backend-Modules (10), Backend-Work (8), Core-Models (8), Core-Support (7), Backend-Artwork (5), Core-Shared (5), Backend-Library (4), Core-Import (4), Backend-Support (3), Backend-SavedData (2), Backend-Settings (2), Core-Library (2), Core-Playback (2), Backend-Playback (1), Backend-State (1), Core-History (1), Core-Modules (1), Debug (1), Views-Trackers (1).
+Uses types from: Core-Search (31), Backend-Store (18), Backend-Modules (10), Backend-Work (8), Core-Models (8), Core-Support (7), Backend-Artwork (5), Core-Shared (5), Backend-Library (4), Core-Import (4), Backend-Support (3), Backend-History (2), Backend-SavedData (2), Backend-Settings (2), Core-Library (2), Core-Playback (2), Backend-Playback (1), Backend-State (1), Core-History (1), Core-Modules (1), Debug (1), Views-Trackers (1).
 
 Its types are used from: Views-Artist (22), Views-Search (21), Views-Album (19), Views-Settings (13), Views-Library (10), Debug (9), Backend-Playback (5), Views-History (5), Views-Social (5), Backend-Artwork (4), Views-NowPlaying (4), App (2), Views-Create (2), Views-Shared (2), Backend-Create (1), Backend-Import (1), Backend-Library (1), Views-Lyrics (1).
 
@@ -59,7 +59,7 @@ Declared: `Backend/Search/SearchProvider.swift:91`
 
 Used by 2 files: `Backend/Search/CatalogProviders.swift` 2, `Backend/Search/SearchService.swift` 2
 
-Uses: AddressCheck, AlbumEditionKey, AlbumEditions, ArtistLogo, AudioQuality, CacheMisses, CatalogMerge, Covers, LibraryAlbumIndex, MediaItem, ModuleRank, ModuleRegistry, OnlineAlbum, OnlineArtist, OnlineVideo, ProviderHealth, SearchError, SearchHTTP, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, Work
+Uses: AddressCheck, AlbumEditionKey, AlbumEditions, ArtistLogo, AudioQuality, CacheMisses, CatalogMerge, Covers, LibraryAlbumIndex, MediaItem, ModuleRank, ModuleRegistry, NetworkActivity, OnlineAlbum, OnlineArtist, OnlineVideo, ProviderHealth, SearchError, SearchHTTP, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, Work
 
 - `var tracks: [MediaItem]` (Backend/Search/SearchProvider.swift:92)
 - `var artistID: String?` (Backend/Search/SearchProvider.swift:93)
@@ -287,7 +287,7 @@ Declared: `Backend/Search/SearchProvider.swift:118`
 
 Used by 1 files: `Views/Artist/OnlineArtistView.swift` 6
 
-Uses: AddressCheck, AlbumEditionKey, AlbumEditions, AlbumTrackList, AudioQuality, CacheMisses, CatalogMerge, Covers, LibraryAlbumIndex, MediaItem, ModuleRank, ModuleRegistry, OnlineAlbum, OnlineArtist, OnlineVideo, ProviderHealth, SearchError, SearchHTTP, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, Work
+Uses: AddressCheck, AlbumEditionKey, AlbumEditions, AlbumTrackList, AudioQuality, CacheMisses, CatalogMerge, Covers, LibraryAlbumIndex, MediaItem, ModuleRank, ModuleRegistry, NetworkActivity, OnlineAlbum, OnlineArtist, OnlineVideo, ProviderHealth, SearchError, SearchHTTP, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, Work
 
 - `nonisolated static let pixels` (Backend/Search/SearchProvider.swift:119)
 - `nonisolated static func address(template: URL?, sourceHeight: Int?) -> URL?` (Backend/Search/SearchProvider.swift:124)
@@ -329,7 +329,7 @@ Declared: `Backend/Search/SearchProvider.swift:30`
 
 Used by: no other file.
 
-Uses: AddressCheck, AlbumEditionKey, AlbumEditions, AlbumTrackList, ArtistLogo, CacheMisses, CatalogMerge, Covers, LibraryAlbumIndex, MediaItem, ModuleRank, ModuleRegistry, OnlineAlbum, OnlineArtist, OnlineVideo, ProviderHealth, SearchError, SearchHTTP, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, Work
+Uses: AddressCheck, AlbumEditionKey, AlbumEditions, AlbumTrackList, ArtistLogo, CacheMisses, CatalogMerge, Covers, LibraryAlbumIndex, MediaItem, ModuleRank, ModuleRegistry, NetworkActivity, OnlineAlbum, OnlineArtist, OnlineVideo, ProviderHealth, SearchError, SearchHTTP, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, Work
 
 Cases: preview, lossyLow, localFile
 
@@ -406,7 +406,7 @@ Declared: `Backend/Search/SearchProvider.swift:55`; extended: `Views/Album/Onlin
 
 Used by 16 files: `Backend/Search/ArtistAlbumIndex.swift` 10, `Backend/Search/CatalogMerge.swift` 3, `Backend/Search/CatalogProviders.swift` 6, `Backend/Search/SearchService.swift` 30, `Views/Album/AlbumActionMenu.swift` 2, `Views/Artist/AppleSeeAllViews.swift` 2, `Views/Artist/LocalArtistSections.swift` 1, `Views/Artist/OnlineArtistView+Albums.swift` 5, `Views/Artist/OnlineArtistView+TopSongs.swift` 1, `Views/Artist/OnlineArtistView.swift` 8, `Views/Library/LocalArtistCatalogView.swift` 6, `Views/NowPlaying/TrackDestination.swift` 2, `Views/Search/SearchView+DebugRows.swift` 1, `Views/Search/SearchView+FeatureRow.swift` 1, `Views/Search/SearchView+Open.swift` 1, `Views/Search/SearchView+Rows.swift` 2
 
-Uses: AddToPlaylist, AddressCheck, AlbumArtistTarget, AlbumBackdrop, AlbumDetailView, AlbumDownloads, AlbumEditionKey, AlbumEditions, AlbumFactsStore, AlbumMenuAction, AlbumPresentation, AlbumShelf, AlbumShelfOrder, AlbumTrackList, AlbumVersions, AlbumVersionsPage, AppleSearchSuggestions, AppleSearchSuggestions.AlbumFacts, ArtistCredits, ArtistLogo, AudioQuality, CacheMisses, CatalogMerge, Covers, DownloadMenuSymbol, ErrorNotice, LibraryAlbumIndex, LibraryState, LocalAlbum, LocalAlbumView, MediaItem, ModuleRank, ModuleRegistry, MusicBackend, OnlineAlbumVersionsPage, OnlineAlbumView, OnlineArtist, OnlinePlaylist, OnlinePlaylistView, OnlineVideo, PagerArrows, ProviderHealth, SearchError, SearchHTTP, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, SearchService, ShareKit, ShareText, ShelfItem, ShelfPager, SongVideoChoice, StartPlayback, SwipePager, TouchLog, TrailingSwipeMarker.View, TransitionEndProbe, Work
+Uses: AddToPlaylist, AddressCheck, AlbumArtistTarget, AlbumBackdrop, AlbumDetailView, AlbumDownloads, AlbumEditionKey, AlbumEditions, AlbumFactsStore, AlbumMenuAction, AlbumPresentation, AlbumShelf, AlbumShelfOrder, AlbumTrackList, AlbumVersions, AlbumVersionsPage, AppleSearchSuggestions, AppleSearchSuggestions.AlbumFacts, ArtistCredits, ArtistLogo, AudioQuality, CacheMisses, CatalogMerge, Covers, DownloadMenuSymbol, ErrorNotice, LibraryAlbumIndex, LibraryState, LocalAlbum, LocalAlbumView, MediaItem, ModuleRank, ModuleRegistry, MusicBackend, NetworkActivity, OnlineAlbumVersionsPage, OnlineAlbumView, OnlineArtist, OnlinePlaylist, OnlinePlaylistView, OnlineVideo, PagerArrows, ProviderHealth, SearchError, SearchHTTP, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, SearchService, ShareKit, ShareText, ShelfItem, ShelfPager, SongVideoChoice, StartPlayback, SwipePager, TouchLog, TrailingSwipeMarker.View, TransitionEndProbe, Work
 
 - `let provider: SearchProviderID` (Backend/Search/SearchProvider.swift:56)
 - `let albumID: String` (Backend/Search/SearchProvider.swift:57)
@@ -431,7 +431,7 @@ Declared: `Backend/Search/SearchProvider.swift:96`; extended: `Views/Artist/Arti
 
 Used by 7 files: `Backend/Search/SearchService.swift` 8, `Debug/LaunchHooks.swift` 1, `Views/Album/AlbumDetailView+Artists.swift` 1, `Views/Artist/OnlineArtistView+Similar.swift` 1, `Views/Artist/OnlineArtistView.swift` 2, `Views/NowPlaying/TrackDestination.swift` 2, `Views/Search/SearchView+Open.swift` 1
 
-Uses: AddressCheck, AlbumEditionKey, AlbumEditions, AlbumTrackList, ArtistLogo, ArtistPageLink, ArtistPageView, ArtistSectionOrder, ArtistSectionStore, ArtistSectionsSheet, ArtistShelf, AudioQuality, CacheMisses, CatalogMerge, Covers, Design.List, FileDefaults, LibraryAlbumIndex, MediaItem, ModuleRank, ModuleRegistry, OnlineAlbum, OnlineArtistView, OnlineVideo, ProviderHealth, SearchError, SearchHTTP, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, TrailingSwipeMarker.View, Work
+Uses: AddressCheck, AlbumEditionKey, AlbumEditions, AlbumTrackList, ArtistLogo, ArtistPageLink, ArtistPageView, ArtistSectionOrder, ArtistSectionStore, ArtistSectionsSheet, ArtistShelf, AudioQuality, CacheMisses, CatalogMerge, Covers, Design.List, FileDefaults, LibraryAlbumIndex, MediaItem, ModuleRank, ModuleRegistry, NetworkActivity, OnlineAlbum, OnlineArtistView, OnlineVideo, ProviderHealth, SearchError, SearchHTTP, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, TrailingSwipeMarker.View, Work
 
 - `let provider: SearchProviderID` (Backend/Search/SearchProvider.swift:97)
 - `let artistID: String` (Backend/Search/SearchProvider.swift:98)
@@ -465,7 +465,7 @@ Declared: `Backend/Search/SearchProvider.swift:106`
 
 Used by 4 files: `Backend/Search/CatalogProviders.swift` 2, `Backend/Search/SearchService.swift` 2, `Views/Artist/OnlineArtistView+Videos.swift` 1, `Views/Artist/OnlineArtistView.swift` 2
 
-Uses: AddressCheck, AlbumEditionKey, AlbumEditions, AlbumTrackList, ArtistLogo, AudioQuality, CacheMisses, CatalogMerge, Covers, LibraryAlbumIndex, MediaItem, ModuleRank, ModuleRegistry, OnlineAlbum, OnlineArtist, ProviderHealth, SearchError, SearchHTTP, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, Work
+Uses: AddressCheck, AlbumEditionKey, AlbumEditions, AlbumTrackList, ArtistLogo, AudioQuality, CacheMisses, CatalogMerge, Covers, LibraryAlbumIndex, MediaItem, ModuleRank, ModuleRegistry, NetworkActivity, OnlineAlbum, OnlineArtist, ProviderHealth, SearchError, SearchHTTP, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, Work
 
 - `let provider: SearchProviderID` (Backend/Search/SearchProvider.swift:107)
 - `let videoID: String` (Backend/Search/SearchProvider.swift:108)
@@ -506,7 +506,7 @@ Declared: `Backend/Search/SearchProvider.swift:40`
 
 Used by 1 files: `Backend/Search/SearchService.swift` 2
 
-Uses: AddressCheck, AlbumEditionKey, AlbumEditions, AlbumTrackList, ArtistLogo, AudioQuality, CacheMisses, CatalogMerge, Covers, LibraryAlbumIndex, MediaItem, ModuleRank, ModuleRegistry, OnlineAlbum, OnlineArtist, OnlineVideo, SearchError, SearchHTTP, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, Work
+Uses: AddressCheck, AlbumEditionKey, AlbumEditions, AlbumTrackList, ArtistLogo, AudioQuality, CacheMisses, CatalogMerge, Covers, LibraryAlbumIndex, MediaItem, ModuleRank, ModuleRegistry, NetworkActivity, OnlineAlbum, OnlineArtist, OnlineVideo, SearchError, SearchHTTP, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, Work
 
 - `var lastSuccess: Date?` (Backend/Search/SearchProvider.swift:41)
 - `var lastFailure: Date?` (Backend/Search/SearchProvider.swift:42)
@@ -550,7 +550,7 @@ Declared: `Backend/Search/SearchProvider.swift:169`
 
 Used by 2 files: `Backend/Search/CatalogProviders.swift` 2, `Backend/Search/SearchService.swift` 6
 
-Uses: AddressCheck, AlbumEditionKey, AlbumEditions, AlbumTrackList, ArtistLogo, AudioQuality, CacheMisses, CatalogMerge, Covers, LibraryAlbumIndex, MediaItem, ModuleRank, ModuleRegistry, OnlineAlbum, OnlineArtist, OnlineVideo, ProviderHealth, SearchHTTP, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, Work
+Uses: AddressCheck, AlbumEditionKey, AlbumEditions, AlbumTrackList, ArtistLogo, AudioQuality, CacheMisses, CatalogMerge, Covers, LibraryAlbumIndex, MediaItem, ModuleRank, ModuleRegistry, NetworkActivity, OnlineAlbum, OnlineArtist, OnlineVideo, ProviderHealth, SearchHTTP, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, Work
 
 Cases: badStatus, limited, malformed, timedOut, unavailable
 
@@ -563,12 +563,12 @@ Declared: `Backend/Search/SearchProvider.swift:206`
 
 Used by 5 files: `Backend/Artwork/LyricVideoRenderer.swift` 1, `Backend/Artwork/LyricVideoStore.swift` 1, `Backend/Search/AppleSearchRanking.swift` 1, `Backend/Search/ArtistPhotos.swift` 2, `Backend/Search/CatalogProviders.swift` 6
 
-Uses: AddressCheck, AlbumEditionKey, AlbumEditions, AlbumTrackList, ArtistLogo, AudioQuality, CacheMisses, CatalogMerge, Covers, LibraryAlbumIndex, MediaItem, ModuleRank, ModuleRegistry, OnlineAlbum, OnlineArtist, OnlineVideo, ProviderHealth, SearchError, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, Work
+Uses: AddressCheck, AlbumEditionKey, AlbumEditions, AlbumTrackList, ArtistLogo, AudioQuality, CacheMisses, CatalogMerge, Covers, LibraryAlbumIndex, MediaItem, ModuleRank, ModuleRegistry, NetworkActivity, OnlineAlbum, OnlineArtist, OnlineVideo, ProviderHealth, SearchError, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, Work
 
 - `static let session: URLSession` (Backend/Search/SearchProvider.swift:207)
 - `static func jsonObject(_ url: URL) async throws -> Any` (Backend/Search/SearchProvider.swift:215)
-- `static func filled(_ template: String, width: Int, height: Int, format: String = "jpg") -> URL?` (Backend/Search/SearchProvider.swift:230)
-- `static func artworkSized(_ raw: String?, to size: Int) -> URL?` (Backend/Search/SearchProvider.swift:239)
+- `static func filled(_ template: String, width: Int, height: Int, format: String = "jpg") -> URL?` (Backend/Search/SearchProvider.swift:231)
+- `static func artworkSized(_ raw: String?, to size: Int) -> URL?` (Backend/Search/SearchProvider.swift:240)
 
 ### SearchProvider (protocol)
 
@@ -576,7 +576,7 @@ Declared: `Backend/Search/SearchProvider.swift:153`
 
 Used by 2 files: `Backend/Search/CatalogProviders.swift` 1, `Backend/Search/SearchService.swift` 2
 
-Uses: AddressCheck, AlbumEditionKey, AlbumEditions, AlbumTrackList, ArtistLogo, AudioQuality, CacheMisses, CatalogMerge, Covers, LibraryAlbumIndex, MediaItem, ModuleRank, ModuleRegistry, OnlineAlbum, OnlineArtist, OnlineVideo, ProviderHealth, SearchError, SearchHTTP, SearchProviderID, SearchQuery, SearchRelevance, Work
+Uses: AddressCheck, AlbumEditionKey, AlbumEditions, AlbumTrackList, ArtistLogo, AudioQuality, CacheMisses, CatalogMerge, Covers, LibraryAlbumIndex, MediaItem, ModuleRank, ModuleRegistry, NetworkActivity, OnlineAlbum, OnlineArtist, OnlineVideo, ProviderHealth, SearchError, SearchHTTP, SearchProviderID, SearchQuery, SearchRelevance, Work
 
 - `var id: SearchProviderID` (Backend/Search/SearchProvider.swift:154)
 - `func search(_ query: String, limit: Int) async throws -> [MediaItem]` (Backend/Search/SearchProvider.swift:156)
@@ -592,7 +592,7 @@ Declared: `Backend/Search/SearchProvider.swift:8`
 
 Used by 3 files: `Backend/Search/CatalogProviders.swift` 1, `Backend/Search/SearchService.swift` 12, `Views/Shared/ShareKit.swift` 2
 
-Uses: AddressCheck, AlbumEditionKey, AlbumEditions, AlbumTrackList, ArtistLogo, AudioQuality, CacheMisses, CatalogMerge, Covers, LibraryAlbumIndex, MediaItem, ModuleRank, ModuleRegistry, OnlineAlbum, OnlineArtist, OnlineVideo, ProviderHealth, SearchError, SearchHTTP, SearchProvider, SearchQuery, SearchRelevance, Work
+Uses: AddressCheck, AlbumEditionKey, AlbumEditions, AlbumTrackList, ArtistLogo, AudioQuality, CacheMisses, CatalogMerge, Covers, LibraryAlbumIndex, MediaItem, ModuleRank, ModuleRegistry, NetworkActivity, OnlineAlbum, OnlineArtist, OnlineVideo, ProviderHealth, SearchError, SearchHTTP, SearchProvider, SearchQuery, SearchRelevance, Work
 
 Cases: itunes, deezer, youtube
 
@@ -605,19 +605,19 @@ Declared: `Backend/Search/SearchProvider.swift:4`
 
 Used by 4 files: `Backend/Search/AppleSearchSuggestions.swift` 1, `Backend/Search/RecentSearches.swift` 1, `Backend/Search/SearchService.swift` 1, `Views/Search/SearchView.swift` 1
 
-Uses: AddressCheck, AlbumEditionKey, AlbumEditions, AlbumTrackList, ArtistLogo, AudioQuality, CacheMisses, CatalogMerge, Covers, LibraryAlbumIndex, MediaItem, ModuleRank, ModuleRegistry, OnlineAlbum, OnlineArtist, OnlineVideo, ProviderHealth, SearchError, SearchHTTP, SearchProvider, SearchProviderID, SearchRelevance, Work
+Uses: AddressCheck, AlbumEditionKey, AlbumEditions, AlbumTrackList, ArtistLogo, AudioQuality, CacheMisses, CatalogMerge, Covers, LibraryAlbumIndex, MediaItem, ModuleRank, ModuleRegistry, NetworkActivity, OnlineAlbum, OnlineArtist, OnlineVideo, ProviderHealth, SearchError, SearchHTTP, SearchProvider, SearchProviderID, SearchRelevance, Work
 
 - `static let minimumLength` (Backend/Search/SearchProvider.swift:5)
 
 ### SearchRelevance (enum)
 
-Declared: `Backend/Search/SearchProvider.swift:354`
+Declared: `Backend/Search/SearchProvider.swift:355`
 
 Used by 1 files: `Backend/Search/SearchService.swift` 1
 
-Uses: AddressCheck, AlbumEditionKey, AlbumEditions, AlbumTrackList, ArtistLogo, AudioQuality, CacheMisses, CatalogMerge, Covers, LibraryAlbumIndex, MediaItem, ModuleRank, ModuleRegistry, OnlineAlbum, OnlineArtist, OnlineVideo, ProviderHealth, SearchError, SearchHTTP, SearchProvider, SearchProviderID, SearchQuery, Work
+Uses: AddressCheck, AlbumEditionKey, AlbumEditions, AlbumTrackList, ArtistLogo, AudioQuality, CacheMisses, CatalogMerge, Covers, LibraryAlbumIndex, MediaItem, ModuleRank, ModuleRegistry, NetworkActivity, OnlineAlbum, OnlineArtist, OnlineVideo, ProviderHealth, SearchError, SearchHTTP, SearchProvider, SearchProviderID, SearchQuery, Work
 
-- `static func score(_ item: MediaItem, query: String) -> Int` (Backend/Search/SearchProvider.swift:355)
+- `static func score(_ item: MediaItem, query: String) -> Int` (Backend/Search/SearchProvider.swift:356)
 
 ### SearchService (class)
 
@@ -726,7 +726,7 @@ Declared: `Backend/Search/SpotifyClient.swift:6`
 
 Used by 3 files: `Backend/Search/SearchService.swift` 1, `Views/Settings/BackendSettingsView.swift` 1, `Views/Settings/ImportLibraryView.swift` 2
 
-Uses: CatalogMerge, ImportPace, ImportedList, ImportedSong, Notice, SpotifyImportProblem, SpotifySettings
+Uses: CatalogMerge, ImportPace, ImportedList, ImportedSong, NetworkActivity, Notice, SpotifyImportProblem, SpotifySettings
 
 - `static let shared` (Backend/Search/SpotifyClient.swift:7)
 - `private(set) var lastError: Notice?` (Backend/Search/SpotifyClient.swift:9)
@@ -734,7 +734,7 @@ Uses: CatalogMerge, ImportPace, ImportedList, ImportedSong, Notice, SpotifyImpor
 - `nonisolated static func searchLimit(_ wanted: Int) -> Int` (Backend/Search/SpotifyClient.swift:50)
 - `func ranking(for query: String, limit: Int) async -> [String]` (Backend/Search/SpotifyClient.swift:54)
 - `func playlist(_ id: String) async -> ImportedList?` (Backend/Search/SpotifyClient.swift:110)
-- `func connect() async -> Bool` (Backend/Search/SpotifyClient.swift:195)
+- `func connect() async -> Bool` (Backend/Search/SpotifyClient.swift:196)
 
 ### SpotifySettings (class)
 
@@ -793,16 +793,16 @@ Extended in: `Backend/Search/CatalogProviders.swift:536`
 
 ### MediaItem (from Core-Models)
 
-Extended in: `Backend/Search/SearchProvider.swift:256`
+Extended in: `Backend/Search/SearchProvider.swift:257`
 
-- `static func catalog( provider: SearchProviderID, trackID: String, title: String, artist: String, album: String?, albumArtist: String? = nil, duration: TimeInterval?, artworkURL: URL?, streamURL: URL, genre: String? = nil, year: Int? = nil ) -> MediaItem` (Backend/Search/SearchProvider.swift:257)
-- `var appleStoreID: String?` (Backend/Search/SearchProvider.swift:292)
-- `var audioQuality: AudioQuality` (Backend/Search/SearchProvider.swift:298)
-- `var sourceIdentity: String` (Backend/Search/SearchProvider.swift:309)
-- `static func moduleLabel(_ moduleID: String, names: [String: String]) -> String` (Backend/Search/SearchProvider.swift:318)
-- `var sourceLabel: String` (Backend/Search/SearchProvider.swift:326)
-- `var metadataPriority: Int` (Backend/Search/SearchProvider.swift:340)
-- `var primaryArtistName: String` (Backend/Search/SearchProvider.swift:351)
+- `static func catalog( provider: SearchProviderID, trackID: String, title: String, artist: String, album: String?, albumArtist: String? = nil, duration: TimeInterval?, artworkURL: URL?, streamURL: URL, genre: String? = nil, year: Int? = nil ) -> MediaItem` (Backend/Search/SearchProvider.swift:258)
+- `var appleStoreID: String?` (Backend/Search/SearchProvider.swift:293)
+- `var audioQuality: AudioQuality` (Backend/Search/SearchProvider.swift:299)
+- `var sourceIdentity: String` (Backend/Search/SearchProvider.swift:310)
+- `static func moduleLabel(_ moduleID: String, names: [String: String]) -> String` (Backend/Search/SearchProvider.swift:319)
+- `var sourceLabel: String` (Backend/Search/SearchProvider.swift:327)
+- `var metadataPriority: Int` (Backend/Search/SearchProvider.swift:341)
+- `var primaryArtistName: String` (Backend/Search/SearchProvider.swift:352)
 
 ### URLComponents (a system type)
 
@@ -851,12 +851,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:85`
 - StatsDay: `Core/Stats/PlayStats.swift:105`
 
-### all (4 types)
+### all (5 types)
 
 - AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:12`
 - DefaultModules: `Core/Modules/DefaultModules.swift:14`
+- ModulePins: `Core/Modules/ModulePins.swift:11`
 - TourStep: `Views/Onboarding/Tour.swift:57`
-- TrailStore: `Backend/History/TrailStore.swift:35`
+- TrailStore: `Backend/History/TrailStore.swift:58`
 
 ### alternates (2 types)
 
@@ -946,7 +947,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### catalog (3 types)
 
-- MediaItem: `Backend/Search/SearchProvider.swift:257`
+- MediaItem: `Backend/Search/SearchProvider.swift:258`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:75`, `Backend/Modules/ModuleRegistry.swift:86`
 - SearchView: `Views/Search/SearchView.swift:52`
 
@@ -977,7 +978,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:11`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:104`
 - ArtistPhotos: `Backend/Search/ArtistPhotos.swift:24`
-- RoadPacks: `Backend/History/RoadPacks.swift:32`
+- RoadPacks: `Backend/History/RoadPacks.swift:38`
 
 ### curator (3 types)
 
@@ -1002,7 +1003,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CreateService.APIError: `Backend/Create/CreateService.swift:43`
 - FramedAudioCut.Unreadable: `Core/AudioFiles/FramedAudioCut.swift:6`
 - LastFMClient.LastFMError: `Backend/LastFM/LastFMClient.swift:18`
-- ModuleError: `Backend/Modules/ModuleEngine.swift:819`
+- ModuleError: `Backend/Modules/ModuleEngine.swift:834`
 - OverpassFailure: `Core/History/RoadLimits.swift:34`
 - PlaybackCoordinator.PlaybackError: `Backend/Playback/PlaybackCoordinator.swift:17`
 - PlaybackResolver.ResolveError: `Backend/Search/PlaybackResolver.swift:44`
@@ -1026,7 +1027,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:5`
 - FreezeLog: `Debug/FreezeLog.swift:9`
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:64`
-- ModuleLoadMark: `Core/Modules/ModuleLoadMark.swift:6`
+- ModuleLoadMark: `Core/Modules/ModuleLoadMark.swift:11`
 - SongCover.Shown: `Core/Artwork/SongCover.swift:15`
 - SongDownload: `Backend/Playback/RangedDownload.swift:133`
 
@@ -1034,7 +1035,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:295`
 - GlassFieldBox: `Views/Shared/ToolbarChrome.swift:232`
-- SearchHTTP: `Backend/Search/SearchProvider.swift:230`
+- SearchHTTP: `Backend/Search/SearchProvider.swift:231`
 
 ### find (3 types)
 
@@ -1125,7 +1126,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:59`
 - LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
 - MapTop: `Core/History/MapDays.swift:9`
-- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:535`
+- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:536`
 - PlayArt.Cover: `Core/History/PlayArt.swift:19`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:120`
@@ -1150,7 +1151,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryStore: `Backend/History/HistoryStore.swift:370`
 - LibraryLedger.Recorded: `Backend/History/LibraryLedger.swift:9`
 - MosaicArtworkView: `Views/Library/PlaylistsView.swift:219`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:546`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:547`
 - PickListPopover: `Views/Shared/ArrowPopover.swift:43`
 - PlaylistState: `Core/History/HistoryModels.swift:9`
 - ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:79`
@@ -1198,7 +1199,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchSwipeModel: `Core/Search/SearchSwipeModel.swift:10`
 - SessionOrigin: `Core/History/ListeningSession.swift:6`
 - StatsGraphView: `Views/Stats/StatsGraph.swift:9`
-- TrackJumpPage: `Views/NowPlaying/TrackDestination.swift:84`
+- TrackJumpPage: `Views/NowPlaying/TrackDestination.swift:85`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:74`
 
 ### lastError (3 types)
@@ -1263,14 +1264,14 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### metadataPriority (3 types)
 
-- MediaItem: `Backend/Search/SearchProvider.swift:340`
+- MediaItem: `Backend/Search/SearchProvider.swift:341`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:70`
 - SearchProviderID: `Backend/Search/SearchProvider.swift:21`
 
 ### module (3 types)
 
 - ModuleReviewSheet: `Views/Settings/ModuleReviewSheet.swift:4`
-- NetworkLedger: `Core/History/NetworkLedger.swift:23`
+- NetworkLedger: `Core/History/NetworkLedger.swift:30`
 - SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:88`
 
 ### motion (3 types)
@@ -1441,7 +1442,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentNoticeSamples: `Views/Social/CommentNoticeRows.swift:71`
 - LibraryImportFile: `Core/Import/LibraryImportFile.swift:182`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
-- ModuleEngine: `Backend/Modules/ModuleEngine.swift:50`
+- ModuleEngine: `Backend/Modules/ModuleEngine.swift:51`
 - SchoolFinder: `Views/Social/SocialSchoolSearch.swift:7`
 - SchoolSearch: `Core/Models/SchoolSearch.swift:23`
 - SearchService: `Backend/Search/SearchService.swift:28`
@@ -1464,7 +1465,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### score (2 types)
 
-- SearchRelevance: `Backend/Search/SearchProvider.swift:355`
+- SearchRelevance: `Backend/Search/SearchProvider.swift:356`
 - SongComment: `Views/NowPlaying/SongComments.swift:29`
 
 ### search (10 types)
@@ -1473,7 +1474,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryFiles: `Backend/State/LibraryFiles.swift:31`
 - LibraryState: `Backend/State/LibraryState.swift:890`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:35`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:437`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:446`
 - MusicBackend: `Backend/Playback/MusicBackend.swift:9`
 - SchoolFinder: `Views/Social/SocialSchoolSearch.swift:20`
 - SearchProvider: `Backend/Search/SearchProvider.swift:156`
@@ -1553,7 +1554,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### sourceLabel (2 types)
 
-- MediaItem: `Backend/Search/SearchProvider.swift:326`
+- MediaItem: `Backend/Search/SearchProvider.swift:327`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:52`
 
 ### storeID (3 types)
@@ -1600,7 +1601,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:667`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
-- CreateService: `Backend/Create/CreateService.swift:559`
+- CreateService: `Backend/Create/CreateService.swift:596`
 - CreateService.Drop: `Backend/Create/CreateService.swift:22`
 - DeezerProfile: `Core/Import/ImportBatch.swift:64`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:20`
@@ -1608,7 +1609,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel.Snapshot: `Views/Album/LocalAlbumView.swift:17`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:10`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:25`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:433`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:442`
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:274`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
 - SearchService: `Backend/Search/SearchService.swift:366`

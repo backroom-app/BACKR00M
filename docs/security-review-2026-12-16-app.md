@@ -16,6 +16,25 @@ No critical findings. Fixed on this branch:
 
 Checked and fine: Keychain items are `AfterFirstUnlockThisDeviceOnly`; the Supabase session, Last.fm session, Spotify secret and module secrets are in the Keychain or the sealed Credentials.json (AES-GCM with a Keychain key, so a backup copy is useless on another phone); the password is kept only in Debug; no ATS exceptions, no `http://`, no trust overrides, no mitmproxy CA in the app; one web view, non-persistent; Debug hooks, logs, screen pictures and the crash capture are Debug-only; logs keep personal data `.private`; ZIP import is bounded (traversal, symlinks, ratio, total size); pasteboard is read only on a tap; each module has its own ephemeral session, every fetch and redirect is held to its `hosts`; module storage and settings keys are per module id and address hash; the sign-in link needs a request from the last hour, a matching email and a fresh refresh token; Lantern (Pro) verifies an Ed25519-signed pass and fails closed with today's placeholder key.
 
+## Second round (same day, manager's list)
+
+| Item | Done |
+|---|---|
+| Module-returned addresses | Stream, download, artwork, moving-cover and tracker links must be https on a server the module lists, or under one (`ModuleHosts.handsBack`, `ModuleHandsBackTests`) |
+| Default modules pinned | `ModulePins`: each default's commit and SHA-256; a changed copy on main is refused ("waiting for a Backroom update"); the pinned copy names its media servers (googlevideo.com, mzstatic.com, pillows.su ...). Update path: `scripts/module-pins.sh` shows which defaults moved, with the new commit and hash to read and pin |
+| Debug fixed password | The no-email shortcut works only for `@backroom.test` addresses |
+| Listening Map trail | Application Support/Trail, out of backups, `completeUnlessOpen`; old Documents copy moved |
+| Module error text | Fixed words; the module's text stays in the private log (`ModuleError.threw` / `scriptBroken`) |
+| Module code updates | Any code change of a module Backroom didn't make shows the review sheet again (`ModuleHostConsent.reviews`) |
+| Module calls | The freeze mark also wraps every call's synchronous part, so a module that hangs a call is skipped at the next launch. Not done: running modules off the main thread with a deadline (a JavaScriptCore refactor that needs an iOS compiler) |
+| http in ModuleHosts | https only |
+| Network Activity | Every app request site notes its site (`NetworkActivity.note`, gate test `network-activity-app-hosts`) |
+| Privacy manifest | Adds product interaction, photos, messages, name, device ID (gate test `privacy-manifest-data`) |
+| Info.plist | No change needed: the background-download keep-alive was taken back (9c1fff4) and the trail records only while the app is open, so there is no BGTask identifier or location mode to declare |
+| PKCE | Written behind `CreateService.pkceLinks = false` |
+
+Owner steps: protect `main` (required review) in backroom-app/streaming, web-catalog, lyrics and trackers; turn PKCE on after a live try; have the default modules list their media domains in `hosts` so third-party copies need no Backroom-side list.
+
 ## Open: owner action or a design decision
 
 Ranked by severity.

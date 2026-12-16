@@ -1,10 +1,10 @@
 # Backend-History
 
-Folder `Backroom/Backend/History`: 14 files, 25 types, 178 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/History`: 14 files, 25 types, 180 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-History (75), Backend-SavedData (10), Backend-Library (6), Backend-Work (6), Core-Shared (6), Core-Stats (6), Core-Library (4), Backend-Playback (3), Backend-Settings (3), Backend-Store (3), Core-Models (3), Backend-State (2), Backend-Artwork (1), Core-Search (1), Views-Shared (1).
 
-Its types are used from: Views-History (21), Backend-Playback (3), Views-Settings (3), Views-Social (2), Views-Stats (2), Backend-Library (1), Backend-Modules (1), Backend-State (1), Views-NowPlaying (1).
+Its types are used from: Views-History (21), Backend-Playback (5), Backend-Import (4), Views-Settings (3), Backend-Library (2), Backend-Modules (2), Backend-Search (2), Views-NowPlaying (2), Views-Social (2), Views-Stats (2), Backend-Create (1), Backend-LastFM (1), Backend-State (1), Backend-Support (1).
 
 ## Files
 
@@ -214,13 +214,14 @@ Cases: complete, needs, broken
 
 Declared: `Backend/History/RoadPacks.swift:6`
 
-Used by 5 files: `Backend/History/PlaceLookupStore.swift` 1, `Backend/Modules/ModuleEngine.swift` 2, `Views/History/HistoryMapPieces.swift` 1, `Views/History/HistoryMapView.swift` 1, `Views/Settings/BackendSettingsView.swift` 1
+Used by 19 files: `Backend/Create/CreateService.swift` 2, `Backend/History/PlaceLookupStore.swift` 1, `Backend/Import/DeezerClient.swift` 1, `Backend/Import/WebSessionImport/SoundCloudSession.swift` 1, `Backend/Import/WebSessionImport/SpotifySession.swift` 1, `Backend/Import/WebSessionImport/TidalSession.swift` 1, `Backend/LastFM/LastFMClient.swift` 1, `Backend/Library/OfflineDownloadManager.swift` 1, `Backend/Modules/ModuleEngine.swift` 2, `Backend/Modules/ModuleRegistry.swift` 1, `Backend/Playback/RangedDownload.swift` 1, `Backend/Playback/StreamAssetLoader.swift` 4, `Backend/Search/SearchProvider.swift` 1, `Backend/Search/SpotifyClient.swift` 1, `Backend/Support/BoundedFetch.swift` 1, `Views/History/HistoryMapPieces.swift` 1, `Views/History/HistoryMapView.swift` 1, `Views/NowPlaying/TrackDestination.swift` 1, `Views/Settings/BackendSettingsView.swift` 1
 
 Uses: DatabaseStore, HistoryStore, NetworkLedger, NetworkPath, NetworkVisit, OverpassFailure, OverpassRoads, PlaceNames, RecordingPick.Result, RoadLimits, RoadManifest, RoadPack, RoadPackFailure, RoadPacks, RoadPacks.Problem, RoadSegment, RoadTile, SavedFile, SavedFolder, Work
 
 - `static let shared` (Backend/History/RoadPacks.swift:7)
 - `private(set) var visits: [NetworkVisit]` (Backend/History/RoadPacks.swift:10)
-- `func record(host: String, purpose: String, requests: Int = 1, bytes: Int = 0, title: String? = nil)` (Backend/History/RoadPacks.swift:16)
+- `nonisolated static func note(_ url: URL?, _ purpose: String)` (Backend/History/RoadPacks.swift:16)
+- `func record(host: String, purpose: String, requests: Int = 1, bytes: Int = 0, title: String? = nil)` (Backend/History/RoadPacks.swift:22)
 
 ### PlaceLookupStore (class)
 
@@ -297,28 +298,28 @@ Cases: apply, nothing, conflict
 
 ### RoadPacks (class)
 
-Declared: `Backend/History/RoadPacks.swift:25`
+Declared: `Backend/History/RoadPacks.swift:31`
 
 Used by 2 files: `Views/History/HistoryMapPieces.swift` 2, `Views/History/HistoryMapView.swift` 1
 
 Uses: DatabaseStore, HistoryStore, NetworkActivity, NetworkLedger, NetworkPath, NetworkVisit, OverpassFailure, OverpassRoads, PlaceNames, RecordingPick.Result, RoadLimits, RoadManifest, RoadPack, RoadPackFailure, RoadSegment, RoadTile, SavedFile, SavedFolder, Work
 
-- `static let shared` (Backend/History/RoadPacks.swift:26)
-- `static let host` (Backend/History/RoadPacks.swift:30)
-- `static let purpose` (Backend/History/RoadPacks.swift:31)
-- `static let credit` (Backend/History/RoadPacks.swift:32)
-- `private(set) var progress: (done: Int, of: Int)?` (Backend/History/RoadPacks.swift:43)
-- `private(set) var problem: Problem?` (Backend/History/RoadPacks.swift:44)
-- `private(set) var cause: (any Error)?` (Backend/History/RoadPacks.swift:45)
-- `private(set) var version` (Backend/History/RoadPacks.swift:46)
-- `init(folder: URL)` (Backend/History/RoadPacks.swift:48)
-- `func missing(_ tiles: [RoadTile]) -> [RoadTile]` (Backend/History/RoadPacks.swift:62)
-- `func limits(for tiles: [RoadTile]) async -> RoadLimits` (Backend/History/RoadPacks.swift:66)
-- `func download(_ tiles: [RoadTile], onCellular: Bool) async` (Backend/History/RoadPacks.swift:90)
+- `static let shared` (Backend/History/RoadPacks.swift:32)
+- `static let host` (Backend/History/RoadPacks.swift:36)
+- `static let purpose` (Backend/History/RoadPacks.swift:37)
+- `static let credit` (Backend/History/RoadPacks.swift:38)
+- `private(set) var progress: (done: Int, of: Int)?` (Backend/History/RoadPacks.swift:49)
+- `private(set) var problem: Problem?` (Backend/History/RoadPacks.swift:50)
+- `private(set) var cause: (any Error)?` (Backend/History/RoadPacks.swift:51)
+- `private(set) var version` (Backend/History/RoadPacks.swift:52)
+- `init(folder: URL)` (Backend/History/RoadPacks.swift:54)
+- `func missing(_ tiles: [RoadTile]) -> [RoadTile]` (Backend/History/RoadPacks.swift:68)
+- `func limits(for tiles: [RoadTile]) async -> RoadLimits` (Backend/History/RoadPacks.swift:72)
+- `func download(_ tiles: [RoadTile], onCellular: Bool) async` (Backend/History/RoadPacks.swift:96)
 
 ### RoadPacks.Problem (enum)
 
-Declared: `Backend/History/RoadPacks.swift:35`
+Declared: `Backend/History/RoadPacks.swift:41`
 
 Used by: no other file.
 
@@ -408,12 +409,13 @@ Used by 2 files: `Backend/History/TrailRecorder.swift` 2, `Views/History/History
 Uses: DatabaseStore, HistoryStore, SavedFolder, TrailPoint
 
 - `static let shared` (Backend/History/TrailStore.swift:5)
-- `private(set) var version` (Backend/History/TrailStore.swift:10)
-- `init(folder: URL)` (Backend/History/TrailStore.swift:12)
-- `func add(_ points: [TrailPoint])` (Backend/History/TrailStore.swift:27)
-- `func all() async -> [TrailPoint]` (Backend/History/TrailStore.swift:35)
-- `func newest() async -> TrailPoint?` (Backend/History/TrailStore.swift:45)
-- `func clear()` (Backend/History/TrailStore.swift:51)
+- `static let place: URL` (Backend/History/TrailStore.swift:7)
+- `private(set) var version` (Backend/History/TrailStore.swift:33)
+- `init(folder: URL)` (Backend/History/TrailStore.swift:35)
+- `func add(_ points: [TrailPoint])` (Backend/History/TrailStore.swift:50)
+- `func all() async -> [TrailPoint]` (Backend/History/TrailStore.swift:58)
+- `func newest() async -> TrailPoint?` (Backend/History/TrailStore.swift:68)
+- `func clear()` (Backend/History/TrailStore.swift:74)
 
 ### VersionComparison (struct)
 
@@ -456,7 +458,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayArt.Cover: `Core/History/PlayArt.swift:26`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:50`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:64`
-- TrailStore: `Backend/History/TrailStore.swift:27`
+- TrailStore: `Backend/History/TrailStore.swift:50`
 
 ### addSnapshot (2 types)
 
@@ -470,12 +472,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - OperationSummary: `Core/History/HistoryModels.swift:81`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:4`
 
-### all (4 types)
+### all (5 types)
 
 - AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:12`
 - DefaultModules: `Core/Modules/DefaultModules.swift:14`
+- ModulePins: `Core/Modules/ModulePins.swift:11`
 - TourStep: `Views/Onboarding/Tour.swift:57`
-- TrailStore: `Backend/History/TrailStore.swift:35`
+- TrailStore: `Backend/History/TrailStore.swift:58`
 
 ### artistNames (2 types)
 
@@ -545,19 +548,21 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionCalendar: `Core/History/ListeningSession.swift:290`
 - SessionHeader: `Core/History/ListeningSession.swift:64`
 
-### clear (6 types)
+### clear (7 types)
 
 - CleanBook: `Core/Clean/CleanRun.swift:84`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:59`
+- ModuleLoadMark: `Core/Modules/ModuleLoadMark.swift:25`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:106`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:82`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:67`
-- TrailStore: `Backend/History/TrailStore.swift:51`
+- TrailStore: `Backend/History/TrailStore.swift:74`
 
-### commit (3 types)
+### commit (4 types)
 
 - BuildStamp: `App/BuildStamp.swift:4`
 - HistoryStore: `Backend/History/HistoryStore.swift:546`
+- ModulePins.Pin: `Core/Modules/ModulePins.swift:6`
 - ProgressBarView: `Views/NowPlaying/NowPlayingProgressBars.swift:20`
 
 ### content (10 types)
@@ -578,7 +583,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:11`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:104`
 - ArtistPhotos: `Backend/Search/ArtistPhotos.swift:24`
-- RoadPacks: `Backend/History/RoadPacks.swift:32`
+- RoadPacks: `Backend/History/RoadPacks.swift:38`
 
 ### days (7 types)
 
@@ -596,7 +601,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ExportifyWebView.Catcher: `Views/Settings/ExportifyImportView.swift:271`, `Views/Settings/ExportifyImportView.swift:290`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:318`
 - RangedDownload: `Backend/Playback/RangedDownload.swift:72`
-- RoadPacks: `Backend/History/RoadPacks.swift:90`
+- RoadPacks: `Backend/History/RoadPacks.swift:96`
 - SongShown: `Core/SongState/SongState.swift:43`
 
 ### find (3 types)
@@ -605,13 +610,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionPlaceFinder: `Backend/History/SessionPlaceFinder.swift:28`
 - SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:65`
 
-### folder (8 types)
+### folder (9 types)
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:5`
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:74`
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:19`
 - DatabaseStore: `Backend/Library/DatabaseStore.swift:6`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:5`
+- ModuleLoadMark: `Core/Modules/ModuleLoadMark.swift:6`
 - PreloadStore: `Backend/Playback/PreloadStore.swift:4`
 - ScreenPictures: `Debug/ScreenPictures.swift:7`
 - SealedPlace: `Core/Store/SealedPlace.swift:4`
@@ -624,7 +630,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### forget (9 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:157`
-- AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:292`
+- AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:293`
 - Lantern: `Backend/Support/Lantern+Device.swift:189`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:342`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:73`
@@ -659,7 +665,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - NetworkVisit: `Core/History/NetworkLedger.swift:4`
 - NowPlayingHostMount: `Views/NowPlaying/NowPlayingHost.swift:41`
 - RoadPack: `Core/History/RoadPack.swift:10`
-- RoadPacks: `Backend/History/RoadPacks.swift:30`
+- RoadPacks: `Backend/History/RoadPacks.swift:36`
 - SoundCloudLibrary: `Core/Import/WebSession/SoundCloudLibrary.swift:28`
 - SpotifyLibrary: `Core/Import/WebSession/SpotifyLibrary.swift:15`
 - TidalLibrary: `Core/Import/WebSession/TidalLibrary.swift:15`
@@ -701,7 +707,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryStore: `Backend/History/HistoryStore.swift:370`
 - LibraryLedger.Recorded: `Backend/History/LibraryLedger.swift:9`
 - MosaicArtworkView: `Views/Library/PlaylistsView.swift:219`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:546`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:547`
 - PickListPopover: `Views/Shared/ArrowPopover.swift:43`
 - PlaylistState: `Core/History/HistoryModels.swift:9`
 - ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:79`
@@ -722,7 +728,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### limits (2 types)
 
-- RoadPacks: `Backend/History/RoadPacks.swift:66`
+- RoadPacks: `Backend/History/RoadPacks.swift:72`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:8`
 
 ### listenedArtist (2 types)
@@ -805,12 +811,12 @@ Names declared here that other types declare too. Check whether one of them alre
 ### missing (2 types)
 
 - PlaylistBook: `Core/Library/PlaylistBook.swift:44`
-- RoadPacks: `Backend/History/RoadPacks.swift:62`
+- RoadPacks: `Backend/History/RoadPacks.swift:68`
 
 ### month (2 types)
 
 - LibraryLedger: `Backend/History/LibraryLedger.swift:76`
-- NetworkLedger: `Core/History/NetworkLedger.swift:57`
+- NetworkLedger: `Core/History/NetworkLedger.swift:64`
 
 ### moved (7 types)
 
@@ -828,6 +834,18 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:9`
 - SameRecordings: `Core/Albums/VersionDuplicates.swift:90`
 - SongCover.Shown: `Core/Artwork/SongCover.swift:14`
+
+### note (9 types)
+
+- Activity: `Backend/Support/WorkActivity.swift:88`
+- ArtworkDiary: `Backend/Artwork/ArtworkCache.swift:111`
+- DescriptionSource: `Core/Search/DescriptionSource.swift:23`
+- FrameHitchMeter: `Debug/FrameHitchMeter.swift:60`
+- HistorySongSection: `Views/History/HistorySongSection.swift:36`
+- NetworkActivity: `Backend/History/RoadPacks.swift:16`
+- SearchTapGuard: `Core/Search/SearchSwipeModel.swift:57`
+- TransitionFrameCapture: `Views/NowPlaying/TransitionFrameCapture.swift:93`
+- WebImportSite: `Core/Import/LibraryImportFile.swift:47`
 
 ### operation (4 types)
 
@@ -862,7 +880,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Store: `Backend/Store/Cache.swift:102`
 - VersionedMemo: `Core/Library/VersionedMemo.swift:19`
 
-### place (13 types)
+### place (14 types)
 
 - ArtistMenu.From: `Views/Library/LibraryPins.swift:163`
 - HomeScrollFade: `Views/Library/LibraryView.swift:113`
@@ -877,12 +895,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - SettingsSongRow: `Views/Settings/SettingRow.swift:24`
 - SongShown: `Core/SongState/SongState.swift:42`
 - Toast: `Views/Shared/Toast.swift:63`
+- TrailStore: `Backend/History/TrailStore.swift:7`
 
-### problem (3 types)
+### problem (4 types)
 
 - CommentTimeRule: `Core/Comments/CommentWire.swift:56`
+- ModulePins: `Core/Modules/ModulePins.swift:30`
 - OverpassRoads: `Core/History/RoadLimits.swift:47`
-- RoadPacks: `Backend/History/RoadPacks.swift:44`
+- RoadPacks: `Backend/History/RoadPacks.swift:50`
 
 ### progress (12 types)
 
@@ -896,14 +916,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:76`
 - PopupTransitionProgress: `Views/NowPlaying/PopupTransition.swift:59`
 - ProgressBarView: `Views/NowPlaying/NowPlayingProgressBars.swift:12`
-- RoadPacks: `Backend/History/RoadPacks.swift:43`
+- RoadPacks: `Backend/History/RoadPacks.swift:49`
 - RowDownloadRing: `Views/Album/AlbumActionMenu.swift:135`
 
 ### purpose (3 types)
 
 - NetworkHost: `Core/History/NetworkLedger.swift:14`
 - NetworkVisit: `Core/History/NetworkLedger.swift:5`
-- RoadPacks: `Backend/History/RoadPacks.swift:31`
+- RoadPacks: `Backend/History/RoadPacks.swift:37`
 
 ### rebuild (2 types)
 
@@ -916,7 +936,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FlightRecorder: `Debug/LaunchHooks.swift:528`
 - HistoryStore: `Backend/History/HistoryStore.swift:211`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:188`
-- NetworkActivity: `Backend/History/RoadPacks.swift:16`
+- NetworkActivity: `Backend/History/RoadPacks.swift:22`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:95`
 - PlayedSources: `Backend/Playback/PlayedSources.swift:13`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:89`
@@ -927,7 +947,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryChunks: `Backend/History/HistoryChunks.swift:64`
 - ImageStore: `Backend/Artwork/ImageStore.swift:204`
 - LibraryState: `Backend/State/LibraryStateFiles.swift:17`
-- ModuleEngine: `Backend/Modules/ModuleEngine.swift:486`
+- ModuleEngine: `Backend/Modules/ModuleEngine.swift:489`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:49`
 - OwnCopies: `Backend/Downloads/OwnCopies.swift:26`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:54`
@@ -1117,10 +1137,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:37`
 - PlaylistHistoryModel: `Core/History/PlaylistHistoryModel.swift:43`
 - RoadPack: `Core/History/RoadPack.swift:11`
-- RoadPacks: `Backend/History/RoadPacks.swift:46`
+- RoadPacks: `Backend/History/RoadPacks.swift:52`
 - ScanDiff.Row: `Core/Library/ScanDiff.swift:6`
 - SongComment: `Views/NowPlaying/SongComments.swift:11`
 - SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:478`
 - StorePolicy: `Backend/Store/Cache.swift:13`
-- TrailStore: `Backend/History/TrailStore.swift:10`
+- TrailStore: `Backend/History/TrailStore.swift:33`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:4`
