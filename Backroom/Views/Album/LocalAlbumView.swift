@@ -449,7 +449,7 @@ struct LocalAlbumView: View {
             get: { playbackError != nil },
             set: { if !$0 { playbackError = nil } }
         )) {
-            if hasStreamTracks(tracks) {
+            if PlainReason.suggestsOfflineCopy(error, hasStreams: hasStreamTracks(tracks)) {
                 Button("Download Album") {
                     Task {
                         // Shared directly, not observed: progress ticks must
@@ -625,7 +625,7 @@ struct LocalAlbumView: View {
     /// copy need network or a download, not a retry.
     private func playFailureMessage(_ error: Error, tracks: [MediaItem]) -> String? {
         guard let reason = ErrorNotice.text(error) else { return nil }
-        if hasStreamTracks(tracks) {
+        if PlainReason.suggestsOfflineCopy(error, hasStreams: hasStreamTracks(tracks)) {
             return "\(reason)\n\nSome tracks here are saved streams with no offline copy — reconnect or download the album."
         }
         return reason
