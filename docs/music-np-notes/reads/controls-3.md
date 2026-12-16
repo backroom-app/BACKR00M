@@ -219,5 +219,91 @@ Naming: `unaff_x20` is treated as Swift self. Field names below are the Apple of
 - Values: struct size 0x1a0 = 416 bytes.
 - Unsure: the equality and the specs field names (not in this file).
 
+## 0x1001c3058 MusicNowPlayingControlsViewController applyTheme / refresh colors (FUN_1001c3058)
+- Does: Re-applies the controls' colors and states after a layout or theme change. It gathers the transport views and sets tints, text colors and background colors for the time control, volume slider, shuffle/repeat buttons, queue button, queue mode badge, route label and SharePlay control. It switches on the custom trait (DAT_10131a360): trait-false and trait-true branches set different colors. It also sets Core Animation compositing filters on the transport images, then calls the lyrics and shuffle/repeat/queue updaters (FUN_1001bf054, FUN_1001bec88) and setNeedsUpdateConfiguration on two views.
+- Fields: r `MusicNowPlayingControlsViewController::queueButton`, `::volumeSlider`, `::queueModeBadgeView`, `::routeLabel`, `::repeatButton`, `::shuffleButton`, `::timeControl`, `::smartTransitionIndicatorView`, `::lyricsButton`, `::leftButton`, `::playPauseStopButton`, `::rightButton`, `::playingItemAudioTraitButton`, `::reactionButton`, `::routeSharePlayTogetherControl`, `::nowPlaying`. Writes through Ghidra-named class offsets: `PlayerTimeControl::liveLabelTextColor`, `::elapsedTrackColor`, `::trackingTintColor`, `::timeLabelTextColor`, `::liveLabel`, `::slider`; `VolumeSlider::elapsedTrackColor`, `::remainingTrackColor`, `::trackingColor`; `NowPlayingShuffleButton::selectedColor`, `::defaultColor`, `::selectedBackgroundColor`; `NowPlayingRepeatButton::selectedColor`, `::defaultColor`, `::selectedBackgroundColor`; `NowPlayingRouteSharePlayTogetherControl::routeButton`, `::style`.
+- Calls out: `setTintColor:`, `setTextColor:`, `setBackgroundColor:`, `setAllowsGroupBlending:`, `setCompositingFilter:` (kCAFilterPlusL in the trait-true path, nil in the trait-false path), `tintColor`, `labelColor`, `whiteColor`, `traitCollection`, `setNeedsUpdateConfiguration`, `ReactionsStackView.model` setter (vtable +0x150, takes the trait bool; inferred), FUN_1001ab39c, FUN_1001af068, FUN_1001af864, FUN_1001cc608, FUN_100309c1c, FUN_100307f9c, FUN_1008e5108, FUN_10003a02c, FUN_10003a3b8, FUN_10048ce80 / FUN_10048cf0c (route colors), FUN_1005c4504 / FUN_1005c45b8 / FUN_1005c444c / FUN_1005c4614 / FUN_1005c4670 (lazy static colors).
+- Values:
+  - Route/SharePlay text and tint: style == 1 uses static color DAT_1014d2bb0, else DAT_1014d2ba8.
+  - Trait-false path: volume slider and time control tint = clear/tint values from FUN_10102e700/660; queue badge background = static color DAT_1014d2dc8; shuffle and repeat `selectedColor` = view tintColor; `defaultColor` = 0.
+  - Trait-true path: time control tracking tint = whiteColor, live label text color = static DAT_1014d2da0, time label = DAT_1014d2dd8; volume slider tracking = whiteColor; shuffle/repeat `selectedColor` = whiteColor; `defaultColor` = DAT_1014d2da8; background DAT_1014d2dd0.
+  - No layout numbers here.
+- Unsure: the exact role of each static color (lazy globals not in this file), and what the ReactionsStackView model setter flag does.
+
+## 0x100198294 MusicNowPlayingControlsViewController allowsMotion setter (FUN_100198294)
+- Does: Stores the `allowsMotion` flag. When it changes, it updates the artwork view's state (`NowPlayingArtworkView::state`, bytes [2], [1], [0] packed into one value sent to FUN_1006f4304), then notifies the delegate through FUN_1006c47fc with the new flag.
+- Fields: r/w `MusicNowPlayingControlsViewController::allowsMotion`; r `MusicNowPlayingControlsViewController::splaweArtworkView` (the decompile's name for the artwork view field; spelling as produced by Ghidra); r weak `MusicNowPlayingControlsViewController::delegate`; w `NowPlayingArtworkView::state`.
+- Calls out: FUN_1006f4304, FUN_1006c47fc, `_swift_unknownObjectWeakLoadStrong`, `_swift_unknownObjectRelease`.
+- Values: none numeric.
+
+## 0x10000aa64 MusicSwiftCollections._HashTable.Storage init (`_$s21MusicSwiftCollections10_HashTableVyA2C7StorageCcfC`)
+- Does: Empty function (returns immediately). No-op.
+
+## 0x100cde080 UIViewController.MusicCore observeForPresentedViewControllers (`_$sSo16UIViewControllerC9MusicCoreE34observeForPresentedViewControllers...`)
+- Does: Allocates a presentation-observer closure object that captures three values and passes it to FUN_100cdf100 (subscription). It returns the subscription. Generic observation helper.
+- Values: none.
+
+## 0x100008098 MusicUtilities.Whitetail.Binding init(needsInitialConfiguration:configurationBlock:) (`_$s14MusicUtilities9WhitetailO7BindingC_25needsInitialConfiguration18configurationBlock...`)
+- Does: Generic binding helper. It stores two values at self+0x10 and +0x18, sets a uint at +0x20 and a bool at +0x24, and builds an array at +0x28 of trigger objects, each wired to a closure (thunk_FUN_100dfa8cc) with weak self. If `needsInitialConfiguration` is true it runs the configuration block now on the main thread, or dispatches it async to main if not already on main. Otherwise it releases the block.
+- Values: none numeric.
+- Unsure: the trigger protocol (not in this file). Not UI-specific.
+
+## 0x1001ca320 (FUN_1001ca320)
+- Does: Returns a constant class/metadata pointer (0x1013f4c90). Trivial accessor.
+
+## 0x1001ca5cc (FUN_1001ca5cc)
+- Does: Lazy witness-table getter (`_swift_getWitnessTable`) stored once. Generic helper.
+
+## 0x1001b37b4 MusicNowPlayingControlsViewController bottomButtonsConfiguration lazy getter (FUN_1001b37b4)
+- Does: Lazily creates and caches the `UIImageSymbolConfiguration` used by the bottom buttons (`bottomButtonsConfiguration`).
+- Fields: r/w `MusicNowPlayingControlsViewController::___lazy_storage___bottomButtonsConfiguration`.
+- Calls out: `UIImageSymbolConfiguration` via FUN_101019300.
+- Values: point size = 0x4034000000000000 = 20.0. Symbol weight = 6 (inferred: UIImage.SymbolWeight ordering puts 6 at semibold).
+- Unsure: the weight name is inferred from the enum raw value only.
+
+## 0x100237840 (FUN_100237840)
+- Does: Thunk to FUN_1000057d4 (class-descriptor helper). One line.
+
+## 0x100198184 MusicNowPlayingControlsViewController presented-controller handling (FUN_100198184)
+- Does: If a view controller is presented, it traverses the presented controller's view hierarchy (FUN_1001d1320 closure through `traverseViewHierarchy`). If it finds a target, it calls FUN_1001cac1c. Otherwise it calls FUN_100776d20. Both paths run after a one-time `_swift_once` (DAT_101424a60).
+- Calls out: `presentedViewController`, `traverseViewHierarchy`, FUN_1001cac1c, FUN_100776d20.
+- Values: none.
+- Unsure: what the traversed-for target is. Not visible here.
+
+## 0x100b4fa8c MPModelPlaylist.MusicCore.hasJoinedCollaboration (`_$sSo15MPModelPlaylistC9MusicCoreE22hasJoinedCollaborationSbvg`)
+- Does: Returns true when the playlist collaboration status (FUN_101018e60) is 3 or 4. (`status - 3 < 2`.)
+- Values: status cases 3 and 4 count as joined (inferred from the arithmetic).
+
+## 0x1001bc234 current-playlist lookup with observer (FUN_1001bc234)
+- Does: Gets the current item (FUN_1001bc048). If it is an `MPModelPlaylist`, it registers a block through `objc_stub::FUN_101022cc0` that writes back into a local. It returns that value (or 0).
+- Calls out: `_swift_dynamicCastObjCClass(MPModelPlaylist)`, FUN_101022cc0, `__Block_copy`, closure FUN_1001cec70.
+- Values: none.
+
+## 0x1001bc048 current section model-object lookup (FUN_1001bc048)
+- Does: Builds an IndexPath from the collection view (`FUN_101023240`), reads its section (`section`), finds the section (`sectionAtIndex:`), then `metadataObject`, then FUN_10101c540 and FUN_101017700 to get the model object (returned if found).
+- Fields: none directly.
+- Calls out: `IndexPath._unconditionallyBridgeFromObjectiveC`, `IndexPath.section`, `sectionAtIndex:`, `metadataObject`.
+- Values: none numeric.
+
+## 0x1001bb318 playingItemNavigationStyle go-to-menu action (FUN_1001bb318)
+- Does: Builds the "go to" menu action for the title stack. It switches on `playingItemNavigationStyle` (cases 0, 1, 2, and default). Case 0 and case 2 create a `UIAction` (title "", icon nil) whose handler is a closure; case 1 stores the raw value. It stores a menu into `goToMenu`, then writes the Action (primary, menu, disabledColor) into the title stack's Label attributes at +0x48, +0x50, +0x58 via the title stack's vtable setter.
+- Fields: r `MusicNowPlayingControlsViewController::playingItemNavigationStyle` (accessed with `swift_beginAccess`), w `::goToMenu`. r `::___lazy_storage___titlesStackView` through FUN_1001b33e8.
+- Calls out: `Label.Attributes.Action(primary:menu:disabledColor:)` (`...Action...primary4menu13disabledColor`), `UIAction(title:subtitle:image:...handler:)`, `UIMenu`, FUN_100068894 / FUN_100068cb4 / FUN_10000803c / FUN_100008748 (menu helpers), `swift_once` (DAT_10142f748).
+- Values: none numeric.
+- Unsure: which navigation style is which (only the case numbers 0, 1, 2 are visible), and the action titles (empty strings here).
+
+## 0x1001d101c (FUN_1001d101c)
+- Does: Value-witness copy/assign thunk through FUN_100005760. Generic helper.
+
+## 0x1003d5784 now-playing context resolver (FUN_1003d5784)
+- Does: Resolves the playing context for a section. If no section index is passed, it zeroes the output struct and sets byte [5] to 0xff. Otherwise it finds the section's innermost model object; if it is an `MPModelRadioStation` with type 4 and subtype 2, it calls FUN_1003d65d0 and returns 0. Otherwise it calls FUN_1003d5920 and FUN_10030463c, then FUN_1003d7bdc.
+- Calls out: `sectionAtIndex:`, `metadataObject`, `innermostModelObject`, `MPModelRadioStation`, `type`, `subtype`, FUN_1010208e0.
+- Values: radio-station type 4, subtype 2 (these are MediaPlayer model codes, read as they appear).
+- Unsure: what FUN_1003d65d0 / FUN_1003d7bdc do (not in this file).
+
+## 0x10077736c Resign-active container removal (FUN_10077736c)
+- Does: Logs "Resign active container=%{public}s" (default log level) and removes the matching container from an array held by param_2 (`+0x20`), then releases it. It is a lifecycle helper with no layout values.
+- Calls out: os_log, `describing:` (String), FUN_100855040, FUN_10007dc7c, FUN_100008748.
+
 ## Summary
 (To be completed after reading the remaining chunks.)
