@@ -8,10 +8,10 @@ final class AutoLibraryDownloader {
 
     private var task: Task<Void, Never>?
     private var runID = 0
-    private var pendingKick: Task<Void, Never>?
+    private let kicks = Work.debounce(after: .milliseconds(1500))
     private var bag = Set<AnyCancellable>()
     private var started = false
-    private var skipUntilRetry = Set<String>()
+    private var skipUntilRetry = CacheMisses.untilForgotten
 
     private static let minFreeBytes: Int64 = 2_000_000_000
 
@@ -24,17 +24,16 @@ final class AutoLibraryDownloader {
             .dropFirst()
             // @Published emits in willSet: hop a runloop so the setting already
             // reads its new value (and any off-main post lands on main).
-            .receive(on: DispatchQueue.main)
+            .receive(on: Work.main)
             .sink { [weak self] on in
                 guard let self else { return }
                 if on { self.retryAll() } else { self.stop() }
             }
             .store(in: &bag)
-        PlaylistStore.shared.$playlists
-            .dropFirst()
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in self?.kick() }
-            .store(in: &bag)
+        PlaylistStore.shared.shelf.watchChanges { [weak self] _ in
+            Work.onMain { [weak self] in self?.kick() }
+        }
+        .store(in: &bag)
         LibraryState.shared.watch(.refreshed) { [weak self] in
             guard let self else { return false }
             self.kick()
@@ -47,12 +46,12 @@ final class AutoLibraryDownloader {
     }
 
     private func retryAll() {
-        skipUntilRetry.removeAll()
+        skipUntilRetry.forgetAll()
         kick()
     }
 
     private func stop() {
-        pendingKick?.cancel()
+        kicks.cancel()
         task?.cancel()
         task = nil
         runID += 1
@@ -77,10 +76,8 @@ final class AutoLibraryDownloader {
 
     private func kick() {
         guard ModSettings.shared.autoDownloadLibrary else { return }
-        pendingKick?.cancel()
-        pendingKick = Task { [weak self] in
-            try? await Task.sleep(nanoseconds: 1_500_000_000)
-            guard !Task.isCancelled, let self, self.task == nil else { return }
+        kicks.call { [weak self] in
+            guard let self, self.task == nil else { return }
             self.runID += 1
             let mine = self.runID
             self.task = Task { [weak self] in
@@ -96,7 +93,7 @@ final class AutoLibraryDownloader {
             let pending = pendingItems()
             guard !pending.isEmpty else { return }
             guard Self.hasRoom() else { return }
-            NSLog("[AMR][autodl] downloading %d library song(s)", pending.count)
+            debugLog("[AMR][autodl] downloading %d library song(s)", pending.count)
             var attempted: [MediaItem] = []
             for offset in stride(from: 0, to: pending.count, by: Self.batchSize) {
                 guard Self.hasRoom() else { break }
@@ -110,27 +107,27 @@ final class AutoLibraryDownloader {
             guard !attempted.isEmpty else { return }
             await MediaLibrary.shared.refresh(forceScan: true)
             if Task.isCancelled { return }
-            for item in attempted where !hasLocalCopy(item) { skipUntilRetry.insert(item.id) }
+            for item in attempted where !hasLocalCopy(item) { skipUntilRetry.missed(item.id, now: Date()) }
         }
     }
 
     private static func hasRoom() -> Bool {
         guard let free = DiskSpace.free() else { return false }
         guard free > minFreeBytes else {
-            NSLog("[AMR][autodl] paused: only %lld MB free", free / 1_000_000)
+            debugLog("[AMR][autodl] paused: only %lld MB free", free / 1_000_000)
             return false
         }
         return true
     }
 
     private func hasLocalCopy(_ item: MediaItem) -> Bool {
-        item.remoteIDs.contains { OfflineDownloadManager.localURL(forRemoteID: $0) != nil }
+        AlbumDownloads.isSaved(item)
     }
 
     private func wantsDownload(_ item: MediaItem, optedOut: Set<String>) -> Bool {
         item.source.isStream
             && !item.isMusicVideo
-            && !skipUntilRetry.contains(item.id)
+            && skipUntilRetry.mayTry(item.id, now: Date())
             && !OfflineDownloadManager.isRemovedFromLibrary(item.id)
             && !optedOut.contains(item.id)
             && !OfflineDownloadManager.shared.isDownloading(item.id)

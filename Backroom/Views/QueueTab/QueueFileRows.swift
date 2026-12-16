@@ -1,24 +1,21 @@
 import SwiftUI
 
 private struct FileLists: Sendable {
-    let missing: [MediaItem]?
-    let archived: [LibraryScanner.ArchivedAudioFile]
-    let artwork: [ArtworkStore.AlbumArtworkOptions]
+    let artwork: [Covers.AlbumChoices]
 }
 
 struct QueueFileRows: View {
-    @ObservedObject private var library = MediaLibrary.shared
     @ObservedObject private var duplicates = DuplicateLibrary.shared
     private let state = LibraryState.shared
-    @State private var missingTracks: [MediaItem] = []
-    @State private var archivedFiles: [LibraryScanner.ArchivedAudioFile] = []
-    @State private var artworkAlbums: [ArtworkStore.AlbumArtworkOptions] = []
+    @State private var archivedFiles: [ArchivedSong] = []
+    @State private var artworkAlbums: [Covers.AlbumChoices] = []
     @State private var confirmRegenerate = false
+    @State private var reloadCleared = false
     @State private var databaseMessage: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            NavigationLink {
+            PageLink {
                 DirectoryListingView(directoryURL: DatabaseStore.folder, isRoot: true)
                     .navigationTitle("Files")
                     .navigationBarTitleDisplayMode(.inline)
@@ -26,12 +23,12 @@ struct QueueFileRows: View {
             } label: {
                 linkRow("Files", icon: "folder.fill", detail: "\(songCount) song\(songCount == 1 ? "" : "s")")
             }
-            NavigationLink { ArtworkManagerView() } label: {
+            PageLink { ArtworkManagerView() } label: {
                 linkRow("Album Artwork", icon: "photo.on.rectangle.angled",
                         detail: artworkAlbums.isEmpty ? "" : "\(artworkAlbums.count)")
             }
             if !mergeSuggestionGroups.isEmpty {
-                NavigationLink {
+                PageLink {
                     AlbumMergerView()
                         .navigationTitle("Merge Albums")
                         .navigationBarTitleDisplayMode(.inline)
@@ -40,11 +37,11 @@ struct QueueFileRows: View {
                             detail: "\(mergeSuggestionGroups.count) potential")
                 }
             }
-            NavigationLink { DuplicatesView() } label: {
+            PageLink { DuplicatesView() } label: {
                 linkRow("Duplicates", icon: "square.on.square",
                         detail: duplicates.found.isEmpty ? "" : "\(duplicates.found.count)")
             }
-            NavigationLink { ArchiveView() } label: {
+            PageLink { ArchiveView() } label: {
                 linkRow("Deleted Songs", icon: "trash.fill", detail: archivedFiles.isEmpty ? "" : "\(archivedFiles.count)")
             }
             regenerateRows
@@ -66,22 +63,19 @@ struct QueueFileRows: View {
             Text(databaseMessage ?? "")
         }
         .task(id: state.refreshes) {
-            let scanning = library.isScanning
             let read = await Work.background {
-                FileLists(missing: scanning ? nil : DatabaseStore.missingTracks(),
-                          archived: LibraryScanner.listArchivedFiles(),
-                          artwork: ArtworkStore.artworkChoicesModel().filter { $0.hasChoices })
+                FileLists(artwork: Covers.albumChoices().filter { $0.hasChoices })
             }
+            let archived = await state.archivedFiles()
             guard !Task.isCancelled else { return }
-            if let missing = read.missing, !library.isScanning { missingTracks = missing }
-            archivedFiles = read.archived
+            archivedFiles = archived
             artworkAlbums = read.artwork
         }
     }
 
     private func linkRow(_ title: String, icon: String, detail: String) -> some View {
         StatsRow(icon: icon, title: title) {
-            HStack(spacing: 8) {
+            HStack(spacing: Design.Space.m) {
                 if !detail.isEmpty { Text(detail).monospacedDigit() }
                 RowChevron()
             }
@@ -90,6 +84,7 @@ struct QueueFileRows: View {
 
     @ViewBuilder
     private var regenerateRows: some View {
+        let missingTracks = reloadCleared ? [] : state.missingSongs
         Button {
             confirmRegenerate = true
         } label: {
@@ -97,8 +92,8 @@ struct QueueFileRows: View {
                 if !missingTracks.isEmpty { Text("\(missingTracks.count) missing") }
             }
         }
-        .disabled(library.isScanning)
-        if library.isScanning {
+        .disabled(state.isScanning)
+        if state.isScanning {
             StatsRow(title: "Scanning files…", detail: "Reloading songs…")
         } else {
             ForEach(missingTracks) { song in
@@ -114,12 +109,14 @@ struct QueueFileRows: View {
         }
     }
 
+    private var libraryAlbums: [LocalAlbum] { state.albumIDs.compactMap(state.album) }
+
     private var songCount: Int {
-        library.albums.reduce(0) { $0 + $1.tracks.count }
+        libraryAlbums.reduce(0) { $0 + $1.tracks.count }
     }
 
     private var mergeSuggestionGroups: [[LocalAlbum]] {
-        AlbumMergeSuggestions.suggestionGroups(in: library.albums)
+        AlbumMergeSuggestions.suggestionGroups(in: libraryAlbums)
     }
 
     private func missingRow(_ song: MediaItem) -> some View {
@@ -130,7 +127,7 @@ struct QueueFileRows: View {
                 Image(icon: "trash")
                     .font(.body)
                     .foregroundStyle(.red)
-                    .frame(width: 40, height: 40)
+                    .frame(width: Design.QueueTab.queueFileTrashSide, height: Design.QueueTab.queueFileTrashSide)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -151,17 +148,16 @@ struct QueueFileRows: View {
 
     private func deleteMissing(_ ids: Set<String>) {
         guard !ids.isEmpty else { return }
-        DatabaseStore.deleteFromDatabase(itemIDs: ids)
-        missingTracks = DatabaseStore.missingTracks()
+        state.apply(.forgetSongs(ids))
     }
 
     private func regenerate() {
-        DatabaseStore.regenerateDatabase()
-        missingTracks = []
+        reloadCleared = true
         Task {
-            await library.refresh(forceScan: true)
-            let count = library.albums.count
-            let trackCount = library.albums.reduce(0) { $0 + $1.tracks.count }
+            await LibraryState.shared.reloadLibrary()
+            reloadCleared = false
+            let count = libraryAlbums.count
+            let trackCount = songCount
             databaseMessage = "Database regenerated — \(count) album\(count == 1 ? "" : "s"), \(trackCount) track(s) rescanned."
         }
     }

@@ -7,13 +7,31 @@ import UniformTypeIdentifiers
 /// through the normal player. Share links, Report and Block come with the
 /// listener side; nothing here shows anyone else's uploads yet.
 struct CreateView: View {
+    var inSheet = false
     @ObservedObject private var service = CreateService.shared
 
     var body: some View {
         NavigationStack {
-            if service.isSignedIn { CreateDropsView() } else { CreateSignInView() }
+            if service.isSignedIn { CreateDropsView(inSheet: inSheet) } else { CreateSignInView() }
         }
-        .tint(nil)
+        .tint(.white)
+        .sheet(isPresented: $service.needsNewPassword) {
+            NewPasswordSheet()
+                .fixedSize(horizontal: false, vertical: true)
+                .fittedSheetHeights()
+        }
+    }
+}
+
+enum CreateAction: CaseIterable, Identifiable {
+    case newDrop
+
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .newDrop: "New Drop"
+        }
     }
 }
 
@@ -21,24 +39,40 @@ enum AppleSignInFlag {
     static let enabled = false
 }
 
+private enum CodePurpose: String, Identifiable {
+    case signIn, confirm, reset
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .signIn: "Enter Code"
+        case .confirm: "Confirm Your Email"
+        case .reset: "Reset Password"
+        }
+    }
+}
+
 private struct CreateSignInView: View {
     @ObservedObject private var service = CreateService.shared
     @State private var signingIn = false
     @State private var typingEmail = false
     @State private var email = CreateService.shared.savedEmail.isEmpty ? Self.pseudoEmail : CreateService.shared.savedEmail
-    @State private var showCode = false
-    @State private var sheetSide: CGFloat = 260 // replaced by the measured content height
+    @State private var code: CodePurpose?
+    @State private var askPlansAfterCode = false
     @State private var busy = false
-    @State private var error: String?
-    @State private var notice: String?
-    @State private var usePassword = false
+    @State private var usePassword = true
+    @State private var showPassword = false
     @State private var password = CreateService.shared.savedPassword.isEmpty ? Self.pseudoPassword : CreateService.shared.savedPassword
-    @FocusState private var emailFocused: Bool
-    @FocusState private var passwordFocused: Bool
+    @FocusState private var focus: AccountField?
 
     // shortcut: Debug sign-in is pseudo — no email is sent, any 6 digits pass,
     // and the pre-filled test account is signed into (created on first use).
     // Release runs the real email-code flow (needs custom SMTP for the code).
+    static func pseudoFor(_ address: String) -> Bool {
+        pseudo && address.trimmingCharacters(in: .whitespaces).lowercased().hasSuffix("@backroom.test")
+    }
+
     #if DEBUG
     static let pseudo = true
     static let pseudoEmail = "tester@backroom.test"
@@ -52,15 +86,15 @@ private struct CreateSignInView: View {
     var body: some View {
         ZStack {
             ArtMarquee().ignoresSafeArea()
-            ScreenVignette()
             // 7 between the two pills; 14 (twice that) above them.
-            VStack(spacing: 7) {
-                Text("Create").font(.largeTitle.bold())
+            VStack(spacing: Design.Create.signInGap) {
+                Text(signingIn ? "Sign In" : "Create").font(.largeTitle.bold())
+                    .accessibilityAddTraits(.isHeader)
                 Text("Upload your own tracks and play them anywhere.")
                     .font(.body)
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.center)
-                    .padding(.bottom, 7)
+                    .padding(.bottom, Design.Create.signInTextBottom)
                 // The system's own SIWA button (HIG). Sign-in itself waits for the paid
                 // developer account, so the result is ignored for now.
                 if AppleSignInFlag.enabled {
@@ -71,104 +105,110 @@ private struct CreateSignInView: View {
                     .buttonStyle(.appleSignIn)
                 }
                 emailButton
-                if let message = error ?? service.callbackError {
-                    Text(message).font(.footnote).foregroundStyle(.red).multilineTextAlignment(.center)
-                }
-                if let notice {
-                    Text(notice).font(.footnote).foregroundStyle(.white).multilineTextAlignment(.center)
-                }
                 // Terms acceptance (guideline 1.2): continuing with either button accepts them.
                 LegalAgreementText()
                     .font(.caption)
                     .foregroundStyle(.white.opacity(0.7))
-                    .tint(ModSettings.accent)
-                Button { signingIn.toggle() } label: {
+                    .linkStyle()
+                Button { switchMode() } label: {
                     (Text(signingIn ? "Don't have an account? " : "Already have an account? ")
                         .foregroundStyle(.white)
-                     + Text(signingIn ? "Sign Up" : "Sign In").bold()
-                        .foregroundStyle(ModSettings.accent))
+                     + Text(signingIn ? "Sign Up" : "Sign In").bold())
                         .font(.footnote)
+                        .linkStyle()
                 }
                 .buttonStyle(.plain)
-                .padding(.top, 6)
+                .disabled(busy)
+                .padding(.top, Design.Space.s)
             }
             // 21pt = the music bar's side margin (measured on device), used
             // outside the card and between the card and its content.
-            .padding(21)
+            .padding(Design.Create.cardPadding)
             .glassCard()
-            .padding(.horizontal, 21)
+            .padding(.horizontal, Design.Create.cardPadding)
         }
-        .sheet(isPresented: $showCode) {
-            CodeSheet(email: email, busy: busy, error: error,
-                      onCode: verify,
+        .toast($service.callbackError)
+        .sheet(item: $code, onDismiss: askPlansAfterSignUp) { purpose in
+            CodeSheet(title: purpose.title, email: address, busy: busy,
+                      onCode: { verify($0, for: purpose) },
                       onChangeEmail: {
-                          showCode = false
+                          code = nil
                           typingEmail = true
-                          emailFocused = true
+                          focus = .email
                       })
                 .fixedSize(horizontal: false, vertical: true)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { sheetSide = $0 }
-                .sheetHeights([.height(sheetSide)])
+                .fittedSheetHeights()
         }
+    }
+
+    private var mode: CreateService.AuthAction { signingIn ? .signIn : .signUp }
+
+    private var canSubmit: Bool {
+        !busy && AccountFlow.canSubmit(email: email, password: password, usePassword: usePassword, signingUp: !signingIn)
     }
 
     /// The gray email pill turns into the email field in place.
     @ViewBuilder private var emailButton: some View {
         if typingEmail {
-            VStack(spacing: 10) {
+            VStack(spacing: Design.Space.ml) {
                 pill {
                     TextField("Email", text: $email)
-                        .textContentType(.emailAddress)
+                        .textContentType(usePassword ? .username : .emailAddress)
                         .keyboardType(.emailAddress)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .submitLabel(usePassword ? .next : .continue)
-                        .focused($emailFocused)
-                        .onSubmit(emailSubmit)
+                        .focused($focus, equals: .email)
+                        .onSubmit { returnPressed(on: .email) }
+                        .accessibilityLabel("Email")
                     if !usePassword {
                         Button(action: send) {
-                            Image(icon: "arrow.right").fontWeight(.bold).frame(width: 16, height: 16) // + 10 padding = 36pt circle
+                            Image(icon: busy ? "ellipsis" : "arrow.right").fontWeight(.bold).frame(width: Design.Create.sendArrowSize, height: Design.Create.sendArrowSize) // + 10 padding = 36pt circle
                         }
                         .buttonStyle(SolidGlassButtonStyle(fill: ModSettings.accent, text: .white, shape: Circle(), useFullWidth: false, padding: 10))
-                        .disabled(busy || !email.contains("@"))
-                        .accessibilityLabel("Continue")
+                        .disabled(!canSubmit)
+                        .accessibilityLabel(busy ? "Sending Code" : "Send Code")
                     }
                 }
                 if usePassword {
                     pill {
-                        SecureField("Password", text: $password)
-                            .textContentType(signingIn ? .password : .newPassword)
-                            .submitLabel(.go)
-                            .focused($passwordFocused)
-                            .onSubmit(submitPassword)
-                        Button(action: submitPassword) {
-                            Image(icon: "arrow.right").fontWeight(.bold).frame(width: 16, height: 16)
+                        passwordField
+                        Button {
+                            showPassword.toggle()
+                            focus = .password
+                        } label: {
+                            Image(icon: showPassword ? "eye.slash" : "eye")
+                                .foregroundStyle(.secondary)
+                                .frame(width: Design.Create.pillHeight - Design.Space.xl, height: Design.Create.pillHeight - Design.Space.xl)
+                                .contentShape(Rectangle())
                         }
-                        .buttonStyle(SolidGlassButtonStyle(fill: ModSettings.accent, text: .white, shape: Circle(), useFullWidth: false, padding: 10))
-                        .disabled(busy || password.isEmpty || !email.contains("@"))
-                        .accessibilityLabel(signingIn ? "Sign In" : "Sign Up")
+                        .buttonStyle(.borderless)
+                        .accessibilityLabel(showPassword ? "Hide Password" : "Show Password")
                     }
-                }
-                if usePassword && signingIn {
-                    Button(action: forgotPassword) {
-                        Text("Forgot password?")
-                            .font(.footnote)
-                            .foregroundStyle(ModSettings.accent)
+                    passwordFootnote
+                    Button(action: submitPassword) {
+                        Text(busy ? (signingIn ? "Signing In…" : "Creating Account…") : (signingIn ? "Sign In" : "Create Account"))
+                            .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.plain)
-                    .disabled(busy || !email.contains("@"))
+                    .buttonStyle(.universal)
+                    .disabled(!canSubmit)
+                    .accessibilityValue(busy ? "In progress" : "")
                 }
-                Button { usePassword.toggle() } label: {
+                Button {
+                    usePassword.toggle()
+                    focus = usePassword ? .password : .email
+                } label: {
                     Text(usePassword ? "Use Email Code Instead" : "Use Password Instead")
                         .font(.footnote)
-                        .foregroundStyle(ModSettings.accent)
+                        .linkStyle()
                 }
                 .buttonStyle(.plain)
+                .disabled(busy)
             }
         } else {
             Button {
                 typingEmail = true
-                emailFocused = true
+                focus = .email
             } label: {
                 HStack { IconBox(systemName: "envelope.fill"); Text(signingIn ? "Sign in with Email" : "Sign up with Email") }
                     .frame(maxWidth: .infinity)
@@ -177,70 +217,172 @@ private struct CreateSignInView: View {
         }
     }
 
-    private var address: String { email.trimmingCharacters(in: .whitespaces) }
+    @ViewBuilder private var passwordField: some View {
+        Group {
+            if showPassword {
+                TextField("Password", text: $password)
+                    .textContentType(signingIn ? .password : .newPassword)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+            } else {
+                SecureField("Password", text: $password)
+                    .textContentType(signingIn ? .password : .newPassword)
+            }
+        }
+        .submitLabel(signingIn ? .go : .join)
+        .focused($focus, equals: .password)
+        .onSubmit { returnPressed(on: .password) }
+        .accessibilityLabel("Password")
+    }
+
+    /// One line under the password, the same height in both modes so nothing jumps:
+    /// the live length rule while signing up, Forgot Password while signing in.
+    @ViewBuilder private var passwordFootnote: some View {
+        if signingIn {
+            Button(action: forgotPassword) {
+                Text("Forgot password?")
+                    .font(.footnote)
+                    .linkStyle()
+            }
+            .buttonStyle(.plain)
+            .disabled(busy || !AccountEmail.looksValid(email))
+        } else {
+            let ready = PasswordRule.isReady(password)
+            HStack(spacing: Design.Space.xs) {
+                Image(icon: ready ? "checkmark.circle.fill" : "circle.dashed")
+                Text(PasswordRule.hint(password))
+                    .contentTransition(.numericText())
+            }
+            .font(.footnote)
+            .foregroundStyle(ready ? .primary : .secondary)
+            .animation(.snappy, value: PasswordRule.left(password))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Password needs at least \(PasswordRule.minLength) characters")
+            .accessibilityValue(PasswordRule.hint(password))
+        }
+    }
+
+    private var address: String { AccountEmail.plain(email) }
 
     private func pill<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
         HStack { content() }
-            .padding(.leading, 20)
-            .padding(.trailing, 7)
-            .frame(height: 50)
+            .padding(.leading, Design.Create.pillLeading)
+            .padding(.trailing, Design.Create.pillTrailing)
+            .frame(height: Design.Create.pillHeight)
             .background(Color(.systemGray4))
             .clipShape(.capsule)
             .glassEffect(.regular, in: .capsule)
     }
 
-    private func forgotPassword() {
-        guard address.contains("@") else { return }
-        run(.reset) {
-            try await service.sendPasswordReset(to: address)
-            notice = "Check your email."
+    private func switchMode() {
+        signingIn.toggle()
+        showPassword = false
+    }
+
+    private func returnPressed(on field: AccountField) {
+        if let next = AccountFlow.next(after: field, usePassword: usePassword) {
+            focus = next
+        } else if usePassword {
+            submitPassword()
+        } else {
+            send()
         }
     }
 
-    private func emailSubmit() {
-        if usePassword { passwordFocused = true } else { send() }
+    private func forgotPassword() {
+        guard AccountEmail.looksValid(email) else { focus = .email; return }
+        focus = nil
+        run(.reset) {
+            try await service.sendPasswordReset(to: address)
+            code = .reset
+        }
     }
 
     private func submitPassword() {
-        guard address.contains("@"), !password.isEmpty else { return }
-        passwordFocused = false
-        run(authAction) {
-            if signingIn { try await service.signIn(email: address, password: password) }
-            else { try await service.signUp(email: address, password: password) }
+        guard canSubmit else {
+            focus = AccountEmail.looksValid(email) ? .password : .email
+            return
+        }
+        focus = nil
+        let signIn = signingIn
+        run(mode) {
+            if signIn {
+                try await service.signIn(email: address, password: password)
+                Toast.show("Signed in as \(name: address)", icon: "checkmark.circle.fill")
+            } else {
+                switch try await service.signUp(email: address, password: password) {
+                case .signedIn:
+                    Toast.show("Account created. Signed in as \(name: address)", icon: "checkmark.circle.fill")
+                    UnlockSheet.show(.signedUp)
+                case .confirmEmail: code = .confirm
+                }
+            }
         }
     }
 
     private func send() {
-        guard address.contains("@") else { return }
-        emailFocused = false
-        if Self.pseudo { showCode = true; return }
-        run(authAction) {
+        guard canSubmit else { focus = .email; return }
+        focus = nil
+        if Self.pseudoFor(address) { code = .signIn; return }
+        run(mode) {
             try await service.sendCode(to: address, create: !signingIn)
-            showCode = true
+            code = .signIn
         }
     }
 
-    private func verify(_ code: String) {
-        run(authAction) {
-            if Self.pseudo {
+    private func verify(_ digits: String, for purpose: CodePurpose) {
+        run(purpose == .reset ? .reset : mode) {
+            switch purpose {
+            case .reset:
+                try await service.verifyReset(email: address, code: digits)
+            case .signIn where Self.pseudoFor(address):
                 do { try await service.signIn(email: address, password: Self.pseudoPassword) }
                 catch { try await service.signUp(email: address, password: Self.pseudoPassword) }
-            } else {
-                try await service.verify(email: address, code: code)
+            case .signIn, .confirm:
+                try await service.verify(email: address, code: digits)
             }
-            showCode = false
+            askPlansAfterCode = purpose == .confirm || (purpose == .signIn && !signingIn)
+            code = nil
+            if purpose != .reset { Toast.show("Signed in as \(name: address)", icon: "checkmark.circle.fill") }
         }
     }
 
-    private var authAction: CreateService.AuthAction { signingIn ? .signIn : .signUp }
+    private func askPlansAfterSignUp() {
+        guard askPlansAfterCode else { return }
+        askPlansAfterCode = false
+        UnlockSheet.show(.signedUp)
+    }
 
     private func run(_ failure: CreateService.AuthAction, _ action: @escaping () async throws -> Void) {
-        busy = true; error = nil; notice = nil
+        busy = true
         Task {
             defer { busy = false }
             do { try await action() } catch {
-                self.error = CreateService.friendlyMessage(for: error, action: failure)
+                show(error, failure)
             }
+        }
+    }
+
+    private func show(_ error: Error, _ failure: CreateService.AuthAction) {
+        guard let message = CreateService.friendlyMessage(for: error, action: failure) else { return }
+        switch (error as? CreateService.APIError)?.reason {
+        case .alreadyRegistered:
+            signingIn = true
+            usePassword = true
+            showPassword = false
+            focus = .password
+            Toast.show(message)
+        case .wrongPassword:
+            Toast.show(message, action: Toast.Action(title: "Reset", run: forgotPassword))
+            focus = .password
+        case .invalidEmail:
+            Toast.show(message)
+            focus = .email
+        case .passwordTooShort, .passwordKnown, .passwordNeedsMix:
+            Toast.show(message)
+            focus = .password
+        default:
+            Toast.show(message)
         }
     }
 }
@@ -248,9 +390,9 @@ private struct CreateSignInView: View {
 /// The email code (6 to 10 digits): boxes over the system number pad (one-time-code
 /// content type, so iOS offers the code from Mail/Messages above the keys).
 private struct CodeSheet: View {
+    let title: String
     let email: String
     let busy: Bool
-    let error: String?
     let onCode: (String) -> Void
     let onChangeEmail: () -> Void
     @State private var code = ""
@@ -258,8 +400,9 @@ private struct CodeSheet: View {
 
     var body: some View {
         let shown = EmailCode.digits(in: code)
-        VStack(spacing: 16) {
-            Text("Enter Code").font(.largeTitle.bold())
+        VStack(spacing: Design.Space.xl) {
+            Text(title).font(.largeTitle.bold())
+                .accessibilityAddTraits(.isHeader)
             Text("Sent to \(email)").font(.subheadline).foregroundStyle(.secondary)
             ZStack {
                 TextField("", text: $code)
@@ -272,14 +415,14 @@ private struct CodeSheet: View {
                         if digits != new { code = digits }
                         if EmailCode.submits(from: old, to: new) { send(digits) }
                     }
-                HStack(spacing: 8) {
+                HStack(spacing: Design.Space.m) {
                     ForEach(0..<EmailCode.boxes(for: shown), id: \.self) { i in
                         let chars = Array(shown)
                         Text(i < chars.count ? String(chars[i]) : "")
                             .font(.title2.monospacedDigit().weight(.semibold))
-                            .frame(maxWidth: .infinity, minHeight: 52)
-                            .glassEffect(.regular, in: .rect(cornerRadius: 12))
-                            .overlay(RoundedRectangle(cornerRadius: 12)
+                            .frame(maxWidth: .infinity, minHeight: Design.Create.codeBoxHeight)
+                            .glassEffect(.regular, in: .rect(cornerRadius: Design.Corner.card, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: Design.Corner.card, style: .continuous)
                                 .stroke(i == chars.count && focused ? ModSettings.accent : .clear, lineWidth: 2))
                     }
                 }
@@ -289,9 +432,6 @@ private struct CodeSheet: View {
             .onTapGesture { focused = true }
             .accessibilityElement(children: .combine)
             .accessibilityLabel("Code, \(shown.count) digits entered")
-            if let error {
-                Text(error).font(.footnote).foregroundStyle(.red).multilineTextAlignment(.center)
-            }
             Button { send(shown) } label: {
                 Text("Verify").frame(maxWidth: .infinity)
             }
@@ -303,7 +443,7 @@ private struct CodeSheet: View {
             .buttonStyle(.glassPill)
             .disabled(busy)
         }
-        .padding(24)
+        .padding(Design.Space.xxxl)
         .onAppear { focused = true }
     }
 
@@ -313,39 +453,20 @@ private struct CodeSheet: View {
     }
 }
 
-private struct ScreenVignette: View {
-    private let radius = (UIScreen.main.value(forKey: "_displayCornerRadius") as? CGFloat) ?? 47
-    // Inset == blur: ~100% black exactly at the edge, clear ~24pt in, no solid band.
-    private let inset: CGFloat = 12
-    private let blur: CGFloat = 12
-
-    var body: some View {
-        Color.black
-            .mask {
-                ZStack {
-                    Rectangle()
-                    RoundedRectangle(cornerRadius: max(radius - inset, 0), style: .continuous)
-                        .padding(inset)
-                        .blur(radius: blur)
-                        .blendMode(.destinationOut)
-                }
-                .compositingGroup()
-            }
-            .ignoresSafeArea()
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
-    }
-}
-
 /// Rows of placeholder album squares drifting left and right (sign-in backdrop).
 private struct ArtMarquee: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    private let size: CGFloat = 96
-    private let gap: CGFloat = 10
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var onScreen = false
+    @State private var clock = PausingClock()
+    private let size: CGFloat = Design.Create.artMarqueeSide
+    private let gap: CGFloat = Design.Space.ml
+
+    private var moving: Bool { onScreen && scenePhase == .active && !reduceMotion }
 
     var body: some View {
-        TimelineView(.animation(paused: reduceMotion)) { timeline in
-            let t = timeline.date.timeIntervalSinceReferenceDate
+        TimelineView(.animation(paused: !moving)) { timeline in
+            let t = clock.time(at: timeline.date.timeIntervalSinceReferenceDate)
             GeometryReader { geo in
                 let step = size + gap
                 let count = Int(geo.size.width * 1.4 / step) + 3
@@ -370,6 +491,11 @@ private struct ArtMarquee: View {
         .scaleEffect(1.25)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+        .onAppear { onScreen = true }
+        .onDisappear { onScreen = false }
+        .onChange(of: moving, initial: true) { _, on in
+            clock.run(on, at: Date.now.timeIntervalSinceReferenceDate)
+        }
     }
 }
 
@@ -386,69 +512,54 @@ private struct PlaceholderArt: View {
 
     var body: some View {
         let n = Self.palette.count
-        RoundedRectangle(cornerRadius: 12)
+        RoundedRectangle(cornerRadius: Design.Corner.card, style: .continuous)
             .fill(Self.palette[((seed * 7) % n + n) % n])
             .overlay(Image(icon: "music.note").font(.title).foregroundStyle(.white.opacity(0.55)))
     }
 }
 
 /// Signed in: your drops as Library → Playlists' tile grid (same columns,
-/// margins and type), "New Drop" first. Account actions sit top-left.
+/// margins and type); New Drop floats above the music bar. Account actions sit top-left.
 private struct CreateDropsView: View {
+    var inSheet = false
     @ObservedObject private var service = CreateService.shared
     @State private var drops: [CreateService.Drop] = []
-    @State private var error: String?
+    @State private var error: Notice?
     @State private var naming = false
     @State private var newTitle = ""
     @State private var confirmDelete = false
     @ObservedObject private var avatar = OwnAvatar.shared
     @State private var pickingPhoto = false
     @State private var pickedPhoto: PhotosPickerItem?
+    @State private var zoomGrid = AlbumZoomGrid()
+    @State private var pushed: CreateService.Drop?
 
     private let columns: [GridItem] = [
-        GridItem(.fixed(169), spacing: 12, alignment: .leading),
-        GridItem(.fixed(169), spacing: 12, alignment: .leading),
+        GridItem(.fixed(169), spacing: Design.Space.l, alignment: .leading),
+        GridItem(.fixed(169), spacing: Design.Space.l, alignment: .leading),
     ]
 
     var body: some View {
         ScrollView {
-            if let error {
-                Text(error).font(.footnote).foregroundStyle(.red).padding(.horizontal, 21.33)
-            }
-            LazyVGrid(columns: columns, spacing: 0) {
-                newDropTile
+            LazyVGrid(columns: columns, spacing: Design.Create.dropTileBottom) {
                 ForEach(drops) { drop in
-                    NavigationLink(value: drop) { dropCell(drop) }
-                        .buttonStyle(.plain)
+                    dropCell(drop)
+                        .contentShape(Rectangle())
+                        .onTapGesture { open(drop) }
+                        .accessibilityAddTraits(.isButton)
                 }
             }
-            .padding(.horizontal, 21.33)
-            .padding(.top, 18.33)
+            .padding(.horizontal, Design.Create.dropsSide)
+            .padding(.top, Design.Create.dropsTop)
         }
-        .background(Color.black)
-        .navigationTitle("Create")
-        .navigationBarTitleDisplayMode(.large)
+        .modifier(CreateBottomButtons(inSheet: inSheet, run: run))
+        .toast($error)
+        .fadingTitleBar("Create") { _ in accountMenu }
         .hidesToolbarBackground()
-        .navigationDestination(for: CreateService.Drop.self) { drop in
-            CreateDropView(drop: drop) { renamed in
-                if let i = drops.firstIndex(where: { $0.id == drop.id }) { drops[i].title = renamed }
-            }
+        .pageDestination(item: $pushed) { drop in
+            dropPage(drop)
         }
-        .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                Menu("Account", icon: "person.crop.circle") {
-                    if let email = service.session?.email { Text(email) }
-                    if service.avatarsAvailable {
-                        Button("Choose Photo", icon: "photo") { pickingPhoto = true }
-                        if avatar.path != nil {
-                            Button("Remove Photo", icon: "person.crop.circle.badge.minus") { removePhoto() }
-                        }
-                    }
-                    Button("Sign Out", icon: "rectangle.portrait.and.arrow.right") { service.signOut() }
-                    Button("Delete Account…", icon: "trash", role: .destructive) { confirmDelete = true }
-                }
-            }
-        }
+        .albumZoomProbe(zoomGrid)
         .alert("New Drop", isPresented: $naming) {
             TextField("Title", text: $newTitle)
             Button("Cancel", role: .cancel) {}
@@ -475,6 +586,28 @@ private struct CreateDropsView: View {
         .refreshable { await load() }
     }
 
+    private var accountMenu: some View {
+        TopBarMenu(systemName: "person.fill", label: "Account") {
+            if let email = service.session?.email { Label(email, menuIcon: "envelope.fill") }
+            if service.avatarsAvailable {
+                Button("Choose Photo", menuIcon: "photo") { pickingPhoto = true }
+                if avatar.path != nil {
+                    Button("Remove Photo", menuIcon: "person.crop.circle.badge.minus") { removePhoto() }
+                }
+            }
+            Button("Sign Out", menuIcon: "rectangle.portrait.and.arrow.right") { service.signOut() }
+            Button("Delete Account…", menuIcon: "trash", role: .destructive) { confirmDelete = true }
+        }
+    }
+
+    private func run(_ action: CreateAction) {
+        switch action {
+        case .newDrop:
+            newTitle = ""
+            naming = true
+        }
+    }
+
     private func removePhoto() {
         Task {
             await avatar.remove()
@@ -482,60 +615,53 @@ private struct CreateDropsView: View {
         }
     }
 
-    private var newDropTile: some View {
-        Button { newTitle = ""; naming = true } label: {
-            VStack(spacing: 0) {
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(Palette.controlBackground)
-                    .frame(width: 169, height: 169)
-                    .overlay(Image(icon: "plus")
-                        .font(.system(size: 34, weight: .semibold))
-                        .foregroundStyle(Palette.pillIcon))
-                Text("New Drop")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
-                    .padding(.top, 8)
-                Text(" ").font(.system(size: 13)).padding(.top, 2)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.bottom, 18)
+    private func dropPage(_ drop: CreateService.Drop) -> CreateDropView {
+        CreateDropView(drop: drop) { renamed in
+            if let i = drops.firstIndex(where: { $0.id == drop.id }) { drops[i].title = renamed }
         }
-        .buttonStyle(.plain)
+    }
+
+    private func open(_ drop: CreateService.Drop) {
+        guard zoomGrid.canCover else { pushed = drop; return }
+        zoomGrid.open(id: "create-drop-" + drop.id, title: drop.title, page: dropPage(drop))
     }
 
     private func dropCell(_ drop: CreateService.Drop) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            ArtworkView(url: nil, size: 169)
+            ArtworkView(url: nil, size: Design.Create.dropTileSize)
+                .albumZoomAnchor(id: "create-drop-" + drop.id, in: zoomGrid, side: Design.Create.dropTileSize)
             Text(drop.title)
-                .font(.system(size: 13, weight: .semibold))
+                .font(.system(size: Design.TextSize.footnote, weight: .semibold))
                 .foregroundStyle(.white)
                 .lineLimit(1)
-                .padding(.top, 8)
+                .padding(.top, Design.Space.m)
             Text(drop.trackCount == 0 ? "No songs" : "\(drop.trackCount) \(drop.trackCount == 1 ? "song" : "songs")")
-                .font(.system(size: 13))
+                .font(.system(size: Design.TextSize.footnote))
                 .foregroundStyle(Palette.gridSubtitle)
                 .lineLimit(1)
-                .padding(.top, 2)
+                .padding(.top, Design.Space.xxs)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.bottom, 18)
     }
 
     private func load() async {
-        do { drops = try await service.drops(); error = nil } catch { self.error = error.localizedDescription }
+        do { drops = try await service.drops(); error = nil } catch { self.error = Notice.error(error) }
     }
 
     private func create() async {
         let title = newTitle.trimmingCharacters(in: .whitespaces)
         guard !title.isEmpty else { return }
         do { drops.insert(try await service.createDrop(title: title), at: 0) }
-        catch { self.error = error.localizedDescription }
+        catch { self.error = Notice.error(error) }
     }
 
     private func deleteAccount() async {
-        do { try await service.deleteAccount() } catch { self.error = error.localizedDescription }
+        do { try await service.deleteAccount() } catch { self.error = Notice.error(error) }
     }
+}
+
+extension DropUpload {
+    static let types: [UTType] = [.mp3, .mpeg4Audio, .wav, .aiff, UTType("public.aac-audio") ?? .audio, UTType("org.xiph.flac") ?? .audio]
 }
 
 /// A drop is shown the way a playlist is: the album screen fed through
@@ -546,11 +672,9 @@ private struct CreateDropView: View {
     @ObservedObject private var player = MusicBackend.shared.player
     @State private var title: String
     @State private var tracks: [CreateService.Track] = []
-    @State private var error: String?
-    @State private var importing = false
+    @State private var error: Notice?
     @State private var uploading = 0
-    @State private var renaming = false
-    @State private var draftTitle = ""
+    @State private var editing = false
     @State private var reporting: CreateService.Track?
 
     init(drop: CreateService.Drop, onRename: @escaping (String) -> Void) {
@@ -569,40 +693,39 @@ private struct CreateDropView: View {
             onShuffle: { start(items, shuffled: true) },
             onSelectSong: { index in
                 guard items.indices.contains(index) else { return }
-                Task { try? await player.play(items[index], queue: items) }
+                StartPlayback.song(items[index], in: items)
             },
             menuActions: [
-                AlbumMenuAction(title: "Upload Tracks", systemImage: "square.and.arrow.up") { importing = true },
-                AlbumMenuAction(title: "Rename", systemImage: "pencil") { draftTitle = title; renaming = true },
+                AlbumMenuAction(title: "Upload Tracks", icon: "plus", action: pickFiles),
+                AlbumMenuAction(title: "Edit", icon: "pencil") { editing = true },
             ],
             onReportSong: { song in
                 // sourceID is "create.<track id>" (see mediaItem)
                 reporting = tracks.first { "create.\($0.id)" == song.sourceID }
             },
             activeSourceID: player.currentTrack?.id,
-            activeIsPlaying: player.isPlaying
+            activeIsPlaying: player.isPlaying,
+            onShareAlbum: share,
+            editCart: AlbumEditCart(onEdit: { editing = true }, onArtwork: {}, onUpload: pickFiles)
         )
         .safeAreaInset(edge: .top) {
-            if uploading > 0 || error != nil {
-                HStack(spacing: 8) {
-                    if uploading > 0 { ProgressView(); Text("Uploading \(uploading)…") }
-                    if let error { Text(error).foregroundStyle(.red) }
+            if uploading > 0 {
+                HStack(spacing: Design.Space.m) {
+                    ProgressView()
+                    Text("Uploading \(uploading)…")
                 }
                 .font(.footnote)
-                .padding(.vertical, 6)
+                .padding(.vertical, Design.Space.s)
                 .frame(maxWidth: .infinity)
                 .background(.bar)
             }
         }
-        .fileImporter(isPresented: $importing,
-                      allowedContentTypes: [.mp3, .mpeg4Audio, .wav, .aiff, UTType("public.aac-audio") ?? .audio, UTType("org.xiph.flac") ?? .audio],
-                      allowsMultipleSelection: true) { result in
-            if case .success(let urls) = result { Task { await upload(urls) } }
-        }
-        .alert("Rename Drop", isPresented: $renaming) {
-            TextField("Title", text: $draftTitle)
-            Button("Cancel", role: .cancel) {}
-            Button("Rename") { Task { await rename() } }
+        .toast($error)
+        .sheet(isPresented: $editing) {
+            EditDropSheet(title: title, songCount: tracks.count, onUpload: pickFiles) { new in
+                Task { await rename(to: new) }
+            }
+            .fittedSheetHeights()
         }
         .sheet(item: $reporting) { ReportSheet(track: $0) }
         .task { await load() }
@@ -614,41 +737,98 @@ private struct CreateDropView: View {
 
     private func load() async {
         do { tracks = try await CreateService.shared.tracks(in: drop.id); error = nil }
-        catch { self.error = error.localizedDescription }
+        catch { self.error = Notice.error(error) }
     }
 
-    private func rename() async {
-        let new = draftTitle.trimmingCharacters(in: .whitespaces)
+    private func share() {
+        let artist = tracks.compactMap(\.artist_text).first ?? "Me"
+        ShareKit.present([ShareText.album(title, artist, trackTitles: tracks.map(\.title))])
+    }
+
+    private func rename(to draft: String) async {
+        let new = draft.trimmingCharacters(in: .whitespaces)
         guard !new.isEmpty, new != title else { return }
         do {
             try await CreateService.shared.renameDrop(drop.id, to: new)
             title = new
             onRename(new)
-        } catch { self.error = error.localizedDescription }
+        } catch { self.error = Notice.error(error) }
+    }
+
+    private func pickFiles() {
+        FilePicker.present(types: DropUpload.types, multiple: true) { urls in
+            Task { await upload(urls) }
+        }
     }
 
     private func upload(_ urls: [URL]) async {
         uploading += urls.count
         error = nil
-        var failure: String?
-        for url in urls {
+        let failure = await DropUpload.send(urls) { url in
             defer { uploading -= 1 }
-            let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
-            let copy = folder.appendingPathComponent(url.lastPathComponent)
-            do {
-                defer { try? FileManager.default.removeItem(at: folder) }
-                try await Work.background {
-                    let ok = url.startAccessingSecurityScopedResource()
-                    defer { if ok { url.stopAccessingSecurityScopedResource() } }
-                    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-                    try FileManager.default.copyItem(at: url, to: copy)
-                }
-                try await CreateService.shared.upload(fileAt: copy, to: drop.id)
-            } catch {
-                failure = "\(url.lastPathComponent): \(error.localizedDescription)"
-            }
+            try await CreateService.shared.upload(fileAt: url, to: drop.id)
         }
         await load()
         if let failure { error = failure }
+    }
+}
+
+private struct EditDropSheet: View {
+    @State var title: String
+    let songCount: Int
+    let onUpload: () -> Void
+    let onSave: (String) -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        SheetBottomStack {
+            List {
+                Section {
+                    TextField("Title", text: $title)
+                } header: {
+                    Text("Title")
+                } footer: {
+                    Text(songCount == 0 ? "No songs yet" : "\(songCount) \(songCount == 1 ? "song" : "songs")")
+                }
+            }
+            .listBoxGap()
+            .scrollDisabled(true)
+        } footer: {
+            HStack(spacing: Design.Space.m) {
+                Button("Upload Tracks") {
+                    dismiss()
+                    onUpload()
+                }
+                .buttonStyle(.glassPill)
+                Button("Save") {
+                    onSave(title)
+                    dismiss()
+                }
+                .buttonStyle(.glassPill)
+                .disabled(title.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+        }
+    }
+}
+
+private struct CreateBottomButtons: ViewModifier {
+    let inSheet: Bool
+    let run: (CreateAction) -> Void
+
+    func body(content: Content) -> some View {
+        if inSheet {
+            SheetBottomStack {
+                content
+            } footer: {
+                HStack(spacing: Design.Space.m) {
+                    ForEach(CreateAction.allCases) { action in
+                        Button(action.title) { run(action) }
+                            .buttonStyle(.glassPill)
+                    }
+                }
+            }
+        } else {
+            content.floatingHalfUniversalButton(CreateAction.newDrop.title) { run(.newDrop) }
+        }
     }
 }

@@ -1,0 +1,33 @@
+test: scripts/tests/picture-shape.test.sh
+time: 2026-12-11T18:40:22Z
+head: f406fe2758c8a0a4dbd582c2042ca58c889cfd49
+exit: 1
+failure:
+picture-shape: all passed
+Rounded corners are continuous (squircles, like Apple's): add style: .continuous
+Backroom/Views/Album/AlbumEditPieces.swift:36
+Backroom/Views/Album/AlbumSongRow.swift:78
+Backroom/Views/Album/AlbumSongRow.swift:278
+Backroom/Views/Create/CreateView.swift:274
+Backroom/Views/Create/CreateView.swift:275
+Backroom/Views/Create/CreateView.swift:365
+Backroom/Views/Create/CreateView.swift:461
+Backroom/Views/Library/LibraryHome.swift:189
+Backroom/Views/Library/PlaylistsView.swift:50
+Backroom/Views/NowPlaying/NowPlayingView.swift:616
+Backroom/Views/NowPlaying/NowPlayingView.swift:1235
+Backroom/Views/NowPlaying/SongCommentsViews.swift:440
+Backroom/Views/NowPlaying/UpNextList.swift:428
+Backroom/Views/Search/SearchView.swift:350
+Backroom/Views/Search/SearchView.swift:352
+Backroom/Views/Settings/ArtworkManagerView.swift:179
+Backroom/Views/Shared/ExplicitBadge.swift:17
+Backroom/Views/Shared/ToolbarChrome.swift:195
+Backroom/Views/Social/SocialProfile.swift:619
+Backroom/Views/Social/SocialProfileCode.swift:81
+Backroom/Views/Social/SocialRecapReveal.swift:122
+Backroom/Views/Social/SocialRecapReveal.swift:199
+Backroom/Views/Social/SocialRecapReveal.swift:213
+Backroom/Views/Social/SocialView.swift:244
+Backroom/Views/Stats/StatsGraph.swift:158
+Backroom/Views/Stats/StatsGraph.swift:232

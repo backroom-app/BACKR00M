@@ -18,22 +18,9 @@ struct HomeExploreView: View {
     @State private var failure: String?
     @State private var query = ""
     @State private var showSettings = false
-    @State private var loadGeneration = 0
-    /// iOS 27 toolbar background fade (liquid glass): true once the grid
-    /// scrolls down, false back at the top. Animated on change.
-    @State private var toolbarScrolledDown = false
-    private func setToolbarScrolled(_ down: Bool) {
-        if down != toolbarScrolledDown {
-            withAnimation(.easeOut(duration: 0.15)) { toolbarScrolledDown = down }
-        }
-    }
-
-    /// The Library grid's fixed tile columns; artist cards share the album
-    /// tile's exact sizing (169 / 12 / 12).
-    private let trackerColumns: [GridItem] = [
-        GridItem(.fixed(169), spacing: MediaGrid.gap, alignment: .leading),
-        GridItem(.fixed(169), spacing: MediaGrid.gap, alignment: .leading),
-    ]
+    @State private var loads = Newest()
+    @State private var zoomGrid = AlbumZoomGrid()
+    @State private var pushed: Artist?
 
     private var matches: [Artist] {
         query.trimmingCharacters(in: .whitespaces).isEmpty
@@ -49,124 +36,106 @@ struct HomeExploreView: View {
         NavigationStack {
             Group {
                 if loading {
-                    VStack(spacing: 10) {
+                    VStack(spacing: Design.Space.ml) {
                         Text("Opening the archive…")
-                            .font(.system(size: 14))
+                            .font(.system(size: Design.Trackers.loadingFont))
                             .foregroundStyle(.secondary)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else if let failure {
                     Text(failure)
-                        .font(.system(size: 15))
+                        .font(.system(size: Design.TextSize.subheadline))
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
-                        .padding(30)
+                        .padding(Design.Trackers.failurePad)
                 } else {
                     gallery
                 }
             }
             .background(Color.black)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    PageTitleText(text: "Trackers")
-                        .opacity(toolbarScrolledDown ? 0 : 1)
-                        .animation(.easeOut(duration: 0.25), value: toolbarScrolledDown)
-                }
-                .sharedBackgroundVisibility(.hidden)
-                ToolbarItem(placement: .topBarTrailing) {
-                    TopBarButton(systemName: "ellipsis", label: "Settings") { showSettings = true }
-                        .opacity(toolbarScrolledDown ? 0 : 1)
-                        .animation(.easeOut(duration: 0.25), value: toolbarScrolledDown)
-                }
-                .sharedBackgroundVisibility(toolbarScrolledDown ? .hidden : .visible)
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search artists")
+            .fadingTitleBar("Trackers") { _ in
+                SettingsTopBarButton { showSettings = true }
             }
-            .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
             .hidesToolbarBackground()
-            .sheet(isPresented: $showSettings) {
+            .pageDestination(isPresented: $showSettings) {
                 BackendSettingsView()
             }
-            .navigationDestination(for: Artist.self) { artist in
+            .pageDestination(item: $pushed) { artist in
                 ArtistCatalogView(artist: artist)
             }
+            .albumZoomProbe(zoomGrid)
             .task { await load() }
             .onChange(of: modules.installed.map(\.moduleID)) {
                 artists = []
-                loadGeneration += 1
+                loads.next()
                 Task { await load() }
             }
         }
         .tint(nil)
-        // Pinned top search (navigation-bar drawer, always visible): the
-        // iOS 26 bottom placement crowds the tab bar + mini-player stack
-        // and overlaps it — no shipped app puts a bottom field in the same
-        // view as a tab bar. Top drawer is the reference app's pattern.
-        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search artists")
     }
 
     /// The grid is just artists: no rail, no hero. One list serves both
     /// states, keyed on `isSearching`.
     private var gallery: some View {
-        VStack(spacing: 0) {
-            ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 26) {                    if isSearching && matches.isEmpty {
-                        Text("No artists matched “\(query)”.")
-                            .font(.system(size: 15))
-                            .foregroundStyle(.secondary)
-                            .padding(.horizontal, 20)
-                    } else {
-                        sectionHeader(isSearching ? "Results" : "All Artists")
-                            // Library's gap above "Recently Added": 30.33pt from the rule to
-                            // the cap top; here it measured 14.67 from the search field.
-                            .padding(.top, 15.67)
-                        LazyVGrid(columns: trackerColumns, spacing: MediaGrid.gap) {
-                            ForEach(matches) { artist in
-                                NavigationLink(value: artist) {
-                                    ArtistCard(artist: artist, imageURL: TrackerAPI.shared.artistImageURL(for: artist))
-                                }
-                                .buttonStyle(.plain)
-                            }
+        ScrollView(showsIndicators: false) {
+            VStack(alignment: .leading, spacing: Design.Trackers.exploreStackGap) {                    if isSearching && matches.isEmpty {
+                    Text("No artists matched “\(query)”.")
+                        .font(.system(size: Design.TextSize.subheadline))
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, Design.Page.side)
+                } else {
+                    sectionHeader(isSearching ? "Results" : "All Artists")
+                        // Library's gap above "Recently Added": 30.33pt from the rule to
+                        // the cap top; here it measured 14.67 from the search field.
+                        .padding(.top, Design.Trackers.exploreSectionTop)
+                    TileGridView {
+                        ForEach(matches) { artist in
+                            ArtistCard(artist: artist, imageURL: TrackerAPI.shared.artistImageURL(for: artist), zoomGrid: zoomGrid)
+                                .contentShape(Rectangle())
+                                .onTapGesture { open(artist) }
+                                .accessibilityAddTraits(.isButton)
+                                .contextMenu { ArtistMenu(name: artist.baseName, from: .tracker(artist)) }
+                            .plainMenuTint()
                         }
-                        .padding(.horizontal, 21.33)
                     }
                 }
-                .padding(.bottom, 40)
             }
-            .onScrollGeometryChange(for: CGFloat.self) {
-                $0.contentOffset.y + $0.contentInsets.top
-            } action: { _, offset in setToolbarScrolled(offset > 4) }
+            .padding(.bottom, Design.Trackers.scrollBottom)
         }
+    }
+
+    private func open(_ artist: Artist) {
+        guard zoomGrid.canCover else { pushed = artist; return }
+        zoomGrid.open(id: ArtistCard.zoomID(artist), title: artist.name, page: ArtistCatalogView(artist: artist))
     }
 
     private func sectionHeader(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 22, weight: .bold))
+            .font(.system(size: Design.TextSize.title2, weight: .bold))
             .foregroundStyle(.white)
-            .padding(.horizontal, 20)
+            .padding(.horizontal, Design.Page.side)
     }
 
     private func load() async {
         guard artists.isEmpty else { return }
         ModuleRegistry.shared.warmUp()
-        loadGeneration += 1
-        let generation = loadGeneration
+        let ticket = loads.next()
         loading = true
         failure = nil
         do {
             LaunchProbe.mark("home load start")
             let fetched = try await TrackerAPI.shared.fetchArtists()
-            guard generation == loadGeneration else { return }
+            guard loads.holds(ticket) else { return }
             artists = fetched
             LaunchProbe.mark("home artists (\(artists.count))")
         } catch {
-            guard generation == loadGeneration else { return }
-            // Task cancellation (navigate away / reload) is normal — never
-            // surface it as a failure. Only real network errors set failure.
-            if error is CancellationError { loading = false; return }
-            if (error as? URLError)?.code == .cancelled { loading = false; return }
+            guard loads.holds(ticket) else { return }
+            if error.isCancellation, Task.isCancelled { return }
             if case .unavailable? = error as? TrackerError {
                 failure = "Add a Trackers module in Settings → Modules to see artists here."
             } else {
-                failure = "Couldn't load trackers: \(error.localizedDescription)"
+                failure = ErrorNotice.text(error) { "Couldn't load trackers: \($0)" } ?? "Couldn't load trackers."
             }
         }
         loading = false
@@ -175,46 +144,25 @@ struct HomeExploreView: View {
 
 // MARK: - Cards
 
-/// A standard artist card, mirroring LibraryView's album cell exactly —
-/// 169pt art (the grid's fixed two-column tile, +1pt rounder corner as
-/// measured there), the 1px inside hairline (Theme.artworkOutline at the
-/// art's own size — see how the Library/genre grids apply it), 13pt medium
-/// white title and 13pt #828287 subtitle at the same 7/2pt tops.
 private struct ArtistCard: View {
     let artist: Artist
     let imageURL: URL?
+    let zoomGrid: AlbumZoomGrid
+
+    static func zoomID(_ artist: Artist) -> String { "tracker-artist-" + artist.id }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ArtworkView(url: imageURL, size: 169, cornerRadius: 169 * 0.04 + 1)
-                .artworkOutline(size: 169, cornerRadius: 169 * 0.04 + 1)
-            ArtistNameRow(artist: artist)
-                .padding(.top, 7)
-            Text(artist.isLinkWorking ? "Links work" : "Links partial")
-                .font(.footnote)
-                .foregroundStyle(Palette.gridSubtitle)
-                .lineLimit(1)
-                .padding(.top, 2)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .contentShape(Rectangle())
-    }
-}
-
-private struct ArtistNameRow: View {
-    let artist: Artist
-
-    var body: some View {
-        HStack(spacing: 3) {
-            Text(artist.name)
-                .font(.footnote.weight(.medium))
-                .foregroundStyle(.white)
-                .lineLimit(1)
+        let side = TileGrid.side()
+        GridTile(title: artist.name, subtitle: artist.isLinkWorking ? "Links work" : "Links partial", side: side) {
+            ArtworkView(url: imageURL, size: side)
+                .albumZoomAnchor(id: Self.zoomID(artist), in: zoomGrid, side: side)
+        } badge: {
             if artist.isBest {
                 Image(icon: "star.fill")
                     .font(.caption2)
                     .foregroundStyle(.yellow)
             }
         }
+        .frame(width: side, alignment: .leading)
     }
 }

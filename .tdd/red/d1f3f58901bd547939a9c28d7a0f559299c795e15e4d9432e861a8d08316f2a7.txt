@@ -1,0 +1,7 @@
+test: scripts/tests/chat-sender-gap.test.sh
+time: 2026-12-14T18:28:27Z
+tree: 74c875cc5847b7e24d181bd693e4e5ff7d8514ad
+exit: 1
+failure:
+FAIL the gap above a chat message comes from ChatGap.above(fromMe:after:gap:) in Core: twice the gap when the sender changes, the same gap otherwise (owner, Dec 14)
+FAIL the chat list spaces its rows only through ChatGap.above (LazyVStack(spacing: 0), each row padded by it)

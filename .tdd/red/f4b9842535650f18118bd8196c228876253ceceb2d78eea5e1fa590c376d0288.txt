@@ -1,0 +1,7 @@
+test: scripts/tests/song-list-page.test.sh
+time: 2026-12-16T06:46:51Z
+tree: f5662574c42080daaf49641dc97e9cc4589d3a3c
+exit: 1
+failure:
+SongListPage hands AlbumDetailView onDownloadAlbum:, so the header is the album's row (shuffle circle, Play, download circle) and the shuffle flies into the top bar on the album's dock flight (owner, Dec 16)
+SongListPage hands AlbumDetailView onCancelAlbumDownload:, so the header is the album's row (shuffle circle, Play, download circle) and the shuffle flies into the top bar on the album's dock flight (owner, Dec 16)

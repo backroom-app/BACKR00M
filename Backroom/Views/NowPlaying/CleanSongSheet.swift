@@ -5,7 +5,7 @@ struct CleanSongSheet: View {
     @State private var jobs = CleanJobs.shared
     @State private var library = CleanLibrary.shared
 
-    private static let circle: CGFloat = 22
+    private static let circle: CGFloat = Design.NowPlaying.cleanSheetCircle
 
     private var run: CleanRun? { jobs.run(for: track.id) }
     private var record: CleanRecord? { library.record(for: track.id) }
@@ -13,7 +13,7 @@ struct CleanSongSheet: View {
     var body: some View {
         SheetBottomStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: Design.NowPlaying.cleanSheetStack) {
                     header
                     if let run { steps(run) }
                     if let failure = run?.failure {
@@ -23,16 +23,16 @@ struct CleanSongSheet: View {
                     }
                     unclearParts
                 }
-                .padding(.horizontal, 24)
-                .padding(.top, 28)
+                .padding(.horizontal, Design.Space.xxxl)
+                .padding(.top, Design.NowPlaying.cleanSheetTop)
                 .frame(maxWidth: .infinity, alignment: .topLeading)
             }
         } footer: {
             footer
         }
-        .sheetHeights([.medium])
+        .fittedSheetHeights()
         .onDisappear {
-            if run?.finished == true || run?.failure != nil { jobs.clear(track.id) }
+            jobs.clear(track.id)
         }
     }
 
@@ -46,7 +46,7 @@ struct CleanSongSheet: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Design.Space.xs) {
             Text(title)
                 .font(.title3.weight(.semibold))
             Text("\(track.title) · \(track.artistName)")
@@ -57,9 +57,17 @@ struct CleanSongSheet: View {
                 Text(detail)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
-                    .padding(.top, 6)
+                    .padding(.top, Design.Space.s)
             }
         }
+    }
+
+    private func clean() {
+        guard CleanAccess.allowed else {
+            UnlockSheet.show(.feature(.cleanSongs))
+            return
+        }
+        jobs.start(track)
     }
 
     private var detail: String {
@@ -80,7 +88,7 @@ struct CleanSongSheet: View {
             }
             .buttonStyle(.glassPill)
         } else {
-            Button("Clean Song") { jobs.start(track) }
+            Button("Clean Song") { clean() }
                 .buttonStyle(.glassPill)
         }
     }
@@ -89,12 +97,12 @@ struct CleanSongSheet: View {
     private var unclearParts: some View {
         let times = run?.unclear ?? (run == nil ? record?.unclear ?? [] : [])
         if let note = CleanText.unclear(times.count) {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: Design.Space.m) {
                 Text(note + ". Listen to check:")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
+                    HStack(spacing: Design.Space.m) {
                         ForEach(times, id: \.self) { time in
                             Button(SongLength.clock(time)) { listen(at: time) }
                                 .buttonStyle(.glassPillCompact)
@@ -106,9 +114,9 @@ struct CleanSongSheet: View {
     }
 
     private func listen(at time: Double) {
-        let player = MusicBackend.shared.player
-        guard player.currentTrack?.id == track.id else { return }
-        player.seek(to: max(0, time - 1))
+        let playback = LibraryState.shared.shown(track).playback
+        guard playback == .playing || playback == .paused else { return }
+        MusicBackend.shared.player.seek(to: max(0, time - 1))
     }
 
     private func steps(_ run: CleanRun) -> some View {
@@ -121,16 +129,16 @@ struct CleanSongSheet: View {
 
     private func stepRow(_ step: CleanStep, run: CleanRun, last: Bool) -> some View {
         let state = run.state(of: step)
-        return HStack(alignment: .top, spacing: 14) {
+        return HStack(alignment: .top, spacing: Design.NowPlaying.cleanStepGap) {
             VStack(spacing: 0) {
                 indicator(step, state: state)
                 if !last {
                     Rectangle()
                         .fill(.white.opacity(state == .done ? 0.85 : 0.2))
-                        .frame(width: 2, height: 16)
+                        .frame(width: Design.NowPlaying.cleanStepLineWidth, height: Design.NowPlaying.cleanStepLineHeight)
                 }
             }
-            HStack(spacing: 6) {
+            HStack(spacing: Design.Space.s) {
                 Text(run.text(for: step))
                     .font(.body)
                     .foregroundStyle(state == .waiting ? Color.secondary : Color.primary)
@@ -152,7 +160,7 @@ struct CleanSongSheet: View {
         case .working:
             DownloadRing(progress: jobs.ring(step, of: track.id), diameter: Self.circle)
         case .done:
-            Image(systemName: "checkmark.circle.fill")
+            Image(icon: "checkmark.circle.fill")
                 .font(.system(size: Self.circle))
                 .foregroundStyle(.white)
                 .frame(width: Self.circle, height: Self.circle)

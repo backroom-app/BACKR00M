@@ -1,0 +1,9 @@
+test: scripts/tests/similar-artists-in-place.test.sh
+time: 2026-12-11T04:23:54Z
+head: 0eaee1e28525a7d37b5581e81d5962fc15a3ff5c
+exit: 1
+failure:
+Similar Artists opens a new page (owner, Dec 11: it expands in place)
+the Similar Artists title doesn't expand the section
+expanded Similar Artists shows no grid of every artist
+the old Similar Artists see-all page is still there

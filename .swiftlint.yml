@@ -1,5 +1,6 @@
 included:
   - Backroom
+  - Tests
 excluded:
   - reverse
   - build
@@ -10,6 +11,102 @@ only_rules:
   - force_try
   - force_cast
 custom_rules:
+  no_qualified_system_name:
+    excluded: "Core/Shared/(Unavailable|DebugLog)\\.swift|Backend/Work/|Backend/Store/"
+    name: "System name written with its module"
+    regex: "(?<![A-Za-z0-9_.])`?(Foundation|Dispatch|os|Synchronization|Darwin)`?\\s*\\.\\s*`?[A-Za-z_]"
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: "Writing the module name gets around a name the compiler stops (Core/Shared/Unavailable.swift). Use the approved wrapper: Locked, Store, Work, debugLog."
+    severity: error
+  no_qualified_log:
+    excluded: "Core/Shared/(Unavailable|DebugLog)\\.swift"
+    name: "NSLog written with its module"
+    regex: "(?<![A-Za-z0-9_.])`?(Foundation)`?\\s*\\.\\s*`?(NSLog|NSLogv)\\b"
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: "Log lines go through debugLog (Core/Shared/DebugLog.swift)."
+    severity: error
+  no_qualified_cache:
+    excluded: "Core/Shared/Unavailable\\.swift|Backend/Store/"
+    name: "NSCache written with its module"
+    regex: "(?<![A-Za-z0-9_.])`?(Foundation)`?\\s*\\.\\s*`?(NSCache)\\b"
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: "Caches go through the shared Store (Backend/Store/)."
+    severity: error
+  no_qualified_lock_or_queue:
+    excluded: "Core/Shared/Unavailable\\.swift|Backend/Work/|Backend/Store/"
+    name: "Lock or queue written with its module"
+    regex: "(?<![A-Za-z0-9_.])`?(Foundation`?\\s*\\.\\s*`?(NSLock|NSRecursiveLock|NSCondition|NSConditionLock|OperationQueue)\\b|(Dispatch|os|Synchronization|Darwin)`?\\s*\\.\\s*`?[A-Za-z_])"
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: "Locks live in Backend/Work/ (Locked); background work goes through Work."
+    severity: error
+  no_qualified_keychain:
+    excluded: "Core/Shared/Unavailable\\.swift|Backend/Support/KeychainStore\\.swift"
+    name: "Keychain name written with its module"
+    regex: "(?<![A-Za-z0-9_.])`?(Security)`?\\s*\\.\\s*`?[A-Za-z_]"
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: "Keychain items are read and written only by KeychainStore."
+    severity: error
+  no_qualified_crypto_name:
+    excluded: "Core/Shared/(Unavailable|Hashing)\\.swift|Backend/Support/KeychainStore\\.swift|Backend/SavedData/CredentialsFile\\.swift"
+    name: "Crypto name written with its module"
+    regex: "(?<![A-Za-z0-9_.])`?(CryptoKit|Crypto)`?\\s*\\.\\s*`?[A-Za-z_]"
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: "Sealing happens only in KeychainStore and CredentialsFile, hashing in Hashing."
+    severity: error
+  no_reflection_reach:
+    included: "Backroom/"
+    excluded: "Backroom/Debug/|Backroom/Views/MCUI/|Views/NowPlaying/NativeBackdrop\\.swift|Backend/State/LibraryState\\.swift|Backend/Library/MediaLibrary\\.swift"
+    name: "Reflection from outside a type"
+    regex: "\\bMirror\\s*(\\.\\s*init\\s*)?\\(\\s*reflecting\\s*:|\\b(_forEachField|_openExistential)\\b"
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: "Reflection reads private state from outside its type. Use the type's own API; Debug-only code goes in Backroom/Debug."
+    severity: error
+  no_bit_cast:
+    included: "Backroom/"
+    excluded: "Backroom/Debug/|Backroom/Views/MCUI/|Views/NowPlaying/NativeBackdrop\\.swift|Views/Search/PullDownToOpen\\.swift"
+    name: "Bit cast"
+    regex: "\\bunsafe(BitCast|Downcast)\\b"
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: "A bit cast makes a value its type would refuse. Build it through the type's own init."
+    severity: error
+  no_writable_key_path_cast:
+    included: "Backroom/"
+    excluded: "Backroom/Debug/|Backroom/Views/MCUI/"
+    name: "Cast to a writable key path"
+    regex: "\\bas\\s*[!?]?\\s*\\(?\\s*(Swift\\s*\\.\\s*)?(Reference)?WritableKeyPath\\b"
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: "A cast to a writable key path writes a private(set) property. Change it through its type's API."
+    severity: error
+  no_publisher_copy_assign:
+    included: "Backroom/"
+    excluded: "Backroom/Debug/|Backroom/Views/MCUI/"
+    name: "Publisher copy assigned back"
+    regex: "\\.assign\\s*\\(\\s*to\\s*:\\s*&\\s*(?!(self\\s*\\.\\s*)?\\$)"
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: "assign(to:) writes the property the publisher came from. Assign only into your own $property."
+    severity: error
+  no_raw_object_write:
+    included: "Backroom/"
+    excluded: "Backroom/Debug/|Backroom/Views/MCUI/|Views/NowPlaying/NativeBackdrop\\.swift"
+    name: "Raw write into an object"
+    regex: "\\b(toOpaque|storeBytes|withUnsafeTemporaryAllocation|object_setIvar|class_getInstanceVariable)\\b"
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: "Writing an object's bytes skips its type's rules. Change it through its API."
+    severity: error
+  no_token_from_memory:
+    included: "Backroom/"
+    excluded: "Backroom/Debug/|Backroom/Views/MCUI/|Backend/State/LibraryState\\.swift"
+    name: "LibraryWrite from memory"
+    regex: "~\\s*Copyable\\b|\\bLibraryWrite\\s*\\.\\s*(self|Type)\\b|<\\s*LibraryWrite\\b"
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: "A LibraryWrite comes only from LibraryState.swift. Take `borrowing LibraryWrite` as a parameter."
+    severity: error
+  np_host_fence:
+    excluded: "Views/NowPlaying/NowPlayingHost\\.swift"
+    name: "Now Playing host switch read twice"
+    regex: "AMR_NP_HOST|AMR_NATIVE_NP|AMRNowPlayingHost"
+    message: "Read the Now Playing host switch only through NowPlayingHost.current."
+    severity: error
   no_delayed_call:
     excluded: "Views/(Settings/Chroma|MCUI)/"
     name: "Delayed call"
@@ -34,8 +131,8 @@ custom_rules:
   no_raw_font_size:
     excluded: "Views/MCUI/|Views/Settings/Chroma/"
     name: "Hard-coded font size"
-    regex: "\\.system\\(size:"
-    message: "Use a system text style (.body, .headline...) so text sizes stay consistent."
+    regex: "\\.system\\(size:(?:[^(),]|\\([^()]*\\)|\\([^()]*?)*?(?<![\\w.])[0-9]"
+    message: "Font sizes come from Design.swift (Design.TextSize or the screen's section), never a number."
     severity: error
   no_fixed_nonce:
     name: "Fixed encryption nonce"
@@ -52,7 +149,7 @@ custom_rules:
     name: "Hand-spelled stream check"
     regex: "isCatalogTrack\\s*\\|\\|\\s*[\\w.$]*isModuleTrack"
     excluded: "MusicModels\\.swift"
-    message: "Use source.isStream (Backend/Models/MusicModels.swift)."
+    message: "Use source.isStream (Core/Models/MusicModels.swift)."
     severity: error
   one_cover_artist:
     name: "Hand-spelled album artist fallback"
@@ -61,7 +158,7 @@ custom_rules:
     message: "Use MediaItem.coverArtist."
     severity: error
   no_task_sleep:
-    excluded: "Views/(Settings/Chroma|MCUI)/|Backend/Support/Work\\.swift"
+    excluded: "Views/(Settings/Chroma|MCUI)/|Backend/Work/"
     name: "Fixed-time wait"
     regex: "\\bTask\\.sleep\\b"
     match_kinds: [identifier, typeidentifier]
@@ -81,8 +178,8 @@ custom_rules:
     severity: error
   one_tracker_row_filter:
     name: "Tracker row filter paired by hand"
-    excluded: "Backend/Tracker/"
-    regex: "TrackerRules\\.(isLowQuality|isRecording)\\("
+    excluded: "(Backend|Core)/Tracker/|^Tests/|/Tests/"
+    regex: "TrackerRules\\.isLowQuality\\("
     message: "Filter tracker rows with TrackerRules.keeps(_:)."
     severity: error
   one_feature_credit_pattern:
@@ -128,8 +225,8 @@ custom_rules:
   one_track_order:
     name: "Second album track order"
     regex: "trackNumber \\?\\? (Int\\.max|\\.max|9999)|discNumber \\?\\? 1\\) *<|discNumber \\?\\? 1, \\$0\\.trackNumber"
-    included: "Backend/"
-    excluded: "TrackOrder\\.swift"
+    included: "(Backend|Core)/"
+    excluded: "TrackOrder\\.swift|LibraryLists\\.swift"
     message: "Sort album tracks with TrackOrder.sorted so every screen and Play use one order."
     severity: error
   no_symbol_tag_match:
@@ -140,7 +237,7 @@ custom_rules:
   one_library_publish:
     name: "Library albums published around publishFromDatabase"
     regex: "albums = await|groupAndApplyAlbumArt"
-    included: "Backend/Library/MediaLibrary\\.swift"
+    included: "(Backend|Core)/Library/MediaLibrary\\.swift"
     message: "Publish library albums through publishFromDatabase() so an older read can't overwrite a newer one."
     severity: error
   one_unused_file_name:
@@ -168,8 +265,8 @@ custom_rules:
   tracked_file_write:
     name: "Data file written around SavedFile"
     regex: "AppDataRegistry[^\\n]*\\.write\\("
-    excluded: "Backend/Store/"
-    message: "Save app data files with SavedFile (Backend/Store/); it records the change for the launch check."
+    excluded: "(Backend|Core)/Store/"
+    message: "Save app data files with SavedFile (Backend/SavedData/); it records the change for the launch check."
     severity: error
   one_song_row:
     name: "Hand-built song row"
@@ -225,101 +322,90 @@ custom_rules:
     excluded: "ArrowPopover\\.swift|Views/MCUI/|Views/Settings/Chroma/"
     message: "Use .glassCard() so every big glass card has the same corners."
     severity: error
-  one_player_volume:
-    name: "Hand-built player volume fallback"
-    regex: "SystemVolume\\.isAvailable\\s*\\?|if SystemVolume\\.isAvailable"
-    message: "Use SystemVolume.playerVolume(for:)."
-    severity: error
   one_shuffle_order:
     name: "Second shuffle order"
     regex: "\\.shuffle\\(\\)|\\.shuffled\\(\\)|randomElement\\(\\)"
-    included: "Backend/Playback/"
-    excluded: "Backend/Playback/(PlaybackRules|StartPlayback)\\.swift"
+    included: "(Backend|Core)/Playback/"
+    excluded: "(Backend|Core)/Playback/(PlaybackRules|StartPlayback)\\.swift"
     message: "Shuffle order is the queue itself: build it with PlaybackRules.queueOrder or PlaybackRules.shuffleUpNext."
     severity: error
   one_range_header:
     name: "Hand-built range header"
     regex: "forHTTPHeaderField: \"Range\""
-    excluded: "Backend/Playback/HTTPRange\\.swift"
+    excluded: "(Backend|Core)/Playback/HTTPRange\\.swift"
     message: "Use URLRequest(url:bytes:); these hosts only serve closed ranges."
     severity: error
   one_key_window:
     name: "Hand-found key window"
     regex: "\\.keyWindow\\b|first\\(where:[^\\n]*isKeyWindow"
-    included: "Backend/(Search|Modules|Create|Support)/"
-    excluded: "Backend/Support/KeyWindow\\.swift"
+    included: "(Backend|Core)/(Search|Modules|Create|Support|Work)/"
+    excluded: "(Backend|Core)/Support/KeyWindow\\.swift"
     message: "Use UIApplication.shared.appKeyWindow (Backend/Support/KeyWindow.swift)."
     severity: error
   one_documents_folder:
     name: "Documents folder built by hand"
     regex: "\\.documentDirectory\\b"
-    included: "Backend/(Search|Modules|Create|Support)/"
+    included: "(Backend|Core)/(Search|Modules|Create|Support|Work)/"
     message: "Use DatabaseStore.folder."
     severity: error
   one_free_space_read:
     name: "Free space read by hand"
     regex: "volumeAvailableCapacity|systemFreeSize"
-    included: "Backend/(Search|Modules|Create|Support)/"
-    excluded: "Backend/Support/DiskSpace\\.swift"
+    included: "(Backend|Core)/(Search|Modules|Create|Support|Work)/"
+    excluded: "(Backend|Core)/Support/DiskSpace\\.swift"
     message: "Read free space with DiskSpace.free() (Backend/Support/DiskSpace.swift)."
-    severity: error
-  one_timeout_race:
-    name: "Hand-built timeout race"
-    regex: "addTask\\s*\\{\\s*(try\\??\\s+await\\s+)?Task\\.sleep"
-    included: "Backend/(Search|Modules|Create|Support)/"
-    excluded: "Backend/Support/Work\\.swift"
-    message: "Use Work.deadline (Backend/Support/Work.swift) so every timeout is one tested piece."
     severity: error
   one_search_address:
     name: "Search address built without plus escaping"
     regex: "components\\??\\.(url\\b|percentEncodedQuery\\s*[,)])"
-    included: "Backend/(Search|Modules|Create|Support)/"
+    included: "(Backend|Core)/(Search|Modules|Create|Support|Work)/"
     message: "Build query addresses with components.plusSafeURL / plusSafeQuery (SearchProvider.swift) so a plus sign is not read as a space."
     severity: error
   module_search_through_registry:
     name: "Module engine searched directly"
     regex: "\\bsearchTracks\\(moduleID:"
-    included: "Backend/(Search|Create|Support)/"
+    included: "(Backend|Core)/(Search|Create|Support|Work)/"
     message: "Search a module with ModuleRegistry.shared.search or .tracks (Backend/Modules/ModuleRegistry.swift)."
     severity: error
   no_hand_provider_list:
     name: "Hand-written provider list"
     regex: "\\[\\s*\\.itunes\\s*,"
-    included: "Backend/(Search|Modules|Create|Support)/"
-    excluded: "Backend/Search/SearchProvider\\.swift"
+    included: "(Backend|Core)/(Search|Modules|Create|Support|Work)/"
+    excluded: "(Backend|Core)/Search/SearchProvider\\.swift"
     message: "Use SearchProviderID.allCases (declared in merge order)."
     severity: error
-  one_timing_log:
-    name: "Raw AMR log"
-    regex: "NSLog\\(\"\\[AMR"
-    included: "Backend/(Search|Modules|Create|Support)/"
-    message: "Use amrTimingLog (debug builds only, BackroomApp.swift)."
+  one_timeout_race:
+    name: "Hand-built timeout race"
+    regex: "addTask\\s*\\{\\s*(try\\??\\s+await\\s+)?Task\\.sleep"
+    included: "(Backend|Core)/(Search|Modules|Create|Support|Work)/"
+    excluded: "Backend/Work/"
+    message: "Use Work.deadline (Backend/Work/Work.swift) so every timeout is one tested piece."
     severity: error
   one_module_quality:
     name: "Module quality chosen twice"
     regex: "(key: |key == )\"quality\""
-    included: "Backend/(Search|Modules|Create|Support)/"
-    excluded: "Backend/Modules/ModuleEngine\\.swift"
+    included: "(Backend|Core)/(Search|Modules|Create|Support|Work)/"
+    excluded: "(Backend|Core)/Modules/ModuleEngine\\.swift"
     message: "ModuleEngine.quality picks a module's quality; call streamURL or downloadURL without one."
     severity: error
   cut_artist_only_for_matching:
     name: "Cut artist name used outside matching"
     regex: "\\bleadingArtist\\(|\\.primaryArtistName\\b"
-    included: "Backend/(Search|Modules|Create|Support)/"
-    excluded: "Backend/Search/(CatalogIdentity|SearchProvider|PlaybackResolver)\\.swift"
+    included: "(Backend|Core)/(Search|Modules|Create|Support|Work)/"
+    excluded: "(Backend|Core)/Search/(CatalogIdentity|SearchProvider|PlaybackResolver)\\.swift"
     message: "leadingArtist / primaryArtistName cut band names (Tyler, The Creator) and are only for matching; show the full artist credit."
     severity: error
   no_sleep_poll:
     name: "Sleep polling"
     regex: "\\b(for|while)\\b[^\\n{]*\\{\\s*(try\\??\\s+)?await Task\\.sleep"
-    included: "Backend/(Search|Modules|Create|Support)/"
+    included: "(Backend|Core)/(Search|Modules|Create|Support|Work)/"
     message: "Polling hides a missing event: await the task that finishes, with Work.value(of:within:) for a time limit."
     severity: error
   one_version_words:
     name: "Own list of version words"
     regex: "\"karaoke\""
-    included: "Backend/(Search|Modules|Create|Support)/"
-    excluded: "Backend/Search/CatalogIdentity\\.swift"
+    included: "(Backend|Core)/(Search|Modules|Create|Support|Work)/"
+    excluded: "(Backend|Core)/Search/CatalogIdentity\\.swift"
     message: "Words that mark another version of a song live in CatalogMerge.otherVersionWords (CatalogIdentity.swift); add a caller's extras with .union."
     severity: error
   one_success_haptic:
@@ -331,54 +417,61 @@ custom_rules:
   one_sheet_footer:
     name: "Hand-placed sheet bottom buttons"
     regex: "ignoresSafeArea\\(\\.container, edges: \\.bottom\\)"
-    excluded: "Views/(Shared/(SheetHeights|UniversalButton)\\.swift|MCUI/)"
+    excluded: "Views/(Shared/(SheetHeights|UniversalButton|BarAccessory|PushedPage)\\.swift|MCUI/|Album/AlbumDetailView\\+SongList\\.swift)"
     message: "Put a sheet's bottom buttons in SheetBottomStack (Views/Shared/SheetHeights.swift) so every sheet has the same bottom spacing."
     severity: error
   one_itunes_api:
     name: "Hand-built iTunes request"
     regex: "itunes\\.apple\\.com/(search|lookup)"
-    included: "Backend/(Search|Modules|Create|Support)/"
+    included: "(Backend|Core)/(Search|Modules|Create|Support|Work)/"
     message: "Call ITunesProvider.results (CatalogProviders.swift) so every Apple lookup shares one timeout, status check and encoding."
     severity: error
   one_js_text_read:
     name: "Raw JavaScript text read"
     regex: "objectForKeyedSubscript\\([^)]*\\)\\??\\.toString\\(\\)"
-    included: "Backend/Modules/"
+    included: "(Backend|Core)/Modules/"
     message: "A missing JavaScript property reads as \"undefined\". Read module text with JSValue.text or .property (JSValueReading.swift)."
     severity: error
   one_module_rows:
     name: "Module list dropped whole"
     regex: "as\\? \\[\\[String: Any\\]\\]"
-    included: "Backend/Modules/"
+    included: "(Backend|Core)/Modules/"
     message: "One bad entry drops the whole list. Read module lists with ModuleEngine.rows(_:)."
     severity: error
   one_cancellation_check:
     name: "Hand-written cancellation check"
     regex: "\\bis CancellationError\\b|\\?\\.code == \\.cancelled\\b"
-    included: "Backend/(Search|Modules|Create|Support)/"
-    excluded: "Backend/Support/Cancellation\\.swift"
-    message: "Use error.isCancellation (Backend/Support/Cancellation.swift); a cancelled request is not a failure."
+    included: "(Backend|Core)/(Search|Modules|Create|Support|Work)/|Views/"
+    excluded: "Core/Shared/Cancellation\\.swift|Views/MCUI/|Views/Settings/Chroma/"
+    message: "Use error.isCancellation (Core/Shared/Cancellation.swift); a cancelled request is not a failure."
+    severity: error
+  one_error_notice:
+    name: "Error shown as its raw description"
+    regex: "\\.localizedDescription\\b"
+    included: "Views/"
+    excluded: "Views/MCUI/|Views/Settings/Chroma/"
+    message: "Turn an error into notice text with ErrorNotice.text(error) (Core/Shared/ErrorNotice.swift): it gives nothing for a cancelled request."
     severity: error
   no_comments_in_cleaned_files:
     name: "Comment in a cleaned file"
-    included: "Backend/(Create/|Support/|Modules/Module(Models|Moves|Roles|SearchFanout)\\.swift|Search/(AlbumFactsStore|ApplePlaylist|AppleStorefront|AppleStoreLookup|CatalogMerge|HTMLText|RecentSearches|SpotifySettings)\\.swift)"
-    regex: "//"
+    included: "Backroom/Core/|/Tests/|Backend/(Create/|Support/|Work/|Modules/Module(Models|Moves|Roles|SearchFanout)\\.swift|Search/(AlbumFactsStore|ApplePlaylist|AppleStorefront|AppleStoreLookup|CatalogMerge|HTMLText|RecentSearches|SpotifySettings)\\.swift)"
+    regex: "//|/\\*"
     match_kinds: [comment, doccomment]
     message: "No code comments. Name or type the code instead."
     severity: error
   one_artwork_template:
     name: "Hand-filled artwork template"
     regex: "\\{[whcf]\\}|%7[Bb][wWhH]%7[Dd]"
-    included: "Backend/(Search|Modules|Create|Support)/"
-    excluded: "Backend/Search/SearchProvider\\.swift"
+    included: "(Backend|Core)/(Search|Modules|Create|Support|Work)/"
+    excluded: "(Backend|Core)/Search/SearchProvider\\.swift"
     match_kinds: [string]
     message: "Fill Apple artwork templates with SearchHTTP.filled (SearchProvider.swift)."
     severity: error
   one_html_text:
     name: "Hand-decoded web text"
     regex: "&(amp|quot|lt|gt|apos|#39|#x27);"
-    included: "Backend/(Search|Modules|Create|Support)/"
-    excluded: "Backend/Search/HTMLText\\.swift"
+    included: "(Backend|Core)/(Search|Modules|Create|Support|Work)/"
+    excluded: "(Backend|Core)/Search/HTMLText\\.swift"
     match_kinds: [string]
     message: "Use HTMLText.plain / HTMLText.decodingEntities (Backend/Search/HTMLText.swift) so web codes are decoded the same way everywhere."
     severity: error

@@ -1591,7 +1591,7 @@ extension MCUI.NowPlayingView {
         func fn_1ce019824() -> some View {
             MCUI.TitleView<A>()   // 0x1ce01a244
             Spacer()
-            Image(systemName: "chevron.down")   // 0x1d014bf80
+            Image(icon: "chevron.down")   // 0x1d014bf80
                 .padding(.leading, 2)   // 0x1d014a7a0, 0x1d0147f80
                 .font(Font.body.bold())   // 0x1d014a8b0, 0x1d014a8c0, 0x1ce1fde08
                 .imageScale(.small)   // 0x1e010ac18, 0x1ce1fde38
@@ -1962,7 +1962,7 @@ extension MCUI {
             routeButton.addTarget(context.coordinator, action: #selector(Coordinator.onTouchDown(_:)), for: .touchDown)   // 0x1d014a460, 0x1ce1b03a4
             routeButton.addTarget(context.coordinator, action: #selector(Coordinator.onTouchUpOutside(_:)), for: .touchUpOutside)   // 0x1d014a460, 0x1ce1b03d4
             routeButton.addTarget(context.coordinator, action: #selector(Coordinator.onTouchUpInside(_:)), for: .touchUpInside)   // 0x1d014a460, 0x1ce1b0404
-            routeButton.accessoryImage = UIImage(systemName: "airplayaudio")!   // 0x1ce1b0440, 0x1ce1b0460
+            routeButton.accessoryImage = UIImage.icon(systemName: "airplayaudio")!   // 0x1ce1b0440, 0x1ce1b0460
             routeButton.accessibilityIdentifier = Bundle.main.fn_1ce0ae860() + "." + "nowPlaying.route"   // 0x1ce1b0480, 0x1ce0ae860, 0x1ce1b04b0, 0x1ce1b04c4, 0x1ce1b04e8
             let textStyleConfiguration = UIImage.SymbolConfiguration(textStyle: .title3)   // 0x1e015d978, 0x1ce1b0510
             routeButton.preferredSymbolConfiguration = textStyleConfiguration.applying(UIImage.SymbolConfiguration(weight: .semibold))   // 0x1ce1b0528, 0x1ce1b0540, 0x1ce1b0560
@@ -4518,8 +4518,8 @@ extension MCUI {
             slider.maximumTrackTintColor = colors.2   // 0x1cdfc7320
             slider.accessibilityIdentifier = Bundle.main.fn_1ce0ae860() + "." + "nowPlaying.volumeSlider"   // 0x1cdfc7348, 0x1cdfc7358, 0x1cdfc7378, 0x1cdfc7388, 0x1cdfc73ac
             let configuration = UIImage.SymbolConfiguration(pointSize: 14)   // 0x1cdfc73c4
-            slider.minimumValueImage = UIImage(systemName: "speaker.fill", withConfiguration: configuration)   // 0x1cdfc7418, 0x1cdfc7434
-            slider.maximumValueImage = UIImage(systemName: "speaker.3.fill", withConfiguration: configuration)   // 0x1cdfc7468, 0x1cdfc7488
+            slider.minimumValueImage = UIImage.icon(systemName: "speaker.fill", withConfiguration: configuration)   // 0x1cdfc7418, 0x1cdfc7434
+            slider.maximumValueImage = UIImage.icon(systemName: "speaker.3.fill", withConfiguration: configuration)   // 0x1cdfc7468, 0x1cdfc7488
             return slider
         }
 
@@ -4944,7 +4944,7 @@ extension MCUI {
             Label {   // 0x1d014c060
                 Text(MCUI.global_1e63782a8)   // 0x1cdf86fa4, 0x1cdfe8788, 0x1d014ace0
             } icon: {
-                Image(systemName: "xmark")   // 0x1cdf87044, 0x1d014bf80
+                Image(icon: "xmark")   // 0x1cdf87044, 0x1d014bf80
             }
         }
 

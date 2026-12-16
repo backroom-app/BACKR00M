@@ -1,0 +1,2 @@
+scripts/tests/toolbar-button-plain/bad/BoldSave.swift	.fontWeight(.semibold)
+scripts/tests/toolbar-button-plain/bad/PaddedCancel.swift	.padding(.horizontal, 6)

@@ -1,0 +1,8 @@
+test: scripts/tests/tour-inbox.test.sh
+time: 2026-12-15T15:03:58Z
+tree: 9a7357ab39bfcfed9bfa605f36851007a74b9280
+exit: 1
+failure:
+FAIL the tour has no Social and Inbox step for builds that show Social (Bug list round 2 #68)
+FAIL the tour does not say Inbox opens by pulling down on Social
+FAIL the tour does not say tapping the Library tab on Social opens Inbox

@@ -42,25 +42,25 @@ struct NativeMiniPlayer: View {
     // Metrics ported from the LNPopup bar (LNPopupBar.mm floating compact + PopupBar.swift):
     // art 30pt r6 continuous, 8pt to the titles, title 13 semibold / subtitle 12 regular
     // secondary, one line each, buttons 44x44 with 0 spacing and 2pt trailing.
-    static let artSide: CGFloat = 30
+    static let artSide: CGFloat = Design.NowPlaying.miniArtSide
     /// The reference app's mini player transport symbols (MediaCoreUI 0x1ce03665c / 0x1ce036768):
     /// .system(size: 19, weight: .bold) below a 56pt-tall mini player (26 / 14 above).
-    static let buttonFont = Font.system(size: 19, weight: .bold)
+    static let buttonFont = Font.system(size: Design.NowPlaying.miniTransportFont, weight: .bold)
 
     var body: some View {
         let minimized = placement == .inline
-        HStack(spacing: 8) {
+        HStack(spacing: Design.Space.m) {
             Color.clear.frame(width: Self.artSide, height: Self.artSide)
                 .matchedGeometryEffect(id: NativeMorph.artID, in: morph.namespace,
                                        isSource: morph.state.style == .mini)
             VStack(alignment: .leading, spacing: 0) {
                 Text(player.currentTrack?.title ?? "Not Playing")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(size: Design.TextSize.footnote, weight: .semibold))
                     .foregroundStyle(.primary)
                     .lineLimit(1)
                 if let artist = player.currentTrack.map(ContentView.subtitle(for:)), !artist.isEmpty {
                     Text(artist)
-                        .font(.system(size: 12))
+                        .font(.system(size: Design.TextSize.caption))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
@@ -68,27 +68,27 @@ struct NativeMiniPlayer: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: 0) {
                 Button { player.togglePlayPause() } label: {
-                    Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
+                    Image(icon: player.isPlaying ? "pause.fill" : "play.fill")
                         .font(Self.buttonFont)
                         .foregroundStyle(.white)
-                        .frame(width: 44, height: 44)
+                        .frame(width: Design.Control.tap, height: Design.Control.tap)
                 }
                 // Skip: enabled exactly when an up-next song exists; hidden when inline.
                 Button { player.skipToNext() } label: {
-                    Image(systemName: "forward.fill")
+                    Image(icon: "forward.fill")
                         .font(Self.buttonFont)
                         .foregroundStyle(.white)
-                        .frame(width: 44, height: 44)
+                        .frame(width: Design.Control.tap, height: Design.Control.tap)
                 }
                 .disabled(!player.canSkipNext() || minimized)
                 .opacity(minimized ? 0 : (player.canSkipNext() ? 1 : 0.35))
                 .frame(width: minimized ? 0 : 44)
                 .clipped()
             }
-            .padding(.trailing, 2)
+            .padding(.trailing, Design.NowPlaying.miniTrailingInset)
         }
         .buttonStyle(.plain)
-        .padding(.leading, 16)
+        .padding(.leading, Design.Space.xl)
         .contentShape(Rectangle())
         .onTapGesture { onExpand() }
         // The reference app's mini player (MediaCoreUI ExpandsNowPlayingModifier): swipe up >= 50pt opens.
@@ -129,7 +129,7 @@ struct NowPlayingScreen: View {
     var morphState: NativeMorphState? = nil
     var onExpand: () -> Void = {}
     @Namespace private var namespace
-    @ObservedObject private var historyLanding = PlayHistoryStore.shared.landing
+    private let playHistory = PlayHistory.shared
 
     var body: some View {
         if let morphState {
@@ -167,6 +167,7 @@ struct NowPlayingScreen: View {
             // no artist, title "Now Playing" — never stale metadata.
             let song = AlbumPresentation.makeSong(from: track, index: index)
             let missingSong = player.currentTrackMissing
+            let cover = player.displayCover(for: track)
             let sheetOpen = morphState.map { $0.phase != .collapsed } ?? isOpen
             // Up-next rows for the queue state's Continue Playing list
             // (everything after the current position in the play queue).
@@ -178,15 +179,16 @@ struct NowPlayingScreen: View {
             // fresh random per reader). Repeat-one has no next card
             // (it replays); previous wraps to the tail under repeat-all.
             let swipePrevious = player.previewPrevious().map {
-                SwipePreview(title: $0.title, artists: ContentView.subtitle(for: $0), isExplicit: $0.isExplicit, isClean: CleanLibrary.shared.isClean($0.id))
+                SwipePreview(title: $0.title, artists: ContentView.subtitle(for: $0), shown: LibraryState.shared.shown($0))
             }
             let swipeNext = player.previewNext().map {
-                SwipePreview(title: $0.title, artists: ContentView.subtitle(for: $0), isExplicit: $0.isExplicit, isClean: CleanLibrary.shared.isClean($0.id))
+                SwipePreview(title: $0.title, artists: ContentView.subtitle(for: $0), shown: LibraryState.shared.shown($0))
             }
             NowPlayingView(
                 song: missingSong ? Song(number: song.number, title: "Now Playing", durationSeconds: song.durationSeconds, backendIndex: song.backendIndex, sourceID: song.sourceID, discNumber: song.discNumber, unnumbered: song.unnumbered) : song,
                 artists: missingSong ? "" : ContentView.subtitle(for: track),
-                artworkURL: missingSong ? nil : track.artworkURL,
+                artworkURL: cover.url,
+                artworkDimmed: cover.dimmed,
                 isPlaying: Binding(
                     get: { player.isPlaying },
                     set: { player.setPlaying($0) }
@@ -211,6 +213,7 @@ struct NowPlayingScreen: View {
                 duration: player.duration,
                 // Scrub commit: seek to the snapped whole second.
                 onScrub: { player.seek(to: $0) },
+                onLiveScrub: { player.scrubLive(to: $0) },
                 // Volume bar: real device output volume.
                 volumeProgress: Binding(
                     get: { CGFloat(player.volume) },
@@ -222,10 +225,10 @@ struct NowPlayingScreen: View {
                 onPlayUpNext: { row in
                     player.playAtQueueIndex(nextStart + row)
                 },
-                history: PlayHistoryStore.shared.entries,
-                onClearHistory: { PlayHistoryStore.shared.clear() },
+                history: playHistory.recentPlays,
+                onClearHistory: { playHistory.clearRecentPlays() },
                 onPlayHistory: { item in
-                    Task { try? await player.play(item) }
+                    StartPlayback.song(item)
                 }
             )
         } else {

@@ -1,4 +1,4 @@
-import { eachLimited } from "./r2.ts";
+import { cors, eachLimited, json, signingQuery } from "./r2.ts";
 
 function equal(actual: unknown, expected: unknown, what: string) {
   if (JSON.stringify(actual) !== JSON.stringify(expected)) {
@@ -71,4 +71,18 @@ Deno.test("an empty list does nothing and a limit of one runs in order", async (
     order.push(k);
   });
   equal(order, ["a", "b", "c"], "in order");
+});
+
+Deno.test("functions answer browsers only from Backroom's own site, never any origin", () => {
+  equal(cors["Access-Control-Allow-Origin"], "https://joinbackroom.app", "allowed origin");
+  equal(json({ ok: true }).headers.get("Access-Control-Allow-Origin"), "https://joinbackroom.app", "json reply origin");
+  equal((cors as Record<string, string>)["Access-Control-Allow-Methods"], "POST, OPTIONS", "allowed methods");
+});
+
+Deno.test("a stream-only address makes R2 answer inline and uncached; others carry only the expiry", () => {
+  const stream = new URLSearchParams(signingQuery(305, true));
+  equal(stream.get("X-Amz-Expires"), "305", "expiry");
+  equal(stream.get("response-content-disposition"), "inline", "never an attachment");
+  equal(stream.get("response-cache-control"), "no-store", "not kept by caches");
+  equal(signingQuery(3600, false), "X-Amz-Expires=3600", "plain address");
 });

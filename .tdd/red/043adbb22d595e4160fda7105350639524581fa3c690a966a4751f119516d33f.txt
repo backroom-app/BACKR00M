@@ -1,0 +1,8 @@
+test: scripts/tests/create-actions-one-list.test.sh
+time: 2026-12-16T06:16:20Z
+tree: a47cba11572d3b047bdd48d0764a6c42dc529b05
+exit: 1
+failure:
+FAIL the Create tab's actions are one list, enum CreateAction (one case per action, each with its title)
+FAIL Settings' account sheet draws its bottom buttons from CreateAction.allCases, with no button of its own (owner, Dec 16: it had an Import Audio the Create tab doesn't have)
+FAIL Create is drawn with the white tint like every tab, also as Settings' account sheet; a nil tint brings back the system blue (owner, Dec 16: the sheet's drop button was blue)

@@ -1,0 +1,12 @@
+test: scripts/tests/bar-accessory-pinned.test.sh
+time: 2026-12-16T12:37:57Z
+tree: 6304c2d6c7b2df9ccfee618db2f32a02b7ed0a9f
+exit: 1
+failure:
+FAIL Backroom/Core/Shared/BottomStack.swift: no BottomStack.pinned(covered:popupOpen:openProgress:), the one rule for when bar accessories stop following the bar (a sheet or Now Playing over it)
+FAIL Backroom/Views/Shared/BarAccessory.swift: bar accessories do not ask BottomStack.pinned with BarCover and Now Playing, so the page dots fly up with the bar when a sheet or Now Playing opens (owner, Dec 16)
+FAIL Backroom/Core/Shared/BottomStack.swift: no BottomStack.settled(live:held:): after a sheet closes the bar slides back up, and the accessories would ride up with it unless they wait for it to come back to their place
+FAIL Backroom/Views/Shared/BarAccessory.swift: after a sheet or Now Playing closes, the accessory does not wait for the bar to come back (BottomStack.settled) before following it again, so it rides up with the bar
+FAIL Backroom/Views/Shared/BarAccessory.swift: the accessory's lane is not held while pinned, so it slides with the bar instead of staying put
+FAIL Backroom/Views/Shared/BarAccessory.swift: the held lane keeps following the bar while pinned
+FAIL Backroom/Views/Shared/BarAccessory.swift: a keyboard (New Playlist's name field) lifts the accessories off the bar: their overlay must ignore the keyboard, as the music bar does

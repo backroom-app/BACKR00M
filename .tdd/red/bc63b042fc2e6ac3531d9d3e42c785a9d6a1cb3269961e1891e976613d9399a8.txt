@@ -1,0 +1,7 @@
+test: scripts/tests/code-map.test.sh
+time: 2026-12-12T21:40:24Z
+tree: 630ab4c48c0c92ae193db1dd7efb8c4ec195cec3
+exit: 1
+failure:
+a type the front door hands out, named with its outer type, was counted as a loose end
+INDEX.md does not start with the per-job loose ends

@@ -1,0 +1,20 @@
+test: scripts/tests/module-error-fixed-words.test.sh
+time: 2026-12-16T08:28:36Z
+tree: 7344f0cd97ca629da37114342441f6a040feab16
+exit: 1
+failure:
+FAIL a module's own error text is shown to the listener (a module can throw "Signed out, sign in at ..."): show fixed words
+FAIL ModuleError has no threw case for what a module throws
+FAIL ModuleError keeps no detail for the private log
+FAIL module text is put into a shown error:
+417:            throw ModuleError.loadFailed(namespace.lastException ?? "Module evaluated to nothing (bad `return { ... }`?).")
+543:            if let thrown = runtime?.lastException { throw ModuleError.callFailed(thrown) }
+568:                    settle(.failure(ModuleError.callFailed(error.toString() ?? "unknown error")))
+FAIL a module's raw name or id is put into a shown error (use ModuleReview.shownName):
+Backroom/Backend/Modules/ModuleEngine.swift:424:            throw ModuleError.loadFailed("Module id \"\(moduleID)\" may use only letters, numbers, dots, dashes and underscores.")
+Backroom/Backend/Modules/ModuleEngine.swift:436:            throw ModuleError.loadFailed("\(name): a source module must export `searchTracks`.")
+Backroom/Backend/Modules/ModuleEngine.swift:439:            throw ModuleError.loadFailed("\(name): a tracker module must export `resolveLinks`.")
+Backroom/Backend/Modules/ModuleEngine.swift:442:            throw ModuleError.loadFailed("\(name): a web module must export `applePage` or `ampGet`.")
+Backroom/Backend/Modules/ModuleEngine.swift:445:            throw ModuleError.loadFailed("\(name): a lyrics module must export `getLyrics`.")
+Backroom/Backend/Modules/ModuleEngine.swift:448:            throw ModuleError.loadFailed("\(name): an artwork module must export `getAnimatedArtwork` or `getAnimatedArtistArtwork`.")
+Backroom/Backend/Modules/ModuleRegistry.swift:180:            throw ModuleError.loadFailed("\(module.info.name) wasn't added: its servers weren't allowed.")

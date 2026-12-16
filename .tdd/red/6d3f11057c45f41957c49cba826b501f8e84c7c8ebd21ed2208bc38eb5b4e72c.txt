@@ -1,0 +1,36 @@
+test: scripts/tests/menu-icons.test.sh
+time: 2026-12-11T02:06:04Z
+head: 1e6f5d01b1ec9fb864313a714c6028e177fdb8f3
+exit: 1
+failure:
+Every menu item has an icon, and top-bar menus use menuIcon: (a hand-drawn icon put straight into a top-bar menu draws blank):
+Views/Album/AlbumActionMenu.swift:339: Image(uiImage: UIImage.icon(systemName: "trash")!  (a hand-drawn icon in a top-bar menu draws blank: use menuIcon: or Image(menuIcon:) (drawn ahead, like the top-bar buttons))
+Views/Album/AlbumDetailView.swift:1516: Button("Also in: \(alsoIn)") {}  (a menu item with no icon: give it one (Label with icon, or Button(_, icon:)))
+Views/Album/AlbumDetailView.swift:1501: Button(target.title) { editCart.onMoveSong(song, target.id) }  (a menu item with no icon: give it one (Label with icon, or Button(_, icon:)))
+Views/Album/AlbumDetailView.swift:620: Label("Download", icon: DownloadMenuSymbol.name)  (a hand-drawn icon in a top-bar menu draws blank: use menuIcon: or Image(menuIcon:) (drawn ahead, like the top-bar buttons))
+Views/Album/AlbumDetailView.swift:680: Label("Play After", icon: "text.line.last.and.arrowtriangle.forward")  (a hand-drawn icon in a top-bar menu draws blank: use menuIcon: or Image(menuIcon:) (drawn ahead, like the top-bar buttons))
+Views/Album/AlbumDetailView.swift:673: Label("Play Next", icon: "text.line.first.and.arrowtriangle.forward")  (a hand-drawn icon in a top-bar menu draws blank: use menuIcon: or Image(menuIcon:) (drawn ahead, like the top-bar buttons))
+Views/Album/AlbumDetailView.swift:641: Label("Share", icon: "square.and.arrow.up")  (a hand-drawn icon in a top-bar menu draws blank: use menuIcon: or Image(menuIcon:) (drawn ahead, like the top-bar buttons))
+Views/Album/AlbumDetailView.swift:689: Label("Suggest Less", icon: "hand.thumbsdown")  (a hand-drawn icon in a top-bar menu draws blank: use menuIcon: or Image(menuIcon:) (drawn ahead, like the top-bar buttons))
+Views/Album/AlbumDetailView.swift:634: Label(FavoriteSymbol.actionTitle(allFavorite), icon: FavoriteSymbol.action(allFavorite))  (a hand-drawn icon in a top-bar menu draws blank: use menuIcon: or Image(menuIcon:) (drawn ahead, like the top-bar buttons))
+Views/Album/AlbumDetailView.swift:663: icon: action.systemImage)  (a hand-drawn icon in a top-bar menu draws blank: use menuIcon: or Image(menuIcon:) (drawn ahead, like the top-bar buttons))
+Views/Create/CreateView.swift:442: Button("Choose Photo", icon: "photo") { pickingPhoto = true }  (a hand-drawn icon in a top-bar menu draws blank: use menuIcon: or Image(menuIcon:) (drawn ahead, like the top-bar buttons))
+Views/Create/CreateView.swift:448: Button("Delete Account…", icon: "trash", role: .destructive) { confirmDelete = true }  (a hand-drawn icon in a top-bar menu draws blank: use menuIcon: or Image(menuIcon:) (drawn ahead, like the top-bar buttons))
+Views/Create/CreateView.swift:444: Button("Remove Photo", icon: "person.crop.circle.badge.minus") { removePhoto() }  (a hand-drawn icon in a top-bar menu draws blank: use menuIcon: or Image(menuIcon:) (drawn ahead, like the top-bar buttons))
+Views/Create/CreateView.swift:447: Button("Sign Out", icon: "rectangle.portrait.and.arrow.right") { service.signOut() }  (a hand-drawn icon in a top-bar menu draws blank: use menuIcon: or Image(menuIcon:) (drawn ahead, like the top-bar buttons))
+Views/History/HistoryView.swift:40: Button("Clear Library Changes…", icon: "trash", role: .destructive) { clearing = .changes }  (a hand-drawn icon in a top-bar menu draws blank: use menuIcon: or Image(menuIcon:) (drawn ahead, like the top-bar buttons))
+Views/History/HistoryView.swift:39: Button("Clear Listening Sessions…", icon: "trash", role: .destructive) { clearing = .sessions }  (a hand-drawn icon in a top-bar menu draws blank: use menuIcon: or Image(menuIcon:) (drawn ahead, like the top-bar buttons))
+Views/History/LibraryChangesView.swift:266: Button("“\(side.name)” History", icon: "clock.arrow.circlepath") { historyOf = side.playlistID }  (a hand-drawn icon in a top-bar menu draws blank: use menuIcon: or Image(menuIcon:) (drawn ahead, like the top-bar buttons))
+Views/History/PlaylistHistoryView.swift:85: Button("Erase This Playlist's History…", icon: "trash", role: .destructive) { confirmErase = true }  (a hand-drawn icon in a top-bar menu draws blank: use menuIcon: or Image(menuIcon:) (drawn ahead, like the top-bar buttons))
+Views/History/PlaylistHistoryView.swift:253: Button("Name This Version…", icon: "tag") {  (a hand-drawn icon in a top-bar menu draws blank: use menuIcon: or Image(menuIcon:) (drawn ahead, like the top-bar buttons))
+Views/History/PlaylistHistoryView.swift:80: Button("Name This Version…", icon: "tag") {  (a hand-drawn icon in a top-bar menu draws blank: use menuIcon: or Image(menuIcon:) (drawn ahead, like the top-bar buttons))
+Views/History/PlaylistHistoryView.swift:250: Button("Play This Version", icon: "play.fill") { play(state) }  (a hand-drawn icon in a top-bar menu draws blank: use menuIcon: or Image(menuIcon:) (drawn ahead, like the top-bar buttons))
+Views/History/SessionDetailView.swift:63: Button("Delete Session", icon: "trash", role: .destructive) { confirmDelete = true }  (a hand-drawn icon in a top-bar menu draws blank: use menuIcon: or Image(menuIcon:) (drawn ahead, like the top-bar buttons))
+Views/Library/LibraryAlbumOrdering.swift:41: Label(option.label, icon: choice.arrowSymbol)  (a hand-drawn icon in a top-bar menu draws blank: use menuIcon: or Image(menuIcon:) (drawn ahead, like the top-bar buttons))
+Views/Library/LibraryPins.swift:121: Label("Pin \(pin.kind.noun)", icon: "pin")  (a hand-drawn icon in a top-bar menu draws blank: use menuIcon: or Image(menuIcon:) (drawn ahead, like the top-bar buttons))
+Views/Library/LibraryPins.swift:129: Label("Unpin \(pin.kind.noun)", icon: "pin.slash")  (a hand-drawn icon in a top-bar menu draws blank: use menuIcon: or Image(menuIcon:) (drawn ahead, like the top-bar buttons))
+Views/Library/LocalArtistCatalogView.swift:419: Label("Delete Group", icon: "trash")  (a hand-drawn icon in a top-bar menu draws blank: use menuIcon: or Image(menuIcon:) (drawn ahead, like the top-bar buttons))
+Views/Library/LocalArtistCatalogView.swift:411: Label("Open Artist Page", icon: "music.mic")  (a hand-drawn icon in a top-bar menu draws blank: use menuIcon: or Image(menuIcon:) (drawn ahead, like the top-bar buttons))
+Views/Trackers/ArtistCatalogView.swift:153: Button("Download all eras (\(groups.reduce(0) { $0 + $1.rows.count }))") {  (a menu item with no icon: give it one (Label with icon, or Button(_, icon:)))
+Views/Trackers/ArtistCatalogView.swift:148: Button("Download era: \(group.name) (\(group.rows.count))") {  (a menu item with no icon: give it one (Label with icon, or Button(_, icon:)))
+Views/Trackers/ArtistCatalogView.swift:143: Label("Refresh", icon: "arrow.clockwise")  (a hand-drawn icon in a top-bar menu draws blank: use menuIcon: or Image(menuIcon:) (drawn ahead, like the top-bar buttons))

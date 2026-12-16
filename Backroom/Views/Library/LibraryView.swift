@@ -51,6 +51,7 @@ final class LibraryChromeState: ObservableObject, @unchecked Sendable {
 
     @Published private(set) var scrolledAway = false
     @Published private(set) var searchCovering = false
+    private var home = HomeChrome()
 
     var hidden: Bool { scrolledAway }
 
@@ -59,7 +60,18 @@ final class LibraryChromeState: ObservableObject, @unchecked Sendable {
         withAnimation(.easeOut(duration: 0.2)) { searchCovering = newValue }
     }
 
-    func setHidden(_ newValue: Bool, duration: Double) {
+    func setHidden(_ newValue: Bool, on place: HomeScroll, duration: Double) {
+        home.scrolled(place, away: newValue)
+        publish(duration)
+    }
+
+    func show(_ place: HomeScroll, duration: Double) {
+        home.show(place)
+        publish(duration)
+    }
+
+    private func publish(_ duration: Double) {
+        let newValue = home.hidden
         guard newValue != scrolledAway else { return }
         withAnimation(.easeOut(duration: duration)) { scrolledAway = newValue }
     }
@@ -72,11 +84,13 @@ private struct LibraryTitleItem: View {
 
     @ObservedObject var chrome: LibraryChromeState
     let title: String
+    let fadesChanges: Bool
     let fadeSeconds: Double
     let zoomGrid: AlbumZoomGrid
 
     var body: some View {
-        SlidingPageTitle(swipe: .library, title: title)
+        SlidingPageTitle(swipe: .library, title: title, fadesChanges: fadesChanges,
+                         holdsWidthOf: HomePage.shown.map(\.title) + ["Inbox"])
             .albumZoomAnchor(id: Self.zoomID, in: zoomGrid)
             .opacity(chrome.hidden ? 0 : 1)
             .opacity(chrome.searchCovering ? 0 : 1)
@@ -87,83 +101,101 @@ private struct LibraryTitleItem: View {
     }
 }
 
-private struct LibraryTitleScrollFade: ViewModifier {
-    let chrome: LibraryChromeState
-    let trigger: CGFloat
-    let seconds: Double
+private struct LibraryToastBar: View {
+    @ObservedObject var chrome: LibraryChromeState
+
+    var body: some View {
+        Color.clear.toastTopBarHidden(chrome.hidden)
+    }
+}
+
+struct HomeScrollFade: ViewModifier {
+    let place: HomeScroll
+    static let trigger = Design.Library.homeFadeTrigger
+    static let seconds = 0.15
 
     func body(content: Content) -> some View {
         content.onScrollGeometryChange(for: CGFloat.self) {
             $0.contentOffset.y + $0.contentInsets.top
         } action: { _, offset in
-            chrome.setHidden(offset > trigger, duration: seconds)
+            LibraryChromeState.shared.setHidden(offset > Self.trigger, on: place, duration: Self.seconds)
         }
-    }
-}
-
-@MainActor
-final class LibraryAlbumsFeed: ObservableObject {
-    private var subscription: AnyCancellable?
-
-    init(library: MediaLibrary = .shared) {
-        subscription = library.$albums
-            .dropFirst()
-            .sink { [weak self] _ in self?.objectWillChange.send() }
     }
 }
 
 private struct LibraryTrailingToolbar: ToolbarContent {
-    let page: HomePage
+    let page: Int
     @ObservedObject var chrome: LibraryChromeState
     @Binding var editing: Bool
+    let open: (HomePage.TopButton) -> Void
 
-    private var editingHere: Bool { page == .library && editing }
-    private var hidden: Bool { chrome.searchCovering || (chrome.hidden && !editingHere) }
-    private var hasButtons: Bool { editingHere || page == .social }
+    private var finishing: Bool {
+        HomePage.topBarButtons(on: HomePage.shown[page], editingPins: editing, scrolledAway: chrome.hidden,
+                               covered: chrome.searchCovering).contains(.finishEditing)
+    }
 
     var body: some ToolbarContent {
-        ToolbarItemGroup(placement: .topBarTrailing) {
-            if editingHere {
-                TopBarButton(systemName: "checkmark", label: "Finish Editing") {
+        if finishing {
+            ToolbarItem(placement: .topBarTrailing) {
+                TopBarCheckmark(label: HomePage.TopButton.finishEditing.label) {
                     withAnimation(.smooth(duration: 0.3)) { editing = false }
                     TouchLog.log("library pins edit ended")
                 }
-                .opacity(hidden ? 0 : 1)
-                .transition(.opacity)
             }
-            #if DEBUG
-            if page == .social {
-                SocialFindButton()
-                    .opacity(hidden ? 0 : 1)
-                    .transition(.opacity)
-                SocialMeButton()
-                    .opacity(hidden ? 0 : 1)
-                    .transition(.opacity)
+        } else {
+            ToolbarItem(placement: .topBarTrailing) {
+                SlidingTopBarButtons(swipe: .library, page: page, slots: HomePage.topBarSlots) { index in
+                    HomeTopBarButtons(page: HomePage.shown[index], chrome: chrome, open: open)
+                }
             }
-            #endif
+            .sharedBackgroundVisibility(.hidden)
         }
-        .sharedBackgroundVisibility(hidden || !hasButtons ? .hidden : .visible)
     }
 }
 
-private struct LibraryImportErrorText: View {
-    @ObservedObject private var library = MediaLibrary.shared
+private struct HomeTopBarButtons: View {
+    let page: HomePage
+    @ObservedObject var chrome: LibraryChromeState
+    #if DEBUG
+    @ObservedObject private var inbox = SocialInboxState.shared
+    #endif
+    let open: (HomePage.TopButton) -> Void
 
     var body: some View {
-        if let error = library.lastImportError {
-            Text(error).font(.footnote).foregroundStyle(.orange)
+        let buttons = HomePage.topBarButtons(on: page, editingPins: false, scrolledAway: chrome.hidden, covered: chrome.searchCovering)
+        ForEach(buttons, id: \.self) { button in
+            shown(button).transition(.opacity)
+        }
+    }
+
+    @ViewBuilder
+    private func shown(_ button: HomePage.TopButton) -> some View {
+        switch button {
+        case .settings:
+            SettingsTopBarButton(look: .sliding) { open(button) }
+        case .favorites:
+            TopBarButton(systemName: button.symbol(favorites: LibraryState.shared.favorites.count) ?? "",
+                         label: button.label, look: .sliding) { open(button) }
+        #if DEBUG
+        case .inbox:
+            TopBarButton(systemName: SocialInboxState.shared.open ? "chevron.down" : "chevron.up",
+                         label: button.label, look: .sliding) { open(button) }
+        case .findFriends:
+            SocialFindButton()
+        case .profile:
+            SocialMeButton()
+        #endif
+        default:
+            EmptyView()
         }
     }
 }
 
-@MainActor
-private final class HomeCircleSwipe: ObservableObject {
-    @Published private(set) var fade = FloatingCircleFade(from: .library, to: .library, share: 0)
+private struct LibraryImportToasts: View {
+    @Binding var notice: Notice?
 
-    func follow(_ page: Int, _ progress: PagerProgress) {
-        let next = HomePage.floatingFade(on: HomePage.shown[page], toward: progress.neighbor.map { HomePage.shown[$0] },
-                                         fraction: Double(progress.fraction))
-        if fade != next { fade = next }
+    var body: some View {
+        Color.clear.toast($notice)
     }
 }
 
@@ -179,33 +211,10 @@ final class HomeUnread: ObservableObject {
     }
 }
 
-private struct HomeCircleIcon: View {
-    @ObservedObject var swipe: HomeCircleSwipe
-    @ObservedObject private var unread = HomeUnread.shared
-
-    var body: some View {
-        ZStack {
-            face(swipe.fade.from).opacity(1 - swipe.fade.share)
-            face(swipe.fade.to).opacity(swipe.fade.share)
-        }
-    }
-
-    private func face(_ page: HomePage) -> some View {
-        let circle = HomePage.floatingCircle(on: page, favorites: LibraryState.shared.favorites.count, unread: unread.count)
-        return HStack(spacing: 1) {
-            Image(icon: circle.symbol)
-            if let count = circle.countText {
-                Text(count)
-                    .font(.caption2.weight(.bold))
-                    .monospacedDigit()
-            }
-        }
-    }
-}
-
 struct LibraryView: View {
     // Music-style chrome: big leading "Library" + trailing buttons as plain
     // toolbar items; fixed-length fade fired by scroll start.
+    @State private var askingToShare = false
     @State private var libraryPage = HomePage.shown.firstIndex { "\($0)" == LaunchHooks.homePage } ?? 0
     // Timed chrome (matches the reference app: fixed-length fade fired by scroll start —
     // a slow drag can't stretch it). Fast-attack easeOut so the fade reads
@@ -224,29 +233,20 @@ struct LibraryView: View {
     /// here subscribes LibraryView to every fade flip, which is the stall.
     private let chrome = LibraryChromeState.shared
     @State private var albumPendingDeletion: LocalAlbum?
-    private let fadeTriggerPts: CGFloat = 4
-    private let fadeSeconds = 0.15
+    @State private var importNotice: Notice?
+    private let fadeSeconds = HomeScrollFade.seconds
     private let pullSearchDistance: CGFloat = 60
-    private let library = MediaLibrary.shared
-    @StateObject private var albumsFeed = LibraryAlbumsFeed()
     @Environment(\.scenePhase) private var scenePhase
-    @State private var pendingAdd: PendingPlaylistAdd?
     @ObservedObject private var pinEdit = PinEditMode.shared
-    private let store = PlaylistStore.shared
-    @State private var creatingPlaylist = false
-    @State private var draftPlaylistName = ""
     @State private var zoomGrid = AlbumZoomGrid()
+    @State private var showSettings = LaunchHooks.screen?.pushesSettings ?? false
     #if DEBUG
     @ObservedObject private var socialInbox = SocialInboxState.shared
     #endif
 
     var body: some View {
         return NavigationStack {
-            SwipePager(count: HomePage.shown.count, page: $libraryPage, dots: true, onProgress: { progress in
-                morph.set(Self.pill(libraryPage, progress))
-                circle.follow(libraryPage, progress)
-                showToolbar(of: HomePage.toolbarPage(on: libraryPage, progress.neighbor, fraction: Double(progress.fraction)))
-            }, onSlide: { slide in
+            SwipePager(count: HomePage.shown.count, page: $libraryPage, dots: true, onSlide: { slide in
                 PageTitleSwipe.library.follow(slide, title: Self.pageTitle)
             }) { index in
                 switch HomePage.shown[index] {
@@ -254,30 +254,39 @@ struct LibraryView: View {
                     libraryScroll
                 case .social:
                     #if DEBUG
-                    SocialView().modifier(fadesTitle)
+                    SocialView()
                     #endif
-                case .settings:
-                    BackendSettingsView(embedded: true, importing: $importing)
-                        .modifier(fadesTitle)
                 }
             }
-            .floatingMorphButton(morph, label: HomePage.floatingCircle(on: HomePage.shown[libraryPage], favorites: 0, unread: 0).label,
-                                 title: "Import Audio", onCircle: tapCircle, onPill: { importing = true }) {
-                HomeCircleIcon(swipe: circle)
-            }
+            .onAppear { atRoot = true }
+            .onDisappear { atRoot = false }
             .modifier(AudioImportPicker(isPresented: $importing))
+            .background(LibraryImportToasts(notice: $importNotice))
+            .background(LibraryToastBar(chrome: chrome))
             .background(Color.black)
             .onChange(of: libraryPage, initial: true) {
                 #if DEBUG
                 TouchLog.log("library page \(HomePage.shown[libraryPage])")
-                SocialInboxState.shared.close()
                 #endif
-                chrome.setHidden(false, duration: fadeSeconds)
-                showToolbar(of: libraryPage)
-                morph.set(Self.pill(libraryPage, PagerProgress()))
-                circle.follow(libraryPage, PagerProgress())
+                showChrome()
+                #if DEBUG
+                if HomePage.shown[libraryPage] == .social, SharePromptMemory.socialOpened() { askingToShare = true }
+                #endif
             }
+            #if DEBUG
+            .modifier(SharePromptAlert(asking: $askingToShare))
+            #endif
+            .onReceive(AppRouter.shared.$recapPending) { pending in
+                if pending, let social = HomePage.shown.firstIndex(of: .social) { libraryPage = social }
+            }
+            #if DEBUG
+            .onChange(of: socialInbox.open) { showChrome() }
+            #endif
+            .onReceive(AppRouter.shared.tappedAgain.filter { $0 == .library }) { _ in tappedAgain() }
             .modifier(LibraryJumpDestination())
+            #if DEBUG
+            .modifier(SocialRouteDestination())
+            #endif
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active {
                     MusicFolderWatch.shared.resume()
@@ -289,8 +298,7 @@ struct LibraryView: View {
             .onOpenURL { url in
                 guard url.isFileURL else { return }
                 Task {
-                    await library.importFiles(at: [url])
-                    await library.refresh()
+                    importNotice = await LibraryState.shared.importFiles([url]).failureNotice
                 }
             }
             .navigationBarTitleDisplayMode(.inline)
@@ -298,29 +306,32 @@ struct LibraryView: View {
             .hidesToolbarBackground()
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    LibraryTitleItem(chrome: chrome, title: Self.pageTitle(libraryPage), fadeSeconds: fadeSeconds, zoomGrid: zoomGrid)
+                    LibraryTitleItem(chrome: chrome, title: Self.pageTitle(libraryPage),
+                                     fadesChanges: HomePage.shown[libraryPage] == .social,
+                                     fadeSeconds: fadeSeconds, zoomGrid: zoomGrid)
                 }
                 .sharedBackgroundVisibility(.hidden)
-                LibraryTrailingToolbar(page: toolbarPage, chrome: chrome, editing: $pinEdit.editing)
+                LibraryTrailingToolbar(page: libraryPage, chrome: chrome, editing: $pinEdit.editing, open: openTopButton)
             }
-            .navigationDestination(isPresented: $showFavorites) { FavoritesView() }
-            .navigationDestination(isPresented: $pinEdit.showingHistory) { PinHistoryView() }
-            .alert("New Playlist", isPresented: $creatingPlaylist) {
-                TextField("Name", text: $draftPlaylistName)
-                Button("Create") {
-                    let name = draftPlaylistName
-                    draftPlaylistName = ""
-                    store.create(name: name)
-                }
-                Button("Cancel", role: .cancel) { draftPlaylistName = "" }
-            }
+            .pageDestination(isPresented: $showSettings) { BackendSettingsView() }
+            .pageDestination(isPresented: $showFavorites) { FavoritesView() }
+            .sheet(isPresented: $showLibraryImport) { ImportLibrarySheet() }
+            .pageDestination(isPresented: $pinEdit.showingHistory) { PinHistoryView() }
             .albumDeleteAlerts($albumPendingDeletion)
-            .sheet(item: $pendingAdd) { add in
-                AddToPlaylistSheet(items: add.items)
-            }
-            .task { if !library.hasScannedOnce { await library.refresh() } }
+            #if DEBUG
+            .environment(\.socialZoom, zoomGrid)
+            #endif
         }
         .tint(nil)
+    }
+
+    private func showChrome() {
+        #if DEBUG
+        let inboxOpen = SocialInboxState.shared.open
+        #else
+        let inboxOpen = false
+        #endif
+        chrome.show(HomeScroll.shown(HomePage.shown[libraryPage], inboxOpen: inboxOpen), duration: fadeSeconds)
     }
 
     private static func pageTitle(_ index: Int) -> String {
@@ -330,55 +341,57 @@ struct LibraryView: View {
         return HomePage.shown[index].title
     }
 
-    private func tapCircle() {
-        #if DEBUG
-        if HomePage.shown[libraryPage] == .social {
+    private func openTopButton(_ button: HomePage.TopButton) {
+        switch button {
+        case .favorites: showFavorites = true
+        case .settings: showSettings = true
+        case .inbox:
+            #if DEBUG
             SocialInboxState.shared.toggle()
-            return
+            #endif
+        case .finishEditing, .findFriends, .profile: break
         }
-        #endif
-        showFavorites = true
+    }
+
+    private func tappedAgain() {
+        switch HomePage.tapAgain(on: HomePage.shown[libraryPage], atRoot: atRoot, searchOpen: chrome.searchCovering) {
+        case .openSearch:
+            openSearch()
+        case .toggleInbox:
+            #if DEBUG
+            SocialInboxState.shared.toggle()
+            #endif
+        case .nothing:
+            break
+        }
     }
 
     private var libraryScroll: some View {
         ScrollView {
             VStack(spacing: 0) {
-                if library.albums.isEmpty, library.isFullyLoaded {
+                if LibraryEmpty.shows(loaded: LibraryState.shared.isLoaded, albums: LibraryState.shared.albumIDs.count,
+                                      playlists: LibraryState.shared.playlistIDs.count,
+                                      favorites: LibraryState.shared.favorites.count) {
                     emptyAlbumsHint
                 } else {
-                    LibraryImportErrorText()
-                        .padding(.horizontal, TileGrid.inset)
-                    LibraryHome(editing: pinEdit.editing, zoomGrid: zoomGrid, onAddToPlaylist: presentAddToPlaylist,
+                    LibraryHome(editing: pinEdit.editing, zoomGrid: zoomGrid, onAddToPlaylist: { AddToPlaylist.present($0) },
                                 onDelete: { albumPendingDeletion = $0 })
                 }
             }
             .pullDownToOpen(distance: pullSearchDistance) { openSearch() }
+            .albumZoomProbe(zoomGrid)
         }
         .scrollBounceBehavior(.always, axes: .vertical)
         .background(Color.black)
         .ignoresSafeArea(.keyboard)
-        .modifier(fadesTitle)
+        .modifier(HomeScrollFade(place: .library))
+        .screenMark(.libraryHome)
     }
 
-    private var fadesTitle: LibraryTitleScrollFade {
-        LibraryTitleScrollFade(chrome: chrome, trigger: fadeTriggerPts, seconds: fadeSeconds)
-    }
-
-    @State private var toolbarPage: HomePage = .library
     @State private var showFavorites = false
     @State private var importing = false
-    @StateObject private var morph = FloatingMorph()
-    @StateObject private var circle = HomeCircleSwipe()
-
-    private static func pill(_ page: Int, _ progress: PagerProgress) -> CGFloat {
-        progress.blend(on: page) { CGFloat(HomePage.floatingPill(on: HomePage.shown[$0])) }
-    }
-
-    private func showToolbar(of index: Int) {
-        let next = HomePage.shown[index]
-        guard next != toolbarPage else { return }
-        withAnimation(.smooth(duration: 0.35)) { toolbarPage = next }
-    }
+    @State private var showLibraryImport = false
+    @State private var atRoot = true
 
     private func openSearch() {
         let page = NavigationStack { SearchView().toolbar(.hidden, for: .navigationBar) }
@@ -399,11 +412,11 @@ struct LibraryView: View {
     }
 
     private var emptyAlbumsHint: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: Design.Space.s) {
             Image(icon: "music.note")
-                .font(.system(size: 44))
+                .font(.system(size: Design.Library.emptyAlbumsIcon))
                 .foregroundStyle(Palette.secondaryText)
-                .padding(.bottom, 8)
+                .padding(.bottom, Design.Space.m)
             Text("No music yet")
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(.white)
@@ -411,36 +424,23 @@ struct LibraryView: View {
                 .font(.footnote)
                 .foregroundStyle(Palette.secondaryText)
                 .multilineTextAlignment(.center)
-            HStack(spacing: 14.33) {
+            HStack(spacing: Design.Library.importButtonGap) {
                 Button { importing = true } label: {
                     Label("Import Audio", icon: "square.and.arrow.down")
-                        .frame(width: 132, height: 20)
+                        .frame(width: Design.Library.emptyButtonWidth, height: Design.Library.emptyButtonHeight)
                 }
                 .buttonStyle(.universal)
-                Button { creatingPlaylist = true } label: {
-                    Label("New Playlist", icon: "text.badge.plus")
-                        .frame(width: 132, height: 20)
+                Button { showLibraryImport = true } label: {
+                    Label("Import Library", icon: "music.note.list")
+                        .frame(width: Design.Library.emptyButtonWidth, height: Design.Library.emptyButtonHeight)
                 }
                 .buttonStyle(.universal)
             }
             .fixedSize()
-            .padding(.top, 18)
-            LibraryImportErrorText()
+            .padding(.top, Design.Library.emptyButtonsTop)
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, 120)
-        .padding(.horizontal, 32)
-    }
-
-    // MARK: - Album cell context menu (long-press)
-
-    /// Presenting a sheet from inside a `.contextMenu` action is unreliable
-    /// on iOS — the menu's own dismissal cancels same-tick presentation.
-    /// Deferring to the next runloop lets the menu finish dismissing first
-    /// (same workaround as SearchView.presentAddToPlaylist).
-    private func presentAddToPlaylist(_ items: [MediaItem]) {
-        DispatchQueue.main.async {
-            pendingAdd = PendingPlaylistAdd(items: items)
-        }
+        .padding(.top, Design.Library.emptyStateTop)
+        .padding(.horizontal, Design.Page.messageSide)
     }
 }

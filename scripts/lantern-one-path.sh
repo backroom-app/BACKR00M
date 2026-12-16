@@ -165,7 +165,7 @@ report "Lantern.allows is never the value of a stored property or global (also a
   close ARGV if eof;
 ' $outside /dev/null)"
 
-report "Lantern.allows is never assigned to an existing name (a property, view state, wrapper storage or a variable, also by way of a local or tuple holding it, or by setting true or false, toggle() or &name in the first lines of an if, switch or while on it), nor appended or inserted into a list: only new let/var locals, if, guard, return and arguments ask it. Review by hand: other values set inside such a block, and names set after guard Lantern.allows(..) else {..}:" "$(perl -ne "$scan"'
+report "Lantern.allows is never assigned to an existing name (a property, view state, wrapper storage or a variable, also by way of a local or tuple holding it, or by setting true or false, toggle() or &name in the first lines of an if, switch or while on it or after a guard on it, also inside a closure there), nor appended or inserted into a list: only new let/var locals, if, guard, return and arguments ask it. Review by hand: other values set inside such a block or after such a guard:" "$(perl -ne "$scan"'
   if ($. == 1) { $long = 0; ($next, $tail) = (0, 0); %held = (); @scopes = (); ($head, $closed) = ("", "") }
   my ($code) = scan($_);
   my $allows = qr/\bLantern\s*\.\s*allows\b/;
@@ -182,9 +182,10 @@ report "Lantern.allows is never assigned to an existing name (a property, view s
       my ($asks) = $head =~ /((?:^|\n)[ \t]*(?:else[ \t]+)?(?:if|switch|while)\b(?:(?!\n[ \t]*(?:#|let\b|var\b|func\b))[^{])*)$/s;
       my ($line) = $head =~ /([^\n]*)$/;
       if ($head =~ /\b(?:didSet|willSet)\s*$/) { $kind = "observer" }
+      elsif ($head =~ /\bguard\b(?:(?!\bguard\b).)*$allows(?:(?!\bguard\b).)*\belse\s*$/s) { $kind = "gate" }
       elsif (defined $asks && $asks =~ $allows) { $kind = "copy" }
       elsif ($head =~ /^\s*else\b/ && $closed eq "copy") { $kind = "copy" }
-      elsif ($copying && $line =~ /^\s*(?:else|if|switch|for|while|do|guard)\b/) { $kind = "control" }
+      elsif ($copying) { $kind = "control" }
       $kind = "other" if $kind eq "copy" && grep { $_->{kind} eq "observer" } @scopes;
       push @scopes, { kind => $kind, lines => 6, locals => {} };
       ($head, $closed) = ("", "");
@@ -193,6 +194,9 @@ report "Lantern.allows is never assigned to an existing name (a property, view s
     if ($part eq "}") {
       my $done = pop @scopes;
       ($head, $closed) = ("", $done ? $done->{kind} : "");
+      if ($done && $done->{kind} eq "gate" && @scopes && !grep { $_->{kind} eq "observer" } @scopes) {
+        @{$scopes[-1]}{qw(kind lines locals)} = ("copy", 6, {});
+      }
       next;
     }
     if ($part eq ";") { $head = ""; next }
@@ -250,7 +254,7 @@ pieces=$(perl -ne '
     $line =~ s/\b(?:PurchaseIntent|purchaseDate|originalPurchaseDate)\b//g;
     $line =~ s/\b(?:Subscription(?:Info|Period|Offer)|subscription(?:GroupID|Period|Status)|manageSubscriptionsSheet|showManageSubscriptions)\b//g;
   }
-  $line =~ s/\bAirPods Pro\b|\bProRes\b|\bProMotion\b//g;
+  $line =~ s/\bAirPods Pro\b|\bProRes\b|\bProMotion\b|\bMXMetricManagerSubscriber\b//g;
   $line =~ s{(?<!:)//.*}{};
   my $hit = 0;
   for my $word ($line =~ /[A-Za-z0-9_]+/g) {

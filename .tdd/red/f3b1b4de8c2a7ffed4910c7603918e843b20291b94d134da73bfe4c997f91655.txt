@@ -1,0 +1,10 @@
+test: scripts/tests/search-keeps-top-bar.test.sh
+time: 2026-12-11T01:21:06Z
+head: 233ca4603825c16ebe9077df42c601277cb82aa7
+exit: 1
+failure:
+the app leaves a search field alone when its top bar hides:
+Backroom/Views/Trackers/HomeExploreView.swift: this screen's search field always shows, but its top bar fades out on scroll and leaves the field alone. Keep the bar (owner, Dec 11):
+72:                        .opacity(toolbarScrolledDown ? 0 : 1)
+78:                        .opacity(toolbarScrolledDown ? 0 : 1)
+81:                .sharedBackgroundVisibility(toolbarScrolledDown ? .hidden : .visible)

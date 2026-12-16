@@ -1,0 +1,6 @@
+test: scripts/tests/import-sign-in-only.test.sh
+time: 2026-12-15T12:49:52Z
+tree: b03722e5f80526ff51ac9a373424619969d862bf
+exit: 1
+failure:
+FAIL Spotify and YouTube Music still offer Choose Export File (owner: sign in, no CSV, no Takeout)

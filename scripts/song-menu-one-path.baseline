@@ -1,0 +1,3 @@
+Backroom/Views/Library/LocalArtistCatalogView.swift	ShareKit.song(track)
+Backroom/Views/NowPlaying/PlaybackMenuContent.swift	ShareKit.song(track) })
+Backroom/Views/Shared/NativeDotsMenu.swift	if let shareSong { ShareKit.song(shareSong) } else { ShareKit.present(shareItems()) }

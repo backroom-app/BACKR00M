@@ -1,0 +1,6 @@
+test: scripts/tests/equalizer-wiring.test.sh
+time: 2026-12-16T12:02:45Z
+tree: d47e99a7839620669ce1613329b2f59ba437a29f
+exit: 1
+failure:
+FAIL: Backroom/Backend/Playback/Equalizer.swift is missing (the equalizer's player side)

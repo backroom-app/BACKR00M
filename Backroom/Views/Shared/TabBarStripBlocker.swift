@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-struct TabBarControllerProbe: UIViewRepresentable {
+struct TabBarControllerProbe: TouchlessRepresentable {
     let found: @MainActor (UITabBarController) -> Void
 
     func makeUIView(context: Context) -> ProbeView {
@@ -12,7 +12,7 @@ struct TabBarControllerProbe: UIViewRepresentable {
 
     func updateUIView(_ uiView: ProbeView, context: Context) {}
 
-    final class ProbeView: UIView {
+    final class ProbeView: TouchlessView {
         var found: (@MainActor (UITabBarController) -> Void)?
 
         private var hasReported = false
@@ -65,6 +65,7 @@ struct TabBarStripBlocker: ViewModifier {
     @MainActor private static func install(on tabs: UITabBarController) {
         let tabBar = tabs.tabBar
         MiniBarFrame.shared.tabBar = tabBar
+        BarCover.shared.tabs = tabs
         guard let parent = tabBar.superview else { return }
         if parent.subviews.contains(where: { $0 is TabBarStripBlockerView }) { return }
         let blocker = TabBarStripBlockerView(frame: parent.bounds)

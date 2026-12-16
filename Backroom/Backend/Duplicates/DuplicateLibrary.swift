@@ -32,6 +32,11 @@ final class DuplicateLibrary: ObservableObject {
     var archiveCount: Int { DuplicateFinder.archiveCount(groups) }
     var archiveBytes: Int64 { groups.flatMap(\.archive).reduce(0) { $0 + (info[$1]?.bytes ?? 0) } }
 
+    func sweep() {
+        guard !looking else { return }
+        refresh()
+    }
+
     func refresh(offering: Bool = false) {
         running?.cancel()
         looking = true
@@ -56,16 +61,15 @@ final class DuplicateLibrary: ObservableObject {
             info = [:]
             offerShown = false
         }
-        let library = MediaLibrary.shared
-        await library.refresh()
-        await library.indexed()
+        let library = LibraryState.shared
+        let candidates = await library.duplicatePairs()
         guard !Task.isCancelled else { return }
-        let versions = library.duplicateVersionPairs()
+        let versions = candidates.versions
         TouchLog.log("duplicates: \(versions.count) same-name pairs skipped as versions of one album")
         for (a, b) in versions.prefix(20) {
             TouchLog.log("duplicates: skipped version pair \(a.albumTitle) / \(b.albumTitle): \(a.key.replacingOccurrences(of: "\n", with: " | "))")
         }
-        let pairs = library.uncheckedDuplicatePairs()
+        let pairs = candidates.unchecked
         let ids = pairs.map { ($0.0.trackID, $0.1.trackID) }
         TouchLog.log("duplicates: \(pairs.count) same-name pairs to listen to")
         (checked, toCheck) = DuplicateFinder.songProgress(ids, done: 0)
@@ -79,8 +83,7 @@ final class DuplicateLibrary: ObservableObject {
             checked = DuplicateFinder.songProgress(ids, done: index + 1).checked
         }
         let recordings = SongCopies.recordings()
-        let wanted = Set(recordings.joined())
-        let byID = Dictionary(library.albums.flatMap(\.tracks).filter { wanted.contains($0.id) }.map { ($0.id, $0) },
+        let byID = Dictionary(recordings.joined().compactMap { id in library.song(id).map { (id, $0) } },
                               uniquingKeysWith: { first, _ in first })
         let files = byID.compactMapValues { item in item.localFileURL.map { ($0, item.duration ?? 0) } }
         let read = await Work.background(.utility) { await Self.readInfo(files) }
@@ -182,7 +185,7 @@ final class DuplicateLibrary: ObservableObject {
         if sample {
             gone = Set(ids)
         } else {
-            let archived = LibraryScanner.archiveAlbum(tracks: items)
+            let archived = LibraryState.shared.archive(items)
             EmptiedFolderPrompt.shared.offer(archived.emptiedFolders)
             gone = Set(archived.moved.map(\.id))
         }
@@ -191,8 +194,6 @@ final class DuplicateLibrary: ObservableObject {
             guard left.count > 1 else { return nil }
             return DuplicateFinder.Group(ids: left, kept: group.kept.intersection(left).isEmpty ? [left[0]] : group.kept.intersection(left))
         }
-        guard !sample else { return }
-        Task { await MediaLibrary.shared.refresh(forceScan: true) }
     }
 
     nonisolated private static func readInfo(_ files: [String: (URL, TimeInterval)]) async -> [String: Info] {

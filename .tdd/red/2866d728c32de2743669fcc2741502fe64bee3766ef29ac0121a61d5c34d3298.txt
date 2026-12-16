@@ -1,0 +1,14 @@
+test: scripts/tests/mutations-tool.test.sh
+time: 2026-12-12T00:15:10Z
+head: 573129da339415da23cf470bf35fc9866741105d
+exit: 1
+failure:
+FAIL: a killed plant is not counted: killed   RulesTests: doubling
+mutations: 1 killed, 0 survived, 0 stale
+FAIL: the survivor is not named: killed   RulesTests: doubling
+SURVIVED RulesTests (2 tests ran): the edge age: Backroom/Core/Rules.swift 'age >= 18' -> 'age > 18'
+mutations: 1 killed, 1 survived, 0 stale
+FAIL: a plant that does not build passed the run: killed   RulesTests: a plant that does not build (by a build error or crash, not a named check)
+mutations: 1 killed, 0 survived, 0 stale
+FAIL: a plant that does not build is counted as killed: killed   RulesTests: a plant that does not build (by a build error or crash, not a named check)
+mutations: 1 killed, 0 survived, 0 stale

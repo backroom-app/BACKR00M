@@ -66,7 +66,7 @@ struct SplitButton: View {
     }
 
     var body: some View {
-        HStack(spacing: Padding.artToText) {
+        HStack(spacing: Design.List.artToText) {
             half(left)
             half(right)
         }

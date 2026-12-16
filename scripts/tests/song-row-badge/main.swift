@@ -25,13 +25,23 @@ struct ArtworkView: View {
 }
 
 enum Palette { static let secondaryText = Color.gray }
+
+extension View {
+    func songLoading(_ id: String?) -> some View { self }
+}
+struct SongShown {
+    enum Rating { case plain, explicit, cleaned }
+    var rating = Rating.explicit
+    var length: TimeInterval? = 200
+}
+
 enum SongLength { static func text(_ seconds: TimeInterval?) -> String? { "3:20" } }
 
 @MainActor enum Seen { static var badge: CGRect = .null }
 
 struct ExplicitBadge: View {
     var letter = "E"
-    static func song(_ id: String?) -> ExplicitBadge { ExplicitBadge() }
+    static func song(shown: SongShown?) -> ExplicitBadge { ExplicitBadge() }
     var body: some View {
         Color.white.frame(width: 11, height: 11)
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("row")) } action: { Seen.badge = $0 }
@@ -51,7 +61,7 @@ struct SongRowBadgeTest {
         }
         func badge(_ title: String) -> CGRect {
             Seen.badge = .null
-            let row = LibrarySongRow(song: MediaItem(displayTitle: title))
+            let row = LibrarySongRow(song: MediaItem(displayTitle: title), shown: SongShown())
                 .frame(width: width)
                 .coordinateSpace(.named("row"))
             let host = NSHostingView(rootView: row)

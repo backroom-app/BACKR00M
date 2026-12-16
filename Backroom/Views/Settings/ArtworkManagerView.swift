@@ -8,7 +8,7 @@ import SwiftUI
 /// a cover file that's gone on disk reads as gone here (no art = the
 /// album falls back to its next cover everywhere).
 struct ArtworkManagerView: View {
-    @State private var artworkAlbums: [ArtworkStore.AlbumArtworkOptions] = []
+    @State private var artworkAlbums: [Covers.AlbumChoices] = []
     @State private var loaded = false
     /// Every expanded album stays expanded — several dropdowns open at
     /// once, each toggling independently.
@@ -36,7 +36,7 @@ struct ArtworkManagerView: View {
                                 }
                             } label: {
                                 HStack {
-                                    VStack(alignment: .leading, spacing: 2) {
+                                    VStack(alignment: .leading, spacing: Design.Space.xxs) {
                                         Text(album.title)
                                             .foregroundStyle(.white)
                                             .lineLimit(1)
@@ -58,7 +58,7 @@ struct ArtworkManagerView: View {
                                     album: album,
                                     onChanged: { reloadArtworkOptions() }
                                 )
-                                .padding(.top, 10)
+                                .padding(.top, Design.Space.ml)
                             }
                         }
                     }
@@ -75,7 +75,7 @@ struct ArtworkManagerView: View {
         .task { reloadArtworkOptions() }
     }
 
-    private func artworkSubtitle(_ album: ArtworkStore.AlbumArtworkOptions) -> String {
+    private func artworkSubtitle(_ album: Covers.AlbumChoices) -> String {
         let covers = album.discs.reduce(0) { $0 + $1.options.count }
         let live = album.discs.reduce(0) { $0 + $1.options.filter { $0.fileURL != nil }.count }
         let discLabel = album.discs.count == 1 ? "disc" : "discs"
@@ -88,7 +88,7 @@ struct ArtworkManagerView: View {
     private func reloadArtworkOptions() {
         Task {
             let options = await Work.background(.userInitiated) {
-                ArtworkStore.artworkChoicesModel().filter { $0.hasChoices }
+                Covers.albumChoices().filter { $0.hasChoices }
             }
             artworkAlbums = options
             loaded = true
@@ -108,12 +108,12 @@ struct ArtworkManagerView: View {
 /// disc + per-disc cover grids. Everything applies instantly.
 private struct AlbumArtworkEditor: View {
     private let albumKey: String
-    @State private var album: ArtworkStore.AlbumArtworkOptions
+    @State private var album: Covers.AlbumChoices
     @ObservedObject private var library = MediaLibrary.shared
     @State private var pickedDisc: Int?
     var onChanged: () -> Void = {}
 
-    init(albumKey: String, album: ArtworkStore.AlbumArtworkOptions,
+    init(albumKey: String, album: Covers.AlbumChoices,
          onChanged: @escaping () -> Void = {}) {
         self.albumKey = albumKey
         _album = State(initialValue: album)
@@ -129,14 +129,14 @@ private struct AlbumArtworkEditor: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Design.Space.ml) {
             if album.discs.count > 1 {
-                ArtworkView(url: viewDiscCoverURL, size: 120, cornerRadius: 9)
+                ArtworkView(url: viewDiscCoverURL, size: 120)
                 Picker("Show in album view", selection: Binding(
                     get: { shownDisc },
                     set: { disc in
                         pickedDisc = disc
-                        refresh { ArtworkStore.setAlbumViewDisc(albumKey: albumKey, disc: disc) }
+                        refresh { Covers.setAlbumViewDisc(album: albumKey, disc: disc) }
                     }
                 )) {
                     ForEach(album.discs, id: \.disc) { disc in
@@ -147,7 +147,7 @@ private struct AlbumArtworkEditor: View {
             }
 
             ForEach(album.discs.filter { $0.options.count > 1 }, id: \.disc) { disc in
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: Design.Space.s) {
                     Text("Disc \(disc.disc)")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
@@ -166,27 +166,19 @@ private struct AlbumArtworkEditor: View {
     }
 
     @ViewBuilder
-    private func coverChoices(for disc: ArtworkStore.DiscArtworkOptions) -> some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 12)], spacing: 12) {
+    private func coverChoices(for disc: Covers.DiscChoices) -> some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: Design.Space.l)], spacing: Design.Space.l) {
             ForEach(disc.options) { option in
                 let selected = option.contentID == disc.currentContentID
                 Button {
                     apply(contentID: option.contentID, disc: disc.disc)
                 } label: {
-                    VStack(spacing: 6) {
-                        ZStack(alignment: .topTrailing) {
-                            ArtworkView(url: option.fileURL, size: 100)
-                                .clipShape(RoundedRectangle(cornerRadius: 8))
-                            RoundedRectangle(cornerRadius: 8)
+                    VStack(spacing: Design.Space.s) {
+                        ZStack {
+                            ArtworkView(url: option.fileURL, size: Design.Settings.artworkTileSize)
+                            RoundedRectangle(cornerRadius: Picture.corner(Design.Settings.artworkTileSize), style: .continuous)
                                 .strokeBorder(selected ? ModSettings.shared.accentColor : Color.clear, lineWidth: 3)
-                                .frame(width: 100, height: 100)
-                            if selected {
-                                Image(icon: "checkmark.circle.fill")
-                                    .font(.system(size: 20))
-                                    .foregroundStyle(ModSettings.shared.accentColor)
-                                    .background(Circle().fill(.black.opacity(0.65)))
-                                    .padding(4)
-                            }
+                                .frame(width: Design.Settings.artworkTileSize, height: Design.Settings.artworkTileSize)
                         }
                         Text("\(option.rows) \(option.rows == 1 ? "song" : "songs")")
                             .font(.caption2)
@@ -202,10 +194,7 @@ private struct AlbumArtworkEditor: View {
 
     private func apply(contentID: String?, disc: Int) {
         Task { @MainActor in
-            let key = albumKey
-            await Work.background(.userInitiated) {
-                ArtworkStore.chooseDiscArtwork(albumKey: key, disc: disc, contentID: contentID)
-            }
+            await LibraryState.shared.chooseDiscCover(album: albumKey, disc: disc, contentID: contentID)
             await library.refresh()
             await reload()
             onChanged()
@@ -225,7 +214,7 @@ private struct AlbumArtworkEditor: View {
     private func reload() async {
         let key = albumKey
         let fresh = await Work.background(.userInitiated) {
-            ArtworkStore.artworkChoicesModel().first(where: { $0.key == key })
+            Covers.albumChoices(key: key).first
         }
         if let fresh { album = fresh }
     }

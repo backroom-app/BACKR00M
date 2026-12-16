@@ -1,0 +1,41 @@
+test: Tests/BackroomCoreTests/PlayNextChainTests.swift
+time: 2026-12-16T07:15:36Z
+tree: 617180db9ba88a6ec730b835f7610d354189a2e2
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-16 07:15:35.566
+Test Suite 'Selected tests' passed at 2026-12-16 07:15:35.567
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite PlayNextChainTests started.
+◇ Test swipedSongsChainAfterTheCurrentSong() started.
+◇ Test theChainNeverRunsPastTheQueue() started.
+◇ Test aSwipeNeverStartsPlaying() started.
+◇ Test aSwipeOfSeveralSongsMovesTheChainByAll() started.
+◇ Test aHeldSongStartsTheChain() started.
+◇ Test aNewCurrentSongStartsANewChain() started.
+✘ Test aSwipeNeverStartsPlaying() recorded an issue at PlayNextChainTests.swift:8:9: Expectation failed: (chain.step(currentID: nil, position: 0, queueCount: 0, adding: 1) → .start) == .hold
+↳ with nothing playing, a swiped song is held, never started
+✘ Test swipedSongsChainAfterTheCurrentSong() recorded an issue at PlayNextChainTests.swift:16:9: Expectation failed: (chain.step(currentID: "A", position: 0, queueCount: 10, adding: 1) → .insert(at: 10)) == .insert(at: 1)
+↳ the first swiped song plays right after the current one
+✘ Test aSwipeOfSeveralSongsMovesTheChainByAll() recorded an issue at PlayNextChainTests.swift:26:9: Expectation failed: (chain.step(currentID: "A", position: 4, queueCount: 10, adding: 3) → .insert(at: 10)) == .insert(at: 5)
+✘ Test aSwipeNeverStartsPlaying() recorded an issue at PlayNextChainTests.swift:10:9: Expectation failed: (chain.step(currentID: nil, position: 0, queueCount: 3, adding: 1) → .start) == .hold
+↳ with no current song, a swiped song is held, never started
+✘ Test swipedSongsChainAfterTheCurrentSong() recorded an issue at PlayNextChainTests.swift:18:9: Expectation failed: (chain.step(currentID: "A", position: 0, queueCount: 11, adding: 1) → .insert(at: 11)) == .insert(at: 2)
+↳ the second goes after the first, not in front of it
+✘ Test swipedSongsChainAfterTheCurrentSong() recorded an issue at PlayNextChainTests.swift:20:9: Expectation failed: (chain.step(currentID: "A", position: 0, queueCount: 12, adding: 1) → .insert(at: 12)) == .insert(at: 3)
+↳ the third goes after the second
+✘ Test aSwipeOfSeveralSongsMovesTheChainByAll() recorded an issue at PlayNextChainTests.swift:27:9: Expectation failed: (chain.step(currentID: "A", position: 4, queueCount: 13, adding: 1) → .insert(at: 13)) == .insert(at: 8)
+↳ the next swipe lands after all three
+✔ Test theChainNeverRunsPastTheQueue() passed after 0.001 seconds.
+✔ Test aHeldSongStartsTheChain() passed after 0.001 seconds.
+✘ Test swipedSongsChainAfterTheCurrentSong() failed after 0.001 seconds with 3 issues.
+✘ Test aSwipeOfSeveralSongsMovesTheChainByAll() failed after 0.001 seconds with 2 issues.
+✘ Test aSwipeNeverStartsPlaying() failed after 0.001 seconds with 2 issues.
+✘ Test aNewCurrentSongStartsANewChain() recorded an issue at PlayNextChainTests.swift:35:9: Expectation failed: (chain.step(currentID: "B", position: 1, queueCount: 12, adding: 1) → .insert(at: 12)) == .insert(at: 2)
+↳ once the current song changes, the next swipe goes right after the new current song
+✘ Test aNewCurrentSongStartsANewChain() failed after 0.001 seconds with 1 issue.
+✘ Suite PlayNextChainTests failed after 0.002 seconds with 8 issues.
+✘ Test run with 6 tests in 1 suite failed after 0.002 seconds with 8 issues.

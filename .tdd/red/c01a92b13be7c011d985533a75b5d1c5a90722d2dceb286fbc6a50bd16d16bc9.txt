@@ -1,0 +1,6 @@
+test: scripts/tests/album-shelf.test.sh
+time: 2026-12-11T14:59:13Z
+head: 6150200fba988ae53943b522da83db80d5003b8f
+exit: 1
+failure:
+an artist page shows Apple's clean twin of each album as a second card

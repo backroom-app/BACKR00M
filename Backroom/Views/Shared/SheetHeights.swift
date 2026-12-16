@@ -1,10 +1,71 @@
 import SwiftUI
 
 extension View {
-    func sheetHeights(_ detents: Set<PresentationDetent>) -> some View {
-        let halfToFull = detents.count > 1 && detents.contains(.large)
-        return presentationDetents(detents)
-            .presentationDragIndicator(halfToFull ? .visible : .hidden)
+    func fittedSheetHeights(_ fitted: Bool = true) -> some View {
+        modifier(FittedSheetHeights(fitted: fitted, measured: nil))
+    }
+
+    func fittedSheetHeights(content: CGFloat?) -> some View {
+        modifier(FittedSheetHeights(fitted: true, measured: content))
+    }
+
+    func panelSheetHeights() -> some View {
+        presentationDetents([.medium, .large])
+            .presentationDragIndicator(.visible)
+            .presentationBackgroundInteraction(.enabled(upThrough: .medium))
+            .presentationContentInteraction(.resizes)
+            .coversBars()
+    }
+}
+
+private struct FittedSheetHeights: ViewModifier {
+    let fitted: Bool
+    let measured: CGFloat?
+    @State private var fitter = SheetFit.Fitter()
+
+    func body(content: Content) -> some View {
+        if fitted {
+            content
+                .coversBars()
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fitter.own($0, screen: Self.screen) }
+                .onPreferenceChange(SheetFooterHeight.self) { fitter.footer($0, screen: Self.screen) }
+                .onScrollGeometryChange(for: CGFloat?.self) { geometry in
+                    SheetFit.listNeed(content: geometry.contentSize, insetTop: geometry.contentInsets.top,
+                                      container: geometry.containerSize)
+                } action: { _, need in fitter.list(need, screen: Self.screen) }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fitter.room($0, screen: Self.screen) }
+                .presentationDetents(detents)
+                .presentationDragIndicator(heights.showsDragBar ? .visible : .hidden)
+                .presentationContentInteraction(.resizes)
+        } else {
+            content.coversBars()
+        }
+    }
+
+    private var heights: SheetFit.Heights {
+        guard let measured else { return fitter.heights }
+        return SheetFit.heights(after: fitter.heights, need: measured, list: false, screen: Self.screen)
+    }
+
+    private var detents: Set<PresentationDetent> {
+        switch heights {
+        case .measuring: [.medium, .large]
+        case .fits(let height): [.height(height)]
+        case .grows: [.medium, .large]
+        }
+    }
+
+    private static var screen: SheetFit.Screen {
+        guard let window = UIApplication.shared.appKeyWindow else { return SheetFit.Screen(full: 0, medium: 0) }
+        return SheetFit.Screen(full: window.bounds.height - window.safeAreaInsets.top, medium: window.bounds.height / 2)
+    }
+}
+
+private struct SheetFooterHeight: PreferenceKey {
+    static let defaultValue = SheetFit.Footer.none
+    static func reduce(value: inout SheetFit.Footer, nextValue: () -> SheetFit.Footer) {
+        value = SheetFit.Footer.combined(value, nextValue())
     }
 }
 
@@ -12,15 +73,22 @@ struct SheetBottomStack<Content: View, Footer: View>: View {
     var onFooterHeight: (CGFloat) -> Void = { _ in }
     @ViewBuilder let content: Content
     @ViewBuilder let footer: Footer
+    @State private var buttons = SheetFit.BottomButtons()
 
     var body: some View {
         VStack(spacing: 0) {
             content
-            footer
-                .padding([.horizontal, .bottom], 10)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { onFooterHeight($0) }
+            VStack(spacing: 0) {
+                footer
+                    .padding([.horizontal, .bottom], Design.Space.ml)
+            }
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
+                buttons.measured($0)
+                onFooterHeight($0)
+            }
         }
         .ignoresSafeArea(.container, edges: .bottom)
+        .preference(key: SheetFooterHeight.self, value: buttons.footer)
     }
 }
 
@@ -29,7 +97,7 @@ enum FittedSheet {
     static func present<Content: View>(_ make: (@escaping () -> Void) -> Content) {
         guard let top = TopController.shown else { return }
         let host = FittedSheetHost(rootView: AnyView(EmptyView()))
-        host.rootView = AnyView(make { [weak host] in host?.dismiss(animated: true) })
+        host.rootView = AnyView(make { [weak host] in host?.dismiss(animated: true) }.coversBars())
         host.sizingOptions = .preferredContentSize
         host.modalPresentationStyle = .pageSheet
         if let sheet = host.sheetPresentationController {
@@ -39,6 +107,32 @@ enum FittedSheet {
             }]
         }
         top.present(host, animated: true)
+    }
+}
+
+@MainActor
+enum HostedSheet {
+    static func present<Content: View>(_ content: Content) {
+        guard let top = TopController.shown else { return }
+        let host = UIHostingController(rootView: AnyView(EmptyView()))
+        host.rootView = AnyView(HostedSheetRoot(content: content) { [weak top, weak host] in
+            guard let top, let host, top.presentedViewController === host else { return }
+            top.dismiss(animated: false)
+        }.coversBars())
+        host.view.backgroundColor = .clear
+        host.modalPresentationStyle = .overFullScreen
+        top.present(host, animated: false)
+    }
+}
+
+private struct HostedSheetRoot<Content: View>: View {
+    let content: Content
+    let close: () -> Void
+    @State private var presented = true
+
+    var body: some View {
+        Color.clear
+            .sheet(isPresented: $presented, onDismiss: close) { content }
     }
 }
 

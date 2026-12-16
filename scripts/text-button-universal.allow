@@ -1,1 +1,5 @@
-Button("Also in: \(alsoIn)") {}
+Button("Also in: \(alsoIn)", icon: "square.on.square") {}
+Button("Choose Photo", menuIcon: "photo") { pickingPhoto = true }
+Button("Remove Photo", menuIcon: "person.crop.circle.badge.minus") { removePhoto() }
+Button("Sign Out", menuIcon: "rectangle.portrait.and.arrow.right") { service.signOut() }
+Button("Delete Account…", menuIcon: "trash", role: .destructive) { confirmDelete = true }

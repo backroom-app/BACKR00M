@@ -73,7 +73,10 @@ final class AlbumZoomGrid {
         AlbumOpenClock.downAt = CFAbsoluteTimeGetCurrent()
         #endif
         AlbumBackdropBlur.prepare(album.artworkURL)
-        if let url = album.artworkURL { ArtworkView.warmFile(url, size: ArtworkView.albumHeaderSide) }
+        if let url = album.artworkURL {
+            let pixels = max(64, Covers.pixels(points: ArtworkView.albumHeaderSide))
+            Task { await Covers.prefetch([url], pixels: pixels) }
+        }
     }
 
     fileprivate func touchHeldStill(_ album: LocalAlbum) {
@@ -194,7 +197,7 @@ final class AlbumZoomGrid {
             follow: { [weak host] moved in host?.follow(moved) },
             release: { [weak host] closes in host?.release(closes: closes) }
         )
-        host.rootView = AnyView(page.tint(nil).environment(\.albumPageCloser, closer))
+        host.rootView = AnyView(page.tint(nil).environment(\.albumPageCloser, closer).coversBars())
         host.onClosed = onClosed
         host.onClosing = onClosing
         let zoom = anchors[id]?.view?.window != nil
@@ -259,6 +262,7 @@ struct AlbumPageNavigator {
         #endif
         AlbumPageRetirement.shared.follow(nav)
         noteAlbumDraw("push start")
+        PushedPage.prepare(host)
         nav.pushViewController(host, animated: true)
         noteAlbumDraw("push returned")
     }
@@ -464,21 +468,20 @@ private struct AlbumTileTouch: UIGestureRecognizerRepresentable {
     }
 }
 
-private struct AlbumZoomSource<Content: View>: UIViewRepresentable {
+private struct AlbumZoomSource<Content: View>: TouchlessRepresentable {
     let id: String
     let grid: AlbumZoomGrid
     let content: Content
     var fitsContent = false
 
-    func sizeThatFits(_ proposal: ProposedViewSize, uiView container: UIView, context: Context) -> CGSize? {
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView container: TouchlessView, context: Context) -> CGSize? {
         guard fitsContent, let hosted = container.subviews.first else { return nil }
         let room = CGSize(width: proposal.width ?? .greatestFiniteMagnitude, height: proposal.height ?? .greatestFiniteMagnitude)
         return hosted.sizeThatFits(room)
     }
 
-    func makeUIView(context: Context) -> UIView {
-        let container = UIView()
-        container.isUserInteractionEnabled = false
+    func makeUIView(context: Context) -> TouchlessView {
+        let container = TouchlessView()
         container.clipsToBounds = !fitsContent
         let hosted = configuration(context).makeContentView()
         hosted.frame = container.bounds
@@ -488,7 +491,7 @@ private struct AlbumZoomSource<Content: View>: UIViewRepresentable {
         return container
     }
 
-    func updateUIView(_ container: UIView, context: Context) {
+    func updateUIView(_ container: TouchlessView, context: Context) {
         (container.subviews.first as? UIContentView)?.configuration = configuration(context)
         grid.register(container, for: id)
     }
@@ -501,24 +504,16 @@ private struct AlbumZoomSource<Content: View>: UIViewRepresentable {
     }
 }
 
-private struct AlbumZoomProbe: UIViewControllerRepresentable {
+private struct AlbumZoomProbe: TouchlessControllerRepresentable {
     let grid: AlbumZoomGrid
 
-    func makeUIViewController(context: Context) -> ProbeController {
-        let probe = ProbeController()
+    func makeUIViewController(context: Context) -> TouchlessController {
+        let probe = TouchlessController()
         grid.probe = probe
         return probe
     }
 
-    func updateUIViewController(_ probe: ProbeController, context: Context) {
+    func updateUIViewController(_ probe: TouchlessController, context: Context) {
         grid.probe = probe
-    }
-
-    final class ProbeController: UIViewController {
-        override func loadView() {
-            let view = UIView()
-            view.isUserInteractionEnabled = false
-            self.view = view
-        }
     }
 }

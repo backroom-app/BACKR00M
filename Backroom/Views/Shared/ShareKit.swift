@@ -8,6 +8,7 @@ enum ShareKit {
     // and the Sendable constraint is what lets Swift 6 prove the handoff into
     // the MainActor-isolated UIActivityViewController is race-free (a bare
     // [Any] erases that proof and trips the data-race check at activityItems:).
+    @MainActor
     static func present(_ items: [any Sendable]) {
         guard !items.isEmpty else { return }
         guard var top = UIApplication.shared.appKeyWindow?.rootViewController else { return }
@@ -20,6 +21,8 @@ enum ShareKit {
             sheet.popoverPresentationController?.sourceRect =
                 CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 0, height: 0)
         }
+        let hold = BarCover.hold()
+        sheet.completionWithItemsHandler = { _, _, _, _ in Task { @MainActor in hold.release() } }
         top.present(sheet, animated: true)
     }
 
@@ -32,6 +35,8 @@ enum ShareKit {
             sheet.popoverPresentationController?.sourceRect =
                 CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 0, height: 0)
         }
+        let hold = BarCover.hold()
+        sheet.completionWithItemsHandler = { _, _, _, _ in Task { @MainActor in hold.release() } }
         top.present(sheet, animated: true)
     }
 
@@ -45,9 +50,13 @@ enum ShareKit {
     }
 
     static func songLink(_ item: MediaItem) -> URL? {
+        catalogID(item).flatMap(BackroomLink.song)
+    }
+
+    static func catalogID(_ item: MediaItem) -> String? {
         guard case .catalogTrack(let provider, let trackID, _) = item.source,
               provider == SearchProviderID.itunes.rawValue else { return nil }
-        return BackroomLink.song(trackID)
+        return trackID
     }
 
     /// Share payload for a catalog row: the vendor's own URL when the

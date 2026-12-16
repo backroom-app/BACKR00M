@@ -1,0 +1,30 @@
+test: Tests/BackroomCoreTests/LockScreenSyncTests.swift
+time: 2026-12-16T06:15:24Z
+tree: 595afb85ba1a336db7fb2ef1d13970a5c8688c19
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-16 06:15:22.920
+Test Suite 'Selected tests' passed at 2026-12-16 06:15:23.325
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite LockScreenSyncTests started.
+◇ Test aLoadingSongKeepsTheLockScreenClockStill() started.
+◇ Test playAndPauseSetAStateAndToggleFollowsWhatIsShown() started.
+◇ Test aResumeReachesTheLockScreen() started.
+◇ Test theLockScreenShowsWhatTheAppShows() started.
+◇ Test nothingChangedPushesNothing() started.
+◇ Test aPauseThePlayerMadeByItselfReachesTheLockScreen() started.
+✔ Test theLockScreenShowsWhatTheAppShows() passed after 0.001 seconds.
+✔ Test aResumeReachesTheLockScreen() passed after 0.001 seconds.
+✔ Test nothingChangedPushesNothing() passed after 0.001 seconds.
+✔ Test playAndPauseSetAStateAndToggleFollowsWhatIsShown() passed after 0.001 seconds.
+✘ Test aPauseThePlayerMadeByItselfReachesTheLockScreen() recorded an issue at LockScreenSyncTests.swift:10:9: Expectation failed: LockScreenSync.pushesOnTick((paused → State(trackID: "a", rate: 0.0, second: 30)), over: (playing → State(trackID: "a", rate: 1.0, second: 30)), showsPlaying: false, advancing: false)
+↳ the lock screen never keeps showing playing after the app shows paused (owner, Dec 16)
+✘ Test aLoadingSongKeepsTheLockScreenClockStill() recorded an issue at LockScreenSyncTests.swift:33:9: Expectation failed: LockScreenSync.pushesOnTick((stillLoading → State(trackID: "a", rate: 1.0, second: 30)), over: (loading → State(trackID: "a", rate: 1.0, second: 30)), showsPlaying: true, advancing: false)
+↳ while the song shows playing but is not moving, its time is written again so the lock screen does not run ahead
+✘ Test aLoadingSongKeepsTheLockScreenClockStill() failed after 0.002 seconds with 1 issue.
+✘ Test aPauseThePlayerMadeByItselfReachesTheLockScreen() failed after 0.002 seconds with 1 issue.
+✘ Suite LockScreenSyncTests failed after 0.002 seconds with 2 issues.
+✘ Test run with 6 tests in 1 suite failed after 0.003 seconds with 2 issues.

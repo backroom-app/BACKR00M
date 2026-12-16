@@ -1,0 +1,45 @@
+test: scripts/tests/clean-run.test.sh
+time: 2026-12-11T11:03:35Z
+head: 4aaa0f0922fda0ea43d8a2784a57bdba001d5235
+exit: 1
+failure:
+
+scripts/tests/clean-run/main.swift:56:13: error: cannot infer contextual base in reference to member 'start'
+54 | expect(book.begin("ahead", quiet: true), true, "clean ahead starts a quiet run")
+55 | expect(book.begin("other", quiet: true), false, "clean ahead waits while another clean runs")
+56 | book.apply(.start(.split), to: "ahead")
+   |             `- error: cannot infer contextual base in reference to member 'start'
+57 | book.apply(.progress(.split, 0.5), to: "ahead")
+58 | expect(book.ring(.split, of: "ahead"), 0.5, "progress is kept for the ring")
+
+scripts/tests/clean-run/main.swift:56:20: error: cannot infer contextual base in reference to member 'split'
+54 | expect(book.begin("ahead", quiet: true), true, "clean ahead starts a quiet run")
+55 | expect(book.begin("other", quiet: true), false, "clean ahead waits while another clean runs")
+56 | book.apply(.start(.split), to: "ahead")
+   |                    `- error: cannot infer contextual base in reference to member 'split'
+57 | book.apply(.progress(.split, 0.5), to: "ahead")
+58 | expect(book.ring(.split, of: "ahead"), 0.5, "progress is kept for the ring")
+
+scripts/tests/clean-run/main.swift:57:13: error: cannot infer contextual base in reference to member 'progress'
+55 | expect(book.begin("other", quiet: true), false, "clean ahead waits while another clean runs")
+56 | book.apply(.start(.split), to: "ahead")
+57 | book.apply(.progress(.split, 0.5), to: "ahead")
+   |             `- error: cannot infer contextual base in reference to member 'progress'
+58 | expect(book.ring(.split, of: "ahead"), 0.5, "progress is kept for the ring")
+59 | book.failed("ahead", "Couldn't read this song's audio.")
+
+scripts/tests/clean-run/main.swift:57:23: error: cannot infer contextual base in reference to member 'split'
+55 | expect(book.begin("other", quiet: true), false, "clean ahead waits while another clean runs")
+56 | book.apply(.start(.split), to: "ahead")
+57 | book.apply(.progress(.split, 0.5), to: "ahead")
+   |                       `- error: cannot infer contextual base in reference to member 'split'
+58 | expect(book.ring(.split, of: "ahead"), 0.5, "progress is kept for the ring")
+59 | book.failed("ahead", "Couldn't read this song's audio.")
+
+scripts/tests/clean-run/main.swift:58:19: error: cannot infer contextual base in reference to member 'split'
+56 | book.apply(.start(.split), to: "ahead")
+57 | book.apply(.progress(.split, 0.5), to: "ahead")
+58 | expect(book.ring(.split, of: "ahead"), 0.5, "progress is kept for the ring")
+   |                   `- error: cannot infer contextual base in reference to member 'split'
+59 | book.failed("ahead", "Couldn't read this song's audio.")
+60 | expect(book.run(for: "ahead") == nil, true, "a quiet run that fails leaves nothing behind, so Make Clean opens on Clean Song")

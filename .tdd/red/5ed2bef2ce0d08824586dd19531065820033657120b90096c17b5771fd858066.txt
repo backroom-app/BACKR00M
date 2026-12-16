@@ -1,0 +1,6 @@
+test: scripts/tests/push-tdd-check.test.sh
+time: 2026-12-12T17:28:33Z
+tree: 72ccc5026981af531d13d0ab8447d4b8bca48339
+exit: 1
+failure:
+FAIL: scripts/hooks/push-tdd-check.py is missing, so a push whose commits fail the test-first check goes out

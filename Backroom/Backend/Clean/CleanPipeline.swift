@@ -1,30 +1,34 @@
 import Combine
 import Foundation
 
-enum CleanEvent: Sendable {
-    case follow([CleanStep])
-    case prepend(CleanStep)
-    case start(CleanStep)
-    case progress(CleanStep, Double)
-    case finish(CleanStep, words: Int?)
-    case unclear([Double])
-}
-
-enum CleanFailure: Error, Equatable {
+enum CleanFailure: Error {
     case noFile
     case unreadable
     case noModel
-    case noListener
+    case splitFailed(Error)
+    case noListener(Error)
     case nothingHeard
+    case stopped(Error)
 
     var message: String {
         switch self {
         case .noFile: "Couldn't get this song's audio. Download it and try again."
         case .unreadable: "Couldn't read this song's audio."
         case .noModel: "The vocal splitter isn't in this build."
-        case .noListener: "Listening isn't available on this iPhone right now."
+        case .splitFailed(let error): "Couldn't split the vocals." + Self.code(error)
+        case .noListener(let error): "Listening isn't available on this iPhone right now." + Self.code(error)
         case .nothingHeard: "Couldn't hear any words in this song."
+        case .stopped(let error): "Cleaning stopped." + Self.code(error)
         }
+    }
+
+    private static func code(_ error: Error) -> String {
+        #if DEBUG
+        let made = error as NSError
+        return " (\(made.domain) \(made.code))"
+        #else
+        ""
+        #endif
     }
 }
 
@@ -46,7 +50,12 @@ enum CleanPipeline {
         let sharing = CreateService.shared.canShareCleanMaps
         send(.follow(sharing ? CleanStep.fromMap : CleanStep.full))
         send(.start(sharing ? .mapFound : .split))
-        let audio = try await off { try await CleanAudio.read(source) }
+        let audio: StereoAudio
+        do {
+            audio = try await off { try await CleanAudio.read(source) }
+        } catch {
+            throw CleanFailure.unreadable
+        }
         let print = await Work.background { CleanPrint.make(audio) }
         let lengthMs = Int((audio.seconds * 1000).rounded())
 
@@ -72,6 +81,7 @@ enum CleanPipeline {
         let voice = await Work.background { vocals.mono }
 
         var plan: CleanPlan?
+        var agreed = candidate
         if let trusted {
             let fades = trusted.row.fades.map { $0.shifted(by: trusted.offset) }
             send(.start(.check))
@@ -90,7 +100,7 @@ enum CleanPipeline {
             do {
                 heard = try await CleanListener.words(in: voice)
             } catch {
-                throw CleanFailure.noListener
+                throw CleanFailure.noListener(error)
             }
             let lyrics = await timedLyrics(for: track)
             guard !heard.isEmpty || !lyrics.isEmpty else { throw CleanFailure.nothingHeard }
@@ -99,8 +109,10 @@ enum CleanPipeline {
             var found = await Work.background { CleanPlanner.plan(heard: heard, lyrics: lyrics, songLength: audio.seconds) }
             if let candidate {
                 let theirs = candidate.row.fades.map { $0.shifted(by: candidate.offset) }
-                found.fades = CleanPlanner.union(found.fades, theirs)
-                found.wordCount = max(found.wordCount, candidate.row.wordCount)
+                let placed = heard + lyrics.flatMap(\.words)
+                let joined = CleanPlanner.joined(found, theirs: theirs, theirWords: candidate.row.wordCount, heard: placed)
+                found = joined.plan
+                if !joined.agrees { agreed = nil }
             }
             plan = found
             send(.unclear(found.unclear))
@@ -128,7 +140,7 @@ enum CleanPipeline {
         send(.finish(.save, words: nil))
 
         if sharing, trusted == nil, !plan.fades.isEmpty {
-            share(track, plan: plan, print: print, lengthMs: lengthMs, candidate: candidate)
+            share(track, plan: plan, print: print, lengthMs: lengthMs, candidate: agreed)
         }
         return record
     }
@@ -143,21 +155,21 @@ enum CleanPipeline {
     }
 
     private static func share(_ track: MediaItem, plan: CleanPlan, print: CleanPrint, lengthMs: Int, candidate: CleanCandidate?) {
-        let fades = plan.fades.map { $0.shifted(by: -(candidate?.offset ?? 0)) }
         let key = titleKey(for: track)
         let encoded = print.encoded
         let sentLength = candidate?.row.lengthMs ?? lengthMs
         let sentPrint = candidate?.row.print ?? encoded
+        let fades = CleanPlanner.shareable(plan.fades, offset: candidate?.offset ?? 0, lengthMs: sentLength)
         Task {
             try? await CreateService.shared.submitCleanMap(
                 id: candidate?.row.id, isrc: track.isrc, titleKey: key, lengthMs: sentLength, print: sentPrint,
-                fades: fades.filter { $0.end > 0 }, wordCount: plan.wordCount, listVersion: WorkSafeWords.version)
+                fades: fades, wordCount: plan.wordCount, listVersion: WorkSafeWords.version)
         }
     }
 
     private static func sourceFile(for track: MediaItem, send: @escaping @MainActor (CleanEvent) -> Void) async throws -> URL {
         if let local = track.localFileURL, FileManager.default.fileExists(atPath: local.path) { return local }
-        if let saved = OfflineDownloadManager.localURL(forRemoteID: track.id) { return saved }
+        if let saved = AlbumDownloads.savedFile(for: track) { return saved }
         send(.prepend(.download))
         send(.start(.download))
         let manager = OfflineDownloadManager.shared
@@ -167,7 +179,7 @@ enum CleanPipeline {
             .receive(on: RunLoop.main)
             .sink { value in MainActor.assumeIsolated { send(.progress(.download, value)) } }
         defer { watch.cancel() }
-        guard let url = await manager.download(track) else { throw CleanFailure.noFile }
+        guard let url = await AlbumDownloads.file(for: track) else { throw CleanFailure.noFile }
         send(.finish(.download, words: nil))
         return url
     }
@@ -176,13 +188,13 @@ enum CleanPipeline {
         do {
             return try await off {
                 try await VocalSplitter.vocals(of: audio) { value in
-                    Task { @MainActor in send(.progress(.split, value)) }
+                    Work.onMain { send(.progress(.split, value)) }
                 }
             }
         } catch CleanAudioError.noModel {
             throw CleanFailure.noModel
         } catch {
-            throw CleanFailure.unreadable
+            throw CleanFailure.splitFailed(error)
         }
     }
 

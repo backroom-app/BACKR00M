@@ -1,41 +1,68 @@
 import SwiftUI
 
-struct LibrarySeeAllHeader<Destination: View>: View {
+struct LibrarySectionHeader<Destination: View>: View {
     let title: String
-    var showsLink = true
-    @ViewBuilder let destination: () -> Destination
+    private let destination: (() -> Destination)?
+    private let onAdd: (() -> Void)?
+
+    init(title: String, @ViewBuilder destination: @escaping () -> Destination) {
+        self.title = title
+        self.destination = destination
+        onAdd = nil
+    }
+
+    fileprivate init(title: String, adding: (() -> Void)?) {
+        self.title = title
+        destination = nil
+        onAdd = adding
+    }
 
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(title)
-                .font(.title2.bold())
-                .foregroundStyle(.white)
+            if let destination {
+                PageLink { destination() } label: { titleText }
+                    .buttonStyle(.plain)
+            } else {
+                titleText
+            }
             Spacer(minLength: 8)
-            if showsLink {
-                NavigationLink {
-                    destination()
-                } label: {
-                    HStack(spacing: 4) {
-                        Text("See All")
-                        Image(icon: "chevron.right")
-                            .font(.footnote.weight(.semibold))
-                    }
-                    .font(.subheadline)
-                    .foregroundStyle(Palette.secondaryText)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
+            if let onAdd {
+                Button(action: onAdd) { glyph("plus") }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("New Playlist")
+            } else if let destination {
+                PageLink { destination() } label: { glyph("chevron.right") }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("See All")
             }
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 26)
-        .padding(.bottom, 10)
+        .padding(.horizontal, Design.Page.side)
+        .padding(.top, Design.Page.sectionTop)
+        .padding(.bottom, Design.Space.ml)
+    }
+
+    private var titleText: some View {
+        Text(title)
+            .font(.title2.bold())
+            .foregroundStyle(.white)
+    }
+
+    private func glyph(_ name: String) -> some View {
+        Image(icon: name)
+            .font(.title3.weight(.semibold))
+            .foregroundStyle(Palette.secondaryText)
+            .frame(minWidth: Design.Control.tap, alignment: .trailing)
+            .contentShape(Rectangle())
     }
 }
 
-extension LibrarySeeAllHeader where Destination == EmptyView {
+extension LibrarySectionHeader where Destination == EmptyView {
     init(title: String) {
-        self.init(title: title, showsLink: false) { EmptyView() }
+        self.init(title: title, adding: nil)
+    }
+
+    init(title: String, onAdd: @escaping () -> Void) {
+        self.init(title: title, adding: onAdd)
     }
 }
 
@@ -65,24 +92,15 @@ struct LibraryHome: View {
 
     @ObservedObject private var pins = LibraryPins.shared
     private let state = LibraryState.shared
-    private let library = MediaLibrary.shared
     private let player = MusicBackend.shared.player
     @State private var dropTargeted = false
 
-    private var recentAlbums: [LocalAlbum] {
-        LibraryListsMemo.shared.recentAlbums(state)
-    }
-
-    private var recentSongs: [MediaItem] {
-        Array(recentAlbums.lazy.flatMap { AlbumPresentation.canonicalOrder($0.tracks) }.prefix(LibraryHomeShelf.songItems))
-    }
-
     private var pinnedEntries: [LibraryPinnedEntry] {
-        let artists = Set(LibraryListsMemo.shared.artists(state).map(\.name))
+        let artists = Set(state.artists().map(\.name))
         return pins.pins.compactMap { pin in
             switch pin.kind {
             case .album:
-                return library.albums.first { $0.id == pin.key }.map { LibraryPinnedEntry(pin: pin, item: .album($0)) }
+                return state.albums[pin.key].map { LibraryPinnedEntry(pin: pin, item: .album($0)) }
             case .playlist:
                 return state.playlistNames[pin.key] == nil ? nil : LibraryPinnedEntry(pin: pin, item: .playlist(pin.key))
             case .artist:
@@ -91,18 +109,51 @@ struct LibraryHome: View {
         }
     }
 
+    private struct Shelves {
+        let playlistsHeader: LibraryHomeShelves.PlaylistsHeader
+        let playlists: [String]
+        let albums: [LocalAlbum]
+        let artists: [String]
+        let songs: [MediaItem]
+    }
+
+    private func shelves(_ pinned: [LibraryPinnedEntry]) -> Shelves {
+        var rule = LibraryHomeShelves(pins: pinned.map(\.pin), pinnedSongs: pinned.map { songIDs($0) })
+        let playlists = rule.playlists(state.playlistIDs, limit: LibraryHomeShelf.gridItems)
+        let albums = rule.pick(state.recentAlbums().lazy.map {
+            LibraryHomeShelves.Entry(key: $0.id, songs: $0.tracks.map(\.id), value: $0)
+        }, pinnedAs: .album, limit: LibraryHomeShelf.gridItems)
+        let artists = rule.pick(state.artists().lazy.map {
+            LibraryHomeShelves.Entry(key: $0.name, songs: state.songs(byArtist: $0.name).map(\.id), value: $0.name)
+        }, pinnedAs: .artist, limit: LibraryHomeShelves.artistItems)
+        let songs = rule.pick(state.recentSongs().lazy.map {
+            LibraryHomeShelves.Entry(key: $0.id, songs: [$0.id], value: $0)
+        }, pinnedAs: nil, limit: LibraryHomeShelf.songItems)
+        return Shelves(playlistsHeader: playlists.header, playlists: playlists.ids,
+                       albums: albums, artists: artists, songs: songs)
+    }
+
+    private func songIDs(_ entry: LibraryPinnedEntry) -> [String] {
+        switch entry.item {
+        case .album(let album): album.tracks.map(\.id)
+        case .artist(let name): state.songs(byArtist: name).map(\.id)
+        case .playlist: []
+        }
+    }
+
     var body: some View {
         let pinned = pinnedEntries
+        let lists = shelves(pinned)
+        let shown = LibraryHomeShelves.home(recentlyAdded: state.recentAlbums().count)
         VStack(alignment: .leading, spacing: 0) {
             if !pinned.isEmpty || editing {
                 pinnedSection(pinned)
             }
-            playlistsSection
-            recentSection
-            artistsSection
-            songsSection
+            playlistsSection(lists.playlistsHeader, lists.playlists)
+            recentSection(lists.albums)
+            if shown.contains(.artists) { artistsSection(lists.artists) }
+            if shown.contains(.songs) { songsSection(lists.songs) }
         }
-        .albumZoomProbe(zoomGrid)
     }
 
     private func pinnedSection(_ pinned: [LibraryPinnedEntry]) -> some View {
@@ -132,7 +183,7 @@ struct LibraryHome: View {
     }
 
     private var pinDropBox: some View {
-        let shape = RoundedRectangle(cornerRadius: TileGrid.corner(TileGrid.side()) * 2)
+        let shape = RoundedRectangle(cornerRadius: Picture.corner(TileGrid.side()) * 2, style: .continuous)
         return Text(pins.pins.isEmpty ? "Drag albums, playlists or artists here to pin them" : "Drag here to pin. Up to \(LibraryPinList.limit).")
             .font(.footnote)
             .foregroundStyle(dropTargeted ? Color.white : Palette.secondaryText)
@@ -166,7 +217,7 @@ struct LibraryHome: View {
     private func pinDrag<V: View>(_ view: V, _ pin: LibraryPin) -> some View {
         view.draggable(pin.id) {
             Text(pin.key)
-                .padding(8)
+                .padding(Design.Space.m)
                 .onAppear { TouchLog.log("library pins drag began \(pin.id)") }
         }
     }
@@ -179,7 +230,7 @@ struct LibraryHome: View {
     }
 
     private func playlistLink(_ id: String, side: CGFloat, titleOnly: Bool = false) -> some View {
-        NavigationLink { PlaylistDetailView(playlistID: UUID(uuidString: id) ?? UUID()) } label: {
+        PageLink { PlaylistDetailView(playlistID: UUID(uuidString: id) ?? UUID()) } label: {
             LibraryPlaylistTile(id: id, side: side, titleOnly: titleOnly)
         }
         .buttonStyle(.plain)
@@ -188,40 +239,47 @@ struct LibraryHome: View {
     }
 
     private func artistLink(_ name: String, side: CGFloat) -> some View {
-        NavigationLink { LocalArtistCatalogView(artistName: name) } label: {
-            LibraryArtistTile(name: name, side: side)
+        PageLink { ArtistPageView(name: name) } label: {
+            ArtistPhotoView(name: name, size: side)
+                .accessibilityLabel(name)
         }
         .buttonStyle(.plain)
         .contextMenu { ArtistMenu(name: name) }
         .plainMenuTint()
     }
 
-    private var playlistsSection: some View {
-        let ids = Array(state.playlistIDs.prefix(LibraryHomeShelf.gridItems))
+    @ViewBuilder
+    private func playlistsSection(_ header: LibraryHomeShelves.PlaylistsHeader, _ ids: [String]) -> some View {
         let side = TileGrid.side()
-        return VStack(alignment: .leading, spacing: 0) {
-            LibrarySeeAllHeader(title: "Playlists") { PlaylistsView() }
-            if ids.isEmpty {
-                Text("Playlists you make show here.")
-                    .font(.footnote)
-                    .foregroundStyle(Palette.secondaryText)
-                    .padding(.horizontal, TileGrid.inset)
-            } else {
-                TileGridView {
-                    ForEach(ids, id: \.self) { id in
-                        pinDrag(playlistLink(id, side: side), LibraryPin(kind: .playlist, key: id))
-                    }
+        switch header {
+        case .add:
+            LibrarySectionHeader(title: "Playlists", onAdd: { AddToPlaylist.presentNew() })
+        case .seeAll:
+            LibrarySectionHeader(title: "Playlists") { PlaylistsView() }
+        }
+        TileGridView {
+            ForEach(ids, id: \.self) { id in
+                if id == LibraryHomeShelves.favorites {
+                    favoritesLink(side: side)
+                } else {
+                    pinDrag(playlistLink(id, side: side), LibraryPin(kind: .playlist, key: id))
                 }
             }
         }
     }
 
+    private func favoritesLink(side: CGFloat) -> some View {
+        PageLink { FavoritesView() } label: {
+            LibraryFavoritesTile(side: side)
+        }
+        .buttonStyle(.plain)
+    }
+
     @ViewBuilder
-    private var recentSection: some View {
-        let albums = Array(recentAlbums.prefix(LibraryHomeShelf.gridItems))
+    private func recentSection(_ albums: [LocalAlbum]) -> some View {
         let side = TileGrid.side()
         if !albums.isEmpty {
-            LibrarySeeAllHeader(title: "Recently Added") { LibraryAlbumsView() }
+            LibrarySectionHeader(title: "Recently Added") { LibraryAlbumsView() }
             TileGridView {
                 ForEach(albums) { album in
                     pinDrag(albumTile(album, side: side, zoom: editing ? nil : zoomGrid), LibraryPin(kind: .album, key: album.id))
@@ -231,41 +289,32 @@ struct LibraryHome: View {
     }
 
     @ViewBuilder
-    private var artistsSection: some View {
-        let rows = Array(LibraryListsMemo.shared.artists(state).prefix(LibraryHomeShelf.gridItems))
-        let side = TileGrid.side()
-        if !rows.isEmpty {
-            LibrarySeeAllHeader(title: "Artists") { LibraryArtistsView() }
-            TileGridView {
-                ForEach(rows) { row in
-                    pinDrag(artistLink(row.name, side: side), LibraryPin(kind: .artist, key: row.name))
+    private func artistsSection(_ names: [String]) -> some View {
+        let side = TileGrid.side(columns: LibraryHomeShelves.artistColumns)
+        if !names.isEmpty {
+            LibrarySectionHeader(title: "Artists") { LibraryArtistsView() }
+            TileGridView(columns: LibraryHomeShelves.artistColumns, labels: false) {
+                ForEach(names, id: \.self) { name in
+                    pinDrag(artistLink(name, side: side), LibraryPin(kind: .artist, key: name))
                 }
             }
         }
     }
 
     @ViewBuilder
-    private var songsSection: some View {
-        let songs = recentSongs
+    private func songsSection(_ songs: [MediaItem]) -> some View {
         if !songs.isEmpty {
-            LibrarySeeAllHeader(title: "Songs") { LibrarySongsView() }
+            LibrarySectionHeader(title: "Songs") { LibrarySongsView() }
+            let shown = Dictionary(state.shown(songs).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
             SongPages(items: songs) { song in
                 Button {
-                    let queue = LibraryListsMemo.shared.recentSongs(state)
-                    Task { try? await player.play(song, queue: queue) }
+                    let queue = state.recentSongs()
+                    StartPlayback.song(song, in: queue)
                 } label: {
-                    LibrarySongRow(song: song)
+                    LibrarySongRow(song: song, shown: shown[song.id] ?? state.shown(song))
                 }
                 .buttonStyle(.plain)
-                .contextMenu {
-                    Button { onAddToPlaylist([song]) } label: {
-                        Label("Add to Playlist…", icon: "text.badge.plus")
-                    }
-                    Button { ShareKit.song(song) } label: {
-                        Label("Share…", icon: "square.and.arrow.up")
-                    }
-                }
-                .plainMenuTint()
+                .songMenu(song)
             }
         }
     }
@@ -286,13 +335,18 @@ struct PinnedTile: View {
         switch entry.item {
         case .album(let album): album.tracks
         case .playlist(let id): state.playlistSongs(id)
-        case .artist(let name): LibraryListsMemo.shared.artistLookup(state).songs(named: name)
+        case .artist(let name): state.songs(byArtist: name)
         }
     }
 
     private var nowPlaying: Bool? {
-        guard let id = player.currentTrack?.id, songs.contains(where: { $0.id == id }) else { return nil }
-        return player.isPlaying
+        guard let current = state.nowPlaying, songs.contains(where: { $0.id == current.id }) else { return nil }
+        switch state.shown(current).playback {
+        case .idle: return nil
+        case .paused: return false
+        case .playing: return true
+        case .loading(let showsPlaying): return showsPlaying
+        }
     }
 
     private func tapped() {
@@ -317,7 +371,7 @@ struct PinnedTile: View {
             .onTapGesture { tapped() }
             .contextMenu { menu }
             .plainMenuTint()
-            .navigationDestination(isPresented: $opened) { destination }
+            .pageDestination(isPresented: $opened) { destination }
     }
 
     @ViewBuilder
@@ -347,7 +401,7 @@ struct PinnedTile: View {
         switch entry.item {
         case .album: EmptyView()
         case .playlist(let id): PlaylistDetailView(playlistID: UUID(uuidString: id) ?? UUID())
-        case .artist(let name): LocalArtistCatalogView(artistName: name)
+        case .artist(let name): ArtistPageView(name: name)
         }
     }
 }
@@ -361,16 +415,22 @@ struct LibraryAlbumTile: View {
     var opensOnTap = true
 
     var body: some View {
-        let corner = TileGrid.corner(side)
         GridTile(title: album.title, subtitle: titleOnly ? nil : album.artistName, side: side, nowPlaying: nowPlaying) {
-            ArtworkView(url: album.artworkURL, size: side, cornerRadius: corner)
-                .animatedCover(album: album.title, artist: album.artistName, cornerRadius: corner)
+            ArtworkView(url: album.artworkURL, size: side)
+                .animatedCover(album: album.title, artist: album.artistName, side: side)
+                .albumCoverBeforeOpen(album)
                 .albumZoomSource(album, in: zoom, side: side)
         } badge: {
             AlbumDownloadIcon(tracks: album.tracks, label: album.title)
         }
         .frame(width: side, alignment: .leading)
         .albumZoomTap(album, in: opensOnTap ? zoom : nil)
+    }
+}
+
+extension View {
+    func albumCoverBeforeOpen(_ album: LocalAlbum) -> some View {
+        task(id: album.artworkURL == nil ? album.id : nil) { await AlbumFactsStore.fillCover(of: album) }
     }
 }
 
@@ -392,39 +452,57 @@ struct LibraryPlaylistTile: View {
     }
 }
 
+struct LibraryFavoritesTile: View {
+    let side: CGFloat
+    var titleOnly = false
+    private let state = LibraryState.shared
+
+    var body: some View {
+        let songs = state.favoriteSongs
+        GridTile(title: "Favorites",
+                 subtitle: titleOnly ? nil : songs.isEmpty ? "No songs" : "\(songs.count) \(songs.count == 1 ? "song" : "songs")",
+                 side: side) {
+            MosaicArtworkView(items: songs, size: side)
+        }
+        .frame(width: side, alignment: .leading)
+    }
+}
+
 struct LibraryArtistTile: View {
     let name: String
     let side: CGFloat
     var nowPlaying: Bool?
 
     var body: some View {
-        ArtworkGridTile(url: nil, title: name, subtitle: nil, side: side, round: true, nowPlaying: nowPlaying)
+        ArtworkGridTile(url: nil, title: name, subtitle: nil, side: side, artist: true, nowPlaying: nowPlaying)
             .frame(width: side)
     }
 }
 
 struct LibrarySongRow: View {
     let song: MediaItem
+    let shown: SongShown
 
     private static var titleSize: CGFloat { UIFont.preferredFont(forTextStyle: .body).pointSize }
     private static var artistSize: CGFloat { UIFont.preferredFont(forTextStyle: .caption1).pointSize }
 
     var body: some View {
-        HStack(spacing: Padding.artToText) {
-            ArtworkView(url: song.artworkURL, size: Padding.rowArt)
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
+        HStack(spacing: Design.Space.l) {
+            ArtworkView(url: song.artworkURL, size: 48)
+                .songLoading(song.id)
+            VStack(alignment: .leading, spacing: Design.Space.xxs) {
+                HStack(spacing: Design.Space.s) {
                     FittedMarquee(text: song.displayTitle, size: Self.titleSize, weight: .regular, color: .white, hugs: true)
-                    if song.isExplicit { ExplicitBadge.song(song.id) }
+                    if shown.rating != .plain { ExplicitBadge.song(shown: shown) }
                 }
                 FittedMarquee(text: song.displayArtist, size: Self.artistSize, weight: .regular, color: Palette.secondaryText)
             }
             Spacer(minLength: 8)
-            if let length = SongLength.text(song.duration) {
+            if let length = SongLength.text(shown.length) {
                 Text(length).font(.caption).foregroundStyle(Palette.secondaryText)
             }
         }
-        .padding(.vertical, Padding.rowVertical)
+        .padding(.vertical, Design.List.rowVertical)
         .contentShape(Rectangle())
     }
 }

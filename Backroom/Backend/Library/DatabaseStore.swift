@@ -51,40 +51,7 @@ enum DatabaseStore {
         var createdAt: Date
     }
 
-    struct OwnTags: Codable, Equatable, Sendable {
-        var title: String
-        var artistName: String
-        var albumTitle: String?
-        var albumArtistName: String?
-        var discNumber: Int?
-        var trackNumber: Int?
-        var genre: String?
-        var year: Int?
-
-        init(_ item: MediaItem) {
-            title = item.title
-            artistName = item.artistName
-            albumTitle = item.albumTitle
-            albumArtistName = item.albumArtistName
-            discNumber = item.discNumber
-            trackNumber = item.trackNumber
-            genre = item.genre
-            year = item.year
-        }
-
-        func applied(to item: MediaItem) -> MediaItem {
-            var out = item
-            out.title = title
-            out.artistName = artistName
-            out.albumTitle = albumTitle
-            out.albumArtistName = albumArtistName
-            out.discNumber = discNumber
-            out.trackNumber = trackNumber
-            out.genre = genre
-            out.year = year
-            return out
-        }
-    }
+    typealias OwnTags = FileTags
 
     struct StoredEntry: Codable, Equatable {
         let modified: TimeInterval
@@ -149,17 +116,11 @@ enum DatabaseStore {
     /// failed the filename fallback as "ambiguous" (Pink Tape's "Aye" lost
     /// its album). Item-id keys (catalog rows) pass through.
     static func canonicalOverrideKey(_ key: String) -> String {
-        guard key.hasPrefix("/") else { return key }
-        if let r = key.range(of: "/Containers/Data/Application/") {
-            let tail = key[r.upperBound...]
-            if let slash = tail.firstIndex(of: "/") { return String(tail[tail.index(after: slash)...]) }
-        }
-        if key.hasPrefix("/var/") { return "/private" + key }
-        return key
+        SongKey.canonicalPath(key)
     }
 
     nonisolated static func canonicalLocalPath(_ path: String) -> String {
-        path.hasPrefix("/var/") ? "/private" + path : path
+        SongKey.filePath(path)
     }
 
     nonisolated static func pathComponents(of path: String, under root: String) -> [String]? {
@@ -170,19 +131,16 @@ enum DatabaseStore {
     }
 
     nonisolated static func localID(_ url: URL) -> String {
-        "local." + canonicalLocalPath(url.path)
+        SongKey.localID(path: url.path)
     }
 
     nonisolated static func rebasedToDocuments(_ item: MediaItem, documents: String) -> MediaItem {
         guard case .localFile(let url) = item.source,
-              let app = url.path.range(of: "/Containers/Data/Application/"),
-              let docs = url.path.range(of: "/Documents/", range: app.upperBound..<url.path.endIndex)
+              let moved = SongKey.rebased(path: url.path, id: item.id, documents: documents)
         else { return item }
-        let live = canonicalLocalPath(documents) + "/" + url.path[docs.upperBound...]
-        guard live != url.path else { return item }
         var out = item
-        if item.id == "local.\(url.path)" { out.id = "local.\(live)" }
-        out.source = .localFile(fileURL: URL(fileURLWithPath: live))
+        out.id = moved.id
+        if moved.path != url.path { out.source = .localFile(fileURL: URL(fileURLWithPath: moved.path)) }
         return out
     }
 
@@ -237,29 +195,6 @@ enum DatabaseStore {
             persist(entries: after)
             return true
         }
-    }
-
-    static var linkCacheURL: URL {
-        folder.appendingPathComponent("Link Cache.json")
-    }
-
-    struct LinkCache: Codable, Sendable {
-        var resolved: [String: String]
-        var failed: [String]
-    }
-
-    private static let linkCacheFile = SavedFile<[String: LinkCache]>(linkCacheURL.lastPathComponent, format: .json)
-
-    static func loadLinkCache() -> [String: LinkCache] {
-        linkCacheFile.value ?? [:]
-    }
-
-    static func linkCacheEntry(for artistID: String) -> LinkCache {
-        loadLinkCache()[artistID] ?? LinkCache(resolved: [:], failed: [])
-    }
-
-    static func saveLinkCacheEntry(artistID: String, resolved: [String: String], failed: Set<String>) {
-        linkCacheFile.update(default: [:]) { $0[artistID] = LinkCache(resolved: resolved, failed: Array(failed)) }
     }
 
     nonisolated static func mergeFields(title: String, artist: String?) -> TagOverride? {
@@ -329,37 +264,6 @@ enum DatabaseStore {
         }
     }
 
-    struct SilenceCacheEntry: Codable, Sendable {
-        var headCut: Double
-        var tailCut: Double
-        var duration: Double
-        var fileSize: Int
-        var modifiedAt: Double
-        var rules: Int? = nil
-    }
-
-    static func currentSilenceEntries(_ cache: [String: SilenceCacheEntry]) -> [String: SilenceCacheEntry] {
-        cache.filter { $0.value.rules == SilenceTrimmer.rulesVersion }
-    }
-
-    static var silenceCacheURL: URL {
-        folder.appendingPathComponent("Silence Cache.json")
-    }
-
-    private static let silenceCacheFile = SavedFile<[String: SilenceCacheEntry]>(silenceCacheURL.lastPathComponent, format: .json)
-
-    static func loadSilenceCache() -> [String: SilenceCacheEntry] {
-        currentSilenceEntries(silenceCacheFile.value ?? [:])
-    }
-
-    static func saveSilenceCache(_ cache: [String: SilenceCacheEntry]) {
-        silenceCacheFile.save(cache.mapValues { entry in
-            var stamped = entry
-            stamped.rules = entry.rules ?? SilenceTrimmer.rulesVersion
-            return stamped
-        })
-    }
-
     static func unmergeAlbums(recordID: String) {
         var records = loadMergeRecords()
         guard let index = records.firstIndex(where: { $0.id == recordID }) else { return }
@@ -367,6 +271,15 @@ enum DatabaseStore {
         saveMergeRecords(records)
         let updates = unmergeUpdates(record, overrides: loadTagOverrides())
         if !updates.isEmpty { setTagOverrides(updates) }
+    }
+
+    static func unmergeEdits(recordID: String) -> [String: TagOverride?] {
+        guard let record = loadMergeRecords().first(where: { $0.id == recordID }) else { return [:] }
+        return unmergeUpdates(record, overrides: loadTagOverrides())
+    }
+
+    static func fileTags(of item: MediaItem) -> FileTags? {
+        loadEntries()[decodedKey(of: item)]?.ownTags
     }
 
     static func unmergeUpdates(_ record: MergeRecord, overrides map: [String: TagOverride]) -> [String: TagOverride?] {
@@ -410,15 +323,14 @@ enum DatabaseStore {
             }
         }
         var out = item
-        out.artworkURL = ArtworkStore.rebasedArtworkURL(item.artworkURL)
+        out.artworkURL = Covers.keptFile(item.artworkURL) ?? item.artworkURL
         guard let ov else { return out }
         return applyingFields(ov, to: applyingCustomArtwork(ov, to: out))
     }
 
     static func applyingCustomArtwork(_ ov: TagOverride, to item: MediaItem) -> MediaItem {
         guard let artPath = ov.customArtworkPath, !artPath.isEmpty,
-              let url = ArtworkStore.rebasedArtworkURL(URL(fileURLWithPath: artPath, isDirectory: false)),
-              FileManager.default.fileExists(atPath: url.path) else { return item }
+              let url = Covers.keptFile(URL(fileURLWithPath: artPath, isDirectory: false)) else { return item }
         return item.withArtwork(url)
     }
 
@@ -511,12 +423,11 @@ enum DatabaseStore {
     }
 
     private static func decodedKey(of item: MediaItem) -> String {
-        if case .localFile(let url) = item.source { return url.path }
+        if case .localFile(let url) = item.source { return SongKey.rowKey(path: url.path) }
         return item.id
     }
 
     static func addToLibrary(_ items: [MediaItem]) {
-        OfflineDownloadManager.uncancel(ids: items.map(\.id))
         dbWriteLock.withLock { _ in
             decodedByPath.withLock { decodedByPath in
                 var rows = databaseFile.value ?? []
@@ -557,6 +468,7 @@ enum DatabaseStore {
                 entries[key] = entry.with(item: entry.item.withArtwork(file))
             }
         }
+        Covers.letGo(Array(stored.values))
         lost += gone
         return planted
     }
@@ -587,10 +499,12 @@ enum DatabaseStore {
         await MediaLibrary.shared.republishCachedLibrary()
     }
 
+    private static let coverFetchesAtOnce = 4
+
     private static func saveCovers(_ byURL: [URL: [String]]) async -> (planted: Bool, lost: [URL]) {
         await withTaskGroup(of: (URL, URL)?.self) { group in
             var waiting = byURL.makeIterator()
-            for _ in 0..<ArtworkLimits.coverFetchesAtOnce {
+            for _ in 0..<coverFetchesAtOnce {
                 guard let (remote, rows) = waiting.next() else { break }
                 group.addTask { await savedCover(remote, sampleKey: rows[0]) }
             }
@@ -601,7 +515,7 @@ enum DatabaseStore {
             while let result = await group.next() {
                 results += 1
                 if let (remote, file) = result { finished[remote] = file }
-                if results.isMultiple(of: ArtworkLimits.coverFetchesAtOnce) {
+                if results.isMultiple(of: coverFetchesAtOnce) {
                     if plantCachedArtwork(finished, lost: &lost) { planted = true }
                     finished = [:]
                 }
@@ -616,11 +530,8 @@ enum DatabaseStore {
 
     private static func savedCover(_ remote: URL, sampleKey: String) async -> (URL, URL)? {
         let sample = loadEntries()[sampleKey]?.item
-        let key = sample.flatMap(ArtworkStore.albumKey(for:)) ?? "singles"
-        guard let data = await ArtworkStore.fetchRemoteArtwork(from: remote),
-              !data.isEmpty,
-              let file = ArtworkStore.storeSlotArtwork(
-                data: data, key: key, disc: sample?.discNumber ?? 1) else {
+        let key = sample.flatMap(Covers.albumKey(for:)) ?? "singles"
+        guard let file = await Covers.keep(from: remote, album: key, disc: sample?.discNumber ?? 1, holding: true) else {
             return nil
         }
         return (remote, file)
@@ -656,13 +567,7 @@ enum DatabaseStore {
     nonisolated static func applyingScan(removed: [String], upserted: [String: StoredEntry],
                                          to fresh: [String: StoredEntry],
                                          fileExists: (String) -> Bool) -> [String: StoredEntry] {
-        var out = fresh
-        for path in removed where !fileExists(path) { out.removeValue(forKey: path) }
-        for (path, entry) in upserted {
-            let alive = path.hasPrefix("/") ? fileExists(path) : fresh[path] != nil
-            if alive { out[path] = entry }
-        }
-        return out
+        ScanDiff.applying(removed: removed, upserted: upserted, to: fresh, fileExists: fileExists)
     }
 
     static func commitScanResults(removed: [String], upserted: [String: StoredEntry]) async {
@@ -673,12 +578,8 @@ enum DatabaseStore {
         await Work.io.flush()
     }
 
-    static func deleteFromDatabase(itemIDs: Set<String>, cancellingDownloads: Bool = true) {
+    static func deleteFromDatabase(itemIDs: Set<String>) {
         guard !itemIDs.isEmpty else { return }
-        if cancellingDownloads {
-            OfflineDownloadManager.cancelDownloads(ids: itemIDs)
-            OfflineDownloadManager.forgetJobs(itemIDs)
-        }
         mutate { entries in
             entries = entries.filter { _, entry in !itemIDs.contains(entry.item.id) }
         }
@@ -689,7 +590,7 @@ enum DatabaseStore {
     }
 
     static func regenerateDatabase() {
-        ArtworkStore.wipeExtractedFiles()
+        Covers.dropFileCovers()
         mutate { entries in
             entries = rowsKeptByRegenerate(entries)
         }
@@ -698,7 +599,7 @@ enum DatabaseStore {
 
 extension MediaItem {
     var listsAsMusicVideo: Bool {
-        isMusicVideo || OfflineDownloadManager.downloadedMusicVideoIDs().contains(id)
+        isMusicVideo || AlbumDownloads.downloadedVideoIDs().contains(id)
     }
 }
 

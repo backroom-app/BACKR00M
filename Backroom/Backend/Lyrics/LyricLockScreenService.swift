@@ -10,7 +10,7 @@ final class LyricLockScreenService {
     private var activeIndex: Int?
     private var loadTask: Task<Void, Never>?
     private var clockCancellable: AnyCancellable?
-    private var noSyncedLyricsIDs: Set<String> = []
+    private var noSyncedLyricsIDs = CacheMisses(firstWait: .infinity, longestWait: .infinity)
     private var trackedItem: MediaItem?
     private var lastTime: TimeInterval = 0
     private var switchCancellable: AnyCancellable?
@@ -21,7 +21,7 @@ final class LyricLockScreenService {
         switchCancellable = ModSettings.shared.$lockScreenLyrics
             .dropFirst()
             .removeDuplicates()
-            .receive(on: DispatchQueue.main)
+            .receive(on: Work.main)
             .sink { [weak self, weak player] on in
                 guard let self, let player else { return }
                 if on, let track = player.currentTrack {
@@ -50,23 +50,13 @@ final class LyricLockScreenService {
             guard let self, self.trackID == track.id else { return }
             self.lyrics = synced
             if synced == nil {
-                if self.noSyncedLyricsIDs.count > 256 { self.noSyncedLyricsIDs.removeAll() }
-                self.noSyncedLyricsIDs.insert(track.id)
+                self.noSyncedLyricsIDs.missed(track.id, now: Date())
             } else {
-                self.noSyncedLyricsIDs.remove(track.id)
+                self.noSyncedLyricsIDs.found(track.id)
             }
             if let synced {
                 let duration = track.duration ?? player.duration
-                LyricVideoStore.shared.renderUnlessReady(track: track,
-                                                         lyrics: synced,
-                                                         duration: duration,
-                                                         motion: nil)
-                if let motion = AnimatedArtworkService.shared.motionAssetURL(for: track) {
-                    LyricVideoStore.shared.renderUnlessReady(track: track,
-                                                             lyrics: synced,
-                                                             duration: duration,
-                                                             motion: motion)
-                }
+                Covers.makeLyricVideo(for: track, lyrics: synced, duration: duration)
             }
             self.clockCancellable = player.clock.$time
                 .removeDuplicates { abs($0 - $1) < 0.15 }
@@ -74,15 +64,8 @@ final class LyricLockScreenService {
         }
     }
 
-    private var lastProviderNote = ""
-    func noteProvider(_ msg: String) {
-        guard msg != lastProviderNote else { return }
-        lastProviderNote = msg
-        ArtworkDiary.note("anim provider: " + msg)
-    }
-
     func isLyricsIntended(for track: MediaItem) -> Bool {
-        ModSettings.shared.lockScreenLyrics && track.id == trackID && !noSyncedLyricsIDs.contains(track.id)
+        ModSettings.shared.lockScreenLyrics && track.id == trackID && noSyncedLyricsIDs.mayTry(track.id, now: Date())
     }
 
     private func stopMonitoring() {
@@ -108,10 +91,7 @@ final class LyricLockScreenService {
         lastTime = time
         if jumpedBack, let item = trackedItem, item.id == trackID,
            let duration = item.duration, duration > 1 {
-            LyricVideoStore.shared.renderUnlessReady(track: item,
-                                                     lyrics: lyrics,
-                                                     duration: duration,
-                                                     motion: AnimatedArtworkService.shared.motionAssetURL(for: item))
+            Covers.makeLyricVideo(for: item, lyrics: lyrics, duration: duration)
         }
         let offset = trackID.map { LyricsService.timingOffset(for: $0) } ?? 0
         let newIndex = Self.activeLineIndex(in: lyrics, at: time + offset)

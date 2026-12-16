@@ -30,7 +30,7 @@ enum RangedDownload {
     }
 
     private static func fetch(_ url: URL, _ start: Int64, _ end: Int64) async throws -> (Data, Int64) {
-        let answer = await ArtworkDownload.answer(for: URLRequest(url: url, bytes: start...end), limit: Int(end - start + 1), onlyTooBigRefused: false)
+        let answer = await BoundedFetch.answer(for: URLRequest(url: url, bytes: start...end), limit: Int(end - start + 1), onlyTooBigRefused: false)
         try Task.checkCancellation()
         guard let status = answer.status else { throw Failure(description: "no HTTP response") }
         guard let data = answer.outcome.data else {
@@ -132,6 +132,7 @@ enum SongDownload {
 
     static func file(from url: URL, to dest: URL,
                      progress: (@Sendable (Double) -> Void)? = nil) async throws -> URL {
+        NetworkActivity.note(url, "Song downloads")
         if isGated(url) {
             return try await RangedDownload.download(from: url, to: dest, progress: progress)
         }

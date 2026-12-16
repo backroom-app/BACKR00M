@@ -1,0 +1,32 @@
+test: Tests/BackroomCoreTests/SessionArtistsTests.swift
+time: 2026-12-12T02:39:15Z
+head: dc88b1b2aff1e3249bde4b32b0a7b844ec86a68f
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-12 02:39:14.663
+Test Suite 'Selected tests' passed at 2026-12-12 02:39:14.668
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite SessionArtistsTests started.
+◇ Test artistsWithEqualTimeSortByName() started.
+◇ Test namesSortByPlayCountThenByName() started.
+◇ Test windowRunsFromStartToFiveMinutesAfterEnd() started.
+◇ Test playsOnTheWindowEdgesCountAndOutsideOnesDoNot() started.
+◇ Test nothingPlayedGivesNothing() started.
+◇ Test secondsAddUpPerArtistIgnoringCaseAndSortByTime() started.
+✔ Test namesSortByPlayCountThenByName() passed after 0.001 seconds.
+✔ Test windowRunsFromStartToFiveMinutesAfterEnd() passed after 0.001 seconds.
+✔ Test nothingPlayedGivesNothing() passed after 0.001 seconds.
+✔ Test secondsAddUpPerArtistIgnoringCaseAndSortByTime() passed after 0.001 seconds.
+✔ Test playsOnTheWindowEdgesCountAndOutsideOnesDoNot() passed after 0.001 seconds.
+✘ Test artistsWithEqualTimeSortByName() recorded an issue at SessionArtistsTests.swift:58:9: Expectation failed: (SessionArtists.artists(in: head, entries: plays).map(\.name) → ["Yes", "beyoncé", "Elvis", "Sade", "Drake", "Cher", "queen", "Muse", "ABBA", "Adele", "Toto", "Bach"]) == (sorted → ["ABBA", "Adele", "Bach", "beyoncé", "Cher", "Drake", "Elvis", "Muse", "queen", "Sade", "Toto", "Yes"])
+± inserted ["Yes", "Drake", "Cher", "queen", "Muse", "ABBA", "Adele", "Bach"], removed ["ABBA", "Adele", "Bach", "Cher", "Drake", "Muse", "queen", "Yes"]
+↳ artists with the same time are listed A to Z, ignoring case
+✘ Test artistsWithEqualTimeSortByName() recorded an issue at SessionArtistsTests.swift:59:9: Expectation failed: (SessionArtists.artists(in: head, entries: plays.reversed()).map(\.name) → ["Bach", "Drake", "Sade", "beyoncé", "Elvis", "Yes", "Adele", "Toto", "Muse", "Cher", "queen", "ABBA"]) == (sorted → ["ABBA", "Adele", "Bach", "beyoncé", "Cher", "Drake", "Elvis", "Muse", "queen", "Sade", "Toto", "Yes"])
+± inserted ["Sade", "beyoncé", "Yes", "Adele", "Toto", "Cher", "ABBA"], removed ["ABBA", "Adele", "beyoncé", "Cher", "Sade", "Toto", "Yes"]
+↳ the order does not depend on the order the plays were recorded
+✘ Test artistsWithEqualTimeSortByName() failed after 0.001 seconds with 2 issues.
+✘ Suite SessionArtistsTests failed after 0.002 seconds with 2 issues.
+✘ Test run with 6 tests in 1 suite failed after 0.002 seconds with 2 issues.

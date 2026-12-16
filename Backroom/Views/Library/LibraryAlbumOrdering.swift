@@ -1,26 +1,5 @@
 import SwiftUI
 
-extension AlbumOrder {
-    @MainActor
-    static func arrange(_ recent: [LocalAlbum], sort: AlbumSort, saved: [String]) -> [LocalAlbum] {
-        arrange(recent, choice: AlbumSortChoice(sort: sort), saved: saved)
-    }
-
-    @MainActor
-    static func arrange(_ recent: [LocalAlbum], choice: AlbumSortChoice, saved: [String]) -> [LocalAlbum] {
-        let plays = choice.sort == .mostListened ? PlayHistoryStore.shared.albumPlayCounts() : [:]
-        let colors = CoverColors.shared
-        return arrange(recent, sort: choice.sort, flipped: choice.flipped, saved: saved) { album in
-            AlbumSortKeys(id: album.id, title: album.title, artist: album.artistName,
-                          year: choice.sort == .year ? album.tracks.compactMap(\.year).max() : nil,
-                          collaborators: choice.sort == .artist ? ArtistCredits.names(album.artistName) : [],
-                          plays: plays.isEmpty ? 0 : Set(album.tracks.compactMap(ArtworkStore.albumKey(for:)))
-                              .reduce(0) { $0 + (plays[$1] ?? 0) },
-                          shade: choice.sort == .color ? colors.shade(for: album.artworkURL) : nil)
-        }
-    }
-}
-
 struct LibraryAlbumsTools: View {
     @Binding var choice: AlbumSortChoice
     @Binding var editing: Bool
@@ -38,7 +17,7 @@ struct LibraryAlbumsTools: View {
                     withAnimation(.smooth(duration: 0.45)) { choice = choice.tapped(option) }
                 } label: {
                     if option == choice.sort {
-                        Label(option.label, icon: choice.arrowSymbol)
+                        Label(option.label, menuIcon: choice.arrowSymbol)
                     } else {
                         Text(option.label)
                     }
@@ -50,14 +29,17 @@ struct LibraryAlbumsTools: View {
         .plainMenuTint()
         .opacity(editing ? 0.3 : 1)
         .disabled(editing)
-        TopBarButton(systemName: editing ? "checkmark" : "pencil", label: editing ? "Finish Editing" : "Edit") {
-            if editing {
+        if editing {
+            TopBarCheckmark(label: "Finish Editing") {
                 editing = false
-            } else {
+                TouchLog.log("library album edit ended")
+            }
+        } else {
+            TopBarButton(systemName: "pencil", label: "Edit") {
                 onBeginEditing()
                 editing = true
+                TouchLog.log("library album edit began")
             }
-            TouchLog.log("library album edit \(editing ? "began" : "ended")")
         }
     }
 }
@@ -311,20 +293,19 @@ final class DragEdgeScroller {
         onScroll?(moved)
     }
 
-    struct Probe: UIViewRepresentable {
+    struct Probe: TouchlessRepresentable {
         let scroller: DragEdgeScroller
 
         func makeUIView(context: Context) -> ProbeView {
             let view = ProbeView()
             view.scroller = scroller
-            view.isUserInteractionEnabled = false
             return view
         }
 
         func updateUIView(_ view: ProbeView, context: Context) { view.scroller = scroller }
     }
 
-    final class ProbeView: UIView {
+    final class ProbeView: TouchlessView {
         weak var scroller: DragEdgeScroller?
 
         override func didMoveToWindow() {
@@ -352,7 +333,6 @@ extension View {
             Button("Merge") {
                 if let dragged, let target {
                     state.apply(.merge(albumIDs: [target.id, dragged.id], title: target.title, artist: target.artistName))
-                    AlbumEdits.refresh()
                 }
                 pending.wrappedValue = nil
             }

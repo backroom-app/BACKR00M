@@ -1,0 +1,8 @@
+test: scripts/tests/lantern-one-path.test.sh
+time: 2026-12-15T15:32:55Z
+tree: 1f67413a0da59c08d749a10283ff153145f243b5
+exit: 1
+failure:
+FAIL not caught by its own check (never assigned to an existing name): an allowed answer kept on the line after guard Lantern.allows
+FAIL not caught by its own check (never assigned to an existing name): an allowed answer kept two lines after a guard Lantern.allows whose else spans lines
+FAIL not caught by its own check (never assigned to an existing name): an allowed answer kept by toggle() in a closure after guard Lantern.allows

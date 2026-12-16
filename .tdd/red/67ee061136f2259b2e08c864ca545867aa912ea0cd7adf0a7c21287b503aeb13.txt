@@ -1,0 +1,7 @@
+test: scripts/tests/find-friends-search.test.sh
+time: 2026-12-11T13:26:26Z
+head: 303baae8db3e0f10255480772f63e56ec6b5aac6
+exit: 1
+failure:
+FAIL Find Friends has no system search bar (.searchable): it should be the regular iOS one
+FAIL Find Friends still draws its own GlassSearchField

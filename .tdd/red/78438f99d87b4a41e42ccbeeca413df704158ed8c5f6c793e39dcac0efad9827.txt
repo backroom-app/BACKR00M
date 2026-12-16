@@ -1,0 +1,45 @@
+test: scripts/tests/hand-icons-even.test.sh
+time: 2026-12-11T04:29:45Z
+head: aa9c51157b22489dd9d88ac5501d7b0271aaa507
+exit: 1
+failure:
+     the wobble bends 0.208 per unit (at most 0.12): lumps show when drawn big
+FAIL HandDrawnA/list.bullet: gap 5.55 weight -2.14 lumps 2.84 bend 0.30 jitter 1.49
+     a line gets 4.9 thin (at least 7, or SF's own weight)
+     a line's weight changes by 2.8 within 7 units (at most 1.5)
+     the wobble bends 0.300 per unit (at most 0.12): lumps show when drawn big
+FAIL HandDrawnA/list.bullet.rectangle: gap 1.57 weight -1.99 lumps 3.48 bend 0.21 jitter 1.28
+     a line gets 5.0 thin (at least 7, or SF's own weight)
+     a line's weight changes by 3.5 within 7 units (at most 1.5)
+     the wobble bends 0.215 per unit (at most 0.12): lumps show when drawn big
+FAIL HandDrawnA/trash: gap -0.07 weight -1.88 lumps 2.72 bend 0.23 jitter 1.22
+     a line gets 5.1 thin (at least 7, or SF's own weight)
+     a line's weight changes by 2.7 within 7 units (at most 1.5)
+     the wobble bends 0.225 per unit (at most 0.12): lumps show when drawn big
+FAIL HandDrawnA/circle: gap 4.19 weight -1.83 lumps 3.53 bend 0.24 jitter 1.19
+     a line gets 5.2 thin (at least 7, or SF's own weight)
+     a line's weight changes by 3.5 within 7 units (at most 1.5)
+     the wobble bends 0.236 per unit (at most 0.12): lumps show when drawn big
+FAIL HandDrawnA/plus: gap 2.74 weight -0.25 lumps 2.27 bend 0.29 jitter 1.29
+     a line's weight changes by 2.3 within 7 units (at most 1.5)
+     the wobble bends 0.290 per unit (at most 0.12): lumps show when drawn big
+ok   HandDrawnA/ellipsis: gap inf weight inf lumps 0.00 bend 0.00 jitter 1.43
+FAIL HandDrawnA/magnifyingglass: gap 0.83 weight -0.84 lumps 3.33 bend 0.21 jitter 1.10
+     a line gets 6.2 thin (at least 7, or SF's own weight)
+     a line's weight changes by 3.3 within 7 units (at most 1.5)
+     the wobble bends 0.214 per unit (at most 0.12): lumps show when drawn big
+FAIL HandDrawnA/music.note.list: gap 3.42 weight -2.16 lumps 2.69 bend 0.26 jitter 1.15
+     a line gets 4.8 thin (at least 7, or SF's own weight)
+     a line's weight changes by 2.7 within 7 units (at most 1.5)
+     the wobble bends 0.262 per unit (at most 0.12): lumps show when drawn big
+FAIL HandDrawnA/chart.bar.xaxis: gap -1.88 weight -0.95 lumps 2.25 bend 0.20 jitter 1.31
+     neighboring strokes come 4.1 apart (at least 6, or SF's own gap)
+     a line gets 6.1 thin (at least 7, or SF's own weight)
+     a line's weight changes by 2.3 within 7 units (at most 1.5)
+     the wobble bends 0.203 per unit (at most 0.12): lumps show when drawn big
+FAIL HandDrawnA/person.2: gap -0.55 weight -2.10 lumps 2.76 bend 0.23 jitter 1.25
+     neighboring strokes come 5.5 apart (at least 6, or SF's own gap)
+     a line gets 4.9 thin (at least 7, or SF's own weight)
+     a line's weight changes by 2.8 within 7 units (at most 1.5)
+     the wobble bends 0.226 per unit (at most 0.12): lumps show when drawn big
+scripts/handdrawn/make-symbolsets.py could not draw the icons from scripts/handdrawn/outlines.json

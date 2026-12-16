@@ -1,0 +1,15 @@
+test: scripts/tests/np-glass-buttons.test.sh
+time: 2026-12-11T04:23:07Z
+head: aa9c51157b22489dd9d88ac5501d7b0271aaa507
+exit: 1
+failure:
+FAIL: the shared plain Now Playing glyph (playerGlyph in PressStyles.swift) is missing
+FAIL: the queue header star is a plain glyph (.playerGlyph(in:)), no glass behind it
+FAIL: the queue header star has glass behind it; Now Playing's star, ••• and comment button are plain glyphs
+FAIL: the queue header ••• is a plain glyph (.playerGlyph(in:)), no glass behind it
+FAIL: the queue header ••• has glass behind it; Now Playing's star, ••• and comment button are plain glyphs
+FAIL: Now Playing's star and ••• is a plain glyph (.playerGlyph(in:)), no glass behind it
+FAIL: Now Playing's star and ••• has glass behind it; Now Playing's star, ••• and comment button are plain glyphs
+FAIL: both Now Playing's star and ••• are plain glyphs (.playerGlyph(in: Circle()))
+FAIL: the comment button is a plain glyph (.playerGlyph(in:)), no glass behind it
+FAIL: the comment button has glass behind it; Now Playing's star, ••• and comment button are plain glyphs

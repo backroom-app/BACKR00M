@@ -1,0 +1,76 @@
+From 2e01500c57aa14e214174f195ac84d232ada897d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 14 Dec 2026 18:25:44 +0000
+Subject: [PATCH] WIP single song through downloadBatch: Core rule and test
+ (helper stopped at usage limit, not checked)
+
+---
+ Backroom/Core/Downloads/DownloadPlan.swift    |  9 +++++
+ .../SingleSongBatchTests.swift                | 35 +++++++++++++++++++
+ 2 files changed, 44 insertions(+)
+ create mode 100644 Tests/BackroomCoreTests/SingleSongBatchTests.swift
+
+diff --git a/Backroom/Core/Downloads/DownloadPlan.swift b/Backroom/Core/Downloads/DownloadPlan.swift
+index 4e7023f5..18c6ecb5 100644
+--- a/Backroom/Core/Downloads/DownloadPlan.swift
++++ b/Backroom/Core/Downloads/DownloadPlan.swift
+@@ -26,6 +26,15 @@ enum DownloadPlan {
+         isPreviewOnly(item) ? previewText : nil
+     }
+ 
++    static func loneRefusal(_ asked: [MediaItem], automatic: Bool) -> Notice? {
++        guard !automatic, asked.count == 1, let item = asked.first else { return nil }
++        return refusal(item)
++    }
++
++    static func tellsMissed(automatic: Bool, favorites: Bool) -> Bool {
++        !automatic && !favorites
++    }
++
+     static func resumeRoute(automatic: Bool?, favorites: Bool?) -> DownloadResume {
+         if automatic == true { return .drop }
+         return favorites == true ? .favoritesSong : .batch
+diff --git a/Tests/BackroomCoreTests/SingleSongBatchTests.swift b/Tests/BackroomCoreTests/SingleSongBatchTests.swift
+new file mode 100644
+index 00000000..31147d79
+--- /dev/null
++++ b/Tests/BackroomCoreTests/SingleSongBatchTests.swift
+@@ -0,0 +1,35 @@
++import Foundation
++import Testing
++@testable import BackroomCore
++
++struct SingleSongBatchTests {
++    private func catalog(_ id: String, host: String) -> MediaItem {
++        MediaItem(id: id, title: id, artistName: "A", albumTitle: "B", albumArtistName: nil, duration: 200,
++                  artworkURL: nil,
++                  source: .catalogTrack(provider: "itunes", trackID: id, streamURL: URL(string: "https://\(host)/x.m4v")!))
++    }
++
++    @Test func aLoneVideoSaysWhy() {
++        let video = catalog("video", host: "video-ssl.itunes.apple.com")
++        #expect(DownloadPlan.loneRefusal([video], automatic: false) == DownloadPlan.previewText, "one music video asked for alone says it is only Apple's 30-second preview")
++    }
++
++    @Test func aVideoInABatchStaysQuiet() {
++        let song = catalog("song", host: "audio-ssl.itunes.apple.com")
++        let video = catalog("video", host: "video-ssl.itunes.apple.com")
++        #expect(DownloadPlan.loneRefusal([song, video], automatic: false) == nil, "an album download skips its videos without a toast")
++        #expect(DownloadPlan.loneRefusal([video, video], automatic: false) == nil, "only one video alone says so")
++        #expect(DownloadPlan.loneRefusal([video], automatic: true) == nil, "a background download never toasts")
++        #expect(DownloadPlan.loneRefusal([song], automatic: false) == nil, "a song downloads")
++        #expect(DownloadPlan.loneRefusal([], automatic: false) == nil)
++    }
++
++    @Test func aUserDownloadSaysWhatWasMissed() {
++        #expect(DownloadPlan.tellsMissed(automatic: false, favorites: false), "a song or album the user downloads says why songs didn't download")
++    }
++
++    @Test func starringAndBackgroundStayQuiet() {
++        #expect(!DownloadPlan.tellsMissed(automatic: true, favorites: false), "a background download never toasts")
++        #expect(!DownloadPlan.tellsMissed(automatic: false, favorites: true), "starring a song asks for a favorite, not a download, so its Favorites copy failing makes no toast")
++    }
++}
+-- 
+2.43.0
+

@@ -163,7 +163,7 @@ mkdir -p $fresh/$shared
 for form in name-0x name-0x-upper neutral-0x neutral-0x-bare secret-b64 secret-b64url secret-hex secret-0x-hex secret-array secret-array-hex openssl-text rust-u8 rust-u8-decimal rust-u8-secret v2-binary v2-b64 v2-b64-named v2-hex v2-hex-upper v2-url v2-wrapped v2-array escaped escaped-secret escaped-py escaped-js spaced spaced-lines; do
   pair=(${=$(fresh_key)})
   if [[ ${#pair} -ne 2 || ! $pair[1] =~ '^[0-9a-f]{64}$' ]]; then
-    echo "lantern-key: the fresh-key forms were skipped (needs python cryptography or an openssl that makes Ed25519 keys)"; break
+    scripts/skip-step.sh "lantern-key: the fresh-key forms were skipped (needs python cryptography or an openssl that makes Ed25519 keys)" || fail=1; break
   fi
   file=$(python3 - $fresh $form $pair[1] $pair[2] <<'EOF'
 import base64, os, sys
@@ -222,7 +222,7 @@ EOF
 done
 
 if [[ -z $ssl ]] || ! python3 -c 'import cryptography' 2>/dev/null; then
-  echo "lantern-key: the key script dry run was skipped (needs an openssl that makes Ed25519 keys and python cryptography)"
+  scripts/skip-step.sh "lantern-key: the key script dry run was skipped (needs an openssl that makes Ed25519 keys and python cryptography)" || fail=1
 else
   repo=$tmpdir/repo
   mkdir -p $repo/scripts $repo/$support $repo/$shared $tmpdir/bin

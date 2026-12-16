@@ -1,5 +1,6 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
+. scripts/tests/lib/needs-swiftc.sh
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 app=$PWD/Backroom
 service=$app/Backend/Lyrics/LyricsService.swift
@@ -21,7 +22,7 @@ sed 's/^import Foundation$/import Foundation\
 import FoundationXML\
 #endif/' $app/Backend/Lyrics/TTMLParser.swift > $tmpdir/TTMLParser.swift
 out=$tmpdir/lyric-file-read-test
-if ! swiftc -swift-version 6 -o "$out" $app/Backend/Models/MusicModels.swift $app/Backend/Lyrics/LyricSidecar.swift \
+if ! swiftc -swift-version 6 -o "$out" $app/Core/Models/MusicModels.swift $app/Core/Lyrics/LyricSidecar.swift $app/Core/Lyrics/LRCParser.swift \
      $app/Backend/Lyrics/LyricFileRead.swift $tmpdir/TTMLParser.swift $rules \
      scripts/tests/lyric-file-read/main.swift >$tmpdir/build.log 2>&1; then
   print -r -- "FAIL the lyric file read test does not build:"; grep -m5 'error:' $tmpdir/build.log; exit 1

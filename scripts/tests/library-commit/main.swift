@@ -1,7 +1,10 @@
 import Foundation
 
-let writer = LibraryWriter(tags: { _ in }, merge: { _, _, _ in }, favorite: { _, _ in }, remember: { _ in },
-                           unmerge: { _ in }, removePlaylistItem: { _, _ in }, playlistArtwork: { _, _ in })
+let writer = LibraryWriter(tags: { _ in }, downloadTags: { _, _ in }, merge: { _, _, _ in }, favorite: { _, _ in }, remember: { _ in },
+                           unmerge: { _ in }, removePlaylistItem: { _, _ in }, playlistArtwork: { _, _ in },
+                           renamePlaylist: { _, _ in }, deletePlaylist: { _ in }, reorderPlaylist: { _, _ in },
+                           createPlaylist: { _, _ in }, addToPlaylist: { _, _ in }, moveBetweenPlaylists: { _, _, _ in },
+                           playlistHistory: { _ in false }, restoreRows: { _ in }, deleteRows: { _ in }, missingSongs: { [] }, override: { _ in nil }, reload: {}, moveFavorites: { _, _ in }, files: .unused)
 
 let songIDs = [
     "local./var/mobile/Containers/Data/Application/A/Documents/Q/01.mp3",
@@ -72,7 +75,7 @@ for run in 0..<400 {
     var log: [String] = []
     for _ in 0..<40 {
         let change: LibraryChange
-        switch Int.random(in: 0..<20) {
+        switch Int.random(in: 0..<21) {
         case 0..<5:
             last = randomList()
             change = .albums(last)
@@ -98,10 +101,13 @@ for run in 0..<400 {
         case 15..<18:
             change = .favorite(song(songIDs.randomElement()!, album: titles.randomElement()!), Bool.random())
             log.append("favorite")
+        case 18:
+            change = .favoriteToggled(song(songIDs.randomElement()!, album: titles.randomElement()!))
+            log.append("star tap")
         default:
             let picked = songIDs.shuffled().prefix(Int.random(in: 0...8))
             let ordered = picked.prefix(Int.random(in: 0...picked.count))
-            change = .favorites(Set(picked.map(FavoritesStore.stableKey)), kept: ordered.map { song($0, album: "Kept") })
+            change = .mirrored(.favorites(Set(picked.map(FavoritesStore.stableKey)), kept: ordered.map { song($0, album: "Kept") }))
             log.append("favorites")
         }
         now.apply(change)

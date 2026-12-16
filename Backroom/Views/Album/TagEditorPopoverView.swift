@@ -43,7 +43,7 @@ struct TagEditorPopoverView: View {
                 }
 
                 ListActionSection {
-                    HStack(spacing: 8) {
+                    HStack(spacing: Design.Space.m) {
                         PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
                             Label("Choose from Photos", icon: "photo.on.rectangle")
                         }
@@ -100,10 +100,9 @@ struct TagEditorPopoverView: View {
                 }
 
                 ListActionSection {
-                    Button("Reset to Embedded File Tags", role: .destructive) {
+                    DestructiveButton("Reset to Embedded File Tags") {
                         resetOverrides()
                     }
-                    .buttonStyle(.glassPill)
                 }
             }
             .listBoxGap()
@@ -118,7 +117,6 @@ struct TagEditorPopoverView: View {
                     Button("Save") {
                         saveOverrides()
                     }
-                    .fontWeight(.semibold)
                 }
             }
             .onAppear {
@@ -136,7 +134,7 @@ struct TagEditorPopoverView: View {
         // Explicit popover size in BOTH dimensions: width-only sizing is
         // what collapsed the popover into the clipped box. The Form scrolls
         // if content ever exceeds the height.
-        .frame(idealWidth: 380, idealHeight: 560)
+        .frame(idealWidth: Design.Album.tagEditorWidth, idealHeight: Design.Album.tagEditorHeight)
         .preferredColorScheme(.dark)
     }
 
@@ -156,19 +154,19 @@ struct TagEditorPopoverView: View {
             title = item.title
             artistName = item.artistName
             albumTitle = item.albumTitle ?? ""
-            albumArtistName = item.albumArtistName ?? item.artistName
+            albumArtistName = item.coverArtist
             trackNumberText = item.trackNumber.map(String.init) ?? ""
             discNumberText = item.discNumber.map(String.init) ?? ""
             genre = item.genre ?? ""
             yearText = item.year.map(String.init) ?? ""
-            customArtworkPath = DatabaseStore.tagOverride(for: item)?.customArtworkPath
+            customArtworkPath = LibraryState.shared.override(for: item)?.customArtworkPath
         case .album(let album):
             albumTitle = album.title
             albumArtistName = album.artistName
             genre = album.tracks.compactMap(\.genre).first ?? ""
             yearText = album.tracks.compactMap(\.year).first.map(String.init) ?? ""
             if let first = album.tracks.first {
-                customArtworkPath = DatabaseStore.tagOverride(for: first)?.customArtworkPath
+                customArtworkPath = LibraryState.shared.override(for: first)?.customArtworkPath
             }
         }
     }
@@ -205,14 +203,13 @@ struct TagEditorPopoverView: View {
             )
             LibraryState.shared.apply(.tags([item.id: ov]))
         case .album(let album):
-            let current = DatabaseStore.loadTagOverrides()
             var updates: [String: DatabaseStore.TagOverride?] = [:]
             let cleanAlbum = albumTitle.trimmingCharacters(in: .whitespacesAndNewlines)
             let cleanAlbumArtist = albumArtistName.trimmingCharacters(in: .whitespacesAndNewlines)
             let cleanGenre = genre.trimmingCharacters(in: .whitespacesAndNewlines)
             let parsedYear = Int(yearText)
             for track in album.tracks {
-                var ov = current[DatabaseStore.overrideKey(for: track)] ?? DatabaseStore.TagOverride()
+                var ov = LibraryState.shared.override(for: track) ?? DatabaseStore.TagOverride()
                 if !cleanAlbum.isEmpty { ov.albumTitle = cleanAlbum }
                 if !cleanAlbumArtist.isEmpty { ov.albumArtistName = cleanAlbumArtist }
                 if !cleanGenre.isEmpty { ov.genre = cleanGenre }
@@ -222,11 +219,7 @@ struct TagEditorPopoverView: View {
             }
             LibraryState.shared.apply(.tags(updates))
         }
-        Task {
-            await LibraryWriter.settled()
-            await MediaLibrary.shared.refresh()
-            dismiss()
-        }
+        dismiss()
     }
 
     private func resetOverrides() {
@@ -234,10 +227,6 @@ struct TagEditorPopoverView: View {
         case .track(let item):
             let cleared: [String: DatabaseStore.TagOverride?] = [item.id: nil]
             LibraryState.shared.apply(.tags(cleared))
-            Task {
-                await LibraryWriter.settled()
-                await MediaLibrary.shared.refreshAfterTagEdit()
-            }
         case .album(let album):
             AlbumEdits.resetTags(of: album)
         }

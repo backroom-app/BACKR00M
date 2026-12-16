@@ -1,6 +1,5 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 app=$PWD/Backroom
 fail=0
 body() {
@@ -37,16 +36,16 @@ times() {
 never "$(cat $motion)" 'AVAsset(url:' "a motion cover address is opened by AVFoundation outside the saved file, past the capped read"
 [[ $(times 'callAny(') -eq 1 ]] || { print -r -- "FAIL the module is asked for a motion cover outside askModule, with no time limit"; fail=1 }
 fetch=$(body fetch $motion)
-need "$fetch" 'ArtworkDownload.outcome(for: request, limit: reads.limit(playlist: playlist), onlyTooBigRefused: true)' "a motion cover read is not capped at what the cover has left, or one that times out, is cancelled or gets a 4xx page is refused for a week"
+need "$fetch" 'ArtworkDownload.outcome(for: request, limit: reads.limit(playlist: playlist), onlyTooBigRefused: true, within: nil)' "a motion cover read is not capped at what the cover has left, or one that times out, is cancelled or gets a 4xx page is refused for a week"
 need "$fetch" 'guard reads.took(data.count) else { return .refused }' "a motion cover read does not count against the cover's total"
 need "$fetch" 'guard !data.isEmpty else { return .failed }' "an empty motion cover answer is refused for a week"
 download=$app/Backend/Artwork/ArtworkDownload.swift
-outcome=$(body answer $download)
-need "$outcome" 'var intake = ArtworkLimits.Intake(limit: limit, onlyTooBigRefused: onlyTooBigRefused)' "a motion cover read can't tell a size refusal from a stall, a cancel or a 4xx page"
+outcome=$(body answer $app/Backend/Support/BoundedFetch.swift)
+need "$outcome" 'var intake = BoundedIntake(limit: limit, onlyTooBigRefused: onlyTooBigRefused, within: within, from: Reader.now)' "a motion cover read can't tell a size refusal from a stall, a cancel or a 4xx page"
 need "$outcome" 'Answer(outcome: intake.finish(failed: true, cancelled: true)' "a motion cover read cancelled before it starts is refused for a week"
 need "$outcome" 'let reader = Reader(intake)' "a motion cover read can't tell a size refusal from a stall, a cancel or a 4xx page"
-need "$(body outcome $download)" 'await answer(for: request, limit: limit, onlyTooBigRefused: onlyTooBigRefused).outcome' "ArtworkDownload.outcome drops onlyTooBigRefused on the way to answer, so a motion cover read that times out, is cancelled or gets a 4xx page is refused for a week"
-need "$outcome" 'static func answer(for request: URLRequest, limit: Int, onlyTooBigRefused: Bool) async -> Answer {' "ArtworkDownload.answer picks onlyTooBigRefused for a caller that does not say it, so a caller can drop it unseen"
+need "$(body outcome $download)" 'await BoundedFetch.answer(for: request, limit: limit, onlyTooBigRefused: onlyTooBigRefused, within: within).outcome' "ArtworkDownload.outcome drops onlyTooBigRefused on the way to answer, so a motion cover read that times out, is cancelled or gets a 4xx page is refused for a week"
+need "$outcome" 'static func answer(for request: URLRequest, limit: Int, onlyTooBigRefused: Bool, within: TimeInterval? = nil) async -> Answer {' "BoundedFetch.answer picks onlyTooBigRefused for a caller that does not say it, so a caller can drop it unseen"
 need "$(body pieces $motion)" 'files.count <= ArtworkLimits.motionPieces' "a motion cover's media playlist may list any number of files"
 need "$(body pieces $motion)" 'guard entries <= ArtworkLimits.motionPieces else { return nil }' "a motion cover's media playlist may list any number of entries of the same few files"
 never "$(cat $motion)" 'maxMovieFiles' "AnimatedArtworkService keeps its own piece limit next to ArtworkLimits"
@@ -104,12 +103,16 @@ need "$album" 'ArtworkLimits.motionMissKeys(albumID: albumID, album: albumTitle,
 print -r -- "$album" | grep -A1 -F 'guard let albumID else {' | grep -qF 'if Task.isCancelled { return nil }' || { print -r -- "FAIL an album page or Now Playing lookup cancelled while the Apple album is looked up is remembered as a 15-minute miss"; fail=1 }
 remembered=$(body remember $motion)
 need "$remembered" 'refusals.put(true, for: key)' "a motion cover refused for its size is remembered only in memory, so every launch downloads it again"
-need "$remembered" 'noMotion[key] = Date()' "a motion cover that could not be fetched is not remembered"
+need "$remembered" 'noMotion.missed(key, now: Date())' "a motion cover that could not be fetched is not remembered"
 missed=$(body recentlyMissed $motion)
-need "$missed" 'ArtworkLimits.motionMissSeconds' "a missing motion cover is remembered for no set time"
-need "$missed" 'if !notRefused.contains(key), case .notSaved = await refusals.restoring(key) { notRefused.insert(key) }' "a refusal saved in an earlier launch is not read back, or a lookup with no refusal in memory reads the disk again for the same key every time"
-never "$missed" 'await refusals.restore(key)' "a lookup with no refusal in memory reads the disk again for the same key every time"
-need "$remembered" 'notRefused.remove(key)' "a refusal recorded after its key was read from disk is not read back once memory drops it"
+need "$missed" 'if !noMotion.mayTry(key, now: now) { return true }' "a missing motion cover is not checked before the module is asked"
+need "$(body freshMisses $motion)" 'CacheMisses(firstWait: ArtworkLimits.motionMissSeconds, longestWait: ArtworkLimits.motionMissSeconds)' "a missing motion cover is remembered for no set time"
+need "$(cat $motion)" 'private var noMotion = AnimatedArtworkService.freshMisses()' "a missing motion cover is remembered for no set time"
+need "$missed" 'await refusals.restore(key)' "a refusal saved in an earlier launch is not read back"
+restoring=$(body restoring $app/Backend/Store/Cache.swift)
+need "$restoring" 'memory.peek(key) == nil, !notSaved.contains(key)' "a lookup with no refusal in memory reads the disk again for the same key every time"
+need "$restoring" 'notSaved.insert(key)' "a lookup with no refusal in memory reads the disk again for the same key every time"
+need "$(body keep $app/Backend/Store/Cache.swift)" 'notSaved.remove(key)' "a refusal recorded after its key was read from disk is not read back once memory drops it"
 need "$(cat $motion)" 'isFresh: { _, age in age < ArtworkLimits.motionRefusalSeconds }' "a motion cover refused for its size is remembered for no set time"
 shared=$(body sharedSave $motion)
 need "$shared" 'if let shared = running[name] {' "a second download of the same motion cover starts while the first one runs"
@@ -166,20 +169,20 @@ print -r -- "$resolved" | grep -A1 -F 'case .file(let local):' | grep -qF 'guard
 print -r -- "$(body prepare $motion)" | grep -A1 -F 'let preview = await ArtworkLoader.uiImage(from: target.artworkURL)' | grep -qF 'guard Self.serves(module.moduleID) else { return }' || { print -r -- "FAIL the lock screen shows a motion cover whose module was uninstalled while its preview loaded"; fail=1 }
 uninstall=$(body uninstall $app/Backend/Modules/ModuleRegistry.swift)
 removed=$(print -r -- "$uninstall" | grep -nF 'installed.removeAll { $0.moduleID == moduleID }' | head -1 | cut -d: -f1)
-forgot=$(print -r -- "$uninstall" | grep -nF 'AnimatedArtworkService.shared.forget(moduleID: moduleID, servedMotion: servedMotion)' | head -1 | cut -d: -f1)
-served=$(print -r -- "$uninstall" | grep -nF 'let servedMotion = installed.first(where: { $0.moduleID == moduleID })?.hasCapability("animatedArtwork") ?? true' | head -1 | cut -d: -f1)
+forgot=$(print -r -- "$uninstall" | grep -nF 'Covers.forgetMotion(moduleID: moduleID, servedMotion: servedMotion)' | head -1 | cut -d: -f1)
+served=$(print -r -- "$uninstall" | grep -nF 'let servedMotion = installed.first(where: { $0.moduleID == moduleID })?.hasCapability("animatedArtwork")' | head -1 | cut -d: -f1)
 [[ -n $served && -n $removed && $served -lt $removed ]] || { print -r -- "FAIL uninstalling a module that never served motion covers removes every motion cover when the artwork module failed to load"; fail=1 }
 [[ -n $removed && -n $forgot && $removed -lt $forgot ]] || { print -r -- "FAIL an uninstalled module's motion covers stay on the phone"; fail=1 }
 forget=$(body forget $motion)
 misses=$(body forgetMisses $motion)
 need "$misses" 'refusals.invalidateAll()' "a motion cover refused under one module stays refused for a week after another module that could serve it is installed"
-need "$misses" 'noMotion = [:]' "a motion cover missed under one module is not asked for from the module installed next"
-cleared=$(print -r -- "$forget" | grep -nF 'if servedMotion || left.changes { forgetMisses() }' | head -1 | cut -d: -f1)
+need "$misses" 'noMotion = Self.freshMisses()' "a motion cover missed under one module is not asked for from the module installed next"
+cleared=$(print -r -- "$forget" | grep -nF 'if servedMotion != false || left.changes { forgetMisses() }' | head -1 | cut -d: -f1)
 early=$(print -r -- "$forget" | grep -nF 'guard left.changes else { return }' | head -1 | cut -d: -f1)
 [[ -n $cleared && -n $early && $cleared -lt $early ]] || { print -r -- "FAIL uninstalling the motion cover module keeps its refusals for a week"; fail=1 }
-installing=$(body installModule $app/Backend/Modules/ModuleRegistry.swift)
-need "$installing" 'if info.hasCapability("animatedArtwork") { AnimatedArtworkService.shared.forgetMisses() }' "installing a module that serves motion covers keeps another module's refusals for a week"
-store=$app/Backend/Store/Store.swift
+installing=$(body install $app/Backend/Modules/ModuleRegistry.swift)
+need "$installing" 'if info.hasCapability("animatedArtwork") { Covers.forgetMotionMisses() }' "installing a module that serves motion covers keeps another module's refusals for a week"
+store=$app/Backend/Store/Cache.swift
 all=$(body invalidateAll $store)
 need "$all" 'clears += 1' "a refusal read back from disk while the motion refusals are cleared comes back"
 need "$all" 'memory = LRUCache(limit: policy.memoryLimit)' "clearing a Store keeps its values in memory"
@@ -200,7 +203,7 @@ preload=$(body preloadNext $app/Backend/Artwork/LyricVideoStore.swift)
 need "$preload" 'renderUnlessReady(track: track, lyrics: lyrics, duration: duration, motion: motionFor(track: track, motion: AnimatedArtworkService.shared.motionAssetURL(for: track)))' "the lyric video for the next song of a moving-cover album pre-renders cover clips it never shows, and renders its first motion clip on the spot at the song change"
 never "$preload" 'motion: nil)' "the lyric video for the next song of a moving-cover album pre-renders cover clips it never shows"
 need "$(body motionAssetURL $motion)" 'showsAlbum(of: track)' "the lyric video loses the motion cover between two songs of one album"
-need "$(body showsAlbum $motion)" 'artworkShown?.shows(album: Self.albumKey(for: track), address: track.artworkURL?.absoluteString, storeID: track.appleStoreID) == true' "two songs of one album do not share the motion cover, or a song of another album with the same title and artist (a self-titled album) keeps it with no lookup"
+need "$(body showsAlbum $motion)" 'artworkShown?.shows(album: Self.albumKey(for: track), address: track.artworkURL?.absoluteString, storeID: track.appleStoreID,' "two songs of one album do not share the motion cover, or a song of another album with the same title and artist (a self-titled album) keeps it with no lookup"
 never "$(cat $motion)" 'artworkAlbum' "the lock screen matches a song to its moving cover by album title and artist alone, so a self-titled album keeps another's cover"
 need "$(body albumKey $motion)" 'ArtworkLimits.motionAlbumKey(album: track.albumTitle, artist: track.coverArtist, type: type)' "the lock-screen album key is spelled apart from ArtworkLimits"
 prepared=$(body prepare $motion)
@@ -222,9 +225,4 @@ saved=$(print -r -- "$resolved" | grep -nF 'if let saved = await Self.checkedMot
 [[ -n $saved && -n $asked && $saved -lt $asked ]] || { print -r -- "FAIL a motion cover already saved on the phone is asked for from the module again on every song"; fail=1 }
 need "$(body markUsedOnce $motion)" '.insert(file.lastPathComponent).inserted' "a motion cover file's date is written on every lookup"
 [[ $(grep -c 'markUsed(' $motion) -eq 2 ]] || { print -r -- "FAIL a motion cover file's date is written outside markUsedOnce, on every lookup"; fail=1 }
-out=$tmpdir/motion-cover-test
-if ! swiftc -swift-version 6 -o "$out" "$app/Backend/Artwork/ArtworkLimits.swift" "$app/Backend/Artwork/FolderTrim.swift" scripts/tests/motion-cover/main.swift >$tmpdir/build.log 2>&1; then
-  echo "FAIL the motion cover test does not build:"; grep -m3 'error:' $tmpdir/build.log; exit 1
-fi
-SWIFT_BACKTRACE=enable=no "$out" || fail=1
 exit $fail

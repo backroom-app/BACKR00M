@@ -1,0 +1,38 @@
+test: Tests/BackroomCoreTests/PlainReasonTests.swift
+time: 2026-12-12T16:02:45Z
+tree: 75b81fda430cf320cda74a2da6d3d1caf1c49c40
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-12 16:02:44.623
+Test Suite 'Selected tests' passed at 2026-12-12 16:02:44.625
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite PlainReasonTests started.
+◇ Test anUnknownNetworkStateIsNotTakenForOffline() started.
+◇ Test aCancelledRequestGivesNoNotice() started.
+◇ Test aFailureSaysWhatToShowAndWhetherToWaitForTheNetwork() started.
+◇ Test onlyWordsMeantForTheListenerAreShown() started.
+◇ Test eachErrorCodeGetsItsOwnWords() started.
+◇ Test offlineSaysSo() started.
+◇ Test eachOfflineErrorSaysOffline() started.
+◇ Test aSourceFailureNamesTheSourceAndWhy() started.
+✔ Test eachErrorCodeGetsItsOwnWords() passed after 0.001 seconds.
+✔ Test aCancelledRequestGivesNoNotice() passed after 0.001 seconds.
+✔ Test offlineSaysSo() passed after 0.001 seconds.
+✔ Test eachOfflineErrorSaysOffline() passed after 0.001 seconds.
+✔ Test aSourceFailureNamesTheSourceAndWhy() passed after 0.001 seconds.
+✔ Test onlyWordsMeantForTheListenerAreShown() passed after 0.001 seconds.
+✔ Test anUnknownNetworkStateIsNotTakenForOffline() passed after 0.001 seconds.
+✘ Test aFailureSaysWhatToShowAndWhetherToWaitForTheNetwork() recorded an issue at PlainReasonTests.swift:28:9: Expectation failed: (PlainReason.report(URLError(.notConnectedToInternet), provider: "YouTube Music", online: true) → nil) == (PlayFailureReport(notice: "You're offline.", waitsForNetwork: true) → PlayFailureReport(notice: You're offline., waitsForNetwork: true))
+↳ an offline error waits for the network
+✘ Test aFailureSaysWhatToShowAndWhetherToWaitForTheNetwork() recorded an issue at PlainReasonTests.swift:30:9: Expectation failed: (PlainReason.report(URLError(.timedOut), provider: "YouTube Music", online: false) → nil) == (PlayFailureReport(notice: "You're offline.", waitsForNetwork: true) → PlayFailureReport(notice: You're offline., waitsForNetwork: true))
+↳ a phone known to be offline waits too
+✘ Test aFailureSaysWhatToShowAndWhetherToWaitForTheNetwork() recorded an issue at PlainReasonTests.swift:32:9: Expectation failed: (PlainReason.report(URLError(.timedOut), provider: "YouTube Music", online: true) → nil) == (PlayFailureReport(notice: "YouTube Music isn't working right now. It took too long to answer.", waitsForNetwork: false) → PlayFailureReport(notice: YouTube Music isn't working right now. It took too long to answer., waitsForNetwork: false))
+↳ a source that fails while online shows why and waits for nothing
+✘ Test aFailureSaysWhatToShowAndWhetherToWaitForTheNetwork() recorded an issue at PlainReasonTests.swift:35:9: Expectation failed: (PlainReason.report(URLError(.timedOut), provider: nil, online: nil) → nil) == (PlayFailureReport(notice: "It took too long to answer.", waitsForNetwork: false) → PlayFailureReport(notice: It took too long to answer., waitsForNetwork: false))
+↳ an unknown network state is not taken for offline
+✘ Test aFailureSaysWhatToShowAndWhetherToWaitForTheNetwork() failed after 0.001 seconds with 4 issues.
+✘ Suite PlainReasonTests failed after 0.002 seconds with 4 issues.
+✘ Test run with 8 tests in 1 suite failed after 0.002 seconds with 4 issues.

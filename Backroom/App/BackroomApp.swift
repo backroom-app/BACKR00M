@@ -3,6 +3,7 @@ import SwiftUI
 
 @main
 struct BackroomApp: App {
+    @UIApplicationDelegateAdaptor(BackroomAppDelegate.self) private var appDelegate
     @State private var showOnboarding = FirstLaunchView.shouldShow
     @State private var tourAfterFirstLaunch = OnboardingView.shouldShow
     // Checked before ContentView exists, so no store has loaded a changed file yet.
@@ -11,6 +12,13 @@ struct BackroomApp: App {
     init() {
         LaunchProbe.mark("app init")
         TouchLog.begin()
+        HandIcons.drawBackArrow()
+        #if DEBUG
+        FreezeLog.listenForHangReports()
+        ScreenPictures.start()
+        PrivateSymbol.logPresence()
+        ScreenLaunch.start()
+        #endif
         LibraryMirrors.start()
         // Animated covers ask the catalog only through an added web module (Web Catalog's ampGet).
         #if DEBUG
@@ -21,10 +29,8 @@ struct BackroomApp: App {
         #endif
         AppTips.configure()
         Lantern.start()
-        // Headless bake benchmark (see BakeSelfTest): runs on launch when
-        // the flag file is on the device. No playback, no user needed.
-        Work.later(.utility) { await BakeSelfTest.runIfFlagged() }
-        Work.later(.utility) { await AnimatedArtworkService.sweepMotionFiles() }
+        Work.later(.utility) { await Covers.runBakeSelfTestIfFlagged() }
+        Work.later(.utility) { await Covers.sweepMotionFiles() }
         Work.later(.utility) { _ = AlbumFactsStore.all() }
         // Artwork disk cache: AsyncImage (playlist mosaics, grids, rows)
         // re-downloaded every cold start because ArtworkView.fileCache is
@@ -131,13 +137,18 @@ struct BackroomApp: App {
             Task { @MainActor in
                 let backend = MusicBackend.shared
                 backend.search.search(query)
-                var track: MediaItem?
-                for _ in 0..<300 {
-                    try? await Task.sleep(nanoseconds: 100_000_000)
-                    if case .song(let t) = backend.search.rows.first(where: {
-                        if case .song = $0 { return true } else { return false }
-                    }) { track = t; break }
+                let firstSong = Task { @MainActor () -> MediaItem? in
+                    let songs = backend.search.$rows.compactMap { rows in
+                        rows.lazy.compactMap { row -> MediaItem? in
+                            if case .song(let t) = row { return t }
+                            return nil
+                        }.first
+                    }
+                    for await song in songs.values { return song }
+                    return nil
                 }
+                let track = await Work.value(of: firstSong, within: .seconds(30)) ?? nil
+                firstSong.cancel()
                 guard let track else {
                     FileHandle.standardError.write(Data("[VITRINE-PLAY] no song row for '\(query)'\n".utf8))
                     return
@@ -175,14 +186,11 @@ struct BackroomApp: App {
         WindowGroup {
             app.modifier(TestRunScreen())
                 .background(LastTouch.Probe())
-                #if DEBUG
-                .modifier(SocialLinkSheet())
-                #endif
                 .onOpenURL { url in
                     #if DEBUG
                     if SocialLinkOpener.shared.open(url) { return }
                     #endif
-                    guard url.scheme == "backroom" else { return }
+                    guard CreateService.isCallback(url) else { return }
                     AppRouter.shared.tab = .create
                     CreateService.shared.handleCallback(url)
                 }
@@ -213,11 +221,13 @@ struct BackroomApp: App {
                     .preferredColorScheme(.dark)
                     .emptiedFolderAlert()
                     .duplicateOffer()
+                    .moduleServersAsk()
                     .fullScreenCover(isPresented: $showOnboarding, onDismiss: {
                         guard tourAfterFirstLaunch else { return }
                         TourController.shared.start()
                     }) {
                         FirstLaunchView { showOnboarding = false }
+                            .coversBars()
                     }
                     .task {
                         guard !AppDataRegistry.hasManifest else { return }
@@ -350,12 +360,17 @@ enum LaunchProbe {
     }()
     nonisolated(unsafe) private static var seen = Set<String>()
     private static let watchdog: Void = {
-        guard let raw = ProcessInfo.processInfo.environment["AMR_STALLS"] else { return }
         // AMR_STALLS=25 reports blocks over 25ms; "1" (or any value under 10) keeps 120ms.
-        let limit = (Double(raw).flatMap { $0 >= 10 ? $0 : nil } ?? 120) / 1000
+        let console = ProcessInfo.processInfo.environment["AMR_STALLS"].map { raw in
+            (Double(raw).flatMap { $0 >= 10 ? $0 : nil } ?? 120) / 1000
+        }
+        let limit = min(console ?? FreezeLog.limit, FreezeLog.limit)
         HangStack.install()
-        Work.watchMainThread(limit: limit, interval: limit < 0.05 ? 0.005 : 0.05, onHang: HangStack.dump) { lagMs in
-            NSLog("[AMR][stall] main blocked %dms at +%dms", lagMs, sinceStart())
+        Work.watchMainThread(limit: limit, interval: limit < 0.05 ? 0.005 : 0.05, hangAfter: FreezeLog.limit, onHang: { FreezeLog.frozen() }) { lagMs in
+            if let console, Double(lagMs) > console * 1000 {
+                debugLog("[AMR][stall] main blocked %dms at +%dms", lagMs, sinceStart())
+            }
+            FreezeLog.thawed(after: lagMs)
         }
     }()
     private static func sinceStart() -> Int { Int((Date().timeIntervalSince1970 - processStart) * 1000) }
@@ -364,7 +379,7 @@ enum LaunchProbe {
         _ = watchdog
         guard !seen.contains(milestone) else { return }
         seen.insert(milestone)
-        NSLog("[AMR][launch] %@ at +%dms", milestone, sinceStart())
+        debugLog("[AMR][launch] %@ at +%dms", milestone, sinceStart())
     }
     #else
     @inline(__always) static func mark(_ milestone: String) {}
@@ -376,7 +391,7 @@ enum LaunchProbe {
 @inline(__always) func amrTimingLog(_ line: @autoclosure () -> String) {
     #if DEBUG
     let text = line()
-    NSLog("[AMR][timing] %@", text)
+    debugLog("[AMR][timing] %@", text)
     TouchLog.log("timing \(text)")
     #endif
 }
@@ -384,17 +399,29 @@ enum LaunchProbe {
 #if DEBUG
 enum HangStack {
     nonisolated(unsafe) private static var main: pthread_t?
+    nonisolated(unsafe) private static let frames = UnsafeMutablePointer<UnsafeMutableRawPointer?>.allocate(capacity: 128)
+    nonisolated(unsafe) private static var taken: Int32 = 0
+    private static let landed = Work.Latch()
 
     static func install() {
         main = pthread_self()
+        _ = frames
+        _ = landed
         signal(SIGUSR1) { _ in
-            NSLog("[AMR][hang-stack]\n%@", Thread.callStackSymbols.prefix(80).joined(separator: "\n"))
+            HangStack.taken = backtrace(HangStack.frames, 128)
+            HangStack.landed.signal()
         }
     }
 
-    static func dump() {
-        guard let main else { return }
+    static func capture() -> [String] {
+        guard let main else { return [] }
+        while landed.take() {}
         pthread_kill(main, SIGUSR1)
+        guard landed.wait(seconds: 1) else { return [] }
+        let count = taken
+        guard count > 0, let symbols = backtrace_symbols(frames, count) else { return [] }
+        defer { free(symbols) }
+        return (0..<Int(count)).compactMap { symbols[$0].map { String(cString: $0) } }
     }
 }
 #endif

@@ -1,0 +1,8 @@
+test: scripts/tests/history-only-song.test.sh
+time: 2026-12-11T04:40:53Z
+head: 3f57f63d59bc40e8702ff6a3cc23558a13afe4f7
+exit: 1
+failure:
+FAIL a song whose file is gone can play the same song from another release
+FAIL Stats links a played song to a library album by its album name alone, so a song with no file shows as a library album
+FAIL Stats offers Go to Album for a song whose file is gone

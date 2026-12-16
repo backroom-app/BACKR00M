@@ -72,8 +72,11 @@ grep -q 'TestClock.wall' $tmpdir/device/Lantern+Device.swift && grep -q 'TestClo
   ! grep -q 'bootID(kernel:' $tmpdir/device/Lantern+Device.swift ||
   { echo "FAIL the device test could not give Lantern+Device.swift its own boot id (the kernel's, and none off Darwin)"; fail=1 }
 lanterns=($app/Backend/Support/Lantern+*.swift)
+shopScreen=$app/Backend/Support/Lantern+Shop.swift
 devices=($tmpdir/device/Lantern.swift $tmpdir/device/Lantern+Store.swift $tmpdir/device/Lantern+Device.swift
-         ${${lanterns:#$store}:#$phone} $PWD/scripts/tests/lantern/device/*.swift)
+         ${${${lanterns:#$store}:#$phone}:#$shopScreen} $app/Core/Support/LanternOffer.swift
+         $app/Core/Shared/Notice.swift $app/Core/Shared/ErrorNotice.swift $app/Core/Shared/Cancellation.swift
+         $PWD/scripts/tests/lantern/device/*.swift)
 
 steps() {
   local state=$1; shift
@@ -136,6 +139,11 @@ each_device_steps() {
   steps owner refused-other refused-owner
   steps taken refused-taken
   steps unchecked unchecked-first unchecked-again
+  steps zero zero-boot-id
+  steps onesided one-sided-boot-id
+  steps backoff restart-paid offline-backoff
+  steps gap clock-in-gap
+  steps savedid restart-paid saved-id-launch
 }
 
 print -r -- 'import CryptoKit' > $tmpdir/probe.swift
@@ -167,7 +175,7 @@ let package = Package(
 )
 EOF
   if ! swift package --package-path $pkg --scratch-path $tmpdir/build resolve >$tmpdir/resolve.log 2>&1; then
-    echo "lantern: skipped, no CryptoKit (swift-crypto could not be fetched)"
+    scripts/skip-step.sh "lantern: skipped, no CryptoKit (swift-crypto could not be fetched)" || fail=1
   elif swift build --package-path $pkg --scratch-path $tmpdir/build >$tmpdir/build.log 2>&1; then
     $tmpdir/build/debug/LanternCheck "$shared" || fail=1
     dev=$tmpdir/build/debug/LanternDevice

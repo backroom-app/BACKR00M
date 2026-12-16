@@ -1,0 +1,6 @@
+test: scripts/tests/core-package.test.sh
+time: 2026-12-11T21:03:25Z
+head: a0f34cb66cfce9f2655f48fe1d2878027468f2a0
+exit: 1
+failure:
+core-package passed with a failing Core test

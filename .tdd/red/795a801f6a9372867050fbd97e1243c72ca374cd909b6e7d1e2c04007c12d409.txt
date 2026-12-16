@@ -1,0 +1,11 @@
+test: scripts/tests/trail-private-place.test.sh
+time: 2026-12-16T08:42:07Z
+tree: 89210eba013b129e973e1723c91a28c471d47414
+exit: 1
+failure:
+FAIL the Listening Map trail (where and how fast you went) is saved in Documents, which the Files app, a USB Mac and backups can read; Info.plist says it stays on the iPhone: keep it in Application Support (TrailStore.place)
+FAIL TrailStore.shared does not use TrailStore.place
+FAIL the trail's place is not in Application Support
+FAIL the trail goes into device and iCloud backups
+FAIL the trail's folder has no Data Protection class of its own
+FAIL a trail saved in Documents by an older build is not moved

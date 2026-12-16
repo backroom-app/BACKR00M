@@ -1,5 +1,6 @@
 import re,sys,os
-SYSTEM=re.compile(r'(\.toolbar\b|ToolbarItem|\.alert\(|confirmationDialog\(|\bMenu\s*[({]|\.contextMenu|\.swipeActions|removeDownloadsDialog)')
+SYSTEM=re.compile(r'(\.toolbar\b|ToolbarItem|\.alert\(|confirmationDialog\(|\b(?:TopBar)?Menu\s*[({]|(?<![\w.])contextMenu\s*[({]|\.contextMenu|\.swipeActions|removeDownloadsDialog)')
+OWN_MENU=re.compile(r'\bfunc\s+contextMenu\b')
 BTN=re.compile(r"(?<![A-Za-z])Button\s*(\(\s*\"|\(\s*action:|\{)")
 TEXT_LABEL=re.compile(r"(\)\s*\{|label:\s*\{)\s*Text\(")
 def clean(line):
@@ -10,7 +11,7 @@ def scan(path):
     depth=0; out=[]
     for i,line in enumerate(src):
         code=clean(line)
-        sysline=bool(SYSTEM.search(code))
+        sysline=bool(SYSTEM.search(OWN_MENU.sub('func _',code)))
         insys=any(s for _,s in stack) or sysline
         m=BTN.search(code)
         if m and not insys:
@@ -44,6 +45,10 @@ allow=set()
 allow_path=os.path.join(os.path.dirname(os.path.abspath(__file__)),'text-button-universal.allow')
 if os.path.exists(allow_path):
     allow={l.strip() for l in open(allow_path) if l.strip()}
+if not os.path.isdir(root):
+    print(f"{root}: no such folder, so no button was read"); sys.exit(1)
+if not any(f.endswith('.swift') for _,_,fs in os.walk(root) for f in fs):
+    print(f"{root}: no Swift files, so no button was read"); sys.exit(1)
 hits=[]
 for dp,_,fs in os.walk(root):
     if 'MCUI' in dp or 'Chroma' in dp: continue

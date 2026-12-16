@@ -1,0 +1,19 @@
+test: scripts/tests/network-activity-app-hosts.test.sh
+time: 2026-12-16T08:56:39Z
+tree: 271e07b42167d287f49ff68dec0ac769426c8c70
+exit: 1
+failure:
+FAIL Backroom/Backend/Create/CreateService.swift makes its own requests and Network Activity never hears of them (Settings › Network Activity lists every server the app reaches): call NetworkActivity.note(url, purpose)
+FAIL Backroom/Backend/Import/DeezerClient.swift makes its own requests and Network Activity never hears of them (Settings › Network Activity lists every server the app reaches): call NetworkActivity.note(url, purpose)
+FAIL Backroom/Backend/Import/WebSessionImport/SoundCloudSession.swift makes its own requests and Network Activity never hears of them (Settings › Network Activity lists every server the app reaches): call NetworkActivity.note(url, purpose)
+FAIL Backroom/Backend/Import/WebSessionImport/SpotifySession.swift makes its own requests and Network Activity never hears of them (Settings › Network Activity lists every server the app reaches): call NetworkActivity.note(url, purpose)
+FAIL Backroom/Backend/Import/WebSessionImport/TidalSession.swift makes its own requests and Network Activity never hears of them (Settings › Network Activity lists every server the app reaches): call NetworkActivity.note(url, purpose)
+FAIL Backroom/Backend/LastFM/LastFMClient.swift makes its own requests and Network Activity never hears of them (Settings › Network Activity lists every server the app reaches): call NetworkActivity.note(url, purpose)
+FAIL Backroom/Backend/Library/OfflineDownloadManager.swift makes its own requests and Network Activity never hears of them (Settings › Network Activity lists every server the app reaches): call NetworkActivity.note(url, purpose)
+FAIL Backroom/Backend/Modules/ModuleRegistry.swift makes its own requests and Network Activity never hears of them (Settings › Network Activity lists every server the app reaches): call NetworkActivity.note(url, purpose)
+FAIL Backroom/Backend/Playback/RangedDownload.swift makes its own requests and Network Activity never hears of them (Settings › Network Activity lists every server the app reaches): call NetworkActivity.note(url, purpose)
+FAIL Backroom/Backend/Playback/StreamAssetLoader.swift makes its own requests and Network Activity never hears of them (Settings › Network Activity lists every server the app reaches): call NetworkActivity.note(url, purpose)
+FAIL Backroom/Backend/Search/SearchProvider.swift makes its own requests and Network Activity never hears of them (Settings › Network Activity lists every server the app reaches): call NetworkActivity.note(url, purpose)
+FAIL Backroom/Backend/Search/SpotifyClient.swift makes its own requests and Network Activity never hears of them (Settings › Network Activity lists every server the app reaches): call NetworkActivity.note(url, purpose)
+FAIL Backroom/Backend/Support/BoundedFetch.swift makes its own requests and Network Activity never hears of them (Settings › Network Activity lists every server the app reaches): call NetworkActivity.note(url, purpose)
+FAIL Backroom/Views/NowPlaying/TrackDestination.swift makes its own requests and Network Activity never hears of them (Settings › Network Activity lists every server the app reaches): call NetworkActivity.note(url, purpose)

@@ -29,9 +29,6 @@ struct TrimManagerView: View {
             return max(r.headCut, r.tailCut) >= 1.0
         }
     }
-    /// Write-through result cache (file path → entry). Saved on disappear
-    /// and whenever scanning settles, so closing the view never loses work.
-    @State private var diskCache: [String: DatabaseStore.SilenceCacheEntry] = [:]
 
     enum TrimRowState: Equatable {
         case analyzing
@@ -96,7 +93,7 @@ struct TrimManagerView: View {
                     if !silenceSongs.isEmpty {
                         ListActionSection(footer: trimmingAll ? "Trimming — originals move to Archive as each one finishes." : nil) {
                             if !bigGapSongs.isEmpty && bigGapSongs.count < silenceSongs.count {
-                                HStack(spacing: 8) {
+                                HStack(spacing: Design.Space.m) {
                                     Button {
                                         trimMinCut = 1.0
                                         confirmTrimAll = true
@@ -132,8 +129,8 @@ struct TrimManagerView: View {
                     }
                     if !silenceRows.isEmpty {
                         Section {
-                            ForEach(silenceRows) { song in
-                                trimRow(song)
+                            ForEach(Array(silenceRows.enumerated()), id: \.element.id) { index, song in
+                                trimRow(song, place: .of(index, count: silenceRows.count))
                             }
                         } header: {
                             Text("Silence found · \(silenceRows.count)")
@@ -141,8 +138,8 @@ struct TrimManagerView: View {
                     }
                     if !cleanSongs.isEmpty {
                         Section {
-                            ForEach(cleanSongs) { song in
-                                trimRow(song)
+                            ForEach(Array(cleanSongs.enumerated()), id: \.element.id) { index, song in
+                                trimRow(song, place: .of(index, count: cleanSongs.count))
                             }
                         } header: {
                             Text("No silence found · \(cleanSongs.count)")
@@ -159,7 +156,7 @@ struct TrimManagerView: View {
         .hidesToolbarBackground()
         .searchableWhen(scope == nil, text: $query)
         .task { startScan() }
-        .onDisappear { scanTask?.cancel(); scanTask = nil; DatabaseStore.saveSilenceCache(diskCache) }
+        .onDisappear { scanTask?.cancel(); scanTask = nil }
         .alert(trimMinCut >= 1.0 ? "Trim \(bigGapSongs.count) songs?" : "Trim \(silenceSongs.count) songs?", isPresented: $confirmTrimAll) {
             Button("Trim", role: .destructive) { trimAll() }
             Button("Cancel", role: .cancel) {}
@@ -185,21 +182,21 @@ struct TrimManagerView: View {
         snapshot = (scope == nil
                     ? local.sorted { $0.displayTitle.lowercased() < $1.displayTitle.lowercased() }
                     : local).map(\.id)
-        diskCache = DatabaseStore.loadSilenceCache()
         scannedCount = 0
-        var queue: [MediaItem] = []
-        for song in songs {
-            if let url = song.localFileURL,
-               let result = validatedCache(for: url) {
-                states[song.id] = .ready(result)
-                scannedCount += 1
-            } else {
-                states[song.id] = .analyzing
-                queue.append(song)
-            }
-        }
-        guard !queue.isEmpty else { return }
+        let listed = songs
+        for song in listed { states[song.id] = .analyzing }
         scanTask = Task {
+            let saved = await SilenceScans.results(for: listed.compactMap(\.localFileURL))
+            var queue: [MediaItem] = []
+            for song in listed {
+                if let url = song.localFileURL, let result = saved[url] {
+                    states[song.id] = .ready(result)
+                    scannedCount += 1
+                } else {
+                    queue.append(song)
+                }
+            }
+            guard !queue.isEmpty, !Task.isCancelled else { scanTask = nil; return }
             await withTaskGroup(of: (String, SilenceTrimmer.TrimResult?).self) { group in
                 // Prime 6 workers, then feed each finisher the next song.
                 for _ in 0..<6 {
@@ -218,7 +215,7 @@ struct TrimManagerView: View {
                         states[id] = .ready(result)
                         if let song = state.song(id),
                            let url = song.localFileURL {
-                            diskCache[url.path] = Self.cacheEntry(for: url, result: result)
+                            await SilenceScans.keep(result, for: url)
                         }
                     } else {
                         states[id] = .failed("Couldn't read audio")
@@ -233,38 +230,14 @@ struct TrimManagerView: View {
                     }
                 }
             }
-            DatabaseStore.saveSilenceCache(diskCache)
             scanTask = nil
         }
     }
 
-    /// A cache entry the file still matches (size + mtime), as a result.
-    /// Replaced files fail validation and get rescanned — stale silence
-    /// can never stick to new audio at the same path.
-    private func validatedCache(for url: URL) -> SilenceTrimmer.TrimResult? {
-        guard let entry = diskCache[url.path] else { return nil }
-        let attrs = try? FileManager.default.attributesOfItem(atPath: url.path)
-        let size = attrs?[.size] as? Int ?? -1
-        let mtime = (attrs?[.modificationDate] as? Date)?.timeIntervalSince1970 ?? -1
-        guard size == entry.fileSize && mtime == entry.modifiedAt else { return nil }
-        return SilenceTrimmer.TrimResult(headCut: entry.headCut,
-                                         tailCut: entry.tailCut,
-                                         duration: entry.duration)
-    }
-
-    private static func cacheEntry(for url: URL,
-                                   result: SilenceTrimmer.TrimResult) -> DatabaseStore.SilenceCacheEntry {
-        let attrs = try? FileManager.default.attributesOfItem(atPath: url.path)
-        return DatabaseStore.SilenceCacheEntry(
-            headCut: result.headCut, tailCut: result.tailCut, duration: result.duration,
-            fileSize: attrs?[.size] as? Int ?? -1,
-            modifiedAt: (attrs?[.modificationDate] as? Date)?.timeIntervalSince1970 ?? -1)
-    }
-
-    private func trimRow(_ song: MediaItem) -> some View {
+    private func trimRow(_ song: MediaItem, place: BoxRowPlace) -> some View {
         let state = states[song.id] ?? .analyzing
         return SettingsSongRow(artwork: song.artworkURL, title: song.displayTitle,
-                               subtitle: trimSubtitle(song, state: state)) {
+                               subtitle: trimSubtitle(song, state: state), place: place) {
             trimControl(song, state: state)
         }
     }
@@ -303,7 +276,7 @@ struct TrimManagerView: View {
         case .analyzing, .trimming:
             // The reference app has no spinner here: the control simply has no verdict
             // yet, and appears when there is one.
-            Color.clear.frame(width: 34, height: 9)
+            Color.clear.frame(width: Design.Settings.trimVerdictWidth, height: Design.Settings.trimVerdictHeight)
         case .ready(let r):
             if r.isAllSilent {
                 Image(icon: "exclamationmark.circle")
@@ -341,7 +314,7 @@ struct TrimManagerView: View {
                 return
             }
             states[song.id] = .ready(result)
-            diskCache[url.path] = Self.cacheEntry(for: url, result: result)
+            await SilenceScans.keep(result, for: url)
         }
     }
 
@@ -361,31 +334,30 @@ struct TrimManagerView: View {
                 guard let url = song.localFileURL,
                       case .ready(let result) = states[song.id],
                       result.cutsAnything else { continue }
-                guard validatedCache(for: url) == result else { analyze(song); continue }
+                guard await SilenceScans.results(for: [url])[url] == result else { analyze(song); continue }
                 states[song.id] = .trimming
                 do {
                     try await SilenceTrimmer.trimInPlace(song, result: result)
-                    diskCache.removeValue(forKey: url.path)
+                    await SilenceScans.forget(url)
                     states[song.id] = .trimmed
                 } catch {
                     states[song.id] = .failed((error as? LocalizedError)?.errorDescription ?? "Trim failed")
                 }
             }
-            await MediaLibrary.shared.refresh(forceScan: true)
-            DatabaseStore.saveSilenceCache(diskCache)
+            await LibraryState.shared.rescan()
             trimmingAll = false
         }
     }
 
     private func cut(_ song: MediaItem, result: SilenceTrimmer.TrimResult) {
         guard let url = song.localFileURL else { return }
-        guard validatedCache(for: url) == result else { analyze(song); return }
-        states[song.id] = .trimming
         Task {
+            guard await SilenceScans.results(for: [url])[url] == result else { analyze(song); return }
+            states[song.id] = .trimming
             do {
                 try await SilenceTrimmer.trimInPlace(song, result: result)
-                await MediaLibrary.shared.refresh(forceScan: true)
-                diskCache.removeValue(forKey: url.path)
+                await LibraryState.shared.rescan()
+                await SilenceScans.forget(url)
                 states[song.id] = .trimmed
             } catch {
                 states[song.id] = .failed((error as? LocalizedError)?.errorDescription ?? "Trim failed")

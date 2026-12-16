@@ -24,12 +24,14 @@ backward.fill
 bell
 bell.fill
 bubble
+calendar
 chart.bar
 chart.bar.fill
 chart.bar.xaxis
 checkmark
 checkmark.circle
 checkmark.circle.fill
+checkmark.shield
 chevron.down
 chevron.left
 chevron.right
@@ -48,6 +50,7 @@ e.square.fill
 ellipsis
 ellipsis.circle
 envelope.fill
+equal.circle
 exclamationmark.bubble
 exclamationmark.circle
 exclamationmark.triangle
@@ -57,6 +60,7 @@ flag
 folder
 folder.fill
 forward.fill
+gearshape
 hand.draw
 hand.point.up.left
 hand.tap
@@ -73,6 +77,7 @@ list.bullet.rectangle.fill
 location.fill
 lock.fill
 magnifyingglass
+minus
 music.mic
 music.microphone
 music.note
@@ -88,6 +93,7 @@ person.2
 person.2.fill
 person.crop.circle
 person.crop.circle.badge.minus
+person.crop.circle.badge.questionmark
 person.fill
 photo
 photo.on.rectangle
@@ -100,9 +106,11 @@ play.circle
 play.fill
 plus
 plus.circle.fill
+plus.rectangle.on.rectangle
 plus.square
 puzzlepiece.extension
 puzzlepiece.extension.fill
+qrcode
 questionmark.circle
 quote.bubble
 quote.bubble.fill
@@ -111,6 +119,7 @@ rectangle.portrait.and.arrow.right
 rectangle.portrait.on.rectangle.portrait
 repeat
 repeat.1
+safari
 scissors
 shuffle
 speaker.3.fill
@@ -128,6 +137,9 @@ star.fill
 star.slash
 stop
 stop.circle
+tag
+tag.slash
+text.badge.minus
 text.badge.plus
 text.line.first.and.arrowtriangle.forward
 text.line.last.and.arrowtriangle.forward
@@ -143,3 +155,13 @@ wand.and.stars
 waveform
 wifi.exclamationmark
 xmark
+arrow.up.circle.fill
+bubble.left.and.bubble.right
+calendar.badge.clock
+heart
+heart.fill
+microphone.dynamic.on.stand
+music.note.square
+person.badge.clock
+person.badge.plus
+person.fill.checkmark

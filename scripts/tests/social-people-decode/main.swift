@@ -16,15 +16,12 @@ let rows = #"""
 
 let people = try? JSONDecoder().decode([SocialFriends.Person].self, from: Data(rows.utf8))
 check(people?.map(\.id) == ["a", "b", "c", "d"], "one person's bad song or favorites never fails the whole list")
-check(people?.first?.profileSong?.title == "Espresso", "a good profile song still reads")
 check(people?.first?.favorites == [SocialFriends.Song(title: "Good", artist: "Song")], "good favorites still read")
 let mallory = people?.first { $0.id == "b" }
 check(mallory?.name == "Mallory", "the person with a bad song keeps their name")
-check(mallory?.profileSong == nil, "a profile song with a number title reads as no song")
 check(mallory?.favorites == [SocialFriends.Song(title: "Kept", artist: "One")], "bad favorites are skipped, good ones kept")
-check(people?.first { $0.id == "c" }?.profileSong == nil, "an empty profile song reads as no song")
 check(people?.first { $0.id == "c" }?.favorites == nil, "favorites that are not a list read as none")
-check(people?.first { $0.id == "d" }?.profileSong == nil, "a song with no artist reads as no song")
+check(people?.first { $0.id == "d" }?.name == "@half", "an old profile song in any shape never stops a profile from reading")
 
 let mixed = #"[{"id":"a","handle":"nora"},{"handle":"no id"},7,{"id":5},{"id":"e","display_name":"Eve","favorites":[]}]"#
 let listed = try? JSONDecoder().decode(SocialFriends.People.self, from: Data(mixed.utf8))

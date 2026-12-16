@@ -1,0 +1,8 @@
+test: scripts/tests/picture-shape.test.sh
+time: 2026-12-11T15:13:29Z
+head: f0df84c38a9d3482e9cd2942aa7ea1bca29c21be
+exit: 1
+failure:
+FAIL: art in a list box never gets rounder than 22.37% of its side (the owner's C), even when the box corner minus the inset is bigger (owner: it shouldn't be able to become so round)
+FAIL: profile pictures and the roundest boxed art share one corner, 22.37% (owner: make anything that's 20% 22%)
+2 failed

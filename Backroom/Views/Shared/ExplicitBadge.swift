@@ -14,7 +14,7 @@ struct ExplicitBadge: View {
     var letter = "E"
 
     var body: some View {
-        RoundedRectangle(cornerRadius: cornerRadius)
+        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
             .fill(fill)
             .frame(width: width, height: height)
             .overlay {
@@ -36,10 +36,22 @@ extension ExplicitBadge {
         ExplicitBadge(letter: CleanBadge.letter(for: id))
     }
 
+    static func song(shown: SongShown?) -> ExplicitBadge {
+        ExplicitBadge(letter: shown?.rating == .cleaned ? "C" : "E")
+    }
+
     @MainActor
     static func list(_ id: String? = nil) -> ExplicitBadge {
-        ExplicitBadge(width: 12, height: 12, cornerRadius: 2, fontSize: 9.4,
-                      fill: Palette.explicitBadge, blend: .normal, letter: CleanBadge.letter(for: id))
+        list(letter: CleanBadge.letter(for: id))
+    }
+
+    static func list(shown: SongShown) -> ExplicitBadge {
+        list(letter: shown.rating == .cleaned ? "C" : "E")
+    }
+
+    private static func list(letter: String) -> ExplicitBadge {
+        ExplicitBadge(width: 12, height: 12, cornerRadius: Design.Shared.explicitBadgeListCorner, fontSize: 9.4,
+                      fill: Palette.explicitBadge, blend: .normal, letter: letter)
     }
 
     @MainActor
@@ -48,7 +60,7 @@ extension ExplicitBadge {
     }
 
     static func nowPlaying(letter: String) -> ExplicitBadge {
-        ExplicitBadge(width: 15, height: 14.67, cornerRadius: 3, fontSize: 11.1,
+        ExplicitBadge(width: 15, height: 14.67, cornerRadius: Design.Shared.explicitBadgeNowPlayingCorner, fontSize: 11.1,
                       fill: .white.opacity(0.85), blend: .normal, letter: letter)
     }
 }

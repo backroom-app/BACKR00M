@@ -1,0 +1,7 @@
+test: scripts/tests/library-pull-search.test.sh
+time: 2026-12-10T23:05:08Z
+head: 6146a0fdb518de9335d55753f24aad746f14ef68
+exit: 1
+failure:
+FAIL: Backroom/Views/Library/LibraryView.swift: pulling down opens Search through zoomGrid.cover, which needs the zoom presenter (.albumZoomProbe(zoomGrid)) on the same content as .pullDownToOpen; an empty Library shows no LibraryHome, so a presenter inside it leaves the pull with nothing to open Search from
+FAIL: Backroom/Views/Library/LibraryHome.swift installs its own zoom presenter; the Library page's one (beside .pullDownToOpen) serves its tiles too

@@ -1,0 +1,8 @@
+test: scripts/tests/artist-about-tap.test.sh
+time: 2026-12-11T04:23:12Z
+head: 69e58107651f657c425d2a55ab9fadb4cd01bbca
+exit: 1
+failure:
+About opens only from its MORE button (owner, Dec 11: any tap on About expands it)
+About's empty space doesn't take taps
+tapping About doesn't expand it

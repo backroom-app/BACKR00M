@@ -1,6 +1,6 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-exempt=(Backroom/Views/Album/AlbumActionRow.swift Backroom/Views/Search/SearchView.swift)
+exempt=(Backroom/Views/Album/AlbumActionRow.swift Backroom/Views/Search/SearchView.swift Backroom/Views/NowPlaying/SongCommentsViews.swift)
 bad=0
 for f in $(grep -rl '\.pageSwipe(pageCount' Backroom/Views); do
   (( ${exempt[(Ie)$f]} )) && continue

@@ -1,0 +1,8 @@
+test: scripts/tests/recap-card-locked.test.sh
+time: 2026-12-15T12:49:22Z
+tree: 07ea97838e2ab93d8d79c9e76339b9d28f0e247e
+exit: 1
+failure:
+FAIL a recap that is not ready yet does not open (owner, Dec 15: locked state)
+FAIL a locked recap card does not offer to open: it says to come back when it is ready, with no arrow
+FAIL while the screen dims for a ready recap, the recap card lifts above it

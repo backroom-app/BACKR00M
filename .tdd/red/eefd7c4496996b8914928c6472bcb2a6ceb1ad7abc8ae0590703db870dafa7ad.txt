@@ -1,0 +1,8 @@
+test: scripts/tests/mini-bar-menu.test.sh
+time: 2026-12-11T01:31:32Z
+head: 883fd98a44539e10b31ac3330771a3bb7080d062
+exit: 1
+failure:
+FAIL: holding the music bar opens the ••• menu: ContentView's popupBarCustomizer installs MiniBarMenu on the bar
+FAIL: Apple's mini player (BackroomController) holds the same MiniBarMenu
+FAIL: one music bar menu: BackroomMiniPlayerMenu is replaced by MiniBarMenu

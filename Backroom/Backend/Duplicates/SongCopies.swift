@@ -3,7 +3,7 @@ import Foundation
 @MainActor
 enum SongCopies {
     static func recordings() -> [[String]] {
-        MediaLibrary.shared.duplicateRecordings()
+        LibraryState.shared.sameRecordings()
     }
 
     static func of(_ id: String) -> [String] {

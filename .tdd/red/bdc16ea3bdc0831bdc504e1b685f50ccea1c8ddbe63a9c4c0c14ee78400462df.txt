@@ -1,0 +1,10 @@
+test: scripts/tests/library-twin.test.sh
+time: 2026-12-11T04:40:19Z
+head: 3f57f63d59bc40e8702ff6a3cc23558a13afe4f7
+exit: 1
+failure:
+FAIL: a song with no file left plays the same song from another release (Greatest Hits) instead
+FAIL: only the copy on the same album is played, never another release
+FAIL: a song with no album plays a released version of it
+FAIL: another song that reuses the old file name is played as other audio
+FAIL: only the same song is played, not another song that reuses the old file name

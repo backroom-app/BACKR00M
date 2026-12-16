@@ -36,7 +36,7 @@ enum CatalogRegroup {
         if let eras = response.eras, !eras.isEmpty {
             for era in eras {
                 var position = 0
-                for track in era.tracks where !TrackerRules.isLowQuality(track.quality) && TrackerRules.isRecording(track) {
+                for track in era.tracks where TrackerRules.keeps(track) {
                     rows.append(ArtistCatalogView.CatalogRow(eraName: era.name,
                                                              coverURL: TrackerRules.eraArtworkURL(era),
                                                              track: track,
@@ -48,7 +48,7 @@ enum CatalogRegroup {
             let byEra = Dictionary(grouping: flat, by: \.era)
             for eraName in byEra.keys.sorted() {
                 var position = 0
-                for row in byEra[eraName] ?? [] where !TrackerRules.isLowQuality(row.track.quality) && TrackerRules.isRecording(row.track) {
+                for row in byEra[eraName] ?? [] where TrackerRules.keeps(row.track) {
                     rows.append(ArtistCatalogView.CatalogRow(eraName: eraName,
                                                              coverURL: nil,
                                                              track: row.track,
@@ -73,7 +73,7 @@ enum CatalogRegroup {
         var order: [String] = []
         var buckets: [String: [ArtistCatalogView.CatalogRow]] = [:]
         for row in rows {
-            let key = OfflineDownloadManager.versionBaseKey(row.track.name.title)
+            let key = TrackerTakes.versionBaseKey(row.track.name.title)
             if buckets[key] == nil { order.append(key) }
             buckets[key, default: []].append(row)
         }
@@ -81,8 +81,8 @@ enum CatalogRegroup {
             guard let members = buckets[key], !members.isEmpty else { return nil }
             if members.count == 1 { return ArtistCatalogView.VersionGroup(latest: members[0], older: []) }
             let sorted = members.sorted {
-                OfflineDownloadManager.versionNumber($0.track.name.title)
-                    > OfflineDownloadManager.versionNumber($1.track.name.title)
+                TrackerTakes.versionNumber($0.track.name.title)
+                    > TrackerTakes.versionNumber($1.track.name.title)
             }
             return ArtistCatalogView.VersionGroup(latest: sorted[0], older: Array(sorted.dropFirst()))
         }
@@ -122,7 +122,7 @@ final class CatalogRegroupModel: ObservableObject {
     private var pending: CatalogRegroup.Inputs?
     private var drainScheduled = false
     private var coalesced = 0
-    private var generation = 0
+    private var regroups = Newest()
 
     func setResponse(_ response: V3Response) {
         allRows = CatalogRegroup.rows(from: response)
@@ -133,7 +133,7 @@ final class CatalogRegroupModel: ObservableObject {
         coalesced += 1
         guard !drainScheduled else { return }
         drainScheduled = true
-        Task { @MainActor [weak self] in self?.drain() }
+        Work.onMain { [weak self] in self?.drain() }
     }
 
     private func drain() {
@@ -142,8 +142,7 @@ final class CatalogRegroupModel: ObservableObject {
         pending = nil
         let burst = coalesced
         coalesced = 0
-        generation += 1
-        let token = generation
+        let token = regroups.next()
         let started = CFAbsoluteTimeGetCurrent()
         guard inputs.rows.count >= CatalogRegroup.offMainThreshold else {
             publish(CatalogRegroup.compute(inputs), rows: inputs.rows.count, started: started, burst: burst, token: token)
@@ -155,8 +154,8 @@ final class CatalogRegroupModel: ObservableObject {
         }
     }
 
-    private func publish(_ result: CatalogRegroup.Output, rows: Int, started: CFAbsoluteTime, burst: Int, token: Int) {
-        guard token == generation else { return }
+    private func publish(_ result: CatalogRegroup.Output, rows: Int, started: CFAbsoluteTime, burst: Int, token: Newest.Ticket) {
+        guard regroups.holds(token) else { return }
         output = result
         let ms = Int((CFAbsoluteTimeGetCurrent() - started) * 1000)
         TouchLog.log("catalog regroup \(rows) rows \(ms) ms (coalesced \(burst))")

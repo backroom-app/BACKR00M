@@ -1,0 +1,20 @@
+test: scripts/tests/no-placeholder-sections.test.sh
+time: 2026-12-11T04:21:41Z
+head: 1105e6425875c751ab18a91c5179e1ca996e2572
+exit: 1
+failure:
+Debug placeholder artist pages are back (owner, Dec 11: they go):
+Backroom/Views/Library/LocalArtistCatalogView.swift:34:enum ArtistPagePlaceholders {
+Backroom/Views/Library/LocalArtistCatalogView.swift:43:            let name = "Placeholder Album \(page * 2 + album + 1)"
+Backroom/Views/Library/LocalArtistCatalogView.swift:45:                MediaItem(id: "placeholder.\(page).\(album).\(song)", title: "Placeholder Song \(song + 1)",
+Backroom/Views/Library/LocalArtistCatalogView.swift:61:    case placeholder(Int)
+Backroom/Views/Library/LocalArtistCatalogView.swift:288:        return [ArtistPage.all] + ordered + (0..<ArtistPagePlaceholders.count).map(ArtistPage.placeholder)
+Backroom/Views/Library/LocalArtistCatalogView.swift:301:            return ArtistPagePlaceholders.sections(page: n, artist: artistName, cover: all.first?.coverURL)
+An album or artist page draws gray skeleton cards for a section with no data (owner, Dec 11: sections show only with data):
+Backroom/Views/Album/AlbumDetailView.swift:1858:                                    .fill(Color(hex: 0x3A3A3C))
+564:                    catalogRail(title: "Music Videos", albums: musicVideos)
+the album page always draws Music Videos
+568:                    catalogRail(title: "Featured On", albums: featuredOn)
+the album page always draws Featured On
+572:                    catalogRail(title: "You Might Also Like", albums: youMightAlsoLike)
+the album page always draws You Might Also Like

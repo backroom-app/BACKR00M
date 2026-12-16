@@ -23,7 +23,7 @@ struct MarqueeText: View {
     var edgeFade: CGFloat = 18
     var resetTrigger: Bool = false // bump to restart the rest delay (popup open)
 
-    private static let gap: CGFloat = 40 // space between end and wrapped start
+    private static let gap: CGFloat = Design.NowPlaying.marqueeGap // space between end and wrapped start
 
     @State private var offset: CGFloat = 0
     @State private var textWidth: CGFloat = 0
@@ -88,8 +88,13 @@ struct MarqueeText: View {
             while !Task.isCancelled {
                 try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
                 guard !Task.isCancelled else { return }
-                withAnimation(.easeInOut(duration: duration)) { offset = -travel }
-                try? await Task.sleep(nanoseconds: UInt64((duration + 0.1) * 1_000_000_000))
+                await withCheckedContinuation { landed in
+                    withAnimation(.easeInOut(duration: duration), completionCriteria: .removed) {
+                        offset = -travel
+                    } completion: {
+                        landed.resume()
+                    }
+                }
                 guard !Task.isCancelled else { return }
                 var t = Transaction()
                 t.disablesAnimations = true

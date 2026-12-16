@@ -1,0 +1,45 @@
+test: Tests/BackroomCoreTests/ProPlansTests.swift
+time: 2026-12-16T07:22:01Z
+tree: 7521cd504ba6404c76438413741a56131c74e5a0
+exit: 1
+failure:
+✘ Test purchaseOutcomesSayWhatHappened() recorded an issue at ProPlansTests.swift:72:9: Expectation failed: (ProPurchase.notice(for: .unverified) → nil) == ("The App Store couldn't confirm this purchase." → The App Store couldn't confirm this purchase.)
+↳ an unverified transaction never turns Pro on
+✘ Test aServerPassIsProToo() recorded an issue at ProPlansTests.swift:37:9: Expectation failed: ProEntitlement.isPro([], serverPass: true, now: (now → 2027-01-15 08:00:00 +0000))
+↳ a grant or guest pass from the server is Pro with nothing bought
+✘ Test aLiveSubscriptionIsPro() recorded an issue at ProPlansTests.swift:20:9: Expectation failed: ProEntitlement.isPro(([held(.year)] → [BackroomCore.ProHolding(productID: "backroom.lantern.year", expires: Optional(2027-01-16 08:00:00 +0000), revoked: false, upgraded: false)]), serverPass: false, now: (now → 2027-01-15 08:00:00 +0000))
+↳ a yearly plan that has not expired is Pro
+✘ Test trialLengthsComeFromTheOffer() recorded an issue at ProPlansTests.swift:89:9: Expectation failed: (ProOffer.trialDays(value: 1, unit: .year) → 0) == 365
+✘ Test proFeaturesNeedPro() recorded an issue at ProPlansTests.swift:58:9: Expectation failed: !(ProPaywall.allows(.cleanSongs, isPro: false, debug: false) → true)
+↳ Free can't clean songs
+✘ Test aLiveSubscriptionIsPro() recorded an issue at ProPlansTests.swift:21:9: Expectation failed: ProEntitlement.isPro(([held(.lifetime, expires: nil)] → [BackroomCore.ProHolding(productID: "backroom.lantern.keep", expires: nil, revoked: false, upgraded: false)]), serverPass: false, now: (now → 2027-01-15 08:00:00 +0000))
+↳ lifetime never expires
+✘ Test purchaseOutcomesSayWhatHappened() recorded an issue at ProPlansTests.swift:75:9: Expectation failed: (ProPurchase.notice(for: .failed(Refused())) → nil) != nil
+↳ a failed purchase says so
+✘ Test restoreSaysWhatItFound() recorded an issue at ProPlansTests.swift:80:9: Expectation failed: (ProPurchase.restoreNotice(isPro: true) → ) == ("Pro is on." → Pro is on.)
+↳ a restore that finds Pro says so
+✘ Test theFinePrintSaysWhatRenews() recorded an issue at ProPlansTests.swift:108:9: Expectation failed: (ProOffer.fine(.year, price: "$19.99", trialDays: 7) → "") == "Free for 7 days, then $19.99 a year. Renews until you cancel in Settings."
+✘ Test restoreSaysWhatItFound() recorded an issue at ProPlansTests.swift:81:9: Expectation failed: (ProPurchase.restoreNotice(isPro: false) → ) == ("No Pro purchases to restore." → No Pro purchases to restore.)
+↳ a restore that finds nothing says so
+✘ Test theFinePrintSaysWhatRenews() recorded an issue at ProPlansTests.swift:109:9: Expectation failed: (ProOffer.fine(.month, price: "$4.99", trialDays: nil) → "") == "$4.99 a month. Renews until you cancel in Settings."
+✘ Test theFinePrintSaysWhatRenews() recorded an issue at ProPlansTests.swift:110:9: Expectation failed: (ProOffer.fine(.lifetime, price: "$80.00", trialDays: nil) → "") == "One payment through the App Store. No subscription."
+✘ Test anEndedRefundedOrForeignPurchaseIsNotPro() failed after 0.006 seconds with 1 issue.
+✘ Test aProFeatureAsksOnlyFree() failed after 0.006 seconds with 1 issue.
+✘ Test yearlySavingIsWorkedOutFromThePrices() failed after 0.007 seconds with 2 issues.
+✘ Test thePaywallShowsOnceAfterSignUp() failed after 0.007 seconds with 1 issue.
+✘ Test buttonsCarryTheStorePriceNeverAWrittenOne() failed after 0.007 seconds with 4 issues.
+✘ Test aServerPassIsProToo() failed after 0.007 seconds with 1 issue.
+✘ Test trialLengthsComeFromTheOffer() failed after 0.007 seconds with 5 issues.
+✘ Test proFeaturesNeedPro() failed after 0.007 seconds with 1 issue.
+✘ Test aLiveSubscriptionIsPro() failed after 0.007 seconds with 3 issues.
+✘ Test purchaseOutcomesSayWhatHappened() failed after 0.007 seconds with 4 issues.
+✘ Test theFinePrintSaysWhatRenews() failed after 0.007 seconds with 3 issues.
+✘ Test restoreSaysWhatItFound() failed after 0.007 seconds with 2 issues.
+✘ Test settingsAlwaysOpensIt() recorded an issue at ProPlansTests.swift:47:9: Expectation failed: ProPaywall.shows(.settings, isPro: false, shownAfterSignUp: true)
+↳ the Settings row opens the paywall
+✔ Test theProductsAreTheOnesTheServerKnows() passed after 0.009 seconds.
+✘ Test settingsAlwaysOpensIt() recorded an issue at ProPlansTests.swift:48:9: Expectation failed: ProPaywall.shows(.settings, isPro: true, shownAfterSignUp: true)
+↳ the Settings row opens it for Pro too, to see the plan and restore
+✘ Test settingsAlwaysOpensIt() failed after 0.009 seconds with 2 issues.
+✘ Suite ProPlansTests failed after 0.010 seconds with 30 issues.
+✘ Test run with 14 tests in 1 suite failed after 0.010 seconds with 30 issues.

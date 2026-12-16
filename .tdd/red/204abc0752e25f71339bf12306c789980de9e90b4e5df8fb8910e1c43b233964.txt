@@ -1,0 +1,7 @@
+test: scripts/tests/artist-album-hold.test.sh
+time: 2026-12-11T04:37:44Z
+head: 7576022b434de38861c98aefabe4e9919c3ef0bd
+exit: 1
+failure:
+Albums on artist pages can't be held (owner, Dec 11: they get the shared album menu, .albumHoldMenu):
+Backroom/Views/Artist/OnlineArtistView.swift:712:             NavigationLink { ShelfPager.opening(item, in: shelf) } label: { artView }.buttonStyle(.plain)

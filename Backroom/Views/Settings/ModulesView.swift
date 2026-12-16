@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// The Modules screen as a sheet (from Search). Same screen as Settings > Modules.
 struct ModulesView: View {
     var body: some View {
         NavigationStack {
@@ -17,6 +16,9 @@ struct ModulesScreen: View {
     @State private var installingURL: URL?
     @State private var message: String?
     @State private var detail: ModuleInfo?
+    @State private var pending: ModuleRegistry.PendingModule?
+    @State private var reviewed: ModuleRegistry.PendingModule?
+    @State private var installedReview: UUID?
     @State private var showIcons = false
     @Environment(\.editMode) private var editMode
     private let onContentHeight: ((Double) -> Void)?
@@ -29,14 +31,7 @@ struct ModulesScreen: View {
     }
 
     private var installedInOrder: [ModuleInfo] {
-        var seen = Set<String>()
-        var list: [ModuleInfo] = []
-        for role in ModuleRole.allCases {
-            for module in ModuleRoles.eligible(role, in: registry.installed) where seen.insert(module.moduleID).inserted {
-                list.append(module)
-            }
-        }
-        return list + registry.installed.filter { !seen.contains($0.moduleID) }
+        ModuleRoles.listed(in: registry.installed)
     }
 
     private var libraryEntries: [ModuleRegistry.CatalogEntry] {
@@ -69,7 +64,7 @@ struct ModulesScreen: View {
                 }
                 .onMove { from, to in moveModules(from: from, to: to) }
                 ForEach(registry.failedToLoad) { failed in
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: Design.Space.xxs) {
                         Text(failed.moduleID)
                         descriptionText(failed.reason)
                     }
@@ -90,44 +85,35 @@ struct ModulesScreen: View {
         .navigationTitle("Modules")
         .navigationBarTitleDisplayMode(.inline)
         .hidesToolbarBackground()
-        .navigationDestination(item: $detail) { ModuleSettingsView(module: $0) }
+        .pageDestination(item: $detail) { ModuleSettingsView(module: $0) }
+        .sheet(isPresented: $showIcons) { ModuleKindsSheet() }
+        .sheet(item: $pending, onDismiss: dropPending) { module in
+            ModuleReviewSheet(module: module) { confirm(module) }
+        }
         .onAppear { registry.warmUp() }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 EditButton()
             }
             ToolbarItem(placement: .topBarTrailing) {
-                Button { showIcons = true } label: {
-                    Image(icon: "questionmark.circle")
-                }
-                .accessibilityLabel("What the icons mean")
-                .popover(isPresented: $showIcons) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("What the icons mean")
-                            .font(.headline)
-                        Text("Doc: plays songs. List: finds songs on trackers. Order matters: modules higher up are asked first.")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-                    .arrowPopoverStyle(width: 300)
-                }
+                TopBarButton(systemName: "list.bullet.rectangle", label: "What the icons mean") { showIcons = true }
             }
         }
     }
 
     private func moduleRow(_ module: ModuleInfo, rank: Int) -> some View {
         let art = module.hasCapability("animatedArtwork")
-        return HStack(spacing: 10) {
+        return HStack(spacing: Design.Space.ml) {
             Button { detail = module } label: {
-                HStack(spacing: 10) {
+                HStack(spacing: Design.Space.ml) {
                     Text("\(rank)")
                         .font(.footnote.weight(.semibold).monospacedDigit())
                         .foregroundStyle(.white)
-                        .frame(width: 18)
-                    VStack(alignment: .leading, spacing: 2) {
+                        .frame(width: Design.Settings.moduleRankWidth)
+                    VStack(alignment: .leading, spacing: Design.Space.xxs) {
                         Text(module.name)
                         descriptionText(summary(module.description, roles: module.roles, art: art))
-                        jobIcons(module.roles, art: art)
+                        jobIcons(ModuleKind.kinds(capabilities: module.capabilities))
                     }
                     Spacer(minLength: 8)
                 }
@@ -150,11 +136,11 @@ struct ModulesScreen: View {
     }
 
     private func libraryRow(_ entry: ModuleRegistry.CatalogEntry) -> some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
+        HStack(spacing: Design.Space.l) {
+            VStack(alignment: .leading, spacing: Design.Space.xxs) {
                 Text(entry.name)
                 descriptionText(entry.description)
-                jobIcons(entry.roles, art: entry.kind == "Artwork")
+                jobIcons(entry.roles.map(\.kind) + (entry.kind == "Artwork" ? [.animatedArtwork] : []))
             }
             Spacer(minLength: 8)
             if installingURL == entry.url {
@@ -169,12 +155,7 @@ struct ModulesScreen: View {
     }
 
     private func moveModules(from: IndexSet, to: Int) {
-        var ids = installedInOrder.map(\.moduleID)
-        ids.move(fromOffsets: from, toOffset: to)
-        for role in ModuleRole.allCases {
-            let roleIDs = Set(ModuleRoles.eligible(role, in: registry.installed).map(\.moduleID))
-            ModuleRoles.setOrder(ids.filter { roleIDs.contains($0) }, role: role)
-        }
+        ModuleRoles.move(from: Array(from), to: to, in: registry.installed)
         registry.rolesChanged()
     }
 
@@ -190,10 +171,9 @@ struct ModulesScreen: View {
             .lineLimit(2)
     }
 
-    private func jobIcons(_ roles: [ModuleRole], art: Bool) -> some View {
-        HStack(spacing: 6) {
-            ForEach(roles) { Image(icon: $0.icon) }
-            if art { Image(icon: "photo") }
+    private func jobIcons(_ kinds: [ModuleKind]) -> some View {
+        HStack(spacing: Design.Space.s) {
+            ForEach(kinds, id: \.self) { Image(icon: $0.help.icon) }
         }
         .font(.caption)
         .foregroundStyle(.secondary)
@@ -204,14 +184,35 @@ struct ModulesScreen: View {
         installingURL = url
         Task {
             do {
-                let info = try await registry.installModule(from: url)
+                show(try await registry.review(from: url))
                 installingURL = nil
-                message = "Installed \(info.name)."
             } catch {
                 installingURL = nil
-                message = error.localizedDescription
+                message = ErrorNotice.text(error)
             }
         }
+    }
+
+    private func show(_ module: ModuleRegistry.PendingModule) {
+        reviewed = module
+        pending = module
+    }
+
+    private func confirm(_ module: ModuleRegistry.PendingModule) {
+        do {
+            let info = try registry.install(module)
+            if customURL.trimmingCharacters(in: .whitespacesAndNewlines) == module.url.absoluteString { customURL = "" }
+            message = "Installed \(info.name)."
+        } catch {
+            message = ErrorNotice.text(error)
+        }
+        installedReview = module.id
+        pending = nil
+    }
+
+    private func dropPending() {
+        if let module = reviewed, module.id != installedReview { registry.cancel(module) }
+        reviewed = nil
     }
 
     private func addCustom() {
@@ -220,23 +221,34 @@ struct ModulesScreen: View {
         message = nil
         Task {
             do {
-                let info = try await registry.addModule(urlString: text)
-                customURL = ""
-                message = "Installed \(info.name)."
+                show(try await registry.reviewModule(urlString: text))
             } catch {
-                message = error.localizedDescription
+                message = ErrorNotice.text(error)
             }
         }
     }
 }
 
 private extension ModuleRole {
+    var kind: ModuleKind {
+        switch self {
+        case .catalog: .catalog
+        case .streaming: .streaming
+        case .lyrics: .lyrics
+        case .trackers: .trackers
+        case .scrobble: .scrobble
+        case .imports: .importLists
+        }
+    }
+
     var shortName: String {
         switch self {
         case .catalog: "Search"
         case .streaming: "Streaming"
         case .lyrics: "Lyrics"
         case .trackers: "Trackers"
+        case .scrobble: "Scrobbling"
+        case .imports: "Import"
         }
     }
 }
@@ -264,13 +276,14 @@ private struct ModuleSettingsView: View {
                 if let author = module.author, !author.isEmpty {
                     LabeledContent("Author", value: author)
                 }
+                LabeledContent("Talks To", value: ModuleHosts.talksTo(module.hosts))
                 if webPage(for: module.sourceURL) == nil {
                     LabeledContent("Source", value: "Built in")
                 }
             } header: {
                 Text("About")
             } footer: {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: Design.Space.s) {
                     if let description = module.description, !description.isEmpty { Text(description) }
                     if let web = webPage(for: module.sourceURL) {
                         Text(.init("[View source on \(web.host ?? "the web")](\(web.absoluteString))"))
@@ -353,6 +366,7 @@ private struct ModuleSettingsView: View {
                 Picker(setting.label, selection: binding(setting.key)) {
                     ForEach(setting.options, id: \.value) { Text($0.label).tag($0.value) }
                 }
+                .tint(.white)
             }
         }
     }

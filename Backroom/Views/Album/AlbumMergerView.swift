@@ -8,8 +8,10 @@ struct AlbumMergerView: View {
     var sourceAlbum: LocalAlbum? = nil
     var showsCancelButton = false
     var dismissAfterMerge = false
+    var fitsSheet = false
     @Environment(\.dismiss) private var dismiss
-    @ObservedObject private var library = MediaLibrary.shared
+    private let state = LibraryState.shared
+    private var libraryAlbums: [LocalAlbum] { state.albumIDs.compactMap(state.album) }
 
     @State private var selectedAlbumIDs: Set<String> = []
     @State private var targetTitle: String = ""
@@ -20,18 +22,18 @@ struct AlbumMergerView: View {
     @State private var suggestedMerge: [LocalAlbum]?
     /// Undo target, same confirm pattern. Reloaded on open + after every
     /// merge/unmerge so the list never lies.
-    @State private var mergeRecords: [DatabaseStore.MergeRecord] = []
+    private var mergeRecords: [DatabaseStore.MergeRecord] { LibraryState.shared.mergeRecords }
     @State private var unmergingRecord: DatabaseStore.MergeRecord?
 
     /// Fuzzy groups from the same title-fold the Settings row counts.
     private var suggestions: [[LocalAlbum]] {
-        AlbumMergeSuggestions.suggestionGroups(in: library.albums)
+        AlbumMergeSuggestions.suggestionGroups(in: libraryAlbums)
     }
 
     private func albumRow(_ album: LocalAlbum) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Design.Space.l) {
             ArtworkView(url: album.artworkURL, size: 42)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Design.Space.xxs) {
                 Text(album.title)
                     .foregroundStyle(.white)
                     .lineLimit(1)
@@ -89,7 +91,7 @@ struct AlbumMergerView: View {
     @ViewBuilder
     private var albumsSection: some View {
         Section("Select Albums to Merge") {
-            ForEach(library.albums) { album in
+            ForEach(libraryAlbums) { album in
                 albumRow(album)
             }
         }
@@ -104,11 +106,12 @@ struct AlbumMergerView: View {
                 albumsSection
             }
         .listBoxGap()
+        .fittedSheetHeights(fitsSheet)
             .listStyle(.insetGrouped)
             .tint(ModSettings.accent)
             .environment(\.editMode, .constant(.active))
             .onChange(of: selectedAlbumIDs) { _, ids in
-                if targetTitle.isEmpty, let first = library.albums.first(where: { ids.contains($0.id) }) {
+                if targetTitle.isEmpty, let first = libraryAlbums.first(where: { ids.contains($0.id) }) {
                     targetTitle = first.title
                     targetArtist = first.artistName
                 }
@@ -124,17 +127,11 @@ struct AlbumMergerView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Merge") {
-                        let chosen = library.albums.filter { selectedAlbumIDs.contains($0.id) }
+                        let chosen = libraryAlbums.filter { selectedAlbumIDs.contains($0.id) }
                         LibraryState.shared.apply(.merge(albumIDs: chosen.map(\.id), title: targetTitle, artist: targetArtist))
-                        Task {
-                            await LibraryWriter.settled()
-                            mergeRecords = DatabaseStore.loadMergeRecords()
-                            await library.refresh()
-                            if dismissAfterMerge { dismiss() }
-                        }
+                        if dismissAfterMerge { dismiss() }
                     }
-                    .fontWeight(.semibold)
-                    .disabled(selectedAlbumIDs.count < 2 || targetTitle.trimmingCharacters(in: .whitespaces).isEmpty || library.isScanning)
+                    .disabled(selectedAlbumIDs.count < 2 || targetTitle.trimmingCharacters(in: .whitespaces).isEmpty || state.isScanning)
                 }
             }
             .onAppear {
@@ -143,7 +140,6 @@ struct AlbumMergerView: View {
                     targetTitle = sourceAlbum.title
                     targetArtist = sourceAlbum.artistName
                 }
-                mergeRecords = DatabaseStore.loadMergeRecords()
             }
             .alert("Are you sure?", isPresented: Binding(
                 get: { suggestedMerge != nil },
@@ -153,11 +149,6 @@ struct AlbumMergerView: View {
                     guard let group = suggestedMerge else { return }
                     suggestedMerge = nil
                     LibraryState.shared.apply(.merge(albumIDs: group.map(\.id), title: group[0].title, artist: group[0].artistName))
-                    Task {
-                        await LibraryWriter.settled()
-                        mergeRecords = DatabaseStore.loadMergeRecords()
-                        await library.refresh()
-                    }
                 }
                 Button("Cancel", role: .cancel) {}
             } message: {
@@ -171,11 +162,6 @@ struct AlbumMergerView: View {
                     guard let record = unmergingRecord else { return }
                     unmergingRecord = nil
                     LibraryState.shared.apply(.unmerge(recordID: record.id))
-                    Task {
-                        await LibraryWriter.settled()
-                        mergeRecords = DatabaseStore.loadMergeRecords()
-                        await library.refresh()
-                    }
                 }
                 Button("Cancel", role: .cancel) {}
             } message: {
@@ -189,8 +175,8 @@ struct AlbumMergerView: View {
     /// stays type-checkable.
     private func suggestedRow(for group: [LocalAlbum]) -> some View {
         let songTotal = group.reduce(0) { $0 + $1.tracks.count }
-        return HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
+        return HStack(spacing: Design.Space.l) {
+            VStack(alignment: .leading, spacing: Design.Space.xxs) {
                 Text(group.map(\.title).joined(separator: " + "))
                     .foregroundStyle(.white)
                     // Long split-album names wrap to 5 lines, … on the 5th.
@@ -205,7 +191,7 @@ struct AlbumMergerView: View {
                 suggestedMerge = group
             }
             .buttonStyle(.universalCompact)
-            .disabled(library.isScanning)
+            .disabled(state.isScanning)
         }
     }
 
@@ -213,8 +199,8 @@ struct AlbumMergerView: View {
     /// one-tap Unmerge on the right. Split out to keep the Form body cheap.
     private func mergedRow(for record: DatabaseStore.MergeRecord) -> some View {
         let origins = Set(record.members.map { $0.previousAlbumTitle ?? "Unknown album" })
-        return HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
+        return HStack(spacing: Design.Space.l) {
+            VStack(alignment: .leading, spacing: Design.Space.xxs) {
                 Text(record.targetTitle)
                     .foregroundStyle(.white)
                     .lineLimit(5)
@@ -239,21 +225,5 @@ struct AlbumMergerView: View {
     private var suggestedMergeMessage: String {
         guard let group = suggestedMerge else { return "" }
         return "Merge \(group.count) albums into \"\(group[0].title)\" by \(group[0].artistName)? This rewrites their album tags."
-    }
-}
-
-/// Sheet wrapper for the album screen's "Merge Into Another Album…" menu:
-/// NavigationStack + Cancel around the shared merger view.
-struct AlbumMergerSheet: View {
-    let sourceAlbum: LocalAlbum?
-
-    var body: some View {
-        NavigationStack {
-            AlbumMergerView(sourceAlbum: sourceAlbum,
-                             showsCancelButton: true,
-                             dismissAfterMerge: true)
-        }
-        .tint(nil)
-        .preferredColorScheme(.dark)
     }
 }

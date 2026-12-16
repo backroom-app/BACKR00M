@@ -6,155 +6,149 @@ enum SocialMedal {
     static let stage = Color(hex: 0x120F16)
 }
 
-enum SocialRecapStep: Int, CaseIterable {
-    case hidden, album, tracks, artists
+extension SocialRecap {
+    var week: DateInterval {
+        let end = WeeklyRecapCard.readyAt(started: weekStarted) ?? weekStarted.addingTimeInterval(7 * 86_400)
+        return DateInterval(start: weekStarted, end: max(end, weekStarted))
+    }
+}
 
-    var next: SocialRecapStep? { SocialRecapStep(rawValue: rawValue + 1) }
+enum SocialRecapPage: Int, CaseIterable {
+    case album, tracks, artists
 }
 
 struct SocialRecapReveal: View {
     let recap: SocialRecap
-    @State private var step = SocialRecapStep.hidden
-    @Environment(\.dismiss) private var dismiss
+    @State private var data: WeeklyRecapData?
+    @State private var loaded = false
+    @State private var revealed = false
+    @State private var page = 0
 
     var body: some View {
         ZStack {
-            background.ignoresSafeArea()
-            switch step {
-            case .hidden, .album: SocialRecapAlbum(recap: recap, landed: step == .album)
-            case .tracks: SocialRecapTracks(recap: recap)
-            case .artists: SocialRecapPodium(recap: recap)
+            AlbumBackdrop(url: revealed ? data?.album.artworkURL : nil)
+                .ignoresSafeArea()
+            if let data {
+                SwipePager(count: SocialRecapPage.allCases.count, page: $page, axis: .vertical, enabled: revealed) { index in
+                    switch SocialRecapPage(rawValue: index) ?? .album {
+                    case .album:
+                        SocialRecapAlbum(album: data.album, landed: revealed)
+                            .contentShape(Rectangle())
+                            .onTapGesture { reveal() }
+                    case .tracks: SocialRecapTracks(tracks: data.tracks)
+                    case .artists: SocialRecapPodium(artists: data.artists.map { ($0.name, $0.plays) }, sign: data.sign)
+                    }
+                }
+            } else if loaded {
+                ContentUnavailableView("No Recap This Week", icon: "music.note",
+                                       description: Text("Songs you play this week make next week's recap."))
             }
         }
-        .contentShape(Rectangle())
-        .onTapGesture { advance() }
-        .overlay(alignment: .topLeading) {
-            TopBarButton(systemName: "xmark", label: "Close", look: .clearGlass) { dismiss() }
-                .padding(.horizontal, TileGrid.inset)
-        }
-        .overlay(alignment: .bottom) { footer }
+        .hidesToolbarBackground()
+        .floatingRowOverContent { footer }
         .preferredColorScheme(.dark)
-        .animation(.smooth(duration: 0.45), value: step)
+        .task(id: recap.week) {
+            data = await PlayHistory.shared.weeklyRecap(recap.week)
+            loaded = true
+        }
     }
 
-    private var background: Color {
-        step == .artists ? SocialMedal.stage : (recap.song.colors.first ?? .black)
-    }
-
-    private func advance() {
-        guard let next = step.next else { return }
-        if next == .album { Haptics.success() }
-        withAnimation(next == .album ? .spring(response: 0.7, dampingFraction: 0.55) : .smooth(duration: 0.45)) { step = next }
+    private func reveal() {
+        guard !revealed else { return }
+        Haptics.success()
+        withAnimation(.spring(response: 0.7, dampingFraction: 0.55)) { revealed = true }
     }
 
     @ViewBuilder private var footer: some View {
-        VStack(spacing: 12) {
-            if step != .hidden {
-                ShareLink(item: ShareText.card(recap.song.title, recap.song.artist)) {
-                    Text("Share").frame(maxWidth: .infinity)
+        if let data {
+            VStack(spacing: Design.Space.l) {
+                if !revealed {
+                    Text("Tap to reveal").font(.footnote).seeThrough(Palette.trackNumber)
+                } else {
+                    if page < SocialRecapPage.allCases.count - 1 {
+                        Image(icon: "chevron.up")
+                            .font(.body.weight(.semibold))
+                            .seeThrough(Palette.trackNumber)
+                            .accessibilityLabel("Swipe up for more")
+                    }
+                    ShareLink(item: ShareText.card(data.album.title, data.album.artist)) {
+                        Label("Share", icon: "square.and.arrow.up").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.universal)
                 }
-                .buttonStyle(.glassPill)
             }
-            if let hint {
-                Text(hint).font(.footnote).foregroundStyle(.white.opacity(0.7))
-            }
-        }
-        .padding(.horizontal, TileGrid.inset)
-        .padding(.bottom, 12)
-    }
-
-    private var hint: String? {
-        switch step {
-        case .hidden: "Tap to reveal"
-        case .album: "Tap for your top tracks"
-        case .tracks: "Tap for your top artists"
-        case .artists: nil
         }
     }
 }
 
 struct SocialRecapAlbum: View {
-    let recap: SocialRecap
+    let album: WeeklyRecapData.Album
     let landed: Bool
 
     var body: some View {
         GeometryReader { geo in
             let side = min(geo.size.width - TileGrid.inset * 4, 300)
-            ZStack {
-                if landed { SocialConfetti(colors: recap.song.colors + [.white]) }
-                VStack(spacing: 24) {
-                    Text("Your album of the week")
-                        .font(.headline)
-                        .foregroundStyle(recap.song.colors.last ?? .white)
-                    SocialCover(song: recap.song, side: side)
-                        .blur(radius: landed ? 0 : 28)
-                        .scaleEffect(landed ? 1 : 0.6)
-                        .rotationEffect(.degrees(landed ? -3 : -10))
-                        .shadow(color: .black.opacity(0.6), radius: 30, y: 20)
-                    VStack(spacing: 6) {
-                        Text(landed ? recap.song.title : "?")
-                            .font(.largeTitle.weight(.heavy))
-                            .foregroundStyle(.white)
-                            .multilineTextAlignment(.center)
-                        Text(landed ? "\(recap.song.artist) · \(recap.plays) plays · \(recap.time)" : recap.days)
+            VStack(spacing: Design.Space.xxxl) {
+                Text("Your album of the week")
+                    .font(.title3.weight(.bold))
+                    .foregroundStyle(.white)
+                cover(side)
+                    .scaleEffect(landed ? 1 : 0.8)
+                    .shadow(color: .black.opacity(0.6), radius: 30, y: 20)
+                VStack(spacing: Design.Space.s) {
+                    Text(landed ? album.title : "?")
+                        .font(.largeTitle.weight(.heavy))
+                        .foregroundStyle(.white)
+                        .multilineTextAlignment(.center)
+                    if landed {
+                        Text("\(album.artist) · \(album.plays) plays · \(HistoryText.duration(album.seconds))")
                             .font(.subheadline)
-                            .foregroundStyle(.white.opacity(0.75))
+                            .seeThrough(Palette.trackNumber)
+                            .multilineTextAlignment(.center)
                     }
-                    .opacity(landed ? 1 : 0.6)
                 }
-                .padding(.horizontal, TileGrid.inset)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
+            .padding(.horizontal, TileGrid.inset)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
-}
 
-struct SocialConfetti: View {
-    let colors: [Color]
-    @State private var burst = false
-
-    var body: some View {
-        GeometryReader { geo in
-            ForEach(0..<28, id: \.self) { index in
-                let x = Self.unit(index, 1) * geo.size.width
-                let y = Self.unit(index, 2) * geo.size.height * 0.7 + geo.size.height * 0.05
-                let side = 8 + Self.unit(index, 3) * 12
-                RoundedRectangle(cornerRadius: index % 3 == 0 ? 3 : side / 2)
-                    .fill(colors[index % colors.count])
-                    .frame(width: side, height: side)
-                    .rotationEffect(.degrees(Self.unit(index, 4) * 90))
-                    .scaleEffect(burst ? 1 : 0)
-                    .position(x: x, y: y)
-                    .animation(.spring(response: 0.5, dampingFraction: 0.5).delay(0.15 + Double(index % 5) * 0.04), value: burst)
-            }
+    @ViewBuilder private func cover(_ side: CGFloat) -> some View {
+        if landed {
+            ArtworkView(url: album.artworkURL, size: side)
+                .animatedCover(album: album.ownArt ? nil : album.title, artist: album.artist, side: side)
+        } else {
+            Rectangle()
+                .fill(Palette.controlBackground)
+                .overlay {
+                    Text("?")
+                        .font(.largeTitle.weight(.heavy))
+                        .seeThrough(Palette.trackNumber)
+                }
+                .picture(side)
         }
-        .allowsHitTesting(false)
-        .onAppear { burst = true }
-    }
-
-    private static func unit(_ index: Int, _ salt: Int) -> CGFloat {
-        var value = UInt64(index &* 2_654_435_761 &+ salt &* 40503)
-        value = (value ^ (value >> 13)) &* 1_274_126_177
-        return CGFloat(value % 1000) / 1000
     }
 }
 
 struct SocialRecapTracks: View {
-    let recap: SocialRecap
+    let tracks: [WeeklyRecapData.Track]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            Text("Your week").font(.headline).foregroundStyle(recap.song.colors.last ?? .white)
+        VStack(alignment: .leading, spacing: Design.Social.sectionGap) {
+            Text("Your week").font(.headline).seeThrough(Palette.trackNumber)
             Text("Top tracks").font(.largeTitle.weight(.heavy)).foregroundStyle(.white)
-            ForEach(Array(recap.tracks.enumerated()), id: \.element.song.id) { index, track in
-                HStack(spacing: 14) {
-                    Text("\(index + 1)").font(.title.weight(.heavy)).foregroundStyle(.white).frame(width: 30)
-                    SocialCover(song: track.song, side: 72)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(track.song.title).font(.headline).foregroundStyle(.white).lineLimit(1)
-                        Text("\(track.song.artist) · \(track.plays) plays").font(.subheadline).foregroundStyle(.white.opacity(0.75)).lineLimit(1)
+            ForEach(Array(tracks.enumerated()), id: \.offset) { index, track in
+                HStack(spacing: Design.Social.coverTextGap) {
+                    Text("\(index + 1)").font(.title.weight(.heavy)).foregroundStyle(.white).frame(width: Design.Social.rankWidth)
+                    ArtworkView(url: track.item.artworkURL, size: Design.Card.recapArt)
+                    VStack(alignment: .leading, spacing: Design.Space.xxs) {
+                        TileLabel(text: track.item.displayTitle, font: .headline, color: .white)
+                        TileLabel(text: "\(track.item.displayArtist) · \(track.plays) plays", font: .subheadline, color: Palette.trackNumber)
+                            .blendMode(.plusLighter)
                     }
                 }
+                .contentShape(Rectangle())
+                .onTapGesture { StartPlayback.song(track.item) }
             }
         }
         .padding(.horizontal, TileGrid.inset)
@@ -163,73 +157,99 @@ struct SocialRecapTracks: View {
 }
 
 struct SocialRecapPodium: View {
-    let recap: SocialRecap
+    let artists: [(name: String, plays: Int)]
+    let sign: WeeklyRecapData.Sign?
+
+    init(artists: [(name: String, plays: Int)], sign: WeeklyRecapData.Sign?) {
+        self.artists = artists
+        self.sign = sign
+    }
+
+    init(recap: SocialRecap) {
+        self.init(artists: recap.artists.map { ($0.name, $0.tracks) },
+                  sign: WeeklyRecapData.Sign(emoji: recap.sign.emoji, title: recap.sign.title, detail: recap.sign.detail))
+    }
 
     var body: some View {
-        VStack(spacing: 28) {
-            VStack(spacing: 2) {
-                Text("Your week").font(.headline).foregroundStyle(SocialMedal.colors[0])
+        VStack(spacing: Design.Social.podiumGap) {
+            VStack(spacing: Design.Space.xxs) {
+                Text("Your week").font(.headline).seeThrough(Palette.trackNumber)
                 Text("Top artists").font(.largeTitle.weight(.heavy)).foregroundStyle(.white)
             }
-            HStack(alignment: .top, spacing: 6) {
+            HStack(alignment: .top, spacing: Design.Space.s) {
                 ForEach([1, 0, 2], id: \.self) { rank in
-                    if rank < recap.artists.count { place(rank) }
+                    if rank < artists.count { place(rank) }
                 }
             }
-            if recap.artists.count > 3 {
-                HStack(spacing: 24) {
-                    ForEach(Array(recap.artists.enumerated()).dropFirst(3), id: \.element.name) { index, artist in
-                        HStack(spacing: 8) {
-                            Text("\(index + 1)").font(.subheadline.weight(.bold)).foregroundStyle(Palette.secondaryText)
-                            ArtistPhotoView(name: artist.name, size: 32)
-                            Text(artist.name).font(.subheadline).foregroundStyle(.white).lineLimit(1)
-                        }
+            if artists.count > 3 {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(artists.enumerated()).dropFirst(3), id: \.offset) { index, artist in
+                        Divider()
+                        runnerUp(index + 1, artist)
                     }
+                    Divider()
                 }
+                .padding(.horizontal, TileGrid.inset)
             }
-            HStack(spacing: 14) {
-                Text(recap.sign.emoji).font(.largeTitle)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("You're a \(recap.sign.title)").font(.headline).foregroundStyle(.white)
-                    Text(recap.sign.detail).font(.footnote).foregroundStyle(Palette.secondaryText)
+            if let sign {
+                HStack(spacing: Design.Social.podiumSignGap) {
+                    Text(sign.emoji).font(.largeTitle)
+                    VStack(alignment: .leading, spacing: Design.Space.xxs) {
+                        Text("You're a \(sign.title)").font(.headline).foregroundStyle(.white)
+                        Text(sign.detail).font(.footnote).seeThrough(Palette.trackNumber)
+                    }
+                    Spacer(minLength: 0)
                 }
-                Spacer(minLength: 0)
+                .padding(Design.Social.podiumSignInset)
+                .contentShape(.rect(cornerRadius: Design.Social.podiumSignCorner, style: .continuous))
+                .glassEffect(.regular.interactive(), in: .rect(cornerRadius: Design.Social.podiumSignCorner, style: .continuous))
+                .padding(.horizontal, TileGrid.inset)
             }
-            .padding(14)
-            .glassEffect(.regular, in: .rect(cornerRadius: 22))
-            .padding(.horizontal, TileGrid.inset)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
+    private func runnerUp(_ rank: Int, _ artist: (name: String, plays: Int)) -> some View {
+        HStack(spacing: Design.Album.dividerNumberGap) {
+            Text("\(rank)")
+                .font(.system(size: Design.Album.dividerNumberFontSize))
+                .seeThrough(Palette.trackNumber)
+                .frame(minWidth: Design.Album.dividerNumberWidth, alignment: .center)
+            VStack(alignment: .leading, spacing: Design.Space.xxs) {
+                TileLabel(text: artist.name, font: .body, color: .white)
+                Text("\(artist.plays) plays").font(.subheadline).seeThrough(Palette.trackNumber)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, Design.Space.ml)
+    }
+
     private func place(_ rank: Int) -> some View {
-        let artist = recap.artists[rank]
+        let artist = artists[rank]
         let first = rank == 0
         let side: CGFloat = first ? 136 : 80
         let medal = SocialMedal.colors[rank]
-        return VStack(spacing: 4) {
+        return VStack(spacing: Design.Space.xs) {
             ArtistPhotoView(name: artist.name, size: side)
-                .padding(4)
-                .background(Circle().fill(medal))
-                .shadow(color: medal.opacity(0.35), radius: 20)
                 .overlay(alignment: .bottom) {
                     Text("\(rank + 1)")
                         .font(.headline.weight(.black))
-                        .foregroundStyle(SocialMedal.stage)
-                        .frame(width: 34, height: 34)
-                        .background(Circle().fill(medal))
+                        .foregroundStyle(.white)
+                        .frame(width: Design.Social.podiumBadge, height: Design.Social.podiumBadge)
+                        .background(Circle().fill(SocialMedal.stage))
+                        .overlay(Circle().strokeBorder(medal, lineWidth: Design.Social.podiumBadgeBorder))
                         .alignmentGuide(.bottom) { $0[.bottom] - 14 }
                 }
-                .padding(.bottom, 18)
+                .padding(.bottom, Design.Social.podiumMedalBottom)
             Text(artist.name)
                 .font(first ? .headline : .subheadline.weight(.semibold))
                 .foregroundStyle(.white)
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
-            Text("\(artist.tracks) tracks").font(.footnote).foregroundStyle(Palette.secondaryText)
+            Text("\(artist.plays) plays").font(.footnote).seeThrough(Palette.trackNumber)
         }
         .frame(width: first ? 146 : 104)
-        .padding(.top, first ? 0 : 64)
+        .padding(.top, first ? 0 : Design.Social.podiumDrop)
     }
 }
 #endif

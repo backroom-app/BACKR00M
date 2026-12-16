@@ -1,0 +1,6 @@
+test: scripts/tests/album-description-see-through.test.sh
+time: 2026-12-11T04:26:04Z
+head: 1930c0df0fd707fc01c2b41ecbb95d797d7f1624
+exit: 1
+failure:
+the album description takes the album color inside its fade mask and button, which flattens it: it is not see-through

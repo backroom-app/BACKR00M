@@ -1,0 +1,9 @@
+test: scripts/tests/private-symbols.test.sh
+time: 2026-12-12T01:24:15Z
+head: 7dae41baf1f2ee2a0560e8039a5c42f793a124d7
+exit: 1
+failure:
+FAIL: a name only local in UIKitCore is not called local: private-symbols: names checked against /home/user/BACKR00M/scripts/tests/private-symbols/exports.txt
+No hidden symbol named "_UIMadeUpNameForTheTest" in /home/user/BACKR00M/scripts/tests/private-symbols/exports.txt (C names drop one leading underscore): fix the name.
+FAIL: a similar imported name and its library are not shown: private-symbols: names checked against /home/user/BACKR00M/scripts/tests/private-symbols/exports.txt
+No hidden symbol named "_UIMadeUpNameForTheTest" in /home/user/BACKR00M/scripts/tests/private-symbols/exports.txt (C names drop one leading underscore): fix the name.

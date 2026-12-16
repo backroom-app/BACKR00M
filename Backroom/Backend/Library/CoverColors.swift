@@ -1,4 +1,11 @@
+import Observation
 import UIKit
+
+@MainActor
+@Observable
+final class CoverColorsVersion {
+    fileprivate(set) var value = 0
+}
 
 @MainActor
 final class CoverColors: ObservableObject {
@@ -12,8 +19,12 @@ final class CoverColors: ObservableObject {
         isFresh: { _, _ in true },
         discardAfter: .infinity
     ))
-    private var queued: Set<String> = []
     private var warming: Task<Void, Never>?
+    private var pending: [URL] = []
+    private var asked: Set<String> = []
+    private var unreadable = CacheMisses.untilForgotten
+    private var flushing: Task<Void, Never>?
+    let observed = CoverColorsVersion()
 
     func shade(for url: URL?) -> CoverShade? {
         guard let url, url.isFileURL else { return nil }
@@ -22,47 +33,58 @@ final class CoverColors: ObservableObject {
 
     func warm(_ urls: [URL?]) {
         let paths = urls.compactMap { url in url.flatMap { $0.isFileURL ? $0.path : nil } }
-        var seen = queued
+        var seen: Set<String> = []
         let fresh = paths.filter { path in
-            guard seen.insert(path).inserted, case .notReady = store.peek(path) else { return false }
+            guard seen.insert(path).inserted, !store.isLoading(path), case .notReady = store.peek(path) else { return false }
             return true
         }
+        let started = Set(fresh)
+        asked.subtract(paths.filter { !started.contains($0) && !store.isLoading($0) })
         guard !fresh.isEmpty else { return }
-        queued.formUnion(fresh)
         let previous = warming
         warming = Task {
             await previous?.value
+            var found = false
             for path in fresh {
-                if await store.restore(path) == nil,
-                   let shade = await Work.background(.utility, { Self.read(path) }) {
-                    store.put(shade, for: path)
+                let shade = try? await store.value(path) { _ in
+                    guard let shade = await Work.background(.utility, { Self.read(path) }) else { throw StoreGone() }
+                    return shade
                 }
-                queued.remove(path)
+                if shade == nil { unreadable.missed(path, now: Date()) } else { found = true }
             }
+            asked.subtract(fresh)
+            guard found else { return }
             version += 1
+            observed.value = version
         }
+    }
+
+    func shadeWarming(_ url: URL?) -> CoverShade? {
+        if let shade = shade(for: url) { return shade }
+        guard let url, url.isFileURL, unreadable.mayTry(url.path, now: Date()),
+              asked.insert(url.path).inserted else { return nil }
+        pending.append(url)
+        if flushing == nil {
+            flushing = Task {
+                let urls = pending
+                pending = []
+                flushing = nil
+                warm(urls)
+            }
+        }
+        return nil
     }
 
     private nonisolated static let side = 24
 
     nonisolated static func read(_ path: String) -> CoverShade? {
-        guard let image = ImageStore.decodeFile(atPath: path, maxPixel: side * 2)?.cgImage,
-              let context = CGContext(data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side * 4,
-                                      space: CGColorSpaceCreateDeviceRGB(),
-                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
-        context.draw(image, in: CGRect(x: 0, y: 0, width: side, height: side))
-        let found: [(Double, Double, Double)]? = withExtendedLifetime(context) {
-            guard let data = context.data else { return nil }
-            let bytes = data.bindMemory(to: UInt8.self, capacity: side * side * 4)
-            var pixels: [(Double, Double, Double)] = []
-            pixels.reserveCapacity(side * side)
-            for i in stride(from: 0, to: side * side * 4, by: 4) where bytes[i + 3] > 0 {
-                let alpha = Double(bytes[i + 3])
-                pixels.append((min(1, Double(bytes[i]) / alpha), min(1, Double(bytes[i + 1]) / alpha), min(1, Double(bytes[i + 2]) / alpha)))
-            }
-            return pixels
+        guard let bytes = Covers.rgba(file: path, side: side, decodedAt: side * 2) else { return nil }
+        var pixels: [(Double, Double, Double)] = []
+        pixels.reserveCapacity(side * side)
+        for i in stride(from: 0, to: side * side * 4, by: 4) where bytes[i + 3] > 0 {
+            let alpha = Double(bytes[i + 3])
+            pixels.append((min(1, Double(bytes[i]) / alpha), min(1, Double(bytes[i + 1]) / alpha), min(1, Double(bytes[i + 2]) / alpha)))
         }
-        guard let pixels = found else { return nil }
         return CoverShade.of(pixels: pixels)
     }
 }

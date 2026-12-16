@@ -1,0 +1,12 @@
+test: scripts/tests/np-placement.test.sh
+time: 2026-12-11T04:25:38Z
+head: 2f2f2d38977a14c370ac81150bc0c1c22fe8d004
+exit: 1
+failure:
+FAIL Now Playing's placement math (NowPlayingPlacement.swift) is missing or does not build
+FAIL the queue overlay's bottom is a fixed number while the waveform moves with the comments layout: measure the scrubber row (paneBottom = NowPlayingPlacement.paneBottom(barRowTop:)) and end the overlay there (frame(maxHeight: paneBottom, alignment: .top))
+FAIL the fixed queue cut (queueCut) is gone: the overlay ends at the measured scrubber
+FAIL the queue, history and lyrics lists keep a fixed height, so they run into the waveform when it moves up; cap them with maxHeight so they end above it:
+Backroom/Views/NowPlaying/QueueListView.swift:442:            .frame(height: collapsed ? 413 : 264)
+Backroom/Views/NowPlaying/QueueListView.swift:507:            .frame(height: collapsed ? 413 : 264)
+Backroom/Views/Lyrics/LyricsPane.swift:319:                .frame(height: Design.Lyrics.lyricsSlotHeight, alignment: .top)

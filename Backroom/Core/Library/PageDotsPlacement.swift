@@ -1,0 +1,27 @@
+import Foundation
+
+enum PageDotsPlacement {
+    static let gap: CGFloat = Design.Space.m
+    static let pillHeight: CGFloat = Design.Library.pageDotsPillHeight
+
+    static let fadeAfter: CGFloat = 0.2
+
+    static func shade(openProgress: CGFloat, popupOpen: Bool) -> CGFloat {
+        if popupOpen && openProgress <= 0 { return 0 }
+        return max(0, 1 - max(0, openProgress) / fadeAfter)
+    }
+
+    static func holds(shade: CGFloat) -> Bool {
+        shade < 1
+    }
+
+    static func pillSize(count: Int) -> CGSize {
+        CGSize(width: CGFloat(count) * 7 + CGFloat(max(0, count - 1)) * 7 + 22, height: pillHeight)
+    }
+
+    static func activeDot(page: Int, dragX: CGFloat, pageWidth: CGFloat, count: Int) -> CGFloat {
+        guard count > 1 else { return 0 }
+        let moved = pageWidth > 0 ? -dragX / pageWidth : 0
+        return min(CGFloat(count - 1), max(0, CGFloat(page) + moved))
+    }
+}

@@ -8,8 +8,8 @@ import SwiftUI
 struct PlayCirclePressStyle: ButtonStyle {
     /// SVG: circle 172px/3 = 57.33pt pressed; 71.5pt rest keeps the
     /// 57.33 : (25.67x28.33) ratio consistent with the unpressed glyph frame.
-    static let pressedCircle: CGFloat = 57.33
-    static let restCircle: CGFloat = 71.5
+    static let pressedCircle: CGFloat = Design.NowPlaying.playPressedCircle
+    static let restCircle: CGFloat = Design.NowPlaying.playRestCircle
     /// SVG pressed glyph 77x85px vs our 95.1x107.1px frame -> ~0.80.
     static let pressedGlyphScale: CGFloat = 0.80
     /// #D9D9D9 @ 0.1 in the trace ~= white 10%.
@@ -31,9 +31,6 @@ struct PlayCirclePressStyle: ButtonStyle {
     }
 }
 
-// FIX(queue-hit): instant touch-down feedback, no spring fade.
-// Plain style gives zero press indication, so taps feel dead until
-// release. This scales immediately while pressed and snaps back.
 /// Lyrics / AirPlay / queue: the reference app's dim on press, never a size change (0.5 is the owner's estimate).
 struct DimPressStyle: ButtonStyle {
     static let pressedOpacity = 0.5
@@ -44,11 +41,25 @@ struct DimPressStyle: ButtonStyle {
     }
 }
 
-struct InstantPressStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 0.86 : 1.0)
-            .opacity(configuration.isPressed ? 0.7 : 1.0)
-            .animation(.easeOut(duration: 0.08), value: configuration.isPressed)
+struct PlayerGlass<S: Shape>: ViewModifier {
+    let shape: S
+    let on: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .foregroundStyle(on ? Color.black : Color.white)
+            .background(on ? Color.white : Color.clear, in: shape)
+            .contentShape(shape)
+            .glassEffect(on ? Glass.clear.tint(.white).interactive() : Glass.clear.interactive(), in: shape)
+    }
+}
+
+extension View {
+    func playerGlass<S: Shape>(in shape: S, on: Bool = false) -> some View {
+        modifier(PlayerGlass(shape: shape, on: on))
+    }
+
+    func playerGlyph<S: Shape>(in shape: S) -> some View {
+        foregroundStyle(Color.white).contentShape(shape)
     }
 }

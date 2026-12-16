@@ -1,0 +1,12 @@
+test: scripts/tests/spotify-sign-in.test.sh
+time: 2026-12-16T06:29:31Z
+tree: 5ba5d518bc914cda3172a01f7cec9b6c9c524608
+exit: 1
+failure:
+FAIL there is no WebSignIn in Core/Import: which sign-in pages cannot finish inside the app (Google, Facebook, a jump to another app) and what the sheet says then is decided in Core
+FAIL Import from Spotify opens open.spotify.com, whose page hands the app no signed-in token on an iPhone (owner, Dec 16: "it doesn't do shit"); it opens Spotify's sign-in through Exportify, whose sign-in works in the app
+FAIL the token catcher does not run on exportify.app, so the token Exportify gets from Spotify's sign-in is never read
+FAIL the sheet does not say in one line what will happen before the sign-in page opens (WebImportSite.before)
+FAIL a sign-in page that cannot finish in the app (Google, Facebook, a jump to the Spotify app) leaves a dead page instead of saying so
+FAIL a page that fails to load leaves a blank sheet instead of saying so
+FAIL after sign-in the sheet imports at once instead of showing the playlists it found

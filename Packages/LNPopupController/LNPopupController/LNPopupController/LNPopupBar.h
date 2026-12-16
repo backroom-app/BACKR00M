@@ -227,6 +227,8 @@ NS_SWIFT_UI_ACTOR
 /// when the bar has no glass on screen.
 - (CGRect)ln_amrCapsuleGlassFrameInWindow;
 
+- (nullable UIView*)ln_amrCapsuleGlassView;
+
 /// AMR (owner spec, round 8): fired by the framework at the EXACT gesture
 /// moment a transition begins (tap / drag start), with direction — the
 /// app-side driver flips its whole choreography on this notification
@@ -269,6 +271,12 @@ NS_SWIFT_UI_ACTOR
 /// The app owns the bar's motion during a transition, so the mirror is
 /// suppressed for the duration of every flight.
 - (BOOL)ln_amrSuppressTransitionMirror;
+
+/// AMR: the next time the bar's title becomes `title`, the titles turn the
+/// page the way a swipe on the bar does (the paging controller's own animated
+/// page turn), forward like a skip or back. Any other title change, or another
+/// call, drops it. One turn however far apart the two songs are.
+- (void)ln_amrSlideWhenTitleBecomes:(NSString*)title forward:(BOOL)forward NS_SWIFT_NAME(ln_amrSlide(whenTitleBecomes:forward:));
 
 @end
 

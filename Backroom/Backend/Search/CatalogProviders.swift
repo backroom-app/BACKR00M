@@ -37,6 +37,11 @@ struct ITunesProvider: SearchProvider {
         SearchHTTP.artworkSized(entry.string("artworkUrl100"), to: 1400)
     }
 
+    static func appIcon(_ entry: [String: Any], side: Int) -> (id: String, url: URL)? {
+        guard let icon = CatalogRow.appIcon(entry), let url = SearchHTTP.artworkSized(icon.art, to: side) else { return nil }
+        return (icon.id, url)
+    }
+
     private static func year(_ entry: [String: Any]) -> Int? {
         entry.string("releaseDate").flatMap { Int($0.prefix(4)) }
     }
@@ -178,7 +183,7 @@ enum MusicVideoPlayer {
         isResolving = true
         defer { isResolving = false }
         guard let item = await ITunesProvider.musicVideo(id: id) else { return }
-        try? await MusicBackend.shared.player.play(item, queue: [item])
+        StartPlayback.song(item)
     }
 }
 
@@ -196,7 +201,7 @@ enum AppleArtistPageFetch {
         async let web = timed("artist apple web") { await Self.html(artistID: artistID) }
         async let facts = timed("artist facts") { await AppleSearchSuggestions.shared.artistFacts(artistID: artistID) }
         let moduleBio: @Sendable () async -> String? = {
-            await timed("artist module bio") { await ModuleRegistry.shared.artistBio(artistName) }
+            await timed("artist module bio") { DescriptionText.shown(await ModuleRegistry.shared.artistBio(artistName)) }
         }
         var page = AppleArtistPage()
         guard let html = await web else {
@@ -303,8 +308,7 @@ enum AppleArtistPageFetch {
         guard let raw = jsonValue(after: "bio", in: html) as? String else { return nil }
         let clean = raw.replacingOccurrences(of: "\\n", with: "\n")
             .replacingOccurrences(of: "<br>", with: "\n\n")
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        return clean.isEmpty ? nil : clean
+        return DescriptionText.shown(clean)
     }
 
     static func parseGenres(_ html: String) -> [String] {
@@ -530,15 +534,7 @@ enum AppleArtistPageFetch {
 }
 
 fileprivate extension Dictionary where Key == String, Value == Any {
-    func string(_ key: String) -> String? {
-        if let text = self[key] as? String, !text.isEmpty { return text }
-        return nil
-    }
+    func string(_ key: String) -> String? { CatalogRow.text(self, key) }
 
-    func int(_ key: String) -> Int? {
-        if let number = self[key] as? Int { return number }
-        if let number = self[key] as? Double { return Int(number) }
-        if let text = self[key] as? String { return Int(text) }
-        return nil
-    }
+    func int(_ key: String) -> Int? { CatalogRow.number(self, key) }
 }

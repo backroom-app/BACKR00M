@@ -1,0 +1,6 @@
+test: scripts/tests/album-open-safety.test.sh
+time: 2026-12-11T04:20:48Z
+head: aa9c51157b22489dd9d88ac5501d7b0271aaa507
+exit: 1
+failure:
+SwipePager builds its pages from a page number it never checks against the page count

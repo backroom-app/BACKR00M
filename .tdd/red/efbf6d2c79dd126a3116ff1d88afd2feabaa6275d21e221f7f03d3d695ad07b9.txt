@@ -1,0 +1,28 @@
+test: scripts/tests/one-bar-accessory.test.sh
+time: 2026-12-16T06:13:45Z
+tree: a47cba11572d3b047bdd48d0764a6c42dc529b05
+exit: 1
+failure:
+FAIL the app has floating accessories that place themselves off the music bar's lane:
+FAIL /home/user/BACKR00M/scripts/tests/one-bar-accessory/../../../Backroom/Views/Stats/StatsPageDots.swift reads the music bar's lane outside .barAccessory, so it can size, inset or move itself apart from the bar: put it on .barAccessory { ... } (Views/Shared/BarAccessory.swift), which gives it the bar's width and moves it with the bar every frame
+22:            let lane = PageDotsPlacement.lane(live: bar.lane, held: held, shade: shade)
+23:            let center = PageDotsPlacement.center(container: geo.frame(in: .global), lane: lane)
+31:                        .frame(width: Design.Stats.pageDotSize, height: Design.Stats.pageDotSize)
+32:                        .offset(x: active * (Design.Stats.pageDotSize + Design.Stats.pageDotGap))
+36:            .frame(width: pill.width, height: pill.height)
+38:            .position(center)
+49:        .onChange(of: bar.lane, initial: true) { _, lane in
+61:                    .frame(width: Design.Stats.pageDotSize, height: Design.Stats.pageDotSize)
+FAIL /home/user/BACKR00M/scripts/tests/one-bar-accessory/../../../Backroom/Views/Shared/UniversalButton.swift reads the music bar's lane outside .barAccessory, so it can size, inset or move itself apart from the bar: put it on .barAccessory { ... } (Views/Shared/BarAccessory.swift), which gives it the bar's width and moves it with the bar every frame
+22:            .padding(.horizontal, horizontalPadding ?? padding)
+194:        guard let lane = bar.lane, !page.isNull else { return nil }
+195:        return BottomStack.insets(lane: lane, page: page)
+205:                    .padding(.bottom, reserved)
+238:            .padding(.leading, placed.leading)
+239:            .padding(.trailing, placed.trailing)
+240:            .padding(.bottom, placed.bottom)
+241:            .safeAreaPadding(.bottom, aboveHome)
+253:            .frame(width: rowWidth > 0 ? max(0, (rowWidth - Design.Space.m) / 2) : nil)
+FAIL .barAccessory is defined once, in Views/Shared/BarAccessory.swift (found: none)
+FAIL Views/Stats/StatsPageDots.swift no longer floats its accessory on .barAccessory
+FAIL Views/Shared/UniversalButton.swift no longer floats its accessory on .barAccessory

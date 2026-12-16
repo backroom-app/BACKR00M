@@ -1,0 +1,9 @@
+test: scripts/tests/backroom-watermark.test.sh
+time: 2026-12-14T20:38:29Z
+tree: c4322af12ab02ff1c881ee156ef922e2e77afc69
+exit: 1
+failure:
+FAIL the app shows a small BACKROOM watermark at the top, for screenshots (owner, Dec 14)
+FAIL the watermark never takes a tap and is not read out
+FAIL the watermark is subtle: the shared secondary text color at low opacity
+FAIL the watermark sits over every screen at the top of the safe area, just under the Dynamic Island (ContentView's overlay)

@@ -1,5 +1,3 @@
-import AVFoundation
-import CoreMedia
 import SwiftUI
 
 // MARK: - D5: Track Technical Info & Audio Specs Popover
@@ -13,20 +11,8 @@ struct TrackInfoPopoverView: View {
         _page = State(initialValue: tracks.firstIndex(of: track) ?? 0)
     }
 
-    struct AudioSpecs: Sendable {
-        var formatName: String = "—"
-        var sampleRateHz: Double?
-        var bitDepth: Int?
-        var channels: Int?
-        var fileSizeBytes: Int64?
-        var estimatedBitrateKbps: Int?
-        var peakDB: Float?
-        var rmsDB: Float?
-        var filePath: String?
-    }
-
     @State private var page: Int
-    @State private var specsByID: [MediaItem.ID: AudioSpecs] = [:]
+    @State private var specsArrived = 0
     @State private var isEditing = false
     @State private var editTitle = ""
     @State private var editArtist = ""
@@ -40,7 +26,7 @@ struct TrackInfoPopoverView: View {
                 let track = tracks[index]
                 TrackInfoBody(
                     track: track,
-                    specs: specsByID[track.id] ?? AudioSpecs(),
+                    specs: specs(for: track, after: specsArrived),
                     isEditing: .constant(isEditing && index == page),
                     editTitle: $editTitle,
                     editArtist: $editArtist,
@@ -49,9 +35,10 @@ struct TrackInfoPopoverView: View {
                     editYear: $editYear,
                     onSaveEdits: saveEdits
                 )
-                .task(id: track.id) {
-                    guard specsByID[track.id] == nil else { return }
-                    specsByID[track.id] = await Self.inspect(track)
+                .task(id: AudioSpecs.key(for: track)) {
+                    guard AudioSpecs.cached(for: track) == nil else { return }
+                    await AudioSpecs.load(for: track)
+                    specsArrived += 1
                 }
             }
             .navigationTitle(tracks[page].title)
@@ -64,7 +51,6 @@ struct TrackInfoPopoverView: View {
                             saveEdits()
                             isEditing = false
                         }
-                        .fontWeight(.semibold)
                         .foregroundStyle(.white)
                     } else {
                         Button("Edit") { beginEditing() }
@@ -74,7 +60,7 @@ struct TrackInfoPopoverView: View {
             }
         }
         .tint(nil)
-        .frame(idealWidth: 350, idealHeight: 480)
+        .frame(idealWidth: Design.NowPlaying.audioSpecsWidth, idealHeight: Design.NowPlaying.audioSpecsHeight)
         .preferredColorScheme(.dark)
     }
 
@@ -88,82 +74,25 @@ struct TrackInfoPopoverView: View {
         isEditing = true
     }
 
-    /// Metadata edits write a `TagOverride` (non-destructive, keyed by file
-    /// path or item id) and refresh the library, so local rows regroup
-    /// immediately and streamed rows keep their corrections too.
     private func saveEdits() {
-        // Capture the field values now — the write + regroup run off-main
-        // so Save lands instantly instead of hitching on them.
-        let title = editTitle.trimmingCharacters(in: .whitespacesAndNewlines)
-        let artist = editArtist.trimmingCharacters(in: .whitespacesAndNewlines)
-        let album = editAlbum.trimmingCharacters(in: .whitespacesAndNewlines)
-        let genre = editGenre.trimmingCharacters(in: .whitespacesAndNewlines)
-        let year = Int(editYear.trimmingCharacters(in: .whitespacesAndNewlines))
         let track = tracks[page]
-        tracks[page] = DatabaseStore.applyingFields(DatabaseStore.TagOverride(title: title, artistName: artist, albumTitle: album, genre: genre, year: year), to: track)
-        Work.later(.userInitiated) {
-            var ov = DatabaseStore.tagOverride(for: track) ?? DatabaseStore.TagOverride()
-            ov.title = title
-            ov.artistName = artist
-            ov.albumTitle = album
-            ov.genre = genre
-            ov.year = year
-            let edited = ov
-            await MainActor.run { LibraryState.shared.apply(.tags([track.id: edited])) }
-            await LibraryWriter.settled()
-            await MediaLibrary.shared.refreshAfterTagEdit()
-        }
+        var ov = LibraryState.shared.override(for: track) ?? DatabaseStore.TagOverride()
+        ov.title = editTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+        ov.artistName = editArtist.trimmingCharacters(in: .whitespacesAndNewlines)
+        ov.albumTitle = editAlbum.trimmingCharacters(in: .whitespacesAndNewlines)
+        ov.genre = editGenre.trimmingCharacters(in: .whitespacesAndNewlines)
+        ov.year = Int(editYear.trimmingCharacters(in: .whitespacesAndNewlines))
+        LibraryState.shared.apply(.tags([track.id: ov]))
+        tracks[page] = LibraryState.shared.song(track.id) ?? track
     }
 
-    static func inspect(_ track: MediaItem) async -> AudioSpecs {
-        var out = AudioSpecs()
-        switch track.source {
-        case .localFile(let url):
-            out.filePath = url.path
-            out.formatName = url.pathExtension.uppercased()
-            let vals = try? url.resourceValues(forKeys: [.fileSizeKey])
-            if let fsize = vals?.fileSize {
-                out.fileSizeBytes = Int64(fsize)
-            }
-            let asset = AVURLAsset(url: url)
-            let dur = (try? await asset.load(.duration).seconds) ?? track.duration ?? 0
-            if let fsize = out.fileSizeBytes, dur > 0.5 {
-                out.estimatedBitrateKbps = Int((Double(fsize) * 8.0 / dur / 1000.0).rounded())
-            }
-            if let audioTrack = (try? await asset.loadTracks(withMediaType: .audio))?.first,
-               let descs = try? await audioTrack.load(.formatDescriptions),
-               let firstDesc = descs.first,
-               let asbd = CMAudioFormatDescriptionGetStreamBasicDescription(firstDesc)?.pointee {
-                out.sampleRateHz = asbd.mSampleRate
-                out.channels = Int(asbd.mChannelsPerFrame)
-                if asbd.mBitsPerChannel > 0 {
-                    out.bitDepth = Int(asbd.mBitsPerChannel)
-                }
-            }
-            if let env = await AudioEnvelope.load(url: url) {
-                if env.rawPeak > 0 {
-                    out.peakDB = 20.0 * log10(env.rawPeak)
-                }
-                if env.rawRMS > 0 {
-                    out.rmsDB = 20.0 * log10(env.rawRMS)
-                }
-            }
-        case .catalogTrack(let provider, _, let streamURL):
-            out.formatName = "\(provider.uppercased()) Stream (\(streamURL.pathExtension.uppercased()))"
-            out.filePath = streamURL.absoluteString
-        case .moduleTrack(let moduleID, let trackID):
-            out.formatName = "Module (\(moduleID))"
-            out.filePath = trackID
-        case .createTrack(let trackID):
-            out.formatName = "Create upload"
-            out.filePath = trackID
-        }
-        return out
+    private func specs(for track: MediaItem, after arrivals: Int) -> AudioSpecs {
+        AudioSpecs.cached(for: track) ?? AudioSpecs()
     }
 }
 
 private struct TrackInfoBody: View {
-    typealias Specs = TrackInfoPopoverView.AudioSpecs
+    typealias Specs = AudioSpecs
     let track: MediaItem
     let specs: Specs
     @Binding var isEditing: Bool
@@ -211,7 +140,7 @@ private struct TrackInfoBody: View {
                     if let year = track.year {
                         LabeledContent("Year", value: String(year))
                     }
-                    LabeledContent("Source", value: track.sourceLabel)
+                    LabeledContent("Source", value: specs.source ?? track.sourceLabel)
                 }
             }
 
@@ -248,7 +177,7 @@ private struct TrackInfoBody: View {
             if let path = specs.filePath {
                 Section("File Location") {
                     Text(path)
-                        .font(.system(size: 11, design: .monospaced))
+                        .font(.system(size: Design.TextSize.caption2, design: .monospaced))
                         .foregroundStyle(.secondary)
                         .textSelection(.enabled)
                 }

@@ -22,10 +22,10 @@ struct DirectoryListingView: View {
             if !subdirectories.isEmpty {
                 Section("Folders") {
                     ForEach(subdirectories, id: \.path) { folderURL in
-                        NavigationLink {
+                        PageLink {
                             DirectoryListingView(directoryURL: folderURL, isRoot: false)
                         } label: {
-                            HStack(spacing: 12) {
+                            HStack(spacing: Design.Space.l) {
                                 Image(icon: "folder.fill")
                                     .foregroundStyle(Palette.pillIcon)
                                 Text(folderURL.lastPathComponent)
@@ -44,9 +44,9 @@ struct DirectoryListingView: View {
                         Button {
                             playFile(at: index)
                         } label: {
-                            SettingsSongRow(artwork: item.artworkURL, title: item.title, subtitle: fileURL.lastPathComponent)
+                            SettingsSongRow(artwork: item.artworkURL, title: item.title, subtitle: fileURL.lastPathComponent, place: nil)
                         }
-                        .listRowInsets(EdgeInsets(top: 4.33, leading: 9.5, bottom: 4.33, trailing: 20))
+                        .pictureBoxRow(.settingsRow, .of(index, count: audioFiles.count), trailing: Design.Page.side)
                     }
                 }
             }
@@ -67,36 +67,18 @@ struct DirectoryListingView: View {
     }
 
     private func loadDirectory() {
-        let fm = FileManager.default
-        guard let urls = try? fm.contentsOfDirectory(
-            at: directoryURL,
-            includingPropertiesForKeys: [.isDirectoryKey],
-            options: [.skipsHiddenFiles]
-        ) else { return }
-
-        let systemSkip: Set<String> = ["artwork", "archive", "lyrics", "flight", "snapshots"]
-        var dirs: [URL] = []
-        var files: [URL] = []
-        for url in urls {
-            let isDir = (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? false
-            if isDir {
-                if isRoot && systemSkip.contains(url.lastPathComponent.lowercased()) { continue }
-                dirs.append(url)
-            } else if LibraryScanner.supportedExtensions.contains(url.pathExtension.lowercased()) {
-                files.append(url)
-            }
-        }
-        subdirectories = dirs.sorted { $0.lastPathComponent.localizedCaseInsensitiveCompare($1.lastPathComponent) == .orderedAscending }
-        audioFiles = files.sorted { $0.lastPathComponent.localizedCaseInsensitiveCompare($1.lastPathComponent) == .orderedAscending }
+        guard let found = MusicFolderWatch.contents(of: directoryURL, isRoot: isRoot) else { return }
+        subdirectories = found.folders
+        audioFiles = found.songFiles
     }
 
     private func track(for fileURL: URL) -> MediaItem {
-        let entries = DatabaseStore.loadEntries()
-        if let cached = entries[fileURL.path]?.item {
-            return cached
+        let id = DatabaseStore.localID(fileURL)
+        if let song = LibraryState.shared.song(id) {
+            return song
         }
         return MediaItem(
-            id: DatabaseStore.localID(fileURL),
+            id: id,
             title: fileURL.deletingPathExtension().lastPathComponent,
             artistName: directoryURL.lastPathComponent,
             albumTitle: directoryURL.lastPathComponent,
@@ -115,6 +97,6 @@ struct DirectoryListingView: View {
     private func playFile(at index: Int) {
         let queue = audioFiles.map { track(for: $0) }
         guard queue.indices.contains(index) else { return }
-        Task { try? await MusicBackend.shared.player.play(queue[index], queue: queue) }
+        StartPlayback.song(queue[index], in: queue)
     }
 }

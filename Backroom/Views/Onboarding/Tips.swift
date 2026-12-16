@@ -96,7 +96,7 @@ struct QualityTip: Tip {
 
 struct StatsSwipeTip: Tip {
     var rules: [Rule] { [#Rule(MiniBarTip.$tourRunning) { $0 == false }] }
-    var title: Text { Text("Swipe left or right to see other Stats") }
+    var title: Text { Text("Swipe left or right for Artists, Albums and Songs") }
     var message: Text? { nil }
     var image: Image? { Image(icon: "arrow.left.and.right") }
 }
@@ -118,7 +118,62 @@ private struct CenteredTipCard: View {
             configuration.tip.invalidate(reason: .tipClosed)
             dismiss()
         }
-        .onDisappear { configuration.tip.invalidate(reason: .tipClosed) }
+        .onDisappear {
+            if !TipParking.isParked(configuration.tip.id) { configuration.tip.invalidate(reason: .tipClosed) }
+        }
+    }
+}
+
+@MainActor
+enum TipParking {
+    private static var ids: Set<String> = []
+
+    static func park(_ id: String) { ids.insert(id) }
+    static func unpark(_ id: String) { ids.remove(id) }
+    static func isParked(_ id: String) -> Bool { ids.contains(id) }
+}
+
+@MainActor
+enum TipArea {
+    static var screen: CGRect { UIApplication.shared.appKeyWindow?.bounds ?? .null }
+    static var top: CGFloat { UIApplication.shared.appKeyWindow?.safeAreaInsets.top ?? 0 }
+    static var bottomBars: [CGRect] { [MiniBarFrame.shared.frame, MiniBarFrame.shared.tabFrame] }
+}
+
+extension View {
+    func anchoredTip(_ tip: (any Tip)?, works: Bool = true, arrowEdge: Edge = .top) -> some View {
+        modifier(AnchoredTip(tip: tip, works: works, arrowEdge: arrowEdge))
+    }
+
+    fileprivate func parkedTip(_ tip: (any Tip)?, showing: Bool, arrowEdge: Edge) -> some View {
+        popoverTip(showing ? tip : nil, arrowEdge: arrowEdge)
+            .onChange(of: showing) { _, now in
+                guard let id = tip?.id else { return }
+                if now { TipParking.unpark(id) } else { TipParking.park(id) }
+            }
+    }
+}
+
+private struct AnchoredTip: ViewModifier {
+    let tip: (any Tip)?
+    let works: Bool
+    let arrowEdge: Edge
+    @State private var fits = false
+
+    func body(content: Content) -> some View {
+        let active = tip != nil
+        let screen = active ? TipArea.screen : .null
+        let top = TipArea.top
+        let bars = active ? TipArea.bottomBars : []
+        content
+            .onGeometryChange(for: Bool.self) { [active, screen, top, bars] proxy in
+                guard active else { return false }
+                let frame = proxy.frame(in: .global)
+                let scrolled = proxy.bounds(of: .scrollView).map { $0.offsetBy(dx: frame.minX, dy: frame.minY) }
+                let clear = TipRule.clearArea(screen: screen, top: top, bottomBars: bars, within: scrolled)
+                return TipRule.mayShow(target: frame, clear: clear, works: true)
+            } action: { fits = $0 }
+            .parkedTip(tip, showing: fits && works && active, arrowEdge: arrowEdge)
     }
 }
 
@@ -129,14 +184,14 @@ struct TipCard: View {
     let onClose: () -> Void
 
     var body: some View {
-        HStack(alignment: .center, spacing: 12) {
+        HStack(alignment: .center, spacing: Design.Space.l) {
             if let image {
                 image
-                    .font(.system(size: 28))
+                    .font(.system(size: Design.Onboarding.tipIconSize))
                     .foregroundStyle(ModSettings.accent)
-                    .frame(width: 34)
+                    .frame(width: Design.Onboarding.tipIconWidth)
             }
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: Design.Onboarding.textLineGap) {
                 title?
                     .font(.headline)
                 message?
@@ -147,15 +202,15 @@ struct TipCard: View {
             Spacer(minLength: 0)
             Button(action: onClose) {
                 Image(icon: "xmark")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(size: Design.Onboarding.tipCloseSize, weight: .semibold))
                     .foregroundStyle(.secondary)
-                    .padding(6)
+                    .padding(Design.Space.s)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Close tip")
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 18)
+        .padding(.horizontal, Design.Onboarding.tipPadX)
+        .padding(.vertical, Design.Onboarding.tipPadY)
         .fixedSize(horizontal: false, vertical: true)
         .glassPresentationBackground()
     }
@@ -167,6 +222,9 @@ enum AppTips {
         #if DEBUG
         if ProcessInfo.processInfo.environment["AMR_RESET_TIPS"] != nil {
             try? Tips.resetDatastore()
+        }
+        if LaunchHooks.screen != nil {
+            Tips.hideAllTipsForTesting()
         }
         #endif
         try? Tips.configure([.displayFrequency(.immediate)])
@@ -181,11 +239,6 @@ enum AppTips {
 final class MiniBarFrame: ObservableObject {
     static let shared = MiniBarFrame()
     @Published private(set) var frame: CGRect = .null
-    /// The bar has collapsed into the tab bar (scrolled down). Set by ContentView's watcher.
-    @Published var minimized = false {
-        // Read the new frame now, not on the next poll, so the Stats dots move with the bar.
-        didSet { if minimized != oldValue { DispatchQueue.main.async { self.update() } } }
-    }
     weak var bar: UIView? { didSet { start() } }
     weak var tabBar: UIView? { didSet { start() } }
     @Published private(set) var tabFrame: CGRect = .null
@@ -193,50 +246,100 @@ final class MiniBarFrame: ObservableObject {
     private var memory = BottomStack.Memory(saved: FileDefaults.shared.data(forKey: "bottomStackRests")) {
         FileDefaults.shared.set($0, forKey: "bottomStackRests")
     }
-    private var timer: Timer?
+    private var watches: [NSKeyValueObservation] = []
+    private var watched: [ObjectIdentifier] = []
+    private var watchedLayers: [CALayer] = []
+    private var link: CADisplayLink?
+    private var track = BarTrack()
 
     private func start() {
-        guard timer == nil else { return }
-        // Polled: the bar moves when it docks into the tab bar on scroll.
-        let timer = Timer(timeInterval: 0.25, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated { self?.update() }
-        }
-        timer.tolerance = 0.1
-        RunLoop.main.add(timer, forMode: .common)
-        self.timer = timer
-        update()
+        watch()
+        moved()
     }
 
-    private func update() {
-        guard let bar, bar.window != nil, !bar.isHidden, bar.alpha > 0.01 else {
-            if !frame.isNull { frame = .null }
-            refreshStack()
-            return
+    private func watch() {
+        let layers = BarWatch.views(bar: bar, capsule: bar?.musicBarCapsule, tabBar: tabBar,
+                                    parent: { $0.superview }, children: { $0.subviews }).map(\.layer)
+        let ids = layers.map(ObjectIdentifier.init)
+        guard ids != watched else { return }
+        watched = ids
+        watchedLayers = layers
+        watches = layers.flatMap { layer in BarWatch.Fact.allCases.map { observe(layer, $0) } }
+    }
+
+    private func observe(_ layer: CALayer, _ fact: BarWatch.Fact) -> NSKeyValueObservation {
+        switch fact {
+        case .position: return layer.observe(\.position) { [weak self] _, _ in self?.layerChanged() }
+        case .bounds: return layer.observe(\.bounds) { [weak self] _, _ in self?.layerChanged() }
+        case .transform: return layer.observe(\.transform) { [weak self] _, _ in self?.layerChanged() }
+        case .opacity: return layer.observe(\.opacity) { [weak self] _, _ in self?.layerChanged() }
+        case .hidden: return layer.observe(\.isHidden) { [weak self] _, _ in self?.layerChanged() }
         }
-        let target = bar.convert(bar.bounds, to: nil).integral
-        guard target != frame || tabMoved else { return }
-        if frame.isNull {
-            frame = target
-            refreshStack()
-        } else {
-            withAnimation(.smooth) {
-                frame = target
-                refreshStack()
-            }
+    }
+
+    nonisolated private func layerChanged() {
+        MainActor.assumeIsolated {
+            watch()
+            moved()
         }
+    }
+
+    private func moved() {
+        track = BarTrack()
+        read()
+        guard link == nil else { return }
+        let link = CADisplayLink(target: FrameTick(self), selector: #selector(FrameTick.tick))
+        link.add(to: .main, forMode: .common)
+        self.link = link
+    }
+
+    fileprivate func tick() {
+        let changed = read()
+        let running = watchedLayers.flatMap { $0.animationKeys() ?? [] }
+        guard !track.keepsTicking(animating: running, changed: changed) else { return }
+        link?.invalidate()
+        link = nil
+        let window = bar?.window ?? tabBar?.window
+        memory.see(window.flatMap { BottomStack.rest(bar: frame, tabBar: tabFrame, screen: $0.bounds) })
+        #if DEBUG
+        if let tabBar { Self.logTabParts(tabBar) }
+        TouchLog.log("bottom stack settled bar=\(frame) tab=\(tabFrame) lane=\(lane.map { "\($0.minX)...\($0.maxX) bottom \($0.maxY)" } ?? "nil")")
+        #endif
+    }
+
+    @discardableResult
+    private func read() -> Bool {
+        let target = shownBar
+        guard target != frame || tabMoved else { return false }
+        frame = target
+        refreshStack()
+        return true
+    }
+
+    private var shownBar: CGRect {
+        guard let bar, bar.window != nil, BottomStack.shows(Self.layers(of: bar)) else { return .null }
+        return BottomStack.barGlass(view: Self.onScreen(bar), capsule: bar.musicBarCapsule.map(Self.onScreen))
+    }
+
+    private static func onScreen(_ view: UIView) -> CGRect {
+        guard let window = view.window else { return .null }
+        guard let layer = view.layer.presentation(), let screen = window.layer.presentation() else {
+            return view.convert(view.bounds, to: nil)
+        }
+        return layer.convert(layer.bounds, to: screen)
     }
 
     private var tabMoved: Bool {
         guard let tabBar, tabBar.window != nil else { return !tabFrame.isNull }
-        return tabBar.convert(tabBar.bounds, to: nil).integral != tabFrame
+        return Self.onScreen(tabBar) != tabFrame
     }
 
     private func refreshStack() {
         let window = bar?.window ?? tabBar?.window
         var tab = CGRect.null
         var glass = CGRect.null
-        if let tabBar, let window, tabBar.window != nil, !tabBar.isHidden, tabBar.alpha > 0.01 {
-            let shown = tabBar.convert(tabBar.bounds, to: nil).integral
+        if let tabBar, let window, tabBar.window != nil, BottomStack.shows(Self.layers(of: tabBar)) {
+            let shown = Self.onScreen(tabBar)
             if shown.minY < window.bounds.maxY {
                 tab = shown
                 glass = BottomStack.glass(parts: Self.glassParts(of: tabBar), tabBar: shown)
@@ -244,25 +347,29 @@ final class MiniBarFrame: ObservableObject {
         }
         if tab != tabFrame {
             tabFrame = tab
-            #if DEBUG
-            if let tabBar { Self.logTabParts(tabBar) }
-            #endif
         }
-        memory.see(window.flatMap { BottomStack.rest(bar: frame, tabBar: tab, screen: $0.bounds) })
         let rest = window.flatMap { memory.rest(width: $0.bounds.width) }
         let next = window.flatMap { BottomStack.lane(bar: frame, tabBar: tab, screen: $0.bounds, remembered: rest, tabGlass: glass) }
         if next != lane {
             lane = next
-            #if DEBUG
-            TouchLog.log("bottom stack bar=\(frame) tab=\(tab) gap=\(rest.map { "\($0.gap)" } ?? "nil") lane=\(next.map { "\($0.minX)...\($0.maxX) bottom \($0.maxY)" } ?? "nil")")
-            #endif
         }
+    }
+
+    private static func layers(of view: UIView) -> [BottomStack.Layer] {
+        var layers: [BottomStack.Layer] = []
+        var next: UIView? = view
+        while let current = next {
+            let shown = current.layer.presentation() ?? current.layer
+            layers.append(BottomStack.Layer(hidden: current.isHidden, alpha: CGFloat(shown.opacity)))
+            next = current.superview
+        }
+        return layers
     }
 
     private static func glassParts(of view: UIView, depth: Int = 0) -> [CGRect] {
         guard depth < 4 else { return [] }
         return view.subviews.filter { !$0.isHidden && $0.alpha > 0.01 }.flatMap { part in
-            [part.convert(part.bounds, to: nil).integral] + glassParts(of: part, depth: depth + 1)
+            [onScreen(part)] + glassParts(of: part, depth: depth + 1)
         }
     }
 
@@ -276,20 +383,33 @@ final class MiniBarFrame: ObservableObject {
     #endif
 }
 
+@MainActor
+private final class FrameTick: NSObject {
+    private weak var owner: MiniBarFrame?
+
+    init(_ owner: MiniBarFrame) {
+        self.owner = owner
+    }
+
+    @objc func tick() {
+        owner?.tick()
+    }
+}
+
 struct MiniBarTipAnchor: View {
     @ObservedObject private var bar = MiniBarFrame.shared
     let enabled: Bool
 
     var body: some View {
+        let frame = bar.frame.isNull ? CGRect.zero : bar.frame
+        let showing = enabled && frame.width > 40 && TipRule.mayShow(target: frame, clear: TipArea.screen, works: true)
         GeometryReader { geo in
             let origin = geo.frame(in: .global).origin
-            if enabled, !bar.frame.isNull, bar.frame.width > 40 {
-                Color.clear
-                    .frame(width: bar.frame.width, height: bar.frame.height)
-                    .position(x: bar.frame.midX - origin.x, y: bar.frame.midY - origin.y)
-                    .allowsHitTesting(false)
-                    .popoverTip(MiniBarTip(), arrowEdge: .bottom)
-            }
+            Color.clear
+                .frame(width: frame.width, height: frame.height)
+                .position(x: frame.midX - origin.x, y: frame.midY - origin.y)
+                .allowsHitTesting(false)
+                .parkedTip(MiniBarTip(), showing: showing, arrowEdge: .bottom)
         }
         .ignoresSafeArea()
         .allowsHitTesting(false)

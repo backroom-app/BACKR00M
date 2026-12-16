@@ -1,0 +1,26 @@
+test: Tests/BackroomCoreTests/ImportWindowTests.swift
+time: 2026-12-16T06:39:43Z
+tree: 66179eee3655a458fe03f4b62ed90ad8e8cfec3b
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-16 06:39:41.445
+Test Suite 'Selected tests' passed at 2026-12-16 06:39:41.447
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite ImportWindowTests started.
+◇ Test answersAreHandedBackInTheListsOrder() started.
+◇ Test aWindowStartsAsManySongsAsItIsWide() started.
+◇ Test aStrayOrRepeatedAnswerIsIgnored() started.
+◇ Test refusalsDuringOneHoldCountAsOne() started.
+◇ Test songsAreMatchedSeveralAtOnce() started.
+✔ Test aStrayOrRepeatedAnswerIsIgnored() passed after 0.001 seconds.
+✔ Test aWindowStartsAsManySongsAsItIsWide() passed after 0.001 seconds.
+✔ Test answersAreHandedBackInTheListsOrder() passed after 0.001 seconds.
+✔ Test refusalsDuringOneHoldCountAsOne() passed after 0.001 seconds.
+✘ Test songsAreMatchedSeveralAtOnce() recorded an issue at ImportWindowTests.swift:40:9: Expectation failed: (ImportWindow.songsAtOnce → 1) >= 4
+↳ owner, Dec 16: 200 songs one search at a time is slow; a module answers several at once
+✘ Test songsAreMatchedSeveralAtOnce() failed after 0.001 seconds with 1 issue.
+✘ Suite ImportWindowTests failed after 0.002 seconds with 1 issue.
+✘ Test run with 5 tests in 1 suite failed after 0.003 seconds with 1 issue.

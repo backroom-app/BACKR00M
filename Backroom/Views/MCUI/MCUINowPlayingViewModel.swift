@@ -597,7 +597,7 @@ extension MCUI.NPVM {
         // 0x1cdfd0ae0
         static func fn_1cdfd0ae0() -> TrailingBadge { global_1e63616e8 }
         // 0x1cdfd0b8c
-        static let global_1e6361720 = TrailingBadge(accessibilityDescription: String(localized: String.LocalizationValue("Favorite"), table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: "Favorite."), textView: Text(Image(systemName: "star.fill")))
+        static let global_1e6361720 = TrailingBadge(accessibilityDescription: String(localized: String.LocalizationValue("Favorite"), table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: "Favorite."), textView: Text(Image(icon: "star.fill")))
         // 0x1cdfd0d0c
         static func fn_1cdfd0d0c() -> TrailingBadge { global_1e6361720 }
         // 0x1cdfd0db8
@@ -607,7 +607,7 @@ extension MCUI.NPVM {
 
         // 0x1cdfd0428
         static func fn_1cdfd0428() -> TrailingBadge {
-            TrailingBadge(accessibilityDescription: String(localized: String.LocalizationValue("Explicit"), table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: "Explicit content."), textView: Text(Image(systemName: "e.square.fill")))
+            TrailingBadge(accessibilityDescription: String(localized: String.LocalizationValue("Explicit"), table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: "Explicit content."), textView: Text(Image(icon: "e.square.fill")))
         }
     }
 

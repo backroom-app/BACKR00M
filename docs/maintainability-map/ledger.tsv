@@ -1,0 +1,505 @@
+kind	name	state	commit	note
+guard	scripts/notes-check.sh	old	47224973	
+guard	scripts/no-folder-locks.sh	old	47224973	
+guard	scripts/mcui-parse.sh	deleted	ccbfcb2f	no-op on Linux; replaced by swift-parse in unit0
+guard	scripts/mcui-address-comments.sh	old	47224973	
+guard	scripts/mcui-no-raw-memory.sh	old	47224973	
+guard	scripts/mcui-unread-stops.sh	old	47224973	
+guard	scripts/private-symbols.sh	old	8564e6b0	names read from the newest iOS Simulator runtime binaries
+guard	scripts/mcui-single-types.sh	deleted	ccbfcb2f	dead or compiler-enforced; see decisions.tsv
+guard	scripts/np-host-fence.sh	lint	A4	rung 5: the switch names are strings, which no type can stop; now SwiftLint np_host_fence with no baseline
+guard	scripts/no-quality-in-dialogs.sh	old	47224973	
+guard	scripts/favorites-one-path.sh	deleted	ccbfcb2f	dead or compiler-enforced; see decisions.tsv
+guard	scripts/download-menu-symbol.sh	old	47224973	
+guard	scripts/header-trailing-icon-one-path.sh	deleted	ccbfcb2f	dead or compiler-enforced; see decisions.tsv
+guard	scripts/header-icon-glass-search-only.sh	deleted	ccbfcb2f	dead or compiler-enforced; see decisions.tsv
+guard	scripts/artist-photo-one-path.sh	old	47224973	
+guard	scripts/artist-credit-one-splitter.sh	old	47224973	
+guard	scripts/action-pill-one-path.sh	deleted	ccbfcb2f	dead or compiler-enforced; see decisions.tsv
+guard	scripts/delete-all-floating.sh	old	47224973	
+guard	scripts/swipe-delete-destructive.sh	old	47224973	
+guard	scripts/delete-swipe-one-way.sh	old	47224973	
+guard	scripts/no-press-shrink.sh	old	47224973	
+guard	scripts/settings-dropdown-chevron.sh	old	47224973	
+guard	scripts/settings-dropdown-no-animation.sh	old	47224973	
+guard	scripts/preview-no-divider.sh	old	47224973	
+guard	scripts/amr-env-debug-only.sh	old	47224973	
+guard	scripts/create-audio-types-match.sh	old	47224973	
+guard	scripts/home-grid-one-path.sh	old	47224973	
+guard	scripts/search-field-one-path.sh	old	47224973	
+guard	scripts/toolbar-no-tint.sh	old	47224973	
+guard	scripts/native-segmented.sh	old	47224973	
+guard	scripts/selection-one-path.sh	old	47224973	
+guard	scripts/artist-play-one-path.sh	old	47224973	
+guard	scripts/artist-header-one-path.sh	old	47224973	
+guard	scripts/one-start-playback.sh	old	47224973	
+guard	python3 scripts/text-button-universal.py	old	47224973	
+guard	python3 scripts/sheet-no-accent.py	old	47224973	
+guard	python3 scripts/lone-button-section.py	old	47224973	
+guard	python3 scripts/button-outside-box.py	old	47224973	
+guard	scripts/no-done-button.sh	old	47224973	
+guard	scripts/download-status-one-path.sh	old	47224973	
+guard	scripts/sheet-heights.sh	old	47224973	
+guard	scripts/one-playlist-diff.sh	old	482bd536	scope widened to Backroom/Core; planted probe caught
+guard	node --test supabase/workers/weekly-recap/index.test.mjs	old	47224973	
+guard	scripts/artwork-download-one-path.sh	old	3ac6d49c	scope widened to Backroom/Core; planted probe caught
+guard	scripts/release-nslog.sh	compiler	7557e15e	rung 3: NSLog and NSLogv unavailable (Core/Shared/Unavailable.swift), proven on iOS by must-not-compile-ios in IPA run 48928893888; deleted with its test and baseline
+guard	scripts/sealed-store-not-in-documents.sh	old	47224973	
+guard	scripts/no-secret-in-settings.sh	old	47224973	
+guard	scripts/create-own-session.sh	old	3ac6d49c	scope widened to Backroom/Core; planted probe caught
+guard	scripts/one-keychain.sh	compiler	27e62271	rung 3, Darwin only: SecItem functions, kSecClass, SymmetricKey and AES unavailable outside KeychainStore, CredentialsFile and Hashing; deleted with its test and baseline; the old regex also matched every kSecClass... constant, only kSecClass is shadowed, but no Keychain call is possible without the four stopped SecItem functions, so nothing is lost in effect
+guard	scripts/lantern-one-path.sh	old	47224973	
+guard	scripts/release-strip.sh	old	47224973	
+guard	scripts/one-search-paint.sh	old	47224973	
+guard	scripts/tests-no-live-signin.sh	old	47224973	
+guard	scripts/floating-row-one-layout.sh	old	47224973	
+guard	scripts/search-glass-one-path.sh	old	3ac6d49c	scope widened to Backroom/Core; planted probe caught
+guard	scripts/search-one-row.sh	old	47224973	
+guard	scripts/list-action-row.sh	old	47224973	
+guard	python3 scripts/popover-no-universal.py	old	47224973	
+guard	scripts/one-store.sh	narrowed	13c33be1	NSCache moved to rung 3 (Unavailable.swift); LRUCache waits for Store in Core (Q3), JSON in Caches goes rung 5
+guard	scripts/one-design-file.sh	old	3ac6d49c	scope widened to Backroom/Core; planted probe caught
+guard	scripts/design-map.sh	old	3ac6d49c	scope widened to Backroom/Core; planted probe caught
+guard	scripts/toolbar-button-plain.sh	old	47224973	
+guard	scripts/one-file-store.sh	old	47224973	
+guard	scripts/top-bar-one-button.sh	old	47224973	
+guard	scripts/tile-grid-one-path.sh	old	47224973	
+guard	scripts/one-song-length.sh	old	47224973	
+guard	scripts/song-pages-one-path.sh	old	47224973	
+guard	scripts/one-memo.sh	old	47224973	
+guard	scripts/tests-leave-app-tree-alone.sh	old	47224973	
+guard	scripts/one-work.sh	narrowed	a99bdbb2	NSLock, NSRecursiveLock, NSCondition and OperationQueue moved to rung 3; baseline 0 (MusicFolderWatch names Work.Operations); members wait for lint rules, os and pthread names for a Darwin-only snippet
+guard	scripts/one-state.sh	narrowed	S1	PlaylistStore and FavoritesStore writes left the regex: the LibraryWrite token (compiler) stops them in every spelling; notifications, listeners and DatabaseStore tag and merge writes stay (S6)
+guard	scripts/one-local-id.sh	old	47224973	
+guard	scripts/shared-pieces-left.sh	deleted	c3413437	folded into scripts/scoreboard.sh
+guard	scripts/no-build-wait-loops.sh	old	47224973	
+guard	scripts/tests-own-temp.sh	old	47224973	
+guard	scripts/np-no-touch-trackers.sh	old	47224973	
+guard	scripts/one-enclosing-scroll.sh	old	47224973	
+guard	scripts/one-sliding-title.sh	old	47224973	
+guard	scripts/mcui-no-placeholder-fields.sh	old	47224973	
+guard	scripts/db-flush-outside-lock.sh	old	3ac6d49c	scope widened to Backroom/Core; planted probe caught
+guard	scripts/tdd-check.sh	old	e6236c02	starts from every green Gate head; prints every trailer
+guard	scripts/swiftlint lint --quiet --strict --baseline .swiftlint-baseline.json	old	47224973	
+guard	scripts/website-no-placeholders.sh	old	47224973	
+guard	scripts/website-asset-version.sh	old	47224973	
+guard	scripts/mcui-strict-check.sh	deleted	ccbfcb2f	dead or compiler-enforced; see decisions.tsv
+guard	scripts/app-typecheck.sh	old	47224973	
+guard	scripts/lnpopup-no-new-uses.sh	old	47224973	
+guard	python3 scripts/one-destructive-button.py	old	47224973	
+guard	python3 scripts/top-bar-icons.py	old	47224973	
+guard	python3 scripts/menu-icons.py	old	47224973	
+guard	scripts/one-toast.sh	old	47224973	
+guard	scripts/search-keeps-top-bar.sh	old	47224973	
+guard	scripts/tip-anchor-one-path.sh	old	47224973	
+guard	scripts/hand-icons-one-path.sh	old	47224973	
+guard	scripts/social-look.sh	old	47224973	
+guard	scripts/song-menu-one-path.sh	old	47224973	
+guard	scripts/one-file-picker.sh	old	47224973	
+guard	scripts/one-start-path.sh	old	47224973	
+guard	scripts/one-picture.sh	old	47224973	
+guard	python3 scripts/selection-border-only.py	old	47224973	
+guard	scripts/toast-top-bar.sh	old	47224973	
+lint	no_delayed_call	old	47224973	
+lint	no_timer	old	47224973	
+lint	no_hide_by_invisibility	old	47224973	
+lint	no_raw_font_size	old	c50467b5	nested numbers caught; 6 stale baseline entries removed
+lint	no_fixed_nonce	old	47224973	
+lint	one_mediaitem_copy	old	47224973	
+lint	one_stream_check	old	47224973	
+lint	one_cover_artist	final	5fa601cd	baseline 8 -> 0 (seven sites call coverArtist, one entry was stale); stays a lint: hiding albumArtistName would touch every reader
+lint	no_task_sleep	old	47224973	
+lint	settings_in_settings_file	old	47224973	
+lint	no_inline_regex_compile	old	47224973	
+lint	one_tracker_row_filter	narrowed	0dd5e9f8	baseline 4 -> 0 (the two regroup filters call keeps); isRecording private (rung 2); isLowQuality stays a lint (Core tests call it)
+lint	one_feature_credit_pattern	old	47224973	
+lint	no_raw_color	old	47224973	
+lint	no_number_offset	old	47224973	
+lint	one_action_button	old	47224973	
+lint	one_destructive_settings_button	old	47224973	
+lint	no_setting_branch_swap	old	47224973	
+lint	no_tip_in_button_popover	old	47224973	
+lint	one_track_order	old	47224973	
+lint	no_symbol_tag_match	old	47224973	
+lint	one_library_publish	old	47224973	
+lint	one_unused_file_name	old	47224973	
+lint	stable_saved_json	old	47224973	
+lint	one_track_number_rule	old	47224973	
+lint	one_art_fetch	old	47224973	
+lint	tracked_file_write	old	47224973	
+lint	one_song_row	old	47224973	
+lint	no_custom_row_chevron	old	47224973	
+lint	one_setting_row	old	47224973	
+lint	no_leak_wording	old	47224973	
+lint	one_accent_name	final	51bf2779	restored: deleting it lost a redeclared themeRed or storedAccent; rung 5 by design (a name, not a type)
+lint	no_green_tint	old	47224973	
+lint	no_hidden_scroll_blur	old	47224973	
+lint	one_glass_presentation_background	old	47224973	
+lint	one_glass_card	old	47224973	
+lint	one_player_volume	compiler	d69c3621	rung 2: SystemVolume.isAvailable private; prepare() is the warm-up; lint rule deleted
+lint	one_shuffle_order	old	47224973	
+lint	one_range_header	old	47224973	
+lint	one_key_window	old	47224973	
+lint	one_documents_folder	old	47224973	
+lint	one_free_space_read	old	47224973	
+lint	one_timeout_race	final	d8baffd3	restored: no_task_sleep baseline entries in SearchService.swift and WorkActivity.swift could hide a race with the same line text; deleted again only with those sleeps
+lint	one_search_address	old	47224973	
+lint	module_search_through_registry	old	47224973	
+lint	no_hand_provider_list	final	47224973	rung 5 by design: an array literal of enum cases cannot be stopped by a type; empty baseline
+lint	one_timing_log	compiler	36c73e27	its only job (no NSLog("[AMR in Search, Modules, Create, Support) is the compiler's since 7557e15e; deleted
+lint	one_module_quality	old	47224973	
+lint	cut_artist_only_for_matching	old	47224973	
+lint	no_sleep_poll	old	47224973	
+lint	one_version_words	old	47224973	
+lint	one_success_haptic	old	47224973	
+lint	one_sheet_footer	old	47224973	
+lint	one_itunes_api	old	47224973	
+lint	one_js_text_read	old	47224973	
+lint	one_module_rows	old	47224973	
+lint	one_cancellation_check	old	47224973	
+lint	no_comments_in_cleaned_files	old	47224973	
+lint	one_artwork_template	old	47224973	
+lint	one_html_text	old	47224973	
+lint	no_public_personal_log	old	47224973	
+test	scripts/tests/artist-photo.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/artist-index.test.sh	old	47224973	
+test	scripts/tests/download-phase.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/downloaded-videos.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/download-reuse.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/download-map-cache.test.sh	old	47224973	
+test	scripts/tests/track-downloader-file.test.sh	deleted	1cc0efd2	now TrackDownloaderTests in TrackerKit's XCTest suite (portable) (swift-crypto, Stage 2)
+test	scripts/tests/lead-credit.test.sh	old	47224973	
+test	scripts/tests/registry-prune.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/album-order.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/module-moves.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/lyric-match.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/lyric-pick.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/lyric-retry.test.sh	old	47224973	
+test	scripts/tests/lyric-late.test.sh	old	47224973	
+test	scripts/tests/dead-link.test.sh	old	47224973	
+test	scripts/tests/saved-match.test.sh	old	47224973	
+test	scripts/tests/catalog-identity.test.sh	old	47224973	
+test	scripts/tests/history-core.test.sh	moved	1cc0efd2	portable: real SHA-256 through swift-crypto on Linux, no stand-in
+test	scripts/tests/album-versions-index.test.sh	old	47224973	
+test	scripts/tests/social-friends.test.sh	old	47224973	
+test	scripts/tests/backroom-link.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/module-origin.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/module-settings.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/module-settings-sealed.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/zip-limits.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/song-length-range.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/flac-cut-short.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/social-people-decode.test.sh	old	47224973	
+test	scripts/tests/album-cover-address.test.sh	old	47224973	
+test	scripts/tests/album-notes-text.test.sh	old	47224973	
+test	scripts/tests/apple-music-link.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/artist-logo-file.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/artwork-file-inside.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/stream-gated-host.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/track-downloader-size.test.sh	deleted	1cc0efd2	now TrackDownloaderTests in TrackerKit's XCTest suite (portable) (swift-crypto, Stage 2)
+test	scripts/tests/ranged-download-size.test.sh	old	47224973	
+test	scripts/tests/module-reload-id.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/module-song-length.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/tracker-length.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/saved-json-numbers.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/app-data-registry.test.sh	changed	1cc0efd2	counting double is now Hashing, not SHA256
+test	scripts/tests/tag-text.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/title-feature.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/artist-credits.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/sound-match-limits.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/email-code.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/artwork-limits.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/play-history.test.sh	split	482bd536	scope widened to Backroom/Core; planted probe caught
+test	scripts/tests/artwork-download.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/motion-cover.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/network-path-builds.test.sh	old	47224973	
+test	scripts/tests/safe-log.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/sealed-place.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/lantern.test.sh	old	47224973	
+test	scripts/tests/library-twin.test.sh	old	47224973	
+test	scripts/tests/queue-rows.test.sh	old	47224973	waits: PlaybackRules names PlaybackCoordinator.RepeatMode (Stage 2)
+test	scripts/tests/preload-order.test.sh	old	47224973	waits: PlaybackRules names PlaybackCoordinator.RepeatMode (Stage 2)
+test	scripts/tests/search-glass.test.sh	old	47224973	
+test	scripts/tests/search-swipe.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/page-dots.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/floating-circle.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/bottom-stack.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/swipe-no-chase.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/search-repeat.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/apple-store-lookup.test.sh	changed	1cc0efd2	SHA-256 stand-in gone; real swift-crypto on Linux
+test	scripts/tests/store-restore.test.sh	changed	1cc0efd2	SHA-256 stand-in gone; real swift-crypto on Linux
+test	scripts/tests/search-order.test.sh	old	47224973	
+test	scripts/tests/library-search.test.sh	old	47224973	
+test	scripts/tests/artist-page-parse.test.sh	old	47224973	
+test	scripts/tests/module-fetch-bridge.test.sh	old	47224973	
+test	scripts/tests/artist-albums.test.sh	old	47224973	
+test	scripts/tests/lyric-file-read.test.sh	old	47224973	
+test	scripts/tests/artist-page-kept.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/album-facts-kept.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/album-facts-file.test.sh	old	47224973	
+test	scripts/tests/lyric-sidecar.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/archive-title.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/favorite-symbol.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/library-pins.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/pin-menu.test.sh	old	47224973	
+test	scripts/tests/song-row-badge.test.sh	old	f255a4e3	cut-and-stub, replaced by the simulator test in unit 9
+test	scripts/tests/music-folder-change.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/folder-watch-rescan.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/favorites-file.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/music-models.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/library-decode.test.sh	old	47224973	
+test	scripts/tests/scan-progress.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/library-commit.test.sh	old	47224973	
+test	scripts/tests/tracker-text.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/share-text.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/versioned-memo.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/page-swipe.test.sh	old	47224973	
+test	scripts/tests/tests-leave-app-tree-alone.test.sh	old	47224973	
+test	scripts/tests/meaning-pages.test.sh	old	47224973	
+test	scripts/tests/clean-run.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/clean-words.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/clean-print.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/demucs-layout.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/duplicate-finder.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/version-duplicates.test.sh	old	47224973	
+test	scripts/tests/duplicate-library.test.sh	old	47224973	
+test	scripts/tests/library-import.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/np-placement.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/dot-ring.test.sh	old	47224973	
+test	scripts/tests/real-playing-bars.test.sh	old	47224973	
+test	scripts/tests/sheet-fit.test.sh	old	47224973	
+test	scripts/tests/sheet-fit-settles.test.sh	old	47224973	
+test	scripts/tests/legal-text.test.sh	old	47224973	
+test	scripts/tests/session-page.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/session-places.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/pausing-clock.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/artist-section-order.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/album-dock-flight.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/album-open-safety.test.sh	old	47224973	
+test	scripts/tests/album-shelf.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/album-dock-morph.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/tip-rule.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/freeze-log.test.sh	old	47224973	waits: compiles Debug files with -D DEBUG
+test	scripts/tests/drop-upload.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/initial-letter.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/play-tap.test.sh	old	47224973	waits: PlaybackRules names PlaybackCoordinator.RepeatMode (Stage 2)
+test	scripts/tests/song-loading.test.sh	old	47224973	waits: PlaybackRules names PlaybackCoordinator.RepeatMode (Stage 2)
+test	scripts/tests/scrub-snap.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/artist-song-source.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/tracker-artist-photo.test.sh	old	47224973	waits: TrackerKit on Linux (unit 8b)
+test	scripts/tests/artist-release-list.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/picture-shape.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/picture-nest.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/picture-address.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/artist-photo-sources.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/toast-top-bar.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/history-sessions.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/stats-graph-hold.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/mcui-port-guards.test.sh	old	47224973	
+test	scripts/tests/tap-zone.test.sh	old	47224973	
+test	scripts/tests/artist-photo-one-path.test.sh	old	47224973	
+test	scripts/tests/delete-swipe.test.sh	old	47224973	
+test	scripts/tests/no-press-shrink.test.sh	old	47224973	
+test	scripts/tests/amr-env-debug-only.test.sh	old	47224973	
+test	scripts/tests/native-segmented.test.sh	old	47224973	
+test	scripts/tests/text-button.test.sh	old	47224973	
+test	scripts/tests/sheet-no-accent.test.sh	old	47224973	
+test	scripts/tests/lone-button-section.test.sh	old	47224973	
+test	scripts/tests/button-outside-box.test.sh	old	47224973	
+test	scripts/tests/no-done-button.test.sh	old	47224973	
+test	scripts/tests/download-ring-only.test.sh	old	47224973	
+test	scripts/tests/one-explicit-badge.test.sh	old	47224973	
+test	scripts/tests/download-status-one-path.test.sh	old	47224973	
+test	scripts/tests/see-through-one-path.test.sh	old	47224973	
+test	scripts/tests/sheet-heights.test.sh	old	47224973	
+test	scripts/tests/one-start.test.sh	old	47224973	
+test	scripts/tests/install-stamp.test.sh	old	47224973	
+test	scripts/tests/build-folder.test.sh	old	47224973	
+test	scripts/tests/one-playlist-diff.test.sh	old	47224973	
+test	scripts/tests/supabase-rules.test.sh	old	47224973	
+test	scripts/tests/haiku-relay.test.sh	old	47224973	
+test	scripts/tests/icon-lab-receive.test.sh	old	47224973	
+test	scripts/tests/ota-serve.test.sh	old	47224973	
+test	scripts/tests/edge-functions.test.sh	old	47224973	
+test	scripts/tests/function-deploy.test.sh	old	47224973	
+test	scripts/tests/create-song-length.test.sh	old	47224973	
+test	scripts/tests/artwork-download-one-path.test.sh	old	47224973	
+test	scripts/tests/no-public-personal-log.test.sh	old	47224973	
+test	scripts/tests/release-nslog.test.sh	deleted	7557e15e	goes with its guard
+test	scripts/tests/sealed-store-not-in-documents.test.sh	old	47224973	
+test	scripts/tests/no-secret-in-settings.test.sh	old	47224973	
+test	scripts/tests/create-own-session.test.sh	old	47224973	
+test	scripts/tests/module-secret-field.test.sh	old	47224973	
+test	scripts/tests/one-keychain.test.sh	deleted	27e62271	goes with its guard
+test	scripts/tests/lantern-one-path.test.sh	old	47224973	
+test	scripts/tests/lantern-key.test.sh	old	47224973	
+test	scripts/tests/boot-time-reason.test.sh	old	47224973	
+test	scripts/tests/release-strip.test.sh	old	47224973	
+test	scripts/tests/one-search-paint.test.sh	old	47224973	
+test	scripts/tests/floating-row-one-layout.test.sh	old	47224973	
+test	scripts/tests/list-action-row.test.sh	old	47224973	
+test	scripts/tests/list-box-gap.test.sh	old	47224973	
+test	scripts/tests/popover-no-universal.test.sh	old	47224973	
+test	scripts/tests/artist-header.test.sh	old	47224973	
+test	scripts/tests/artist-play.test.sh	old	47224973	
+test	scripts/tests/toolbar-no-tint.test.sh	old	47224973	
+test	scripts/tests/one-store.test.sh	old	47224973	
+test	scripts/tests/one-design-file.test.sh	old	47224973	
+test	scripts/tests/design-map.test.sh	old	47224973	
+test	scripts/tests/toolbar-button-plain.test.sh	old	47224973	
+test	scripts/tests/one-file-store.test.sh	old	47224973	
+test	scripts/tests/favorite-symbol-guard.test.sh	old	47224973	
+test	scripts/tests/library-pull-search.test.sh	old	47224973	
+test	scripts/tests/pin-playing-bars.test.sh	old	47224973	
+test	scripts/tests/top-bar-one-button.test.sh	old	47224973	
+test	scripts/tests/tile-grid-one-path.test.sh	old	47224973	
+test	scripts/tests/one-song-length.test.sh	old	47224973	
+test	scripts/tests/song-pages.test.sh	old	47224973	
+test	scripts/tests/queue-file-rows.test.sh	old	47224973	
+test	scripts/tests/download-one-write.test.sh	old	47224973	
+test	scripts/tests/library-load-off-main.test.sh	old	47224973	
+test	scripts/tests/share-text-guard.test.sh	old	47224973	
+test	scripts/tests/one-memo.test.sh	old	47224973	
+test	scripts/tests/page-swipe-guard.test.sh	old	47224973	
+test	scripts/tests/social-inbox-swipe.test.sh	old	47224973	
+test	scripts/tests/find-friends-search.test.sh	old	47224973	
+test	scripts/tests/inbox-title-fade.test.sh	old	47224973	
+test	scripts/tests/library-jump.test.sh	old	47224973	
+test	scripts/tests/add-to-playlist-one-path.test.sh	old	47224973	
+test	scripts/tests/workflow-hooks.test.sh	old	47224973	
+test	scripts/tests/mcui-no-shell-writes.test.sh	old	47224973	
+test	scripts/tests/one-work.test.sh	old	47224973	
+test	scripts/tests/one-local-id.test.sh	old	47224973	
+test	scripts/tests/shared-pieces-left.test.sh	deleted	c3413437	renamed to scoreboard.test.sh
+test	scripts/tests/one-state.test.sh	narrowed	S1	its PlaylistStore.delete and FavoritesStore.toggle probes moved to library-write.test.sh as compile refusals
+test	scripts/tests/np-close-window-watchers.test.sh	old	47224973	
+test	scripts/tests/np-no-touch-trackers.test.sh	old	47224973	
+test	scripts/tests/one-sliding-title.test.sh	old	47224973	
+test	scripts/tests/one-enclosing-scroll.test.sh	old	47224973	
+test	scripts/tests/no-build-wait-loops.test.sh	old	47224973	
+test	scripts/tests/tests-own-temp.test.sh	old	47224973	
+test	scripts/tests/mcui-no-placeholder-fields.test.sh	old	47224973	
+test	scripts/tests/tdd-check.test.sh	old	e6236c02	no-build and no-test refusals, every trailer printed, green heads as the start
+test	scripts/tests/tdd-open-bugs.test.sh	old	e6236c02	a closing quote must sit on the trailer line
+test	scripts/tests/db-flush-outside-lock.test.sh	old	47224973	
+test	scripts/tests/website-asset-version.test.sh	old	47224973	
+test	scripts/tests/song-preview.test.sh	old	47224973	
+test	scripts/tests/project-files-in-git.test.sh	old	47224973	
+test	scripts/tests/home-page-by-name.test.sh	old	47224973	
+test	scripts/tests/settings-push.test.sh	old	47224973	
+test	scripts/tests/tab-bar-follows-page.test.sh	old	47224973	
+test	scripts/tests/np-fits-screen.test.sh	old	47224973	
+test	scripts/tests/mini-bar-menu.test.sh	old	47224973	
+test	scripts/tests/np-glass-buttons.test.sh	old	47224973	
+test	scripts/tests/np-title-actions-tap.test.sh	old	47224973	
+test	scripts/tests/np-queue-header.test.sh	old	47224973	
+test	scripts/tests/comment-row-top.test.sh	old	47224973	
+test	scripts/tests/one-scrubber.test.sh	old	47224973	
+test	scripts/tests/music-video-player.test.sh	old	47224973	
+test	scripts/tests/one-destructive-button.test.sh	old	47224973	
+test	scripts/tests/sheet-button-glass.test.sh	old	47224973	
+test	scripts/tests/top-bar-icons.test.sh	old	47224973	
+test	scripts/tests/new-playlist-one-sheet.test.sh	old	47224973	
+test	scripts/tests/favorites-pinned-playlist.test.sh	old	47224973	
+test	scripts/tests/menu-icons.test.sh	old	47224973	
+test	scripts/tests/attach-lyrics-sheet.test.sh	old	47224973	
+test	scripts/tests/one-toast.test.sh	old	47224973	
+test	scripts/tests/search-keeps-top-bar.test.sh	old	47224973	
+test	scripts/tests/create-backdrop.test.sh	old	47224973	
+test	scripts/tests/artist-hold-menu.test.sh	old	47224973	
+test	scripts/tests/artist-chips.test.sh	old	47224973	
+test	scripts/tests/album-description-see-through.test.sh	old	47224973	
+test	scripts/tests/video-row-number.test.sh	old	47224973	
+test	scripts/tests/tip-anchor-one-path.test.sh	old	47224973	
+test	scripts/tests/search-open-light.test.sh	old	47224973	
+test	scripts/tests/hand-icons-one-path.test.sh	old	47224973	
+test	scripts/tests/hand-icons-even.test.sh	old	47224973	
+test	scripts/tests/social-look.test.sh	old	47224973	
+test	scripts/tests/song-menu-one-path.test.sh	old	47224973	
+test	scripts/tests/create-drop-wheel.test.sh	old	47224973	
+test	scripts/tests/one-start-path.test.sh	old	47224973	
+test	scripts/tests/history-only-song.test.sh	old	47224973	
+test	scripts/tests/tracker-artist-download.test.sh	old	47224973	
+test	scripts/tests/no-placeholder-sections.test.sh	old	482bd536	scope widened to Backroom/Core; planted probe caught
+test	scripts/tests/artist-see-all-top-bar.test.sh	old	47224973	
+test	scripts/tests/artist-about-tap.test.sh	old	47224973	
+test	scripts/tests/similar-artists-in-place.test.sh	old	47224973	
+test	scripts/tests/artist-album-hold.test.sh	old	47224973	
+test	scripts/tests/one-picture.test.sh	old	47224973	
+test	scripts/tests/picture-card-guard.test.sh	old	47224973	
+test	scripts/tests/album-cover-before-open.test.sh	old	47224973	
+test	scripts/tests/selection-border-only.test.sh	old	47224973	
+test	scripts/tests/reaction-sheet.test.sh	old	47224973	
+guard	scripts/core-package.sh	old	3139e39f	now also runs every Core test (swift test)
+test	scripts/tests/core-package.test.sh	new	bdc27b28	UI-import probe skipped on a Mac
+lint	swiftlint-path-scopes	old	3ac6d49c	scope regex reads (Backend|Core)/
+guard	scripts/swift-parse.sh	new	4ad7f671	parses every Backroom Swift file on Linux
+test	scripts/tests/swift-parse.test.sh	new	4ad7f671	probe: an unparsable file fails swift-parse
+test	scripts/tests/gate-runner.test.sh	new	eb01f16b	a stopped step leaves no child running
+test	scripts/tests/no-raw-font-size.test.sh	new	c50467b5	lint probe for no_raw_font_size
+test	scripts/tests/trackerkit.test.sh	moved	1cc0efd2	portable since swift-crypto on Linux; 15 tests (2 skipped live ones)
+test	scripts/tests/mutations-tool.test.sh	new	181bad93	the mutation runner on a fixture: killed, survivor, stale
+test	Tests/BackroomCoreTests/PagerPagesTests.swift	new	181bad93	kills the pager off-by-one plant
+test	Tests/BackroomCoreTests/RecordingPickTests.swift	new	181bad93	kills the length-slack and empty-album plants
+guard	scripts/mutations.sh	new	181bad93	plants every row of scripts/mutations.tsv; nightly workflow
+guard	scripts/test-run.sh	new	e6236c02	runs one test; refuses a Swift test that does not build or runs none
+test	scripts/tests/private-symbols.test.sh	new	8564e6b0	export-list fixture: real names green, made-up name red
+guard	scripts/mutations-rows.sh	new	a27bb614	every mutations.tsv row has five fields, its file, its text once and its suite
+test	scripts/tests/mutations-rows.test.sh	new	a27bb614	good rows green; missing file, text twice, missing suite red
+test	scripts/tests/ci-last-green.test.sh	new	a27bb614	stand-in GitHub API: green head found; 500 and garbage fail
+test	scripts/tests/no-comments-lint.test.sh	new	a27bb614	a block comment in a Core test is a lint error
+test	scripts/tests/hashing.test.sh	new	1cc0efd2	Mac list: fixed SHA-256 and MD5 vectors through Hashing with CryptoKit
+test	Tests/BackroomCoreTests/HashingTests.swift	new	1cc0efd2	Linux: the same vectors through swift-crypto
+test	Packages/TrackerKit/Tests/TrackerKitTests/TrackDownloaderTests.swift	new	1cc0efd2	folded track-downloader-file and -size
+test	Tests/BackroomCoreTests/FLACTagsTests.swift	new	7dae41ba	unit 0c; reviewed in 0d
+test	Tests/BackroomCoreTests/OperationTextTests.swift	new	7dae41ba	unit 0c; reviewed in 0d
+test	Tests/BackroomCoreTests/HistoryModelsTests.swift	new	7dae41ba	unit 0c; reviewed in 0d
+test	Tests/BackroomCoreTests/SessionArtistsTests.swift	new	7dae41ba	unit 0c; reviewed in 0d
+test	Tests/BackroomCoreTests/WorkSafeStemTests.swift	new	7dae41ba	unit 0c; reviewed in 0d
+test	Tests/BackroomCoreTests/FolderTrimEvictionTests.swift	new	7dae41ba	unit 0c; reviewed in 0d
+test	Tests/BackroomCoreTests/TagFoldTests.swift	new	7dae41ba	unit 0c; reviewed in 0d
+test	Tests/BackroomCoreTests/ListenClockEdgeTests.swift	deleted	8884d95b	added in 7dae41ba, merged into the existing suite for the same type in unit 0d
+test	Tests/BackroomCoreTests/EmailCodePasteTests.swift	deleted	8884d95b	added in 7dae41ba, merged into the existing suite for the same type in unit 0d
+test	Tests/BackroomCoreTests/ZipOverlapTests.swift	deleted	8884d95b	added in 7dae41ba, merged into the existing suite for the same type in unit 0d
+test	Tests/BackroomCoreTests/ListeningSessionEdgeTests.swift	deleted	8884d95b	added in 7dae41ba, merged into the existing suite for the same type in unit 0d
+guard	scripts/scoreboard.sh	new	c3413437	prints the restructuring numbers; checks TODO.md's shared-pieces line
+test	scripts/tests/scoreboard.test.sh	new	c3413437	
+guard	scripts/must-not-compile.sh	new	7557e15e	tool: snippets in Tests/MustNotCompile must fail to build against Core with their named error
+test	scripts/tests/must-not-compile.test.sh	new	7557e15e	
+guard	scripts/must-not-compile-ios.sh	new	7557e15e	tool, Mac list: the same snippets against the iOS Simulator SDK
+lint	no_qualified_system_name	new	4794c999	closes the module-qualified door around the rung-3 shadows
+lint	np_host_fence	new	A4	replaces scripts/np-host-fence.sh
+lint	no_qualified_crypto_name	new	2cb12c3c	split from no_qualified_system_name so each module family has exactly the old guards' allowed files
+lint	no_qualified_log	new	0c7a0f01	per-family split (review W4)
+lint	no_qualified_cache	new	0c7a0f01	per-family split (review W4)
+lint	no_qualified_lock_or_queue	new	0c7a0f01	per-family split (review W4)
+lint	no_qualified_keychain	new	0c7a0f01	per-family split (review W4)
+test	scripts/tests/lint-probes.test.sh	new	0c7a0f01	33 probes for the qualified-name rules and np_host_fence
+guard	scripts/release-only-names.sh	deleted	d322be5d	the Release build workflow is green (run 48946776189): it compiles the Release-only code the script read
+test	scripts/tests/release-only-names.test.sh	deleted	d322be5d	goes with its guard
+test	scripts/tests/library-write.test.sh	new	S1	a LibraryWrite cannot be made outside LibraryState.swift (four forms refused by the compiler with named errors); every PlaylistStore and FavoritesStore method but the listed reads takes one; the method check was deleted in f8b8ce74 and is back in the R3 commit, so this row is true again; what it holds and what it does not (R15): the method check reads only func declarations, so 19 member kinds with no token (a computed var, a stored closure, a didSet, a convenience init, a deinit, a subscript, an operator, a lazy var, a property wrapper's setter, an overload sharing a read's name, a default whose text is LibraryWrite, consuming LibraryWrite? = nil, a closure parameter that mentions LibraryWrite, an extension placed before final class, and a private func called from a computed var) compile and save through a second SavedFile; it is not grown, T5 replaces it
+gap	W1c stopped name in a Core #if targetEnvironment(simulator) branch	open		no check in the green bar compiles that branch (Linux, device Debug and device Release all skip it; only the Screens simulator build does); 0 such branches today; closes when Screens joins the green bar or the simulator test job (unit 9) lands, whichever is first
+gap	T5 a second SavedFile on a library file name (SavedFile("Playlists.json", ...).save from any file)	open		the shelves own the store's handles, but SavedFile's init is open to any file, so another handle on the same name can still save; FavoritesFile.format is fileprivate (f8b8ce74); closes with one handle per saved file name, by type (queued after S7)
+gap	T7 a tokenless store call inside #if MCUI_BACKDROP_PORT	open		no build sets that flag, so nothing compiles those 10 blocks; the old one-state regex caught such a call by text; the compiler refuses it the day the flag is turned on
+gap	T10 BackroomTests edits (StreamedFavoriteTests, SavedDataMoveTests, SavedFileTests, LibraryStateTests) are compiled by no job	open		BackroomTests have no CI job until unit 9; their edits for the token and the writer are parse-checked only
+gap	T11 a LibraryWrite forged from raw memory, and reflection below Mirror	open	R4	Mirror is closed by type (R4): LibraryState, LibraryWriter, LibraryShelf and SavedRead are CustomReflectable with no children, and library-write.test.sh runs Mirror(reflecting:) on each (superclass mirrors too) and fails on any child. unsafeBitCast(_, to: LibraryWrite.self) is refused by the compiler (a noncopyable type). Still open: raw-memory forgery (UnsafeMutablePointer.pointee, bindMemory, assumingMemoryBound, withMemoryRebound, withUnsafeTemporaryAllocation, also through a generic ~Copyable helper that never names the type; R5) and the runtime's reflection metadata read directly without Mirror; nothing by type stops unsafe code. Count for the main chat's decision (R5, Dec 12, fifth writer): 79 lines in Backroom outside the Now Playing port and Chroma match Unsafe, withUnsafe, bindMemory, assumingMemoryBound, withMemoryRebound or .pointee (Views/NowPlaying 22, Backend/Clean 18, Backend/Albums 12, Backend/Artwork 6, Core/Clean 4, Backend/Support 4, Backend/Library 3, Backend/AudioFiles 3, Core/Shared 2, one each in Views/Album, Debug, Core/Create, Backend/Store, App); no lock is built until the main chat picks strict memory safety as an error or a lint with a list
+test	scripts/tests/library-write.test.sh	changed	R7	compiles the real LibraryShelf, PlaylistStore and FavoritesStore (no stand-in stores) with the shared Combine stand-in and runs the 12 probes of Backroom/Debug/LibraryWriteProbes.swift against scripts/library-write-probes.tsv, the table the Mac probe step reads; the four forgery probes the table does not hold stay inline; it reproduces 3e229b45's iOS error (ObservableObject conformance crossing into main actor code) and goes red on each of: a tokenless LibraryShelf.set overload, the value setter internal, SavedRead.file internal, FavoritesFile.format internal
+test	scripts/library-write-probes.sh	changed	R7	reads its expected errors from scripts/library-write-probes.tsv, shared with library-write.test.sh
+helper	scripts/tests/lib/combine-stand-in.swift	new	R7	the Combine stand-in (ObservableObject nonisolated, default objectWillChange, Published, Just) built as module Combine for harnesses that compile the real stores
+helper	scripts/tests/lib/real-stores-stubs.swift	new	R7	stand-ins for what the real stores call outside them (SavedFile, HistoryStore, AlbumFactsStore, LibraryMirrors, FileDefaults, DatabaseStore.folder, OfflineDownloadManager)
+fixture	scripts/tests/library-apply/store-stand-ins.swift	new	R7	the logging PlaylistStore stand-in and the JobProgress-only OfflineDownloadManager moved out of stubs.swift unchanged, used only by library_harness's stand-in mode (library-apply, library-commit)
+test	scripts/tests/library-write.test.sh	changed	R3	the perl method check f8b8ce74 deleted is back unchanged (every non-private PlaylistStore and FavoritesStore func but the listed reads takes a LibraryWrite): a tokenless store method still compiles and writes through a second SavedFile on the file name (T5) and, until R2a, through the shelf's key path; delete it only in the commit that closes the last of R2a, R2d and T5, with PS4, PS5, FS3, FS4 refused by the compiler
+test	scripts/tests/library-write.test.sh	changed	R2a R2c	key path probe: builds the real stores as a module, lists every instance and static property of LibraryShelf, SavedRead, PlaylistStore and FavoritesStore from swift-symbolgraph-extract (internal and up), forms a key path to each in another file and fails when one is writable at run time; the four root types are named in the test (LibraryState joins with R2b); Linux only so far, the Mac list part is open
+record	T9 library-commit.test.sh's inline FavoritesStore stand-in	closed	6749e6f7	library-commit builds the shared library harness since S3 and has no stand-in of its own (git log -S'class FavoritesStore' on the test and its folder)
+rule	a Published.Publisher of locked data is a write handle	open	R13	assign(to:) on a copy of a Published.Publisher writes the property it came from; the shelves hand out callbacks only since R13; OfflineDownloadManager.$jobs (downloads) and PlaybackCoordinator's $queue (the queue) are the same door and belong to Z2 and R2b with R6
+test	Tests/BackroomCoreTests/SongKeyTests.swift	new	U2	SongKey.canonicalPath and SongKey.stable (moved from DatabaseStore.canonicalOverrideKey and FavoritesStore.stableKey): container paths, /var and /private, streamed ids, two spellings of one file; three mutation rows
+naming	DatabaseStore.canonicalOverrideKey, FavoritesStore.stableKey	open	U2	one-line forwards to SongKey.canonicalPath and SongKey.stable kept so the move changed no caller (about 25 call sites, a pinned guard text and two grep tests name them); one pure rename moves the callers and deletes the forwards
+ci	CI-W1 xcodegen restored from the Actions cache per version and runner image	new	CI-W1	.github/actions/tools (IPA build, IPA mac-list, Release build, Screens, App tests): the cache key is xcodegen's brew stable version, ImageOS, ImageVersion and the machine; a miss runs brew install as before and saves the keg; every job prints xcodegen --version; a missing xcodegen still fails Build, app-typecheck and generated-project.sh (no step changed)
+ci	CI-W2 the macos-26 Screens leg runs only by workflow_dispatch	new	CI-W2	pushes run the macos-15-intel baseline leg only; a hand-started run keeps both legs
+ci	CI-W3 the IPA workflow is two jobs side by side, build and mac-list	new	CI-W3	build: Xcode 26.3, Tools, Build, Package, IPA upload, build-log on failure; mac-list: Xcode 26.3 (kept, or three Mac checks would pass on the wrong Xcode), Tools, ./gate.sh scripts/gate/mac.txt, summary, mac-gate-logs always, mac-gate-log on failure; the run is red if either job is; proof due: the first run's Mac list shows 18 steps and the same Xcode line as run 48993420514
+ci	CI-W4 the ten slowest gate steps in the Gate and Mac-list summaries	new	CI-W4	gate.yml sets AMR_GATE_LOGS=gate-logs; both jobs print the ten slowest steps with their seconds, read from each step log's second line
+ci	CI-W8 pictures and app tests in one Mac job after the IPA build	new	CI-W8	the IPA run's simulator job (needs build, continue-on-error) builds the Debug app for the simulator once, takes the named-screen pictures (artifact screens-macos-15-intel), then builds and runs BackroomTests (artifact app-tests, counts in the job summary); unit-tests.yml is gone and screens.yml runs only by hand with both Xcode legs; a push asks for three IPA Macs and one Release Mac instead of up to six
+ci	CI-W9 each Mac job writes its wait for a Mac in its summary	new	CI-W9	.github/actions/mac-wait (IPA build, mac-list and simulator, Release build, Screens by hand): the job's created and started times from the run's jobs list; never fails the job
+ci	CI-W10 a stand-in for an Apple silicon Mac: x86_64 copies of the private-module stubs on Intel Macs	new	CI-W10	.github/actions/sim-stubs (simulator job, Screens by hand) generates, inside that job's checkout only and never committed, an x86_64-apple-ios-simulator copy of each arm64 simulator interface in Stubs/ (target changed) and adds x86_64-ios-simulator to each .tbd; on an Apple silicon Mac it does nothing, so it goes away when the job runs there. Why: Stubs/ is arm64 only, and the first simulator build on macos-15-intel (Screens 49004900673) failed with Unable to find module dependency for SwiftUIPrivate, ObservationPrivate, _SwiftMedia_SwiftUI and MediaCoreUI. Capped at two tries: if the app then fails to link or launch on the x86_64 simulator, pictures wait for an Apple silicon Mac
+ci	CI-W5 the private-symbols name table is cached per simulator runtime build and script	new	CI-W5	scripts/private-symbols.sh keeps each binary's nm rows under PRIVATE_SYMBOL_CACHE/<hash of the runtime's name and build and of the script>, and the IPA mac-list job restores that folder with actions/cache (key: the runtime's build version and the script's hash); private-symbols.test.sh (fake xcrun and nm, red first) shows the table read from the cache equals the one read with nm, a filled cache runs no nm, and a new runtime build reads the binaries again; the planted missing name still fails
+ci	CI-W6 Mutations runs as 3 Linux shards plus a fan-in job	new	CI-W6	MUTATIONS_SHARD=i/n plants rows with index mod n == i and prints "shard i/n planted K of R rows"; the fan-in job fails unless every shard passed and the K values sum to R = the data rows of mutations.tsv, and runs mutations-rows.sh once; mutations-tool.test.sh red first; shard 0/3 locally: 97 of 290 planted, 97 killed

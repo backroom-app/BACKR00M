@@ -19,57 +19,48 @@ struct TopSongsSeeAllView: View {
     let songs: [MediaItem]
     let albumIndex: ArtistAlbumIndex
 
-    @State private var pendingAdd: PendingPlaylistAdd?
     @State private var openAlbum: OnlineAlbum?
 
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
+                let shown = Dictionary(LibraryState.shared.shown(songs).map { ($0.id, $0) },
+                                       uniquingKeysWith: { first, _ in first })
                 ForEach(songs, id: \.id) { song in
                     Button { play(song) } label: {
-                        row(song)
+                        row(song, shown: shown[song.id] ?? LibraryState.shared.shown(song))
                     }
                     .buttonStyle(.plain)
-                    .contextMenu {
-                        Button { pendingAdd = PendingPlaylistAdd(items: [song]) } label: {
-                            Label("Add to Playlist…", icon: "text.badge.plus")
-                        }
-                        Button { ShareKit.song(song) } label: {
-                            Label("Share…", icon: "square.and.arrow.up")
-                        }
-                    }
-                    .plainMenuTint()
-                    Divider().overlay(Color.white.opacity(0.08)).padding(.leading, 80)
+                    .songMenu(song)
+                    Divider().overlay(Color.white.opacity(0.08)).padding(.leading, Design.Artist.topSongsDividerInset)
                 }
             }
-            .padding(.top, 8)
+            .padding(.top, Design.Space.m)
         }
         .background(Color.black.ignoresSafeArea())
         .navigationTitle(artistName)
         .navigationBarTitleDisplayMode(.inline)
         .hidesToolbarBackground()
-        .sheet(item: $pendingAdd) { add in
-            AddToPlaylistSheet(items: add.items)
-        }
-        .navigationDestination(item: $openAlbum) { OnlineAlbumVersionsPage(album: $0) }
+        .pageDestination(item: $openAlbum) { OnlineAlbumVersionsPage(album: $0) }
     }
 
     /// The rail's row, at the full width a list gives it: 48 art on a 56 pitch,
     /// title with inline E, 12 pt album subtitle, duration at the trailing edge
     /// — the rail has no room for the duration, a list has.
-    private func row(_ song: MediaItem) -> some View {
-        HStack(spacing: 12) {
+    private func row(_ song: MediaItem, shown: SongShown) -> some View {
+        HStack(spacing: Design.Space.l) {
             ArtworkView(url: song.artworkURL, size: 48)
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 7) {
+                .songLoading(song.id)
+            VStack(alignment: .leading, spacing: Design.Space.xxs) {
+                HStack(spacing: Design.Artist.songBadgeGap) {
                     Text(song.title)
-                        .font(.system(size: 15))
+                        .font(.system(size: Design.TextSize.subheadline))
                         .foregroundStyle(.white)
                         .lineLimit(1)
-                    if song.isExplicit { ExplicitBadge.list(song.id) }
+                    if shown.rating != .plain { ExplicitBadge.list(shown: shown) }
                 }
                 Text(song.displayAlbum)
-                    .font(.system(size: 12))
+                    .font(.system(size: Design.TextSize.caption))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
@@ -80,17 +71,17 @@ struct TopSongsSeeAllView: View {
                 hasAlbum: albumForSong(song) != nil,
                 onPlay: { play(song) },
                 onGoToAlbum: { if let album = albumForSong(song) { openAlbum = album } },
-                onAddToPlaylist: { pendingAdd = PendingPlaylistAdd(items: [song]) }
+                onAddToPlaylist: { AddToPlaylist.present([song]) }
             )
-            .frame(width: 32, height: 44)
+            .frame(width: Design.Control.small, height: Design.Control.tap)
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 8)
+        .padding(.horizontal, Design.Page.side)
+        .padding(.vertical, Design.Space.m)
         .contentShape(Rectangle())
     }
 
     private func play(_ song: MediaItem) {
-        Task { try? await MusicBackend.shared.player.play(song, queue: songs) }
+        StartPlayback.song(song, in: songs)
     }
 
     private func albumForSong(_ song: MediaItem) -> OnlineAlbum? {
@@ -100,33 +91,21 @@ struct TopSongsSeeAllView: View {
     /// 12×12 rounded badge, fill #8E8E8E with knocked-out E (same as the rail).
 }
 
-/// Music Videos and Similar Artists, unrolled. One screen for both because they
-/// differ only in cell shape: the store pages present the same cards in a rail or
-/// a grid depending on how many shelves they drew.
+/// Music Videos, unrolled: the rail's cards two across, each playing its video.
 struct AppleCardsSeeAllView: View {
-    enum Style {
-        /// Circular artist avatars (Similar Artists) — 3 across.
-        case circle
-        /// 16:9 video thumbnails with a year line (Music Videos) — 2 across.
-        case video
-    }
-
     let title: String
-    /// The page artist, credited on album cards opened from here — the same
-    /// value the rail's album cards carry.
-    let artistName: String
+    var artist: String = ""
     let cards: [ApplePageCard]
-    let style: Style
 
     var body: some View {
         ScrollView {
-            LazyVGrid(columns: columns, alignment: .leading, spacing: 20) {
+            LazyVGrid(columns: columns, alignment: .leading, spacing: Design.Space.xxl) {
                 ForEach(cards, id: \.self) { card in
                     destination(card)
                 }
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 12)
+            .padding(.horizontal, Design.Page.side)
+            .padding(.vertical, Design.Space.l)
         }
         .background(Color.black.ignoresSafeArea())
         .navigationTitle(title)
@@ -135,64 +114,19 @@ struct AppleCardsSeeAllView: View {
     }
 
     private var columns: [GridItem] {
-        switch style {
-        case .circle:
-            // Circles are 99 pt like the rail's; the column is flexible because
-            // the cell's own frame is what fixes the size.
-            return Array(repeating: GridItem(.flexible(), spacing: 12, alignment: .top), count: 3)
-        case .video:
-            // Fixed 155 — the rail's card width, so a see-all card and a rail
-            // card are the same size and the same picture.
-            return Array(repeating: GridItem(.fixed(155), spacing: 12, alignment: .top), count: 2)
-        }
+        Array(repeating: GridItem(.fixed(155), spacing: Design.Space.l, alignment: .top), count: 2)
     }
 
-    /// Where a card goes — the same decision the rail makes, in the same order:
-    /// playlist → the in-app playlist screen, album → the in-app album screen,
-    /// artist → the artist screen, and only what we cannot act on leaves for
-    /// the store page.
     @ViewBuilder
     private func destination(_ card: ApplePageCard) -> some View {
-        if style == .video, let id = card.storeID {
-            // A music video plays here, in the app's own player — the art slot
-            // draws the frames letterboxed on black. (The iTunes lookup returns the
-            // whole video; see `MusicVideoPlayer`.)
+        if let id = card.storeID {
             Button {
                 Task { await MusicVideoPlayer.play(id: id) }
             } label: {
                 cell(card)
             }
             .buttonStyle(.plain)
-        } else if isPlaylist(card), let id = card.storeID, let url = card.url {
-            NavigationLink {
-                OnlinePlaylistView(playlist: OnlinePlaylist(id: id,
-                                                            title: card.title,
-                                                            curator: card.subtitle,
-                                                            subtitle: card.subtitle,
-                                                            artworkURL: card.artworkURL,
-                                                            url: url))
-            } label: {
-                cell(card)
-            }
-            .buttonStyle(.plain)
-        } else if let album = album(for: card) {
-            NavigationLink {
-                OnlineAlbumView(album: album)
-            } label: {
-                cell(card)
-            }
-            .buttonStyle(.plain)
-        } else if card.url?.absoluteString.contains("/artist/") == true, let id = card.storeID {
-            NavigationLink {
-                OnlineArtistView(artist: OnlineArtist(provider: .itunes,
-                                                      artistID: id,
-                                                      name: card.title,
-                                                      artworkURL: card.artworkURL,
-                                                      subtitle: "Artist"))
-            } label: {
-                cell(card)
-            }
-            .buttonStyle(.plain)
+            .videoHoldMenu(id: id, title: card.title, artist: artist)
         } else if let url = card.url, AddressCheck.isAppleMusicPage(url) {
             Link(destination: url) { cell(card) }
                 .buttonStyle(.plain)
@@ -201,76 +135,30 @@ struct AppleCardsSeeAllView: View {
         }
     }
 
-    @ViewBuilder
     private func cell(_ card: ApplePageCard) -> some View {
-        switch style {
-        case .circle:
-            VStack(spacing: 8) {
-                ArtistPhotoView(name: card.title, size: 99, known: card.artworkURL)
-                Text(card.title)
-                    .font(.system(size: 15))
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
-                    .frame(width: 99)
+        VStack(alignment: .leading, spacing: Design.Space.xs) {
+            ArtworkView(url: card.artworkURL, size: Design.Artist.cardWidth, fit: .cell)
+                .picture(width: Design.Artist.cardWidth, height: Design.Artist.videoArtHeight)
+            titled(card, width: 155)
+            if let sub = card.subtitle {
+                Text(sub)
+                    .font(.system(size: Design.TextSize.caption2))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+                    .frame(width: Design.Artist.cardWidth, alignment: .leading)
             }
-            .contentShape(Rectangle())
-        case .video:
-            VStack(alignment: .leading, spacing: 4) {
-                ArtworkView(url: card.artworkURL, size: 155)
-                    .frame(width: 155, height: 87)
-                    .clipped()
-                    .clipShape(RoundedRectangle(cornerRadius: 7))
-                titled(card, width: 155)
-                if let sub = card.subtitle {
-                    Text(sub)
-                        .font(.system(size: 11))
-                        .foregroundStyle(.secondary)
-                        .lineLimit(2)
-                        .frame(width: 155, alignment: .leading)
-                }
-            }
-            .contentShape(Rectangle())
         }
+        .contentShape(Rectangle())
     }
 
-    /// Title + inline E, the rail's own line.
     private func titled(_ card: ApplePageCard, width: CGFloat) -> some View {
-        HStack(spacing: 6) {
+        HStack(spacing: Design.Space.s) {
             Text(card.title)
-                .font(.system(size: 12))
+                .font(.system(size: Design.TextSize.caption))
                 .foregroundStyle(.white)
                 .lineLimit(2)
             if card.isExplicit { ExplicitBadge.list() }
         }
         .frame(width: width, alignment: .leading)
     }
-
-    private func isPlaylist(_ card: ApplePageCard) -> Bool {
-        card.url?.absoluteString.contains("/playlist/") == true
-    }
-
-    /// An album card becomes a real album row only when its URL carries a
-    /// numeric store id — the same rule the rail applies, so Essential, Albums
-    /// and Singles & EPs open in-app here too.
-    private func album(for card: ApplePageCard) -> OnlineAlbum? {
-        guard card.url?.absoluteString.contains("/album/") == true,
-              let id = card.storeID, id.allSatisfy({ $0.isNumber }) else { return nil }
-        return OnlineAlbum(provider: .itunes,
-                           albumID: id,
-                           title: card.title,
-                           artistName: artistName,
-                           artworkURL: card.artworkURL,
-                           trackCount: nil,
-                           year: year(from: card.subtitle),
-                           isExplicit: card.isExplicit)
-    }
-
-    private func year(from subtitle: String?) -> Int? {
-        guard let subtitle else { return nil }
-        for token in subtitle.split(separator: " ") {
-            if token.count == 4, let y = Int(token), (1900..<2100).contains(y) { return y }
-        }
-        return nil
-    }
-
 }

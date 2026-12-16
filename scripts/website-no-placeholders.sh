@@ -1,8 +1,8 @@
 #!/bin/sh
 cd "$(dirname "$0")/../website" || exit 1
 status=0
-if grep -nF '{{' ./*.html; then
-  echo "FAIL: unfilled {{placeholder}} left in website/*.html"
+if grep -nF '{{' ./*.html | grep -vF '{{EFFECTIVE_DATE}}'; then
+  echo "FAIL: unfilled {{placeholder}} left in website/*.html (only {{EFFECTIVE_DATE}} on the legal pages is allowed, until release)"
   status=1
 fi
 if grep -n -i -E 'your music\. your|your <em>room' ./*.html; then

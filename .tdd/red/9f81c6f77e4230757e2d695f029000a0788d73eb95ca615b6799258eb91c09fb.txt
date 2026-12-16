@@ -1,0 +1,7 @@
+test: scripts/tests/lint-probes.test.sh
+time: 2026-12-12T18:38:34Z
+tree: 1da67867213dd67acfe636b53adba6aec0cba21c
+exit: 1
+failure:
+FAIL: in Backroom/Views/Library/ZZProbe.swift, 'func zz(_ k: AnyKeyPath) { _ = k as? Swift.ReferenceWritableKeyPath<ZZ, Int> }' should be stopped by [no_writable_key_path_cast] and was stopped by []
+FAIL: in Backroom/Backend/State/ZZProbe.swift, 'func zz(_ k: AnyKeyPath) { _ = k as? Swift.ReferenceWritableKeyPath<ZZ, Int> }' should be stopped by [no_writable_key_path_cast] and was stopped by []

@@ -30,7 +30,7 @@ final class LocalArtistSectionsTests: XCTestCase {
 
     private func build(_ artist: String = "Artist") -> LocalArtistSections {
         let lookup = LibraryArtistLookup(albums: albums) { $0 }
-        return LocalArtistSections.build(artist: artist, lookup: lookup, index: lookup.matchIndex(), version: 7)
+        return LocalArtistSections.build(artist: artist, found: lookup.songs(creditedTo: artist, index: lookup.matchIndex()), version: 7)
     }
 
     func testArtistTracksKeepLibraryOrderAndSkipOtherArtists() {
@@ -40,7 +40,7 @@ final class LocalArtistSectionsTests: XCTestCase {
 
     func testLookupDropsTracksTheLibraryNoLongerHas() {
         let lookup = LibraryArtistLookup(albums: albums) { $0.id == "a1" ? nil : $0 }
-        let built = LocalArtistSections.build(artist: "Artist", lookup: lookup, index: lookup.matchIndex(), version: 7)
+        let built = LocalArtistSections.build(artist: "Artist", found: lookup.songs(creditedTo: "Artist", index: lookup.matchIndex()), version: 7)
         XCTAssertEqual(built.tracks.map(\.id), ["a3", "a2", "a4", "a5"])
         XCTAssertEqual(lookup.songs(named: "Artist").map(\.id), ["a3", "a4", "a5"])
     }

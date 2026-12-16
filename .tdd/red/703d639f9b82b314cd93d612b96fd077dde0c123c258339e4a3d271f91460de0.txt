@@ -1,0 +1,45 @@
+test: scripts/tests/page-dots.test.sh
+time: 2026-12-11T01:44:32Z
+head: e543a2f453e9647ef9b191b792891920277a2110
+exit: 1
+failure:
+ok   a button one page away leaves the dots flat at home
+ok   halfway through the swipe the pill is turned halfway (got 45.0)
+ok   halfway through the swipe the pill is halfway to its spot
+ok   turn and slide move together the whole way
+ok   swiping either way turns the pill by how far the button is from its spot
+ok   the pill is the dots plus padding (got CGSize(width: 57.0, height: 23.0))
+ok   upright, the glass is the pill turned on its side, never bigger (got CGSize(width: 23.000000000000004, height: 57.0))
+ok   mid-turn the glass is the pill's own outline, not a box around it
+ok   mid-turn the glass leaves the box corners empty
+ok   with no dots the button is full width
+ok   a pill far from the button leaves it full width
+ok   the button starts shrinking only when the pill reaches its gap
+ok   past the gap the pill pushes the button's edge along
+ok   settled upright beside it, the button leaves exactly the pill and a gap
+ok   the round Favorites button on Library leaves the dots flat in the middle (got 0.0)
+ok   halfway from circle to pill the dots are turned halfway (got 45.0)
+ok   2 dots: at every point of the swipe the dots and the button settle in one pass (0 of 10001 points keep chasing each other, e.g. [])
+ok   2 dots: the button never covers the dots mid-swipe (0 points, e.g. [])
+ok   2 dots: landing on Settings leaves the dots upright at the edge and the pill beside them
+ok   2 dots: landing back leaves the dots flat and the button a circle
+ok   3 dots: at every point of the swipe the dots and the button settle in one pass (0 of 10001 points keep chasing each other, e.g. [])
+ok   3 dots: the button never covers the dots mid-swipe (0 points, e.g. [])
+ok   3 dots: landing on Settings leaves the dots upright at the edge and the pill beside them
+ok   3 dots: landing back leaves the dots flat and the button a circle
+ok   only Settings turns the Favorites circle into the Import audio pill
+ok   Settings is the last home page
+ok   under halfway through a swipe the top-right buttons are still the page being left
+ok   past halfway through a swipe the top-right buttons are already the page being swiped to
+ok   the swap works swiping back the other way too
+ok   with no page to swipe to (an edge) the buttons stay
+FAIL Library's top bar has the ••• that opens Settings
+ok   the Settings page has no top-right buttons, so it gets no glass at all (never an empty one)
+ok   Social has the search button and the picture
+FAIL Social's search sits in its own glass and the picture has none, so their glass is never joined
+ok   the ••• and the checkmark each sit in their own glass
+ok   editing pins puts the checkmark in place of the •••
+ok   editing pins changes only Library's buttons
+ok   scrolled down, the buttons and their glass go away together
+ok   the checkmark stays while pins are edited, even scrolled down
+ok   under Search no top-right glass shows

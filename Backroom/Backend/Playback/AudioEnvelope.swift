@@ -11,6 +11,7 @@ struct AudioEnvelope: Sendable {
     var rawRMS: Float = 0.16
     var rawPeak: Float = 0.95
     var waveformBars: [Float] = []
+    var loudness: [Float] = []
 
     func powers(at t: Double) -> SIMD4<Float> {
         guard low.count > 0 else { return .zero }
@@ -26,21 +27,15 @@ struct AudioEnvelope: Sendable {
     }
 
     static func load(url: URL) async -> AudioEnvelope? {
-        if let hit = await cache.get(url) { return hit }
+        let file = try? url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey])
+        let key = "\(url.path)|\(file?.contentModificationDate?.timeIntervalSince1970 ?? 0)|\(file?.fileSize ?? -1)"
+        if let hit = cache.value(key) { return hit }
         guard let env = await Work.background(.utility, { decode(url: url) }) else { return nil }
-        await cache.set(url, env)
+        cache.put(env, for: key)
         return env
     }
 
-    private static let cache = Cache()
-
-    private actor Cache {
-        private var store: [URL: AudioEnvelope] = [:]
-
-        func get(_ url: URL) -> AudioEnvelope? { store[url] }
-
-        func set(_ url: URL, _ env: AudioEnvelope) { store[url] = env }
-    }
+    private static let cache = Shelf<String, AudioEnvelope>("AudioEnvelopes", limit: 512)
 
     private struct BandSplitter {
         private let lowCut: Float
@@ -140,7 +135,8 @@ struct AudioEnvelope: Sendable {
                              mid: norm(hops.bands.map(\.y)),
                              high: norm(hops.bands.map(\.z)),
                              rawRMS: p75RMS, rawPeak: max(peakAbs, 0.01),
-                             waveformBars: scrubberBars(from: hops.full))
+                             waveformBars: scrubberBars(from: hops.full),
+                             loudness: norm(hops.full))
     }
 
     static func scrubberBars(from energy: [Float]) -> [Float] {

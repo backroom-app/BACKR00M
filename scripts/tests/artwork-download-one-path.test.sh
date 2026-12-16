@@ -88,7 +88,7 @@ plant $tmpdir/good/Backend/Artwork/LyricVideoStore.swift 'enum LyricVideoStore {
 plant $tmpdir/good/Backend/Artwork/LyricVideoRenderer.swift 'enum LyricVideoRenderer {
     static func cover(_ data: Data) -> CGImage? { ImageStore.decodeLockScreen(data)?.cgImage }
 }'
-plant $tmpdir/good/Backend/Store/ImageStore.swift 'enum ImageStore {
+plant $tmpdir/good/Backend/Artwork/ImageStore.swift 'enum ImageStore {
     static func decode(_ data: Data) -> UIImage? { UIImage(data: data) }
 
     private static func diskData(for url: URL) -> Data? {
@@ -202,7 +202,7 @@ plant $tmpdir/bad/Backend/Artwork/AnimatedArtworkService.swift 'final class Anim
         return String(data: data, encoding: .utf8)
     }
 }'
-plant $tmpdir/bad/Backend/Store/ImageStore.swift 'enum ImageStore {
+plant $tmpdir/bad/Backend/Artwork/ImageStore.swift 'enum ImageStore {
     static func fetchRemote(_ url: URL) async -> Data? { try? await URLSession.shared.bytes(from: url).0 }
 
     private static func diskData(for url: URL) -> Data? {
@@ -587,6 +587,45 @@ plant $tmpdir/bad/Backend/Artwork/MotionOpen.swift 'enum MotionOpen {
         return AVURLAsset(url: file)
     }
 }'
+plant $tmpdir/bad/Backend/Artwork/BareRegex.swift 'enum BareRegex {
+    static let quote = /a"b/
+    static func cover(_ r: URLRequest) async -> Data? {
+        try? await SearchHTTP.session.data(
+            for: r).0
+    }
+    static let star = (/a\/*b/)
+    static func logo(_ url: URL) async -> Data? {
+        try? await SearchHTTP.session.data(
+            from: url).0
+    }
+    static func halves(_ a: Double, _ b: Double) -> Double { a / b / 2 }
+    static func again(_ r: URLRequest) async -> Data? {
+        try? await SearchHTTP.session.data(
+            for: r).0
+    }
+}'
+plant $tmpdir/bad/Backend/Artwork/MotionLines.swift 'enum MotionLines {
+    static func split(_ remote: URL) -> AVURLAsset {
+        AVURLAsset(
+            url: remote)
+    }
+    static func built(_ remote: URL) -> AVAsset {
+        AVAsset.init(
+            url: remote)
+    }
+    static func fragmented(_ remote: URL) -> AVFragmentedAsset {
+        AVFragmentedAsset(url: remote, options: nil)
+    }
+    static func fragmentedSplit(_ remote: URL) -> AVFragmentedAsset {
+        AVFragmentedAsset(
+            /* c */
+            url: remote, options: nil)
+    }
+    static func local(_ path: String) -> AVURLAsset {
+        AVURLAsset(
+            url: URL(fileURLWithPath: path))
+    }
+}'
 plant $tmpdir/bad/Views/Artist/LogoVideo.swift 'extension ArtistLogo {
     static func clip(_ url: URL) -> AVURLAsset {
         AVURLAsset(url: url)
@@ -704,6 +743,19 @@ caught "/MotionOpen.swift:19:" "AVURLAsset(url:) in a closure opening each addre
 caught "/MotionOpen.swift:22:" "AVPlayer(url:) opening an unchecked address"
 caught "/MotionOpen.swift:25:" "AVURLAsset.init(url:) opening an unchecked address"
 caught "/MotionOpen.swift:29:" "AVURLAsset(url:) after a negated folder check"
+caught "/RegexThenFetch.swift:21:" "a session call split after .data( below a bare regex literal holding /*"
+caught "/BareRegex.swift:4:" "a session call split after .data( below a bare regex literal holding a quote"
+caught "/BareRegex.swift:5:" "the for: line of a session call split below a bare regex literal holding a quote"
+caught "/BareRegex.swift:9:" "a session call split after .data( below a bare regex literal in parentheses holding /*"
+caught "/BareRegex.swift:10:" "the from: line of a session call split below a bare regex literal in parentheses"
+caught "/BareRegex.swift:14:" "a session call split after .data( below a line of plain division"
+caught "/MotionLines.swift:4:" "AVURLAsset( with url: on the next line opening an unchecked address"
+caught "/MotionLines.swift:8:" "AVAsset.init( with url: on the next line opening an unchecked address"
+caught "/MotionLines.swift:11:" "AVFragmentedAsset(url:) opening an unchecked address"
+caught "/MotionLines.swift:16:" "AVFragmentedAsset( with a comment line before url: opening an unchecked address"
+if print -r -- "$out" | grep -qE '/MotionLines\.swift:(19|20):'; then
+  print -r -- "FAIL the guard flagged AVURLAsset( with URL(fileURLWithPath:) on the next line"; fail=1
+fi
 caught "/LogoVideo.swift:3:" "AVURLAsset(url:) in an extension of ArtistLogo in another file"
 caught "/LyricVideoStore.swift:2:" "a full-size lyric cover decode with CGImageSourceCreateImageAtIndex"
 caught "/LyricVideoRenderer.swift:2:" "a full-size lyric cover decode with UIImage(contentsOfFile:)"

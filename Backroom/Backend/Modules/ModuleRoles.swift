@@ -1,24 +1,17 @@
 import Foundation
 
 enum ModuleRole: String, CaseIterable, Identifiable {
-    case catalog, streaming, lyrics, trackers
+    case catalog, streaming, lyrics, trackers, scrobble, imports
     var id: String { rawValue }
-
-    var icon: String {
-        switch self {
-        case .catalog: "magnifyingglass"
-        case .streaming: "doc"
-        case .lyrics: "quote.bubble"
-        case .trackers: "list.bullet"
-        }
-    }
 
     var capabilities: Set<String> {
         switch self {
-        case .catalog: ["web", "artistBio", "animatedArtwork"]
+        case .catalog: ["web", "artistBio", "animatedArtwork", "description", "covers"]
         case .streaming: ["search"]
-        case .lyrics: ["lyrics"]
+        case .lyrics: ["lyrics", "translate", "romanize"]
         case .trackers: ["tracker"]
+        case .scrobble: ["scrobble"]
+        case .imports: ["import"]
         }
     }
 }
@@ -26,6 +19,7 @@ enum ModuleRole: String, CaseIterable, Identifiable {
 enum ModuleRoles {
     private static let offKey = "AMRModuleRolesOff.v1"
     private static let orderKey = "AMRModuleRoleOrder.v1"
+    private static let listKey = "AMRModuleListOrder.v1"
 
     private static func map(_ key: String) -> [String: [String]] {
         FileDefaults.shared.dictionary(forKey: key) as? [String: [String]] ?? [:]
@@ -46,19 +40,28 @@ enum ModuleRoles {
 
     static func eligible(_ role: ModuleRole, in installed: [ModuleInfo]) -> [ModuleInfo] {
         let mine = installed.filter { !role.capabilities.isDisjoint(with: $0.capabilities) }
-        let order = map(orderKey)[role.rawValue] ?? []
-        return mine.enumerated().sorted { a, b in
-            let ia = order.firstIndex(of: a.element.moduleID) ?? (order.count + a.offset)
-            let ib = order.firstIndex(of: b.element.moduleID) ?? (order.count + b.offset)
-            return ia < ib
-        }.map(\.element)
+        let ids = ModuleRank.roleOrder(listOrder(in: installed), members: Set(mine.map(\.moduleID)))
+        return ids.compactMap { id in mine.first { $0.moduleID == id } }
+    }
+
+    static func listed(in installed: [ModuleInfo]) -> [ModuleInfo] {
+        listOrder(in: installed).compactMap { id in installed.first { $0.moduleID == id } }
+    }
+
+    static func move(from offsets: [Int], to destination: Int, in installed: [ModuleInfo]) {
+        FileDefaults.shared.set(ModuleRank.moving(listOrder(in: installed), from: offsets, to: destination), forKey: listKey)
+    }
+
+    private static func listOrder(in installed: [ModuleInfo]) -> [String] {
+        let streaming = Set(installed.filter { !ModuleRole.streaming.capabilities.isDisjoint(with: $0.capabilities) }.map(\.moduleID))
+        let saved = FileDefaults.shared.stringArray(forKey: listKey)
+            ?? ModuleRank.legacyList(roleOrders: ModuleRole.allCases.map { map(orderKey)[$0.rawValue] ?? [] })
+        return ModuleRank.listOrder(installed.map(\.moduleID), saved: saved, streaming: streaming)
     }
 
     static func active(_ role: ModuleRole, in installed: [ModuleInfo]) -> [ModuleInfo] {
         eligible(role, in: installed).filter { isOn($0.moduleID, role) }
     }
-
-    static func hasOrder(_ role: ModuleRole) -> Bool { !(map(orderKey)[role.rawValue] ?? []).isEmpty }
 
     static func forget(_ moduleID: String) {
         for key in [offKey, orderKey] {
@@ -66,11 +69,9 @@ enum ModuleRoles {
             let kept = all.mapValues { $0.filter { $0 != moduleID } }
             if kept != all { FileDefaults.shared.set(kept, forKey: key) }
         }
+        if let list = FileDefaults.shared.stringArray(forKey: listKey), list.contains(moduleID) {
+            FileDefaults.shared.set(list.filter { $0 != moduleID }, forKey: listKey)
+        }
     }
 
-    static func setOrder(_ ids: [String], role: ModuleRole) {
-        var all = map(orderKey)
-        all[role.rawValue] = ids
-        FileDefaults.shared.set(all, forKey: orderKey)
-    }
 }

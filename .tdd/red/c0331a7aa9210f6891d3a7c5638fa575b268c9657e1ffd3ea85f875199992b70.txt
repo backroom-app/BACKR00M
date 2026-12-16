@@ -1,0 +1,27 @@
+test: scripts/tests/equalizer-pro.test.sh
+time: 2026-12-16T12:38:57Z
+tree: ffd80bbb26f2c352e1966226e896312dc86a2301
+exit: 1
+failure:
+FAIL: the EQ is Pro (owner, Dec 16): EqualizerAccess.allowed reads the Lantern pass in Release and stays unlocked in Debug, like Clean Song
+FAIL: the EQ is no longer free (owner, Dec 16): no free switch
+FAIL: the plan sent to the tap comes from EQAccess.plays, so a lapsed plan bypasses with the settings kept
+FAIL: a locked edit opens the Plans sheet (Equalizer.edit, UnlockSheet.show(.feature))
+FAIL: Equalizer.update is private, so every screen change goes through the gated edit
+FAIL: AutoEQ import is behind the same check
+FAIL: every new song sends the plan again, so a plan that lapsed since turns the EQ off
+FAIL: screens change the EQ only through the gated Equalizer.edit:
+/tmp/amr-probe.LtbQ8J/Backroom/Views/Settings/Equalizer/EqualizerMenu.swift:10:            eq.update { $0.on.toggle() }
+/tmp/amr-probe.LtbQ8J/Backroom/Views/Settings/Equalizer/EqualizerMenu.swift:15:                eq.update {
+/tmp/amr-probe.LtbQ8J/Backroom/Views/Settings/Equalizer/EqualizerPresetsScreen.swift:25:                                    eq.update { $0.delete(preset.id) }
+/tmp/amr-probe.LtbQ8J/Backroom/Views/Settings/Equalizer/EqualizerPresetsScreen.swift:28:                            .deleteSwipeAction { eq.update { $0.delete(preset.id) } }
+/tmp/amr-probe.LtbQ8J/Backroom/Views/Settings/Equalizer/EqualizerPresetsScreen.swift:54:                if let renaming { eq.update { $0.rename(renaming.id, to: name) } }
+/tmp/amr-probe.LtbQ8J/Backroom/Views/Settings/Equalizer/EqualizerPresetsScreen.swift:62:            eq.update { $0.choose(preset.id) }
+/tmp/amr-probe.LtbQ8J/Backroom/Views/Settings/Equalizer/EqualizerPresetsScreen.swift:107:                    Toggle("Switch by Output", isOn: Binding(get: { eq.state.followsOutput }, set: { on in eq.update { $0.followsOutput = on } }))
+/tmp/amr-probe.LtbQ8J/Backroom/Views/Settings/Equalizer/EqualizerPresetsScreen.swift:117:                        eq.update {
+/tmp/amr-probe.LtbQ8J/Backroom/Views/Settings/Equalizer/EqualizerPresetsScreen.swift:134:                            .deleteSwipeAction { eq.update { $0.assign(rule.output, to: nil) } }
+/tmp/amr-probe.LtbQ8J/Backroom/Views/Settings/Equalizer/EqualizerScreen.swift:16:                    Toggle("Equalizer", isOn: Binding(get: { eq.state.on }, set: { on in eq.update { $0.on = on } }))
+/tmp/amr-probe.LtbQ8J/Backroom/Views/Settings/Equalizer/EqualizerScreen.swift:78:            Button("Save") { eq.update { $0.saveAs(name, id: "user.\(UUID().uuidString)") } }
+/tmp/amr-probe.LtbQ8J/Backroom/Views/Settings/Equalizer/EqualizerScreen.swift:125:        eq.update { $0.edit(next) }
+FAIL: free users see the page and curve, and a tap on a locked control opens the Plans sheet once (lockedTap), never one sheet per slider move
+FAIL: importing a profile while locked opens the Plans sheet

@@ -1,0 +1,8 @@
+test: scripts/tests/private-symbols.test.sh
+time: 2026-12-11T23:57:36Z
+head: ea528e6170cc31d81bc7a08a8f39942ac453dcc1
+exit: 1
+failure:
+FAIL: the app's hidden names are not all found in the export list: No iOS SDK found (xcrun --sdk iphoneos): this check runs only on a Mac with Xcode.
+FAIL: the check does not say where it read the names: No iOS SDK found (xcrun --sdk iphoneos): this check runs only on a Mac with Xcode.
+FAIL: the made-up name is not named: No iOS SDK found (xcrun --sdk iphoneos): this check runs only on a Mac with Xcode.

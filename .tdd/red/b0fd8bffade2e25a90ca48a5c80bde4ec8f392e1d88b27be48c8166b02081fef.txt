@@ -1,0 +1,45 @@
+test: scripts/tests/lantern.test.sh
+time: 2026-12-15T14:55:14Z
+tree: 3aa4ccd3c07697c9a85150bd3e4ce3c7423a0fc4
+exit: 1
+failure:
+lantern refused-again [boot id unreadable]: ok
+lantern refused-later [boot id unreadable]: ok
+lantern renewals-first [boot id unreadable]: ok
+lantern renewals-again [boot id unreadable]: ok
+lantern renewals-week-later [boot id unreadable]: ok
+lantern refused-other [boot id unreadable]: ok
+lantern refused-owner [boot id unreadable]: ok
+lantern refused-taken [boot id unreadable]: ok
+lantern unchecked-first [boot id unreadable]: ok
+lantern unchecked-again [boot id unreadable]: ok
+FAIL [boot id unreadable] an all-zero boot id counts as none
+FAIL [boot id unreadable] an all-zero boot id from the kernel counts as none
+FAIL [boot id unreadable] a saved last time seen carrying an all-zero boot id is not read
+FAIL [boot id unreadable] a last time seen saved with a boot id, at a launch that cannot read one, counts as a restart
+lantern restart-paid [boot id unreadable]: ok
+FAIL [boot id unreadable] an hour offline with a screen checking every minute: the asks back off (60 tries, at most 10)
+FAIL [boot id unreadable] the network coming back asks at once, and its fresh pass brings the extras back
+FAIL [boot id unreadable] a clock change that came within 30 s of the last ask is asked about at the next check after the gap, and its fresh pass heals it
+FAIL [boot id unreadable] Debug builds say whether the boot id matched the saved one (no boot id saved): ["boot check launch: kern.boottime 1799600000.000, running 400000 s, boot id unreadable", "boot check clock changed: kern.boottime 1799599400.000, running 400010 s, boot id unreadable"]
+lantern restart-paid [boot id unreadable]: ok
+FAIL [boot id unreadable] after a restart Debug builds say the boot id differs from the saved one, never the id (no boot id saved): ["boot check launch: kern.boottime 1800007140.000, running 60 s, boot id unreadable"]
+lantern: the device steps that failed:
+FAIL [boot id read] an all-zero boot id counts as none
+FAIL [boot id read] an all-zero boot id from the kernel counts as none
+FAIL [boot id read] a saved last time seen carrying an all-zero boot id is not read
+FAIL [boot id read] a last time seen saved without a boot id, at a launch that reads one, counts as a restart
+FAIL [boot id read] an hour offline with a screen checking every minute: the asks back off (60 tries, at most 10)
+FAIL [boot id read] the network coming back asks at once, and its fresh pass brings the extras back
+FAIL [boot id read] a clock change that came within 30 s of the last ask is asked about at the next check after the gap, and its fresh pass heals it
+FAIL [boot id read] Debug builds say whether the boot id matched the saved one (saved boot id same): ["boot check launch: kern.boottime 1799600000.000, running 400000 s, boot id read", "boot check clock changed: kern.boottime 1799599400.000, running 400010 s, boot id read"]
+FAIL [boot id read] after a restart Debug builds say the boot id differs from the saved one, never the id (saved boot id differs): ["boot check launch: kern.boottime 1800007140.000, running 60 s, boot id read"]
+FAIL [boot id unreadable] an all-zero boot id counts as none
+FAIL [boot id unreadable] an all-zero boot id from the kernel counts as none
+FAIL [boot id unreadable] a saved last time seen carrying an all-zero boot id is not read
+FAIL [boot id unreadable] a last time seen saved with a boot id, at a launch that cannot read one, counts as a restart
+FAIL [boot id unreadable] an hour offline with a screen checking every minute: the asks back off (60 tries, at most 10)
+FAIL [boot id unreadable] the network coming back asks at once, and its fresh pass brings the extras back
+FAIL [boot id unreadable] a clock change that came within 30 s of the last ask is asked about at the next check after the gap, and its fresh pass heals it
+FAIL [boot id unreadable] Debug builds say whether the boot id matched the saved one (no boot id saved): ["boot check launch: kern.boottime 1799600000.000, running 400000 s, boot id unreadable", "boot check clock changed: kern.boottime 1799599400.000, running 400010 s, boot id unreadable"]
+FAIL [boot id unreadable] after a restart Debug builds say the boot id differs from the saved one, never the id (no boot id saved): ["boot check launch: kern.boottime 1800007140.000, running 60 s, boot id unreadable"]

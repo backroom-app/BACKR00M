@@ -1,0 +1,18 @@
+test: Tests/BackroomCoreTests/SessionPlacesTests.swift
+time: 2026-12-14T18:52:17Z
+tree: 3559ee544894549e87c7c6812891b7db80a43ddc
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-14 18:52:16.084
+Test Suite 'Selected tests' passed at 2026-12-14 18:52:16.085
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite SessionPlacesTests started.
+◇ Test places() started.
+✘ Test places() recorded an issue at SessionPlacesTests.swift:77:9: Expectation failed: (listing.titles[child.id.uuidString] → "Shibuya") == (HistoryText.day(start.addingTimeInterval(7200)) → "Friday, 15 Jan 2027")
+↳ the session list titles a session by its date, also with places on (the place gets its own line)
+✘ Test places() failed after 0.734 seconds with 1 issue.
+✘ Suite SessionPlacesTests failed after 0.735 seconds with 1 issue.
+✘ Test run with 1 test in 1 suite failed after 0.735 seconds with 1 issue.

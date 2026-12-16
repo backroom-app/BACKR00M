@@ -22,18 +22,14 @@ enum AlbumPresentation {
             // The row's own cover (nil for catalog rows). Only used for
             // per-disc section thumbnails — rows never draw it.
             artworkURL: track.artworkURL,
-            isExplicit: track.isExplicit,
             // The reference app's feature rule: the subtitle names the track's artists
             // only when they differ from the album's (a bare album-artist
             // track shows no subtitle at all). Nil albumArtists (playlists)
             // always shows the track artist.
             artists: row.artists,
             isMusicVideo: track.listsAsMusicVideo,
-            // Already on disk = already downloaded. Local files are offline
-            // by definition; catalog tracks are offline only once their
-            // download recorded a remote->local path.
-            isOffline: track.source.isLocalFile
-                || OfflineDownloadManager.localURL(forRemoteID: track.id) != nil
+            previewOnly: DownloadPlan.isPreviewOnly(track),
+            item: track
         )
     }
 
@@ -112,12 +108,18 @@ enum AlbumPresentation {
                           artists: String,
                           artworkURL: URL?,
                           tracks: [MediaItem],
+                          deluxeExtras: [MediaItem] = [],
                           placeholderCount: Int? = nil,
                           fallbackGenreYear: String? = nil) -> Album {
         // Canonical order FIRST: backendIndex — the playback index row taps
         // hand back — must point into the SAME order the rows display.
-        let ordered = canonicalOrder(tracks)
-        let songs = pairingVideos(ordered.enumerated().map { makeSong(from: $0.element, index: $0.offset, albumArtists: artists) })
+        let standardCount = tracks.count
+        let ordered = canonicalOrder(tracks) + canonicalOrder(deluxeExtras)
+        let songs = pairingVideos(ordered.enumerated().map { pair in
+            var song = makeSong(from: pair.element, index: pair.offset, albumArtists: artists)
+            song.deluxeExtra = pair.offset >= standardCount
+            return song
+        })
         // An online album can paint before its tracklist lands. `placeholderCount`
         // keeps the row list the height the album says it will be, so the page
         // opens at its final size instead of growing one row at a time. The
@@ -165,12 +167,13 @@ enum AlbumPresentation {
                 discNumber: nil, // playlists are always a flat single list
                 unnumbered: false, // position-numbered 1…n, never "Unsorted"
                 artworkURL: track.artworkURL,
-                isExplicit: track.isExplicit,
                 // Playlists always name the artist (no album artist to
                 // compare against).
                 artists: artistLine.isEmpty ? nil : artistLine,
                 isMusicVideo: track.listsAsMusicVideo,
-                coverInRow: true
+                previewOnly: DownloadPlan.isPreviewOnly(track),
+                coverInRow: true,
+                item: track
             )
         }
         return Album(

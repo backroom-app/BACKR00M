@@ -1,0 +1,16 @@
+test: scripts/tests/import-waits-for-apple.test.sh
+time: 2026-12-15T18:53:51Z
+tree: 9d8c60dc1f297b5c078e225140ebe25525da1ace
+exit: 1
+failure:
+FAIL there is no ImportPace in Core/Import: the wait for Apple's catalog is decided in Core, from its rate and its Retry-After
+FAIL LibraryImporter still stops and asks for Continue when Apple's catalog stops answering (owner, Dec 15): it waits and goes on by itself
+FAIL a failed Apple lookup still stops the import
+FAIL LibraryImporter does not ask ImportPace before each Apple request
+FAIL a refused Apple request is not handed to ImportPace with its Retry-After
+FAIL the import does not pick up again when Backroom comes back to the front
+FAIL the import cannot be cancelled
+FAIL the import page has no Cancel while it works
+FAIL the import page does not show the wait ("Waiting for Apple, 40 s") from ImportPace.line
+FAIL the wait's seconds do not count down on the import page
+FAIL the import waits some other way than Work.pause

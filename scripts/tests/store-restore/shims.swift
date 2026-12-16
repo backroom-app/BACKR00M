@@ -27,17 +27,11 @@ final class Locked<Value>: @unchecked Sendable {
 }
 #endif
 
-#if !canImport(CryptoKit)
-enum SHA256 {
-    static func hash(data: Data) -> [UInt8] { Array(data) }
-}
-#endif
 
 enum SavedFiles {
     static func report(_ log: String, _ message: String) {}
 }
 
-@MainActor final class ImageStore {
-    static let shared = ImageStore()
-    var row: CacheRow { CacheRow(name: "Images", entries: 0, hits: 0, misses: 0) }
+@MainActor enum Covers {
+    static func cacheRow() -> CacheRow { CacheRow(name: "Images", entries: 0, hits: 0, misses: 0) }
 }

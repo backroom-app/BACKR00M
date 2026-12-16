@@ -1,0 +1,15 @@
+test: scripts/tests/sheet-fit.test.sh
+time: 2026-12-11T01:51:48Z
+head: fe258bbc285149a7c6a7cf17eb0ac03be9acc7fc
+exit: 1
+failure:
+Merge Albums picks half or full from what it shows (fitsSheet: true)
+New Group picks half or full from what it shows
+Settings' Sign In opens as a half sheet that can grow
+Sheets say how tall they open (.sheetHeights, or .fittedSheetHeights to pick half or full from what they show), keep the system background, and never open as a full-screen cover:
+Views/Album/LocalAlbumView.swift:516: .sheet(isPresented: $showMergeAlbumSheet) {  (no .sheetHeights / .fittedSheetHeights: say how tall the sheet opens)
+Views/Album/LocalAlbumView.swift:519: .popover(item: $editingTrack) { track in  (a popover with no arrow style opens as a sheet on iPhone: say how tall with .sheetHeights / .fittedSheetHeights)
+Views/Library/LocalArtistCatalogView.swift:435: .sheet(isPresented: $showNewGroup) {  (no .sheetHeights / .fittedSheetHeights: say how tall the sheet opens)
+Views/Onboarding/OnboardingView.swift:433: .sheet(item: $legalDoc) { doc in  (no .sheetHeights / .fittedSheetHeights: say how tall the sheet opens)
+Views/Stats/RadioView.swift:257: .sheet(isPresented: $showSettings) {  (no .sheetHeights / .fittedSheetHeights: say how tall the sheet opens)
+Views/Trackers/HomeExploreView.swift:85: .sheet(isPresented: $showSettings) {  (no .sheetHeights / .fittedSheetHeights: say how tall the sheet opens)

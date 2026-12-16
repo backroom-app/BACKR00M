@@ -1,13 +1,22 @@
 #!/bin/zsh
 cd "${AMR_GUARD_ROOT:-${0:A:h}/..}"
 rev=${1:-HEAD}
-old=AppleMusic; old+=Replica
-project=Backroom.xcodeproj/project.pbxproj
-git cat-file -e "${rev}:$project" 2>/dev/null || project=$old.xcodeproj/project.pbxproj
-listed=$(git show "${rev}:$project" | sed -n 's/.*isa = PBXFileReference;.* path = \([^;]*\.swift\);.*/\1/p' | tr -d '"' | sort -u)
-[[ -n "$listed" ]] || { print "could not read the project file at $rev"; exit 1 }
-tracked=$(git ls-tree -r --name-only "$rev" | grep '\.swift$' | sed 's#.*/##' | sort -u)
-missing=$(comm -23 <(print -r -- "$listed") <(print -r -- "$tracked"))
-if [[ -n "$missing" ]]; then
-  print "The project file lists Swift files that are not in git (a clean copy won't build):"; print -r -- "$missing"; exit 1
+fail=0
+tracked=$(git ls-tree -r --name-only "$rev" -- Backroom.xcodeproj)
+if [[ -n $tracked ]]; then
+  print -r -- "Backroom.xcodeproj is in git at $rev. xcodegen makes it from project.yml at every build, so a tracked copy goes stale and marks every build's label dirty:"
+  print -r -- "$tracked"; fail=1
 fi
+ig=$(mktemp -d); trap 'rm -rf $ig' EXIT
+git -C $ig init -q
+for f in ${(f)"$(git ls-tree -r --name-only "$rev" | grep -E '(^|/)\.gitignore$')"}; do
+  mkdir -p $ig/${f:h} && git show "$rev:$f" > $ig/$f
+done
+for f in Backroom.xcodeproj/project.pbxproj Backroom.xcodeproj/xcshareddata/xcschemes/Backroom.xcscheme; do
+  git -C $ig check-ignore -q --no-index -- $f || { print -r -- "the .gitignore files at $rev do not ignore $f"; fail=1 }
+done
+spec=$(git show "$rev:project.yml" 2>/dev/null) || { print -r -- "could not read project.yml at $rev"; exit 1 }
+for p in ${(f)"$(print -r -- "$spec" | sed -n 's/^ *-\{0,1\} *path: *//p')"}; do
+  git cat-file -e "$rev:$p" 2>/dev/null || { print -r -- "project.yml at $rev names $p, which git does not have (a clean copy would not build)"; fail=1 }
+done
+exit $fail

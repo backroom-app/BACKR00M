@@ -40,30 +40,15 @@ enum AudioQuality: Int, Comparable, Sendable {
 struct ProviderHealth: Sendable, Equatable {
     var lastSuccess: Date?
     var lastFailure: Date?
-    var consecutiveFailures = 0
     var lastError: String?
-    var benchedUntil: Date?
 
     static let healthy = ProviderHealth()
-
-    var isBenched: Bool { isBenched(at: Date()) }
-
-    func isBenched(at now: Date) -> Bool {
-        guard let until = benchedUntil else { return false }
-        return until > now
-    }
 
     static let failuresBeforeBench = 3
     static let benchSeconds: TimeInterval = 60
 
-    mutating func recordFailure(_ error: String, at now: Date) {
-        lastFailure = now
-        consecutiveFailures += 1
-        lastError = error
-        if consecutiveFailures >= Self.failuresBeforeBench {
-            benchedUntil = now.addingTimeInterval(Self.benchSeconds)
-            consecutiveFailures = 0
-        }
+    static func bench() -> CacheMisses {
+        .flat(benchSeconds, after: failuresBeforeBench - 1, startsOver: true)
     }
 }
 
@@ -129,37 +114,39 @@ struct OnlineVideo: Identifiable, Hashable, Sendable, Codable {
     var id: String { "video.\(provider.rawValue):\(videoID)" }
 }
 
+@MainActor
 enum ArtistLogo {
-    private static let fallbackLogoHeight = 314
+    nonisolated static let pixels = 1200
+    nonisolated private static let fallbackLogoHeight = 314
+    private static var misses = CacheMisses()
+    private static var oldFolderGone = false
 
-    private static var cacheDir: URL {
-        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("ArtistLogos", isDirectory: true)
-    }
-
-    private static func logoFile(artistID: String) -> URL {
-        cacheDir.appendingPathComponent("\(artistID.fileName).png")
-    }
-
-    static func cachedFile(artistID: String) -> URL? {
-        let url = logoFile(artistID: artistID)
-        return (try? url.checkResourceIsReachable()) == true ? url : nil
-    }
-
-    static func fetchPNG(from template: URL,
-                         sourceHeight: Int?,
-                         artistID: String) async -> URL? {
-        guard AddressCheck.isAppleArtwork(template) else { return nil }
+    nonisolated static func address(template: URL?, sourceHeight: Int?) -> URL? {
+        guard let template, AddressCheck.isAppleArtwork(template) else { return nil }
         let height = max(1, sourceHeight ?? fallbackLogoHeight)
-        guard let url = SearchHTTP.filled(template.absoluteString, width: 1200, height: height, format: "png"),
+        guard let url = SearchHTTP.filled(template.absoluteString, width: pixels, height: height, format: "png"),
               AddressCheck.isAppleArtwork(url) else { return nil }
-        guard let data = ImageStore.savableCover(await ArtworkDownload.data(for: URLRequest(url: url), limit: ArtworkLimits.stillBytes)) else {
+        return url
+    }
+
+    static func load(template: URL?, sourceHeight: Int?, artistID: String) async -> URL? {
+        dropOldFolder()
+        guard let url = address(template: template, sourceHeight: sourceHeight),
+              misses.mayTry(artistID, now: Date()) else { return nil }
+        guard await Covers.load(url, pixels: pixels, keepsOnDisk: true) != nil else {
+            if !Task.isCancelled { misses.missed(artistID, now: Date()) }
             return nil
         }
-        try? FileManager.default.createDirectory(at: cacheDir, withIntermediateDirectories: true)
-        let file = logoFile(artistID: artistID)
-        guard (try? data.write(to: file, options: .atomic)) != nil else { return nil }
-        return file
+        misses.found(artistID)
+        return url
+    }
+
+    private static func dropOldFolder() {
+        guard !oldFolderGone else { return }
+        oldFolderGone = true
+        Work.later(.utility) {
+            try? FileManager.default.removeItem(at: URL.cachesDirectory.appending(path: "ArtistLogos", directoryHint: .isDirectory))
+        }
     }
 }
 
@@ -181,13 +168,14 @@ protocol SearchProvider: Sendable {
 
 enum SearchError: LocalizedError {
     case badStatus(Int)
+    case limited(retryAfter: String?)
     case malformed(String)
     case timedOut
     case unavailable(String)
 
     var errorDescription: String? {
         switch self {
-        case .badStatus: return "The music service sent back an error. Try again later."
+        case .badStatus, .limited: return "The music service sent back an error. Try again later."
         case .malformed: return "The music service sent an answer the app couldn't read."
         case .timedOut: return "The music service took too long to answer."
         case .unavailable(let what): return "\(what) isn't available right now."
@@ -197,6 +185,7 @@ enum SearchError: LocalizedError {
     var logDetail: String {
         switch self {
         case .badStatus(let code): return "HTTP \(code)"
+        case .limited: return "HTTP 429"
         case .malformed(let what): return "unexpected response (\(what))"
         case .timedOut: return "timed out"
         case .unavailable(let what): return "\(what) unavailable"
@@ -226,8 +215,10 @@ enum SearchHTTP {
     static func jsonObject(_ url: URL) async throws -> Any {
         var request = URLRequest(url: url)
         request.timeoutInterval = 8
+        NetworkActivity.note(url, "Search")
         let (data, response) = try await session.data(for: request)
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
+            if http.statusCode == 429 { throw SearchError.limited(retryAfter: http.value(forHTTPHeaderField: "Retry-After")) }
             throw SearchError.badStatus(http.statusCode)
         }
         do {
@@ -326,8 +317,7 @@ extension MediaItem {
     }
 
     static func moduleLabel(_ moduleID: String, names: [String: String]) -> String {
-        let lowered = moduleID.lowercased()
-        if lowered.contains("youtube") || lowered.contains("ytm") {
+        if ModuleRank.isYouTubeShaped(moduleID) {
             return SearchProviderID.youtube.displayName
         }
         return names[moduleID] ?? moduleID

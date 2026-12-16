@@ -6,6 +6,7 @@ This folder remakes the cover of "Highest in the Room" as a practice picture for
 | --- | --- |
 | `cover.cpp` | Paints the sky, clouds, stars, mist and flame, then adds the ladder |
 | `ladder.py` | Renders the ladder in Blender |
+| `wood.py` | The weathered wood material, shared with the onboarding stills |
 | `ladder.png` | The final ladder render |
 | `stars.py` | Measures star positions from the cover |
 | `make.sh` | Builds the picture |
@@ -24,7 +25,7 @@ The result is `cover.png` in the output folder. The build takes about one minute
 
 Blender renders the ladder on GitHub Actions. Use the workflow in `brand/README.md` under "Remake the profile picture" with these changes:
 
-1. Copy `ladder.py` to `blender/ladder.py`.
+1. Copy `ladder.py` and `wood.py` to `blender/`.
 2. Run `python blender/ladder.py` instead of the eclipse script.
 3. Download the `ladder.png` result.
 

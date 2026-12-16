@@ -7,11 +7,11 @@ struct SongCommentCountButton: View {
 
     @ObservedObject private var comments = SongComments.shared
 
-    static let width: CGFloat = 64
+    static let width: CGFloat = Design.NowPlaying.commentCountWidth
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 4) {
+            HStack(spacing: Design.Space.xs) {
                 Image(icon: "bubble.left.and.bubble.right")
                     .font(.footnote.weight(.semibold))
                 Text(Self.label(comments.count))
@@ -20,15 +20,14 @@ struct SongCommentCountButton: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
-            .foregroundStyle(isOn ? Color.black : Color.white)
-            .frame(width: Self.width, height: 32)
-            .background(Capsule().fill(.white.opacity(isOn ? 0.92 : 0.16)))
-            .contentShape(Capsule())
+            .padding(.horizontal, (Design.Control.small - Design.NowPlaying.favoriteIconFont) / 2)
+            .frame(minWidth: Design.Control.small, minHeight: Design.Control.small, maxHeight: Design.Control.small)
+            .playerGlyph(in: Capsule())
         }
         .buttonStyle(.plain)
         .dynamicTypeSize(...DynamicTypeSize.large)
         .accessibilityLabel(isOn ? "Close comments" : String(comments.count) + " comments")
-        .animation(.easeOut(duration: 0.2), value: isOn)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
     static func label(_ count: Int) -> String {
@@ -92,15 +91,15 @@ struct SongCommentBubble: View {
 
     var body: some View {
         Button(action: action) {
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: Design.Space.xxs) {
+                HStack(spacing: Design.Space.m) {
                     Text("\(Text("@\(comment.user)").fontWeight(.semibold).foregroundStyle(.white)) · \(SongLength.clock(time))")
                         .font(.caption)
                         .monospacedDigit()
                         .foregroundStyle(.white.opacity(0.6))
                         .lineLimit(1)
                     Spacer(minLength: 0)
-                    HStack(spacing: 3) {
+                    HStack(spacing: Design.NowPlaying.iconGap) {
                         Image(icon: "heart")
                             .font(.caption2.weight(.semibold))
                         Text("\(likes)")
@@ -114,12 +113,12 @@ struct SongCommentBubble: View {
                     .foregroundStyle(.white)
                     .lineLimit(1)
             }
-            .padding(.top, 8)
-            .padding(.bottom, 9)
-            .padding(.leading, 14)
-            .padding(.trailing, 13)
-            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Palette.commentBubble))
-            .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .padding(.top, Design.Space.m)
+            .padding(.bottom, Design.NowPlaying.commentBubbleBottom)
+            .padding(.leading, Design.NowPlaying.commentBubbleLead)
+            .padding(.trailing, Design.NowPlaying.commentBubbleTrail)
+            .background(RoundedRectangle(cornerRadius: Design.NowPlaying.commentBubbleCorner, style: .continuous).fill(Palette.commentBubble))
+            .contentShape(RoundedRectangle(cornerRadius: Design.NowPlaying.commentBubbleCorner, style: .continuous))
         }
         .buttonStyle(.plain)
         .dynamicTypeSize(...DynamicTypeSize.large)
@@ -132,26 +131,109 @@ struct SongCommentAvatar: View {
     let side: CGFloat
 
     var body: some View {
-        Group {
-            if comment.isDeleted {
-                Circle().fill(.white.opacity(0.12))
-            } else {
-                Circle()
-                    .fill(comment.isMine ? Palette.commentMine : Self.color(for: comment.user))
-                    .overlay {
-                        Text(comment.isMine ? "Y" : String(comment.user.prefix(1)).uppercased())
-                            .font((side > 28 ? Font.caption : Font.caption2).weight(.bold))
-                            .foregroundStyle(.white)
-                    }
-            }
+        if comment.isDeleted {
+            Rectangle().fill(.white.opacity(0.12)).picture(side, .person)
+        } else {
+            InitialPicture(name: comment.isMine ? "You" : comment.user,
+                           fill: comment.isMine ? Palette.commentMine : Self.color(for: comment.user), side: side)
         }
-        .frame(width: side, height: side)
     }
 
     static func color(for user: String) -> Color {
         let colors = Palette.commentAvatars
         let sum = user.unicodeScalars.reduce(7) { ($0 &* 31 &+ Int($1.value)) & 0x7FFF_FFFF }
         return colors[sum % colors.count]
+    }
+}
+
+@MainActor
+enum SongCommentVersionSwipe {
+    static let state = PageSwipeState()
+}
+
+struct SongCommentMatchPicker: View {
+    @ObservedObject private var comments = SongComments.shared
+    @State private var picked: String?
+
+    var body: some View {
+        let options = comments.matchOptions
+        let chosen = options.first { $0.id == picked } ?? options.first
+        VStack(alignment: .leading, spacing: Design.Space.m) {
+            Text("Community match found")
+                .font(.headline)
+                .foregroundStyle(.white)
+            if let item = comments.localItem {
+                Text(yours(item))
+                    .font(.footnote)
+                    .foregroundStyle(.white.opacity(0.65))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            VStack(spacing: Design.Space.s) {
+                ForEach(options) { option in
+                    row(option, isOn: option.id == chosen?.id)
+                }
+            }
+            HStack(spacing: Design.Space.m) {
+                Button("None of These Match") {
+                    comments.refuseMatches()
+                }
+                .buttonStyle(.universalCompact)
+                Button("Link Recording") {
+                    if let chosen { comments.link(chosen) }
+                }
+                .buttonStyle(.universal)
+                .disabled(chosen == nil)
+            }
+            .padding(.top, Design.Space.xs)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func yours(_ item: MediaItem) -> String {
+        let length = comments.localLength > 0 ? " · " + SongLength.clock(comments.localLength) : ""
+        return "Your recording: \(item.title), \(item.artistName)\(length)"
+    }
+
+    private func row(_ option: CommentMatchOption, isOn: Bool) -> some View {
+        Button {
+            picked = option.id
+        } label: {
+            HStack(alignment: .top, spacing: Design.Space.m) {
+                VStack(alignment: .leading, spacing: Design.Space.xxs) {
+                    Text(option.song.title)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                    Text(SongCommentMatchPicker.detail(option.song))
+                        .font(.footnote)
+                        .monospacedDigit()
+                        .foregroundStyle(.white.opacity(0.65))
+                        .lineLimit(2)
+                }
+                Spacer(minLength: 0)
+                Text(option.strength.title)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.white.opacity(option.strength == .strong ? 0.95 : 0.6))
+                    .padding(.horizontal, Design.Space.m)
+                    .frame(height: Design.NowPlaying.commentBadgeHeight)
+                    .playerGlass(in: Capsule())
+                    .fixedSize()
+            }
+            .padding(Design.Space.m)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .playerGlass(in: RoundedRectangle(cornerRadius: Design.Corner.card, style: .continuous), on: isOn)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+        .accessibilityLabel("\(option.song.title), \(SongCommentMatchPicker.detail(option.song)), \(option.strength.title)")
+    }
+
+    static func detail(_ song: ResolvedSong) -> String {
+        var parts = [song.artist]
+        if let ms = song.lengthMs { parts.append(SongLength.clock(TimeInterval(ms) / 1000)) }
+        if let label = song.label, !label.isEmpty { parts.append(label + " recording") }
+        parts.append(song.commentCount == 1 ? "1 comment" : "\(song.commentCount) comments")
+        return parts.joined(separator: " · ")
     }
 }
 
@@ -168,8 +250,6 @@ struct SongCommentsPane: View {
     @State private var keyboardTop: CGFloat = .infinity
     @FocusState private var typing: Bool
 
-    static let height: CGFloat = 481
-
     private var keyboardLift: CGFloat {
         guard typing else { return 0 }
         return max(0, composerBottom - keyboardTop + 8)
@@ -177,13 +257,19 @@ struct SongCommentsPane: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            chipsRow
-                .padding(.top, 15)
-                .padding(.horizontal, 20)
-            list
-            composerSlot
+            VStack(spacing: 0) {
+                chipsRow
+                    .padding(.top, Design.NowPlaying.commentChipsTop)
+                    .padding(.horizontal, Design.Page.side)
+                list
+            }
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { SongCommentVersionSwipe.state.drag.pageWidth = $0 }
+            .pageSwipe(pageCount: comments.versions.count, onChanged: versionSwipeChanged, onEnded: versionSwipeEnded)
+            if comments.matchOptions.isEmpty {
+                composerSlot
+            }
         }
-        .frame(height: Self.height, alignment: .top)
+        .frame(maxHeight: .infinity, alignment: .top)
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { note in
             guard let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
             withAnimation(.easeOut(duration: 0.25)) { keyboardTop = frame.minY }
@@ -199,8 +285,25 @@ struct SongCommentsPane: View {
         }
     }
 
+    private func versionSwipeChanged(_ dx: CGFloat) {
+        let swipe = SongCommentVersionSwipe.state
+        if !swipe.dragging { PageSwipeHaptic.prepare() }
+        let count = comments.versions.count
+        if swipe.grab(dx: dx, index: comments.shelf.viewed, count: count, onLand: { comments.viewVersion($0) }) {
+            PageSwipeHaptic.fire()
+        }
+    }
+
+    private func versionSwipeEnded(_ velocity: CGFloat) {
+        let swipe = SongCommentVersionSwipe.state
+        guard swipe.dragging else { return }
+        let (_, haptic) = swipe.release(velocity: velocity, index: comments.shelf.viewed, count: comments.versions.count,
+                                        onLand: { comments.viewVersion($0) })
+        if haptic { PageSwipeHaptic.fire() }
+    }
+
     private var chipsRow: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: Design.Space.s) {
             versionChip(nil)
             ForEach(comments.versions, id: \.self) { version in
                 versionChip(version)
@@ -213,15 +316,15 @@ struct SongCommentsPane: View {
                     }
                 }
             } label: {
-                HStack(spacing: 4) {
+                HStack(spacing: Design.Space.xs) {
                     Text(comments.sort.title)
                         .font(.footnote.weight(.semibold))
                     Image(icon: "chevron.down")
                         .font(.caption2.weight(.bold))
                 }
                 .foregroundStyle(.white.opacity(0.75))
-                .frame(height: 32)
-                .padding(.horizontal, 6)
+                .frame(height: Design.Control.small)
+                .padding(.horizontal, Design.Space.s)
                 .contentShape(Rectangle())
             }
             .accessibilityLabel("Sort comments: \(comments.sort.title)")
@@ -230,26 +333,27 @@ struct SongCommentsPane: View {
 
     private func versionChip(_ version: String?) -> some View {
         let isOn = comments.filter == version
+        let isViewed = version != nil && version == comments.viewedVersion && comments.versions.count > 1
         return Button {
-            comments.filter = version
+            comments.choose(version)
         } label: {
-            HStack(spacing: 5) {
+            HStack(spacing: Design.NowPlaying.commentChipGap) {
                 Text(version ?? "All")
                     .font(.footnote.weight(.semibold))
                 if version == comments.playingVersion {
                     EqualizerBars(playing: true)
                         .scaleEffect(0.75)
-                        .frame(width: 11, height: 12)
+                        .frame(width: Design.NowPlaying.commentEqualizerWidth, height: Design.NowPlaying.commentEqualizerHeight)
                 }
             }
-            .foregroundStyle(isOn ? Color.black : Color.white)
-            .padding(.horizontal, 12)
-            .frame(height: 32)
-            .background(Capsule().fill(.white.opacity(isOn ? 0.92 : 0.12)))
-            .contentShape(Capsule())
+            .padding(.horizontal, Design.Space.l)
+            .frame(height: Design.Control.small)
+            .opacity(isViewed || isOn || version == nil ? 1 : 0.6)
+            .playerGlass(in: Capsule(), on: isOn)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isOn ? .isSelected : [])
+        .accessibilityHint(version == nil ? "" : "Swipe sideways to move between versions")
     }
 
     private var list: some View {
@@ -257,22 +361,26 @@ struct SongCommentsPane: View {
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 0) {
                     let shown = comments.shown
-                    if shown.isEmpty {
+                    if !comments.matchOptions.isEmpty {
+                        SongCommentMatchPicker()
+                            .padding(.bottom, Design.Space.xl)
+                    } else if shown.isEmpty, !comments.isLoading {
                         Text("No comments here yet.")
                             .font(.subheadline)
                             .foregroundStyle(.white.opacity(0.55))
                             .frame(maxWidth: .infinity)
-                            .padding(.top, 48)
+                            .padding(.top, Design.NowPlaying.commentEmptyTop)
                     }
                     ForEach(shown) { comment in
                         SongCommentRow(comment: comment, parentID: comment.id, isReply: false,
                                        flashToken: flashToken(for: comment.id), onSeek: onSeek)
                             .id(comment.id)
+                            .onAppear { comments.loadMore(after: comment.id) }
                     }
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 8)
-                .padding(.bottom, 12)
+                .padding(.horizontal, Design.Page.side)
+                .padding(.top, Design.Space.m)
+                .padding(.bottom, Design.Space.l)
             }
             .scrollEdgeTracker(onEdgeChange: { top, bottom in
                 listAtTop = top
@@ -298,17 +406,17 @@ struct SongCommentsPane: View {
 
     private var composerSlot: some View {
         Color.clear
-            .frame(height: 60)
+            .frame(height: Design.NowPlaying.commentComposerSlot)
             .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { composerBottom = $0 }
             .overlay(alignment: .bottom) {
                 composer
-                    .padding(.horizontal, 12)
-                    .padding(.bottom, 6)
+                    .padding(.horizontal, Design.Space.l)
+                    .padding(.bottom, Design.Space.s)
                     .background(alignment: .bottom) {
                         if keyboardLift > 0 {
                             Rectangle()
                                 .fill(.black.opacity(0.55))
-                                .frame(height: 140)
+                                .frame(height: Design.NowPlaying.commentKeyboardShade)
                                 .blur(radius: 12)
                                 .allowsHitTesting(false)
                         }
@@ -318,9 +426,9 @@ struct SongCommentsPane: View {
     }
 
     private var composer: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Design.Space.s) {
             if let target = comments.replyTo {
-                HStack(spacing: 6) {
+                HStack(spacing: Design.Space.s) {
                     Text(target.isMine ? "Replying to yourself" : "Replying to @" + target.user)
                         .font(.footnote)
                         .foregroundStyle(.white.opacity(0.65))
@@ -331,26 +439,15 @@ struct SongCommentsPane: View {
                     } label: {
                         Image(icon: "xmark")
                             .font(.caption2.weight(.bold))
-                            .foregroundStyle(.white)
-                            .frame(width: 26, height: 26)
-                            .background(Circle().fill(.white.opacity(0.14)))
+                            .frame(width: Design.NowPlaying.commentReplyX, height: Design.NowPlaying.commentReplyX)
+                            .playerGlass(in: Circle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Stop replying")
                 }
-                .padding(.horizontal, 8)
+                .padding(.horizontal, Design.Space.m)
             }
-            HStack(spacing: 8) {
-                TextField("", text: $draft,
-                          prompt: Text(comments.replyTo == nil ? "Add a comment" : "Add a reply")
-                              .foregroundStyle(.white.opacity(0.45)),
-                          axis: .vertical)
-                    .font(.callout)
-                    .foregroundStyle(.white)
-                    .lineLimit(1...3)
-                    .focused($typing)
-                    .submitLabel(.send)
-                    .onSubmit(send)
+            MessageBar(placeholder: comments.replyTo == nil ? "Add a comment" : "Add a reply", draft: $draft, send: send) {
                 if comments.replyTo == nil {
                     SongCommentTimeButton(clock: clock, version: comments.playingVersion, attached: $attachedTime)
                 }
@@ -364,10 +461,7 @@ struct SongCommentsPane: View {
                     .accessibilityLabel("Post")
                 }
             }
-            .padding(.leading, 16)
-            .padding(.trailing, 6)
-            .frame(minHeight: 44)
-            .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(.white.opacity(0.1)))
+            .focused($typing)
         }
     }
 
@@ -388,7 +482,7 @@ struct SongCommentTimeButton: View {
         Button {
             attached = attached == nil ? clock.time.rounded(.down) : nil
         } label: {
-            HStack(spacing: 4) {
+            HStack(spacing: Design.Space.xs) {
                 if let attached {
                     Text("\(version) · \(SongLength.clock(attached))")
                     Image(icon: "xmark")
@@ -401,17 +495,9 @@ struct SongCommentTimeButton: View {
             }
             .font(.footnote.weight(.semibold))
             .monospacedDigit()
-            .foregroundStyle(attached == nil ? Color.white.opacity(0.85) : Color.black)
-            .padding(.horizontal, 9)
-            .frame(height: 32)
-            .background {
-                if attached == nil {
-                    Capsule().strokeBorder(.white.opacity(0.28), lineWidth: 1)
-                } else {
-                    Capsule().fill(.white.opacity(0.92))
-                }
-            }
-            .contentShape(Capsule())
+            .padding(.horizontal, Design.Space.l)
+            .frame(height: Design.Control.small)
+            .playerGlass(in: Capsule(), on: attached != nil)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(attached == nil ? "Attach the current time" : "Remove the time")
@@ -426,12 +512,20 @@ struct SongCommentRow: View {
     var onSeek: (TimeInterval) -> Void = { _ in }
 
     @ObservedObject private var comments = SongComments.shared
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var nameCapTop: CGFloat {
+        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(typeSize))
+        let font = UIFont.preferredFont(forTextStyle: comment.isDeleted ? .subheadline : .footnote, compatibleWith: traits)
+        return font.ascender - font.capHeight
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .top, spacing: 10) {
+            HStack(alignment: .top, spacing: Design.Space.ml) {
                 SongCommentAvatar(comment: comment, side: isReply ? 24 : 32)
-                VStack(alignment: .leading, spacing: 3) {
+                    .padding(.top, nameCapTop)
+                VStack(alignment: .leading, spacing: Design.NowPlaying.commentRowGap) {
                     if comment.isDeleted {
                         Text("Comment deleted")
                             .font(.subheadline.italic())
@@ -445,11 +539,12 @@ struct SongCommentRow: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if !comment.isDeleted {
                     likeButton
+                        .padding(.top, nameCapTop)
                 }
             }
-            .padding(.vertical, isReply ? 7 : 9)
+            .padding(.vertical, isReply ? Design.NowPlaying.commentReplyVertical : Design.NowPlaying.commentRowVertical)
             .keyframeAnimator(initialValue: 0.0, trigger: flashToken) { content, glow in
-                content.background(RoundedRectangle(cornerRadius: 12).fill(.white.opacity(glow)).padding(-6))
+                content.background(RoundedRectangle(cornerRadius: Design.Corner.card, style: .continuous).fill(.white.opacity(glow)).padding(-Design.NowPlaying.songCommentRowPadding))
             } keyframes: { _ in
                 KeyframeTrack {
                     LinearKeyframe(0.14, duration: 0.2)
@@ -462,18 +557,20 @@ struct SongCommentRow: View {
                 ForEach(comment.replies.filter { !$0.isDeleted }) { reply in
                     SongCommentRow(comment: reply, parentID: comment.id, isReply: true, flashToken: 0, onSeek: onSeek)
                 }
-                .padding(.leading, 42)
+                .padding(.leading, Design.NowPlaying.commentReplyIndent)
             }
         }
     }
 
     private var whoLine: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 6) {
+            HStack(spacing: Design.Space.s) {
                 names
-                chip
+                if comment.version != nil {
+                    chip.frame(height: 0)
+                }
             }
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: Design.Space.xs) {
                 names
                 chip
             }
@@ -481,7 +578,7 @@ struct SongCommentRow: View {
     }
 
     private var names: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: Design.Space.s) {
             Text(comment.isMine ? "You" : "@" + comment.user)
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(.white)
@@ -490,7 +587,7 @@ struct SongCommentRow: View {
                     .font(.footnote)
                     .foregroundStyle(.white.opacity(0.75))
             }
-            Text(comment.agoText)
+            Text(comment.isEdited ? comment.agoText + " · edited" : comment.agoText)
                 .font(.footnote)
                 .foregroundStyle(.white.opacity(0.55))
         }
@@ -502,11 +599,12 @@ struct SongCommentRow: View {
     private var chip: some View {
         if let version = comment.version {
             let label = chipLabel(version)
-            if let time = comment.time, version == comments.playingVersion {
+            switch comments.tap(comment) {
+            case .seek(let time):
                 Button {
                     onSeek(time)
                 } label: {
-                    HStack(spacing: 3) {
+                    HStack(spacing: Design.NowPlaying.iconGap) {
                         Image(icon: "play.fill")
                             .font(.caption2.weight(.bold))
                             .imageScale(.small)
@@ -516,7 +614,18 @@ struct SongCommentRow: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Go to \(label)")
-            } else {
+            case .otherVersion(let other):
+                Button {
+                    comments.viewVersion(named: other)
+                    Toast.show("This moment is in \(name: other), which isn't playing.", icon: "clock")
+                } label: {
+                    Text(label)
+                        .chipLook()
+                        .opacity(other == comments.viewedVersion ? 1 : 0.7)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Show \(label)")
+            case .unknown:
                 Text(label)
                     .chipLook()
             }
@@ -542,7 +651,7 @@ struct SongCommentRow: View {
     }
 
     private var actions: some View {
-        HStack(spacing: 16) {
+        HStack(spacing: Design.Space.xl) {
             if !comment.isDeleted {
                 Button("Reply") {
                     comments.reply(to: comment, parentID: parentID)
@@ -560,7 +669,7 @@ struct SongCommentRow: View {
                 .foregroundStyle(.white.opacity(0.55))
             }
         }
-        .padding(.top, 2)
+        .padding(.top, Design.Space.xxs)
     }
 
     private var repliesTitle: String {
@@ -575,7 +684,7 @@ struct SongCommentRow: View {
         return Button {
             comments.toggleLike(comment.id)
         } label: {
-            VStack(spacing: 1) {
+            VStack(spacing: Design.NowPlaying.commentLikeGap) {
                 Image(icon: isLiked ? "heart.fill" : "heart")
                     .font(.callout.weight(.semibold))
                     .contentTransition(.symbolEffect(.replace))
@@ -586,7 +695,7 @@ struct SongCommentRow: View {
                 }
             }
             .foregroundStyle(isLiked ? Color.white : Color.white.opacity(0.55))
-            .frame(width: 34, height: 40, alignment: .top)
+            .frame(width: Design.NowPlaying.commentLikeWidth, height: Design.NowPlaying.commentLikeHeight, alignment: .top)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -600,13 +709,19 @@ struct SongCommentRow: View {
             Button {
                 UIPasteboard.general.string = comment.text
             } label: {
-                Label("Copy", systemImage: "doc.on.doc")
+                Label("Copy", icon: "doc.on.doc")
             }
             if comment.isMine {
                 Button(role: .destructive) {
                     comments.delete(comment.id)
                 } label: {
-                    Label("Delete", systemImage: "trash")
+                    Label("Delete", icon: "trash")
+                }
+            } else {
+                Button(role: .destructive) {
+                    comments.report(comment.id)
+                } label: {
+                    Label("Report", icon: "flag")
                 }
             }
         }
@@ -619,8 +734,8 @@ private extension View {
             .monospacedDigit()
             .lineLimit(1)
             .foregroundStyle(.white.opacity(0.85))
-            .padding(.horizontal, 8)
-            .frame(height: 22)
+            .padding(.horizontal, Design.Space.m)
+            .frame(height: Design.NowPlaying.commentBadgeHeight)
             .background(Capsule().fill(.white.opacity(0.12)))
             .fixedSize()
     }

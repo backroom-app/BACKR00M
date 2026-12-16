@@ -1,0 +1,7 @@
+test: scripts/tests/chat-profile-zoom.test.sh
+time: 2026-12-14T18:40:39Z
+tree: 1232c4f276520dc40be5165a8389f4dfe9ab85e3
+exit: 1
+failure:
+FAIL the picture in the chat's top bar is the zoom anchor of that person's profile (owner, Dec 14: Messages → profile with the album-view animation)
+FAIL tapping the chat's top bar opens the profile through the album zoom (opensProfileWithZoom), not a plain push

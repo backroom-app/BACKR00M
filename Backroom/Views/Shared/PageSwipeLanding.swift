@@ -44,17 +44,29 @@ enum PageSwipeLanding {
 }
 
 enum PageSwipeStart {
-    static func pagerTakes(vx: CGFloat, vy: CGFloat, onRowWithTrailingActions: Bool) -> Bool {
-        guard abs(vx) > abs(vy) else { return false }
-        return !(onRowWithTrailingActions && vx < 0)
+    static func pagerTakes(along: CGFloat, across: CGFloat, onRowWithTrailingActions: Bool) -> Bool {
+        guard abs(along) > abs(across) else { return false }
+        return !(onRowWithTrailingActions && along < 0)
     }
 
-    static func innerScrollerTakes(vx: CGFloat, offset: CGFloat, content: CGFloat, visible: CGFloat,
+    static func innerScrollerTakes(speed: CGFloat, offset: CGFloat, content: CGFloat, visible: CGFloat,
                                    leading: CGFloat = 0, trailing: CGFloat = 0) -> Bool {
         let start = -leading
         let end = content + trailing - visible
         guard end > start + 0.5 else { return false }
-        return vx < 0 ? offset < end - 0.5 : offset > start + 0.5
+        return speed < 0 ? offset < end - 0.5 : offset > start + 0.5
+    }
+
+    static func hasPage(toward speed: CGFloat, index: Int, count: Int) -> Bool {
+        speed < 0 ? index < count - 1 : index > 0
+    }
+
+    static func along(_ axis: Axis, _ point: CGPoint) -> CGFloat {
+        axis == .horizontal ? point.x : point.y
+    }
+
+    static func across(_ axis: Axis, _ point: CGPoint) -> CGFloat {
+        axis == .horizontal ? point.y : point.x
     }
 
     static func onRowWithTrailingActions<Node: AnyObject>(_ start: Node?, top: Node, parent: (Node) -> Node?,

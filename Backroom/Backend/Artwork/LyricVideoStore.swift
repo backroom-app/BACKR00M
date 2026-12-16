@@ -16,8 +16,8 @@ final class LyricVideoStore {
     private var rendering: [String: LyricVideoRenderer.CancellationHandle] = [:]
     private var freezing: Set<String> = []
     private var sweptTracks: Set<String> = []
-    private var failedAt: [String: Date] = [:]
-    private var coolShort: [String: Date] = [:]
+    private var failedClips = CacheMisses.flat(30, limit: 129)
+    private var artlessClips = CacheMisses.flat(6, limit: 129)
     private init() {}
 
 
@@ -257,7 +257,12 @@ final class LyricVideoStore {
     }
 
     nonisolated static func coverFile(trackID: String, artURL: URL?, in folder: URL) async -> URL? {
-        let url = folder.appendingPathComponent("\(LyricClipRenderer.safe(trackID))-cover.jpg")
+        let stem = "\(LyricClipRenderer.safe(trackID))-cover"
+        let url = folder.appendingPathComponent("\(stem)-\(SongCover.tag(artURL)).jpg")
+        for name in (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+        where name.hasPrefix(stem) && name.hasSuffix(".jpg") && name != url.lastPathComponent {
+            try? FileManager.default.removeItem(at: folder.appendingPathComponent(name))
+        }
         if FileManager.default.fileExists(atPath: url.path) {
             let size = ImageStore.pixelSize(atPath: url.path)
             if ArtworkLimits.isLockScreenCover(width: size?.width, height: size?.height) { return url }
@@ -289,18 +294,17 @@ final class LyricVideoStore {
     }
 
     private var preloadID: String?
-    private var motionFails: [String: (count: Int, at: Date)] = [:]
+    private var motionFails = CacheMisses.flat(60, after: 1)
 
     private func motionFor(track: MediaItem, motion: URL?) -> URL? {
         guard let motion else { return nil }
-        if let f = motionFails[track.id], f.count >= 2,
-           Date().timeIntervalSince(f.at) < 60 { return nil }
+        if !motionFails.mayTry(track.id, now: Date()) { return nil }
         return motion
     }
     private var lastArtwork: (id: String, artwork: MPMediaItemAnimatedArtwork, clipBox: LiveClip)?
 
     private var stillCache: (trackID: String, cut: TimeInterval, artwork: MPMediaItemArtwork)?
-    private var stillsInFlight: Set<String> = []
+    private var stillCuts = NewestByKey<String>()
 
     func stillArtwork(for track: MediaItem,
                       at time: TimeInterval,
@@ -316,7 +320,8 @@ final class LyricVideoStore {
         }
         let seg = LyricClipRenderer.segment(at: index, lines: lines, duration: track.duration ?? 0)
         guard time >= seg.start - 2 else { return nil }
-        guard stillsInFlight.insert(track.id).inserted else { return nil }
+        guard stillCuts.latest(track.id) == nil else { return nil }
+        stillCuts.next(track.id)
         ArtworkDiary.note("still cut requested \(track.id) at \(String(format: "%.1f", cut))")
         let clip = clipFile(track: track, at: time, lyrics: lyrics)
         let tid = track.id
@@ -336,7 +341,7 @@ final class LyricVideoStore {
                 if image != nil { ArtworkDiary.note("still live \(tid) at \(String(format: "%.1f", cut))") }
             }
             await MainActor.run {
-                LyricVideoStore.shared.stillsInFlight.remove(tid)
+                LyricVideoStore.shared.stillCuts.forget(tid)
                 guard let image else {
                     ArtworkDiary.note("still cut FAILED \(tid)")
                     return
@@ -405,8 +410,8 @@ final class LyricVideoStore {
                 }
             }
         }
-        if let failed = failedAt[name], Date() < failed { return }
-        if let short = coolShort[name], Date() < short { return }
+        if !failedClips.mayTry(name, now: Date()) { return }
+        if !artlessClips.mayTry(name, now: Date()) { return }
         servingID = track.id
         let handle = LyricVideoRenderer.CancellationHandle()
         rendering[name] = handle
@@ -443,16 +448,13 @@ final class LyricVideoStore {
                     LyricVideoStore.shared.bakeFrozen(trackID: tid, bgKey: motion == nil ? "cover" : "motion",
                                                       lines: lines, index: index, duration: duration)
                 case .noArt where !handle.isCancelled:
-                    if LyricVideoStore.shared.coolShort.count > 128 { LyricVideoStore.shared.coolShort.removeAll() }
-                    LyricVideoStore.shared.coolShort[name] = Date().addingTimeInterval(6)
+                    LyricVideoStore.shared.artlessClips.missed(name, now: Date())
                 case .failed where !handle.isCancelled:
-                    if LyricVideoStore.shared.failedAt.count > 128 { LyricVideoStore.shared.failedAt.removeAll() }
-                    LyricVideoStore.shared.failedAt[name] = Date().addingTimeInterval(30)
+                    LyricVideoStore.shared.failedClips.missed(name, now: Date())
                     ArtworkDiary.note("clip cooling \(name)")
                     if motion != nil {
-                        let f = LyricVideoStore.shared.motionFails[tid] ?? (count: 0, at: Date())
-                        LyricVideoStore.shared.motionFails[tid] = (count: f.count + 1, at: Date())
-                        if f.count + 1 == 2 {
+                        LyricVideoStore.shared.motionFails.missed(tid, now: Date())
+                        if LyricVideoStore.shared.motionFails.count(tid) == 2 {
                             ArtworkDiary.note("motion fallback cover \(tid)")
                         }
                     }

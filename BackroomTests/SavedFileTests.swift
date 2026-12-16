@@ -72,7 +72,13 @@ final class SavedFileTests: XCTestCase {
         let paths = scratch()
         let today = Data("[\n  \"Queen/A Night at the Opera/01 Death on Two Legs.flac\",\n  \"module.tidal:123\"\n]".utf8)
         try today.write(to: paths.url)
-        let file = SavedFile<Set<String>>(url: paths.url, backupURL: paths.backup, format: FavoritesFile.format)
+        let format = SavedFileFormat<Set<String>>(
+            encode: { try FavoritesFile.encode(keys: $0) },
+            decode: { data in
+                guard let keys = FavoritesFile.decode(data) else { throw SavedFileUnreadable() }
+                return keys
+            })
+        let file = SavedFile<Set<String>>(url: paths.url, backupURL: paths.backup, format: format)
         let keys: Set<String> = ["local.Documents/Queen/A Night at the Opera/01 Death on Two Legs.flac", "module.tidal:123"]
         XCTAssertEqual(file.value, keys)
         file.save(keys)
@@ -120,10 +126,10 @@ final class SavedFileTests: XCTestCase {
 
     func testTodaysCredentialsFileLoadsAndSavesTheSameBytes() throws {
         let paths = scratch()
-        let key = SymmetricKey(data: Data(repeating: 7, count: 32))
-        let nonce = try AES.GCM.Nonce(data: Data(repeating: 3, count: 12))
+        let key = CryptoKit.SymmetricKey(data: Data(repeating: 7, count: 32))
+        let nonce = try CryptoKit.AES.GCM.Nonce(data: Data(repeating: 3, count: 12))
         let secrets = ["lastfm.session": "abc", "spotify.secret": "xyz"]
-        let sealed = try XCTUnwrap(AES.GCM.seal(StableJSON.encoder().encode(secrets), using: key, nonce: nonce).combined)
+        let sealed = try XCTUnwrap(CryptoKit.AES.GCM.seal(StableJSON.encoder().encode(secrets), using: key, nonce: nonce).combined)
         let today = try JSONSerialization.data(
             withJSONObject: ["v": 1, "data": sealed.base64EncodedString()], options: [.prettyPrinted, .sortedKeys])
         try today.write(to: paths.url)
@@ -137,7 +143,7 @@ final class SavedFileTests: XCTestCase {
     }
 
     func testCredentialsFileSealsEverySaveWithAFreshNonce() throws {
-        let key = SymmetricKey(data: Data(repeating: 7, count: 32))
+        let key = CryptoKit.SymmetricKey(data: Data(repeating: 7, count: 32))
         let format = CredentialsFile.format(key: { key })
         let first = try format.encode(["a": "b"])
         let second = try format.encode(["a": "b"])
@@ -148,8 +154,8 @@ final class SavedFileTests: XCTestCase {
 
     func testCredentialsFileFromAnotherKeyIsEmpty() throws {
         let paths = scratch()
-        let key = SymmetricKey(data: Data(repeating: 7, count: 32))
-        let other = SymmetricKey(data: Data(repeating: 9, count: 32))
+        let key = CryptoKit.SymmetricKey(data: Data(repeating: 7, count: 32))
+        let other = CryptoKit.SymmetricKey(data: Data(repeating: 9, count: 32))
         let writer = SavedFile<[String: String]>(url: paths.url, backupURL: paths.backup,
                                                  format: CredentialsFile.format(key: { key }))
         writer.save(["a": "b"])
@@ -197,8 +203,8 @@ final class SavedFileTests: XCTestCase {
 
     func testSavingOverAnUnreadableCredentialsFileKeepsTheOldBytes() throws {
         let paths = scratch()
-        let key = SymmetricKey(data: Data(repeating: 7, count: 32))
-        let other = SymmetricKey(data: Data(repeating: 9, count: 32))
+        let key = CryptoKit.SymmetricKey(data: Data(repeating: 7, count: 32))
+        let other = CryptoKit.SymmetricKey(data: Data(repeating: 9, count: 32))
         let writer = SavedFile<[String: String]>(url: paths.url, backupURL: paths.backup,
                                                  format: CredentialsFile.format(key: { key }))
         writer.save(["a": "b"])

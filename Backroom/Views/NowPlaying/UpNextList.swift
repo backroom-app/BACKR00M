@@ -11,6 +11,7 @@ struct UpNextList: View {
     @State private var dragCurrentIndex: Int?
     @State private var openRowID: UUID?
     @State private var dragBaseY: CGFloat = 0
+    @State private var topRowID: UUID?
 
     static func artistsText(for item: MediaItem) -> String {
         if !item.artistName.isEmpty { return item.artistName }
@@ -60,8 +61,10 @@ struct UpNextList: View {
                     .zIndex(draggedRowID == row.uid ? 10 : 0)
                 }
             }
-            .padding(.top, 18.7)
+            .scrollTargetLayout()
+            .padding(.top, Design.NowPlaying.upNextListTop)
         }
+        .scrollPosition(id: $topRowID, anchor: .top)
         .scrollDisabled(draggedRowID != nil)
         .onAppear { syncQueueRows() }
         .onChange(of: UpNextSource.current) { _, _ in syncQueueRows() }
@@ -83,7 +86,15 @@ struct UpNextList: View {
                 fresh.append(QueueRow(item: item))
             }
         }
-        if fresh != queueRows { queueRows = fresh }
+        if fresh != queueRows {
+            let hold = QueueScrollAnchor.keep(old: queueRows.map(\.uid), new: fresh.map(\.uid), topVisible: topRowID)
+            var still = Transaction()
+            still.disablesAnimations = true
+            withTransaction(still) {
+                queueRows = fresh
+                topRowID = hold
+            }
+        }
         if let open = openRowID, !fresh.contains(where: { $0.uid == open }) {
             openRowID = nil
         }
@@ -118,7 +129,7 @@ struct UpNextList: View {
         }
         // Visual offset is only the SINCE-LAST-STEP remainder, so the row
         // tracks the finger instead of jumping on every commit.
-        let step: CGFloat = 56
+        let step: CGFloat = Design.NowPlaying.upNextRowHeight
         let deltaRows = Int(((dy - dragBaseY) / step).rounded())
         if deltaRows != 0 {
             let target = min(max(currentIdx + deltaRows, 0), queueRows.count - 1)
@@ -230,56 +241,43 @@ struct UpNextRow: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            Group {
-                if let url = item.artworkURL {
-                    ArtworkView(url: url, size: 48)
-                } else {
-                    RoundedRectangle(cornerRadius: 8.5)
-                        .fill(Palette.controlBackground)
-                        .frame(width: 48, height: 48)
-                        .overlay(Image(systemName: "music.note")
-                            .font(.system(size: 48 * 0.3))
-                            .foregroundStyle(.white.opacity(0.4)))
-                        .artworkOutline(size: 48, cornerRadius: 8.5)
-                }
-            }
-            .clipShape(RoundedRectangle(cornerRadius: 8.5))
+            ArtworkView(url: item.artworkURL, size: Design.NowPlaying.upNextArtSide)
 
             // FIX(queue-cutoff): bound the text column so long titles
             // truncate with … instead of overflowing under the drag
             // handle and clipping mid-letter.
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Design.Space.xxs) {
                 Text(item.displayTitle)
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(.system(size: Design.TextSize.body, weight: .semibold))
                     .foregroundStyle(.white)
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .background(alignment: .top) {
                         Color.clear
-                            .frame(width: 1, height: 1)
+                            .frame(width: Design.NowPlaying.upNextRowWidth, height: Design.NowPlaying.upNextRowHeightUpNextRow)
                             .allowsHitTesting(false)
-                            .popoverTip(showSwipeTip ? QueueSwipeTip() : nil, arrowEdge: .top)
+                            .anchoredTip(showSwipeTip ? QueueSwipeTip() : nil, arrowEdge: .top)
                     }
                 Text(artists)
-                    .font(.system(size: 13))
+                    .font(.system(size: Design.TextSize.footnote))
                     .foregroundStyle(.white.opacity(0.6))
                     .lineLimit(1)
                     .truncationMode(.tail)
             }
-            .padding(.leading, 13)
+            .padding(.leading, Design.NowPlaying.upNextTextLead)
             .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
 
             Spacer(minLength: 0)
 
             // drag handle (≡) — right edge 35pt from the screen edge
-            Image(systemName: "line.3.horizontal")
-                .font(.system(size: 14))
+            Image(icon: "line.3.horizontal")
+                .font(.system(size: Design.NowPlaying.upNextHandleIcon))
                 .foregroundStyle(.white.opacity(0.35))
-                .frame(width: 22, height: 11.33)
+                .frame(width: Design.NowPlaying.upNextHandleWidth, height: Design.NowPlaying.upNextHandleHeight)
         }
-        .padding(.leading, 32)  // art left edge x32
-        .padding(.trailing, 35) // handle right edge 355 = 390 - 35
-        .frame(height: 56)
+        .padding(.leading, Design.NowPlaying.upNextRowLead)  // art left edge x32
+        .padding(.trailing, Design.NowPlaying.upNextRowTrail) // handle right edge 355 = 390 - 35
+        .frame(height: Design.NowPlaying.upNextRowHeight)
         .contentShape(Rectangle())
         .foregroundStyle(.white)
     }
@@ -307,7 +305,7 @@ private struct UpNextSource: Equatable {
 }
 
 /// Interactive wrapper around `UpNextRow` providing:
-/// 1. Swipe-left to reveal a red trash action and remove the row from Up Next.
+/// 1. Swipe-right to reveal a red trash action and remove the row from Up Next.
 /// 2. Vertical drag on the trailing `line.3.horizontal` handle to reorder rows
 ///    in place while preserving 100% of the traced `UpNextRow` pixel geometry.
 ///
@@ -349,7 +347,7 @@ private struct UpNextInteractiveRow: View {
     /// hold it, which re-rendered the whole list on every frame of travel
     /// (the drag lag + grab stutter). Only this row re-renders now.
     @State private var localY: CGFloat = 0
-    private let deleteRevealWidth: CGFloat = 74
+    private let deleteRevealWidth: CGFloat = Design.NowPlaying.upNextDeleteReveal
     /// Travel past this in any direction means "gesture, not a tap".
     private let tapSlop: CGFloat = 10
     /// A tap landing within this of a gesture's travel is the gesture's own
@@ -370,15 +368,15 @@ private struct UpNextInteractiveRow: View {
 
     private func openReveal() {
         withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
-            swipeX = -deleteRevealWidth
+            swipeX = deleteRevealWidth
             swipedOpen = true
         }
         onOpenChange(true)
     }
 
     var body: some View {
-        ZStack(alignment: .trailing) {
-            if swipeX < -4 || swipedOpen {
+        ZStack(alignment: .leading) {
+            if swipeX > 4 || swipedOpen {
                 Button(role: .destructive) {
                     withAnimation(.easeOut(duration: 0.18)) {
                         swipeX = 0
@@ -387,14 +385,14 @@ private struct UpNextInteractiveRow: View {
                     onOpenChange(false)
                     onDelete()
                 } label: {
-                    Image(systemName: "trash.fill")
-                        .font(.system(size: 16, weight: .semibold))
+                    Image(icon: "trash.fill")
+                        .font(.system(size: Design.NowPlaying.upNextTrashIcon, weight: .semibold))
                         .foregroundStyle(.white)
-                        .frame(width: 56, height: 46)
+                        .frame(width: Design.NowPlaying.upNextDeleteWidth, height: Design.NowPlaying.upNextDeleteHeight)
                         .background(Capsule().fill(Color(hex: 0xFF3B30)))
                 }
                 .buttonStyle(.plain)
-                .padding(.trailing, 24)
+                .padding(.leading, Design.Space.xxxl)
                 .transition(.opacity)
             }
 
@@ -416,9 +414,9 @@ private struct UpNextInteractiveRow: View {
 
                 // Dedicated 44×56 touch target over the trailing drag handle
                 Color.clear
-                    .frame(width: 52, height: 56)
+                    .frame(width: Design.NowPlaying.upNextTouchWidth, height: Design.NowPlaying.upNextRowHeight)
                     .contentShape(Rectangle())
-                    .padding(.trailing, 18)
+                    .padding(.trailing, Design.NowPlaying.upNextTouchTrail)
                     .highPriorityGesture(
                         DragGesture(minimumDistance: 2)
                             .updating($handleGrabbed) { _, grabbed, _ in
@@ -438,9 +436,9 @@ private struct UpNextInteractiveRow: View {
             .offset(x: swipeX, y: localY - dragBase)
             .scaleEffect(isDragging ? 1.02 : 1.0)
             .background(
-                RoundedRectangle(cornerRadius: 10)
+                RoundedRectangle(cornerRadius: Design.Corner.large, style: .continuous)
                     .fill(isDragging ? Color.white.opacity(0.12) : Color.clear)
-                    .padding(.horizontal, 18)
+                    .padding(.horizontal, Design.NowPlaying.upNextDragInset)
             )
             .simultaneousGesture(
                 DragGesture(minimumDistance: 14)
@@ -455,9 +453,8 @@ private struct UpNextInteractiveRow: View {
                             lastNonTap = Date()
                         }
                         guard abs(value.translation.width) > abs(value.translation.height) * 1.2 else { return }
-                        let base: CGFloat = swipedOpen ? -deleteRevealWidth : 0
-                        let next = base + value.translation.width
-                        swipeX = min(0, max(-140, next))
+                        let base: CGFloat = swipedOpen ? deleteRevealWidth : 0
+                        swipeX = SongSwipe.deleteReveal(base: base, travel: value.translation.width, reach: 140)
                     }
                     .onEnded { value in
                         // A reorder owned this touch — land shut, never open.
@@ -475,7 +472,7 @@ private struct UpNextInteractiveRow: View {
                         // the finger was still down and felt out of control.
                         // A far swipe lands on the open reveal; the red trash
                         // button is the only thing that deletes.
-                        if swipeX < -deleteRevealWidth * 0.5 || value.translation.width < -100 {
+                        if SongSwipe.deleteOpens(offset: swipeX, travel: value.translation.width, reveal: deleteRevealWidth) {
                             openReveal()
                         } else {
                             closeReveal()
@@ -516,6 +513,6 @@ private struct UpNextInteractiveRow: View {
                 if !grabbed { onDragEnded() }
             }
         }
-        .frame(height: 56)
+        .frame(height: Design.NowPlaying.upNextRowHeight)
     }
 }

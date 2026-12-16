@@ -1,0 +1,45 @@
+test: scripts/tests/library-pins.test.sh
+time: 2026-12-11T04:20:58Z
+head: aa9c51157b22489dd9d88ac5501d7b0271aaa507
+exit: 1
+failure:
+
+scripts/tests/library-pins/main.swift:80:54: error: cannot infer key path type from context; consider explicitly specifying a root type
+78 | 
+79 | expect(LibraryHomeShelves.home(recentlyAdded: 9).map(\.rawValue), ["pinned", "playlists", "recentlyAdded"], "with fewer than 10 Recently Added, the home hides Artists and Songs")
+80 | expect(LibraryHomeShelves.home(recentlyAdded: 1).map(\.rawValue), ["pinned", "playlists", "recentlyAdded"], "one single shows no Artists or Songs shelf")
+   |                                                      `- error: cannot infer key path type from context; consider explicitly specifying a root type
+81 | expect(LibraryHomeShelves.home(recentlyAdded: 10).map(\.rawValue), ["pinned", "playlists", "recentlyAdded", "artists", "songs"], "from 10 Recently Added on, Artists and Songs show too")
+82 | expect([String(LibraryHomeShelves.artistColumns), String(LibraryHomeShelves.artistItems)], ["6", "36"], "Artists shows photos 6 across, 6 rows")
+
+scripts/tests/library-pins/main.swift:81:27: error: type 'LibraryHomeShelves' has no member 'home'
+79 | expect(LibraryHomeShelves.home(recentlyAdded: 9).map(\.rawValue), ["pinned", "playlists", "recentlyAdded"], "with fewer than 10 Recently Added, the home hides Artists and Songs")
+80 | expect(LibraryHomeShelves.home(recentlyAdded: 1).map(\.rawValue), ["pinned", "playlists", "recentlyAdded"], "one single shows no Artists or Songs shelf")
+81 | expect(LibraryHomeShelves.home(recentlyAdded: 10).map(\.rawValue), ["pinned", "playlists", "recentlyAdded", "artists", "songs"], "from 10 Recently Added on, Artists and Songs show too")
+   |                           `- error: type 'LibraryHomeShelves' has no member 'home'
+82 | expect([String(LibraryHomeShelves.artistColumns), String(LibraryHomeShelves.artistItems)], ["6", "36"], "Artists shows photos 6 across, 6 rows")
+83 | 
+
+scripts/tests/library-pins/main.swift:81:55: error: cannot infer key path type from context; consider explicitly specifying a root type
+79 | expect(LibraryHomeShelves.home(recentlyAdded: 9).map(\.rawValue), ["pinned", "playlists", "recentlyAdded"], "with fewer than 10 Recently Added, the home hides Artists and Songs")
+80 | expect(LibraryHomeShelves.home(recentlyAdded: 1).map(\.rawValue), ["pinned", "playlists", "recentlyAdded"], "one single shows no Artists or Songs shelf")
+81 | expect(LibraryHomeShelves.home(recentlyAdded: 10).map(\.rawValue), ["pinned", "playlists", "recentlyAdded", "artists", "songs"], "from 10 Recently Added on, Artists and Songs show too")
+   |                                                       `- error: cannot infer key path type from context; consider explicitly specifying a root type
+82 | expect([String(LibraryHomeShelves.artistColumns), String(LibraryHomeShelves.artistItems)], ["6", "36"], "Artists shows photos 6 across, 6 rows")
+83 | 
+
+scripts/tests/library-pins/main.swift:82:35: error: type 'LibraryHomeShelves' has no member 'artistColumns'
+80 | expect(LibraryHomeShelves.home(recentlyAdded: 1).map(\.rawValue), ["pinned", "playlists", "recentlyAdded"], "one single shows no Artists or Songs shelf")
+81 | expect(LibraryHomeShelves.home(recentlyAdded: 10).map(\.rawValue), ["pinned", "playlists", "recentlyAdded", "artists", "songs"], "from 10 Recently Added on, Artists and Songs show too")
+82 | expect([String(LibraryHomeShelves.artistColumns), String(LibraryHomeShelves.artistItems)], ["6", "36"], "Artists shows photos 6 across, 6 rows")
+   |                                   `- error: type 'LibraryHomeShelves' has no member 'artistColumns'
+83 | 
+84 | if failures > 0 { exit(1) }
+
+scripts/tests/library-pins/main.swift:82:77: error: type 'LibraryHomeShelves' has no member 'artistItems'
+80 | expect(LibraryHomeShelves.home(recentlyAdded: 1).map(\.rawValue), ["pinned", "playlists", "recentlyAdded"], "one single shows no Artists or Songs shelf")
+81 | expect(LibraryHomeShelves.home(recentlyAdded: 10).map(\.rawValue), ["pinned", "playlists", "recentlyAdded", "artists", "songs"], "from 10 Recently Added on, Artists and Songs show too")
+82 | expect([String(LibraryHomeShelves.artistColumns), String(LibraryHomeShelves.artistItems)], ["6", "36"], "Artists shows photos 6 across, 6 rows")
+   |                                                                             `- error: type 'LibraryHomeShelves' has no member 'artistItems'
+83 | 
+84 | if failures > 0 { exit(1) }

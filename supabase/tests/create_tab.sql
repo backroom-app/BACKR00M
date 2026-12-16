@@ -26,8 +26,13 @@ begin
   if n <> 0 then raise exception 'FAIL: an album was backdated past the hourly limit'; end if;
   insert into public.tracks (drop_id, owner, title, r2_key, mime, bytes) values (dr, a, 'T', 'u/x/' || dr, 'audio/mpeg', 1);
   execute 'set local role authenticated';
-  insert into public.reports (track_id, reason, created_at, status)
-    select id, 'spam', '2000-01-01', 'dismissed' from public.tracks where drop_id = dr;
+  begin
+    insert into public.reports (track_id, reason, created_at, status)
+      select id, 'spam', '2000-01-01', 'dismissed' from public.tracks where drop_id = dr;
+    raise exception 'FAIL: the app chose a report''s time and status';
+  exception when insufficient_privilege then null;
+  end;
+  insert into public.reports (track_id, reason) select id, 'spam' from public.tracks where drop_id = dr;
   execute 'reset role';
   select count(*) into n from public.reports where reporter = a and status = 'open' and created_at > now() - interval '1 minute';
   if n <> 1 then raise exception 'FAIL: a report was backdated or filed already closed'; end if;

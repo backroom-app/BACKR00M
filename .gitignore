@@ -51,6 +51,7 @@ __pycache__/
 
 # TDD gate: per-machine marker and owner bug list (red proofs in .tdd/red are committed)
 .tdd/checked
+.tdd/range
 .tdd/open-bugs.json
 
 # generated outputs and per-machine leftovers, never committed
@@ -62,3 +63,14 @@ scripts/toolbar-video/results/
 scripts/trace-compare/output/
 scripts/search-snapshots/results/
 .gate-passed
+.build/
+.swiftpm/
+/Package.resolved
+
+# Made by xcodegen from project.yml at every build (CI, sign-install.sh, app-typecheck.sh); never a source.
+/Backroom.xcodeproj/
+mac-day/
+
+# Written by scripts/maps.sh (a SessionStart hook runs it); never committed, so merges never conflict on them
+/docs/map/
+/docs/DESIGN-MAP.md

@@ -1,0 +1,9 @@
+test: scripts/tests/social-report.test.sh
+time: 2026-12-15T16:17:15Z
+tree: 69b77124963fd222c4d8641e20c4643730596c92
+exit: 1
+failure:
+FAIL saved reports are sent to the server (report_person through CreateService.report), each marked sent and saved once the server has it, so it is never sent twice
+FAIL a report goes out as soon as it is made, and one that could not go out (offline, signed out) is sent again when Social shows
+FAIL a report about a friend's note carries the note's song, so the server knows what was reported
+FAIL CreateService files a person or note report through the report_person function (migration 20261215210100)

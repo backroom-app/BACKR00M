@@ -1,0 +1,6 @@
+test: scripts/tests/album-dock-same-button.test.sh
+time: 2026-12-15T12:23:45Z
+tree: bdfe227e9c2d6c9c6316dc78bec6673495d28f53
+exit: 1
+failure:
+FAIL a docked top-bar button is swapped for a new view when it shows, so the top bar reloads it and it zooms in as a second copy (owner #39)

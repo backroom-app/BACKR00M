@@ -1,0 +1,45 @@
+test: Tests/BackroomCoreTests/SessionPlaceStepsTests.swift
+time: 2026-12-12T15:15:57Z
+tree: 3885bb73f08e0f82c2aeca6c2def3cf0948a5aa7
+exit: 1
+failure:
+✔ Test aFixAFewMinutesOldStillCounts() passed after 0.001 seconds.
+✘ Test withTheSwitchOffASessionAsksNothingAndWaitsForNothing() recorded an issue at SessionPlaceStepsTests.swift:209:9: Expectation failed: (steps.find(end: false, for: first, at: now, access: .unknown, on: false, open: true) → [BackroomCore.SessionPlaceSteps.Step.ask]).isEmpty → false
+↳ with Name Sessions by Place off, no location prompt is shown (review M4)
+✘ Test withTheAppOffScreenASessionAsksNothingAndWaitsForNothing() recorded an issue at SessionPlaceStepsTests.swift:219:9: Expectation failed: (steps.find(end: true, for: first, at: now, access: .unknown, on: true, open: false) → [BackroomCore.SessionPlaceSteps.Step.ask]).isEmpty → false
+↳ location is asked for only while the app is open (review M4)
+✘ Test withTheSwitchOffASessionAsksNothingAndWaitsForNothing() recorded an issue at SessionPlaceStepsTests.swift:211:9: Expectation failed: (steps.find(end: false, for: first, at: now, access: .allowed, on: false, open: true) → [BackroomCore.SessionPlaceSteps.Step.locate]).isEmpty → false
+↳ with the switch off, no location fix is asked for (review M4)
+✘ Test withTheAppOffScreenASessionAsksNothingAndWaitsForNothing() recorded an issue at SessionPlaceStepsTests.swift:221:9: Expectation failed: (steps.find(end: true, for: second, at: now, access: .allowed, on: true, open: false) → [BackroomCore.SessionPlaceSteps.Step.locate]).isEmpty → false
+✔ Test aRawLocationUnknownTriesAgain() passed after 0.001 seconds.
+✔ Test aFailedFixForgetsTheWaitingSessions() passed after 0.001 seconds.
+✔ Test allowedSessionsTakeOneFixEach() passed after 0.001 seconds.
+✔ Test theSessionThatAsksKeepsItsStartPlace() passed after 0.001 seconds.
+✔ Test aFixTriesAgainFromTheStart() passed after 0.001 seconds.
+✔ Test aPassingFailureWithNothingWaitingAsksNothing() passed after 0.001 seconds.
+✔ Test passingFailuresGiveUpAfterTwoTries() passed after 0.001 seconds.
+✔ Test aLateFixSkipsSessionsThatWaitedTooLong() passed after 0.001 seconds.
+✔ Test turningTheSwitchOffAndOnStartsTheTriesAgain() passed after 0.001 seconds.
+✔ Test sayingNoToTheFirstSessionTurnsTheSwitchOffQuietly() passed after 0.001 seconds.
+✔ Test switchingOnWhileRefusedForgetsTheWaitingSessions() passed after 0.001 seconds.
+✔ Test oneAskForSessionsWaitingOnIt() passed after 0.001 seconds.
+✔ Test theSwitchOnAsksAndOffStops() passed after 0.001 seconds.
+✔ Test turningTheSwitchOffStopsTheLocationAsk() passed after 0.001 seconds.
+✔ Test aPassingFailureWithTheSwitchOffAsksNothing() passed after 0.001 seconds.
+✔ Test aFixFromAnHourBeforeTheSessionNamesNothing() passed after 0.001 seconds.
+✔ Test answersNobodyAskedForChangeNothing() passed after 0.001 seconds.
+◇ Test aPassingFailureAfterLeavingTheAppAsksNothing() started.
+✔ Test aPassingFailureAfterLeavingTheAppAsksNothing() passed after 0.001 seconds.
+✘ Test withTheAppOffScreenASessionAsksNothingAndWaitsForNothing() recorded an issue at SessionPlaceStepsTests.swift:222:9: Expectation failed: (steps.waiting → [BackroomCore.SessionPlaceSteps.Wait(id: D3EB1E8F-1D14-466C-83A8-07DFE1993DAE, end: true), BackroomCore.SessionPlaceSteps.Wait(id: 58266AD3-6E5E-48D9-A435-305F4D26448C, end: true)]).isEmpty → false
+↳ a session that ended off screen waits for no place
+✘ Test withTheSwitchOffASessionAsksNothingAndWaitsForNothing() recorded an issue at SessionPlaceStepsTests.swift:213:9: Expectation failed: (steps.waiting → [BackroomCore.SessionPlaceSteps.Wait(id: 9EA258E1-BC19-49D2-AD9B-A6BEF8464ED9, end: false), BackroomCore.SessionPlaceSteps.Wait(id: 9EA258E1-BC19-49D2-AD9B-A6BEF8464ED9, end: false)]).isEmpty → false
+↳ a session started with the switch off waits for no place
+✘ Test withTheSwitchOffASessionAsksNothingAndWaitsForNothing() recorded an issue at SessionPlaceStepsTests.swift:214:9: Expectation failed: (steps.answered(.allowed) → [BackroomCore.SessionPlaceSteps.Step.locate]).isEmpty → false
+↳ no prompt is open, so an answer asks for nothing
+✘ Test withTheAppOffScreenASessionAsksNothingAndWaitsForNothing() recorded an issue at SessionPlaceStepsTests.swift:223:9: Expectation failed: (steps.find(end: true, for: second, at: now, access: .allowed, on: true, open: true) → []) == ([.locate] → [BackroomCore.SessionPlaceSteps.Step.locate])
+± removed [BackroomCore.SessionPlaceSteps.Step.locate]
+↳ the end place is not held back by a request the steps refused off screen
+✘ Test withTheSwitchOffASessionAsksNothingAndWaitsForNothing() failed after 0.002 seconds with 4 issues.
+✘ Test withTheAppOffScreenASessionAsksNothingAndWaitsForNothing() failed after 0.002 seconds with 4 issues.
+✘ Suite SessionPlaceStepsTests failed after 0.003 seconds with 8 issues.
+✘ Test run with 27 tests in 1 suite failed after 0.003 seconds with 8 issues.

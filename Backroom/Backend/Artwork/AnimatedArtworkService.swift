@@ -1,5 +1,4 @@
 import AVFoundation
-import CryptoKit
 import Foundation
 import MediaPlayer
 import OSLog
@@ -20,8 +19,17 @@ final class AnimatedArtworkService {
     }
     private struct AlbumLinkKey: StoreKey {
         let raw: String
+
+        init(storeID: String) {
+            raw = "id:\(storeID)"
+        }
+
+        init(album: String, artist: String) {
+            raw = "\(album) \(artist)"
+        }
+
         var fileName: String {
-            SHA256.hash(data: Data(raw.utf8)).hex
+            Hashing.sha256Hex(raw)
         }
     }
 
@@ -83,7 +91,14 @@ final class AnimatedArtworkService {
 
     private func showsAlbum(of track: MediaItem) -> Bool {
         artwork != nil
-            && artworkShown?.shows(album: Self.albumKey(for: track), address: track.artworkURL?.absoluteString, storeID: track.appleStoreID) == true
+            && artworkShown?.shows(album: Self.albumKey(for: track), address: track.artworkURL?.absoluteString, storeID: track.appleStoreID,
+                                   knownAlbumID: knownAppleAlbumID(for: track)) == true
+    }
+
+    private func knownAppleAlbumID(for track: MediaItem) -> String? {
+        if let storeID = track.appleStoreID { return appleAlbums.peek(AlbumLinkKey(storeID: storeID)).value }
+        guard let album = track.albumTitle, !album.isEmpty else { return nil }
+        return appleAlbums.peek(AlbumLinkKey(album: album, artist: track.artistName)).value
     }
 
     private func showing(_ target: MediaItem, albumID: String) {
@@ -194,8 +209,7 @@ final class AnimatedArtworkService {
     private static var enabled: Bool {
         PlaybackCoordinator.preferredAnimatedArtworkKey != nil
     }
-    private var noMotion: [String: Date] = [:]
-    private var notRefused: Set<String> = []
+    private var noMotion = AnimatedArtworkService.freshMisses()
     private let refusals = Store<String, Bool>(StorePolicy(
         name: "MotionRefusals",
         version: 1,
@@ -207,8 +221,8 @@ final class AnimatedArtworkService {
     private func recentlyMissed(_ keys: [String]) async -> Bool {
         let now = Date()
         for key in keys {
-            if let missedAt = noMotion[key], now.timeIntervalSince(missedAt) < ArtworkLimits.motionMissSeconds { return true }
-            if !notRefused.contains(key), case .notSaved = await refusals.restoring(key) { notRefused.insert(key) }
+            if !noMotion.mayTry(key, now: now) { return true }
+            await refusals.restore(key)
             if case .fresh = refusals.peek(key) { return true }
         }
         return false
@@ -217,10 +231,9 @@ final class AnimatedArtworkService {
     private func remember(_ keys: [String], refused: Bool) {
         for key in keys {
             if refused {
-                notRefused.remove(key)
                 refusals.put(true, for: key)
             } else {
-                noMotion[key] = Date()
+                noMotion.missed(key, now: Date())
             }
         }
     }
@@ -230,7 +243,8 @@ final class AnimatedArtworkService {
         return try? await Work.deadline(.seconds(ArtworkLimits.motionCallSeconds)) { @MainActor in
             let result = try await ModuleEngine.shared.callAny(
                 moduleID: moduleID, method: "getAnimatedArtwork", args: [albumID, "us", type])
-            return result.flatMap(Self.videoURL(in:))
+            let hosts = ModuleEngine.shared.handBackHosts(moduleID)
+            return result.flatMap(Self.videoURL(in:)).flatMap { ModuleHosts.handsBack($0, hosts: hosts) ? $0 : nil }
         }
     }
 
@@ -276,7 +290,7 @@ final class AnimatedArtworkService {
         FileDefaults.shared.set(owners, forKey: motionOwnersKey)
     }
 
-    func forget(moduleID: String, servedMotion: Bool) {
+    func forget(moduleID: String, servedMotion: Bool?) {
         let registry = ModuleRegistry.shared
         let others = registry.installed.contains { $0.moduleID != moduleID && $0.hasCapability("animatedArtwork") }
             || registry.failedToLoad.contains { $0.moduleID != moduleID }
@@ -284,7 +298,7 @@ final class AnimatedArtworkService {
                                             owners: FileDefaults.shared.dictionary(forKey: Self.motionOwnersKey) as? [String: String] ?? [:],
                                             albums: FileDefaults.shared.dictionary(forKey: Self.albumMotionKey) as? [String: String] ?? [:],
                                             othersServeMotion: others)
-        if servedMotion || left.changes { forgetMisses() }
+        if servedMotion != false || left.changes { forgetMisses() }
         guard left.changes else { return }
         FileDefaults.shared.set(left.owners, forKey: Self.motionOwnersKey)
         FileDefaults.shared.set(left.albums, forKey: Self.albumMotionKey)
@@ -297,8 +311,12 @@ final class AnimatedArtworkService {
         Work.later(.utility) { Self.removeMotionFiles(left) }
     }
 
+    nonisolated private static func freshMisses() -> CacheMisses {
+        CacheMisses(firstWait: ArtworkLimits.motionMissSeconds, longestWait: ArtworkLimits.motionMissSeconds)
+    }
+
     func forgetMisses() {
-        noMotion = [:]
+        noMotion = Self.freshMisses()
         refusals.invalidateAll()
     }
 
@@ -462,7 +480,7 @@ final class AnimatedArtworkService {
     }
 
     private func resolveAppleAlbumID(storeID: String) async -> String? {
-        let key = AlbumLinkKey(raw: "id:\(storeID)")
+        let key = AlbumLinkKey(storeID: storeID)
         return try? await appleAlbums.value(key) { _ in
             let results = try await ITunesProvider.results(.lookup, ["id": storeID, "country": "us"], what: "album link")
             guard let id = results.first?["collectionId"].map({ "\($0)" }) else { throw AlbumLinkMiss() }
@@ -470,9 +488,13 @@ final class AnimatedArtworkService {
         }
     }
 
+    func appleAlbumID(album: String, artist: String) async -> String? {
+        await resolveAppleAlbumID(album: album, artist: artist)
+    }
+
     private func resolveAppleAlbumID(album albumTitle: String, artist artistName: String) async -> String? {
-        let term = "\(albumTitle) \(artistName)"
-        let key = AlbumLinkKey(raw: term)
+        let key = AlbumLinkKey(album: albumTitle, artist: artistName)
+        let term = key.raw
         return try? await appleAlbums.value(key) { _ in
             let results = try await ITunesProvider.results(.search, ["term": term, "media": "music", "limit": "10", "country": "us"], what: "album link")
             guard !results.isEmpty else { throw AlbumLinkMiss() }
@@ -648,7 +670,7 @@ final class AnimatedArtworkService {
         var request = URLRequest(url: url)
         request.allowsConstrainedNetworkAccess = false
         request.allowsExpensiveNetworkAccess = !reads.wifiOnly
-        let outcome = await ArtworkDownload.outcome(for: request, limit: reads.limit(playlist: playlist), onlyTooBigRefused: true)
+        let outcome = await ArtworkDownload.outcome(for: request, limit: reads.limit(playlist: playlist), onlyTooBigRefused: true, within: nil)
         guard let data = outcome.data else { return outcome }
         guard reads.took(data.count) else { return .refused }
         guard !data.isEmpty else { return .failed }

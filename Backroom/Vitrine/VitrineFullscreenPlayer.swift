@@ -63,7 +63,7 @@ final class VitrineMotionLoader: ObservableObject {
         let pixels = SGMotionPixels()
         SGMotionAlbumCover(artist, album, SGMotionShape.tall, pixels) { [weak self] file in
             guard let self else { return }
-            Task { @MainActor in
+            Work.onMain {
                 guard key == self.taskKey else { return }
                 if let file {
                     self.videoURL = file
@@ -156,7 +156,7 @@ struct VitrineFullscreenPlayer: View {
             VStack {
                 HStack {
                     Button(action: { onClose?() }) {
-                        Image(systemName: "chevron.down")
+                        Image(icon: "chevron.down")
                             .font(.title2).foregroundStyle(.white)
                             .padding(12).background(.ultraThinMaterial, in: Circle())
                     }

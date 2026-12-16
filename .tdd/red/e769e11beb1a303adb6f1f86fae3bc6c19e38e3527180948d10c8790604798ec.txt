@@ -1,0 +1,7 @@
+test: scripts/tests/history-map.test.sh
+time: 2026-12-16T11:55:43Z
+tree: 72505f7c88ba06e8de807be78280f8333cb8dc80
+exit: 1
+failure:
+FAIL the map's floating panel is not touch-reactive glass (owner, Dec 16: glass in maps doesn't react to touch; the panel holds the range menu, the Speeding switch and the knob)
+FAIL the map's floating panel still has plain glass

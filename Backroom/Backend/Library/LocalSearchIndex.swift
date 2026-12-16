@@ -46,17 +46,7 @@ final class LocalSearchIndex: ObservableObject {
 }
 
 struct LibrarySearch: Sendable {
-    enum Hit: Identifiable, Sendable {
-        case album(LocalAlbum)
-        case song(MediaItem)
-
-        var id: String {
-            switch self {
-            case .album(let album): "album \(album.id)"
-            case .song(let song): "song \(song.id)"
-            }
-        }
-    }
+    typealias Hit = LibraryHit<LocalAlbum>
 
     private struct Song: Sendable {
         let item: MediaItem

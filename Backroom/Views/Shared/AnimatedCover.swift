@@ -18,11 +18,11 @@ extension View {
     /// `active` false fades the animated cover out (static shows through) and
     /// true fades it in: Now Playing passes whether it is open.
     /// `nowPlaying` marks the cover the Now Playing flight has to stay in sync with.
-    func animatedCover(album: String?, artist: String?, cornerRadius: CGFloat,
+    func animatedCover(album: String?, artist: String?, side: CGFloat, fit: PictureFit = .alone,
                        fetch: Bool = false, active: Bool = true, paused: Bool = false,
                        nowPlaying: Bool = false, storeID: String? = nil) -> some View {
         modifier(AnimatedCoverModifier(album: album, artist: artist,
-                                       cornerRadius: cornerRadius, fetch: fetch, active: active, paused: paused,
+                                       side: side, fit: fit, fetch: fetch, active: active, paused: paused,
                                        nowPlaying: nowPlaying, storeID: storeID))
     }
 }
@@ -30,7 +30,8 @@ extension View {
 private struct AnimatedCoverModifier: ViewModifier {
     let album: String?
     let artist: String?
-    let cornerRadius: CGFloat
+    let side: CGFloat
+    let fit: PictureFit
     let fetch: Bool
     let active: Bool
     /// Freeze on the current frame (Now Playing while it is being dragged).
@@ -41,9 +42,9 @@ private struct AnimatedCoverModifier: ViewModifier {
     @State private var url: URL?
     @State private var shown = false
 
-    init(album: String?, artist: String?, cornerRadius: CGFloat, fetch: Bool, active: Bool,
+    init(album: String?, artist: String?, side: CGFloat, fit: PictureFit, fetch: Bool, active: Bool,
          paused: Bool, nowPlaying: Bool, storeID: String?) {
-        self.album = album; self.artist = artist; self.cornerRadius = cornerRadius
+        self.album = album; self.artist = artist; self.side = side; self.fit = fit
         self.fetch = fetch; self.active = active; self.paused = paused
         self.nowPlaying = nowPlaying; self.storeID = storeID
         // Prominent covers (album page, Now Playing) start WITH a saved video,
@@ -51,7 +52,7 @@ private struct AnimatedCoverModifier: ViewModifier {
         // of landing static and fading the video in afterwards. Grid tiles
         // keep the async path (their player count is capped).
         if fetch, active, let album, let artist, !album.isEmpty, !artist.isEmpty,
-           let cached = AnimatedArtworkService.shared.cachedAlbumMotionVideo(albumTitle: album, artist: artist) {
+           let cached = Covers.albumMotionNow(albumTitle: album, artist: artist) {
             _url = State(initialValue: cached)
             _shown = State(initialValue: true)
         }
@@ -70,7 +71,7 @@ private struct AnimatedCoverModifier: ViewModifier {
                     // cheaper layer-backed player.
                     Group { if fetch { FrameVideoView(url: url, paused: paused, nowPlaying: nowPlaying) } else { LoopingVideoView(url: url) } }
                         .id(url) // fresh player per video (FrameVideoView's source is @StateObject)
-                        .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
+                        .picture(side, fit)
                         .opacity(shown ? 1 : 0)
                         .allowsHitTesting(false)
                 }
@@ -81,10 +82,9 @@ private struct AnimatedCoverModifier: ViewModifier {
                 guard let album, let artist, !album.isEmpty, !artist.isEmpty else {
                     url = nil; shown = false; return
                 }
-                let service = AnimatedArtworkService.shared
                 // Already showing this album's saved video (seeded at init):
                 // keep it — clearing it here was the static-then-fade pop.
-                if let url, url == service.cachedAlbumMotionVideo(albumTitle: album, artist: artist) {
+                if let url, url == Covers.albumMotionNow(albumTitle: album, artist: artist) {
                     if fetch { shown = activeNow }
                     return
                 }
@@ -95,8 +95,8 @@ private struct AnimatedCoverModifier: ViewModifier {
                 shown = false
                 if holdsSlot { AnimatedCoverPool.active -= 1; holdsSlot = false }
                 let found = fetch
-                    ? await service.albumMotionVideo(albumTitle: album, artist: artist, storeID: storeID)
-                    : service.cachedAlbumMotionVideo(albumTitle: album, artist: artist)
+                    ? await Covers.albumMotion(albumTitle: album, artist: artist, storeID: storeID)
+                    : Covers.albumMotionNow(albumTitle: album, artist: artist)
                 guard !Task.isCancelled, let found else { return }
                 if !fetch {
                     guard AnimatedCoverPool.active < AnimatedCoverPool.cap else { return }
@@ -192,16 +192,15 @@ struct LoopingVideoView: UIViewRepresentable {
 /// as they do to the static cover.
 final class FrameVideoSource: ObservableObject {
     /// Last decoded frame per video file, so a flight can show the cover without a player.
-    @MainActor static var latestFrames: [URL: CGImage] = [:]
-    /// Most recent last: the cache keeps 4 videos' frames. Dropping a frame when its
-    /// player went away (review PR #8) left a rebuilt cover blank until its first
-    /// decode, a one-frame blink on tap (owner); a small cap bounds memory instead.
-    @MainActor private static var frameOrder: [URL] = []
-    @MainActor static func storeFrame(_ frame: CGImage, for url: URL) {
-        latestFrames[url] = frame
-        frameOrder.removeAll { $0 == url }
-        frameOrder.append(url)
-        while frameOrder.count > 4 { latestFrames[frameOrder.removeFirst()] = nil }
+    private static let lastFrames = Shelf<URL, CGImage>("CoverLastFrames", limit: 4)
+    static func lastFrame(_ url: URL) -> CGImage? {
+        lastFrames.peek(url)
+    }
+    /// Dropping a frame when its player went away (review PR #8) left a rebuilt cover
+    /// blank until its first decode, a one-frame blink on tap (owner); a small cap
+    /// bounds memory instead.
+    static func storeFrame(_ frame: CGImage, for url: URL) {
+        lastFrames.put(frame, for: url)
     }
     /// Now Playing's source: the flight draws its frames from this running player.
     @MainActor static weak var nowPlaying: FrameVideoSource?
@@ -291,7 +290,7 @@ final class FrameVideoSource: ObservableObject {
             last = image ?? last
             if let frame = image {
                 let key = url
-                Task { @MainActor in Self.storeFrame(frame, for: key) }
+                Work.onMain { Self.storeFrame(frame, for: key) }
             }
         }
         return last
@@ -311,9 +310,9 @@ struct FrameVideoView: View {
     }
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30)) { _ in
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: paused)) { _ in
             // A rebuilt view shows the last frame decoded for this file until its own first frame.
-            if let image = source.frame() ?? FrameVideoSource.latestFrames[source.url] {
+            if let image = source.frame() ?? FrameVideoSource.lastFrame(source.url) {
                 Image(decorative: image, scale: 1).resizable().scaledToFill()
             } else {
                 Color.clear

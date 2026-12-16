@@ -1,0 +1,15 @@
+test: scripts/tests/tip-anchor-one-path.test.sh
+time: 2026-12-11T01:47:42Z
+head: 71f175f581010673736f39c1c4acf46fc84d0996
+exit: 1
+failure:
+Tips point at things only through .anchoredTip (Views/Onboarding/Tips.swift): it shows a tip only while its target is fully on screen and its action works there.
+Backroom/Views/Album/AlbumDetailView.swift	.popoverTip(quality != nil ? QualityTip() : nil, arrowEdge: .top)
+Backroom/Views/Album/AlbumSongRow.swift	.popoverTip(TrackSwipeTip(), arrowEdge: .top)
+Backroom/Views/Library/LibraryListsView.swift	.popoverTip(album.id == firstAlbumID ? LongPressTip() : nil, arrowEdge: .top)
+Backroom/Views/Lyrics/LyricsPane.swift	.popoverTip(index == firstMeaning ? LyricMeaningTip() : nil, arrowEdge: .top)
+Backroom/Views/Lyrics/LyricsPane.swift	.popoverTip(lyricTips.currentTip as? LyricsAttachTip, arrowEdge: .top)
+Backroom/Views/Lyrics/LyricsPane.swift	.popoverTip(lyricTips.currentTip as? LyricsOffsetTip, arrowEdge: .top)
+Backroom/Views/Lyrics/LyricsPane.swift	.popoverTip(lyricTips.currentTip as? LyricsReloadTip, arrowEdge: .top)
+Backroom/Views/Lyrics/LyricsPane.swift	.popoverTip(lyricTips.currentTip as? LyricsStarTip, arrowEdge: .top)
+Backroom/Views/Shared/SwipePager.swift	.popoverTip(tip, arrowEdge: .top)

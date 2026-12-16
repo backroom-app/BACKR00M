@@ -1,0 +1,7 @@
+test: scripts/tests/np-fits-screen.test.sh
+time: 2026-12-11T01:29:01Z
+head: 202e61f7263b46241e6ae6eccde5eb9915e12e68
+exit: 1
+failure:
+FAIL: Now Playing's column must keep the screen's height (.frame(minHeight: 0, maxHeight: .infinity, alignment: .top) in NowPlayingView.body). A column taller than the screen otherwise grows the frame, the screen centers it, the backdrop ends above the bottom edge (black line) and open comments slide off the top.
+FAIL: NowPlayingView.body still sizes its column with .frame(maxHeight: .infinity, alignment: .top), which grows past the screen.

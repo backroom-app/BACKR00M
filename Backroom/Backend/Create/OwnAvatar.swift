@@ -4,14 +4,6 @@ import UIKit
 enum AvatarPhoto {
     static let side = 512
     static let largestBytes = 1_000_000
-
-    static func jpeg(from data: Data?) -> Data? {
-        guard let data, let image = ImageStore.decode(data, maxPixel: side) else { return nil }
-        for quality in [0.85, 0.7, 0.5] as [CGFloat] {
-            if let scaled = image.jpegData(compressionQuality: quality), scaled.count <= largestBytes { return scaled }
-        }
-        return nil
-    }
 }
 
 @MainActor
@@ -38,7 +30,7 @@ final class OwnAvatar: ObservableObject {
         busy = true
         failed = false
         defer { busy = false }
-        let jpeg = await Work.background(.userInitiated) { AvatarPhoto.jpeg(from: picked) }
+        let jpeg = await Work.background(.userInitiated) { Covers.jpeg(picked, side: AvatarPhoto.side, maxBytes: AvatarPhoto.largestBytes) }
         guard let jpeg else {
             failed = true
             return

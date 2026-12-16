@@ -4,9 +4,9 @@ import UIKit
 @MainActor
 enum AlbumLightLayout {
     static let space = "albumPage"
-    static let ruleLeading: CGFloat = 51
-    static let ruleTrailing: CGFloat = 20.33
-    static let rowPitch: CGFloat = 52
+    static let ruleLeading: CGFloat = Design.Album.ruleLeading
+    static let ruleTrailing: CGFloat = Design.Album.ruleTrailing
+    static let rowPitch: CGFloat = Design.Album.rowPitch
 
     private static let topKey = "albumLightTop"
     private static let gapKey = "albumLightGap"
@@ -86,13 +86,13 @@ final class AlbumLightMatch {
     }
 }
 
-struct AlbumRowRule: UIViewRepresentable {
+struct AlbumRowRule: TouchlessRepresentable {
     static let color = Color.white.opacity(0.2)
 
     func makeUIView(context: Context) -> RuleView { RuleView() }
     func updateUIView(_ view: RuleView, context: Context) {}
 
-    final class RuleView: UIView {
+    final class RuleView: TouchlessView {
         private let line = UIView()
 
         override var frame: CGRect {
@@ -105,7 +105,6 @@ struct AlbumRowRule: UIViewRepresentable {
 
         override init(frame: CGRect) {
             super.init(frame: frame)
-            isUserInteractionEnabled = false
             line.backgroundColor = UIColor(AlbumRowRule.color)
             addSubview(line)
         }
@@ -136,25 +135,24 @@ struct AlbumRowRule: UIViewRepresentable {
     }
 }
 
-struct TransitionEndProbe: UIViewRepresentable {
+struct TransitionEndProbe: TouchlessRepresentable {
     let onEnd: () -> Void
     func makeUIView(context: Context) -> ProbeView { ProbeView(onEnd: onEnd) }
     func updateUIView(_ uiView: ProbeView, context: Context) {}
 
-    final class ProbeView: UIView {
+    final class ProbeView: TouchlessView {
         let onEnd: () -> Void
         private var fired = false
         init(onEnd: @escaping () -> Void) {
             self.onEnd = onEnd
             super.init(frame: .zero)
-            isUserInteractionEnabled = false
         }
         required init?(coder: NSCoder) { fatalError() }
 
         override func didMoveToWindow() {
             super.didMoveToWindow()
             guard window != nil, !fired else { return }
-            DispatchQueue.main.async { [weak self] in
+            Work.onMain { [weak self] in
                 guard let self, !self.fired, self.window != nil else { return }
                 var responder: UIResponder? = self
                 while let r = responder, !(r is UIViewController) { responder = r.next }

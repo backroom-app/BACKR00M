@@ -112,12 +112,12 @@ final class MediaLibrary: ObservableObject {
     }
 
     nonisolated static func recentIndices(_ albums: [LocalAlbum]) -> [Int] {
-        let newest = albums.map { $0.tracks.compactMap(\.dateAdded).max() ?? .distantPast }
-        return albums.indices.sorted { newest[$0] > newest[$1] }
+        LibraryLists.newestFirst(albums) { $0.tracks }
     }
 
     private(set) var isFullyLoaded = false
     private var fullLoad: Task<Void, Never>?
+    private var firstScan = FirstScan()
 
     func ready() async {
         await fullLoad?.value
@@ -140,7 +140,7 @@ final class MediaLibrary: ObservableObject {
             if oldValue != isScanning { LibraryState.shared.apply(.albumIndexChanged) }
         }
     }
-    @Published private(set) var lastImportError: String?
+    @Published var lastImportError: Notice?
 
     private init() {
         #if DEBUG
@@ -199,7 +199,7 @@ final class MediaLibrary: ObservableObject {
         let callers = callers(Thread.callStackSymbols, skip: 1, take: 4)
         TouchLog.log("library reload asked by \(callers.joined(separator: " < "))")
         #endif
-        Task { @MainActor in shared.scheduleRepublish() }
+        Work.onMain { shared.scheduleRepublish() }
     }
 
     private func loadInBackground() async {
@@ -210,6 +210,8 @@ final class MediaLibrary: ObservableObject {
         isFullyLoaded = true
         albums = loaded
         publishedFingerprint = prints
+        LibraryState.shared.apply(.albumIndexChanged, reported: false)
+        if firstScan.loaded(scannedOnce: hasScannedOnce) { Task { await self.refresh() } }
         #if DEBUG
         TouchLog.log("library launch load \(Self.ms(since: started)) albums=\(loaded.count) off-main")
         #endif
@@ -276,14 +278,13 @@ final class MediaLibrary: ObservableObject {
         }
     }
 
-    private var publishGeneration = 0
+    private var publishes = Newest()
     private func publishFromDatabase() async {
-        publishGeneration += 1
-        let mine = publishGeneration
+        let mine = publishes.next()
         let (cached, prints) = await Self.cachedSnapshot()
-        guard mine == publishGeneration, prints != publishedFingerprint else { return }
+        guard publishes.holds(mine), prints != publishedFingerprint else { return }
         let next = await Work.background(.userInitiated) { Self.group(intoAlbums: cached) }
-        guard mine == publishGeneration else { return }
+        guard publishes.holds(mine) else { return }
         publishedFingerprint = prints
         albums = next
     }
@@ -339,7 +340,7 @@ final class MediaLibrary: ObservableObject {
             }
             growing.list = list
             if let grouped {
-                self.publishGeneration += 1
+                self.publishes.next()
                 self.publishedFingerprint = []
                 self.albums = grouped
             }
@@ -377,8 +378,8 @@ final class MediaLibrary: ObservableObject {
                                                            _ viewDiscs: [String: Int]) -> [LocalAlbum] {
         guard !viewDiscs.isEmpty else { return albums }
         return albums.map { album in
-            let disc = album.tracks.lazy.compactMap(ArtworkStore.albumKey(for:)).compactMap { viewDiscs[$0] }.first
-                ?? viewDiscs[ArtworkStore.albumKey(title: album.title)] ?? 1
+            let disc = album.tracks.lazy.compactMap(Covers.albumKey(for:)).compactMap { viewDiscs[$0] }.first
+                ?? viewDiscs[Covers.albumKey(title: album.title)] ?? 1
             guard disc > 1 else { return album }
             guard let art = album.tracks
                 .first(where: { ($0.discNumber ?? 1) == disc && $0.artworkURL != nil })?.artworkURL
@@ -389,7 +390,7 @@ final class MediaLibrary: ObservableObject {
 
     nonisolated static func fingerprint(of tracks: [MediaItem]) -> Set<String> {
         var keys = Set(tracks.map { "\($0.hashValue)\0\(Self.groupingKey(for: $0))" })
-        keys.insert("viewDiscs\0\(ArtworkStore.albumViewDiscs().sorted { $0.key < $1.key })")
+        keys.insert("viewDiscs\0\(Covers.albumViewDiscs().sorted { $0.key < $1.key })")
         return keys
     }
 
@@ -436,13 +437,13 @@ final class MediaLibrary: ObservableObject {
 
     nonisolated static func groupingKey(for item: MediaItem, override: DatabaseStore.TagOverride?) -> String {
         if let ov = override, ov.albumTitle?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false {
-            return ArtworkStore.albumKey(for: DatabaseStore.applyingFields(ov, to: item)) ?? ""
+            return Covers.albumKey(for: DatabaseStore.applyingFields(ov, to: item)) ?? ""
         }
         if let folder = folderAlbumName(for: item),
            let folderArtist = folderAlbumArtist(for: item) {
             return (folderArtist + "\0" + folder).lowercased()
         }
-        return ArtworkStore.albumKey(for: item)
+        return Covers.albumKey(for: item)
             ?? folderAlbumName(for: item)?.lowercased() ?? ""
     }
 
@@ -551,11 +552,11 @@ final class MediaLibrary: ObservableObject {
     }
 
     nonisolated static func group(intoAlbums tracks: [MediaItem],
-                                  viewDiscs: [String: Int] = ArtworkStore.albumViewDiscs()) -> [LocalAlbum] {
+                                  viewDiscs: [String: Int] = Covers.albumViewDiscs()) -> [LocalAlbum] {
         var seen = Set<String>()
         let deduped = tracks.sorted { $0.id < $1.id }.filter { seen.insert(LibraryScanner.identityKey($0)).inserted }
 
-        let downloadIndex = OfflineDownloadManager.loadRemap()
+        let downloadIndex = AlbumDownloads.ownFiles()
         var liveDownloadFiles: [String: Bool] = [:]
         let unshadowed = deduped.filter { item in
             guard item.source.isStream,
@@ -621,7 +622,7 @@ final class MediaLibrary: ObservableObject {
         var titleKeys: [String: String] = [:]
         func titleKey(_ item: MediaItem) -> String {
             if let known = titleKeys[item.title] { return known }
-            let key = OfflineDownloadManager.sanitizedDownloadTitle(item.title).tagFolded
+            let key = DownloadNames.sanitizedDownloadTitle(item.title).tagFolded
             titleKeys[item.title] = key
             return key
         }
@@ -661,10 +662,7 @@ final class MediaLibrary: ObservableObject {
 }
 
 extension MediaLibrary {
-    struct DuplicateCopy: Sendable, Equatable {
-        let sourceID: String
-        let albumTitle: String
-    }
+    typealias DuplicateCopy = VersionDuplicates.Copy
 
     private nonisolated static func duplicateKey(of track: MediaItem) -> String? {
         let title = track.title.tagFolded
@@ -696,8 +694,7 @@ extension MediaLibrary {
     }
 
     func duplicateCopies(of tracks: [MediaItem]) -> [String: [DuplicateCopy]] {
-        guard !isScanning, hasScannedOnce else { return [:] }
-        return albumIndex.copies(of: tracks) { SameRecording.known($0, $1) == true }
+        LibraryState.shared.copies(of: tracks)
     }
 
     func checkDuplicateSounds(of tracks: [MediaItem]) async -> Bool {
@@ -713,8 +710,8 @@ extension MediaLibrary {
         return found
     }
 
-    func duplicateRecordings() -> [[String]] {
-        guard !isScanning, hasScannedOnce else { return [] }
+    func duplicateRecordings() -> SameRecordings? {
+        guard !isScanning, hasScannedOnce else { return nil }
         return albumIndex.recordings { SameRecording.known($0, $1) == true }
     }
 
@@ -728,7 +725,7 @@ extension MediaLibrary {
     }
 
     nonisolated static func duplicateCandidates(in albums: [LocalAlbum]) -> DuplicateCandidates {
-        let videos = OfflineDownloadManager.downloadedMusicVideoIDs()
+        let videos = AlbumDownloads.downloadedVideoIDs()
         var entries: [VersionDuplicates.Entry] = []
         for album in albums {
             for track in album.tracks where DownloadedVideos.countsAsDuplicate(isVideo: track.isMusicVideo || videos.contains(track.id)) {
@@ -753,18 +750,6 @@ extension MediaLibrary {
 }
 
 extension MediaLibrary {
-    func loadedAlbum(_ album: LocalAlbum) async -> LocalAlbum {
-        await ready()
-        return albums.first { $0.id == album.id } ?? album
-    }
-
-    func album(containing track: MediaItem) -> LocalAlbum? {
-        if let own = albums.first(where: { $0.tracks.contains { $0.id == track.id } }) { return own }
-        let key = Self.groupingKey(for: track)
-        guard !key.isEmpty else { return nil }
-        return albums.first { $0.id == LocalAlbum.id(forKey: key) }
-    }
-
     func artistName(for track: MediaItem) -> String? {
         let wanted = [track.libraryArtist, ArtistCredits.primary(track.artistName)]
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }

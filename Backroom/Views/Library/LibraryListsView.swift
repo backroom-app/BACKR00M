@@ -2,73 +2,7 @@ import SwiftUI
 import TipKit
 
 enum MediaGrid {
-    static let gap: CGFloat = 12
-}
-
-@MainActor
-final class LibraryListsMemo {
-    static let shared = LibraryListsMemo()
-
-    struct ArtistRow: Identifiable {
-        let name: String
-        let count: Int
-        var id: String { name }
-    }
-
-    private let allIDs = VersionedMemo<[String]>()
-    private let songLists = VersionedMemo<[String]>()
-    private let artistRows = VersionedMemo<[ArtistRow]>()
-    private let foldedRecent = VersionedMemo<[LocalAlbum]>()
-    private let artistLookups = VersionedMemo<LibraryArtistLookup>()
-    private let artistIndexes = VersionedMemo<ArtistSongIndex>()
-    private let recentQueue = VersionedMemo<[MediaItem]>()
-
-    private init() {}
-
-    func recentAlbums(_ state: LibraryState) -> [LocalAlbum] {
-        foldedRecent.value(version: state.contentVersion) {
-            AlbumVersions.folded(MediaLibrary.shared.recentAlbums)
-        }
-    }
-
-    func recentSongs(_ state: LibraryState) -> [MediaItem] {
-        recentQueue.value(version: state.contentVersion) {
-            recentAlbums(state).flatMap { AlbumPresentation.canonicalOrder($0.tracks) }
-        }
-    }
-
-    func libraryTracks(_ state: LibraryState) -> [MediaItem] {
-        allIDs.value(version: state.contentVersion) {
-            state.albumIDs.flatMap { id in state.album(id)?.tracks.map(\.id) ?? [] }
-        }
-        .compactMap { state.song($0) }
-    }
-
-    func songIDs(_ state: LibraryState, sort: String,
-                 build: ([MediaItem]) -> [MediaItem]) -> [String] {
-        songLists.value(version: state.contentVersion, key: sort) {
-            build(libraryTracks(state)).map(\.id)
-        }
-    }
-
-    func artistLookup(_ state: LibraryState) -> LibraryArtistLookup {
-        artistLookups.value(version: state.contentVersion) { LibraryArtistLookup.make(state) }
-    }
-
-    func artistIndex(_ state: LibraryState) -> ArtistSongIndex {
-        artistIndexes.value(version: state.contentVersion) { artistLookup(state).matchIndex() }
-    }
-
-    func artists(_ state: LibraryState) -> [ArtistRow] {
-        artistRows.value(version: state.contentVersion) {
-            artistLookup(state).named
-                .map { ArtistRow(name: $0.key, count: $0.value.count) }
-                .sorted {
-                    if $0.count != $1.count { return $0.count > $1.count }
-                    return $0.name.localizedStandardCompare($1.name) == .orderedAscending
-                }
-        }
-    }
+    static let gap: CGFloat = Design.Space.l
 }
 
 // The three Library nav lists (Artists / Albums / Songs) — pushed from
@@ -85,74 +19,18 @@ final class LibraryListsMemo {
 struct LibrarySongsView: View {
     private let state = LibraryState.shared
     private var player: PlaybackCoordinator { MusicBackend.shared.player }
-    @State private var pendingAdd: PendingPlaylistAdd?
-
-    private enum Sort: String, CaseIterable, Identifiable {
-        case recent, title, artist, album
-        var id: String { rawValue }
-        var label: String {
-            switch self {
-            case .recent: return "Recently Added"
-            case .title: return "Title"
-            case .artist: return "Artist"
-            case .album: return "Album"
-            }
-        }
-    }
 
     /// Sort is a plain UserDefaults string (no @AppStorage: the binding below
     /// wants a non-optional enum and @AppStorage's string bridging would
     /// store the enum raw value anyway — same key, same effect).
-    @State private var sortRaw = FileDefaults.shared.string(forKey: "AMRLibrarySongsSort") ?? Sort.recent.rawValue
+    @State private var sortRaw = FileDefaults.shared.string(forKey: "AMRLibrarySongsSort") ?? LibrarySongSort.recent.rawValue
 
-    private var sort: Sort {
-        Sort(rawValue: sortRaw) ?? .recent
+    private var sort: LibrarySongSort {
+        LibrarySongSort(raw: sortRaw)
     }
 
     private var items: [MediaItem] {
-        LibraryListsMemo.shared.songIDs(state, sort: sortRaw) { all in
-            ordered(all)
-        }
-        .compactMap { state.song($0) }
-    }
-
-    private func ordered(_ all: [MediaItem]) -> [MediaItem] {
-        switch sort {
-        case .recent:
-            return all.sorted {
-                let l = $0.dateAdded ?? .distantPast
-                let r = $1.dateAdded ?? .distantPast
-                if l != r { return l > r }
-                return $0.title.localizedStandardCompare($1.title) == .orderedAscending
-            }
-        case .title:
-            return all.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
-        case .artist:
-            let place = albumPlace()
-            return all.sorted {
-                let artist = $0.artistName.localizedStandardCompare($1.artistName)
-                if artist != .orderedSame { return artist == .orderedAscending }
-                return Self.albumOrder($0, $1, place)
-            }
-        case .album:
-            let place = albumPlace()
-            return all.sorted { Self.albumOrder($0, $1, place) }
-        }
-    }
-
-    private func albumPlace() -> [String: Int] {
-        var place: [String: Int] = [:]
-        for (index, id) in state.albumIDs.enumerated() {
-            for track in state.album(id)?.tracks ?? [] where place[track.id] == nil { place[track.id] = index }
-        }
-        return place
-    }
-
-    private static func albumOrder(_ a: MediaItem, _ b: MediaItem, _ place: [String: Int]) -> Bool {
-        let title = (a.albumTitle ?? "").localizedStandardCompare(b.albumTitle ?? "")
-        if title != .orderedSame { return title == .orderedAscending }
-        return (place[a.id] ?? 0, a.discNumber ?? 1, a.trackNumber ?? 9999)
-            < (place[b.id] ?? 0, b.discNumber ?? 1, b.trackNumber ?? 9999)
+        state.songs(sortedBy: sort)
     }
 
     var body: some View {
@@ -165,17 +43,10 @@ struct LibrarySongsView: View {
                 List {
                     ForEach(items) { song in
                         Button { play(song) } label: {
-                            LibrarySongRow(song: song)
+                            LibrarySongRow(song: song, shown: state.shown(song))
                         }
                         .buttonStyle(.plain)
-                        .contextMenu {
-                            Button { pendingAdd = PendingPlaylistAdd(items: [song]) } label: {
-                                Label("Add to Playlist…", icon: "text.badge.plus")
-                            }
-                            Button { ShareKit.song(song) } label: {
-                                Label("Share…", icon: "square.and.arrow.up")
-                            }
-                        }
+                        .songMenu(song)
                         .listRowSides()
                         .listRowBackground(Color.clear)
                     }
@@ -189,7 +60,7 @@ struct LibrarySongsView: View {
                     ToolbarItem(placement: .topBarTrailing) {
                         TopBarMenu(systemName: "arrow.up.arrow.down", label: "Sort") {
                             Picker("Sort By", selection: $sortRaw) {
-                                ForEach(Sort.allCases) { option in
+                                ForEach(LibrarySongSort.allCases) { option in
                                     Text(option.label).tag(option.rawValue)
                                 }
                             }
@@ -205,7 +76,6 @@ struct LibrarySongsView: View {
         .navigationTitle("Songs")
         .navigationBarTitleDisplayMode(.inline)
         .hidesToolbarBackground()
-        .sheet(item: $pendingAdd) { add in AddToPlaylistSheet(items: add.items) }
         .preferredColorScheme(.dark)
     }
 
@@ -213,7 +83,7 @@ struct LibrarySongsView: View {
         // The queue is the SORTED list, so next/previous follow the sort the
         // user is looking at.
         let queue = items
-        Task { try? await player.play(song, queue: queue) }
+        StartPlayback.song(song, in: queue)
     }
 }
 
@@ -222,12 +92,8 @@ struct LibrarySongsView: View {
 struct LibraryArtistsView: View {
     private let state = LibraryState.shared
 
-    private var rows: [LibraryListsMemo.ArtistRow] {
-        LibraryListsMemo.shared.artists(state)
-    }
-
     var body: some View {
-        let rows = self.rows
+        let rows = state.artists()
         return Group {
             if rows.isEmpty {
                 ContentUnavailableView("No Artists", icon: "music.mic",
@@ -235,15 +101,15 @@ struct LibraryArtistsView: View {
             } else {
                 List {
                     ForEach(rows) { row in
-                        NavigationLink {
-                            LocalArtistCatalogView(artistName: row.name)
+                        PageLink {
+                            ArtistPageView(name: row.name)
                         } label: {
-                            HStack(spacing: Padding.artToText) {
-                                ArtistPhotoView(name: row.name, size: Padding.rowArt)
+                            HStack(spacing: Design.Space.l) {
+                                ArtistPhotoView(name: row.name, size: Design.List.rowArt)
                                 Text(row.name).foregroundStyle(.white).lineLimit(1)
                                 Spacer(minLength: 8)
                                 Text("\(row.count)")
-                                    .font(.system(size: 13))
+                                    .font(.system(size: Design.TextSize.footnote))
                                     .foregroundStyle(.secondary)
                             }
                             .contentShape(Rectangle())
@@ -276,19 +142,12 @@ struct LibraryAlbumsView: View {
     @State private var editing = false
     @State private var pendingMerge: PendingAlbumMerge?
     @ObservedObject private var coverColors = CoverColors.shared
-    @ObservedObject private var historyLanding = PlayHistoryStore.shared.landing
     private var albumSort: Binding<AlbumSortChoice> {
         Binding(get: { AlbumSortChoice(raw: albumSortRaw) }, set: { albumSortRaw = $0.raw })
     }
-    private var foldedAlbums: [LocalAlbum] {
-        LibraryListsMemo.shared.recentAlbums(state)
-    }
     private var shownAlbums: [LocalAlbum] {
-        let choice = albumSort.wrappedValue
-        let saved = choice.sort == .custom ? AlbumOrder.decode(albumOrderRaw) : []
-        return AlbumOrder.arrange(foldedAlbums, choice: choice, saved: saved)
+        state.albums(sortedBy: albumSort.wrappedValue, customOrder: AlbumOrder.decode(albumOrderRaw))
     }
-    @ObservedObject private var mod = ModSettings.shared
     @State private var zoomGrid = AlbumZoomGrid()
     @Environment(\.verticalSizeClass) private var vSize
     /// REAL grid content width (see LibraryView): the screen is not the grid —
@@ -296,7 +155,6 @@ struct LibraryAlbumsView: View {
     /// overflowed its flexible column (the overlapping albums).
     @State private var gridWidth: CGFloat = 0
     @State private var removeSaved: LocalAlbum?
-    @State private var pendingAdd: PendingPlaylistAdd?
 
     /// Landscape (compact height) doubles the portrait column setting
     /// (cap 6) — the wide screen fits twice the tiles at the same size.
@@ -309,7 +167,7 @@ struct LibraryAlbumsView: View {
 
     /// Albums grid density from Settings (2, 3 or 4 columns) — the same
     /// setting Library's Recently Added grid reads. Was hardcoded 2.
-    private var gridColumnCount: Int { [2, 3, 4].contains(mod.libraryGridColumns) ? mod.libraryGridColumns : 2 }
+    private var gridColumnCount: Int { 3 }
     private var gridColumns: [GridItem] {
         Array(
             repeating: GridItem(.flexible(), spacing: MediaGrid.gap, alignment: .leading),
@@ -335,8 +193,8 @@ struct LibraryAlbumsView: View {
                                 onMerge: { dragged, into in pendingMerge = PendingAlbumMerge(dragged: dragged, into: into) }) { album in
                         LibraryAlbumCell(album: album, width: cellWidth, showLabels: cellWidth >= 70)
                     }
-                    .padding(.horizontal, 20)
-                    .padding(.top, 12)
+                    .padding(.horizontal, Design.Page.side)
+                    .padding(.top, Design.Space.l)
                 }
             } else {
                 let firstAlbumID = sortedAlbums.first?.id
@@ -349,13 +207,10 @@ struct LibraryAlbumsView: View {
                         // platter rounds it like a photo). The lift silhouette
                         // is squared so the art's top corners read square.
                         .contentShape(.contextMenuPreview, Rectangle())
-                        .popoverTip(album.id == firstAlbumID ? LongPressTip() : nil, arrowEdge: .top)
+                        .anchoredTip(album.id == firstAlbumID ? LongPressTip() : nil)
                         .contextMenu {
                             LocalAlbumMenu(album: album,
-                                           onAddToPlaylist: { items in
-                                               // Defer: the menu's own dismissal cancels a same-tick sheet.
-                                               DispatchQueue.main.async { pendingAdd = PendingPlaylistAdd(items: items) }
-                                           },
+                                           onAddToPlaylist: { AddToPlaylist.present($0) },
                                            onDelete: { removeSaved = $0 })
                             // The tip retires when the menu opens. (A simultaneous long-press
                             // on the tile did it before and swallowed taps, owner.)
@@ -366,15 +221,14 @@ struct LibraryAlbumsView: View {
                     }
                     .albumZoomProbe(zoomGrid)
                     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { gridWidth = $0 }
-                    .padding(.horizontal, 20)
-                    .padding(.top, 12)
+                    .padding(.horizontal, Design.Page.side)
+                    .padding(.top, Design.Space.l)
                 }
             }
         }
         .background(Color.black)
         .albumDeleteAlerts($removeSaved)
         .albumMergeAlert($pendingMerge)
-        .sheet(item: $pendingAdd) { AddToPlaylistSheet(items: $0.items) }
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 LibraryAlbumsTools(choice: albumSort, editing: $editing, onBeginEditing: {
@@ -383,7 +237,6 @@ struct LibraryAlbumsView: View {
                 })
             }
         }
-        .task(id: state.contentVersion) { coverColors.warm(foldedAlbums.map(\.artworkURL)) }
         .navigationTitle("Albums")
         .navigationBarTitleDisplayMode(.inline)
         .hidesToolbarBackground()
@@ -405,18 +258,16 @@ struct LibraryAlbumCell: View {
         // Labels shrink with the tile but not without limit: a 3-column tile
         // keeps ~9.8pt names instead of the raw ratio's 8.4pt.
         let labelScale = max(0.75, width / 169.0)
-        // The reference app's traced corner is +1pt rounder than the proportional ratio
-        // at 169pt (measured 19px vs our 16px on the top-left arc).
-        let corner = width * 0.04 + 1
         VStack(alignment: .leading, spacing: tight ? 4 : 0) {
-            ArtworkView(url: album.artworkURL, size: width, cornerRadius: corner)
-                .animatedCover(album: album.title, artist: album.artistName, cornerRadius: corner)
+            ArtworkView(url: album.artworkURL, size: width)
+                .animatedCover(album: album.title, artist: album.artistName, side: width)
+                .albumCoverBeforeOpen(album)
                 .albumZoomSource(album, in: zoom, side: width)
             if showLabels {
                 // Library is where download lives (not the album screen);
                 // the icon's three states live in AlbumDownloadIcon.
                 LibraryAlbumLabels(album: album, labelScale: labelScale)
-                    .padding(.top, tight ? 0 : 7)
+                    .padding(.top, tight ? 0 : Design.Library.albumCellLabelTop)
             }
         }
         .frame(width: width, alignment: .leading)
@@ -430,14 +281,13 @@ struct LibraryAlbumCell: View {
 struct LibraryAlbumLabels: View {
     let album: LocalAlbum
     let labelScale: CGFloat
-    @ObservedObject private var downloader = OfflineDownloadManager.shared
 
     var body: some View {
                 HStack(alignment: .top, spacing: 0) {
                     VStack(alignment: .leading, spacing: 0) {
                         TileLabel(text: album.title, font: .footnote.weight(.medium).scaled(by: labelScale), color: .white)
                         TileLabel(text: album.artistName, font: .footnote.scaled(by: labelScale), color: Palette.gridSubtitle)
-                            .padding(.top, 2)
+                            .padding(.top, Design.Space.xxs)
                     }
                     AlbumDownloadIcon(tracks: album.tracks, label: album.title)
                 }

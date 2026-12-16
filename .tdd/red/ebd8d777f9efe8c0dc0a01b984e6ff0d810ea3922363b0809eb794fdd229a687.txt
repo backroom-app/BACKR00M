@@ -1,0 +1,9 @@
+test: scripts/tests/social-profile-zoom.test.sh
+time: 2026-12-14T18:35:29Z
+tree: 7ec7da9d04d8ef3468d9f0d14bfbf60bb5527b69
+exit: 1
+failure:
+FAIL a profile opens from its picture with the album page's own zoom (AlbumZoomGrid: albumZoomAnchor on the picture, open(id:title:page:)), no second transition (owner, Dec 14)
+FAIL the Social top-bar picture opens your profile with the album zoom from that picture
+FAIL the Library's own zoom grid (the one album tiles use) is handed to Social as socialZoom
+FAIL a Social page opened by the zoom pushes its next page like an album page does (albumPageDestination)

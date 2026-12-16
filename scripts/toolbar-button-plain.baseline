@@ -1,0 +1,6 @@
+Backroom/Views/NowPlaying/TrackInfoPopoverView.swift	.foregroundStyle(.white)
+Backroom/Views/NowPlaying/TrackInfoPopoverView.swift	.foregroundStyle(.white)
+Backroom/Views/Settings/BackendSettingsView.swift	.foregroundStyle(.white)
+Backroom/Views/Settings/ModulesView.swift	.font(.headline)
+Backroom/Views/Settings/ModulesView.swift	.font(.subheadline)
+Backroom/Views/Settings/ModulesView.swift	.foregroundStyle(.secondary)

@@ -8,7 +8,21 @@ final class SessionRecorder {
     private var tracker: SessionTracker?
     private var waiting: [PlayerSnapshotAt] = []
     private var registeredQueue: [String] = []
-    private var originFor: (ids: [String], origin: SessionOrigin?)?
+    private let origins = Store<OriginKey, SessionOrigin?>(StorePolicy(
+        name: "SessionOrigins",
+        version: 1,
+        memoryLimit: 1,
+        isFresh: { _, _ in true },
+        persistence: .memory
+    ))
+    private var wasPlaying = false
+    private var lastClosed: ListeningSession?
+
+    private struct OriginKey: StoreKey {
+        let ids: [String]
+
+        var fileName: String { Hashing.sha256Hex(ids.joined(separator: "\n")) }
+    }
 
     private struct PlayerSnapshotAt {
         let snapshot: PlayerSnapshot
@@ -41,6 +55,7 @@ final class SessionRecorder {
                                       isPlaying: player.isPlaying,
                                       origin: origin(of: player.isShuffled ? player.unshuffledOrder : items))
         enqueue(PlayerSnapshotAt(snapshot: snapshot, at: Date(), items: items + player.unshuffledOrder, replaced: false))
+        TrailRecorder.shared.heard(playing: player.isPlaying)
     }
 
     func queueReplaced() {
@@ -59,17 +74,44 @@ final class SessionRecorder {
 
     private func handle(_ step: PlayerSnapshotAt) {
         guard var tracker else { return }
+        let before = tracker.active?.id
+        var ask: (end: Bool, id: UUID)?
         if step.replaced {
-            if let closed = tracker.replaceQueue(at: step.at) { store.commit(closed) }
+            if let closed = tracker.replaceQueue(at: step.at) {
+                closedNow(closed)
+                if wasPlaying { ask = (true, closed.id) }
+            }
+            wasPlaying = false
         } else {
             if step.snapshot.queue != registeredQueue {
                 store.register(step.items)
                 registeredQueue = step.snapshot.queue
             }
-            if let closed = tracker.observe(step.snapshot, at: step.at) { store.commit(closed) }
+            if let closed = tracker.observe(step.snapshot, at: step.at) { closedNow(closed) }
+            if let id = tracker.active?.id {
+                if id != before { ask = (false, id) } else if wasPlaying, !step.snapshot.isPlaying { ask = (true, id) }
+            }
+            wasPlaying = step.snapshot.isPlaying
         }
         self.tracker = tracker
         store.saveActive(tracker.active)
+        if let ask { SessionPlaceFinder.shared.find(end: ask.end, for: ask.id) }
+    }
+
+    private func closedNow(_ session: ListeningSession) {
+        store.commit(session)
+        lastClosed = session
+    }
+
+    func place(_ place: SessionPlace, end: Bool, for id: UUID) {
+        if var tracker, tracker.active?.id == id {
+            _ = tracker.place(place, end: end, for: id)
+            self.tracker = tracker
+            store.saveActive(tracker.active)
+        } else if var closed = lastClosed, closed.id == id {
+            if end { closed.endPlace = place } else { closed.startPlace = place }
+            closedNow(closed)
+        }
     }
 
     static func repeatMode(_ mode: PlaybackCoordinator.RepeatMode) -> SessionRepeat {
@@ -89,10 +131,10 @@ final class SessionRecorder {
     }
 
     private func origin(of list: [MediaItem]) -> SessionOrigin? {
-        let ids = list.map(\.id)
-        if let cached = originFor, cached.ids == ids { return cached.origin }
+        let key = OriginKey(ids: list.map(\.id))
+        if case .fresh(let cached) = origins.cached(key) { return cached }
         let found = Self.origin(of: list, playlists: PlaylistStore.shared.playlists)
-        originFor = (ids, found)
+        origins.put(found, for: key)
         return found
     }
 
@@ -110,7 +152,7 @@ final class SessionRecorder {
     }
 
     struct Restored {
-        let message: String?
+        let message: Notice?
         let started: Bool
     }
 
@@ -123,17 +165,22 @@ final class SessionRecorder {
         let wanted = session.queue.indices.contains(session.position) ? session.queue[session.position] : nil
         var position = wanted.flatMap { id in queue.firstIndex { $0.id == id } } ?? 0
         var elapsed = max(0, session.elapsed)
-        if !HistoryStore.isAvailable(queue[position]) {
-            position = queue[position...].firstIndex(where: HistoryStore.isAvailable)
-                ?? queue.firstIndex(where: HistoryStore.isAvailable) ?? position
+        let candidates = queue
+        let present = await Work.background(.userInitiated) { candidates.map(HistoryStore.isAvailable) }
+        if !present[position] {
+            position = present[position...].firstIndex(of: true) ?? present.firstIndex(of: true) ?? position
             elapsed = 0
         }
         if let length = SongLength.usable(queue[position].duration), elapsed >= length - 1 { elapsed = 0 }
-        guard HistoryStore.isAvailable(queue[position]) else {
+        guard present[position] else {
             return Restored(message: "The songs in this session are no longer on this device.", started: false)
         }
         if var tracker {
-            if let closed = tracker.continueFrom(session.id, at: Date()) { store.commit(closed) }
+            if let closed = tracker.continueFrom(session.id, at: Date()) {
+                closedNow(closed)
+                if wasPlaying { SessionPlaceFinder.shared.find(end: true, for: closed.id) }
+            }
+            wasPlaying = false
             self.tracker = tracker
             store.saveActive(nil)
         }
@@ -145,8 +192,8 @@ final class SessionRecorder {
             player.reportPlayFailure(error, for: queue[position])
             return Restored(message: nil, started: false)
         }
-        let unavailable = queue.filter { !HistoryStore.isAvailable($0) }.count + missing
-        return Restored(message: unavailable > 0 ? "\(OperationText.songs(unavailable)) from this session are unavailable." : nil,
-                        started: true)
+        let unavailable = present.filter { !$0 }.count + missing
+        guard unavailable > 0 else { return Restored(message: nil, started: true) }
+        return Restored(message: "\(OperationText.songCount(unavailable)) from this session are unavailable.", started: true)
     }
 }

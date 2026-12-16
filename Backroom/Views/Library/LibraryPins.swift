@@ -1,4 +1,5 @@
 import SwiftUI
+import TrackerKit
 
 @MainActor
 final class LibraryPins: ObservableObject {
@@ -25,17 +26,16 @@ final class LibraryPins: ObservableObject {
     }
 
     private var settled: Bool {
-        let library = MediaLibrary.shared
-        return library.isFullyLoaded && !library.isScanning
+        let state = LibraryState.shared
+        return state.isLoaded && !state.isScanning
     }
 
     private func exists(_ pin: LibraryPin) -> Bool {
-        let library = MediaLibrary.shared
         let state = LibraryState.shared
         switch pin.kind {
-        case .album: return library.albums.contains { $0.id == pin.key }
+        case .album: return state.albums[pin.key] != nil
         case .playlist: return state.playlistNames[pin.key] != nil
-        case .artist: return LibraryListsMemo.shared.artists(state).contains { $0.name == pin.key }
+        case .artist: return state.artists().contains { $0.name == pin.key }
         }
     }
 
@@ -118,7 +118,7 @@ struct PinMenuItem: View {
         case .pin:
             if !pinned {
                 Button { pins.pin(pin) } label: {
-                    Label("Pin \(pin.kind.noun)", icon: "pin")
+                    Label("Pin \(pin.kind.noun)", menuIcon: "pin")
                 }
                 .disabled(!pins.canPin)
             }
@@ -126,7 +126,7 @@ struct PinMenuItem: View {
             if pinned {
                 Divider()
                 Button { pins.unpin(pin) } label: {
-                    Label("Unpin \(pin.kind.noun)", icon: "pin.slash")
+                    Label("Unpin \(pin.kind.noun)", menuIcon: "pin.slash")
                 }
             }
         }
@@ -150,25 +150,76 @@ struct PlaylistMenu: View {
             PinMenuItem(pin: pin, spot: .pin)
             PinMenuItem(pin: pin, spot: .unpin)
             if managesPins { PinManageMenuItems(pin: pin) }
+            if let playlistID = UUID(uuidString: id) {
+                Divider()
+                Button { PlaylistActions.askRename(playlistID) } label: { Label("Rename", icon: "pencil") }
+                Button(role: .destructive) { PlaylistActions.delete(playlistID) } label: {
+                    DestructiveMenuLabel("Delete Playlist", menuIcon: "trash")
+                }
+            }
         }
     }
 }
 
 struct ArtistMenu: View {
+    enum From {
+        case library
+        case search
+        case tracker(Artist)
+
+        var place: ArtistMenuPlace {
+            switch self {
+            case .library: .library
+            case .search: .search
+            case .tracker: .trackers
+            }
+        }
+    }
+
     let name: String
+    var from: From = .library
     var managesPins = false
     private let state = LibraryState.shared
 
     var body: some View {
-        let songs = LibraryListsMemo.shared.artistLookup(state).songs(named: name)
+        let songs = state.songs(byArtist: name)
         let pin = LibraryPin(kind: .artist, key: name)
         Group {
-            Button { StartPlayback.album(songs, shuffled: false) } label: { Label("Play", icon: "play.fill") }
-            Button { StartPlayback.album(songs, shuffled: true) } label: { Label("Shuffle", icon: "shuffle") }
-            Divider()
-            PinMenuItem(pin: pin, spot: .pin)
-            PinMenuItem(pin: pin, spot: .unpin)
-            if managesPins { PinManageMenuItems(pin: pin) }
+            Button { play(owned: songs, shuffled: false) } label: { Label("Play", icon: "play.fill") }
+            Button { play(owned: songs, shuffled: true) } label: { Label("Shuffle", icon: "shuffle") }
+            if !songs.isEmpty {
+                Divider()
+                PinMenuItem(pin: pin, spot: .pin)
+                PinMenuItem(pin: pin, spot: .unpin)
+                if managesPins { PinManageMenuItems(pin: pin) }
+            }
+        }
+    }
+
+    private func play(owned: [MediaItem], shuffled: Bool) {
+        let artist = name
+        let from = from
+        Task { @MainActor in
+            let songs = await from.place.songs { source in
+                await ArtistMenu.songs(of: artist, from: source, origin: from, owned: owned)
+            }
+            guard !songs.isEmpty else { return }
+            StartPlayback.album(songs, shuffled: shuffled)
+        }
+    }
+
+    private static func songs(of artist: String, from source: ArtistSongSource,
+                              origin: From, owned: [MediaItem]) async -> [MediaItem] {
+        switch source {
+        case .library:
+            return owned
+        case .apple:
+            guard let found = await ArtistPageLink.find(artist),
+                  let content = try? await SearchService.shared.artistContent(for: found) else { return [] }
+            return content.songs
+        case .tracker:
+            guard case .tracker(let sheet) = origin else { return [] }
+            return await TrackerSongs.playable(for: sheet)
         }
     }
 }

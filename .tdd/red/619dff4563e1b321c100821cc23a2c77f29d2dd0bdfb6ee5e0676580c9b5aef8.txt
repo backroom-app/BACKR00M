@@ -1,0 +1,6 @@
+test: scripts/tests/pkce-signup-link.test.sh
+time: 2026-12-16T12:56:55Z
+tree: 56c75d778f3d9e7d68e6255b552911758a079874
+exit: 1
+failure:
+FAIL sign-up's confirmation link has no code challenge, so with PKCE links (which refuse tokens in the address) the Confirm email link can never sign in
