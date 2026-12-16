@@ -1,14 +1,15 @@
 # Debug
 
-Folder `Backroom/Debug`: 16 files, 27 types, 121 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Debug`: 17 files, 31 types, 129 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (18), Views-Social (16), Backend-State (10), Backend-Work (8), Backend-Search (7), Core-Support (6), Views-Album (5), App (4), Views-NowPlaying (4), Backend-Library (3), Backend-Support (3), Core-Models (3), Views-Library (3), Core-Library (2), Core-Shared (2), Views-Settings (2), Backend-Albums (1), Backend-Playback (1), Backend-SavedData (1), Backend-Settings (1), Core-Create (1), Views-History (1), Views-Onboarding (1).
+Uses types from: Views-Shared (21), Views-Social (16), Backend-State (10), Backend-Search (8), Backend-Work (8), Core-Support (6), Views-Album (5), App (4), Core-Shared (4), Views-NowPlaying (4), Backend-Library (3), Backend-Support (3), Core-Models (3), Views-Library (3), Backend-Settings (2), Core-Library (2), Views-Settings (2), Backend-Albums (1), Backend-Playback (1), Backend-SavedData (1), Core-Create (1), Views-History (1), Views-Onboarding (1).
 
-Its types are used from: Views-Album (12), Views-Search (12), App (11), Views-NowPlaying (8), Views-Library (5), Backend-Library (4), Views-MCUIHost (4), Views-Onboarding (4), Views-Settings (3), Views-Stats (3), Backend-Artwork (2), Backend-Playback (2), Backend-Support (2), Views-Artist (2), Views-Lyrics (2), Views-Shared (2), Backend-Albums (1), Backend-Downloads (1), Backend-Duplicates (1), Backend-Lyrics (1), Backend-SavedData (1), Backend-Search (1), Backend-State (1), Backend-Work (1), Views-Social (1), Views-Trackers (1).
+Its types are used from: Views-Album (12), Views-Search (12), App (11), Views-NowPlaying (8), Views-Library (5), Backend-Library (4), Views-MCUIHost (4), Views-Onboarding (4), Views-Settings (4), Views-Shared (3), Views-Stats (3), Backend-Artwork (2), Backend-Playback (2), Backend-Support (2), Views-Artist (2), Views-Lyrics (2), Backend-Albums (1), Backend-Downloads (1), Backend-Duplicates (1), Backend-Lyrics (1), Backend-SavedData (1), Backend-Search (1), Backend-State (1), Backend-Work (1), Views-Social (1), Views-Trackers (1).
 
 ## Files
 
 - `Debug/CornersView.swift`: CornersView
+- `Debug/EdgeGlassPick.swift`: EdgeGlass, EdgeGlassPick, EdgeGlassPickRim, EdgeGlassSections
 - `Debug/FrameHitchMeter.swift`: FrameHitchMeter
 - `Debug/FreezeEntry.swift`: FreezeEntry
 - `Debug/FreezeLog.swift`: FreezeLog, FreezeLog.Saved, FreezeLogSections
@@ -36,6 +37,52 @@ Used by 1 files: `Views/Settings/BackendSettingsView.swift` 1
 Uses: ArtistPlayButton, ArtworkGridTile, ArtworkView, BackroomLink, BackroomShareTile, Design, Design.Space, DestructiveButton, ExplicitBadge, GlassSearchField, GlassSwitcher, HistorySongRow, LibraryAlbumTile, LibraryArtistTile, LibrarySongRow, LibraryState, ListActionSection, LocalAlbum, MediaItem, SearchService.Section, SettingsSongRow, SocialAvatar, SocialChatRow, SocialChips, SocialFaces, SocialLinkBar, SocialMessage, SocialMessageRow, SocialNotesRow, SocialRecapCard, SocialRecapPodium, SocialRepliedCard, SocialSample, SocialSentSongCard, SongCodeCard, StatsShareBar, TileGrid, TopBarSize, TrailingSwipeMarker.View, UpNextRow, Work
 
 - `var body: some View` (Debug/CornersView.swift:19)
+
+### EdgeGlass (enum)
+
+Declared: `Debug/EdgeGlassPick.swift:5`
+
+Used by: no other file.
+
+Uses: Design, Design.Shared, EdgeGlassPick, EdgeGlassPickRim, EdgeGlassSections, FileDefaults, GlassRim, GlassRimRing, SearchService.Section, TrailingSwipeMarker.View
+
+Cases: today, regularRing, regularWideRing, regularFade, clearFade, controlCenter
+
+- `var id: String` (Debug/EdgeGlassPick.swift:13)
+- `var label: String` (Debug/EdgeGlassPick.swift:15)
+
+### EdgeGlassPick (class)
+
+Declared: `Debug/EdgeGlassPick.swift:28`
+
+Used by: no other file.
+
+Uses: Design, Design.Shared, EdgeGlass, EdgeGlassPickRim, EdgeGlassSections, FileDefaults, GlassRim, GlassRimRing, SearchService.Section, TrailingSwipeMarker.View
+
+- `static let shared` (Debug/EdgeGlassPick.swift:29)
+- `static let key` (Debug/EdgeGlassPick.swift:30)
+- `var edge: EdgeGlass` (Debug/EdgeGlassPick.swift:32)
+
+### EdgeGlassPickRim (struct)
+
+Declared: `Debug/EdgeGlassPick.swift:41`
+
+Used by 1 files: `Views/Shared/ArtworkView.swift` 1
+
+Uses: Design, Design.Shared, EdgeGlass, EdgeGlassPick, EdgeGlassSections, FileDefaults, GlassRim, GlassRimRing, SearchService.Section, TrailingSwipeMarker.View
+
+- `let corner: CGFloat` (Debug/EdgeGlassPick.swift:42)
+- `var body: some View` (Debug/EdgeGlassPick.swift:45)
+
+### EdgeGlassSections (struct)
+
+Declared: `Debug/EdgeGlassPick.swift:105`
+
+Used by 1 files: `Views/Settings/BackendSettingsView.swift` 1
+
+Uses: Design, Design.Shared, EdgeGlass, EdgeGlassPick, EdgeGlassPickRim, FileDefaults, GlassRim, GlassRimRing, SearchService.Section, TrailingSwipeMarker.View
+
+- `var body: some View` (Debug/EdgeGlassPick.swift:108)
 
 ### FlightRecorder (class)
 
@@ -478,6 +525,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:208`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:630`
 
+### corner (4 types)
+
+- EdgeGlassPickRim: `Debug/EdgeGlassPick.swift:42`
+- GlassRim: `Views/Shared/ArtworkView.swift:133`
+- GlassRimRing: `Views/Shared/ArtworkView.swift:152`
+- Picture: `Core/Shared/Picture.swift:20`
+
 ### count (19 types)
 
 - ActivityItem: `Backend/Support/WorkActivity.swift:36`
@@ -686,7 +740,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### pages (3 types)
 
 - ScreenFacts: `Debug/ScreenFacts.swift:8`
-- SettingsSearch: `Views/Settings/BackendSettingsView.swift:527`
+- SettingsSearch: `Views/Settings/BackendSettingsView.swift:528`
 - SongPages: `Views/Shared/SongPages.swift:8`
 
 ### present (7 types)

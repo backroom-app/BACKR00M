@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Core/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-571 values, 1544 uses.
+574 values, 1544 uses.
 
 ## Shared values
 
@@ -1629,10 +1629,10 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **BackendSettingsView** (`Settings/BackendSettingsView.swift`)
 
-- spacing 12: `Design.Space.l` (line 257)
-- size 29: `Design.Settings.settingsIconTile` (line 261)
-- size 29: `Design.Settings.settingsIconTile` (line 261)
-- corner 7: `Design.Settings.settingsIconCorner` (line 262)
+- spacing 12: `Design.Space.l` (line 258)
+- size 29: `Design.Settings.settingsIconTile` (line 262)
+- size 29: `Design.Settings.settingsIconTile` (line 262)
+- corner 7: `Design.Settings.settingsIconCorner` (line 263)
 
 **DirectoryListingView** (`Settings/DirectoryListingView.swift`)
 
@@ -1706,7 +1706,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 ### Shared
 
-39 values of its own (`Design.Shared`).
+42 values of its own (`Design.Shared`).
 
 **PickList** (`Shared/ArrowPopover.swift`)
 
@@ -1731,20 +1731,20 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **ArtworkLoader** (`Shared/ArtworkView.swift`)
 
-- constant 90: `Design.Shared.artworkBarPixels` (line 315)
-- other 0.4: `Design.Shared.goneCoverOpacity` (line 316)
-- constant 90: `Design.Shared.artworkBarPixels` (line 352)
+- constant 90: `Design.Shared.artworkBarPixels` (line 323)
+- other 0.4: `Design.Shared.goneCoverOpacity` (line 324)
+- constant 90: `Design.Shared.artworkBarPixels` (line 360)
 
 **ArtworkView** (`Shared/ArtworkView.swift`)
 
-- constant 254: `Design.Shared.albumHeaderArtSide` (line 183)
-- other 0.4: `Design.Shared.goneCoverOpacity` (line 198)
-- font 0.3: `Design.Shared.placeholderNoteShare` (line 273)
-- font 0.3: `Design.Shared.placeholderNoteShare` (line 278)
+- constant 254: `Design.Shared.albumHeaderArtSide` (line 191)
+- other 0.4: `Design.Shared.goneCoverOpacity` (line 206)
+- font 0.3: `Design.Shared.placeholderNoteShare` (line 281)
+- font 0.3: `Design.Shared.placeholderNoteShare` (line 286)
 
 **GlassRim** (`Shared/ArtworkView.swift`)
 
-- other 2: `Design.Shared.pictureGlassRim` (line 138)
+- other 2: `Design.Shared.pictureGlassRim` (line 146)
 
 **View** (`Shared/ArtworkView.swift`)
 
@@ -2482,6 +2482,9 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - `Design.NowPlaying.nowPlayingViewTrailingPadding`
 - `Design.Settings.directoryRowInsetV`
 - `Design.Settings.directoryRowLeading`
+- `Design.Shared.pictureGlassRimWide`
+- `Design.Shared.pictureGlassFadeBand`
+- `Design.Shared.pictureGlassSheenRing`
 - `Design.Shared.artworkViewPadding`
 - `Design.Shared.viewPadding`
 - `Design.Stats.cardNoteFont`
