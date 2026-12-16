@@ -567,8 +567,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### count (20 types)
 
-- ActivityItem: `Backend/Support/WorkActivity.swift:36`
-- ActivityRow: `Backend/Support/WorkActivity.swift:207`
+- ActivityItem: `Core/Support/ActivityItem.swift:35`
+- ActivityRow: `Backend/Support/WorkActivity.swift:159`
 - CacheMisses: `Core/Shared/StoreLookup.swift:59`
 - CreateService.Drop.Count: `Backend/Create/CreateService.swift:23`
 - FreezeEntry: `Debug/FreezeEntry.swift:21`
@@ -591,7 +591,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### entries (7 types)
 
 - AlbumShelf: `Core/Album/AlbumShelf.swift:4`
-- CacheRow: `Backend/Support/WorkActivity.swift:214`
+- CacheRow: `Backend/Support/WorkActivity.swift:166`
 - MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:684`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:31`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:12`
@@ -737,7 +737,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### note (8 types)
 
-- Activity: `Backend/Support/WorkActivity.swift:136`
+- Activity: `Backend/Support/WorkActivity.swift:88`
 - ArtworkDiary: `Backend/Artwork/ArtworkCache.swift:111`
 - DescriptionSource: `Core/Search/DescriptionSource.swift:23`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:60`
@@ -869,7 +869,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkStore.ArtworkCandidate: `Backend/Artwork/ArtworkStore.swift:20`
 - ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:399`
 - ArtworkStore.CoverHolders: `Backend/Artwork/ArtworkStore.swift:473`
-- CacheBook: `Backend/Support/WorkActivity.swift:233`
+- CacheBook: `Backend/Support/WorkActivity.swift:185`
 - CatalogMerge.Merged: `Backend/Search/CatalogMerge.swift:5`
 - CatalogRegroup: `Views/Trackers/ArtistCatalogRegroup.swift:34`
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:14`
@@ -914,7 +914,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### started (5 types)
 
-- ActivityScan: `Backend/Support/WorkActivity.swift:58`
+- ActivityScan: `Backend/Support/WorkActivity.swift:10`
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:74`
 - CleanRun: `Core/Clean/CleanRun.swift:112`
 - ImportWindow: `Core/Import/ImportWindow.swift:8`
@@ -961,7 +961,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### total (6 types)
 
-- ActivityScan: `Backend/Support/WorkActivity.swift:57`
+- ActivityScan: `Backend/Support/WorkActivity.swift:9`
 - LibraryImport: `Core/Library/LibraryArchive.swift:35`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:12`
 - NetworkLedger: `Core/History/NetworkLedger.swift:68`

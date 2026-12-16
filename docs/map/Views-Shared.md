@@ -1915,8 +1915,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### count (20 types)
 
-- ActivityItem: `Backend/Support/WorkActivity.swift:36`
-- ActivityRow: `Backend/Support/WorkActivity.swift:207`
+- ActivityItem: `Core/Support/ActivityItem.swift:35`
+- ActivityRow: `Backend/Support/WorkActivity.swift:159`
 - CacheMisses: `Core/Shared/StoreLookup.swift:59`
 - CreateService.Drop.Count: `Backend/Create/CreateService.swift:23`
 - FreezeEntry: `Debug/FreezeEntry.swift:21`
@@ -1938,9 +1938,9 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### detail (13 types)
 
-- ActivityItem: `Backend/Support/WorkActivity.swift:35`
-- ActivityRow: `Backend/Support/WorkActivity.swift:206`
-- ActivityScan: `Backend/Support/WorkActivity.swift:61`
+- ActivityItem: `Core/Support/ActivityItem.swift:34`
+- ActivityRow: `Backend/Support/WorkActivity.swift:158`
+- ActivityScan: `Backend/Support/WorkActivity.swift:13`
 - AlbumQuality.Row: `Backend/Albums/AlbumQuality.swift:7`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:9`
 - HistorySongLine: `Views/History/HistorySongSection.swift:5`

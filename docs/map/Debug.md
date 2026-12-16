@@ -438,7 +438,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### begin (9 types)
 
-- Activity: `Backend/Support/WorkActivity.swift:113`
+- Activity: `Backend/Support/WorkActivity.swift:65`
 - ArtMorphController: `Views/NowPlaying/ArtMorphController.swift:53`
 - CleanBook: `Core/Clean/CleanRun.swift:46`
 - DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:249`
@@ -480,8 +480,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### count (20 types)
 
-- ActivityItem: `Backend/Support/WorkActivity.swift:36`
-- ActivityRow: `Backend/Support/WorkActivity.swift:207`
+- ActivityItem: `Core/Support/ActivityItem.swift:35`
+- ActivityRow: `Backend/Support/WorkActivity.swift:159`
 - CacheMisses: `Core/Shared/StoreLookup.swift:59`
 - CreateService.Drop.Count: `Backend/Create/CreateService.swift:23`
 - FreezeEntry: `Debug/FreezeEntry.swift:21`
@@ -577,7 +577,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### folder (8 types)
 
-- ActivityScan: `Backend/Support/WorkActivity.swift:53`
+- ActivityScan: `Backend/Support/WorkActivity.swift:5`
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:74`
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:19`
 - DatabaseStore: `Backend/Library/DatabaseStore.swift:6`
@@ -606,7 +606,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### limit (13 types)
 
-- Activity: `Backend/Support/WorkActivity.swift:65`
+- Activity: `Backend/Support/WorkActivity.swift:17`
 - ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:88`
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:4`
 - CacheMisses: `Core/Shared/StoreLookup.swift:30`
@@ -659,7 +659,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### note (8 types)
 
-- Activity: `Backend/Support/WorkActivity.swift:136`
+- Activity: `Backend/Support/WorkActivity.swift:88`
 - ArtworkDiary: `Backend/Artwork/ArtworkCache.swift:111`
 - DescriptionSource: `Core/Search/DescriptionSource.swift:23`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:60`
@@ -784,7 +784,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### watch (8 types)
 
-- ActivityFeed: `Backend/Support/WorkActivity.swift:252`
+- ActivityFeed: `Backend/Support/WorkActivity.swift:204`
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:204`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:66`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:27`, `Backend/State/LibraryState.swift:16`, `Backend/State/LibraryState.swift:22`

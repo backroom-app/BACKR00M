@@ -386,9 +386,9 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### detail (13 types)
 
-- ActivityItem: `Backend/Support/WorkActivity.swift:35`
-- ActivityRow: `Backend/Support/WorkActivity.swift:206`
-- ActivityScan: `Backend/Support/WorkActivity.swift:61`
+- ActivityItem: `Core/Support/ActivityItem.swift:34`
+- ActivityRow: `Backend/Support/WorkActivity.swift:158`
+- ActivityScan: `Backend/Support/WorkActivity.swift:13`
 - AlbumQuality.Row: `Backend/Albums/AlbumQuality.swift:7`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:9`
 - HistorySongLine: `Views/History/HistorySongSection.swift:5`
@@ -413,7 +413,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### end (13 types)
 
-- Activity: `Backend/Support/WorkActivity.swift:124`
+- Activity: `Backend/Support/WorkActivity.swift:76`
 - CleanFade: `Core/Clean/CleanPlan.swift:19`
 - DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:254`
 - HeardWord: `Core/Clean/CleanPlan.swift:6`
@@ -579,8 +579,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### time (23 types)
 
-- ActivityItem: `Backend/Support/WorkActivity.swift:37`
-- ActivityRow: `Backend/Support/WorkActivity.swift:208`
+- ActivityItem: `Core/Support/ActivityItem.swift:36`
+- ActivityRow: `Backend/Support/WorkActivity.swift:160`
 - BackdropUniforms: `Views/NowPlaying/BackdropEngine.swift:14`
 - ChatLine: `Core/Models/ChatThreads.swift:31`
 - ChatSummary: `Core/Models/ChatThreads.swift:41`

@@ -152,7 +152,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### done (2 types)
 
-- ActivityScan: `Backend/Support/WorkActivity.swift:56`
+- ActivityScan: `Backend/Support/WorkActivity.swift:8`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:88`
 
 ### groups (8 types)

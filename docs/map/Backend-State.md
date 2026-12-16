@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/State`: 10 files, 16 types, 172 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Library (28), Backend-Library (27), Core-Models (8), Core-Albums (4), Backend-Playback (3), Core-History (3), Backend-Artwork (2), Backend-Downloads (2), Backend-SavedData (2), Backend-Support (2), Core-Downloads (2), Views-Album (2), Backend-Albums (1), Backend-Clean (1), Backend-History (1), Backend-Work (1), Core-Artwork (1), Core-SongState (1), Debug (1), Views-Trackers (1).
+Uses types from: Core-Library (28), Backend-Library (27), Core-Models (8), Core-Albums (4), Backend-Playback (3), Core-History (3), Backend-Artwork (2), Backend-Downloads (2), Backend-SavedData (2), Core-Downloads (2), Views-Album (2), Backend-Albums (1), Backend-Clean (1), Backend-History (1), Backend-Support (1), Backend-Work (1), Core-Artwork (1), Core-SongState (1), Core-Support (1), Debug (1), Views-Trackers (1).
 
 Its types are used from: Backend-Library (12), Views-Album (11), Views-Library (11), Debug (10), Views-NowPlaying (9), Views-Search (7), Views-Artist (5), Views-Settings (5), Backend-Downloads (4), Backend-Playback (3), App (2), Backend-Create (2), Backend-Duplicates (2), Backend-History (2), Views-History (2), Views-QueueTab (2), Backend-Artwork (1), Backend-AudioFiles (1), Backend-Import (1), Backend-Lyrics (1), Backend-Search (1), Views-MCUIHost (1), Views-Social (1), Views-Stats (1), Views-Trackers (1).
 
@@ -553,7 +553,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### kind (23 types)
 
-- ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
+- ActivityItem.Key: `Core/Support/ActivityItem.swift:28`
 - AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
 - AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:83`
 - ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:12`
@@ -871,7 +871,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### watch (8 types)
 
-- ActivityFeed: `Backend/Support/WorkActivity.swift:252`
+- ActivityFeed: `Backend/Support/WorkActivity.swift:204`
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:204`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:66`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:27`, `Backend/State/LibraryState.swift:16`, `Backend/State/LibraryState.swift:22`
