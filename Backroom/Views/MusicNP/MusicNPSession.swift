@@ -35,8 +35,7 @@ import UIKit
             let nowPlaying = nowPlayingViewController ?? MusicNPNowPlayingViewController()
             nowPlayingViewController = nowPlaying
             guard nowPlaying.presentingViewController == nil else { return }
-            nowPlaying.modalPresentationStyle = .overFullScreen
-            tabBarController.present(nowPlaying, animated: true)
+            MusicNPPalettePresentation.shared.present(nowPlaying, from: tabBarController, sourceView: bottomPlayerViewController?.view)
         } else {
             guard let nowPlaying = nowPlayingViewController, nowPlaying.presentingViewController != nil else { return }
             nowPlaying.dismiss(animated: true)
