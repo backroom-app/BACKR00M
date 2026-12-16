@@ -21,6 +21,7 @@ Rules for every chat:
 | Music bar slide on tap | session_017c3W6puDZfYEhpsBYTBiNN | claude/r6-bar-jump | |
 | Album and playlist pages, header art toy | session_017c3W6pgaJKuW3Hvg6UecPb | claude/r6-playlist-page | |
 | Deluxe as one album | session_017c3W6pdeSDkA3wDdKcTffa | claude/r6-deluxe | |
+| Empty Library, playlist hold menu, playing bars | session_017c3W6snTbqptuQxPXzeMUD | claude/r6-empty-library-2 | |
 | Library | session_017c3W6rniTC93s12NfPnVBx | claude/fix-library | docs/HANDOFF-2026-12-15-fix-library.md, docs/HANDOFF-2026-12-15-r3-library.md |
 | Downloads, loading ring, Live Activity | session_017c3W6pj2tykpnAHRCWAW2o | claude/r6-downloads, claude/r6-download-spinner, claude/r6-spinner-morph, claude/r6-download-live-activity | |
 | Downloads (second writer), sign-up | session_017c3W6tvESkfZCc4ebAEqcn | claude/r6-downloads-2, claude/r6-signup | |
