@@ -24,16 +24,18 @@ struct ModuleSecrets: Sendable {
         secretTypes.contains(type)
     }
 
-    static func sendsTo(_ declared: [String]?, hosts: [String]) -> [String] {
-        guard let declared else { return hosts }
+    static func sendsTo(_ declared: [String]?, hosts: [String], servers: [String: ModuleServer] = [:]) -> [String] {
+        guard let declared else { return hosts + servers.values.map(\.origin).sorted() }
         let named = declared.compactMap(ModuleHosts.name)
-        return hosts.filter(named.contains)
+        return hosts.filter(named.contains) + declared.compactMap { servers[$0]?.origin }
     }
 
-    static func sendsToProblem(label: String, declared: [String]?, hosts: [String]) -> String? {
+    static func sendsToProblem(label: String, declared: [String]?, hosts: [String], serverKeys: [String] = []) -> String? {
         guard let declared else { return nil }
         let named = declared.map { ModuleHosts.name($0) }
-        guard let stray = zip(declared, named).first(where: { $0.1 == nil || !hosts.contains($0.1 ?? "") })?.0 else { return nil }
+        guard let stray = zip(declared, named).first(where: {
+            !serverKeys.contains($0.0) && ($0.1 == nil || !hosts.contains($0.1 ?? ""))
+        })?.0 else { return nil }
         return "Its setting \(ModuleReview.shownName(label)) sends a key to \(ModuleReview.shownName(stray)), which isn't one of its servers."
     }
 
@@ -52,21 +54,29 @@ struct ModuleSecrets: Sendable {
     }
 
     func fill(_ text: String, host: String) -> String? {
+        fill(text, places: [host])
+    }
+
+    func fill(_ text: String, places: [String]) -> String? {
         var filled = text
         for (mark, secret) in minted where filled.contains(mark) {
-            guard secret.hosts.contains(host) else { return nil }
+            guard secret.hosts.contains(where: places.contains) else { return nil }
             filled = filled.replacingOccurrences(of: mark, with: secret.value)
         }
         return filled
     }
 
     func fill(_ data: Data, host: String) -> Data? {
+        fill(data, places: [host])
+    }
+
+    func fill(_ data: Data, places: [String]) -> Data? {
         guard data.range(of: Data(Self.opening.utf8)) != nil else { return data }
         var filled = data
         for (mark, secret) in minted {
             let markBytes = Data(mark.utf8)
             guard filled.range(of: markBytes) != nil else { continue }
-            if !secret.hosts.contains(host) { return nil }
+            if !secret.hosts.contains(where: places.contains) { return nil }
             filled = Self.replacing(markBytes, with: Data(secret.value.utf8), in: filled)
         }
         return filled
@@ -75,16 +85,16 @@ struct ModuleSecrets: Sendable {
     func fill(_ request: Request) -> Request? {
         guard holds(request.url) || request.headers.contains(where: { holds($0.key) || holds($0.value) })
                 || request.body.map({ $0.range(of: Data(Self.opening.utf8)) != nil }) == true else { return request }
-        guard let host = host(of: request.url) else { return nil }
-        guard let url = fill(request.url, host: host) else { return nil }
+        guard let places = places(of: request.url) else { return nil }
+        guard let url = fill(request.url, places: places) else { return nil }
         var headers: [String: String] = [:]
         for (key, value) in request.headers {
-            guard !holds(key), let filled = fill(value, host: host) else { return nil }
+            guard !holds(key), let filled = fill(value, places: places) else { return nil }
             headers[key] = filled
         }
         var body: Data?
         if let given = request.body {
-            guard let filled = fill(given, host: host) else { return nil }
+            guard let filled = fill(given, places: places) else { return nil }
             body = filled
         }
         return Request(url: url, headers: headers, body: body)
@@ -112,12 +122,23 @@ struct ModuleSecrets: Sendable {
     }
 
     func host(of url: String) -> String? {
+        guard let parts = unmarked(url), let raw = parts.percentEncodedHost else { return nil }
+        return ModuleHosts.name(raw) ?? ModuleServer.hostName(raw)
+    }
+
+    func places(of url: String) -> [String]? {
+        guard let parts = unmarked(url), let raw = parts.percentEncodedHost else { return nil }
+        let places = [ModuleHosts.name(raw), ModuleServer.origin(of: parts)].compactMap { $0 }
+        return places.isEmpty ? nil : places
+    }
+
+    private func unmarked(_ url: String) -> URLComponents? {
         var marked = url
         for mark in minted.keys { marked = marked.replacingOccurrences(of: mark, with: "%E0") }
         marked = marked.replacingOccurrences(of: Self.opening, with: "%E0").replacingOccurrences(of: Self.closing, with: "%E0")
         guard let parts = URLComponents(string: marked), let raw = parts.percentEncodedHost, !raw.contains("%"),
               parts.percentEncodedUser == nil, parts.percentEncodedPassword == nil else { return nil }
-        return ModuleHosts.name(raw)
+        return parts
     }
 
     private static func replacing(_ mark: Data, with value: Data, in data: Data) -> Data {

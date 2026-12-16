@@ -61,6 +61,18 @@ enum ModuleHosts {
         allows(to, hosts: hosts)
     }
 
+    static func allows(_ url: URL, hosts: [String], servers: [ModuleServer]) -> Bool {
+        allows(url, hosts: hosts) || servers.contains { $0.holds(url) }
+    }
+
+    static func handsBack(_ url: URL, hosts: [String], servers: [ModuleServer]) -> Bool {
+        handsBack(url, hosts: hosts) || servers.contains { $0.holds(url) }
+    }
+
+    static func allowsRedirect(from: URL, to: URL, hosts: [String], servers: [ModuleServer]) -> Bool {
+        allows(to, hosts: hosts, servers: servers)
+    }
+
     static func talksTo(_ hosts: [String]) -> String {
         hosts.isEmpty ? "No servers" : hosts.sorted().joined(separator: ", ")
     }

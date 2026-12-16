@@ -156,4 +156,23 @@ struct ModuleHostsTests {
         #expect(ModuleHosts.passes(URL(string: "https://evil.example/")!, hosts: hosts) == nil, "a handed-back stream on another server is refused")
         #expect(ModuleHosts.passes(URL(string: "https://i.ytimg.com/a.jpg")!, hosts: hosts) != nil, "and one on a listed server passes")
     }
+
+    @Test func theUsersOwnServerIsReachedOnlyExactly() {
+        guard let server = try? ModuleServer.read("http://192.168.1.20:5030").get() else { Issue.record("no server"); return }
+        let reach = { (text: String) in ModuleHosts.allows(URL(string: text)!, hosts: Self.apple, servers: [server]) }
+        #expect(reach("http://192.168.1.20:5030/api/v0/searches"), "the address the user typed is reached")
+        #expect(reach("https://music.apple.com/"), "listed servers still are")
+        #expect(!reach("http://192.168.1.20:22/"), "another port on that machine is not")
+        #expect(!reach("http://192.168.1.21:5030/"), "another machine is not")
+        #expect(!reach("http://music.apple.com/"), "a listed server over plain http is not")
+        #expect(!ModuleHosts.allows(URL(string: "http://192.168.1.20:5030/")!, hosts: Self.apple),
+                "without the user's server nothing by number is reached")
+        #expect(ModuleHosts.handsBack(URL(string: "http://192.168.1.20:5030/Music/a.flac")!, hosts: [], servers: [server]))
+        #expect(!ModuleHosts.handsBack(URL(string: "http://192.168.1.20:8080/Music/a.flac")!, hosts: [], servers: [server]))
+        #expect(ModuleHosts.allowsRedirect(from: URL(string: "http://192.168.1.20:5030/a")!,
+                                           to: URL(string: "http://192.168.1.20:5030/b")!, hosts: [], servers: [server]))
+        #expect(!ModuleHosts.allowsRedirect(from: URL(string: "http://192.168.1.20:5030/a")!,
+                                            to: URL(string: "http://192.168.1.1/")!, hosts: [], servers: [server]),
+                "a redirect to the router is refused")
+    }
 }

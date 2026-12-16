@@ -86,4 +86,30 @@ struct ModuleSecretsTests {
         #expect(ModuleSecrets.sendsToProblem(label: "Token", declared: ["*.genius.com"], hosts: hosts) != nil)
         #expect(ModuleSecrets.isSecret(type: "password") && ModuleSecrets.isSecret(type: "secret") && !ModuleSecrets.isSecret(type: "text"))
     }
+
+    @Test func aKeyForTheUsersOwnServerGoesOnlyThere() {
+        guard let server = try? ModuleServer.read("http://192.168.1.20:5030").get() else { Issue.record("no server"); return }
+        let hosts = ModuleSecrets.sendsTo(["slskd"], hosts: ["api.genius.com"], servers: ["slskd": server])
+        #expect(hosts == ["http://192.168.1.20:5030"], "a key that names a server setting goes to that server alone")
+        let (secrets, mark) = secrets("slskd-key-1234", hosts: hosts)
+        let own = ModuleSecrets.Request(url: "http://192.168.1.20:5030/api/v0/searches", headers: ["X-API-Key": mark], body: nil)
+        #expect(secrets.fill(own)?.headers["X-API-Key"] == "slskd-key-1234")
+        for url in ["http://192.168.1.20:5031/api", "https://192.168.1.20:5030/api", "http://192.168.1.21:5030/api",
+                    "https://api.genius.com/x", "http://x@192.168.1.20:5030/api"] {
+            let request = ModuleSecrets.Request(url: url, headers: ["X-API-Key": mark], body: nil)
+            #expect(secrets.fill(request) == nil, "\(url) is not the server the key was given for")
+        }
+    }
+
+    @Test func withNoSendsToAKeyMayAlsoGoToTheUsersServer() {
+        guard let server = try? ModuleServer.read("http://nas:5030").get() else { Issue.record("no server"); return }
+        #expect(ModuleSecrets.sendsTo(nil, hosts: ["a.example.com"], servers: ["box": server]) == ["a.example.com", "http://nas:5030"])
+        #expect(ModuleSecrets.sendsTo(["box"], hosts: ["a.example.com"], servers: [:]) == [], "an empty server setting sends nowhere")
+    }
+
+    @Test func aKeyMayNameAServerSettingButNotAnUnlistedServer() {
+        #expect(ModuleSecrets.sendsToProblem(label: "Key", declared: ["slskd"], hosts: [], serverKeys: ["slskd"]) == nil)
+        #expect(ModuleSecrets.sendsToProblem(label: "Key", declared: ["slskd"], hosts: [], serverKeys: []) != nil)
+        #expect(ModuleSecrets.sendsToProblem(label: "Key", declared: ["evil.com", "slskd"], hosts: [], serverKeys: ["slskd"]) != nil)
+    }
 }
