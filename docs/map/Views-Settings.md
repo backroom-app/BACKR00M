@@ -381,8 +381,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SettingsArtRow: `Views/Settings/SettingRow.swift:56`
 - SongCover.Shown: `Core/Artwork/SongCover.swift:11`
 
-### artSide (2 types)
+### artSide (3 types)
 
+- DownloadLive: `Core/Downloads/DownloadLive.swift:4`
 - NativeMiniPlayer: `Views/NowPlaying/NativeNowPlaying.swift:45`
 - SettingsArtRow: `Views/Settings/SettingRow.swift:52`
 

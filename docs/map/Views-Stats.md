@@ -150,12 +150,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - HorizontalPageSwipe: `Views/Stats/HorizontalPageSwipe.swift:22`
 - HorizontalPageSwipe.Coordinator: `Views/Stats/HorizontalPageSwipe.swift:77`
 
-### count (20 types)
+### count (21 types)
 
 - ActivityItem: `Core/Support/ActivityItem.swift:35`
 - ActivityRow: `Backend/Support/WorkActivity.swift:159`
 - CacheMisses: `Core/Shared/StoreLookup.swift:59`
 - CreateService.Drop.Count: `Backend/Create/CreateService.swift:23`
+- DownloadLive: `Core/Downloads/DownloadLive.swift:11`
 - FreezeEntry: `Debug/FreezeEntry.swift:21`
 - HomeUnread: `Views/Library/LibraryView.swift:199`
 - ImportWindow: `Core/Import/ImportWindow.swift:6`

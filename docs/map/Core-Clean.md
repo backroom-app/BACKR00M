@@ -360,12 +360,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanPrintCompare: `Core/Clean/CleanPrint.swift:96`
 - SoundMatch: `Backend/Albums/SoundMatch.swift:43`
 
-### count (20 types)
+### count (21 types)
 
 - ActivityItem: `Core/Support/ActivityItem.swift:35`
 - ActivityRow: `Backend/Support/WorkActivity.swift:159`
 - CacheMisses: `Core/Shared/StoreLookup.swift:59`
 - CreateService.Drop.Count: `Backend/Create/CreateService.swift:23`
+- DownloadLive: `Core/Downloads/DownloadLive.swift:11`
 - FreezeEntry: `Debug/FreezeEntry.swift:21`
 - HomeUnread: `Views/Library/LibraryView.swift:199`
 - ImportWindow: `Core/Import/ImportWindow.swift:6`

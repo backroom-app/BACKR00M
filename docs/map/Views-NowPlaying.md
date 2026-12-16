@@ -2120,8 +2120,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:44`
 - SharedGlassController: `Views/NowPlaying/SharedGlassController+Apply.swift:6`
 
-### artSide (2 types)
+### artSide (3 types)
 
+- DownloadLive: `Core/Downloads/DownloadLive.swift:4`
 - NativeMiniPlayer: `Views/NowPlaying/NativeNowPlaying.swift:45`
 - SettingsArtRow: `Views/Settings/SettingRow.swift:52`
 
@@ -2330,12 +2331,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - PictureNest: `Core/Shared/Picture.swift:16`
 - SharedGlassController: `Views/NowPlaying/SharedGlassController.swift:22`
 
-### count (20 types)
+### count (21 types)
 
 - ActivityItem: `Core/Support/ActivityItem.swift:35`
 - ActivityRow: `Backend/Support/WorkActivity.swift:159`
 - CacheMisses: `Core/Shared/StoreLookup.swift:59`
 - CreateService.Drop.Count: `Backend/Create/CreateService.swift:23`
+- DownloadLive: `Core/Downloads/DownloadLive.swift:11`
 - FreezeEntry: `Debug/FreezeEntry.swift:21`
 - HomeUnread: `Views/Library/LibraryView.swift:199`
 - ImportWindow: `Core/Import/ImportWindow.swift:6`
@@ -3080,10 +3082,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - DimPressStyle: `Views/NowPlaying/PressStyles.swift:36`
 - PlayCirclePressStyle: `Views/NowPlaying/PressStyles.swift:16`
 
-### progress (12 types)
+### progress (13 types)
 
 - AlbumDockFlyer: `Views/Album/AlbumRowDownloads.swift:98`
 - DownloadJobSnapshot: `Core/Downloads/DownloadJobSnapshot.swift:23`
+- DownloadLive: `Core/Downloads/DownloadLive.swift:15`
 - DownloadRing: `Views/Album/AlbumActionMenu.swift:147`
 - MCUIMiniSwipe.Transition: `Views/MCUIHost/MCUIMount.swift:96`
 - OfflineDownloadManager.JobProgress: `Backend/Library/OfflineDownloadManager.swift:28`

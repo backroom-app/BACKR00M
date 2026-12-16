@@ -535,10 +535,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:82`
 - PopupBarTransport: `Views/NowPlaying/PopupBar.swift:17`
 
-### progress (12 types)
+### progress (13 types)
 
 - AlbumDockFlyer: `Views/Album/AlbumRowDownloads.swift:98`
 - DownloadJobSnapshot: `Core/Downloads/DownloadJobSnapshot.swift:23`
+- DownloadLive: `Core/Downloads/DownloadLive.swift:15`
 - DownloadRing: `Views/Album/AlbumActionMenu.swift:147`
 - MCUIMiniSwipe.Transition: `Views/MCUIHost/MCUIMount.swift:96`
 - OfflineDownloadManager.JobProgress: `Backend/Library/OfflineDownloadManager.swift:28`

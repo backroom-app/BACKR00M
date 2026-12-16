@@ -1270,10 +1270,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - WeeklyRecapData.Artist: `Core/Stats/WeeklyRecapData.swift:20`
 - WeeklyRecapData.Track: `Core/Stats/WeeklyRecapData.swift:15`
 
-### progress (12 types)
+### progress (13 types)
 
 - AlbumDockFlyer: `Views/Album/AlbumRowDownloads.swift:98`
 - DownloadJobSnapshot: `Core/Downloads/DownloadJobSnapshot.swift:23`
+- DownloadLive: `Core/Downloads/DownloadLive.swift:15`
 - DownloadRing: `Views/Album/AlbumActionMenu.swift:147`
 - MCUIMiniSwipe.Transition: `Views/MCUIHost/MCUIMount.swift:96`
 - OfflineDownloadManager.JobProgress: `Backend/Library/OfflineDownloadManager.swift:28`

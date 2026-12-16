@@ -1,6 +1,6 @@
 # Core-Downloads
 
-Folder `Backroom/Core/Downloads`: 7 files, 17 types, 46 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Downloads`: 8 files, 18 types, 54 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Models (2), Core-Shared (1).
 
@@ -12,6 +12,7 @@ Its types are used from: Backend-Library (10), Views-Album (10), Backend-Downloa
 - `Core/Downloads/DownloadBatchSnapshot.swift`: DownloadBatchSnapshot
 - `Core/Downloads/DownloadJobSnapshot.swift`: DownloadFailure, DownloadJobRows, DownloadJobRows.Row, DownloadJobSnapshot, DownloadJobSnapshot.Failure
 - `Core/Downloads/DownloadLanes.swift`: DownloadLanes, DownloadLanes.Link
+- `Core/Downloads/DownloadLive.swift`: DownloadLive
 - `Core/Downloads/DownloadNames.swift`: DownloadNames
 - `Core/Downloads/DownloadPlan.swift`: DownloadPlan, DownloadResume
 - `Core/Downloads/DownloadReuse.swift`: DownloadReuse
@@ -143,6 +144,21 @@ Used by: not traced (another type has the same name).
 
 Cases: wifi, cellular, lowData, unknown
 
+### DownloadLive (enum)
+
+Declared: `Core/Downloads/DownloadLive.swift:3`
+
+Used by: no other file.
+
+- `static let artSide` (Core/Downloads/DownloadLive.swift:4)
+- `static let artLimit` (Core/Downloads/DownloadLive.swift:5)
+- `static func shows(total: Int, automatic: Bool) -> Bool` (Core/Downloads/DownloadLive.swift:7)
+- `static func count(done: Int, failed: Int, of total: Int) -> String` (Core/Downloads/DownloadLive.swift:11)
+- `static func progress(done: Int, failed: Int, of total: Int) -> Double` (Core/Downloads/DownloadLive.swift:15)
+- `static func isOver(done: Int, failed: Int, of total: Int) -> Bool` (Core/Downloads/DownloadLive.swift:19)
+- `static func ending(done: Int, failed: Int, of total: Int) -> String` (Core/Downloads/DownloadLive.swift:23)
+- `static func keepsArt(bytes: Int) -> Bool` (Core/Downloads/DownloadLive.swift:27)
+
 ### DownloadNames (enum)
 
 Declared: `Core/Downloads/DownloadNames.swift:3`
@@ -224,11 +240,41 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanAccess: `Backend/Clean/CleanLibrary.swift:108`
 - DownloadReuse: `Core/Downloads/DownloadReuse.swift:4`
 
+### artSide (3 types)
+
+- DownloadLive: `Core/Downloads/DownloadLive.swift:4`
+- NativeMiniPlayer: `Views/NowPlaying/NativeNowPlaying.swift:45`
+- SettingsArtRow: `Views/Settings/SettingRow.swift:52`
+
 ### automatic (3 types)
 
 - DownloadBatchSnapshot: `Core/Downloads/DownloadBatchSnapshot.swift:7`
 - DuplicateFinder: `Core/Duplicates/DuplicateFinder.swift:21`
 - OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:547`
+
+### count (21 types)
+
+- ActivityItem: `Core/Support/ActivityItem.swift:35`
+- ActivityRow: `Backend/Support/WorkActivity.swift:159`
+- CacheMisses: `Core/Shared/StoreLookup.swift:59`
+- CreateService.Drop.Count: `Backend/Create/CreateService.swift:23`
+- DownloadLive: `Core/Downloads/DownloadLive.swift:11`
+- FreezeEntry: `Debug/FreezeEntry.swift:21`
+- HomeUnread: `Views/Library/LibraryView.swift:199`
+- ImportWindow: `Core/Import/ImportWindow.swift:6`
+- LRUCache: `Core/Shared/LRUCache.swift:23`
+- LibraryArtistRow: `Core/Library/LibraryLists.swift:22`
+- LoudnessBars: `Backend/Playback/SongLoudness.swift:4`
+- RevisionHeader: `Core/History/HistoryModels.swift:67`
+- ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
+- SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
+- Shelf: `Backend/Store/Cache.swift:377`
+- ShowAllButton: `Views/History/HistoryPieces.swift:80`
+- SongComments: `Views/NowPlaying/SongComments.swift:119`
+- StatsPageDots: `Views/Stats/StatsPageDots.swift:6`
+- StereoAudio: `Backend/Clean/CleanAudio.swift:11`
+- SwipePager: `Views/Shared/SwipePager.swift:19`
+- WorkSafeWords: `Core/Clean/WorkSafeWords.swift:90`
 
 ### failure (5 types)
 
@@ -349,10 +395,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - NativeMorphState: `Views/NowPlaying/NativeNowPlaying.swift:15`
 - SearchGlassModel: `Views/Search/SearchGlassModel.swift:36`
 
-### progress (12 types)
+### progress (13 types)
 
 - AlbumDockFlyer: `Views/Album/AlbumRowDownloads.swift:98`
 - DownloadJobSnapshot: `Core/Downloads/DownloadJobSnapshot.swift:23`
+- DownloadLive: `Core/Downloads/DownloadLive.swift:15`
 - DownloadRing: `Views/Album/AlbumActionMenu.swift:147`
 - MCUIMiniSwipe.Transition: `Views/MCUIHost/MCUIMount.swift:96`
 - OfflineDownloadManager.JobProgress: `Backend/Library/OfflineDownloadManager.swift:28`
@@ -377,6 +424,16 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - DownloadPlan: `Core/Downloads/DownloadPlan.swift:25`
 - ModuleHosts: `Core/Modules/ModuleHosts.swift:88`
+
+### shows (7 types)
+
+- ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:56`
+- BottomStack: `Core/Shared/BottomStack.swift:51`
+- CommentVersionShelf: `Core/Comments/CommentVersions.swift:88`
+- DownloadLive: `Core/Downloads/DownloadLive.swift:7`
+- LoadingSong: `Core/Playback/PlaybackRules.swift:111`
+- LyricReload: `Core/Lyrics/LyricReload.swift:31`
+- SongLoading: `Backend/Playback/StartPlayback.swift:83`
 
 ### slots (4 types)
 

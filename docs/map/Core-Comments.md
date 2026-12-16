@@ -801,11 +801,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentReplyRow: `Core/Comments/CommentWire.swift:136`
 - CommentRow: `Core/Comments/CommentWire.swift:110`
 
-### shows (6 types)
+### shows (7 types)
 
 - ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:56`
 - BottomStack: `Core/Shared/BottomStack.swift:51`
 - CommentVersionShelf: `Core/Comments/CommentVersions.swift:88`
+- DownloadLive: `Core/Downloads/DownloadLive.swift:7`
 - LoadingSong: `Core/Playback/PlaybackRules.swift:111`
 - LyricReload: `Core/Lyrics/LyricReload.swift:31`
 - SongLoading: `Backend/Playback/StartPlayback.swift:83`
