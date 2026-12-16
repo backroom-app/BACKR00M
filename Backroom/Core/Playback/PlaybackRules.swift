@@ -102,6 +102,15 @@ enum PlaybackRules {
     static func playsList(_ list: [MediaItem], tapped id: String) -> Bool {
         list.count > 1 && list.contains { $0.id == id }
     }
+
+    enum BarSlide: Equatable, Sendable {
+        case forward, back
+    }
+
+    static func barSlide(playingFrom listOrder: [String], queue: [String], at position: Int,
+                         tappedIn list: [String], tapped id: String) -> BarSlide? {
+        nil
+    }
 }
 
 struct LoadingSong: Equatable, Sendable {
