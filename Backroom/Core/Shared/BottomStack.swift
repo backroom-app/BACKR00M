@@ -91,6 +91,15 @@ enum BottomStack {
         return Lane(minX: edges.minX, maxX: edges.maxX, maxY: top - edges.gap)
     }
 
+    static func pinned(covered: Bool, popupOpen: Bool, openProgress: CGFloat) -> Bool {
+        covered || popupOpen || openProgress > 0
+    }
+
+    static func settled(live: Lane?, held: Lane?) -> Bool {
+        guard let live, let held else { return true }
+        return live.maxY <= held.maxY + 0.5
+    }
+
     static func lane(live: Lane?, held: Lane?, holds: Bool) -> Lane? {
         holds ? held ?? live : live
     }

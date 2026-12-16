@@ -19,13 +19,18 @@ private struct BarAccessory<Accessory: View>: ViewModifier {
     let centersOnScreen: Bool
     let accessory: Accessory
     @ObservedObject private var bar = MiniBarFrame.shared
+    @ObservedObject private var router = AppRouter.shared
+    @ObservedObject private var transition = PopupTransitionProgress.shared
     @State private var page: CGRect = .null
     @State private var height: CGFloat = 0
     @State private var held: BottomStack.Lane?
+    @State private var settling = false
     @State private var steady = SteadyBarRoom()
 
     func body(content: Content) -> some View {
-        let lane = BottomStack.lane(live: bar.lane, held: held, holds: holds)
+        let pinned = BottomStack.pinned(covered: BarCover.shared.covered, popupOpen: router.isPopupOpen,
+                                        openProgress: transition.progress)
+        let lane = BottomStack.lane(live: bar.lane, held: held, holds: holds || pinned || settling)
         let insets = page.isNull ? nil : lane.flatMap { BottomStack.insets(lane: $0, page: page) }
         let lanePlace = insets ?? BottomStack.unplaced
         let placed = centersOnScreen && !page.isNull
@@ -53,9 +58,14 @@ private struct BarAccessory<Accessory: View>: ViewModifier {
                 }
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { page = $0 }
                 .ignoresSafeArea(.container, edges: .bottom)
+                .ignoresSafeArea(.keyboard)
+            }
+            .onChange(of: pinned) { _, now in
+                settling = !now && !BottomStack.settled(live: bar.lane, held: held)
             }
             .onChange(of: bar.lane, initial: true) { _, lane in
-                held = holds ? held : lane
+                settling = settling && !BottomStack.settled(live: lane, held: held)
+                held = holds || pinned || settling ? held : lane
             }
     }
 
