@@ -348,6 +348,7 @@ enum Design {
         static let queueFavoriteIcon: CGFloat = 17.5
         static let queueGlyphFont: CGFloat = 21
         static let queueHeaderArt: CGFloat = 72
+        static let queueHeaderHiddenDrop: CGFloat = 10
         static let queueHeaderSide: CGFloat = 32
         static let queueHeaderTextGap: CGFloat = 9
         static let queueHeaderTextLead: CGFloat = 12.67

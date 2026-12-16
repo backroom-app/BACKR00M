@@ -12,7 +12,7 @@ extension NowPlayingView {
             dragBar
             artFlight
                 .overlay { nativeArtSource }
-                .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: { artRest = $0 }
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { artRest = $0 }
                 .padding(.top, Design.NowPlaying.artTop - Self.commentsArtLift)
 
             titleRow()

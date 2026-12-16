@@ -1,0 +1,26 @@
+test: Tests/BackroomCoreTests/NpPlacementTests.swift
+time: 2026-12-16T06:41:11Z
+tree: 36bf3ce429d4941afb3f8bf3c736a62cbc53cd7e
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-16 06:41:10.369
+Test Suite 'Selected tests' passed at 2026-12-16 06:41:10.370
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite NpPlacementTests started.
+◇ Test queueArtShift() started.
+◇ Test queueArtLandsOnTheMeasuredHeaderSlot() started.
+◇ Test paneBottom() started.
+✔ Test paneBottom() passed after 0.001 seconds.
+✔ Test queueArtShift() passed after 0.001 seconds.
+✘ Test queueArtLandsOnTheMeasuredHeaderSlot() recorded an issue at NpPlacementTests.swift:44:13: Expectation failed: (abs(rest.midY + shift.height - slot.midY) → 62.0) < 0.01
+↳ measured from 62 pt below a status bar, the small art lands on the header slot's center y 177.0, not 115.0
+✘ Test queueArtLandsOnTheMeasuredHeaderSlot() recorded an issue at NpPlacementTests.swift:44:13: Expectation failed: (abs(rest.midY + shift.height - slot.midY) → 40.0) < 0.01
+↳ measured from a sheet 40 pt down, the small art lands on the header slot's center y 75.0, not 115.0
+✘ Test queueArtLandsOnTheMeasuredHeaderSlot() recorded an issue at NpPlacementTests.swift:51:9: Expectation failed: (abs(rest.midY + NowPlayingPlacement.queueArtShift(artRest: rest, headerSlot: lowered).height - lowered.midY) → 61.0) < 0.01
+↳ wherever the header row really is, the art follows it
+✘ Test queueArtLandsOnTheMeasuredHeaderSlot() failed after 0.001 seconds with 3 issues.
+✘ Suite NpPlacementTests failed after 0.001 seconds with 3 issues.
+✘ Test run with 3 tests in 1 suite failed after 0.002 seconds with 3 issues.

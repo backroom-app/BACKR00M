@@ -1,6 +1,6 @@
 # Views-NowPlaying
 
-Folder `Backroom/Views/NowPlaying`: 61 files, 109 types, 976 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Views/NowPlaying`: 61 files, 109 types, 978 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Shared (63), Views-Shared (57), Backend-Playback (26), Core-Comments (13), Core-Models (10), Backend-State (9), Debug (8), Views-Onboarding (8), Backend-Work (7), Backend-Artwork (6), Core-NowPlaying (6), Views-Album (5), Backend-Clean (4), Backend-Search (4), Core-Clean (4), Views-Library (4), Backend-Library (3), Views-MCUIHost (3), Backend-Lyrics (2), Backend-Settings (2), Core-Library (2), Core-Playback (2), Core-SongState (2), Views-Artist (2), App (1), Backend-AudioFiles (1), Backend-Comments (1), Backend-History (1), Backend-Support (1), Views-Lyrics (1), Vitrine (1).
 
@@ -1109,31 +1109,32 @@ Uses: AddToPlaylist, AirPlayRoutePicker, AppRouter, ArtistMenuTip, ArtworkView, 
 - `static let space` (Views/NowPlaying/NowPlayingView.swift:126)
 - `var paneBottom: CGFloat` (Views/NowPlaying/NowPlayingView.swift:127)
 - `var artRest: CGRect` (Views/NowPlaying/NowPlayingView.swift:128)
-- `var queueTab: QueueTab` (Views/NowPlaying/NowPlayingView.swift:131)
-- `var transition` (Views/NowPlaying/NowPlayingView.swift:132)
-- `var dragBarReleaseP: CGFloat` (Views/NowPlaying/NowPlayingView.swift:134)
-- `var nativeMorph` (Views/NowPlaying/NowPlayingView.swift:138)
-- `var isLandscapeNP: Bool` (Views/NowPlaying/NowPlayingView.swift:142)
-- `var queueCollapsed` (Views/NowPlaying/NowPlayingView.swift:145)
-- `var shownTitle` (Views/NowPlaying/NowPlayingView.swift:151)
-- `var shownArtists` (Views/NowPlaying/NowPlayingView.swift:152)
-- `var oldSlide: CGFloat` (Views/NowPlaying/NowPlayingView.swift:156)
-- `var commitPreview: SwipePreview?` (Views/NowPlaying/NowPlayingView.swift:161)
-- `var commitInFlight` (Views/NowPlaying/NowPlayingView.swift:163)
-- `var poseWaitsForLoad` (Views/NowPlaying/NowPlayingView.swift:164)
-- `var barRowWidth: CGFloat` (Views/NowPlaying/NowPlayingView.swift:165)
-- `var restClock` (Views/NowPlaying/NowPlayingView.swift:166)
-- `var retreating` (Views/NowPlaying/NowPlayingView.swift:171)
-- `var songFavorited: Bool` (Views/NowPlaying/NowPlayingView.swift:173)
-- `var currentShown: SongShown?` (Views/NowPlaying/NowPlayingView.swift:178)
-- `let spring` (Views/NowPlaying/NowPlayingView.swift:182)
-- `var pulsePrev` (Views/NowPlaying/NowPlayingView.swift:191)
-- `var pulsePlay` (Views/NowPlaying/NowPlayingView.swift:192)
-- `var pulseNext` (Views/NowPlaying/NowPlayingView.swift:193)
-- `var shadowLanded` (Views/NowPlaying/NowPlayingView.swift:197)
-- `var shadowTask: Task<Void, Never>?` (Views/NowPlaying/NowPlayingView.swift:198)
-- `static let coverSwap` (Views/NowPlaying/NowPlayingView.swift:202)
-- `var body: some View` (Views/NowPlaying/NowPlayingView.swift:204)
+- `var queueArtSlot: CGRect?` (Views/NowPlaying/NowPlayingView.swift:129)
+- `var queueTab: QueueTab` (Views/NowPlaying/NowPlayingView.swift:132)
+- `var transition` (Views/NowPlaying/NowPlayingView.swift:133)
+- `var dragBarReleaseP: CGFloat` (Views/NowPlaying/NowPlayingView.swift:135)
+- `var nativeMorph` (Views/NowPlaying/NowPlayingView.swift:139)
+- `var isLandscapeNP: Bool` (Views/NowPlaying/NowPlayingView.swift:143)
+- `var queueCollapsed` (Views/NowPlaying/NowPlayingView.swift:146)
+- `var shownTitle` (Views/NowPlaying/NowPlayingView.swift:152)
+- `var shownArtists` (Views/NowPlaying/NowPlayingView.swift:153)
+- `var oldSlide: CGFloat` (Views/NowPlaying/NowPlayingView.swift:157)
+- `var commitPreview: SwipePreview?` (Views/NowPlaying/NowPlayingView.swift:162)
+- `var commitInFlight` (Views/NowPlaying/NowPlayingView.swift:164)
+- `var poseWaitsForLoad` (Views/NowPlaying/NowPlayingView.swift:165)
+- `var barRowWidth: CGFloat` (Views/NowPlaying/NowPlayingView.swift:166)
+- `var restClock` (Views/NowPlaying/NowPlayingView.swift:167)
+- `var retreating` (Views/NowPlaying/NowPlayingView.swift:172)
+- `var songFavorited: Bool` (Views/NowPlaying/NowPlayingView.swift:174)
+- `var currentShown: SongShown?` (Views/NowPlaying/NowPlayingView.swift:179)
+- `let spring` (Views/NowPlaying/NowPlayingView.swift:183)
+- `var pulsePrev` (Views/NowPlaying/NowPlayingView.swift:192)
+- `var pulsePlay` (Views/NowPlaying/NowPlayingView.swift:193)
+- `var pulseNext` (Views/NowPlaying/NowPlayingView.swift:194)
+- `var shadowLanded` (Views/NowPlaying/NowPlayingView.swift:198)
+- `var shadowTask: Task<Void, Never>?` (Views/NowPlaying/NowPlayingView.swift:199)
+- `static let coverSwap` (Views/NowPlaying/NowPlayingView.swift:203)
+- `var body: some View` (Views/NowPlaying/NowPlayingView.swift:205)
 
 ### PanacheDirect (enum)
 
@@ -1467,7 +1468,7 @@ Uses: AudioEnvelope, Design, Design.Control, Design.TextSize, Palette, PlaybackB
 
 ### QueueHeaderOverlay (struct)
 
-Declared: `Views/NowPlaying/QueueListView.swift:43`; extended: `Views/NowPlaying/QueueListView.swift:319`
+Declared: `Views/NowPlaying/QueueListView.swift:43`; extended: `Views/NowPlaying/QueueListView.swift:323`
 
 Used by 1 files: `Views/NowPlaying/NowPlayingView.swift` 1
 
@@ -1490,7 +1491,8 @@ Uses: AddToPlaylist, Design, Design.Control, Design.Space, Design.TextSize, Favo
 - `var showsComments` (Views/NowPlaying/QueueListView.swift:73)
 - `var onComments: () -> Void` (Views/NowPlaying/QueueListView.swift:74)
 - `var onOpenFullHistory: (() -> Void)?` (Views/NowPlaying/QueueListView.swift:75)
-- `var body: some View` (Views/NowPlaying/QueueListView.swift:96)
+- `var onArtSlot: (CGRect) -> Void` (Views/NowPlaying/QueueListView.swift:76)
+- `var body: some View` (Views/NowPlaying/QueueListView.swift:97)
 
 ### QueueTab (enum)
 
@@ -2052,12 +2054,12 @@ Extended in: `Views/NowPlaying/NativeNowPlaying.swift:29`
 
 ### LibraryState (from Backend-State)
 
-Extended in: `Views/NowPlaying/QueueListView.swift:527`
+Extended in: `Views/NowPlaying/QueueListView.swift:531`
 
-- `var queueSongs: [MediaItem]` (Views/NowPlaying/QueueListView.swift:528)
-- `var upNextSongs: [MediaItem]` (Views/NowPlaying/QueueListView.swift:532)
-- `var hasUpNext: Bool` (Views/NowPlaying/QueueListView.swift:537)
-- `var barSongs: [MediaItem]` (Views/NowPlaying/QueueListView.swift:541)
+- `var queueSongs: [MediaItem]` (Views/NowPlaying/QueueListView.swift:532)
+- `var upNextSongs: [MediaItem]` (Views/NowPlaying/QueueListView.swift:536)
+- `var hasUpNext: Bool` (Views/NowPlaying/QueueListView.swift:541)
+- `var barSongs: [MediaItem]` (Views/NowPlaying/QueueListView.swift:545)
 
 ### UIView (a system type)
 
@@ -2831,7 +2833,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### nativeMorph (2 types)
 
 - EnvironmentValues: `Views/NowPlaying/NativeNowPlaying.swift:30`
-- NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:138`
+- NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:139`
 
 ### navRows (3 types)
 
@@ -3373,7 +3375,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### spring (2 types)
 
 - BarWatch.Move: `Core/Shared/BarMotion.swift:42`
-- NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:182`
+- NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:183`
 
 ### state (10 types)
 
@@ -3401,7 +3403,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### swipeTextGap (2 types)
 
-- Design.NowPlaying: `Core/Shared/Design.swift:373`
+- Design.NowPlaying: `Core/Shared/Design.swift:374`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView+Title.swift:14`
 
 ### tab (4 types)
@@ -3490,7 +3492,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - BackdropRenderer: `Views/NowPlaying/BackdropEngine.swift:84`
 - BackdropUniforms: `Views/NowPlaying/BackdropEngine.swift:16`
-- NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:132`
+- NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:133`
 
 ### treatmentCurve (2 types)
 

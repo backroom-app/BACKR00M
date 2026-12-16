@@ -12,6 +12,7 @@ enum NowPlayingPlacement {
 
     static func queueArtShift(artRest: CGRect, headerSlot: CGRect? = nil) -> CGSize {
         guard !artRest.isEmpty else { return .zero }
-        return CGSize(width: queueArtCenter.x - artRest.midX, height: queueArtCenter.y - artRest.midY)
+        let target = headerSlot.flatMap { $0.isEmpty ? nil : CGPoint(x: $0.midX, y: $0.midY) } ?? queueArtCenter
+        return CGSize(width: target.x - artRest.midX, height: target.y - artRest.midY)
     }
 }
