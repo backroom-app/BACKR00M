@@ -1,8 +1,9 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
+source scripts/tests/lib/probe-tree.sh
 fail=0
-view=Backroom/Views/Library/LibraryView.swift
-core=Backroom/Core/Library/LibraryEmpty.swift
+view=$probe_root/Backroom/Views/Library/LibraryView.swift
+core=$probe_root/Backroom/Core/Library/LibraryEmpty.swift
 hint=$(awk '/private var emptyAlbumsHint/ {on=1} on {print} on && /^    }/ {exit}' $view)
 [[ -n $hint ]] || { print -r -- "FAIL: emptyAlbumsHint is missing from $view"; exit 1 }
 [[ $hint != *'New Playlist'* && $hint != *'presentNew'* ]] || { print -r -- "FAIL: the empty Library shows no New Playlist button (owner, Dec 16)"; fail=1 }
