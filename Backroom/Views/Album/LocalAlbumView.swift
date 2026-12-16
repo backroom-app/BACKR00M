@@ -281,6 +281,7 @@ struct LocalAlbumView: View {
     @State private var returnsToEditSide = false
     @State private var editingCover = false
     @State private var pickingCover = false
+    @State private var findingCovers = false
     @State private var coverItem: PhotosPickerItem?
     @State private var editingTrack: MediaItem?
     @State private var infoTrack: MediaItem?
@@ -411,6 +412,7 @@ struct LocalAlbumView: View {
                 editingCover: editingCover,
                 onChoosePhoto: { pickingCover = true },
                 onPasteCover: { pasteCover(into: currentAlbum) },
+                onOtherCovers: ModuleRegistry.shared.findsCovers ? { findingCovers = true } : nil,
                 reordering: editDraft != nil,
                 onSave: {
                     editDraft?.save()
@@ -527,6 +529,12 @@ struct LocalAlbumView: View {
             AlbumEditDotLayer(shown: editDraft != nil && panelCollapsed) { panelCollapsed = false }
         }
         .photosPicker(isPresented: $pickingCover, selection: $coverItem, matching: .images)
+        .sheet(isPresented: $findingCovers) {
+            OtherCoversSheet(album: currentAlbum.title, artist: currentAlbum.artistName, year: currentAlbum.year) { choice in
+                findingCovers = false
+                saveCover(into: currentAlbum) { await OtherCovers.download(choice.url) }
+            }
+        }
         .onChange(of: coverItem) { _, item in
             guard let item else { return }
             coverItem = nil

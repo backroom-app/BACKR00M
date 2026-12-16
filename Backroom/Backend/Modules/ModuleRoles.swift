@@ -6,7 +6,7 @@ enum ModuleRole: String, CaseIterable, Identifiable {
 
     var capabilities: Set<String> {
         switch self {
-        case .catalog: ["web", "artistBio", "animatedArtwork", "description"]
+        case .catalog: ["web", "artistBio", "animatedArtwork", "description", "covers"]
         case .streaming: ["search"]
         case .lyrics: ["lyrics", "translate", "romanize"]
         case .trackers: ["tracker"]

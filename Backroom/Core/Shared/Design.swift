@@ -78,6 +78,8 @@ enum Design {
         static let coverEditPillCorner: CGFloat = 9
         static let coverEditPillPadX: CGFloat = 18
         static let coverEditPillPadY: CGFloat = 11
+        static let otherCoverSide: CGFloat = 104
+        static let otherCoverGap: CGFloat = 12
         static let descriptionFadeWidth: CGFloat = 40
         static let descriptionFont: CGFloat = 15.1
         static let descriptionLineSpacing: CGFloat = 1.97

@@ -406,6 +406,18 @@ final class ModuleRegistry: ObservableObject {
 
     var describes: Bool { !catalogModules(with: "description").isEmpty }
 
+    var findsCovers: Bool { !catalogModules(with: "covers").isEmpty }
+
+    func covers(_ query: [String: Any]) async -> [CoverChoice] {
+        warmUp()
+        for module in catalogModules(with: "covers") {
+            let rows = ModuleEngine.rows(await answer(from: module, method: "getCovers", args: [query]))
+            let found = CoverChoice.list(rows, hosts: engine.handBackHosts(module.moduleID))
+            if !found.isEmpty { return found }
+        }
+        return []
+    }
+
     func description(_ query: [String: Any]) async throws -> WikipediaText? {
         warmUp()
         var failure: (any Error)?

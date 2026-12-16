@@ -78,6 +78,8 @@ scripts/tests/module-settings.test.sh
 scripts/tests/module-help.test.sh
 scripts/tests/module-secrets-wiring.test.sh
 scripts/tests/lyric-translation.test.sh
+scripts/tests/covers-module.test.sh
+scripts/tests/other-covers.test.sh
 scripts/tests/module-settings-sealed.test.sh
 scripts/tests/zip-limits.test.sh
 scripts/tests/song-length-range.test.sh

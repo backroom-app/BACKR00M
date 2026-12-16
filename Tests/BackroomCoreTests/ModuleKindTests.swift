@@ -41,6 +41,7 @@ struct ModuleKindTests {
         #expect(ModuleKind.typeProblem(type: "LYRICS", capabilities: ["lyrics"], shown: "Words") == nil)
         #expect(ModuleKind.typeProblem(type: "MODULE", capabilities: [], shown: "S") == "S: a source module must export `searchTracks`.")
         #expect(ModuleKind.typeProblem(type: nil, capabilities: [], shown: "S") == nil)
+        #expect(ModuleKind.typeProblem(type: "COVERS", capabilities: ["web"], shown: "C") == "C: a covers module must export `getCovers`.")
         #expect(ModuleKind.typeProblem(type: "OTHER", capabilities: [], shown: "S") == nil)
     }
 }
