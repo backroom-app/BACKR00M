@@ -31,6 +31,6 @@ enum DeluxeFold {
     }
 
     static func onlyExtras(standard: [String], deluxe: [String]) -> Bool {
-        false
+        !standard.isEmpty && !deluxe.isEmpty && Set(standard).isDisjoint(with: deluxe)
     }
 }

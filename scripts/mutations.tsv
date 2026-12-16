@@ -767,3 +767,4 @@ Backroom/Core/Albums/DeluxeFold.swift	if verdicts.contains(true) { continue }	if
 Backroom/Core/Albums/DeluxeFold.swift	if verdicts.contains(where: { $0 == nil }) { unsure = true } else { return .swipe }	if verdicts.contains(where: { $0 == nil }) { unsure = true }	DeluxeFoldTests	owner Dec 16: a deluxe that drops or remasters a standard song keeps the swipe
 Backroom/Core/Albums/DeluxeFold.swift	if against.contains(where: { $0 == nil }) { return .waiting }	_ = against	DeluxeFoldTests	owner Dec 16: a deluxe song not compared yet is not called an extra
 Backroom/Core/Albums/DeluxeFold.swift	if against.contains(true) { continue }	continue	DeluxeFoldTests	owner Dec 16: songs only on the deluxe show under Deluxe
+Backroom/Core/Albums/DeluxeFold.swift	!standard.isEmpty && !deluxe.isEmpty && Set(standard).isDisjoint(with: deluxe)	!standard.isEmpty && !deluxe.isEmpty	DeluxeFoldTests	owner Dec 16: a deluxe holding a standard song is compared by sound, not folded by name

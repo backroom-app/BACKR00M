@@ -55,4 +55,13 @@ struct DeluxeFoldTests {
         #expect(DeluxeFold.plan(standard: [], deluxe: ["d1"], same: { _, _ in true }) == .swipe)
         #expect(DeluxeFold.plan(standard: ["s1"], deluxe: [], same: { _, _ in true }) == .swipe)
     }
+
+    @Test func aDeluxeFolderOfOnlyItsExtrasFoldsIn() {
+        #expect(DeluxeFold.onlyExtras(standard: ["one", "two"], deluxe: ["three", "four"]),
+                "a deluxe downloaded as just its extra songs sits under the standard")
+        #expect(!DeluxeFold.onlyExtras(standard: ["one", "two"], deluxe: ["two", "three"]),
+                "a deluxe that has a standard song too is compared by sound")
+        #expect(!DeluxeFold.onlyExtras(standard: ["one"], deluxe: []))
+        #expect(!DeluxeFold.onlyExtras(standard: [], deluxe: ["one"]))
+    }
 }
