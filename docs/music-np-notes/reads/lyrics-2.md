@@ -204,7 +204,46 @@ Source: /home/user/ghidra-out/batches/lyrics-2.c (8256 lines). Notes are written
 ## 0x100289448 LyricsX.Specs selection (FUN_100289448, level 2)
 - Does: picks the layout specs for the lyric view. It uses the trait collection's `userInterfaceIdiom` and `MPCPlayerResponseTracklist.playingItemSupportsTimeSyncedLyrics`, then chooses between `LyricsX.Specs` static accessors `.alternative`, `.iPad`, `.static`, `.default` (FUN_1002a0880 and memcpy of the 0x370-byte struct).
 - Calls out: `_$s7LyricsX0A5SpecsV11alternativeACvau`, `_$s7LyricsX0A5SpecsV4iPadACvau`, `_$s7LyricsX0A5SpecsV6staticACvau`, `_$s7LyricsX0A5SpecsV7defaultACvau`, `UITraitCollection` subscript, `tracklist`, `userInterfaceIdiom`.
-- Unsure: the exact selection rules (the rest of the function is read in the next chunk).
+- Continued (lines 4801-5772): the function first checks `lyrics` (non-nil, flag at +0x48 clear) or `nowPlaying.tracklist.playingItemSupportsTimeSyncedLyrics`. If the lyrics path is taken, it copies `Specs.static` (0x370 bytes plus an 800-byte tail), and sets a size value `(idiom > 1 ? 11.5 : 21.0) * (containerSize.height / 100.0)`, then calls the synced view controller's vtable slot 0x1a8 to apply the specs. Otherwise, on idiom == 3 it uses `Specs.alternative`. Otherwise it reads a UITraitCollection custom trait (DAT_10131a380) and picks `Specs.default` (byte 0), `Specs.iPad` (byte 2 or other), with the artwork frame set from `containerSize`: when width/height >= 2.0 and width <= 800 and height > 600 the artwork inset is (20.0, 0, 0, 0) with flag 0x40, otherwise `artworkFrame` is copied with flag 0x80.
+- Values: 21.0 and 11.5 (base sizes, selected by idiom), 100.0 (divisor), 2.0 (aspect ratio), 800.0 and 600.0 (thresholds), 20.0 (0x4034000000000000, artwork inset x).
+- Unsure: the exact meanings of the trait byte values 0, 2 and >2.
+
+## 0x1002892fc MusicNowPlayingLyricsViewController::staticLyricsTextView getter (FUN_1002892fc, level 2)
+- Does: lazily creates and returns the static lyrics text view (`___lazy_storage___staticLyricsTextView`) via FUN_10028935c.
+- Fields: r/w ___lazy_storage___staticLyricsTextView.
+
+## 0x100296d0c MusicNowPlayingLyricsViewController vocals-attenuation slider factory (FUN_100296d0c, level 2)
+- Does: creates a `MusicCoreUI.VocalsAttenuationSlider` with `visualStyle` and attaches four control-event handlers, each a weakly-captured closure: FUN_10029fc24 (mask 0x40), FUN_10029fc2c (mask 0x10000), FUN_10029fc34 (mask 0x1000), FUN_10029fc3c (mask 0x40000). Returns the slider.
+- Calls out: `MusicUtilities.ControlEventHandling.on(_:handler:)`, `_swift_unknownObjectWeakInit`.
+- Values: raw UIControl event masks 0x40 (TouchUpInside, inferred), 0x1000 (ValueChanged, inferred), 0x10000 and 0x40000 (names unsure).
+
+## 0x100cb4b30 / 0x100cb4cdc / 0x1000874b8 / 0x100eeb7f4 accessor and metadata helpers
+- `_$s9MusicCore23AccessibilityIdentifierV16lyricsStaticViewACvau` (0x100cb4b30) and `..16lyricsSyncedViewACvau` (0x100cb4cdc): `swift_once` accessors for accessibility identifiers (`lyricsStaticView`, `lyricsSyncedView`). Trivial.
+- `_$s9MusicCore18DeviceCapabilitiesO17isInternalInstallSbvau` (0x1000874b8): `swift_once` accessor for the internal-install Bool. Trivial.
+- `_$s7LyricsX06SyncedA14ViewControllerCMa` (0x100eeb7f4): metadata accessor for `SyncedLyricsViewController`. Trivial.
+
+## 0x1002998b8 MusicNowPlayingLyricsViewController tap-to-radar button factory (FUN_1002998b8, level 2)
+- Does: builds the tap-to-radar button, a `MusicCoreUI.SymbolButton` with the SF symbol "ant.fill" and the title "Lyrics TTR" (both visible as 8- and 10-byte string literals; "TTR" is inferred to mean Tap To Radar). It sets a capsule corner configuration (`UICornerConfiguration.capsule(maximumRadius:)`), a material (FUN_100299ccc), and a provider; sets `maximumContentSizeCategory` to `UIContentSizeCategoryExtraExtraExtraLarge`, sets an accessibility-style string (22 characters, not readable here) and adds a touch handler (mask 0x40, FUN_10029f6e8).
+- Calls out: `SymbolButton.Configuration`, `SymbolButton.init(configuration:handler:)`, `withProvider`, `SymbolButton.Material.with`, `UICornerConfiguration.capsule`, `setMaximumContentSizeCategory:`, `ControlEventHandling.on(_:handler:)`, FUN_100194c70 (value store helper), FUN_10029f640 and FUN_10029f68c (configuration helpers, unsure), `_swift_once` on DAT_1014d2700 (a shared CGFloat or inset value, not in this file).
+- Values: 0x404a000000000000 = 52.0 (both width and height passed to the provider sizing call FUN_10102e7a0 family; inferred button size 52 x 52 pt); mask 0x40.
+- Unsure: the 22-character string; the meaning of the provider closure FUN_100299d18.
+
+## 0x1000f3d54 release helper (FUN_1000f3d54)
+- Does: calls FUN_10000fd54 to destroy a stored Swift value (trivial).
+
+## 0x10029bf00 MusicNowPlayingLyricsViewController::lyricsVisibility accumulator (FUN_10029bf00, level 2)
+- Does: if `lyricsVisibilityStart` (a `Date`) is set, it adds the elapsed time to `visibleDuration` (`visibleDuration = visibleDuration - Date.timeIntervalSinceNow`), then clears `lyricsVisibilityStart` to nil.
+- Fields: r/w lyricsVisibilityStart, visibleDuration.
+- Calls out: `Date.timeIntervalSinceNow`, `_swift_beginAccess` / `_swift_endAccess`.
+
+## 0x10029c16c lyrics-visible reporting (FUN_10029c16c, level 2)
+- Does: runs when the lyrics view state changes (param_1 = a flag). If lyrics exist and the flag is set, it fetches the lyrics' catalog data (`CatalogLyrics`, vtable 0xe8 and 0xf0 on the lyrics object, including `languageCode`), then updates the state (FUN_10029eff0 and FUN_100284034). With the state flag set it calls FUN_10029bf00 to accumulate visible time. If `visibleDuration > 0`, it resets `visibleDuration` to 0 and reports an `MPCReportingLyricsViewEvent` (MusicKitInternal `CatalogLyrics` init, `setModelPlayEvent`, `setDuration:` with the visible duration, FUN_101029760 / FUN_101029720 / FUN_10102c940). It also pushes the translation and transliteration flags to the synced view controller (vtable 0x298 and 0x2b0) and to the event (FUN_101027be0 and FUN_101027c00), comparing with the `Translation` / `Transliteration` values through value-witness equality.
+- Fields: r state (payload + tag), lyrics, syncedLyricsViewController, modelPlayEvent, visibleDuration, lyricsVisibilityStart (via FUN_10029bf00); w visibleDuration = 0.
+- Calls out: `MPCReportingLyricsViewEvent init`, `Locale.Language.languageCode`, `Locale.LanguageCode.identifier`, `NSString` bridge, `os_log` (LyricsX logger, type default) (inferred from the logger accessor).
+- Values: visibleDuration reset to 0.
+- Unsure: the body of FUN_10029c16c after the language-code step (the rest of the function is in the next chunk).
+
+## 0x10029bde8 MusicNowPlayingLyricsViewController tap-to-radar visibility (FUN_10029bde8, level 2)
 
 ## 0x10029bde8 MusicNowPlayingLyricsViewController tap-to-radar visibility (FUN_10029bde8, level 2)
 - Does: updates the `tapToRadarButton` hidden state. It is hidden unless the defaults flag (FUN_1002997f0) is on, `nowPlaying` exists, and the playing item (tracklist.playingItem) exists with store lyrics. Then the button is hidden when the item does not support lyrics.
