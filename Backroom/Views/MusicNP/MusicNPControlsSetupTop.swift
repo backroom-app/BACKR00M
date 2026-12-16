@@ -56,7 +56,7 @@ extension MusicNPMusicNowPlayingControlsViewController {
         let button = MusicNPAudioTraitButton()
         playingItemAudioTraitButton = button
         button.tintColor = controlsSetupSource?.secondaryTintColor
-        button.maximumContentSizeCategory = .accessibilityExtraExtraExtraLarge
+        button.maximumContentSizeCategory = .extraExtraExtraLarge
         button.layer.masksToBounds = false
         button.layer.shadowColor = UIColor.white.cgColor
         button.layer.shadowOpacity = 0

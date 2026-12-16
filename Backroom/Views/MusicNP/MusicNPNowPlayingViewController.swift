@@ -1,0 +1,449 @@
+import Combine
+import os
+import UIKit
+
+@MainActor
+protocol MusicNPNowPlayingViewControllerSource: AnyObject {
+    var nowPlayingPublisher: AnyPublisher<PlaybackCoordinator?, Never> { get }
+    func makeAnimatedBackgroundView() -> UIView
+    func preference(forKey key: Int) -> Any?
+    func setPreference(_ value: Any, forKey key: Int)
+    var lyricsOnByDefaultDisabled: Bool { get }
+    func isFeatureEnabled(_ id: Int) -> Bool
+    func isPlayingItemEligible(_ nowPlaying: PlaybackCoordinator) -> Bool
+    func isLiveContent(_ item: MediaItem) -> Bool
+    func isSongFlagged(_ item: MediaItem) -> Bool
+    func isQueueDestinationRequested(_ nowPlaying: PlaybackCoordinator?) -> Bool
+    var mobileiPodQueueFlag: Bool { get }
+    func presentedControllerSkipsMotionUpdate(_ presented: UIViewController) -> Bool
+    func keyframeDataTag(_ data: MusicNPMotionData) -> Int?
+    var dismissalNotificationName: Notification.Name { get }
+    var screenTraitCollectionNotificationName: Notification.Name { get }
+    var windowEventNotificationName: Notification.Name { get }
+    var supportsHighFrameRateLyricsBackground: Bool { get }
+    func setBackdropAudioAnalyzer(_ enabled: Bool, in animatedBackgroundView: UIView)
+}
+
+final class MusicNPArtworkCachingReference {}
+
+@MainActor
+final class MusicNPNotificationObserver {
+    private var token: NSObjectProtocol?
+
+    init(name: Notification.Name, object: AnyObject?, dispatchOnMainThread: Bool, usesLocalNotificationCenter: Bool, handler: @escaping @MainActor (Notification) -> Void) {
+        token = NotificationCenter.default.addObserver(forName: name, object: object, queue: dispatchOnMainThread ? .main : nil) { notification in
+            MainActor.assumeIsolated { handler(notification) }
+        }
+    }
+
+    isolated deinit {
+        if let token { NotificationCenter.default.removeObserver(token) }
+    }
+}
+
+@MainActor
+final class MusicNPNowPlayingViewController: UIViewController {
+    enum Mode {
+        case queue(ModeData)
+        case lyrics(ModeData)
+        case regular
+    }
+
+    enum Destination {
+        case currentItem, lyrics, queue, sharing, sharePlayTogether
+    }
+
+    enum LayoutType: UInt8 {
+        case compact, compactExtended, regular, regularExtended
+    }
+
+    static weak var source: (any MusicNPNowPlayingViewControllerSource)?
+    static let logger = Logger(subsystem: "Backroom", category: "MusicNP")
+
+    var initialArtworkImage: UIImage?
+    var nowPlaying: PlaybackCoordinator?
+    var controlsViewController: MusicNPNowPlayingControlsViewController?
+    var playActivityFeature: String = ""
+    var animationData: AnimationData?
+    var isAnimatingDismissal = false
+    var artworkViewMask: MusicNPArtworkSmartTransition.Mask?
+    var shouldShowSmartTransition = false
+    var isInTransition = false
+    var needsUpdateArtworkTransitionData = false
+    var artworkTransitionData: MusicNPArtworkSmartTransition.Data?
+    var didReceiveDonatedArtwork = false
+    var outgoingArtwork: UIView?
+    var morphingMotionArtworkContainer: MusicNPMorphingMotionArtworkContainer?
+    var morphingMotionArtwork: MusicNPMorphingMotionArtwork?
+    let morphingMotionLayoutGuide = UILayoutGuide()
+    var motionArtworkManager: MusicNPMotionArtworkManager?
+    var videoArtworksObserver: AnyCancellable?
+    var motionKeyframeObserver: AnyCancellable?
+    var observedMotionData: MusicNPMotionData?
+    var currentMotionData: MusicNPMotionData?
+    var previousMotionVideoArtwork: URL?
+    var previousMotionBackgroundDataWasReady = false
+    var invertColorsStatusDidChangeObserver: MusicNPNotificationObserver?
+    var shouldShowMotionBackground = false
+    var morphingMotionLayoutGuideDynamicConstraints: [NSLayoutConstraint] = []
+    var morphingMotionLayoutGuideFullScreenConstraints: [NSLayoutConstraint] = []
+    var morphingMotionContainerViewConstraints: [NSLayoutConstraint] = []
+    var viewSupportsMotionBackground = true
+    var didViewAppear = false
+    var isViewTransitioning = false
+    var viewTransitionCompletions: [() -> Void] = []
+    var nowPlayingRequestingID: String = ""
+    var didAppearOnce = false
+    var mode: Mode = .regular
+    var layoutType: LayoutType = .compact
+    var finalSize: CGSize?
+    var playingItem: MediaItem?
+
+    // 0x1006a984c
+    lazy var backgroundView: UIView = UIView()
+
+    // 0x1006a4858
+    lazy var animatedBackgroundViewContainer: UIView = {
+        let view = UIView()
+        view.translatesAutoresizingMaskIntoConstraints = false
+        return view
+    }()
+
+    // 0x10069ca20
+    lazy var animatedBackgroundView: UIView = {
+        let view = Self.source?.makeAnimatedBackgroundView() ?? UIView()
+        view.translatesAutoresizingMaskIntoConstraints = false
+        return view
+    }()
+
+    var containerView: UIView?
+    var availableMotionData: [String: MusicNPMotionData] = [:]
+    var availableMotionDataObserver: AnyCancellable?
+    var nowPlayingSubscription: AnyCancellable?
+    var windowEventNotificationObserver: MusicNPNotificationObserver?
+    var shouldIgnoreFullscreenTimer = false
+    var lyricsFullScreenTimer: Timer?
+    var presentLyricsTimer: Timer?
+    var backgroundObserver: MusicNPNotificationObserver?
+    var didActivateObserver: MusicNPNotificationObserver?
+    var screenTraitCollectionObserver: MusicNPNotificationObserver?
+    var dismissalObserver: MusicNPNotificationObserver?
+    var artworkCachingReference = MusicNPArtworkCachingReference()
+    var previousFrame: CGRect = .zero
+    var timeLabel: UILabel?
+
+    init() {
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    // 0x1006c6848
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    // 0x1006a762c
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+
+    // 0x1006c7fcc
+    @objc nonisolated func environmentMonitorDidChangeThermalLevel(_ notification: Notification) {
+        Task { @MainActor [weak self] in
+            guard let self, self.isViewLoaded else { return }
+            self.fn_10069f494()
+        }
+    }
+
+    // 0x1006aafc8
+    func fn_1006aafc8() -> UInt8 {
+        guard let value = Self.source?.preference(forKey: 0) as? Int else { return 0 }
+        if value == 2 { return 2 }
+        return value == 1 ? 1 : 0
+    }
+
+    // 0x1006a7a28
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        let source = Self.source
+        nowPlayingSubscription = source?.nowPlayingPublisher
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] value in
+                MainActor.assumeIsolated { self?.unread_1006c804c(value) }
+            }
+        view.clipsToBounds = true
+        backgroundView.frame = view.bounds
+        backgroundView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        view.addSubview(backgroundView)
+        let controls = MusicNPNowPlayingControlsViewController()
+        controlsViewController = controls
+        if needsUpdateArtworkTransitionData {
+            fn_10069d53c()
+            needsUpdateArtworkTransitionData = false
+        }
+        if let finalSize {
+            controls.view.frame = CGRect(origin: .zero, size: finalSize)
+        } else {
+            controls.view.frame = view.bounds
+            controls.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        }
+        controls.delegate = self
+        controls.volumeSlider?.volumeChangeHandler = { [weak self] _ in self?.unread_1006c8054() }
+        controls.nowPlaying = nowPlaying
+        controls.willMove(toParent: self)
+        addChild(controls)
+        controls.didMove(toParent: self)
+        controls.view.insertSubview(animatedBackgroundViewContainer, at: 0)
+        animatedBackgroundViewContainer.addSubview(animatedBackgroundView)
+        controls.timeControl?.scrubbingDidChangeHandler = { [weak self] _ in self?.unread_1006c805c() }
+        controls.timeControl?.timeDidChangeHandler = { [weak self] _ in self?.unread_1006c8064() }
+
+        if (source?.preference(forKey: 2) as? Bool) != true {
+            if source?.lyricsOnByDefaultDisabled == true {
+                Self.logger.log("NowPlayingViewController: lyricsOnByDefaultDisabled bag key is true, not migrating")
+            } else {
+                source?.setPreference(2, forKey: 0)
+                source?.setPreference(true, forKey: 2)
+                Self.logger.log("NowPlayingViewController: making migration to lyrics on by default")
+            }
+        }
+
+        let container: UIView
+        if let finalSize {
+            container = UIView(frame: CGRect(origin: .zero, size: finalSize))
+        } else {
+            container = UIView(frame: view.bounds)
+            container.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        }
+        view.addSubview(container)
+        container.addSubview(controls.view)
+        containerView = container
+        view.addLayoutGuide(morphingMotionLayoutGuide)
+
+        if source?.isFeatureEnabled(13) == true {
+            controls.splaweArtworkView?.onActiveStateChanged = { [weak self] _ in self?.unread_1006c8094() }
+        }
+
+        backgroundObserver = MusicNPNotificationObserver(name: UIScene.didEnterBackgroundNotification, object: nil, dispatchOnMainThread: true, usesLocalNotificationCenter: true) { [weak self] notification in
+            self?.fn_1006aa3f8(notification)
+        }
+        didActivateObserver = MusicNPNotificationObserver(name: UIScene.didActivateNotification, object: nil, dispatchOnMainThread: true, usesLocalNotificationCenter: true) { [weak self] _ in
+            self?.unread_1006c8074()
+        }
+        if let source {
+            dismissalObserver = MusicNPNotificationObserver(name: source.dismissalNotificationName, object: nil, dispatchOnMainThread: true, usesLocalNotificationCenter: true) { [weak self] _ in
+                self?.unread_1006c807c()
+            }
+            screenTraitCollectionObserver = MusicNPNotificationObserver(name: source.screenTraitCollectionNotificationName, object: nil, dispatchOnMainThread: true, usesLocalNotificationCenter: true) { [weak self] _ in
+                self?.unread_1006c8084()
+            }
+        }
+
+        NSLayoutConstraint.activate([
+            animatedBackgroundView.leadingAnchor.constraint(equalTo: controls.view.leadingAnchor),
+            animatedBackgroundView.trailingAnchor.constraint(equalTo: controls.view.trailingAnchor),
+            animatedBackgroundView.topAnchor.constraint(equalTo: controls.view.topAnchor),
+            animatedBackgroundView.bottomAnchor.constraint(equalTo: controls.view.bottomAnchor),
+            animatedBackgroundViewContainer.leadingAnchor.constraint(equalTo: controls.view.leadingAnchor),
+            animatedBackgroundViewContainer.trailingAnchor.constraint(equalTo: controls.view.trailingAnchor),
+            animatedBackgroundViewContainer.topAnchor.constraint(equalTo: controls.view.topAnchor),
+            animatedBackgroundViewContainer.bottomAnchor.constraint(equalTo: controls.view.bottomAnchor),
+        ])
+
+        var opensQueue = false
+        if source?.isFeatureEnabled(7) != true, source?.mobileiPodQueueFlag == true {
+            opensQueue = source?.isQueueDestinationRequested(nowPlaying) ?? false
+        }
+        var presented = false
+        if let nowPlaying, let item = nowPlaying.currentTrack,
+           source?.isPlayingItemEligible(nowPlaying) == true,
+           source?.isLiveContent(item) != true,
+           fn_1006aafc8() == 1 || opensQueue {
+            presented = true
+            if let playingItem, source?.isSongFlagged(playingItem) == true {
+                source?.setPreference(0, forKey: 0)
+            } else {
+                fn_1006ab080(false, opensQueue)
+                controls.queueButton?.isSelected = true
+                controls.lyricsButton?.isSelected = false
+                controls.fn_1001be738()
+                controls.fn_1001bec88()
+                controls.fn_1001bf054()
+            }
+        }
+        if !presented, fn_1006aafc8() == 2 {
+            fn_1006ad080(false)
+            controls.lyricsButton?.isSelected = true
+            controls.queueButton?.isSelected = false
+            controls.fn_1001be738()
+            controls.fn_1001bf054()
+            controls.fn_1001bec88()
+        }
+
+        fn_10069e5e4(false)
+        fn_1006a3314(0, finalSize)
+        if let morphingMotionArtworkContainer {
+            let state = MusicNPMorphingMotionArtworkState()
+            state.showsPlainMotion = !shouldShowMotionBackground
+            state.corner = shouldShowMotionBackground ? nil : .large
+            state.isMusicPlaying = nowPlaying?.isPlaying ?? false
+            state.isMotionPlaying = true
+            state.size = nil
+            state.shrinkFactor = 1
+            morphingMotionArtworkContainer.state = state
+        }
+        if controls.fn_100198444() {
+            fn_1006a1d30()
+        }
+
+        NotificationCenter.default.addObserver(self, selector: #selector(environmentMonitorDidChangeThermalLevel(_:)), name: ProcessInfo.thermalStateDidChangeNotification, object: nil)
+
+        registerForTraitChanges([UITraitAccessibilityContrast.self]) { (self: MusicNPNowPlayingViewController, _: UITraitCollection) in
+            if Self.source?.isFeatureEnabled(13) == true {
+                self.fn_1006a28bc(true, false, false)
+            } else {
+                self.fn_1006a3314(0, nil)
+            }
+        }
+
+        invertColorsStatusDidChangeObserver = MusicNPNotificationObserver(name: UIAccessibility.invertColorsStatusDidChangeNotification, object: nil, dispatchOnMainThread: true, usesLocalNotificationCenter: true) { [weak self] _ in
+            self?.unread_1006c808c()
+        }
+    }
+
+    // 0x1006aeec0
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        if let presented = presentedViewController, Self.source?.presentedControllerSkipsMotionUpdate(presented) == true {
+            return
+        }
+        guard let currentMotionData else { return }
+        if !currentMotionData.fn_10025ac18(view.bounds.size) {
+            guard let tag = Self.source?.keyframeDataTag(currentMotionData), tag != 1 else { return }
+        }
+        fn_1006a28bc(false, false, false)
+    }
+
+    // 0x1006af1c8
+    override func viewIsAppearing(_ animated: Bool) {
+        super.viewIsAppearing(animated)
+        let skips = presentedViewController.map { Self.source?.presentedControllerSkipsMotionUpdate($0) == true } ?? false
+        if !skips, !didViewAppear {
+            fn_1006a28bc(true, true, false)
+        }
+        guard let controlsViewController else { return }
+        if morphingMotionLayoutGuideDynamicConstraints.isEmpty {
+            NSLayoutConstraint.deactivate(morphingMotionLayoutGuideDynamicConstraints)
+            let target = controlsViewController.artworkLayoutGuide
+            morphingMotionLayoutGuideDynamicConstraints = [
+                morphingMotionLayoutGuide.centerXAnchor.constraint(equalTo: target.centerXAnchor),
+                morphingMotionLayoutGuide.centerYAnchor.constraint(equalTo: target.centerYAnchor),
+                morphingMotionLayoutGuide.widthAnchor.constraint(equalTo: target.widthAnchor),
+                morphingMotionLayoutGuide.heightAnchor.constraint(equalTo: target.heightAnchor),
+            ]
+        }
+        if morphingMotionLayoutGuideFullScreenConstraints.isEmpty {
+            morphingMotionLayoutGuideFullScreenConstraints = [
+                morphingMotionLayoutGuide.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+                morphingMotionLayoutGuide.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+                morphingMotionLayoutGuide.widthAnchor.constraint(equalTo: view.widthAnchor),
+                morphingMotionLayoutGuide.heightAnchor.constraint(equalTo: view.heightAnchor),
+            ]
+        }
+        fn_1006a31f0()
+    }
+
+    // 0x1006af73c
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        Self.logger.log("View did appear")
+        didAppearOnce = true
+        if finalSize != nil, let controlsViewController {
+            controlsViewController.view.frame = view.bounds
+            controlsViewController.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            containerView?.frame = view.bounds
+            containerView?.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        }
+        fn_10069dcec(4.0)
+        guard let controls = controlsViewController else { return }
+        controls.artworkDidChangeHandler = { [weak self] in self?.unread_1006c803c() }
+        if let artworkView = controls.artworkView {
+            artworkView.artworkCachingReference = artworkCachingReference
+            artworkView.fn_10004716c()
+        }
+        controls.artworkView?.setNeedsLayout()
+        if let source = Self.source {
+            windowEventNotificationObserver = MusicNPNotificationObserver(name: source.windowEventNotificationName, object: view.window, dispatchOnMainThread: true, usesLocalNotificationCenter: true) { [weak self] _ in
+                self?.unread_1006c8044()
+            }
+            if source.supportsHighFrameRateLyricsBackground {
+                Self.logger.log("Backdrop: Setting audioAnalyzer")
+                source.setBackdropAudioAnalyzer(true, in: animatedBackgroundView)
+            }
+        }
+        fn_10069f494()
+        didViewAppear = true
+    }
+
+    // 0x1006b0138
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        Self.logger.log("View will disappear")
+        Self.source?.setBackdropAudioAnalyzer(false, in: animatedBackgroundView)
+        transitionCoordinator?.animate(alongsideTransition: nil) { _ in
+            self.fn_1006c8034()
+        }
+    }
+
+    // 0x1006b0974
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        didViewAppear = false
+        UIApplication.shared.isIdleTimerDisabled = false
+        Self.logger.log("[NowPlayingViewController] viewDidDisappear isIdleTimerDisabled: false")
+    }
+
+    // 0x1006b1e54
+    override func viewWillTransition(to size: CGSize, with coordinator: any UIViewControllerTransitionCoordinator) {
+        super.viewWillTransition(to: size, with: coordinator)
+        guard let controls = controlsViewController, controls.artworkView != nil else { return }
+        if let currentMotionData, currentMotionData.fn_10025ac18(view.bounds.size), !shouldShowMotionBackground,
+           controls.mode == .collapsed || controls.mode == .collapsedExtended {
+            fn_1007714c8()
+        }
+        let animator = UIViewPropertyAnimator(duration: coordinator.transitionDuration, curve: .linear) { [self] in
+            self.unread_1006b21cc()
+        }
+        isViewTransitioning = true
+        coordinator.animate(alongsideTransition: { _ in
+            self.unread_1006c8008(animator)
+        }, completion: { [weak self] _ in
+            self?.unread_1006c8010(animator)
+        })
+    }
+
+    // 0x1006b24ec
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        if !traitCollection.hasDifferentColorAppearance(comparedTo: previousTraitCollection),
+           previousTraitCollection?.preferredContentSizeCategory == traitCollection.preferredContentSizeCategory {
+            return
+        }
+        fn_10069e5e4(didAppearOnce)
+    }
+
+    func unread_1006c804c(_ value: PlaybackCoordinator?) {}
+    func unread_1006c8054() {}
+    func unread_1006c805c() {}
+    func unread_1006c8064() {}
+    func unread_1006c8094() {}
+    func unread_1006c8074() {}
+    func unread_1006c807c() {}
+    func unread_1006c8084() {}
+    func unread_1006c808c() {}
+    func unread_1006c803c() {}
+    func unread_1006c8044() {}
+    func unread_1006b21cc() {}
+    func unread_1006c8008(_ animator: UIViewPropertyAnimator) {}
+    func unread_1006c8010(_ animator: UIViewPropertyAnimator) {}
+    func fn_1006aa3f8(_ notification: Notification) {}
+}

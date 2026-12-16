@@ -460,7 +460,7 @@ final class MusicNPNowPlayingQueueViewController: UIViewController, UICollection
         collectionView.deselectItem(at: indexPath, animated: true)
         guard let player = _playerResponse, let dataSource else { return }
         guard let identifier = dataSource.itemIdentifier(for: indexPath) else { return }
-        if MusicNPNowPlayingQueueSnapshotIdentifier.matches(identifier, .any), case .control = identifier {
+        if case .any = identifier {
             let tracks = dataSource.snapshot(for: .upNext).items.compactMap { model(for: $0) }
             delegate?.presentMusicPicker(with: tracks, playerResponse: player)
             return
@@ -494,11 +494,11 @@ final class MusicNPNowPlayingQueueViewController: UIViewController, UICollection
         let completions = updateContext.pendingCompletions
         updateContext.pendingCompletions = []
         completions.forEach { $0() }
-        if let pending = updateContext.pendingQueue {
+        if updateContext.pendingQueue != nil {
             updateContext.pendingQueue = nil
             collectionView.interactiveMovementCompletionHandlers.append { [weak self, weak player] in
                 guard let self, let player else { return }
-                self.applySnapshot(queue: pending.isEmpty ? player.queue : player.queue, position: player.queuePosition)
+                self.applySnapshot(queue: player.queue, position: player.queuePosition)
             }
         }
     }
