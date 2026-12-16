@@ -16,6 +16,7 @@ final class ModuleEngine {
         var timers: [Int: DispatchWorkItem] = [:]
         var nextTimerID = 1
         var isStopped = false
+        var offline = false
         var lastException: String?
         var name = ""
         var hosts: [String] = [] {
@@ -64,6 +65,7 @@ final class ModuleEngine {
     private let defaults = UserDefaults.standard
     private var plainStorageSealed = false
     private static let storageLocked = "AsyncStorage: the sealed storage can't be opened yet"
+    private static let offlineRefusal = "fetch: an import module can't make requests; Backroom makes them"
 
     private init() {}
 
@@ -136,6 +138,12 @@ final class ModuleEngine {
             }
             let name = namespace.name
             let host = url.host?.lowercased() ?? urlString
+            guard !namespace.offline else {
+                Work.onMain {
+                    callbackBox.value.call(withArguments: [Self.offlineRefusal as NSString, NSNull()])
+                }
+                return
+            }
             guard ModuleHosts.allows(url, hosts: namespace.hosts) else {
                 Work.onMain {
                     if !name.isEmpty { NetworkActivity.shared.record(host: host, purpose: NetworkLedger.refused(name)) }
@@ -164,7 +172,7 @@ final class ModuleEngine {
 
         func storage(_ key: String, _ callback: JSValue, _ work: (String) -> [Any]) {
             let callbackBox = JSValueBox(callback)
-            guard let prefix = namespace.prefix, !namespace.isStopped else {
+            guard let prefix = namespace.prefix, !namespace.isStopped, !namespace.offline else {
                 Work.onMain {
                     callbackBox.value.call(withArguments: ["AsyncStorage: module not loaded yet" as NSString, NSNull()])
                 }
@@ -483,6 +491,7 @@ final class ModuleEngine {
         if let problem = ModuleKind.typeProblem(type: type, capabilities: capabilities, shown: shown) {
             throw ModuleError.loadFailed(problem)
         }
+        namespace.offline = type == "IMPORT"
 
         let declaredSettings = Self.settings(from: result.objectForKeyedSubscript("settings"))
         for setting in declaredSettings where ModuleSecrets.isSecret(type: setting.type) {

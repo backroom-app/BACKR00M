@@ -147,10 +147,14 @@ enum LibraryImportFile {
         if let json = try? JSONSerialization.jsonObject(with: data) {
             return clean(fromJSON(json, name: name))
         }
-        guard let text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .isoLatin1) else { return [] }
-        let trimmed = text.hasPrefix("\u{FEFF}") ? String(text.dropFirst()) : text
+        guard let trimmed = text(data) else { return [] }
         let csv = fromCSV(trimmed, name: name)
         return clean(csv.isEmpty ? fromLines(trimmed, name: name) : csv)
+    }
+
+    static func text(_ data: Data) -> String? {
+        guard let text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .isoLatin1) else { return nil }
+        return text.hasPrefix("\u{FEFF}") ? String(text.dropFirst()) : text
     }
 
     static func listName(_ fileName: String) -> String {

@@ -85,6 +85,7 @@ enum ModuleKind: String, CaseIterable, Sendable {
         ("ARTWORK", "animatedArtwork", "an artwork module must export `getAnimatedArtwork` or `getAnimatedArtistArtwork`."),
         ("COVERS", "covers", "a covers module must export `getCovers`."),
         ("SCROBBLE", "scrobble", "a scrobble module must export `scrobble`."),
+        ("IMPORT", "import", "an import module must export `readPage` or `readFile`."),
     ]
 
     static var types: [String] { typeNeeds.map(\.type) }

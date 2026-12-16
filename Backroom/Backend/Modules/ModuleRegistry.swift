@@ -408,6 +408,40 @@ final class ModuleRegistry: ObservableObject {
 
     var findsCovers: Bool { !catalogModules(with: "covers").isEmpty }
 
+    private var importers: [ModuleInfo] { ModuleRoles.active(.imports, in: installed) }
+
+    func importService(_ id: String) -> (moduleID: String, service: ImportSteps.Service)? {
+        warmUp()
+        for module in importers where module.capabilities.contains("import") {
+            if let service = ImportSteps.service(id, moduleHosts: engine.reachableHosts(module.moduleID)) {
+                return (module.moduleID, service)
+            }
+        }
+        return nil
+    }
+
+    func importPage(moduleID: String, service: ImportSteps.Service, request: ImportSteps.Request?,
+                    status: Int?, body: String?) async -> ImportSteps.Page? {
+        var asked: [String: Any] = ["service": service.id]
+        if let request {
+            asked["request"] = ["id": request.id, "url": request.url.absoluteString]
+            asked["status"] = status ?? 0
+            asked["body"] = body ?? ""
+        }
+        let reply = try? await engine.callAny(moduleID: moduleID, method: "readPage", args: [asked])
+        return ImportSteps.page(reply, service: service)
+    }
+
+    func importFile(name: String, text: String) async -> [ImportedList]? {
+        warmUp()
+        for module in importers {
+            let reply = await answer(from: module, method: "readFile", args: [["name": name, "text": text]])
+            let lists = ImportSteps.lists((reply as? [String: Any])?["lists"])
+            if !lists.isEmpty { return lists }
+        }
+        return nil
+    }
+
     private var scrobblers: [ModuleInfo] { ModuleRoles.active(.scrobble, in: installed) }
 
     private func scrobbler(for target: String, handing: [ModuleHandoff.Credential]) async -> ModuleInfo? {

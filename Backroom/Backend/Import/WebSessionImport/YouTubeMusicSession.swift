@@ -185,6 +185,7 @@ enum YouTubeMusicSession {
     }
 
     static func read(_ view: WKWebView, progress: @escaping (String) -> Void) async -> [ImportedList]? {
+        if let read = await ImportModuleRead.read(service: "youtubeMusic", view: view, progress: progress) { return read }
         var tiles: [YouTubeMusicLibrary.Playlist] = []
         var body = ["browseId": YouTubeMusicLibrary.playlistsBrowseID]
         for _ in 0..<pageCap {

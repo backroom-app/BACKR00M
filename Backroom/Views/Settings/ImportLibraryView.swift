@@ -175,11 +175,19 @@ private struct ImportServiceView: View {
             reading = true
             Task {
                 let limit = Self.largestFile
-                let lists = await Work.background(.userInitiated) {
-                    urls.flatMap { url -> [ImportedList] in
+                let files = await Work.background(.userInitiated) {
+                    urls.compactMap { url -> (name: String, data: Data)? in
                         let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
-                        guard url.isFileURL, size <= limit, let data = try? Data(contentsOf: url) else { return [] }
-                        return LibraryImportFile.lists(data, fileName: url.lastPathComponent)
+                        guard url.isFileURL, size <= limit, let data = try? Data(contentsOf: url) else { return nil }
+                        return (url.lastPathComponent, data)
+                    }
+                }
+                var lists: [ImportedList] = []
+                for file in files {
+                    if let text = LibraryImportFile.text(file.data), let read = await ImportModuleRead.readFile(name: file.name, text: text) {
+                        lists += LibraryImportFile.clean(read)
+                    } else {
+                        lists += LibraryImportFile.lists(file.data, fileName: file.name)
                     }
                 }
                 reading = false

@@ -43,6 +43,8 @@ struct ModuleKindTests {
         #expect(ModuleKind.typeProblem(type: nil, capabilities: [], shown: "S") == nil)
         #expect(ModuleKind.typeProblem(type: "COVERS", capabilities: ["web"], shown: "C") == "C: a covers module must export `getCovers`.")
         #expect(ModuleKind.typeProblem(type: "SCROBBLE", capabilities: [], shown: "S") == "S: a scrobble module must export `scrobble`.")
+        #expect(ModuleKind.typeProblem(type: "IMPORT", capabilities: ["import"], shown: "I") == nil)
+        #expect(ModuleKind.typeProblem(type: "IMPORT", capabilities: [], shown: "I") == "I: an import module must export `readPage` or `readFile`.")
         #expect(ModuleKind.typeProblem(type: "OTHER", capabilities: [], shown: "S") == nil)
     }
 }
