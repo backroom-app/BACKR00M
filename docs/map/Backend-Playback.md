@@ -899,7 +899,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### listen (2 types)
 
-- Lantern: `Backend/Support/Lantern+Store.swift:67`
+- Lantern: `Backend/Support/Lantern+Store.swift:77`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:59`
 
 ### load (18 types)

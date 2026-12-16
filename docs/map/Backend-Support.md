@@ -1,6 +1,6 @@
 # Backend-Support
 
-Folder `Backroom/Backend/Support`: 14 files, 31 types, 191 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Support`: 14 files, 31 types, 192 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Support (12), Backend-Create (6), Backend-SavedData (6), Backend-Library (4), Backend-Work (4), Core-Stats (3), Backend-Store (2), Core-Shared (2), Debug (2), Core-Store (1).
 
@@ -299,10 +299,11 @@ Uses: CreateService, CreateService.APIError, KeychainStore, LanternAsk, LanternB
 - `private(set) static var claimsOpen` (Backend/Support/Lantern+Store.swift:18)
 - `static var claimsWaiting: Bool` (Backend/Support/Lantern+Store.swift:21)
 - `static func products() async throws -> [Product]` (Backend/Support/Lantern+Store.swift:25)
-- `static func buy(_ product: Product) async -> LanternBuy` (Backend/Support/Lantern+Store.swift:30)
-- `static func restore() async throws` (Backend/Support/Lantern+Store.swift:51)
-- `static func listen()` (Backend/Support/Lantern+Store.swift:67)
-- `static func claimWaiting() async` (Backend/Support/Lantern+Store.swift:78)
+- `static func buy(_ product: Product) async throws -> Bool` (Backend/Support/Lantern+Store.swift:31)
+- `static func buying(_ product: Product) async -> LanternBuy` (Backend/Support/Lantern+Store.swift:40)
+- `static func restore() async throws` (Backend/Support/Lantern+Store.swift:61)
+- `static func listen()` (Backend/Support/Lantern+Store.swift:77)
+- `static func claimWaiting() async` (Backend/Support/Lantern+Store.swift:87)
 - `static let publicKey` (Backend/Support/Lantern.swift:9)
 - `static let clockSlack: TimeInterval` (Backend/Support/Lantern.swift:74)
 - `static let bootSlack: TimeInterval` (Backend/Support/Lantern.swift:75)
@@ -399,7 +400,7 @@ Uses: Lantern.Feature, Lantern.Mark
 
 Declared: `Backend/Support/Lantern+Shop.swift:19`
 
-Used by 3 files: `Backend/Support/Lantern+Store.swift` 1, `Views/Settings/BackendSettingsView.swift` 1, `Views/Settings/UnlockSheet.swift` 1
+Used by 2 files: `Views/Settings/BackendSettingsView.swift` 1, `Views/Settings/UnlockSheet.swift` 1
 
 Uses: Lantern, Lantern.Offer, LanternAsk, LanternBuy, LanternHeld, LanternHolds, LanternOfferText, LanternPeriod, LanternPlan, Notice, SafeLog
 
@@ -582,7 +583,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### buy (2 types)
 
-- Lantern: `Backend/Support/Lantern+Store.swift:30`
+- Lantern: `Backend/Support/Lantern+Store.swift:31`
 - LanternShop: `Backend/Support/Lantern+Shop.swift:60`
 
 ### cached (10 types)
@@ -920,7 +921,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### listen (2 types)
 
-- Lantern: `Backend/Support/Lantern+Store.swift:67`
+- Lantern: `Backend/Support/Lantern+Store.swift:77`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:59`
 
 ### load (18 types)
@@ -1048,7 +1049,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ClipRelease: `Core/Shared/ClipRelease.swift:42`
 - CoverPlayhead: `Views/Shared/AnimatedCover.swift:146`
 - HistoryStore: `Backend/History/HistoryStore.swift:417`
-- Lantern: `Backend/Support/Lantern+Store.swift:51`
+- Lantern: `Backend/Support/Lantern+Store.swift:61`
 - LanternShop: `Backend/Support/Lantern+Shop.swift:68`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:97`
 - SessionRecorder: `Backend/History/SessionRecorder.swift:159`
