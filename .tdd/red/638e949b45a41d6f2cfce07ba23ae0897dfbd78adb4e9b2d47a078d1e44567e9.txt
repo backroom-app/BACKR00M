@@ -1,0 +1,7 @@
+test: scripts/tests/social-zoom-steady.test.sh
+time: 2026-12-16T12:56:40Z
+tree: 229b029721a245ab0502d685f110387d8750cf0e
+exit: 1
+failure:
+FAIL Social pages (profiles opened with the zoom) lay out like the album page: a fixed bottom room under the bottom edge, never the bottom inset the music bar changes as it settles after the push, so the zoom lands once (owner, Dec 16: the profile expands, then adjusts to full screen)
+FAIL Social's page bottom room is the album list's (Design.Social.pageBottomRoom)

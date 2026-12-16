@@ -1,0 +1,9 @@
+test: scripts/tests/bar-accessory-keyboard.test.sh
+time: 2026-12-16T12:50:51Z
+tree: d6fa7fef6b341e93f3b0e56ab7b8fee771ff01eb
+exit: 1
+failure:
+FAIL a bar row's gap above the keyboard comes from BottomStack.aboveKeyboard, worked out in the same layout pass as the keyboard's move, so it rises once (owner, Dec 16: the message bar jumps too high, then comes down)
+FAIL the row reads how far the keyboard covers the page while it lays out (GeometryReader), never a frame measured a pass late
+FAIL the page the lane is placed in is measured without the keyboard, so the keyboard never flips the row to its unplaced spot
+FAIL BottomStack.aboveKeyboard is Core, tested on Linux

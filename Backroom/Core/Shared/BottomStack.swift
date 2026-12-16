@@ -127,6 +127,18 @@ enum BottomStack {
         return Insets(leading: lane.minX, trailing: page.width - lane.maxX, bottom: page.maxY - lane.maxY)
     }
 
+    static let keyboardGap: CGFloat = PageDotsPlacement.gap
+
+    static func keyboardOverlap(page: CGRect, shown: CGRect) -> CGFloat {
+        guard !page.isNull, !shown.isNull else { return 0 }
+        return max(0, page.maxY - shown.maxY)
+    }
+
+    static func aboveKeyboard(placed: CGFloat, overlap: CGFloat) -> CGFloat {
+        guard overlap > 0 else { return placed }
+        return max(placed - overlap, keyboardGap)
+    }
+
     static func centered(_ insets: Insets, page: CGRect, screenWidth: CGFloat) -> Insets {
         let middle = screenWidth / 2 - page.minX
         let half = min(middle - insets.leading, page.width - insets.trailing - middle)

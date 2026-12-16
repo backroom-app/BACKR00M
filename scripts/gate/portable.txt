@@ -488,3 +488,10 @@ scripts/tests/profile-menu.test.sh
 scripts/tests/changelog.test.sh
 scripts/tests/settings-legal-links.test.sh
 scripts/tests/settings-general-order.test.sh
+scripts/tests/compare-taste.test.sh
+scripts/tests/tap-phones.test.sh
+scripts/tests/settings-picker-gray.test.sh
+scripts/tests/reaction-picker-no-scroll.test.sh
+scripts/tests/bar-accessory-keyboard.test.sh
+scripts/tests/social-zoom-steady.test.sh
+scripts/tests/share-prompt.test.sh

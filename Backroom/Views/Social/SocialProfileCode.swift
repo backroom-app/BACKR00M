@@ -157,11 +157,17 @@ struct SocialProfileCodeSheet: View {
     var body: some View {
         Group {
             if let link = BackroomLink.profile(id) {
-                BackroomCodeSheetBody(link: link, label: "Profile link") {
-                    SocialProfileCodeCard(link: link, person: person, face: face, caption: caption)
-                } share: {
-                    BackroomCodeImage.share(SocialProfileCodeCard(link: link, person: person, face: face, caption: caption),
-                                            link: link)
+                VStack(spacing: Design.Space.m) {
+                    BackroomCodeSheetBody(link: link, label: "Profile link") {
+                        SocialProfileCodeCard(link: link, person: person, face: face, caption: caption)
+                    } share: {
+                        BackroomCodeImage.share(SocialProfileCodeCard(link: link, person: person, face: face, caption: caption),
+                                                link: link)
+                    }
+                    if id == account.socialUserID {
+                        TapPhonesPill()
+                            .frame(width: BackroomCodeCard<EmptyView>.width)
+                    }
                 }
                 .padding(.top, Design.Space.xxxl)
                 .padding(.bottom, Design.Space.l)

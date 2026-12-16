@@ -91,12 +91,13 @@ sheet=$(awk '/^private struct SocialReplySheet/ {on=1} on {print} on && /^}/ {ex
 [[ -n $sheet ]] || { print -r -- "FAIL SocialReplySheet is missing from $inbox"; fail=1 }
 [[ $sheet != *'role: .close'* ]] || { print -r -- "The reply sheet has no X: it closes by swiping down"; fail=1 }
 [[ $sheet == *'SocialPersonTitle(person: person)'* ]] || { print -r -- "The reply sheet's top bar shows the friend's picture and name like a chat (SocialPersonTitle)"; fail=1 }
-[[ $sheet == *'SocialStamp.picks'* ]] || { print -r -- "Both paths can react back with an emoji (review P6: the stamp grid was lost on the Inbox path)"; fail=1 }
+[[ $sheet == *'SocialStampGrid(react: react)'* ]] || { print -r -- "Both paths can react back with an emoji (review P6: the stamp grid was lost on the Inbox path)"; fail=1 }
 [[ $(print -r -- "$sheet" | grep -c 'init(') == 1 && $sheet == *'    init(_ reply: SocialReply) {'* ]] || { print -r -- "FAIL one way into the reply sheet: init(_ reply: SocialReply), a note or a reaction"; fail=1 }
 [[ $sheet == *'.fittedSheetHeights()'* ]] || { print -r -- "The reaction sheet opens at its content's height"; fail=1 }
 chat=$(awk '/^struct SocialChatPage/ {on=1} on {print} on && /^}/ {exit}' Backroom/Views/Social/SocialChatPage.swift)
 [[ $chat == *'SocialPersonTitle(person: person)'* ]] || { print -r -- "The chat page's top bar uses the same SocialPersonTitle"; fail=1 }
-[[ $sheet == *'SocialStamp.picks'* && $sheet != *glassEffect* && $sheet != *glassPill* ]] || { print -r -- "Reactions to pick have no glass behind them: the emoji is the button"; fail=1 }
+stampgrid=$(awk '/^private struct SocialStampGrid/ {on=1} on {print} on && /^}/ {exit}' Backroom/Views/Social/SocialInbox.swift)
+[[ $stampgrid == *'SocialStamp.picks'* && $stampgrid != *glassEffect* && $stampgrid != *glassPill* && $sheet != *glassEffect* && $sheet != *glassPill* ]] || { print -r -- "Reactions to pick have no glass behind them: the emoji is the button"; fail=1 }
 picks=$(grep -E 'static let picks' Backroom/Views/Social/SocialSample.swift)
 python3 - "$picks" <<'PY' || fail=1
 import re, sys

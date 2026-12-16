@@ -8,8 +8,10 @@ enum BarAccessoryRoom {
 
 extension View {
     func barAccessory<Accessory: View>(room: BarAccessoryRoom = .none, centersOnScreen: Bool = false, holds: Bool = false,
+                                       followsKeyboard: Bool = false,
                                        @ViewBuilder _ accessory: () -> Accessory) -> some View {
-        modifier(BarAccessory(room: room, holds: holds, centersOnScreen: centersOnScreen, accessory: accessory()))
+        modifier(BarAccessory(room: room, holds: holds, centersOnScreen: centersOnScreen, followsKeyboard: followsKeyboard,
+                              accessory: accessory()))
     }
 }
 
@@ -17,6 +19,7 @@ private struct BarAccessory<Accessory: View>: ViewModifier {
     let room: BarAccessoryRoom
     let holds: Bool
     let centersOnScreen: Bool
+    let followsKeyboard: Bool
     let accessory: Accessory
     @ObservedObject private var bar = MiniBarFrame.shared
     @ObservedObject private var router = AppRouter.shared
@@ -43,22 +46,30 @@ private struct BarAccessory<Accessory: View>: ViewModifier {
                                         pageHeight: page.isNull ? 0 : page.height)
         return reserving(content, reserved)
             .overlay {
-                VStack(spacing: 0) {
-                    Spacer(minLength: 0)
-                    accessory
-                        .opacity(covered ? 0 : 1)
-                        .allowsHitTesting(!covered)
-                        .animation(.default, value: covered)
-                        .frame(maxWidth: .infinity)
-                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
-                        .padding(.leading, placed.leading)
-                        .padding(.trailing, placed.trailing)
-                        .padding(.bottom, placed.bottom)
-                        .safeAreaPadding(.bottom, aboveHome)
+                Color.clear
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { page = $0 }
+                    .ignoresSafeArea(.all, edges: .bottom)
+                    .allowsHitTesting(false)
+            }
+            .overlay {
+                GeometryReader { proxy in
+                    let overlap = BottomStack.keyboardOverlap(page: page, shown: proxy.frame(in: .global))
+                    VStack(spacing: 0) {
+                        Spacer(minLength: 0)
+                        accessory
+                            .opacity(covered ? 0 : 1)
+                            .allowsHitTesting(!covered)
+                            .animation(.default, value: covered)
+                            .frame(maxWidth: .infinity)
+                            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+                            .padding(.leading, placed.leading)
+                            .padding(.trailing, placed.trailing)
+                            .padding(.bottom, BottomStack.aboveKeyboard(placed: placed.bottom, overlap: overlap))
+                            .safeAreaPadding(.bottom, overlap > 0 ? .zero : aboveHome)
+                    }
                 }
-                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { page = $0 }
                 .ignoresSafeArea(.container, edges: .bottom)
-                .ignoresSafeArea(.keyboard)
+                .modifier(KeyboardHold(follows: followsKeyboard))
             }
             .onChange(of: pinned) { _, now in
                 settling = !now && !BottomStack.settled(live: bar.lane, held: held)
@@ -80,6 +91,18 @@ private struct BarAccessory<Accessory: View>: ViewModifier {
             content
                 .padding(.bottom, reserved)
                 .ignoresSafeArea(.container, edges: .bottom)
+        }
+    }
+}
+
+private struct KeyboardHold: ViewModifier {
+    let follows: Bool
+
+    func body(content: Content) -> some View {
+        if follows {
+            content
+        } else {
+            content.ignoresSafeArea(.keyboard)
         }
     }
 }
