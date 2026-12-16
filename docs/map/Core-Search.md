@@ -589,10 +589,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SilenceScans.Saved: `Backend/AudioFiles/SilenceScans.swift:8`
 - SilenceTrimmer.TrimResult: `Backend/AudioFiles/SilenceTrimmer.swift:14`
 
-### end (13 types)
+### end (14 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:76`
 - CleanFade: `Core/Clean/CleanPlan.swift:19`
+- DownloadLiveActivity: `Backend/Downloads/DownloadLiveActivity.swift:29`
 - DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:254`
 - HeardWord: `Core/Clean/CleanPlan.swift:6`
 - LyricWord: `Core/Models/MusicModels.swift:157`

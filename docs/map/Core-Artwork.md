@@ -276,8 +276,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:85`
 - StatsDay: `Core/Stats/PlayStats.swift:105`
 
-### art (4 types)
+### art (5 types)
 
+- DownloadActivityAttributes.ContentState: `Backend/Downloads/DownloadActivityAttributes.swift:11`
 - GridTile: `Views/Shared/StatsLook.swift:161`
 - PictureCard: `Views/Shared/ArtworkView.swift:71`
 - SettingsArtRow: `Views/Settings/SettingRow.swift:56`

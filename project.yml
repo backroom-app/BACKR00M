@@ -58,6 +58,8 @@ targets:
       - package: LNPopupUI
         product: LNPopupUI
         embed: true   # required — without this dyld kills the app at launch
+      - target: BackroomLiveActivity
+        embed: true
       - package: TrackerKit
         product: TrackerKit
         # NOT embedded: the kit builds as a static library, so there is no
@@ -132,6 +134,30 @@ targets:
           GCC_SYMBOLS_PRIVATE_EXTERN: YES
           STRIP_INSTALLED_PRODUCT: YES
           STRIP_STYLE: all
+  BackroomLiveActivity:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: BackroomLiveActivity
+        excludes: [Info.plist]
+      - path: Backroom/Backend/Downloads/DownloadActivityAttributes.swift
+      - path: Backroom/Core/Downloads/DownloadLive.swift
+    dependencies:
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+      - sdk: ActivityKit.framework
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: BackroomLiveActivity/Info.plist
+        INFOPLIST_KEY_CFBundleDisplayName: Backroom
+        PRODUCT_BUNDLE_IDENTIFIER: com.thirdparty.musicreplica.downloads
+        PRODUCT_NAME: BackroomLiveActivity
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SKIP_INSTALL: YES
+      configs:
+        Release:
+          PRODUCT_BUNDLE_IDENTIFIER: backroom.backroom.backroom.downloads
   BackroomTests:
     type: bundle.unit-test
     platform: iOS

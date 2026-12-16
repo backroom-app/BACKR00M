@@ -1,14 +1,16 @@
 # Backend-Downloads
 
-Folder `Backroom/Backend/Downloads`: 3 files, 5 types, 37 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Downloads`: 5 files, 8 types, 48 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Library (8), Core-Downloads (5), Backend-State (4), Backend-Settings (2), Backend-Work (2), Core-Models (2), Backend-Support (1), Core-Library (1), Core-Shared (1), Core-Support (1), Debug (1), Views-Album (1).
+Uses types from: Backend-Library (8), Core-Downloads (6), Backend-State (4), Core-Models (3), Backend-Settings (2), Backend-Support (2), Backend-Work (2), Backend-Artwork (1), Core-Library (1), Core-Shared (1), Core-Support (1), Debug (1), Views-Album (1).
 
-Its types are used from: Views-Album (7), Backend-Library (6), Backend-Clean (3), Backend-Playback (3), Backend-State (2), Views-Library (2), App (1), Backend-Create (1), Backend-Models (1), Views-QueueTab (1), Views-Search (1), Views-Trackers (1).
+Its types are used from: Backend-Library (7), Views-Album (7), Backend-Clean (3), Backend-Playback (3), Backend-State (2), Views-Library (2), App (1), Backend-Create (1), Backend-Models (1), Views-QueueTab (1), Views-Search (1), Views-Trackers (1).
 
 ## Files
 
 - `Backend/Downloads/AutoLibraryDownloader.swift`: AutoLibraryDownloader
+- `Backend/Downloads/DownloadActivityAttributes.swift`: DownloadActivityAttributes, DownloadActivityAttributes.ContentState
+- `Backend/Downloads/DownloadLiveActivity.swift`: DownloadLiveActivity
 - `Backend/Downloads/Downloads.swift`: AlbumDownloads, AlbumDownloads.Place, DownloadAccessoryIDs
 - `Backend/Downloads/OwnCopies.swift`: OwnCopies
 
@@ -86,6 +88,40 @@ Uses: AlbumDownloadPhase, AlbumDownloadSummary, AlbumDownloads, DownloadBatchSna
 - `private(set) var ids: Set<String>` (Backend/Downloads/Downloads.swift:178)
 - `init()` (Backend/Downloads/Downloads.swift:181)
 
+### DownloadActivityAttributes (struct)
+
+Declared: `Backend/Downloads/DownloadActivityAttributes.swift:4`
+
+Used by 1 files: `Backend/Downloads/DownloadLiveActivity.swift` 4
+
+- `var label: String` (Backend/Downloads/DownloadActivityAttributes.swift:15)
+
+### DownloadActivityAttributes.ContentState (struct)
+
+Declared: `Backend/Downloads/DownloadActivityAttributes.swift:5`
+
+Used by 1 files: `Backend/Downloads/DownloadLiveActivity.swift` 2
+
+- `var title: String` (Backend/Downloads/DownloadActivityAttributes.swift:6)
+- `var artist: String` (Backend/Downloads/DownloadActivityAttributes.swift:7)
+- `var done: Int` (Backend/Downloads/DownloadActivityAttributes.swift:8)
+- `var failed: Int` (Backend/Downloads/DownloadActivityAttributes.swift:9)
+- `var total: Int` (Backend/Downloads/DownloadActivityAttributes.swift:10)
+- `var art: Data?` (Backend/Downloads/DownloadActivityAttributes.swift:11)
+- `var ending: String?` (Backend/Downloads/DownloadActivityAttributes.swift:12)
+
+### DownloadLiveActivity (class)
+
+Declared: `Backend/Downloads/DownloadLiveActivity.swift:5`
+
+Used by 1 files: `Backend/Library/OfflineDownloadManager.swift` 2
+
+Uses: Activity, Covers, DownloadActivityAttributes, DownloadActivityAttributes.ContentState, DownloadLive, MediaItem
+
+- `init?(label: String, total: Int, automatic: Bool)` (Backend/Downloads/DownloadLiveActivity.swift:9)
+- `func songFinished(_ item: MediaItem, saved: Bool)` (Backend/Downloads/DownloadLiveActivity.swift:21)
+- `func end()` (Backend/Downloads/DownloadLiveActivity.swift:29)
+
 ### OwnCopies (enum)
 
 Declared: `Backend/Downloads/OwnCopies.swift:4`
@@ -101,6 +137,14 @@ Uses: AutoLibraryDownloader, DatabaseStore, EmptiedFolder, EmptiedFolderPrompt, 
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
+### art (5 types)
+
+- DownloadActivityAttributes.ContentState: `Backend/Downloads/DownloadActivityAttributes.swift:11`
+- GridTile: `Views/Shared/StatsLook.swift:161`
+- PictureCard: `Views/Shared/ArtworkView.swift:71`
+- SettingsArtRow: `Views/Settings/SettingRow.swift:56`
+- SongCover.Shown: `Core/Artwork/SongCover.swift:11`
+
 ### cancel (10 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:49`
@@ -112,7 +156,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricVideoRenderer.CancellationHandle: `Backend/Artwork/LyricVideoRenderer.swift:700`
 - LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:468`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:208`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:639`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:642`
+
+### done (3 types)
+
+- ActivityScan: `Backend/Support/WorkActivity.swift:8`
+- DownloadActivityAttributes.ContentState: `Backend/Downloads/DownloadActivityAttributes.swift:8`
+- DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:88`
 
 ### download (6 types)
 
@@ -126,7 +176,41 @@ Names declared here that other types declare too. Check whether one of them alre
 ### downloadSong (2 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:64`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:696`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:699`
+
+### end (14 types)
+
+- Activity: `Backend/Support/WorkActivity.swift:76`
+- CleanFade: `Core/Clean/CleanPlan.swift:19`
+- DownloadLiveActivity: `Backend/Downloads/DownloadLiveActivity.swift:29`
+- DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:254`
+- HeardWord: `Core/Clean/CleanPlan.swift:6`
+- LyricWord: `Core/Models/MusicModels.swift:157`
+- MapScrub: `Core/History/MapSpan.swift:35`
+- PlaySession: `Core/History/PlaySessions.swift:8`
+- SearchSwipeModel: `Core/Search/SearchSwipeModel.swift:20`
+- SessionPlaceSteps.Wait: `Core/History/SessionPlaceSteps.swift:25`
+- SharedGlassController: `Views/NowPlaying/SharedGlassController.swift:316`
+- SongComment: `Views/NowPlaying/SongComments.swift:13`
+- StatsDay: `Core/Stats/PlayStats.swift:102`
+- TimedLyricLine: `Core/Clean/CleanPlan.swift:13`
+
+### ending (2 types)
+
+- DownloadActivityAttributes.ContentState: `Backend/Downloads/DownloadActivityAttributes.swift:12`
+- DownloadLive: `Core/Downloads/DownloadLive.swift:24`
+
+### failed (9 types)
+
+- CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:8`
+- CleanBook: `Core/Clean/CleanRun.swift:79`
+- DownloadActivityAttributes.ContentState: `Backend/Downloads/DownloadActivityAttributes.swift:9`
+- LibraryImport: `Core/Library/LibraryArchive.swift:37`
+- OwnAvatar: `Backend/Create/OwnAvatar.swift:15`
+- PushDevices: `Backend/Support/PushDevices.swift:36`
+- SchoolFinder: `Views/Social/SocialSchoolSearch.swift:8`
+- SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:95`
+- TrackerLinks.Saved: `Backend/Tracker/TrackerLinks.swift:7`
 
 ### failure (5 types)
 
@@ -242,3 +326,13 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:16`
 - AlbumRowDownload: `Views/Album/AlbumRowDownloads.swift:5`
+
+### total (7 types)
+
+- ActivityScan: `Backend/Support/WorkActivity.swift:9`
+- DownloadActivityAttributes.ContentState: `Backend/Downloads/DownloadActivityAttributes.swift:10`
+- LibraryImport: `Core/Library/LibraryArchive.swift:35`
+- LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:12`
+- NetworkLedger: `Core/History/NetworkLedger.swift:68`
+- StorageBreakdown: `Backend/Support/StorageBreakdown.swift:34`
+- TidalLibrary.Page: `Core/Import/WebSession/TidalLibrary.swift:11`

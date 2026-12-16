@@ -67,10 +67,11 @@ Extended in: `Backend/Tracker/TrackerRules.swift:4`
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### failed (8 types)
+### failed (9 types)
 
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:8`
 - CleanBook: `Core/Clean/CleanRun.swift:79`
+- DownloadActivityAttributes.ContentState: `Backend/Downloads/DownloadActivityAttributes.swift:9`
 - LibraryImport: `Core/Library/LibraryArchive.swift:37`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:15`
 - PushDevices: `Backend/Support/PushDevices.swift:36`

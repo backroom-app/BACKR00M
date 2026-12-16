@@ -206,7 +206,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricVideoRenderer.CancellationHandle: `Backend/Artwork/LyricVideoRenderer.swift:700`
 - LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:468`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:208`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:639`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:642`
 
 ### configure (2 types)
 
@@ -327,9 +327,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - Toast.Action: `Views/Shared/Toast.swift:14`
 - WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:109`
 
-### total (6 types)
+### total (7 types)
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:9`
+- DownloadActivityAttributes.ContentState: `Backend/Downloads/DownloadActivityAttributes.swift:10`
 - LibraryImport: `Core/Library/LibraryArchive.swift:35`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:12`
 - NetworkLedger: `Core/History/NetworkLedger.swift:68`

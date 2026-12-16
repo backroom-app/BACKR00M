@@ -4,7 +4,7 @@ Folder `Backroom/Core/Downloads`: 8 files, 18 types, 54 members (not private). W
 
 Uses types from: Core-Models (2), Core-Shared (1).
 
-Its types are used from: Backend-Library (10), Views-Album (10), Backend-Downloads (5), Views-QueueTab (3), Backend-State (2), Backend-Playback (1), Backend-Tracker (1), Core-SongState (1), Core-Tracker (1).
+Its types are used from: Backend-Library (10), Views-Album (10), Backend-Downloads (6), Views-QueueTab (3), Backend-State (2), Backend-Playback (1), Backend-Tracker (1), Core-SongState (1), Core-Tracker (1).
 
 ## Files
 
@@ -148,16 +148,16 @@ Cases: wifi, cellular, lowData, unknown
 
 Declared: `Core/Downloads/DownloadLive.swift:3`
 
-Used by: no other file.
+Used by 1 files: `Backend/Downloads/DownloadLiveActivity.swift` 4
 
 - `static let artSide` (Core/Downloads/DownloadLive.swift:4)
 - `static let artLimit` (Core/Downloads/DownloadLive.swift:5)
 - `static func shows(total: Int, automatic: Bool) -> Bool` (Core/Downloads/DownloadLive.swift:7)
 - `static func count(done: Int, failed: Int, of total: Int) -> String` (Core/Downloads/DownloadLive.swift:11)
 - `static func progress(done: Int, failed: Int, of total: Int) -> Double` (Core/Downloads/DownloadLive.swift:15)
-- `static func isOver(done: Int, failed: Int, of total: Int) -> Bool` (Core/Downloads/DownloadLive.swift:19)
-- `static func ending(done: Int, failed: Int, of total: Int) -> String` (Core/Downloads/DownloadLive.swift:23)
-- `static func keepsArt(bytes: Int) -> Bool` (Core/Downloads/DownloadLive.swift:27)
+- `static func isOver(done: Int, failed: Int, of total: Int) -> Bool` (Core/Downloads/DownloadLive.swift:20)
+- `static func ending(done: Int, failed: Int, of total: Int) -> String` (Core/Downloads/DownloadLive.swift:24)
+- `static func keepsArt(bytes: Int) -> Bool` (Core/Downloads/DownloadLive.swift:30)
 
 ### DownloadNames (enum)
 
@@ -250,7 +250,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - DownloadBatchSnapshot: `Core/Downloads/DownloadBatchSnapshot.swift:7`
 - DuplicateFinder: `Core/Duplicates/DuplicateFinder.swift:21`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:547`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:550`
 
 ### count (21 types)
 
@@ -276,6 +276,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SwipePager: `Views/Shared/SwipePager.swift:19`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:90`
 
+### ending (2 types)
+
+- DownloadActivityAttributes.ContentState: `Backend/Downloads/DownloadActivityAttributes.swift:12`
+- DownloadLive: `Core/Downloads/DownloadLive.swift:24`
+
 ### failure (5 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:78`
@@ -298,7 +303,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### isDownloading (2 types)
 
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:690`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:693`
 - TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:17`
 
 ### kind (23 types)

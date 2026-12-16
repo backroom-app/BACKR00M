@@ -1,0 +1,45 @@
+test: Tests/BackroomCoreTests/DownloadLiveTests.swift
+time: 2026-12-16T07:48:34Z
+tree: 472634f64bc847b1098a29a77f101fa7d9a4d681
+exit: 1
+failure:
+Test Suite 'Selected tests' passed at 2026-12-16 07:48:33.028
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite DownloadLiveTests started.
+◇ Test theCoverStaysUnderTheLiveActivityLimit() started.
+◇ Test aDownloadYouStartedShowsOnTheLockScreen() started.
+◇ Test itCountsTheSongsLeft() started.
+◇ Test itEndsWhenEverySongIsDoneOrFailed() started.
+✘ Test itCountsTheSongsLeft() recorded an issue at DownloadLiveTests.swift:14:9: Expectation failed: (DownloadLive.count(done: 3, failed: 0, of: 12) → "") == "3 of 12"
+↳ the Live Activity does not say how many songs are done
+✘ Test itCountsTheSongsLeft() recorded an issue at DownloadLiveTests.swift:15:9: Expectation failed: (DownloadLive.count(done: 3, failed: 2, of: 12) → "") == "5 of 12"
+↳ songs that failed are not counted as passed, so the count stalls
+✘ Test itEndsWhenEverySongIsDoneOrFailed() recorded an issue at DownloadLiveTests.swift:22:9: Expectation failed: DownloadLive.isOver(done: 12, failed: 0, of: 12)
+↳ the Live Activity stays after every song downloaded
+✘ Test itCountsTheSongsLeft() recorded an issue at DownloadLiveTests.swift:16:9: Expectation failed: (abs(DownloadLive.progress(done: 3, failed: 0, of: 12) - 0.25) → 0.25) < (1e-9 → 1e-09)
+↳ the progress bar does not follow the songs done
+✘ Test theCoverStaysUnderTheLiveActivityLimit() recorded an issue at DownloadLiveTests.swift:31:9: Expectation failed: DownloadLive.keepsArt(bytes: 1800)
+↳ a small cover is left off the Live Activity
+✘ Test aDownloadYouStartedShowsOnTheLockScreen() recorded an issue at DownloadLiveTests.swift:7:9: Expectation failed: DownloadLive.shows(total: 12, automatic: false)
+↳ an album you download shows no Live Activity
+✘ Test itEndsWhenEverySongIsDoneOrFailed() recorded an issue at DownloadLiveTests.swift:23:9: Expectation failed: DownloadLive.isOver(done: 10, failed: 2, of: 12)
+↳ the Live Activity stays after the last song failed
+✘ Test aDownloadYouStartedShowsOnTheLockScreen() recorded an issue at DownloadLiveTests.swift:8:9: Expectation failed: DownloadLive.shows(total: 1, automatic: false)
+↳ one song you download shows no Live Activity
+✘ Test itEndsWhenEverySongIsDoneOrFailed() recorded an issue at DownloadLiveTests.swift:24:9: Expectation failed: (DownloadLive.ending(done: 12, failed: 0, of: 12) → "") == "Downloaded 12 songs"
+↳ the finished Live Activity does not say every song downloaded
+✘ Test itEndsWhenEverySongIsDoneOrFailed() recorded an issue at DownloadLiveTests.swift:25:9: Expectation failed: (DownloadLive.ending(done: 1, failed: 0, of: 1) → "") == "Downloaded"
+↳ one finished song does not say it downloaded
+✘ Test aDownloadYouStartedShowsOnTheLockScreen() failed after 0.001 seconds with 2 issues.
+✘ Test itCountsTheSongsLeft() failed after 0.001 seconds with 3 issues.
+✘ Test theCoverStaysUnderTheLiveActivityLimit() failed after 0.001 seconds with 1 issue.
+✘ Test itEndsWhenEverySongIsDoneOrFailed() recorded an issue at DownloadLiveTests.swift:26:9: Expectation failed: (DownloadLive.ending(done: 10, failed: 2, of: 12) → "") == "Downloaded 10 of 12"
+↳ the finished Live Activity hides that some songs failed
+✘ Test itEndsWhenEverySongIsDoneOrFailed() recorded an issue at DownloadLiveTests.swift:27:9: Expectation failed: (DownloadLive.ending(done: 0, failed: 3, of: 3) → "") == "Couldn't download"
+↳ a download where every song failed says it downloaded
+✘ Test itEndsWhenEverySongIsDoneOrFailed() failed after 0.001 seconds with 6 issues.
+✘ Suite DownloadLiveTests failed after 0.002 seconds with 12 issues.
+✘ Test run with 4 tests in 1 suite failed after 0.003 seconds with 12 issues.

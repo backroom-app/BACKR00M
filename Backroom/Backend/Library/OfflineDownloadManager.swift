@@ -322,11 +322,14 @@ final class OfflineDownloadManager: ObservableObject {
         let started = Task { await self.transfer(item, to: destination, resolvedStreamURL: resolvedStreamURL, refreshAfter: refreshAfter, writes: writes) }
         running[item.id] = started
         let activity = Activity.begin(.download, "", .text(item.title))
+        let live = writes == nil && destination == .library ? DownloadLiveActivity(label: item.title, total: 1, automatic: false) : nil
         defer { if running[item.id] == started { running[item.id] = nil } }
         let saved = await withTaskCancellationHandler {
             await started.value
         } onCancel: { started.cancel() }
         Activity.end(activity, detail: saved == nil ? "Didn't download" : nil)
+        live?.songFinished(item, saved: saved != nil)
+        live?.end()
         return saved
     }
 
@@ -744,6 +747,8 @@ final class OfflineDownloadManager: ObservableObject {
         var failedIDs: Set<String> = []
         var failures: [DownloadFailure] = []
         batchStatus.set("Downloading \(label) (0/\(items.count))…", for: batchID)
+        let live = DownloadLiveActivity(label: label, total: items.count, automatic: automatic)
+        let byID = Dictionary(items.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let link = DownloadLanes.link(metered: NetworkPath.isMetered, lowData: NetworkPath.isConstrained)
         let slots = DownloadLanes.slots(link)
         let gate = DownloadHostGate(limit: DownloadLanes.perHost(link))
@@ -783,6 +788,7 @@ final class OfflineDownloadManager: ObservableObject {
                     succeeded += 1
                 }
                 completed += 1
+                if let song = byID[result.id] { live?.songFinished(song, saved: result.failure == nil) }
                 batchStatus.set("Downloading \(label) (\(completed)/\(items.count))…", for: batchID)
                 if let next = upcoming.next() {
                     start(next)
@@ -802,6 +808,7 @@ final class OfflineDownloadManager: ObservableObject {
         if succeeded > 0 {
             LibraryState.shared.apply(.downloadBatchFinished)
         }
+        live?.end()
     }
 
     nonisolated static func makeRepairedItem(savedURL: URL,

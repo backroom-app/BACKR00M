@@ -766,3 +766,7 @@ Backroom/Core/Support/ActivityItem.swift	        case .download: return (running
 Backroom/Core/Downloads/DownloadLanes.swift	        case .wifi: 8	        case .wifi: 4	DownloadLanesTests	rule: big downloads run 8 at once on Wi-Fi (DownloadLanes)
 Backroom/Core/Downloads/DownloadLanes.swift	min(slots(link), 6)	slots(link) + 4	DownloadLanesTests	r6: one server gets more downloads at once than its share
 Backroom/Core/Downloads/DownloadLanes.swift	        case .lowData: 2	        case .lowData: 4	DownloadLanesTests	rule: Low Data Mode downloads fewer at once than cellular (DownloadLanes)
+Backroom/Core/Downloads/DownloadLive.swift	        total > 0 && !automatic	        total > 0	DownloadLiveTests	r6: a download the app started by itself puts a Live Activity on the Lock Screen
+Backroom/Core/Downloads/DownloadLive.swift	        "\(min(done + failed, total)) of \(total)"	        "\(done) of \(total)"	DownloadLiveTests	r6: failed songs are not counted, so the Live Activity's count stalls
+Backroom/Core/Downloads/DownloadLive.swift	        if done < total { return "Downloaded \(done) of \(total)" }		DownloadLiveTests	r6: the finished Live Activity hides that some songs failed
+Backroom/Core/Downloads/DownloadLive.swift	        bytes > 0 && bytes <= artLimit	        bytes > 0	DownloadLiveTests	r6: a cover too big for the Live Activity update is sent
