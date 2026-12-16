@@ -3,7 +3,6 @@ import UIKit
 @MainActor
 protocol MusicNPControlsLayoutSource: AnyObject {
     func controlsSafeAreaBarRegions(of view: UIView) -> (top: CGRect, bottom: CGRect)
-    func controlsLayoutFrames(specs: MusicNPNowPlayingControlsSpecs, controls: MusicNPMusicNowPlayingControlsViewController) -> MusicNPNowPlayingControlsLayoutFrames?
     func controlsContentLayoutGuideDidChange(_ guide: UILayoutGuide, controls: MusicNPMusicNowPlayingControlsViewController)
     func controlsDidApplyLayout(controls: MusicNPMusicNowPlayingControlsViewController)
     func controlsCollapsedModeDidChange(controls: MusicNPMusicNowPlayingControlsViewController)
@@ -262,7 +261,7 @@ extension MusicNPMusicNowPlayingControlsViewController {
         if let pending = pendingLayoutFrames {
             computed = pending
         } else {
-            computed = source?.controlsLayoutFrames(specs: specs, controls: self)
+            computed = controlsLayoutFrames(specs: specs)
         }
         pendingLayoutFrames = nil
         guard let frames = computed else {
