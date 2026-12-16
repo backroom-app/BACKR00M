@@ -358,6 +358,7 @@ scripts/tests/play-tap.test.sh
 scripts/one-start-path.sh
 scripts/tests/one-start-path.test.sh
 scripts/tests/song-loading.test.sh
+scripts/tests/queue-now-downloads.test.sh
 scripts/tests/history-only-song.test.sh
 scripts/tests/scrub-snap.test.sh
 scripts/tests/artist-song-source.test.sh

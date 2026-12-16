@@ -52,7 +52,7 @@ Used by 1 files: `Backend/Support/WorkActivity.swift` 3
 
 Uses: ActivityItem, ActivitySubject
 
-Cases: scan, cache, artwork, saving, library, lyrics
+Cases: scan, cache, artwork, saving, library, lyrics, download
 
 ### ActivitySubject (enum)
 

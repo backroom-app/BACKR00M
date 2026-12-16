@@ -4,7 +4,7 @@ Folder `Backroom/Backend/Support`: 13 files, 25 types, 161 members (not private)
 
 Uses types from: Backend-Create (6), Backend-SavedData (6), Core-Support (5), Backend-Library (4), Backend-Work (4), Core-Stats (3), Backend-Store (2), Debug (2), Core-Shared (1), Core-Store (1).
 
-Its types are used from: App (4), Backend-Create (3), Backend-Library (3), Backend-Search (3), Backend-Store (3), Debug (3), Views-QueueTab (3), Backend-Artwork (2), Backend-LastFM (2), Backend-Playback (2), Backend-SavedData (2), Views-Social (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-Lyrics (1), Backend-Modules (1), Backend-State (1), Views-Album (1), Views-NowPlaying (1).
+Its types are used from: App (4), Backend-Library (4), Backend-Create (3), Backend-Search (3), Backend-Store (3), Debug (3), Views-QueueTab (3), Backend-Artwork (2), Backend-LastFM (2), Backend-Playback (2), Backend-SavedData (2), Views-Social (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-Lyrics (1), Backend-Modules (1), Backend-State (1), Views-Album (1), Views-NowPlaying (1).
 
 ## Files
 
@@ -28,7 +28,7 @@ Its types are used from: App (4), Backend-Create (3), Backend-Library (3), Backe
 
 Declared: `Backend/Support/WorkActivity.swift:16`
 
-Used by 9 files: `Backend/Albums/AlbumQuality.swift` 3, `Backend/Artwork/ImageStore.swift` 2, `Backend/Library/LibraryScanner.swift` 2, `Backend/Library/MediaLibrary.swift` 2, `Backend/Lyrics/LyricsService.swift` 1, `Backend/SavedData/SavedFile.swift` 2, `Backend/SavedData/SavedFolder.swift` 2, `Backend/State/LibraryState.swift` 1, `Backend/Store/Cache.swift` 2
+Used by 10 files: `Backend/Albums/AlbumQuality.swift` 3, `Backend/Artwork/ImageStore.swift` 2, `Backend/Library/LibraryScanner.swift` 2, `Backend/Library/MediaLibrary.swift` 2, `Backend/Library/OfflineDownloadManager.swift` 2, `Backend/Lyrics/LyricsService.swift` 1, `Backend/SavedData/SavedFile.swift` 2, `Backend/SavedData/SavedFolder.swift` 2, `Backend/State/LibraryState.swift` 1, `Backend/Store/Cache.swift` 2
 
 Uses: ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheBook, CacheRow, Locked
 

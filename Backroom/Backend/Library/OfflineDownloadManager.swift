@@ -321,10 +321,13 @@ final class OfflineDownloadManager: ObservableObject {
         }
         let started = Task { await self.transfer(item, to: destination, resolvedStreamURL: resolvedStreamURL, refreshAfter: refreshAfter, writes: writes) }
         running[item.id] = started
+        let activity = Activity.begin(.download, "", .text(item.title))
         defer { if running[item.id] == started { running[item.id] = nil } }
-        return await withTaskCancellationHandler {
+        let saved = await withTaskCancellationHandler {
             await started.value
         } onCancel: { started.cancel() }
+        Activity.end(activity, detail: saved == nil ? "Didn't download" : nil)
+        return saved
     }
 
     private func transfer(_ item: MediaItem, to destination: DownloadDestination, resolvedStreamURL: URL?, refreshAfter: Bool, writes: DownloadBatchWrites?) async -> URL? {

@@ -1,7 +1,7 @@
 import Foundation
 
 enum ActivityKind: Sendable, CaseIterable {
-    case scan, cache, artwork, saving, library, lyrics
+    case scan, cache, artwork, saving, library, lyrics, download
 }
 
 enum ActivitySubject: Hashable, Sendable {
@@ -44,6 +44,7 @@ struct ActivityItem: Sendable {
         case .saving: return "Saving " + name
         case .library: return name.isEmpty ? "Library: \(key.tag)" : "Library: \(key.tag) \(name)"
         case .lyrics: return "Lyrics: " + name
+        case .download: return (running ? "Downloading " : "Downloaded ") + name
         }
     }
 }
