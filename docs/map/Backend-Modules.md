@@ -147,17 +147,17 @@ Uses: Covers, DefaultModules, DefaultModules.Record, DescriptionSource, FileDefa
 - `func ampGet(_ pathAndQuery: String) async -> Data?` (Backend/Modules/ModuleRegistry.swift:353)
 - `func artistBio(_ name: String) async -> String?` (Backend/Modules/ModuleRegistry.swift:361)
 - `var describes: Bool` (Backend/Modules/ModuleRegistry.swift:365)
-- `func description(_ query: [String: Any]) async -> WikipediaText?` (Backend/Modules/ModuleRegistry.swift:367)
-- `func meanings(_ query: [String: Any]) async -> [[String: Any]]` (Backend/Modules/ModuleRegistry.swift:373)
-- `var searchSources: [ModuleInfo]` (Backend/Modules/ModuleRegistry.swift:380)
-- `var playbackSource: ModuleInfo?` (Backend/Modules/ModuleRegistry.swift:384)
-- `func isPlaybackSource(moduleID: String) -> Bool` (Backend/Modules/ModuleRegistry.swift:386)
-- `func tracks(query: String, module: ModuleInfo, limit: Int = 25) async throws -> [ModuleTrack]` (Backend/Modules/ModuleRegistry.swift:390)
-- `func search(query: String, module: ModuleInfo, limit: Int = 25) async throws -> [MediaItem]` (Backend/Modules/ModuleRegistry.swift:394)
-- `func resolvePlaybackURL(for item: MediaItem) async throws -> URL` (Backend/Modules/ModuleRegistry.swift:411)
-- `func freshStreamURL(replacing dead: URL) async throws -> URL?` (Backend/Modules/ModuleRegistry.swift:418)
-- `func streamLinkFailed(_ url: URL)` (Backend/Modules/ModuleRegistry.swift:492)
-- `func clearStreamCache()` (Backend/Modules/ModuleRegistry.swift:496)
+- `func description(_ query: [String: Any]) async throws -> WikipediaText?` (Backend/Modules/ModuleRegistry.swift:367)
+- `func meanings(_ query: [String: Any]) async -> [[String: Any]]` (Backend/Modules/ModuleRegistry.swift:383)
+- `var searchSources: [ModuleInfo]` (Backend/Modules/ModuleRegistry.swift:390)
+- `var playbackSource: ModuleInfo?` (Backend/Modules/ModuleRegistry.swift:394)
+- `func isPlaybackSource(moduleID: String) -> Bool` (Backend/Modules/ModuleRegistry.swift:396)
+- `func tracks(query: String, module: ModuleInfo, limit: Int = 25) async throws -> [ModuleTrack]` (Backend/Modules/ModuleRegistry.swift:400)
+- `func search(query: String, module: ModuleInfo, limit: Int = 25) async throws -> [MediaItem]` (Backend/Modules/ModuleRegistry.swift:404)
+- `func resolvePlaybackURL(for item: MediaItem) async throws -> URL` (Backend/Modules/ModuleRegistry.swift:421)
+- `func freshStreamURL(replacing dead: URL) async throws -> URL?` (Backend/Modules/ModuleRegistry.swift:428)
+- `func streamLinkFailed(_ url: URL)` (Backend/Modules/ModuleRegistry.swift:502)
+- `func clearStreamCache()` (Backend/Modules/ModuleRegistry.swift:506)
 - `func searchSections(query trimmed: String, sources: [ModuleInfo], limit: Duration = .seconds(12)) async -> (sections: [ModuleSearchSection], answered: Bool)?` (Backend/Modules/ModuleSearchFanout.swift:12)
 
 ### ModuleRegistry.CatalogEntry (struct)
@@ -660,7 +660,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryFiles: `Backend/State/LibraryFiles.swift:31`
 - LibraryState: `Backend/State/LibraryState.swift:890`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:35`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:394`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:404`
 - MusicBackend: `Backend/Playback/MusicBackend.swift:9`
 - SchoolFinder: `Views/Social/SocialSchoolSearch.swift:20`
 - SearchProvider: `Backend/Search/SearchProvider.swift:156`
@@ -692,7 +692,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel.Snapshot: `Views/Album/LocalAlbumView.swift:17`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:10`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:25`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:390`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:400`
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:249`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
 - SearchService: `Backend/Search/SearchService.swift:366`
