@@ -1,0 +1,6 @@
+test: scripts/tests/ci-last-green.test.sh
+time: 2026-12-16T08:14:04Z
+tree: d43546c915e05924dd5615d001a4c89d3c2d2041
+exit: 1
+failure:
+FAIL: AMR_TDD_START is dropped when a green run that is not under HEAD is in the clone (the check then walks all history): AMR_TDD_GREEN=ae19707a8ed63455e18e2d258b7540032496e152
