@@ -15,8 +15,8 @@ enum PushDevices {
         return PushRules.sandbox(debug: debug, receiptName: Bundle.main.appStoreReceiptURL?.lastPathComponent)
     }
 
-    static func start() {
-        guard CreateService.shared.isSignedIn else { return }
+    static func start(signedIn: Bool) {
+        guard signedIn else { return }
         UIApplication.shared.registerForRemoteNotifications()
     }
 

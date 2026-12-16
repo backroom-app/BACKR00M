@@ -107,7 +107,7 @@ final class CreateService: ObservableObject {
             persistSession()
             if isMainAccount, oldValue == nil, session != nil { Task { await Lantern.refresh() } }
             if isMainAccount, (oldValue == nil) != (session == nil) { Task { await Lantern.Plan.shared.refresh() } }
-            if oldValue == nil, session != nil { PushDevices.start() }
+            if isMainAccount, oldValue == nil, session != nil { PushDevices.start(signedIn: true) }
         }
     }
 
@@ -159,7 +159,7 @@ final class CreateService: ObservableObject {
         KeychainStore.moveFileValueToKeychain(account: key.email)
         if let raw = KeychainStore.rawRead(account: key.session),
            let saved = try? JSONDecoder().decode(Session.self, from: Data(raw.utf8)) {
-            session = saved
+            _session = Published(initialValue: saved)
         }
         if KeychainStore.rawRead(account: key.goodbye) != nil {
             Task { await self.endServerSessions() }

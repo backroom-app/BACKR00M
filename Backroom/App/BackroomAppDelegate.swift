@@ -5,7 +5,7 @@ final class BackroomAppDelegate: NSObject, UIApplicationDelegate, UNUserNotifica
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         UNUserNotificationCenter.current().delegate = self
-        PushDevices.start()
+        PushDevices.start(signedIn: CreateService.shared.isSignedIn)
         return true
     }
 
