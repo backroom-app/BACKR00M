@@ -1504,7 +1504,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### errorDescription (12 types)
 
-- CreateService.APIError: `Backend/Create/CreateService.swift:42`
+- CreateService.APIError: `Backend/Create/CreateService.swift:43`
 - FramedAudioCut.Unreadable: `Core/AudioFiles/FramedAudioCut.swift:6`
 - LastFMClient.LastFMError: `Backend/LastFM/LastFMClient.swift:18`
 - ModuleError: `Backend/Modules/ModuleEngine.swift:819`
@@ -1839,9 +1839,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryText: `Core/History/HistoryText.swift:39`
 - StatNumberRow: `Views/Shared/StatsLook.swift:25`
 
-### of (19 types)
+### of (20 types)
 
 - ArtistAlbumGroup: `Views/Library/LocalArtistCatalogView.swift:19`
+- AuthProblem: `Core/Create/AccountForm.swift:24`
 - BoxRowPlace: `Views/Shared/ArtworkView.swift:6`
 - CommentMatch: `Core/Comments/CommentMatch.swift:28`
 - CommentSource: `Core/Comments/CommentWire.swift:14`
@@ -1998,7 +1999,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:118`
 - ListeningSession: `Core/History/ListeningSession.swift:41`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:28`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:936`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:956`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:14`
 - PlaySession: `Core/History/PlaySessions.swift:6`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:23`
@@ -2020,9 +2021,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - ListeningSession: `Core/History/ListeningSession.swift:37`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:90`
 
-### problem (3 types)
+### problem (4 types)
 
 - CommentTimeRule: `Core/Comments/CommentWire.swift:56`
+- CreateService: `Backend/Create/CreateService.swift:76`
 - OverpassRoads: `Core/History/RoadLimits.swift:47`
 - RoadPacks: `Backend/History/RoadPacks.swift:42`
 
@@ -2318,7 +2320,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:29`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:937`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:957`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:54`

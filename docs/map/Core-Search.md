@@ -843,8 +843,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongCover: `Core/Artwork/SongCover.swift:47`
 - TrackerArtistMatch: `Backend/Tracker/TrackerArtistMatch.swift:7`
 
-### plain (3 types)
+### plain (4 types)
 
+- AccountEmail: `Core/Create/AccountForm.swift:102`
 - DotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:63`
 - HTMLText: `Core/Search/HTMLText.swift:8`
 - ShelfItem: `Views/Album/OnlineAlbumView.swift:283`

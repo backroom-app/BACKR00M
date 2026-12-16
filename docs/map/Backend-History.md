@@ -774,9 +774,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricSearchIndex: `Core/Lyrics/LyricMatch.swift:31`
 - SettingsSearch: `Views/Settings/BackendSettingsView.swift:541`
 
-### message (24 types)
+### message (25 types)
 
 - ArtistMenuTip: `Views/Onboarding/Tips.swift:28`
+- AuthProblem: `Core/Create/AccountForm.swift:52`
 - ChatSend: `Core/Models/ChatThreads.swift:155`
 - CleanFailure: `Backend/Clean/CleanPipeline.swift:13`
 - CreateService.APIError: `Backend/Create/CreateService.swift:38`
@@ -877,9 +878,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongShown: `Core/SongState/SongState.swift:42`
 - Toast: `Views/Shared/Toast.swift:63`
 
-### problem (3 types)
+### problem (4 types)
 
 - CommentTimeRule: `Core/Comments/CommentWire.swift:56`
+- CreateService: `Backend/Create/CreateService.swift:76`
 - OverpassRoads: `Core/History/RoadLimits.swift:47`
 - RoadPacks: `Backend/History/RoadPacks.swift:42`
 
@@ -1032,7 +1034,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### session (4 types)
 
-- CreateService: `Backend/Create/CreateService.swift:93`
+- CreateService: `Backend/Create/CreateService.swift:89`
 - HistoryStore: `Backend/History/HistoryStore.swift:563`
 - SearchHTTP: `Backend/Search/SearchProvider.swift:207`
 - TidalLibrary: `Core/Import/WebSession/TidalLibrary.swift:20`
@@ -1065,7 +1067,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayOrigin: `Backend/Playback/StartPlayback.swift:73`
 - SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:156`
 
-### state (11 types)
+### state (12 types)
 
 - CleanRun: `Core/Clean/CleanRun.swift:116`
 - FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:2`
@@ -1075,6 +1077,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:291`
 - OnlineArtistView: `Views/Artist/OnlineArtistView.swift:65`
 - PageSwipeShift: `Views/Shared/SwipePager.swift:253`
+- PasswordRule: `Core/Create/AccountForm.swift:94`
 - SocialFriendButton: `Views/Social/SocialProfile.swift:50`
 - SocialFriends: `Backend/Create/SocialFriends.swift:211`
 - SongCommentVersionSwipe: `Views/NowPlaying/SongCommentsViews.swift:151`

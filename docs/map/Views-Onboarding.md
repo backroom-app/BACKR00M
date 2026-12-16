@@ -469,7 +469,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### enabled (8 types)
 
-- AppleSignInFlag: `Views/Create/CreateView.swift:34`
+- AppleSignInFlag: `Views/Create/CreateView.swift:39`
 - DotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:58`
 - LaunchHooks: `Debug/LaunchHooks.swift:17`
 - MiniBarTipAnchor: `Views/Onboarding/Tips.swift:401`
@@ -556,9 +556,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialMoveLabel: `Views/Social/SocialProfile.swift:776`
 - SolidGlassButtonStyle: `Views/Shared/UniversalButton.swift:16`
 
-### message (24 types)
+### message (25 types)
 
 - ArtistMenuTip: `Views/Onboarding/Tips.swift:28`
+- AuthProblem: `Core/Create/AccountForm.swift:52`
 - ChatSend: `Core/Models/ChatThreads.swift:155`
 - CleanFailure: `Backend/Clean/CleanPipeline.swift:13`
 - CreateService.APIError: `Backend/Create/CreateService.swift:38`
@@ -583,8 +584,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - TourStep: `Views/Onboarding/Tour.swift:47`
 - TrackSwipeTip: `Views/Onboarding/Tips.swift:86`
 
-### next (11 types)
+### next (12 types)
 
+- AccountFlow: `Core/Create/AccountForm.swift:124`
 - DeezerProfile.Page: `Core/Import/ImportBatch.swift:33`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:87`
 - ImportModuleTurn: `Core/Import/ImportModuleTurn.swift:13`, `Core/Import/ImportModuleTurn.swift:17`

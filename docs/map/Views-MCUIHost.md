@@ -492,8 +492,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricsService: `Backend/Lyrics/LyricsService.swift:36`
 - ModuleMoves: `Core/Modules/ModuleMoves.swift:6`
 
-### next (11 types)
+### next (12 types)
 
+- AccountFlow: `Core/Create/AccountForm.swift:124`
 - DeezerProfile.Page: `Core/Import/ImportBatch.swift:33`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:87`
 - ImportModuleTurn: `Core/Import/ImportModuleTurn.swift:13`, `Core/Import/ImportModuleTurn.swift:17`
@@ -680,7 +681,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:29`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:937`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:957`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:54`

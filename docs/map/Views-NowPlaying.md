@@ -2457,7 +2457,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### enabled (8 types)
 
-- AppleSignInFlag: `Views/Create/CreateView.swift:34`
+- AppleSignInFlag: `Views/Create/CreateView.swift:39`
 - DotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:58`
 - LaunchHooks: `Debug/LaunchHooks.swift:17`
 - MiniBarTipAnchor: `Views/Onboarding/Tips.swift:401`
@@ -3017,8 +3017,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialFlow: `Views/Social/SocialProfile.swift:935`
 - SongCommentBubbleLane: `Views/NowPlaying/SongCommentsViews.swift:52`
 
-### plain (3 types)
+### plain (4 types)
 
+- AccountEmail: `Core/Create/AccountForm.swift:102`
 - DotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:63`
 - HTMLText: `Core/Search/HTMLText.swift:8`
 - ShelfItem: `Views/Album/OnlineAlbumView.swift:283`
@@ -3184,7 +3185,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### report (6 types)
 
 - CommentsService: `Backend/Comments/CommentsService.swift:106`
-- CreateService: `Backend/Create/CreateService.swift:486`, `Backend/Create/CreateService.swift:490`
+- CreateService: `Backend/Create/CreateService.swift:506`, `Backend/Create/CreateService.swift:510`
 - PlainReason: `Core/Playback/PlainReason.swift:12`
 - SavedFiles: `Backend/SavedData/SavedFile.swift:45`
 - SocialReportStore: `Views/Social/SocialReportStore.swift:19`
@@ -3374,7 +3375,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - TrailFix: `Core/History/TrailFilter.swift:16`
 - TrailPoint: `Core/History/TrailFilter.swift:7`
 
-### state (11 types)
+### state (12 types)
 
 - CleanRun: `Core/Clean/CleanRun.swift:116`
 - FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:2`
@@ -3384,6 +3385,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:291`
 - OnlineArtistView: `Views/Artist/OnlineArtistView.swift:65`
 - PageSwipeShift: `Views/Shared/SwipePager.swift:253`
+- PasswordRule: `Core/Create/AccountForm.swift:94`
 - SocialFriendButton: `Views/Social/SocialProfile.swift:50`
 - SocialFriends: `Backend/Create/SocialFriends.swift:211`
 - SongCommentVersionSwipe: `Views/NowPlaying/SongCommentsViews.swift:151`
@@ -3439,7 +3441,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:29`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:937`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:957`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:54`

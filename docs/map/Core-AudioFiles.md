@@ -83,7 +83,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### errorDescription (12 types)
 
-- CreateService.APIError: `Backend/Create/CreateService.swift:42`
+- CreateService.APIError: `Backend/Create/CreateService.swift:43`
 - FramedAudioCut.Unreadable: `Core/AudioFiles/FramedAudioCut.swift:6`
 - LastFMClient.LastFMError: `Backend/LastFM/LastFMClient.swift:18`
 - ModuleError: `Backend/Modules/ModuleEngine.swift:819`
@@ -96,8 +96,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SourceBlock.Blocked: `Core/Playback/SourceBlock.swift:13`
 - StallError: `Core/Playback/StallWatch.swift:41`
 
-### fields (4 types)
+### fields (5 types)
 
+- AccountFlow: `Core/Create/AccountForm.swift:120`
 - AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:59`
 - ChatOutgoing: `Core/Models/ChatThreads.swift:52`
 - FLACTags: `Core/AudioFiles/FLACTags.swift:46`

@@ -765,8 +765,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsDay: `Core/Stats/PlayStats.swift:102`
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:13`
 
-### fields (4 types)
+### fields (5 types)
 
+- AccountFlow: `Core/Create/AccountForm.swift:120`
 - AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:59`
 - ChatOutgoing: `Core/Models/ChatThreads.swift:52`
 - FLACTags: `Core/AudioFiles/FLACTags.swift:46`
@@ -903,9 +904,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricsService.GeniusMeanings.Referent: `Backend/Lyrics/LyricsService.swift:525`
 - MeaningContent: `Views/Lyrics/LyricsPopovers.swift:79`
 
-### message (24 types)
+### message (25 types)
 
 - ArtistMenuTip: `Views/Onboarding/Tips.swift:28`
+- AuthProblem: `Core/Create/AccountForm.swift:52`
 - ChatSend: `Core/Models/ChatThreads.swift:155`
 - CleanFailure: `Backend/Clean/CleanPipeline.swift:13`
 - CreateService.APIError: `Backend/Create/CreateService.swift:38`
@@ -947,9 +949,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - InboxNoticeDay: `Core/Models/InboxNotices.swift:51`
 - InboxNotices: `Core/Models/InboxNotices.swift:56`
 
-### of (19 types)
+### of (20 types)
 
 - ArtistAlbumGroup: `Views/Library/LocalArtistCatalogView.swift:19`
+- AuthProblem: `Core/Create/AccountForm.swift:24`
 - BoxRowPlace: `Views/Shared/ArtworkView.swift:6`
 - CommentMatch: `Core/Comments/CommentMatch.swift:28`
 - CommentSource: `Core/Comments/CommentWire.swift:14`
@@ -984,7 +987,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### people (5 types)
 
 - ChatThreads: `Core/Models/ChatThreads.swift:102`
-- CreateService: `Backend/Create/CreateService.swift:708`
+- CreateService: `Backend/Create/CreateService.swift:728`
 - InboxGroup: `Core/Models/InboxGroups.swift:18`
 - InboxNotices: `Core/Models/InboxNotices.swift:79`
 - SocialFaces: `Views/Social/SocialProfile.swift:646`
@@ -1185,7 +1188,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:29`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:937`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:957`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:54`

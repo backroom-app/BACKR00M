@@ -630,6 +630,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryChangesView.ChangeDay: `Views/History/LibraryChangesView.swift:30`
 - SocialInbox: `Views/Social/SocialInbox.swift:33`
 
+### hint (2 types)
+
+- HistorySongMark: `Views/History/HistorySongSection.swift:11`
+- PasswordRule.State: `Core/Create/AccountForm.swift:86`
+
 ### icon (20 types)
 
 - ActionPill: `Views/Album/AlbumActionRow.swift:155`

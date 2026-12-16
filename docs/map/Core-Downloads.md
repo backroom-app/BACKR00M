@@ -279,9 +279,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - WebSignIn: `Core/Import/WebSignIn.swift:28`
 - WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:7`
 
-### of (19 types)
+### of (20 types)
 
 - ArtistAlbumGroup: `Views/Library/LocalArtistCatalogView.swift:19`
+- AuthProblem: `Core/Create/AccountForm.swift:24`
 - BoxRowPlace: `Views/Shared/ArtworkView.swift:6`
 - CommentMatch: `Core/Comments/CommentMatch.swift:28`
 - CommentSource: `Core/Comments/CommentWire.swift:14`

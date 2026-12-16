@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Core/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-578 values, 1551 uses.
+578 values, 1564 uses.
 
 ## Shared values
 
@@ -42,14 +42,14 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 | Name | Value | Uses | Screens |
 |---|---|---|---|
 | `Design.Space.xxs` | 2 | 74 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, QueueTab, Search, Settings, Shared, Social, Stats |
-| `Design.Space.xs` | 4 | 49 | Album, Artist, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats |
+| `Design.Space.xs` | 4 | 51 | Album, Artist, Create, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats |
 | `Design.Space.s` | 6 | 71 | Album, Artist, Create, History, Library, NowPlaying, Onboarding, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.m` | 8 | 91 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.ml` | 10 | 40 | Album, Artist, Create, History, Library, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.l` | 12 | 108 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
-| `Design.Space.xl` | 16 | 30 | Album, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Settings, Shared, Social |
+| `Design.Space.xl` | 16 | 35 | Album, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Settings, Shared, Social |
 | `Design.Space.xxl` | 20 | 3 | Artist, Social |
-| `Design.Space.xxxl` | 24 | 20 | Create, Library, NowPlaying, Onboarding, Settings, Shared, Social |
+| `Design.Space.xxxl` | 24 | 21 | Create, Library, NowPlaying, Onboarding, Settings, Shared, Social |
 
 ### Corner
 
@@ -578,64 +578,80 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **ArtMarquee** (`Create/CreateView.swift`)
 
-- constant 96: `Design.Create.artMarqueeSide` (line 325)
-- constant 10: `Design.Space.ml` (line 326)
+- constant 96: `Design.Create.artMarqueeSide` (line 523)
+- constant 10: `Design.Space.ml` (line 524)
 
 **CodeSheet** (`Create/CreateView.swift`)
 
-- spacing 16: `Design.Space.xl` (line 267)
-- spacing 8: `Design.Space.m` (line 281)
-- size 52: `Design.Create.codeBoxHeight` (line 286)
-- corner 12: `Design.Corner.card` (line 287)
-- corner 12: `Design.Corner.card` (line 288)
-- padding 24: `Design.Space.xxxl` (line 309)
+- spacing 16: `Design.Space.xl` (line 464)
+- spacing 8: `Design.Space.m` (line 479)
+- size 52: `Design.Create.codeBoxHeight` (line 484)
+- corner 12: `Design.Corner.card` (line 485)
+- corner 12: `Design.Corner.card` (line 486)
+- padding 24: `Design.Space.xxxl` (line 507)
 
 **CreateBottomButtons** (`Create/CreateView.swift`)
 
-- spacing 8: `Design.Space.m` (line 686)
+- spacing 8: `Design.Space.m` (line 884)
 
 **CreateDropView** (`Create/CreateView.swift`)
 
-- spacing 8: `Design.Space.m` (line 576)
-- padding 6: `Design.Space.s` (line 581)
+- spacing 8: `Design.Space.m` (line 774)
+- padding 6: `Design.Space.s` (line 779)
 
 **CreateDropsView** (`Create/CreateView.swift`)
 
-- spacing 12: `Design.Space.l` (line 401)
-- spacing 12: `Design.Space.l` (line 402)
-- spacing 18: `Design.Create.dropTileBottom` (line 407)
-- padding 21.33: `Design.Create.dropsSide` (line 415)
-- padding 18.33: `Design.Create.dropsTop` (line 416)
-- other 169: `Design.Create.dropTileSize` (line 494)
-- other 169: `Design.Create.dropTileSize` (line 495)
-- font 13: `Design.TextSize.footnote` (line 497)
-- padding 8: `Design.Space.m` (line 500)
-- font 13: `Design.TextSize.footnote` (line 502)
-- padding 2: `Design.Space.xxs` (line 505)
+- spacing 12: `Design.Space.l` (line 599)
+- spacing 12: `Design.Space.l` (line 600)
+- spacing 18: `Design.Create.dropTileBottom` (line 605)
+- padding 21.33: `Design.Create.dropsSide` (line 613)
+- padding 18.33: `Design.Create.dropsTop` (line 614)
+- other 169: `Design.Create.dropTileSize` (line 692)
+- other 169: `Design.Create.dropTileSize` (line 693)
+- font 13: `Design.TextSize.footnote` (line 695)
+- padding 8: `Design.Space.m` (line 698)
+- font 13: `Design.TextSize.footnote` (line 700)
+- padding 2: `Design.Space.xxs` (line 703)
 
 **CreateSignInView** (`Create/CreateView.swift`)
 
-- spacing 7: `Design.Create.signInGap` (line 68)
-- padding 7: `Design.Create.signInTextBottom` (line 74)
-- padding 6: `Design.Space.s` (line 98)
-- padding 21: `Design.Create.cardPadding` (line 102)
-- padding 21: `Design.Create.cardPadding` (line 104)
-- spacing 10: `Design.Space.ml` (line 125)
-- size 16: `Design.Create.sendArrowSize` (line 137)
-- size 16: `Design.Create.sendArrowSize` (line 137)
-- size 16: `Design.Create.sendArrowSize` (line 152)
-- size 16: `Design.Create.sendArrowSize` (line 152)
-- padding 20: `Design.Create.pillLeading` (line 191)
-- padding 7: `Design.Create.pillTrailing` (line 192)
-- size 50: `Design.Create.pillHeight` (line 193)
+- spacing 7: `Design.Create.signInGap` (line 85)
+- padding 7: `Design.Create.signInTextBottom` (line 92)
+- padding 6: `Design.Space.s` (line 117)
+- padding 21: `Design.Create.cardPadding` (line 121)
+- padding 21: `Design.Create.cardPadding` (line 123)
+- spacing 10: `Design.Space.ml` (line 148)
+- size 16: `Design.Create.sendArrowSize` (line 161)
+- size 16: `Design.Create.sendArrowSize` (line 161)
+- size 16: `Design.Space.xl` (line 177)
+- size 16: `Design.Space.xl` (line 177)
+- size 50: `Design.Create.pillHeight` (line 177)
+- size 50: `Design.Create.pillHeight` (line 177)
+- spacing 4: `Design.Space.xs` (line 245)
+- padding 20: `Design.Create.pillLeading` (line 262)
+- padding 7: `Design.Create.pillTrailing` (line 263)
+- size 50: `Design.Create.pillHeight` (line 264)
 
 **EditDropSheet** (`Create/CreateView.swift`)
 
-- spacing 8: `Design.Space.m` (line 660)
+- spacing 8: `Design.Space.m` (line 858)
+
+**NewPasswordSheet** (`Create/CreateView.swift`)
+
+- spacing 16: `Design.Space.xl` (line 383)
+- size 16: `Design.Space.xl` (line 407)
+- size 16: `Design.Space.xl` (line 407)
+- size 50: `Design.Create.pillHeight` (line 407)
+- size 50: `Design.Create.pillHeight` (line 407)
+- padding 20: `Design.Create.pillLeading` (line 413)
+- padding 7: `Design.Create.pillTrailing` (line 414)
+- size 50: `Design.Create.pillHeight` (line 415)
+- spacing 4: `Design.Space.xs` (line 417)
+- padding 24: `Design.Space.xxxl` (line 432)
 
 **PlaceholderArt** (`Create/CreateView.swift`)
 
-- corner 12: `Design.Corner.card` (line 378)
+- corner 12: `Design.Corner.card` (line 576)
 
 ### History
 
