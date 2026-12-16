@@ -12,7 +12,6 @@ version	area	key	plan	text
 1.0	Albums and Artists	song-video	no	Switch a song to its music video.
 1.0	Albums and Artists	artist-page	no	Artist pages with Top Songs, Albums, Singles and EPs, Music Videos, About and Similar Artists.
 1.0	Albums and Artists	artist-sections	no	Reorder or hide an artist page's sections.
-1.0	Albums and Artists	other-covers	no	Other Covers picks an album's cover from a cover art module.
 1.0	Now Playing	now-playing	no	Full-screen Now Playing with a scrubber and volume; swipe the title to skip.
 1.0	Now Playing	motion-art	no	Moving album covers, on Now Playing and the lock screen.
 1.0	Now Playing	music-video	no	Watch a song's music video full screen.
