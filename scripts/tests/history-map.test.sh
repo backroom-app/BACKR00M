@@ -29,7 +29,8 @@ grep -qF 'AlbumBackdropBlur.load(url)' $view || { print -r -- "FAIL path colors 
 grep -qF 'MapBubble.declutter(places)' $pieces && grep -qF 'MapBubble.place(path)' $pieces || { print -r -- "FAIL art bubbles are not placed by MapBubble"; fail=1 }
 grep -qF 'PictureCard(look: .mapBubble)' $pieces || { print -r -- "FAIL the art bubble is not a picture card (PictureCardLook.mapBubble)"; fail=1 }
 grep -qF '.glassEffect(.regular, in: RoundedRectangle(cornerRadius: Design.Map.barCorner, style: .continuous))' $pieces || { print -r -- "FAIL the range bar is not floating glass"; fail=1 }
-grep -qF 'scrub.drag(which, to:' $pieces || { print -r -- "FAIL the range bar's ends do not undraw the path through MapScrub"; fail=1 }
+grep -qF 'set: { scrub.drag(.start, to: Double($0)) }' $pieces && grep -qF 'ProgressBarView(progress:' $pieces || { print -r -- "FAIL the map's time slider is not Now Playing's ProgressBarView (owner, Dec 16: reused, one knob) setting how far back the path shows through MapScrub"; fail=1 }
+grep -qE 'struct (ProgressBar|Scrub|Knob)[A-Za-z]*' $pieces $view && { print -r -- "FAIL the map draws its own slider instead of reusing ProgressBarView"; fail=1 }
 for span in month year all; do
   grep -qE "\\.$span: \"[a-z.]+\"" $pieces || { print -r -- "FAIL the range menu has no icon for .$span"; fail=1 }
 done

@@ -257,9 +257,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialSettingsSync: `Views/Social/SocialSettings.swift:50`
 - SongOutbox: `Views/Social/SongShareSheet.swift:247`
 
-### shortest (2 types)
+### shortest (3 types)
 
 - EmailCode: `Core/Create/EmailCode.swift:4`
+- MapScrub: `Core/History/MapSpan.swift:32`
 - PlayCount: `Core/Library/PlayHistoryList.swift:15`
 
 ### site (3 types)

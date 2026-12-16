@@ -515,7 +515,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionPlace: `Core/History/ListeningSession.swift:25`
 - SessionPlay: `Core/History/ListeningSession.swift:17`
 - SocialReport: `Core/Models/SocialReport.swift:21`
-- SpeedTick: `Views/History/HistoryMapPieces.swift:300`
+- SpeedTick: `Views/History/HistoryMapPieces.swift:288`
 - SpeedingMark: `Core/History/Speeding.swift:4`
 - TrailFix: `Core/History/TrailFilter.swift:15`
 - TrailPoint: `Core/History/TrailFilter.swift:6`
@@ -647,14 +647,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActivityScan: `Backend/Support/WorkActivity.swift:56`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:88`
 
-### end (13 types)
+### end (12 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:124`
 - CleanFade: `Core/Clean/CleanPlan.swift:19`
 - DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:254`
 - HeardWord: `Core/Clean/CleanPlan.swift:6`
 - LyricWord: `Core/Models/MusicModels.swift:157`
-- MapScrub: `Core/History/MapSpan.swift:35`
 - PlaySession: `Core/History/PlaySessions.swift:8`
 - SearchSwipeModel: `Core/Search/SearchSwipeModel.swift:20`
 - SessionPlaceSteps.Wait: `Core/History/SessionPlaceSteps.swift:25`
@@ -900,7 +899,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Activity.Snapshot: `Backend/Support/WorkActivity.swift:70`
 - ActivityFeed: `Backend/Support/WorkActivity.swift:244`
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:16`
-- NetworkActivityView: `Views/History/HistoryMapPieces.swift:295`
+- NetworkActivityView: `Views/History/HistoryMapPieces.swift:283`
 
 ### refresh (7 types)
 

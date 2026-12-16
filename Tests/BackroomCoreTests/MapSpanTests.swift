@@ -28,20 +28,4 @@ struct MapSpanTests {
         #expect(MapSpan.all.interval(now: now, earliest: earliest, calendar: Self.calendar).start == earliest, "all time starts at the first point")
         #expect(MapSpan.all.interval(now: now, earliest: nil, calendar: Self.calendar).start == now, "all time with nothing recorded is empty")
     }
-
-    @Test func scrubberCutsFromEitherEnd() {
-        let range = DateInterval(start: now.addingTimeInterval(-100), end: now)
-        var scrub = MapScrub()
-        #expect(scrub.cut(range) == range && scrub.isFull, "the bar starts whole")
-        scrub.drag(.end, to: 0.5)
-        #expect(scrub.cut(range) == DateInterval(start: range.start, end: now.addingTimeInterval(-50)), "dragging the end undraws from the finish")
-        scrub.drag(.start, to: 0.25)
-        #expect(scrub.cut(range).start == now.addingTimeInterval(-75), "dragging the start undraws from the start")
-        scrub.drag(.start, to: 0.9)
-        #expect(scrub.start <= scrub.end - MapScrub.smallest, "the start never passes the end")
-        scrub.drag(.end, to: 7)
-        #expect(scrub.end == 1, "the end stops at now")
-        scrub.drag(.start, to: -3)
-        #expect(scrub.start == 0, "the start stops at the range's beginning")
-    }
 }

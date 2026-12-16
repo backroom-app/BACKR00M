@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Core/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-572 values, 1543 uses.
+572 values, 1545 uses.
 
 ## Shared values
 
@@ -42,7 +42,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 | Name | Value | Uses | Screens |
 |---|---|---|---|
 | `Design.Space.xxs` | 2 | 74 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, QueueTab, Search, Settings, Shared, Social, Stats |
-| `Design.Space.xs` | 4 | 49 | Album, Artist, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats |
+| `Design.Space.xs` | 4 | 51 | Album, Artist, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats |
 | `Design.Space.s` | 6 | 70 | Album, Artist, Create, History, Library, NowPlaying, Onboarding, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.m` | 8 | 90 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.ml` | 10 | 40 | Album, Artist, Create, History, Library, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
@@ -641,21 +641,23 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **HistoryMapBar** (`History/HistoryMapPieces.swift`)
 
-- spacing 8: `Design.Space.m` (line 117)
-- size 28: `Design.Map.barHandle` (line 129)
-- padding 16: `Design.Space.xl` (line 147)
-- corner 26: `Design.Map.barCorner` (line 148)
-- size 4: `Design.Map.barTrackHeight` (line 174)
-- size 6: `Design.Map.barMarkHeight` (line 180)
+- spacing 8: `Design.Space.m` (line 119)
+- spacing 4: `Design.Space.xs` (line 129)
+- other 267.3: `Design.Map.barKnobRestShare` (line 134)
+- other 17.3333: `Design.Map.barKnobSlot` (line 136)
+- size 4: `Design.Space.xs` (line 140)
+- size 17.3333: `Design.Map.barKnobSlot` (line 140)
+- size 16: `Design.Map.barMarkRow` (line 140)
+- padding 16: `Design.Space.xl` (line 158)
+- corner 26: `Design.Map.barCorner` (line 159)
+- other 16: `Design.Map.barMarkRow` (line 181)
 - other 6: `Design.Map.barMarkHeight` (line 181)
-- size 3: `Design.Map.speedingTickWidth` (line 188)
-- size 8: `Design.Map.speedingTickHeight` (line 188)
-- other 4: `Design.Map.barTrackHeight` (line 189)
-- other 8: `Design.Map.speedingTickHeight` (line 189)
-- size 14: `Design.Map.barHandleGrip` (line 203)
-- size 14: `Design.Map.barHandleGrip` (line 203)
-- size 28: `Design.Map.barHandle` (line 204)
-- size 28: `Design.Map.barHandle` (line 204)
+- size 6: `Design.Map.barMarkHeight` (line 186)
+- other 6: `Design.Map.barMarkHeight` (line 187)
+- size 3: `Design.Map.speedingTickWidth` (line 194)
+- size 8: `Design.Map.speedingTickHeight` (line 194)
+- other 8: `Design.Map.speedingTickHeight` (line 195)
+- size 16: `Design.Map.barMarkRow` (line 199)
 
 **HistoryMapBubble** (`History/HistoryMapPieces.swift`)
 
@@ -666,23 +668,23 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **HistoryMapSpeedTicks** (`History/HistoryMapPieces.swift`)
 
-- other 6: `Design.Map.speedingTickGap` (line 318)
-- other 12: `Design.Map.speedingTickLength` (line 319)
-- other 3: `Design.Map.speedingTickWidth` (line 329)
+- other 6: `Design.Map.speedingTickGap` (line 306)
+- other 12: `Design.Map.speedingTickLength` (line 307)
+- other 3: `Design.Map.speedingTickWidth` (line 317)
 
 **HistoryMapSpeedingCallout** (`History/HistoryMapPieces.swift`)
 
-- spacing 2: `Design.Space.xxs` (line 220)
-- padding 12: `Design.Space.l` (line 231)
-- padding 8: `Design.Space.m` (line 232)
-- corner 12: `Design.Corner.card` (line 233)
-- padding 8: `Design.Space.m` (line 234)
+- spacing 2: `Design.Space.xxs` (line 208)
+- padding 12: `Design.Space.l` (line 219)
+- padding 8: `Design.Space.m` (line 220)
+- corner 12: `Design.Corner.card` (line 221)
+- padding 8: `Design.Space.m` (line 222)
 
 **NetworkActivityView** (`History/HistoryMapPieces.swift`)
 
-- spacing 2: `Design.Space.xxs` (line 254)
-- spacing 2: `Design.Space.xxs` (line 261)
-- spacing 2: `Design.Space.xxs` (line 277)
+- spacing 2: `Design.Space.xxs` (line 242)
+- spacing 2: `Design.Space.xxs` (line 249)
+- spacing 2: `Design.Space.xxs` (line 265)
 
 **HistoryMapView** (`History/HistoryMapView.swift`)
 

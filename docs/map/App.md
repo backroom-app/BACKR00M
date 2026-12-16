@@ -129,10 +129,10 @@ Names declared here that other types declare too. Check whether one of them alre
 ### mark (6 types)
 
 - AlbumDrawClock: `Views/Album/AlbumDrawClock.swift:41`, `Views/Album/AlbumDrawClock.swift:77`
-- HistoryMapSpeedingCallout: `Views/History/HistoryMapPieces.swift:216`
+- HistoryMapSpeedingCallout: `Views/History/HistoryMapPieces.swift:204`
 - HistorySongSection: `Views/History/HistorySongSection.swift:35`
 - LaunchProbe: `App/BackroomApp.swift:377`, `App/BackroomApp.swift:384`
-- SpeedTick: `Views/History/HistoryMapPieces.swift:299`
+- SpeedTick: `Views/History/HistoryMapPieces.swift:287`
 - ToastPlacement: `Views/Shared/Toast.swift:164`, `Views/Shared/Toast.swift:168`
 
 ### run (13 types)

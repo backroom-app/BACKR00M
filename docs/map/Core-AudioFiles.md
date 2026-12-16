@@ -79,7 +79,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### cut (2 types)
 
 - FramedAudioCut: `Core/AudioFiles/FramedAudioCut.swift:14`
-- MapScrub: `Core/History/MapSpan.swift:47`
+- MapScrub: `Core/History/MapSpan.swift:42`
 
 ### errorDescription (11 types)
 

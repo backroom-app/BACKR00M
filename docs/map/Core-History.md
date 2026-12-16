@@ -1,10 +1,10 @@
 # Core-History
 
-Folder `Backroom/Core/History`: 22 files, 79 types, 376 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/History`: 22 files, 79 types, 375 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Shared (3), Core-Library (2), Core-Models (2).
 
-Its types are used from: Backend-History (70), Views-History (50), Backend-State (3), Backend-Library (2), Backend-Settings (2), Views-Settings (2), Views-Social (2), Backend-Modules (1), Core-Library (1), Views-Shared (1).
+Its types are used from: Backend-History (70), Views-History (49), Backend-State (3), Backend-Library (2), Backend-Settings (2), Views-Settings (2), Views-Social (2), Backend-Modules (1), Core-Library (1), Views-Shared (1).
 
 ## Files
 
@@ -312,26 +312,25 @@ Uses: MapColorBy, MapDay, MapTop, MediaItem, PlayHistoryEntry, TrailPoint
 
 Declared: `Core/History/MapSpan.swift:27`
 
-Used by 2 files: `Views/History/HistoryMapPieces.swift` 3, `Views/History/HistoryMapView.swift` 2
+Used by 2 files: `Views/History/HistoryMapPieces.swift` 2, `Views/History/HistoryMapView.swift` 2
 
 Uses: MapSpan
 
-- `static let smallest` (Core/History/MapSpan.swift:32)
+- `static let shortest: TimeInterval` (Core/History/MapSpan.swift:32)
 - `private(set) var start` (Core/History/MapSpan.swift:34)
-- `private(set) var end` (Core/History/MapSpan.swift:35)
-- `var isFull: Bool` (Core/History/MapSpan.swift:37)
-- `mutating func drag(_ handle: Handle, to fraction: Double)` (Core/History/MapSpan.swift:39)
-- `func cut(_ range: DateInterval) -> DateInterval` (Core/History/MapSpan.swift:47)
+- `var isFull: Bool` (Core/History/MapSpan.swift:36)
+- `mutating func drag(_ handle: Handle, to fraction: Double)` (Core/History/MapSpan.swift:38)
+- `func cut(_ range: DateInterval) -> DateInterval` (Core/History/MapSpan.swift:42)
 
 ### MapScrub.Handle (enum)
 
 Declared: `Core/History/MapSpan.swift:28`
 
-Used by 1 files: `Views/History/HistoryMapPieces.swift` 1
+Used by: no other file.
 
 Uses: MapSpan
 
-Cases: start, end
+Cases: start
 
 ### MapSpan (enum)
 
@@ -1244,7 +1243,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionPlace: `Core/History/ListeningSession.swift:25`
 - SessionPlay: `Core/History/ListeningSession.swift:17`
 - SocialReport: `Core/Models/SocialReport.swift:21`
-- SpeedTick: `Views/History/HistoryMapPieces.swift:300`
+- SpeedTick: `Views/History/HistoryMapPieces.swift:288`
 - SpeedingMark: `Core/History/Speeding.swift:4`
 - TrailFix: `Core/History/TrailFilter.swift:15`
 - TrailPoint: `Core/History/TrailFilter.swift:6`
@@ -1363,7 +1362,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### cut (2 types)
 
 - FramedAudioCut: `Core/AudioFiles/FramedAudioCut.swift:14`
-- MapScrub: `Core/History/MapSpan.swift:47`
+- MapScrub: `Core/History/MapSpan.swift:42`
 
 ### day (5 types)
 
@@ -1407,7 +1406,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### drag (3 types)
 
-- MapScrub: `Core/History/MapSpan.swift:39`
+- MapScrub: `Core/History/MapSpan.swift:38`
 - PageCard: `Views/Shared/SwipePager.swift:280`
 - PageSwipeState: `Views/Shared/SwipePager.swift:189`
 
@@ -1435,14 +1434,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayerSnapshot: `Core/History/ListeningSession.swift:91`
 - SavedPlaybackSession: `Backend/Playback/PlaybackSessionStore.swift:7`
 
-### end (13 types)
+### end (12 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:124`
 - CleanFade: `Core/Clean/CleanPlan.swift:19`
 - DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:254`
 - HeardWord: `Core/Clean/CleanPlan.swift:6`
 - LyricWord: `Core/Models/MusicModels.swift:157`
-- MapScrub: `Core/History/MapSpan.swift:35`
 - PlaySession: `Core/History/PlaySessions.swift:8`
 - SearchSwipeModel: `Core/Search/SearchSwipeModel.swift:20`
 - SessionPlaceSteps.Wait: `Core/History/SessionPlaceSteps.swift:25`
@@ -2116,6 +2114,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsShareBar: `Views/Shared/StatsLook.swift:107`
 - StorageBreakdown.Row: `Backend/Support/StorageBreakdown.swift:30`
 
+### shortest (3 types)
+
+- EmailCode: `Core/Create/EmailCode.swift:4`
+- MapScrub: `Core/History/MapSpan.swift:32`
+- PlayCount: `Core/Library/PlayHistoryList.swift:15`
+
 ### shuffled (3 types)
 
 - ListeningSession: `Core/History/ListeningSession.swift:39`
@@ -2148,11 +2152,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:37`
 - StorageBreakdown.Row: `Backend/Support/StorageBreakdown.swift:29`
 - ZIPDirectory.Entry: `Core/Library/ZIPDirectory.swift:8`
-
-### smallest (2 types)
-
-- MapBubble: `Core/History/MapBubble.swift:27`
-- MapScrub: `Core/History/MapSpan.swift:32`
 
 ### snapshots (3 types)
 

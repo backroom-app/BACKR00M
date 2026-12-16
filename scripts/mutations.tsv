@@ -661,8 +661,11 @@ Backroom/Core/History/TrailFilter.swift	if TrailGeo.meters(held, point) <= Self.
 Backroom/Core/History/MapDays.swift	point.at.timeIntervalSince(previous.at) <= breakGap	true	MapDaysTests	map: gaps with no listening are never drawn across
 Backroom/Core/History/MapDays.swift	$0.isCounted && 	true && 	MapDaysTests	map: uncounted plays never color a path
 Backroom/Core/History/MapDays.swift	Dictionary(grouping: shown) { calendar.startOfDay(for: $0.at) }	Dictionary(grouping: shown) { _ in window.start }	MapDaysTests	map: each day is its own path
-Backroom/Core/History/MapSpan.swift	case .start: start = min(wanted, end - Self.smallest)	case .start: start = wanted	MapSpanTests	map: the bar's start never passes its end
 Backroom/Core/History/MapSpan.swift	return DateInterval(start: start, end: now)	return DateInterval(start: start, end: now.addingTimeInterval(1))	MapSpanTests	map: the bar ends right now
+Backroom/Core/History/MapSpan.swift	let from = min(range.start.addingTimeInterval(range.duration * start), latest)	let from = range.start.addingTimeInterval(range.duration * start)	MapKnobTests	map: the knob dragged to now still shows the last day
+Backroom/Core/History/MapSpan.swift	let latest = range.end.addingTimeInterval(-min(Self.shortest, range.duration))	let latest = range.end.addingTimeInterval(-Self.shortest)	MapKnobTests	map: a bar shorter than a day shows whole
+Backroom/Core/History/MapSpan.swift	return DateInterval(start: from, end: range.end)	return DateInterval(start: from, end: range.end.addingTimeInterval(-1))	MapKnobTests	map: the trail runs from the knob up to now
+Backroom/Core/History/MapSpan.swift	start = min(max(fraction.isFinite ? fraction : 0, 0), 1)	start = min(fraction.isFinite ? fraction : 0, 1)	MapKnobTests	map: the knob stops at the bar's left end
 Backroom/Core/History/TrailColor.swift	guard found.chroma >= grayBelow else { return rgb(named) }	guard true else { return rgb(named) }	TrailColorTests	map: a gray cover gets a steady color from its name
 Backroom/Core/History/TrailColor.swift	max(found.saturation, leastSaturation)	found.saturation	TrailColorTests	map: paths are never beige or gray
 Backroom/Core/History/MapBubble.swift	let wide = width >= height	let wide = true	MapBubbleTests	map: a tall path gets its art beside its vertical middle
