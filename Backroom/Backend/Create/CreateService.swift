@@ -39,6 +39,7 @@ final class CreateService: ObservableObject {
         var status: Int?
         var serverText: String?
         var code: String?
+        var reason: AuthReason?
         var errorDescription: String? { message }
 
         static let signInFirst = APIError(message: "Sign in first.")
@@ -53,6 +54,7 @@ final class CreateService: ObservableObject {
             let parsed = try? JSONDecoder().decode(Body.self, from: body)
             var failure = httpFailure(status: status, serverText: parsed?.error)
             failure.code = parsed?.error_code
+            failure.reason = AuthReason.of(status: status, body: body)
             return failure
         }
 
@@ -73,20 +75,25 @@ final class CreateService: ObservableObject {
 
     static func friendlyMessage(for error: Error, action: AuthAction) -> Notice? {
         if error.isCancellation { return nil }
-        if let api = error as? APIError, api.status == nil { return Notice.error(api) }
-        let status = (error as? APIError)?.status
-        switch (error as? APIError)?.code {
-        case "invalid_credentials": return "Wrong email or password."
-        case "otp_expired": return "That code has expired or is wrong. Send a new one."
-        case "weak_password": return "That password is too short. Use at least 6 characters."
-        default: break
+        guard let api = error as? APIError else {
+            return error is URLError ? "Couldn't reach Backroom. Check your connection, then send it again." : Notice.error(error)
         }
-        if status == 429 { return "Too many attempts. Try again in a few minutes." }
-        if action == .signIn, status == 400 { return "Wrong email or password." }
-        switch action {
-        case .signIn: return "Couldn't sign in. Try again."
-        case .signUp: return "Couldn't create the account. Try again."
-        case .reset: return "Couldn't send the email. Try again."
+        guard let reason = api.reason else { return Notice.error(api) }
+        switch reason {
+        case .wrongPassword: return "Wrong email or password."
+        case .codeExpired: return "That code has expired or is wrong. Send a new one."
+        case .passwordTooShort(let least): return "That password is too short. Use at least \(least) characters."
+        case .alreadyRegistered: return "That email already has an account. Enter its password to sign in."
+        case .notConfirmed: return "Confirm your email first: open the link in the email we sent."
+        case .rateLimited: return "Too many attempts. Wait a few minutes, then send it again."
+        case .invalidEmail: return "That email address can't be used. Check it for typos."
+        case .signupsOff: return "New accounts are closed right now."
+        case .server(let status):
+            switch action {
+            case .signIn: return "The server couldn't sign you in (error \(status))."
+            case .signUp: return "The server couldn't create the account (error \(status))."
+            case .reset: return "The server couldn't send the email (error \(status))."
+            }
         }
     }
 

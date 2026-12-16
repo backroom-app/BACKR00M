@@ -30,6 +30,7 @@ private struct CreateSignInView: View {
     @State private var busy = false
     @State private var error: Notice?
     @State private var notice: Notice?
+    @State private var showPassword = false
     @State private var usePassword = false
     @State private var password = CreateService.shared.savedPassword.isEmpty ? Self.pseudoPassword : CreateService.shared.savedPassword
     @FocusState private var emailFocused: Bool
@@ -130,17 +131,44 @@ private struct CreateSignInView: View {
                 }
                 if usePassword {
                     pill {
-                        SecureField("Password", text: $password)
-                            .textContentType(signingIn ? .password : .newPassword)
-                            .submitLabel(.go)
-                            .focused($passwordFocused)
-                            .onSubmit(submitPassword)
+                        Group {
+                            if showPassword {
+                                TextField("Password", text: $password)
+                                    .textContentType(signingIn ? .password : .newPassword)
+                            } else {
+                                SecureField("Password", text: $password)
+                                    .textContentType(signingIn ? .password : .newPassword)
+                            }
+                        }
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .submitLabel(.go)
+                        .focused($passwordFocused)
+                        .onSubmit(submitPassword)
+                        Button { showPassword.toggle() } label: {
+                            Image(icon: showPassword ? "eye.slash" : "eye")
+                                .foregroundStyle(.secondary)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(showPassword ? "Hide Password" : "Show Password")
                         Button(action: submitPassword) {
                             Image(icon: "arrow.right").fontWeight(.bold).frame(width: Design.Create.sendArrowSize, height: Design.Create.sendArrowSize)
                         }
                         .buttonStyle(SolidGlassButtonStyle(fill: ModSettings.accent, text: .white, shape: Circle(), useFullWidth: false, padding: 10))
-                        .disabled(busy || password.isEmpty || !email.contains("@"))
+                        .disabled(busy || password.isEmpty || !email.contains("@") || (!signingIn && !PasswordRule.isReady(password)))
                         .accessibilityLabel(signingIn ? "Sign In" : "Sign Up")
+                    }
+                    if !signingIn {
+                        let left = PasswordRule.left(password)
+                        let rule = PasswordRule.isReady(password) ? "Password is ready"
+                            : left == PasswordRule.minLength ? "At least \(PasswordRule.minLength) characters"
+                            : "\(left) more character\(left == 1 ? "" : "s")"
+                        Label(LocalizedStringKey(rule),
+                              icon: PasswordRule.isReady(password) ? "checkmark.circle.fill" : "circle")
+                            .font(.footnote)
+                            .foregroundStyle(PasswordRule.isReady(password) ? .primary : .secondary)
+                            .contentTransition(.numericText())
+                            .animation(.default, value: left)
                     }
                 }
                 if usePassword && signingIn {
@@ -234,6 +262,11 @@ private struct CreateSignInView: View {
             defer { busy = false }
             do { try await action() } catch {
                 self.error = CreateService.friendlyMessage(for: error, action: failure)
+                if (error as? CreateService.APIError)?.reason == .alreadyRegistered {
+                    signingIn = true
+                    usePassword = true
+                    passwordFocused = true
+                }
             }
         }
     }
