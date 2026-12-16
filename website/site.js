@@ -233,3 +233,57 @@
     nearest();
   }
 })();
+
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.agent-tabs [role="tab"]'));
+  var how = document.getElementById('agent-how');
+  var panel = document.getElementById('agent-panel');
+  if (tabs.length && how && panel) {
+    var pick = function (tab, moveFocus) {
+      tabs.forEach(function (item) {
+        var on = item === tab;
+        item.setAttribute('aria-selected', on ? 'true' : 'false');
+        item.tabIndex = on ? 0 : -1;
+      });
+      how.textContent = tab.getAttribute('data-how');
+      panel.setAttribute('aria-labelledby', tab.id);
+      if (moveFocus) tab.focus();
+    };
+    tabs.forEach(function (tab, index) {
+      tab.tabIndex = tab.getAttribute('aria-selected') === 'true' ? 0 : -1;
+      tab.addEventListener('click', function () { pick(tab, false); });
+      tab.addEventListener('keydown', function (event) {
+        var step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+        if (!step) return;
+        event.preventDefault();
+        pick(tabs[(index + step + tabs.length) % tabs.length], true);
+      });
+    });
+  }
+
+  var copy = document.getElementById('prompt-copy');
+  var prompt = document.getElementById('agent-prompt');
+  if (copy && prompt) {
+    var said = function (text) {
+      copy.textContent = text;
+      setTimeout(function () { copy.textContent = 'Copy Prompt'; }, 1600);
+    };
+    var fallback = function () {
+      var range = document.createRange();
+      range.selectNodeContents(prompt);
+      var selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      var done = false;
+      try { done = document.execCommand('copy'); } catch (e) { done = false; }
+      said(done ? 'Copied' : 'Press Copy');
+    };
+    copy.addEventListener('click', function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(prompt.textContent).then(function () { said('Copied'); }, fallback);
+      } else {
+        fallback();
+      }
+    });
+  }
+})();
