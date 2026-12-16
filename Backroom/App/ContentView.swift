@@ -337,14 +337,13 @@ struct ContentView: View {
 
     var body: some View {
         let _ = LaunchProbe.mark("first content body")
-        let barsCovered = BarCover.shared.covered && !router.isPopupOpen
         tabsAndLaunchWork
         .popup(
             // LNPopup bar restored: the real bar presents while a track is
             // loaded; MiniBar/SheetContainer are out.
             isBarPresented: Binding(
                 // Native Now Playing replaces the LNPopup bar when enabled.
-                get: { player.currentTrack != nil && NowPlayingHost.current == .lnPopup && !barsCovered },
+                get: { player.currentTrack != nil && NowPlayingHost.current == .lnPopup },
                 set: { if !$0 && player.currentTrack == nil { router.isPopupOpen = false } }
             ),
             isPopupOpen: Binding(

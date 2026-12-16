@@ -223,4 +223,16 @@ struct SheetFitTests {
             }
         }
     }
+
+    @Test func aSheetOpensAtTheHeightItSettledOnBefore() {
+        #expect(SheetFit.opening(remembered: nil) == .measuring, "a sheet opened for the first time measures first")
+        #expect(SheetFit.opening(remembered: .fits(320)) == .fits(320), "a sheet opened again starts at the height it settled on, so it does not jump from half (owner, Dec 16)")
+        #expect(SheetFit.Fitter(starting: .fits(320)).heights == .fits(320), "the fitter starts from the remembered height")
+        var fitter = SheetFit.Fitter(starting: .fits(320))
+        fitter.own(320, screen: screen)
+        fitter.room(320, screen: screen)
+        #expect(fitter.heights == .fits(320), "content as tall as its remembered sheet keeps that height")
+        fitter.own(380, screen: screen)
+        #expect(fitter.heights == .fits(380), "content that grew since last time still refits")
+    }
 }

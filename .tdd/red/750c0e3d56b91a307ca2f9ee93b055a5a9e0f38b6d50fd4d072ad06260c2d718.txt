@@ -1,0 +1,9 @@
+test: scripts/tests/one-pushed-page.test.sh
+time: 2026-12-16T15:32:31Z
+tree: dddd7bc71edd65f75570a306ec5da033dde13e67
+exit: 1
+failure:
+FAIL the app pushes pages that keep the tab bar, or presents sheets, popovers or covers the music bar, tab bar or bar accessories show through:
+FAIL Views/Shared/BarCover.swift:0: the music bar no longer fades while something covers it (popupBar not found)
+FAIL Views/Shared/BarCover.swift:0: the tab bar is hidden while something covers it, which moves the music bar docked to it: fade it instead (owner, Dec 16)
+FAIL App/ContentView.swift:0: the music bar's isBarPresented reads BarCover, so the bar is taken down under a sheet and Now Playing drops and comes back (owner, Dec 16): fade it in BarCover instead

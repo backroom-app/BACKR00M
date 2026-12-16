@@ -935,3 +935,6 @@ Backroom/Core/Import/ImportSteps.swift	kept[index].songs += list.songs	kept.appe
 Backroom/Core/Lyrics/LyricShown.swift	return Lines(big: romanized, small: text, wordSynced: false)	return Lines(big: romanized, small: text, wordSynced: hasWords)	LyricShownTests	review: the original's word timings lit up the wrong words of the romanized line
 Backroom/Core/Lyrics/LyricShown.swift	if romanizedMain {	if !romanizedMain {	LyricShownTests	owner: Main makes the romanized line big, Under (default) keeps the original big
 Backroom/Core/Playback/RingClaims.swift	        let owner = held.first { $0.place == .row } ?? held.first	        let owner = held.first	RingClaimsTests	r6: the music bar draws its ring beside the row's
+Backroom/Core/Shared/ToastTop.swift	if sheetOnTop { return safeTop }	if sheetOnTop && false { return safeTop }	ToastTopBarTests	owner: toasts stay at the top of the screen over a sheet
+Backroom/Core/Shared/SheetFit.swift	remembered ?? .measuring	.measuring	SheetFitTests	owner: a sheet opened again does not jump from half
+Backroom/Core/Shared/SheetFit.swift	            heights = starting	            heights = .measuring	SheetFitTests	owner: a sheet opened again does not jump from half
