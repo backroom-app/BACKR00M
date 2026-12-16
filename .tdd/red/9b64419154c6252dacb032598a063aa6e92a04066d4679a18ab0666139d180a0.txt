@@ -1,0 +1,12 @@
+test: scripts/tests/empty-library.test.sh
+time: 2026-12-16T09:45:49Z
+tree: 58f88c34c31e781c21b73d9454a16904b17589f9
+exit: 1
+failure:
+FAIL: the empty Library shows no New Playlist button (owner, Dec 16)
+FAIL: the empty rule lives in Core (Backroom/Core/Library/LibraryEmpty.swift, LibraryEmpty)
+FAIL: Library decides empty only through LibraryEmpty.shows, never albums alone
+FAIL: the empty check reads LibraryState.shared.albumIDs.count (observed, so it changes live)
+FAIL: the empty check reads LibraryState.shared.playlistIDs.count (observed, so it changes live)
+FAIL: the empty check reads LibraryState.shared.favorites.count (observed, so it changes live)
+FAIL: a library with playlists but no songs is not empty: no albumIDs.isEmpty check
