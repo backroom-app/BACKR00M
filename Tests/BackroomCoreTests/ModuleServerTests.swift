@@ -102,7 +102,12 @@ struct ModuleServerTests {
     @Test func waitingGivesUpAfterTheLongestTotal() {
         var wait = ModuleWait()
         var total: TimeInterval = 0
-        while let step = wait.next(asked: 30) { total += step }
+        var gaveUp = false
+        for _ in 0..<1000 {
+            guard let step = wait.next(asked: 30) else { gaveUp = true; break }
+            total += step
+        }
+        #expect(gaveUp, "a song that never gets ready is given up on")
         #expect(total <= ModuleWait.longest)
         #expect(total > ModuleWait.longest - ModuleWait.longestStep)
     }
