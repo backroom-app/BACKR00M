@@ -108,7 +108,7 @@ The 11 live-only migrations' own data steps already ran on Dec 2.
 
 ## Edge Functions
 
-Live (6): delete-account (v13), r2-selftest (v4, not in the repo), sign-upload (v15), stripe-webhook (v2, JWT check off), finish-upload (v3), sign-play (v13, JWT check off). Whether the live code equals the repo was not compared.
+Live (6): delete-account (v13), r2-selftest (v4, not in the repo), sign-upload (v15), stripe-webhook (v2, JWT check off; to be deleted by the owner, Backroom is Apple in-app purchase only), finish-upload (v3), sign-play (v13, JWT check off). Whether the live code equals the repo was not compared.
 
 Repo only, never deployed (4). Deploy with `supabase functions deploy <name>`, which reads `supabase/config.toml` for the JWT settings. The MCP deploy tool ignores that file, so pass `verify_jwt` by hand there.
 
@@ -119,7 +119,7 @@ Repo only, never deployed (4). Deploy with `supabase functions deploy <name>`, w
 | apple-notifications | off | same as lantern | same; App Store Server Notifications V2 pointed at `/functions/v1/apple-notifications` |
 | send-push | off (checks its own secret) | APNS_KEY, APNS_KEY_ID, APNS_TEAM_ID, APNS_TOPIC, SEND_PUSH_SECRET, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY | migration 43 (push_devices, pushes_due, pushes_sent); the paid Apple account's push key |
 
-The live functions sign-upload, finish-upload, sign-play, delete-account and stripe-webhook also changed in the repo since they were deployed. They read R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET, SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY (stripe-webhook also STRIPE_WEBHOOK_SECRET; sign-upload and finish-upload also LANTERN_SIGNING_KEY). Redeploy sign-upload only after migrations 12 and 20 (its quota now lives in the database). Which secrets are already set on the live project could not be listed from here.
+The live functions sign-upload, finish-upload, sign-play, delete-account and stripe-webhook also changed in the repo since they were deployed. They read R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET, SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY (stripe-webhook also STRIPE_WEBHOOK_SECRET, to be removed with the function; sign-upload and finish-upload also LANTERN_SIGNING_KEY). Redeploy sign-upload only after migrations 12 and 20 (its quota now lives in the database). Which secrets are already set on the live project could not be listed from here.
 
 ## Cloudflare
 
@@ -134,6 +134,6 @@ From the manager session, read-only: the account "Backroom" has no Workers and o
 
 1. Migrations 1-44 above, in order, one at a time with `apply_migration` (each its own transaction). Stop at the first error.
 2. Secrets: LANTERN_SIGNING_KEY (from `scripts/lantern-key.sh`), APPLE_BUNDLE_ID, APPLE_ACCEPT_SANDBOX, then SEND_PUSH_SECRET and the APNS_* four once the push key exists.
-3. Redeploy sign-upload, finish-upload, sign-play, delete-account, stripe-webhook. Deploy lantern, lantern-claim, apple-notifications and send-push.
+3. Redeploy sign-upload, finish-upload, sign-play, delete-account. Delete the live stripe-webhook function (owner: no Stripe). Deploy lantern, lantern-claim, apple-notifications and send-push.
 4. Do not deploy the weekly-recap Worker: migration `20261215190100_weekly_job_in_database` (after `20261215160200`, which makes `r2_purge`) and `20261215190200_purge_after_thirty_days` schedule the same job in the database (audio deleted 30 days after takedown); deploy purge-removed so its POST lands.
 5. Check: `select count(*) from supabase_migrations.schema_migrations` is 71, and `scripts/supabase-rules.sh` still passes locally.
