@@ -24,7 +24,7 @@ enum PlainReason {
     }
 
     static func suggestsOfflineCopy(_ error: any Error, hasStreams: Bool) -> Bool {
-        hasStreams
+        hasStreams && !(error is ListenerFacingError)
     }
 
     static func isOffline(_ error: any Error) -> Bool {
