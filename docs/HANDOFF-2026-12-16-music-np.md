@@ -59,3 +59,7 @@ Owner's Mac (with reverse/, Views/MusicNP and the old plan) was wiped; nothing o
 - All 30 small reads are in docs/music-np-notes/reads/; reads/partial/ deleted.
 - docs/music-np-notes/PLAN.md: 39 port units (19 THINK, 20 MECHANICAL), owner answers at the bottom.
 - Next: (1) export and read PLAN.md section 4A open items (mini player to Now Playing presentation, queue/lyrics animator helpers, controls specs table); (2) Sonnet pass folding the -pN notes into PLAN.md; (3) THINK units to Opus, MECHANICAL to Sonnet/Haiku, port into Backroom/Views/MusicNP behind a new NowPlayingHost case.
+
+## Branch base (manager, Dec 16)
+- This branch sits on origin/main (rebased onto 497826416), so main can fast-forward to it. Before each handoff: rebase your commits onto the current origin/main, push, and send the manager the commit id.
+- origin/main does not have claude/build-dec14's work (Views/MCUI, NowPlayingHost and the rest). Port code needs that base; ask the manager which base to build on before writing app code.
