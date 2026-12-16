@@ -2,11 +2,6 @@ import UIKit
 import AVKit
 
 @MainActor
-protocol MusicNPRouteControlSource: AnyObject {
-    func makeRoutePicker() -> AVRoutePickerView
-}
-
-@MainActor
 final class MusicNPNowPlayingRouteSharePlayTogetherControl: UIView {
     enum Style {
         case routeOnly
