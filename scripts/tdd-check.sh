@@ -19,10 +19,20 @@ if (( ! ${#given} )) && [[ -z ${GITHUB_ACTIONS:-} ]]; then
 fi
 green=()
 for g in $given; do git cat-file -e "$g^{commit}" 2>/dev/null && green+=($g); done
+found=${#green}
+starts=()
+for s in $(sed 's/#.*//' .tdd/start 2>/dev/null); do
+  [[ $s =~ '^[0-9a-f]{40}$' ]] && git merge-base --is-ancestor $s $head 2>/dev/null && starts+=($s)
+done
+(( ${#starts} )) && green+=($starts) && source="$source, and the committed start .tdd/start"
+base=${AMR_TDD_BASE-origin/claude/build-dec14}
+if [[ -n $base ]] && tip=$(git rev-parse -q --verify "$base^{commit}") && ! git merge-base --is-ancestor $head $tip; then
+  mb=$(git merge-base $head $tip) && green+=($mb) && source="$source, and the merge base with $base (only this branch's own commits)"
+fi
 say() { print -r -- "tdd: checked $1"; print -r -- "$1" > .tdd/range }
 if (( ${#green} )); then
   range=($head --not $green)
-  say "CI's range: the commits after ${#green} green commits ($source)"
+  say "CI's range: the commits after $found green commits ($source)"
 elif (( ${#given} )); then
   say "nothing checked: none of $source is a commit in this clone (${given})"
   exit 1
