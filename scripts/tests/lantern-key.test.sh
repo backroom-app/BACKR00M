@@ -261,6 +261,38 @@ EOF
       || { echo "FAIL the key script left files in the repo"; fail=1 }
     OPENSSL=$ssl PATH=$tmpdir/bin:$PATH zsh $repo/scripts/lantern-key.sh >/dev/null 2>&1 \
       && { echo "FAIL the key script replaced a key without --rotate"; fail=1 }
+
+    print -r -- '    static let publicKey = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="' > $repo/$support/Lantern.swift
+    print -r -- 'export const LANTERN_PUBLIC_KEY = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";' > $repo/$shared/lantern-pub.ts
+    rm -f $tmpdir/secret.env $tmpdir/project
+    OPENSSL=$ssl PATH=$tmpdir/bin:$PATH zsh $repo/scripts/lantern-key.sh --out $repo/private.txt >/dev/null 2>&1 \
+      && { echo "FAIL the key script wrote the private key inside the repo"; fail=1 }
+    [[ ! -e $repo/private.txt && $(app_key $repo) == AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= ]] \
+      || { echo "FAIL a refused --out still changed something"; fail=1 }
+    mkdir -p $tmpdir/out
+    if OPENSSL=$ssl PATH=$tmpdir/bin:$PATH zsh $repo/scripts/lantern-key.sh --out $tmpdir/out/private.txt >$tmpdir/out.log 2>&1; then
+      made=$(app_key $repo)
+      [[ $made == $(server_key $repo) && $made != AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= ]] \
+        || { echo "FAIL --out did not write one new public key into both places"; fail=1 }
+      [[ ! -e $tmpdir/secret.env && ! -e $tmpdir/project ]] || { echo "FAIL --out still called supabase"; fail=1 }
+      [[ $(stat -c %a $tmpdir/out/private.txt 2>/dev/null || stat -f %Lp $tmpdir/out/private.txt) == 600 ]] \
+        || { echo "FAIL the private key file is readable by others"; fail=1 }
+      grep -q "LANTERN_SIGNING_KEY=" $tmpdir/out.log && { echo "FAIL --out printed the private key"; fail=1 }
+      python3 - $tmpdir/out/private.txt "$made" <<'PY' || fail=1
+import base64, sys
+from cryptography.hazmat.primitives import serialization
+line = open(sys.argv[1]).read().strip()
+name, _, value = line.partition("=")
+der = base64.b64decode(value, validate=True)
+raw = serialization.load_der_private_key(der, password=None).public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)
+ok = name == "LANTERN_SIGNING_KEY" and len(der) == 48 and base64.b64encode(raw).decode() == sys.argv[2]
+if not ok:
+    print("FAIL the --out file is not the private half of the public key the script wrote")
+sys.exit(0 if ok else 1)
+PY
+    else
+      echo "FAIL the key script with --out failed:"; cat $tmpdir/out.log; fail=1
+    fi
   else
     echo "FAIL the key script dry run failed:"; cat $tmpdir/run.log; fail=1
   fi

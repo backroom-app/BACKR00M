@@ -6,7 +6,7 @@ import Crypto
 #endif
 
 enum Lantern {
-    static let publicKey = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+    static let publicKey = "v+5BJQH9nEKBYK2a8obvOi7SLPIEmAmuaAzUPqUAamA="
 
     enum Feature: String {
         case extras = "x"
