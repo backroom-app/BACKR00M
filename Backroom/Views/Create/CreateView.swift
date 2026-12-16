@@ -14,7 +14,19 @@ struct CreateView: View {
         NavigationStack {
             if service.isSignedIn { CreateDropsView(inSheet: inSheet) } else { CreateSignInView() }
         }
-        .tint(nil)
+        .tint(.white)
+    }
+}
+
+enum CreateAction: CaseIterable, Identifiable {
+    case newDrop
+
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .newDrop: "New Drop"
+        }
     }
 }
 
@@ -382,7 +394,6 @@ private struct CreateDropsView: View {
     @ObservedObject private var avatar = OwnAvatar.shared
     @State private var pickingPhoto = false
     @State private var pickedPhoto: PhotosPickerItem?
-    @State private var importing = false
     @State private var zoomGrid = AlbumZoomGrid()
     @State private var pushed: CreateService.Drop?
 
@@ -404,7 +415,7 @@ private struct CreateDropsView: View {
             .padding(.horizontal, Design.Create.dropsSide)
             .padding(.top, Design.Create.dropsTop)
         }
-        .modifier(CreateBottomButtons(inSheet: inSheet, importing: $importing) { newTitle = ""; naming = true })
+        .modifier(CreateBottomButtons(inSheet: inSheet, run: run))
         .toast($error)
         .fadingTitleBar("Create") { _ in accountMenu }
         .hidesToolbarBackground()
@@ -449,6 +460,14 @@ private struct CreateDropsView: View {
             }
             Button("Sign Out", menuIcon: "rectangle.portrait.and.arrow.right") { service.signOut() }
             Button("Delete Account…", menuIcon: "trash", role: .destructive) { confirmDelete = true }
+        }
+    }
+
+    private func run(_ action: CreateAction) {
+        switch action {
+        case .newDrop:
+            newTitle = ""
+            naming = true
         }
     }
 
@@ -657,8 +676,7 @@ private struct EditDropSheet: View {
 
 private struct CreateBottomButtons: ViewModifier {
     let inSheet: Bool
-    @Binding var importing: Bool
-    let newDrop: () -> Void
+    let run: (CreateAction) -> Void
 
     func body(content: Content) -> some View {
         if inSheet {
@@ -666,15 +684,14 @@ private struct CreateBottomButtons: ViewModifier {
                 content
             } footer: {
                 HStack(spacing: Design.Space.m) {
-                    Button("New Drop", action: newDrop)
-                        .buttonStyle(.glassPill)
-                    Button("Import Audio") { importing = true }
-                        .buttonStyle(.glassPill)
+                    ForEach(CreateAction.allCases) { action in
+                        Button(action.title) { run(action) }
+                            .buttonStyle(.glassPill)
+                    }
                 }
             }
-            .modifier(AudioImportPicker(isPresented: $importing))
         } else {
-            content.floatingHalfUniversalButton("New Drop", action: newDrop)
+            content.floatingHalfUniversalButton(CreateAction.newDrop.title) { run(.newDrop) }
         }
     }
 }
