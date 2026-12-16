@@ -442,3 +442,61 @@ Source: /home/user/ghidra-out/batches/miniplayer.c (8138 lines, 122 functions). 
 
 ## 0x100e3e4a8 ControlEventHandling `on:handler:` (MusicUtilities helper)
 - Does: wraps a Swift closure as a UIAction and adds it with `addAction:forControlEvents:` on the control. Used throughout viewDidLoad and FUN_100072284 for the touch handlers. Trivial helper; the event mask is passed by the caller.
+
+## 0x1002cb5cc FUN_1002cb5cc (motion artwork frame list, called by FUN_100033904 and FUN_10007b65c)
+- Does: when `MotionArtworkManager.allowNowPlayingTallMotionArtwork` is not 1, builds a 2-element array of `EditorialVideoArtworkFlavor` (motionDetailSquare) and returns it through a Combine Published keypath. When it is 1 and a window exists (`window` weak field), it lays out two artwork frames (tall and square, using the window `frame` and FUN_10025a19c, with a spacing from a metadata int at +0x30) and publishes a 4-element array (tall and square per slot) through the same keypath.
+- Fields: r allowNowPlayingTallMotionArtwork, window (weak); Published keypath write.
+- Calls out: EditorialVideoArtworkFlavor motionDetailTall / motionDetailSquare getters, FUN_10025a19c, FUN_1002d3184, _swift_getKeyPath, Combine Published init, objc_stub::frame.
+- Values: array capacity counts 2 and 4; spacing from metadata (value not in this file).
+- Unsure: exact layout meaning (inferred: tall/square motion artwork frames for the bar's artwork slot).
+
+## 0x1002a3368 FUN_1002a3368 (attach artwork view into the bar; called from viewDidLoad)
+- Does: if `artworkView` exists, sets it into the artwork holder's data via the protocol witness (FUN_10003926c, FUN_10006052c, FUN_1002a6f04 conformance), removes the old `artworkView` from its superview, adds the passed-in artwork content view as a subview of `view`, then sets NowPlayingContentView flags (deferArtworkUpdates cleared; mode bits). If the mode bits indicate a default state, and the device is not iPad or the feature flag `FUN_1000288a0` is on, removes `squareMotionContainerView` from its superview and unhides `artworkView`. Ends with FUN_100054204(0, 1).
+- Calls out: objc_stub::artworkView, removeFromSuperview, addSubview:, setHidden:, setNeedsLayout, traitCollection, userInterfaceIdiom, FeatureFlags (FUN_1000288a0), FUN_10004716c, FUN_100054204, FUN_10003926c, FUN_10006052c.
+- Unsure: the NowPlayingContentView mode bit meanings (inferred). This is the hookup that puts Now Playing artwork content into the mini player's artwork slot.
+
+## 0x10006011c UIGestureRecognizerHandling `addHandler` (MusicUtilities helper)
+- Does: creates a GestureRecognizerHandler for a gesture, stores it in an associated object array on the gesture (objc_getAssociatedObject / objc_setAssociatedObject), and returns it. Used for the playback-cancellation long press in viewDidLoad. Trivial helper.
+
+## 0x100d045cc UIPointerStyle `capsule(in:)` (MusicCoreUI)
+- Does: returns a pointer style whose shape provider (FUN_100d067a0) is a capsule over the button, closing over the button. Trivial helper; no constants here.
+
+## 0x10005fa00 FUN_10005fa00 (drop interaction setup)
+- Does: mirrors FUN_10005f36c for drops. Creates (or reuses at +0x98) the drag-drop controller, then sets drop delegate closures: canHandleSession (thunk FUN_10031d6a0), onDropSessionDidUpdate (FUN_100321d58), onDropSessionDidExitOrEnd (FUN_100321d64), onPerformDrop (FUN_100321dac). Creates a `UIDropInteraction(delegate:)` and attaches it via FUN_10005ff60.
+- Calls out: UIDropInteraction initWithDelegate:, FUN_10005fdf4, FUN_100033874, FUN_10005ff60, FUN_10031d6a0, FUN_100321d58, FUN_100321d64, FUN_100321dac.
+- Unsure: what a drop on the bar does (inferred: adds to queue or plays the dropped item).
+
+## 0x10002d750 FUN_10002d750 (Dispatch queue scheduler witness cache)
+- Does: caches the Combine scheduler witness table for `DispatchQueue.main`. Trivial.
+
+## 0x10004d5c8 UIAccessibilityIdentification `musicAccessibilityIdentifier` setter
+- Does: sets `accessibilityIdentifier` from an optional `MusicCore.AccessibilityIdentifier` string (nil clears it). Trivial.
+
+## 0x10006052c FUN_10006052c (protocol conformance getter)
+- Does: thin wrapper around FUN_1000057d4 for a protocol descriptor. Trivial.
+
+## 0x10000ef70 NotificationObserver `init(name:object:dispatchOnMainThread:usesLocalCenter:handler:)` (MusicUtilities)
+- Does: stores the notification name, a weak object, the dispatch-on-main flag, the chosen center (`MusicDistributedNotificationCenter.default` when the local flag is 0, `NSNotificationCenter.defaultCenter` when 1), and the handler; then calls `addObserver:selector:name:object:` on that center.
+- Values: the flags (1, 1) are passed by callers in viewDidLoad (dispatchOnMainThread true, usesLocalCenter true).
+
+## 0x10005ae8c FUN_10005ae8c (route label and route button update)
+- Does: pushes the current route (`nowPlayingPath.route`) into the route button (when MediaRemoteON is on) and into routeLabel. Visibility rules:
+  - No route: routeLabel hidden.
+  - Route text non-empty: routeLabel visible unless the route is a device route that is not AirPlaying (then hidden); if the content size category is not accessibility-size, shows the label only when `sharePlayTogetherSession` is active and `sharedListeningParticipantsCount > 0` (inferred gating for the SharePlay label).
+  - Otherwise hidden.
+  Then calls FUN_10005a884 and FUN_10005866c (layout refresh, not expanded).
+- Fields: r nowPlayingPath, routeButton, routeLabel, sharePlayTogetherSession, sharedListeningParticipantsCount, traitCollection.
+- Calls out: objc_stub::route, setRoute:, setHidden:, text, isDeviceRoute, isAirPlayingToDevice, preferredContentSizeCategory, isAccessibilityCategory, FUN_1000394d8, FeatureFlags MediaRemoteON.
+- Values: participant count threshold 0 (`> 0`).
+
+## 0x10007b65c FUN_10007b65c (window change handler, called from FUN_1000741d4)
+- Does: when the view's window changes (compares `MotionArtworkManager.window` weak field with the new window), updates the weak field, calls FUN_1002cb5cc (motion artwork frames) and FUN_1002ce700, clears the old `windowSceneDidUpdateEffectiveGeometryObserver`, and if the new window has a windowScene installs a NotificationObserver for the scene's effective-geometry-update notification (handler FUN_1002d3328, on the main thread, local center).
+- Calls out: objc_stub::windowScene, NotificationObserver init, FUN_1002cb5cc, FUN_1002ce700, FUN_100042830 (once-initializer).
+
+## 0x10007093c _$s9MusicCore16PlayActivityDataV12defaultValue (static getter)
+- Does: lazily returns `PlayActivityData.defaultValue` (initializer FUN_100b396b8). Trivial.
+
+## 0x1002cc2a8 FUN_1002cc2a8 (MotionArtworkManager init, partial; continues in the next chunk)
+- Does: allocates the `MotionArtworkManager` object's storage; sets up an `os.Logger` (log object, `os_log_type` default), a Published `initialValue` plus `projectedValue`, Combine pipelines (`Publishers.CombineLatest`, `Publishers.Map`, `removeDuplicates`, `sink`, `store(in:)`), and calls FUN_1002cb5cc (motion frames) and FUN_1002d255c / FUN_1002d3330 / FUN_100618788 (not expanded). Sets `window` as a weak reference (`_swift_weakInit`).
+- Calls out: Combine operators (CombineLatest, map, removeDuplicates, sink), os_log, FUN_1000608a8, FUN_1000efc3c, FUN_1000f0e28, FUN_1002d255c, FUN_1002d3330, FUN_100618788, NotificationObserver init.
+- Unsure: rest of the body (next chunk).
