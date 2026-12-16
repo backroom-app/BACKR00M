@@ -196,6 +196,18 @@ enum Design {
         static let signInTextBottom: CGFloat = 7
     }
 
+    enum Equalizer {
+        static let curveHeight: CGFloat = 220
+        static let curveCorner: CGFloat = 14
+        static let curveLine: CGFloat = 2
+        static let gridLine: CGFloat = 0.5
+        static let dotSide: CGFloat = 22
+        static let dotRing: CGFloat = 2
+        static let dotTouch: CGFloat = 44
+        static let bandLabelWidth: CGFloat = 44
+        static let gainLabelWidth: CGFloat = 72
+    }
+
     enum Library {
         static let homeFadeTrigger: CGFloat = 4
         static let addPlaylistArt: CGFloat = 48

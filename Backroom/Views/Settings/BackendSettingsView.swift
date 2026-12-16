@@ -15,6 +15,7 @@ struct BackendSettingsView: View {
     @ObservedObject private var spotifyClient = SpotifyClient.shared
     @ObservedObject private var mod = ModSettings.shared
     @ObservedObject private var plan = Lantern.Plan.shared
+    @ObservedObject private var equalizer = Equalizer.shared
 
 
     @State private var username = ""
@@ -50,6 +51,11 @@ struct BackendSettingsView: View {
                 }
                 if shows("Credentials") { settingsPage("Credentials", icon: "key.fill") { lastFMSection; spotifySection } }
                 if shows("General") { settingsPage("General", icon: "paintpalette.fill") { modSettingsSection; appearanceSection } }
+                if shows("Equalizer") {
+                    NavigationLink { EqualizerScreen() } label: {
+                        settingsTile("Equalizer", icon: "slider.vertical.3", detail: equalizer.state.on ? equalizer.state.presetName : "Off")
+                    }
+                }
                 if shows("Modules") { NavigationLink { ModulesScreen() } label: { settingsTile("Modules", icon: "puzzlepiece.extension.fill") } }
                 #if DEBUG
                 if shows("Social") { settingsPage("Social", icon: "person.2.fill") { SocialSettingsSections() } }
@@ -543,6 +549,7 @@ enum SettingsSearch {
         "Credentials": ["Last.fm", "Scrobble", "Sign In", "Password", "Spotify", "Client ID"],
         "General": ["Preload", "Download", "Wi-Fi", "Cellular", "Animated Covers", "Lyrics", "Lock Screen", "Accent Color",
                     "Color", "Speed", "Sleep Timer", "Sessions", "Place", "Location", "Clean", "Explicit", "Appearance"],
+        "Equalizer": ["EQ", "Bass", "Treble", "Preset", "AutoEQ", "Headphones", "AirPods", "Preamp", "Balance", "Parametric", "Graphic"],
         "Modules": ["Sources", "YouTube Music", "Trackers", "Streaming", "Quality"],
         "Social": ["School", "Rankings", "Friend Requests", "Messages", "Favorite Four", "Share What I'm Playing", "Ghost"],
         "Debug": ["Freeze", "Screen Pictures", "Logs"],
