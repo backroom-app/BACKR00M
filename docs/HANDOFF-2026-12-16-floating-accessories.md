@@ -17,3 +17,11 @@ Writer: chrome. Manager session: session_017c3W6sNFaCHC3JTbrvgDv9. Base: origin/
 
 ## Earlier round
 - docs/HANDOFF-2026-12-15-fix-chrome.md (claude/fix-chrome).
+
+## Next task, not started (owner via the manager, Dec 16)
+Pushed and slide-over pages (every page that opens over a tab, Library > album included):
+- The tab bar hides; the music bar stays and does not slide in with the page. As the page slides over, the tab bar slides away underneath and the music bar settles into the tab bar's spot; going back, it rises again; an interactive back swipe follows the finger.
+- Bar accessories (`.barAccessory`) and list bottom insets follow the bar's new spot: nothing covered, no gap.
+- One shared mechanism, with a gate test that every pushed or slide-over page uses it (no page can opt out by accident). Test first, red proof.
+- Start: merge origin/claude/build-dec14 into claude/floating-one-lane. Report before and after and the list of pages covered to the manager (session_017c3W6sNFaCHC3JTbrvgDv9). Don't start builds.
+- Where to look: MiniBarFrame (Views/Onboarding/Tips.swift) already reads the bar and tab bar frame by frame while they move, so the accessories follow wherever the bar settles; what decides today that pushed pages hide the music bar is in the Now Playing host (Views/NowPlaying/PopupBar.swift, NativeNowPlaying.swift, App/ContentView.swift, Views/MCUIHost); find every `.toolbar(.hidden, for: .tabBar)` / hidesBottomBarWhenPushed / popup-bar hide.
