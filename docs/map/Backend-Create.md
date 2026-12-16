@@ -595,7 +595,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialSentSongCard: `Views/Social/SongShareSheet.swift:263`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:41`, `Core/Create/SocialSongFind.swift:76`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:23`
-- Song: `Backend/Models/Models.swift:64`
+- Song: `Backend/Models/Models.swift:65`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:218`
 - SongShareSheet: `Views/Social/SongShareSheet.swift:6`
 - Toast: `Views/Shared/Toast.swift:26`
@@ -733,7 +733,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActivityFeed: `Backend/Support/WorkActivity.swift:263`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:40`
 - Lantern: `Backend/Support/Lantern+Device.swift:119`
-- LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:124`
+- LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:127`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:51`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:298`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:19`
@@ -900,7 +900,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### tracks (21 types)
 
-- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:651`
+- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:667`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
 - CreateService: `Backend/Create/CreateService.swift:519`
@@ -912,7 +912,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:10`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:25`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:400`
-- OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:249`
+- OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:274`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
 - SearchService: `Backend/Search/SearchService.swift:366`
 - SearchView.LyricIndex: `Views/Search/SearchView+Lyrics.swift:13`

@@ -484,7 +484,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumPageRetirement: `Views/Album/AlbumPageHost.swift:33`
 - CleanRun: `Core/Clean/CleanRun.swift:118`
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:9`
-- LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:84`
+- LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:87`
 - LyricLockScreenService: `Backend/Lyrics/LyricLockScreenService.swift:20`
 - MusicVideoScreen: `Views/NowPlaying/MusicVideoScreen.swift:22`
 - PageTitleSwipe: `Views/Shared/SwipePager.swift:417`
@@ -611,12 +611,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanFade: `Core/Clean/CleanPlan.swift:21`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:63`
 
-### plan (6 types)
+### plan (7 types)
 
 - CleanMapJoin: `Core/Clean/CleanPlan.swift:37`
 - CleanPlanner: `Core/Clean/CleanPlan.swift:47`
 - CleanPrune: `Core/Clean/CleanPlan.swift:151`
 - DefaultModules: `Core/Modules/DefaultModules.swift:43`
+- DeluxeFold: `Core/Albums/DeluxeFold.swift:10`
 - ScanDiff: `Core/Library/ScanDiff.swift:15`
 - WeeklyRecapNotice: `Core/Stats/WeeklyRecapNotice.swift:16`
 
