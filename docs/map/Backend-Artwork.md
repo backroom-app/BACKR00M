@@ -893,7 +893,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CoverPicture: `Backend/Artwork/Covers.swift:6`
 - ImageResult: `Backend/Artwork/ImageStore.swift:80`
-- PastRecapRow: `Backend/Create/CreateService.swift:977`
+- PastRecapRow: `Backend/Create/CreateService.swift:974`
 
 ### pixels (5 types)
 
