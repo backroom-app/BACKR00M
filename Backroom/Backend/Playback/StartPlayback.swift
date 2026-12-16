@@ -13,6 +13,7 @@ enum StartPlayback {
 
     static func song(_ item: MediaItem, in list: [MediaItem], onError: ((Error) -> Void)? = nil) {
         guard PlaybackRules.playsList(list, tapped: item.id) else { return song(item) }
+        MiniBarSlide.arm(for: item, in: list, player: MusicBackend.shared.player)
         start(item, queue: list, shuffle: nil, onError: onError)
     }
 
