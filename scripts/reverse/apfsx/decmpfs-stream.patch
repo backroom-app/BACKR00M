@@ -1,0 +1,34 @@
+--- a/apfs.go
++++ b/apfs.go
+@@ -609,6 +609,31 @@
+ 					}
+ 				}
+ 			case types.XATTR_DECMPFS_EA_NAME:
++				if rec.Val.(types.JXattrValT).Flags.DataStream() {
++					// header stored as its own data stream, not inline
++					ds := rec.Val.(types.JXattrValT).Data.(types.JXattrDstreamT)
++					sfexts, serr := a.resourceForkExtents(types.OidT(ds.XattrObjID))
++					if serr != nil {
++						return fmt.Errorf("failed to get decmpfs stream extents: %v", serr)
++					}
++					var buf bytes.Buffer
++					bw := bufio.NewWriter(&buf)
++					remaining := int64(ds.DStream.Size)
++					for _, fe := range sfexts {
++						if remaining <= 0 {
++							break
++						}
++						n := min(int64(fe.Length), remaining)
++						if serr := a.dev.ReadFile(bw, int64(fe.Block*types.BLOCK_SIZE), n); serr != nil {
++							return fmt.Errorf("failed to read decmpfs stream: %v", serr)
++						}
++						remaining -= n
++					}
++					bw.Flush()
++					v := rec.Val.(types.JXattrValT)
++					v.Data = buf.Bytes()
++					rec.Val = v
++				}
+ 				decmpfsHdr, err = types.GetDecmpfsHeader(rec)
+ 				if err != nil {
+ 					return fmt.Errorf("failed to get decmpfs header: %v", err)
