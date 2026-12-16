@@ -126,6 +126,10 @@ enum ModuleHostConsent {
         return declared.filter { !known.contains($0) }
     }
 
+    static func reviews(asks: [String], codeChanged: Bool, verified: Bool) -> Bool {
+        !asks.isEmpty
+    }
+
     static func reachable(declared: [String], allowed: [String]?) -> [String] {
         let known = allowed ?? []
         return declared.filter { known.contains($0) }
