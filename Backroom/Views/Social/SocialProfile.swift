@@ -152,6 +152,9 @@ struct SocialFindFriends: View {
             .navigationTitle("Find Friends")
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search names")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) { TapPhonesButton() }
+            }
             .task(id: me) { await reload() }
             .task(id: query) { await search() }
             .refreshable { await reload() }

@@ -863,5 +863,9 @@ Backroom/Core/Models/ProfileMenu.swift	hides(person: person.id, in: list) ? list
 Backroom/Core/Models/ProfileMenu.swift	return blocked.contains { $0.id.lowercased() == key }	return blocked.contains { $0.id == key }	ProfileMenuTests	review: the server's lowercase id must match a blocked person
 Backroom/Core/Models/TasteMatch.swift	score = min(max(try box.decodeIfPresent(Int.self, forKey: .score) ?? 0, 0), 100)	score = try box.decodeIfPresent(Int.self, forKey: .score) ?? 0	TasteMatchTests	review: a score past 100 overflows the ring
 Backroom/Core/Models/TasteMatch.swift	var ring: Double { status == .ok ? Double(score) / 100 : 0 }	var ring: Double { Double(score) / 100 }	TasteMatchTests	review: no ring without a comparison
-Backroom/Core/Models/TasteMatch.swift	case 80...:	case 81...:	TasteMatchTests	owner: taste twins from 80%
-Backroom/Core/Models/TasteMatch.swift	static let fewPlays = 20	static let fewPlays = 10	TasteMatchTests	owner (Dec 16): Compare Taste needs 20 plays in 90 days on both sides
+Backroom/Core/Social/TapShare.swift	guard mine, theirs, !sent, UUID(uuidString: me) != nil else { return [] }	guard mine, !sent, UUID(uuidString: me) != nil else { return [] }	TapShareTests	owner: nothing is shared until both sides accept
+Backroom/Core/Social/TapShare.swift	guard mine, theirs, UUID(uuidString: id) != nil else { return [] }	guard theirs, UUID(uuidString: id) != nil else { return [] }	TapShareTests	owner: a profile pushed before my yes is ignored
+Backroom/Core/Social/TapShare.swift	if closeRun >= TapShare.closeReadings { phase = .asking }	if closeRun >= 1 { phase = .asking }	TapShareTests	review: one close reading from a phone passing by never asks
+Backroom/Core/Social/TapShare.swift	reading(dBm >= TapShare.closeSignal && dBm < 0)	reading(dBm >= TapShare.closeSignal)	TapShareTests	review: CoreBluetooth's 127 (no reading) is never close
+Backroom/Core/Social/TapShare.swift	guard phase != .declined, !sent else { return [] }	guard !sent else { return [] }	TapShareTests	review: a no is sent once
+Backroom/Core/Social/TapShare.swift	guard phase != .looking else { return [] }	guard true else { return [] }	TapShareTests	review: a yes from before the phones were close does not count

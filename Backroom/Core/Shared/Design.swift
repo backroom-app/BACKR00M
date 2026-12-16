@@ -595,6 +595,7 @@ enum Design {
         static let pictureOpenSide: CGFloat = 342
         static let profileAvatar: CGFloat = 84
         static let rankWidth: CGFloat = 30
+        static let tapPulse: CGFloat = 1.15
         static let tasteRing: CGFloat = 168
         static let tasteRingLine: CGFloat = 14
         static let reactionCover: CGFloat = 58

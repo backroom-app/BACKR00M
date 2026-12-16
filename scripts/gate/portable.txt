@@ -470,3 +470,4 @@ scripts/tests/debug-choices.test.sh
 scripts/tests/create-sign-up.test.sh
 scripts/tests/profile-menu.test.sh
 scripts/tests/compare-taste.test.sh
+scripts/tests/tap-phones.test.sh
