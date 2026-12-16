@@ -370,6 +370,7 @@ scripts/tests/picture-shape.test.sh
 scripts/tests/picture-card-guard.test.sh
 scripts/tests/picture-address.test.sh
 scripts/tests/album-cover-before-open.test.sh
+scripts/tests/tracker-art-kept.test.sh
 scripts/tests/artist-photo-sources.test.sh
 python3 scripts/selection-border-only.py
 scripts/tests/selection-border-only.test.sh
