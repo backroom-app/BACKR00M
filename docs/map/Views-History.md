@@ -828,7 +828,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ItemDelta: `Core/History/HistoryModels.swift:18`
 - LibraryChangeDetailView.Side: `Views/History/LibraryChangesView.swift:235`
 - OperationSummary: `Core/History/HistoryModels.swift:82`
-- Palette: `Views/Shared/Theme.swift:6`
+- Palette: `Views/Shared/Theme.swift:7`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:5`
 - ScanDiff.Plan: `Core/Library/ScanDiff.swift:12`
 
