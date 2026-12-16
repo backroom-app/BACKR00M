@@ -363,6 +363,7 @@ scripts/tests/inbox-live.test.sh
 scripts/tests/social-chat-live.test.sh
 scripts/tests/create-actions-one-list.test.sh
 scripts/tests/create-see-through-text.test.sh
+scripts/tests/profile-zoom-from-messages.test.sh
 scripts/tests/social-settings-menus.test.sh
 scripts/tests/social-report.test.sh
 scripts/tests/profile-colors.test.sh
@@ -467,3 +468,4 @@ scripts/tests/swift6-sil.test.sh
 python3 scripts/debug-choices.py
 scripts/tests/debug-choices.test.sh
 scripts/tests/create-sign-up.test.sh
+scripts/tests/profile-menu.test.sh

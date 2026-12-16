@@ -1,10 +1,11 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
+source scripts/tests/lib/probe-tree.sh
 fail=0
-pins=Backroom/Views/Library/LibraryPins.swift
-lists=Backroom/Views/Library/PlaylistsView.swift
-albummenu="Backroom/Views/Album/AlbumDetailView+AlbumMenu.swift"
-histfile=Backroom/Backend/History/HistoryStore.swift
+pins=$probe_root/Backroom/Views/Library/LibraryPins.swift
+lists=$probe_root/Backroom/Views/Library/PlaylistsView.swift
+albummenu="$probe_root/Backroom/Views/Album/AlbumDetailView+AlbumMenu.swift"
+histfile=$probe_root/Backroom/Backend/History/HistoryStore.swift
 menu=$(awk '/^struct PlaylistMenu/ {on=1} on {print} on && /^}/ {exit}' $pins)
 [[ -n $menu ]] || { print -r -- "FAIL: PlaylistMenu is missing from $pins"; exit 1 }
 [[ $menu == *'PlaylistActions.askRename('* && $menu == *'"Rename"'* ]] || { print -r -- "FAIL: holding a playlist offers Rename (PlaylistActions.askRename)"; fail=1 }

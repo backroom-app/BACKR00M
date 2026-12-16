@@ -156,7 +156,7 @@ struct HistoryMapBar: View {
             }
         }
         .padding(Design.Space.xl)
-        .glassEffect(.regular, in: RoundedRectangle(cornerRadius: Design.Map.barCorner, style: .continuous))
+        .glassEffect(.regular.interactive(), in: RoundedRectangle(cornerRadius: Design.Map.barCorner, style: .continuous))
     }
 
     private var rangeMenu: some View {

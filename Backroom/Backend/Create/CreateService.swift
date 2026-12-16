@@ -657,7 +657,7 @@ final class CreateService: ObservableObject {
 
     private func send(_ req: URLRequest) async throws -> (Data, URLResponse) {
         NetworkActivity.note(req.url, "Backroom account and Social")
-        try await http.data(for: req)
+        return try await http.data(for: req)
     }
 
     private nonisolated static func status(of response: URLResponse) -> Int {

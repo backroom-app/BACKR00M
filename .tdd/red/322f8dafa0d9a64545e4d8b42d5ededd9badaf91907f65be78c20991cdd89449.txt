@@ -1,0 +1,8 @@
+test: scripts/tests/chat-bottom-gap.test.sh
+time: 2026-12-16T11:49:34Z
+tree: 0ded66edb734df277ade85bfcd97403e8bc98285
+exit: 1
+failure:
+FAIL the chat's message bar docks like every bar row (.floatingRowOverContent: the BottomStack lane, the list scrolling under it), never a band of empty page between the bubbles and the tab bar (owner, Dec 16)
+FAIL the chat's message list and bar set no gap of their own under them; BottomStack places them (owner, Dec 16)
+FAIL floatingRowOverContent goes through FloatingBottomRow with the scroll-content room

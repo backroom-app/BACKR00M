@@ -57,7 +57,6 @@ struct BackendSettingsView: View {
                     settingsPage("Debug", icon: "timer") {
                         FreezeLogSections()
                         ScreenPictureSections()
-                        EdgeGlassSections()
                         NoteRingSections()
                     }
                 }

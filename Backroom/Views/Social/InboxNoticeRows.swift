@@ -75,10 +75,12 @@ struct InboxNoticeRows<Reactions: View>: View {
 struct InboxFriendRow: View {
     let notice: InboxNotice
     let person: SocialPerson
+    @State private var anchor = "inbox-friend-" + UUID().uuidString
 
     var body: some View {
         HStack(spacing: Design.Space.l) {
             SocialAvatar(person: person, side: Design.Social.noticeAvatar)
+                .opensProfile(person, anchor: anchor)
             VStack(alignment: .leading, spacing: Design.Space.xxs) {
                 (Text(person.firstName).bold() + Text(" " + InboxNotices.verb(notice.kind)))
                     .font(.body)
@@ -93,7 +95,7 @@ struct InboxFriendRow: View {
         .padding(.vertical, Design.Space.m)
         .opacity(notice.seen ? 0.7 : 1)
         .contentShape(Rectangle())
-        .opensProfile(person)
+        .opensProfile(person, anchor: anchor, marksAnchor: false)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
     }
