@@ -791,3 +791,7 @@ Backroom/Core/Albums/DeluxeFold.swift	if against.contains(true) { continue }	con
 Backroom/Core/Albums/DeluxeFold.swift	!standard.isEmpty && !deluxe.isEmpty && Set(standard).isDisjoint(with: deluxe)	!standard.isEmpty && !deluxe.isEmpty	DeluxeFoldTests	owner Dec 16: a deluxe holding a standard song is compared by sound, not folded by name
 Backroom/Core/NowPlaying/TrackJump.swift	return storeID?.isEmpty == false ? .openThenLookUp : .nothing	return .nothing	TrackJumpTests	Go to Album on a catalog song opens the page at once, the page looks the album up
 Backroom/Core/NowPlaying/TrackJump.swift	return trimmed.isEmpty ? .nothing : .byName(trimmed)	return .nothing	TrackJumpTests	Go to Artist on a song with no store id opens the artist page by name
+Backroom/Core/Playback/PlayNextChain.swift	let at = min(position + 1 + added, queueCount)	let at = min(position + 1, queueCount)	PlayNextChainTests	swipe: each swiped song plays after the one swiped before it
+Backroom/Core/Playback/PlayNextChain.swift	if currentID != anchorID {	if anchorID == nil {	PlayNextChainTests	swipe: a new current song starts a new play-next chain
+Backroom/Core/Playback/PlayNextChain.swift	guard let currentID, queueCount > 0 else {	guard let currentID else {	PlayNextChainTests	swipe: a swiped song is held, never started, with an empty queue
+Backroom/Core/Playback/PlayNextChain.swift	added = at - position - 1 + adding	added += adding	PlayNextChainTests	swipe: songs taken out of Up Next pull the chain back inside the queue

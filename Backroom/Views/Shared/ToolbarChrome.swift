@@ -57,8 +57,8 @@ struct SongSwipeAdd {
     let tint: Color
     let perform: () -> Void
 
-    static func playAfter(_ perform: @escaping () -> Void) -> SongSwipeAdd {
-        SongSwipeAdd(title: "Play After", icon: "text.line.last.and.arrowtriangle.forward",
+    static func playNext(_ perform: @escaping () -> Void) -> SongSwipeAdd {
+        SongSwipeAdd(title: "Play Next", icon: "text.line.first.and.arrowtriangle.forward",
                      tint: Palette.queueSwipe, perform: perform)
     }
 }

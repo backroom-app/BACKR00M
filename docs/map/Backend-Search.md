@@ -33,7 +33,7 @@ Its types are used from: Views-Artist (22), Views-Search (21), Views-Album (19),
 
 Declared: `Backend/Search/AlbumFactsStore.swift:5`
 
-Used by 8 files: `App/BackroomApp.swift` 1, `Backend/Artwork/ArtworkStore.swift` 1, `Backend/Library/PlaylistStore.swift` 1, `Backend/Playback/PlaybackCoordinator+QueueEdits.swift` 2, `Backend/Playback/PlaybackCoordinator.swift` 2, `Views/Album/LocalAlbumView.swift` 2, `Views/Album/OnlineAlbumView.swift` 3, `Views/Library/LibraryHome.swift` 1
+Used by 8 files: `App/BackroomApp.swift` 1, `Backend/Artwork/ArtworkStore.swift` 1, `Backend/Library/PlaylistStore.swift` 1, `Backend/Playback/PlaybackCoordinator+QueueEdits.swift` 3, `Backend/Playback/PlaybackCoordinator.swift` 2, `Views/Album/LocalAlbumView.swift` 2, `Views/Album/OnlineAlbumView.swift` 3, `Views/Library/LibraryHome.swift` 1
 
 Uses: AddressCheck, AlbumFactsRules, AnimatedArtworkService, AppleSearchSuggestions, AppleSearchSuggestions.AlbumFacts, CacheMisses, Covers, DatabaseStore, DatabaseStore.TagOverride, FileDefaults, LibraryState, LocalAlbum, MediaItem, PlayArt, SavedFile, SavedMoveLog, Work
 
@@ -1342,7 +1342,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackroomController: `Views/MCUIHost/BackroomController.swift:77`
 - MusicVideoPlayer: `Backend/Search/CatalogProviders.swift:181`
 - OnlineArtistView: `Views/Artist/OnlineArtistView.swift:288`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:225`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:226`
 - SavedMatches: `Backend/Search/SavedMatches.swift:18`
 - SocialPlay: `Views/Social/SocialSample.swift:108`, `Views/Social/SocialSample.swift:124`
 

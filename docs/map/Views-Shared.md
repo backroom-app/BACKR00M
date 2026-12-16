@@ -1188,7 +1188,7 @@ Uses: Design, Design.Control, Design.Shared, Design.Space, GlassField, GlassFiel
 - `let icon: String` (Views/Shared/ToolbarChrome.swift:56)
 - `let tint: Color` (Views/Shared/ToolbarChrome.swift:57)
 - `let perform: () -> Void` (Views/Shared/ToolbarChrome.swift:58)
-- `static func playAfter(_ perform: () -> Void) -> SongSwipeAdd` (Views/Shared/ToolbarChrome.swift:60)
+- `static func playNext(_ perform: () -> Void) -> SongSwipeAdd` (Views/Shared/ToolbarChrome.swift:60)
 
 ### StatNumber (struct)
 
@@ -2602,9 +2602,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialFlow: `Views/Social/SocialProfile.swift:935`
 - SongCommentBubbleLane: `Views/NowPlaying/SongCommentsViews.swift:52`
 
-### playAfter (2 types)
+### playNext (2 types)
 
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator+QueueEdits.swift:70`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator+QueueEdits.swift:59`
 - SongSwipeAdd: `Views/Shared/ToolbarChrome.swift:60`
 
 ### prepare (7 types)

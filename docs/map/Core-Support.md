@@ -396,9 +396,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - PushDevices: `Backend/Support/PushDevices.swift:9`
 - PushRules: `Core/Support/PushRules.swift:19`
 
-### step (3 types)
+### step (4 types)
 
 - LoudnessBars: `Backend/Playback/SongLoudness.swift:5`
+- PlayNextChain: `Core/Playback/PlayNextChain.swift:12`
 - StallWatch: `Core/Playback/StallWatch.swift:20`
 - SwipeMeasure: `Core/Support/SwipeMeasure.swift:6`
 
