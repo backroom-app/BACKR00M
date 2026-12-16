@@ -1403,7 +1403,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### path (10 types)
 
 - AvatarImage: `Views/Shared/AvatarImage.swift:4`
-- GlassRimRing: `Views/Shared/ArtworkView.swift:155`
+- GlassRimRing: `Views/Shared/ArtworkView.swift:159`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:13`
 - PictureCardShape: `Views/Shared/ArtworkView.swift:38`
 - SidesOnlyClip: `Views/Shared/SwipePager.swift:315`
@@ -1608,7 +1608,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtistMotionHeader: `Views/Artist/ArtistMotionHeader.swift:9`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
-- ArtworkView: `Views/Shared/ArtworkView.swift:177`
+- ArtworkView: `Views/Shared/ArtworkView.swift:181`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`
 - BigIcon: `Views/Shared/HandIcons.swift:37`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`

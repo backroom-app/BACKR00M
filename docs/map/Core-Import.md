@@ -1022,7 +1022,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackdropBlurMask: `Views/NowPlaying/BackdropBlurMask.swift:35`
 - BackroomCodeCard: `Views/Social/SocialProfileCode.swift:37`
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:6`
-- GlassRimRing: `Views/Shared/ArtworkView.swift:153`
+- GlassRimRing: `Views/Shared/ArtworkView.swift:157`
 - ImportWindow: `Core/Import/ImportWindow.swift:7`
 - LibraryAlbumCell: `Views/Library/LibraryListsView.swift:250`
 - ProgressBarView: `Views/NowPlaying/NowPlayingProgressBars.swift:15`

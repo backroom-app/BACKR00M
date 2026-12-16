@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Core/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-575 values, 1549 uses.
+577 values, 1551 uses.
 
 ## Shared values
 
@@ -1710,7 +1710,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 ### Shared
 
-43 values of its own (`Design.Shared`).
+45 values of its own (`Design.Shared`).
 
 **PickList** (`Shared/ArrowPopover.swift`)
 
@@ -1735,20 +1735,20 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **ArtworkLoader** (`Shared/ArtworkView.swift`)
 
-- constant 90: `Design.Shared.artworkBarPixels` (line 323)
-- other 0.4: `Design.Shared.goneCoverOpacity` (line 324)
-- constant 90: `Design.Shared.artworkBarPixels` (line 360)
+- constant 90: `Design.Shared.artworkBarPixels` (line 327)
+- other 0.4: `Design.Shared.goneCoverOpacity` (line 328)
+- constant 90: `Design.Shared.artworkBarPixels` (line 364)
 
 **ArtworkView** (`Shared/ArtworkView.swift`)
 
-- constant 254: `Design.Shared.albumHeaderArtSide` (line 191)
-- other 0.4: `Design.Shared.goneCoverOpacity` (line 206)
-- font 0.3: `Design.Shared.placeholderNoteShare` (line 281)
-- font 0.3: `Design.Shared.placeholderNoteShare` (line 286)
+- constant 254: `Design.Shared.albumHeaderArtSide` (line 195)
+- other 0.4: `Design.Shared.goneCoverOpacity` (line 210)
+- font 0.3: `Design.Shared.placeholderNoteShare` (line 285)
+- font 0.3: `Design.Shared.placeholderNoteShare` (line 290)
 
 **GlassRim** (`Shared/ArtworkView.swift`)
 
-- other 2: `Design.Shared.pictureGlassRim` (line 146)
+- other 2: `Design.Shared.pictureGlassRim` (line 145)
 
 **View** (`Shared/ArtworkView.swift`)
 
@@ -1814,12 +1814,14 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - other 26: `Design.List.boxCorner` (line 26)
 - other 0.2237: `Design.Shared.pictureCornerCap` (line 28)
 - other 0.2237: `Design.Shared.pictureCornerCap` (line 32)
-- other 26: `Design.List.boxCorner` (line 52)
-- other 8: `Design.Shared.picturePadding` (line 56)
-- other 44: `Design.Shared.picturePaddingSide` (line 56)
-- other 8: `Design.Shared.picturePadding` (line 60)
-- other 8: `Design.Shared.picturePadding` (line 60)
-- other 44: `Design.Shared.picturePaddingSide` (line 60)
+- other 24: `Design.Shared.pictureGlassRimFrom` (line 41)
+- other 88: `Design.Shared.pictureGlassRimSidePerPoint` (line 42)
+- other 26: `Design.List.boxCorner` (line 57)
+- other 8: `Design.Shared.picturePadding` (line 61)
+- other 44: `Design.Shared.picturePaddingSide` (line 61)
+- other 8: `Design.Shared.picturePadding` (line 65)
+- other 8: `Design.Shared.picturePadding` (line 65)
+- other 44: `Design.Shared.picturePaddingSide` (line 65)
 
 **PictureCardLook** (`Shared/PictureCardLooks.swift`)
 
@@ -2489,7 +2491,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - `Design.Settings.directoryRowLeading`
 - `Design.Shared.pictureGlassRimWide`
 - `Design.Shared.pictureGlassFadeBand`
-- `Design.Shared.pictureGlassSheenRing`
+- `Design.Shared.pictureGlassRimHairline`
 - `Design.Shared.artworkViewPadding`
 - `Design.Shared.viewPadding`
 - `Design.Stats.cardNoteFont`

@@ -125,26 +125,30 @@ extension View {
         let side = max(width, height)
         return frame(width: width, height: height)
             .clipShape(RoundedRectangle(cornerRadius: Picture.corner(side, fit), style: .continuous))
-            .overlay { GlassRim(corner: Picture.corner(side, fit)) }
+            .overlay { GlassRim(corner: Picture.corner(side, fit), side: min(width, height)) }
     }
 }
 
 struct GlassRim: View {
     let corner: CGFloat
+    var side: CGFloat = .infinity
 
     var body: some View {
         #if DEBUG
-        EdgeGlassPickRim(corner: corner)
+        EdgeGlassPickRim(corner: corner, side: side)
         #else
         stock
         #endif
     }
 
-    var stock: some View {
-        Color.clear
-            .glassEffect(.clear, in: RoundedRectangle(cornerRadius: corner, style: .continuous))
-            .mask { GlassRimRing(corner: corner, width: Design.Shared.pictureGlassRim).fill(style: FillStyle(eoFill: true)) }
-            .allowsHitTesting(false)
+    @ViewBuilder var stock: some View {
+        let width = Picture.rim(side, base: Design.Shared.pictureGlassRim)
+        if width > 0 {
+            Color.clear
+                .glassEffect(.clear, in: RoundedRectangle(cornerRadius: corner, style: .continuous))
+                .mask { GlassRimRing(corner: corner, width: width).fill(style: FillStyle(eoFill: true)) }
+                .allowsHitTesting(false)
+        }
     }
 }
 

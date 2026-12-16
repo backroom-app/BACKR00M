@@ -1,6 +1,6 @@
 # Debug
 
-Folder `Backroom/Debug`: 17 files, 31 types, 129 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Debug`: 17 files, 31 types, 130 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Views-Shared (21), Views-Social (16), Backend-State (10), Backend-Search (8), Backend-Work (8), Core-Support (6), Views-Album (5), App (4), Core-Shared (4), Views-NowPlaying (4), Backend-Library (3), Backend-Support (3), Core-Models (3), Views-Library (3), Backend-Settings (2), Core-Library (2), Views-Settings (2), Backend-Albums (1), Backend-Playback (1), Backend-SavedData (1), Core-Create (1), Views-History (1), Views-Onboarding (1).
 
@@ -46,43 +46,44 @@ Used by: no other file.
 
 Uses: Design, Design.Shared, EdgeGlassPick, EdgeGlassPickRim, EdgeGlassSections, FileDefaults, GlassRim, GlassRimRing, SearchService.Section, TrailingSwipeMarker.View
 
-Cases: today, regularRing, regularWideRing, regularFade, clearFade, controlCenter
+Cases: today, regularRing, regularWideRing, regularFade, clearFade
 
-- `var id: String` (Debug/EdgeGlassPick.swift:13)
-- `var label: String` (Debug/EdgeGlassPick.swift:15)
+- `var id: String` (Debug/EdgeGlassPick.swift:12)
+- `var label: String` (Debug/EdgeGlassPick.swift:14)
 
 ### EdgeGlassPick (class)
 
-Declared: `Debug/EdgeGlassPick.swift:28`
+Declared: `Debug/EdgeGlassPick.swift:26`
 
 Used by: no other file.
 
 Uses: Design, Design.Shared, EdgeGlass, EdgeGlassPickRim, EdgeGlassSections, FileDefaults, GlassRim, GlassRimRing, SearchService.Section, TrailingSwipeMarker.View
 
-- `static let shared` (Debug/EdgeGlassPick.swift:29)
-- `static let key` (Debug/EdgeGlassPick.swift:30)
-- `var edge: EdgeGlass` (Debug/EdgeGlassPick.swift:32)
+- `static let shared` (Debug/EdgeGlassPick.swift:27)
+- `static let key` (Debug/EdgeGlassPick.swift:28)
+- `var edge: EdgeGlass` (Debug/EdgeGlassPick.swift:30)
 
 ### EdgeGlassPickRim (struct)
 
-Declared: `Debug/EdgeGlassPick.swift:41`
+Declared: `Debug/EdgeGlassPick.swift:39`
 
 Used by 1 files: `Views/Shared/ArtworkView.swift` 1
 
 Uses: Design, Design.Shared, EdgeGlass, EdgeGlassPick, EdgeGlassSections, FileDefaults, GlassRim, GlassRimRing, SearchService.Section, TrailingSwipeMarker.View
 
-- `let corner: CGFloat` (Debug/EdgeGlassPick.swift:42)
-- `var body: some View` (Debug/EdgeGlassPick.swift:45)
+- `let corner: CGFloat` (Debug/EdgeGlassPick.swift:40)
+- `let side: CGFloat` (Debug/EdgeGlassPick.swift:41)
+- `var body: some View` (Debug/EdgeGlassPick.swift:44)
 
 ### EdgeGlassSections (struct)
 
-Declared: `Debug/EdgeGlassPick.swift:105`
+Declared: `Debug/EdgeGlassPick.swift:88`
 
 Used by 1 files: `Views/Settings/BackendSettingsView.swift` 1
 
 Uses: Design, Design.Shared, EdgeGlass, EdgeGlassPick, EdgeGlassPickRim, FileDefaults, GlassRim, GlassRimRing, SearchService.Section, TrailingSwipeMarker.View
 
-- `var body: some View` (Debug/EdgeGlassPick.swift:108)
+- `var body: some View` (Debug/EdgeGlassPick.swift:91)
 
 ### FlightRecorder (class)
 
@@ -527,9 +528,9 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### corner (4 types)
 
-- EdgeGlassPickRim: `Debug/EdgeGlassPick.swift:42`
+- EdgeGlassPickRim: `Debug/EdgeGlassPick.swift:40`
 - GlassRim: `Views/Shared/ArtworkView.swift:133`
-- GlassRimRing: `Views/Shared/ArtworkView.swift:152`
+- GlassRimRing: `Views/Shared/ArtworkView.swift:156`
 - Picture: `Core/Shared/Picture.swift:20`
 
 ### count (20 types)

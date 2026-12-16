@@ -37,6 +37,11 @@ enum Picture {
         }
     }
 
+    static func rim(_ side: CGFloat, base: CGFloat) -> CGFloat {
+        guard side >= Design.Shared.pictureGlassRimFrom else { return 0 }
+        return min(base, side / Design.Shared.pictureGlassRimSidePerPoint)
+    }
+
     static func ring(around side: CGFloat, padding: CGFloat, _ fit: PictureFit = .alone) -> CGFloat {
         corner(side, fit) + padding
     }

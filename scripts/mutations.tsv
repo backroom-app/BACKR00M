@@ -762,3 +762,5 @@ Backroom/Core/Import/ImportWindow.swift	static let songsAtOnce = 6	static let so
 Backroom/Core/Import/ImportPace.swift	if let retryAfter { self.heldUntil = max(heldUntil, now.addingTimeInterval(max(retryAfter, 0))) }	refusals += 1	ImportWindowTests	import: songs refused during one hold each count as a refusal
 Backroom/Core/Import/ImportModuleTurn.swift	order.first { !tried.contains($0) && !out.contains($0) }	order.first { !out.contains($0) }	ImportModuleTurnTests	import: a song is asked again of a module that had no match
 Backroom/Core/Playback/PlainReason.swift	hasStreams && !(error is ListenerFacingError)	hasStreams	PlainReasonTests	a source's own refusal (YouTube's bot check) gets the unrelated saved-streams line again (owner, Dec 16)
+Backroom/Core/Shared/Picture.swift	guard side >= Design.Shared.pictureGlassRimFrom else { return 0 }	guard side >= 0 else { return 0 }	GlassRimSizeTests	owner, Dec 16: tiny art (22 pt chips) gets a glass rim
+Backroom/Core/Shared/Picture.swift	return min(base, side / Design.Shared.pictureGlassRimSidePerPoint)	return base	GlassRimSizeTests	owner, Dec 16: the glass rim on a playlist row thumbnail is as thick as on big art
