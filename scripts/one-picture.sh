@@ -29,10 +29,10 @@ if [[ -f $shared ]]; then
   grep -qE 'PictureEdge|PictureRim|PictureGlass|PictureShadow' $shared && why+=("no PictureEdge, PictureGlass or shadow plate")
   [[ $pic == *glassEffect* || $pic == *'.background'* ]] && why+=("no glass on the image itself and nothing behind it")
   [[ $pic == *'.overlay { GlassRim(corner: Picture.corner(side, fit), side: min(width, height)) }'* ]] || why+=(".picture(width:height:) lays GlassRim over the picture's edge, told the picture's side")
-  [[ $rim == *'Picture.rim(side, base: Design.Shared.pictureGlassRim)'* && $rim == *'GlassRimRing(corner: corner, width: width)'* ]] || why+=("GlassRim's ring width comes from Picture.rim, so small art gets a thin rim or none (owner, Dec 16: far too thick on a playlist's row art)")
-  [[ $rim == *'.glassEffect(.clear.tint(.white.opacity(Design.Shared.pictureGlassRimWhite)), in: RoundedRectangle(cornerRadius: corner, style: .continuous))'* && $rim == *'.mask { GlassRimRing('* ]] || why+=("GlassRim is the stock clear glass tinted white (owner, Dec 16: more white on the edge, less reflection) masked to a rim (GlassRimRing), so the image stays sharp")
-  print -r -- "$rim" | grep -qE 'stroke|Gradient|border|shadow' && why+=("no drawn line or shadow on the rim")
-  (( ${#why} )) && current=$(print -r -- "$current"; print -r -- "$shared	picture glass	every picture is sharp with Apple's own Liquid Glass rim over its edge, like the cards in the owner's Dec 15 screenshot: no glass over the whole image, no shadow plate, no drawn line: ${(j:; :)why}")
+  [[ $rim == *'Picture.rim(side, base: Design.Shared.pictureGlassRim)'* && $rim == *'lineWidth: width)'* ]] || why+=("GlassRim's ring width comes from Picture.rim, so small art gets a thin rim or none (owner, Dec 16: far too thick on a playlist's row art)")
+  [[ $rim == *'.strokeBorder(.white.opacity(Design.Shared.pictureGlassRimWhite), lineWidth: width)'* && $rim == *'.blur(radius: width / 2)'* && $rim == *'.clipShape(RoundedRectangle(cornerRadius: corner, style: .continuous))'* ]] || why+=("GlassRim is a soft white edge inside the picture (owner, Dec 16: the white glass edge seen on gradients, with no refraction or warping of the art): a white stroke at Design.Shared.pictureGlassRimWhite, blurred by half its width and kept inside the picture's rounded square")
+  print -r -- "$rim" | grep -qE 'glassEffect|Gradient|shadow' && why+=("no glass on the rim (it lenses the art under it), no gradient and no shadow")
+  (( ${#why} )) && current=$(print -r -- "$current"; print -r -- "$shared	picture glass	every picture is sharp with a soft white edge that never bends the art (owner, Dec 16): no glass over the image or on its rim, no shadow plate: ${(j:; :)why}")
 fi
 if [[ "$mode" == write ]]; then
   print -r -- "$current" > "$baseline"; exit 0

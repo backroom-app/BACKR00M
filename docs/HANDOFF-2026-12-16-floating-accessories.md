@@ -25,3 +25,9 @@ Writer: chrome. Manager session: session_017c3W6sNFaCHC3JTbrvgDv9. Base: origin/
 - Not covered: Search (a full-screen cover over everything, not a push); Now Playing and its sheets.
 - Unknown until the phone: that SwiftUI's `.toolbar(.hidden, for: .tabBar)` on iOS 26 runs through UIKit's push hide (so LNPopup moves the bar with the page). If the bar jumps instead, set `hidesBottomBarWhenPushed` on SwiftUI's hosting controllers through one probe in PushedPage.
 - Pre-existing gate failures from build-dec14 (same on the base): library-load-off-main, tests-leave-app-tree-alone.
+
+## Presentations hide the bars (Dec 16, second task from the manager)
+- Owner rule: "Popovers do not show music bar or tab bar." Sheets, popovers and covers hide the music bar, tab bar and accessories; pushed pages keep the music bar.
+- `BarCover` (Views/Shared/BarCover.swift): a count of holds, settled on the next main-actor turn so a sheet swapping items does not flicker. `.coversBars()` holds while its view is on screen; `BarCover.hold()` for UIKit controllers, released in their own close callback. ContentView drops `isBarPresented` while covered (not while Now Playing is open); the tab bar is hidden with `setTabBarHidden` only when BarCover hid it; `.barAccessory` fades out.
+- Gate: the same one-pushed-page test now also checks every `.sheet`, `.popover`, `.fullScreenCover`, `HostedSheet.present` and UIKit `.present(x, animated:)` (Debug and the alternate Now Playing host skipped; alerts and `.fullScreen` pass).
+- Unknown until the phone: the music bar slides down and back up with each sheet (LNPopup dismisses and re-presents it); whether that is what the owner wants, or the bar should only fade.

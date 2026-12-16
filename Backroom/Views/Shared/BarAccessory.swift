@@ -28,6 +28,7 @@ private struct BarAccessory<Accessory: View>: ViewModifier {
         let insets = page.isNull ? nil : lane.flatMap { BottomStack.insets(lane: $0, page: page) }
         let placed = insets ?? BottomStack.unplaced
         let aboveHome: CGFloat? = insets == nil ? nil : .zero
+        let covered = BarCover.shared.covered
         let reserved = steady.room.room(wanted: BottomStack.room(insets: insets, accessoryHeight: height),
                                         pageHeight: page.isNull ? 0 : page.height)
         return reserving(content, reserved)
@@ -35,6 +36,9 @@ private struct BarAccessory<Accessory: View>: ViewModifier {
                 VStack(spacing: 0) {
                     Spacer(minLength: 0)
                     accessory
+                        .opacity(covered ? 0 : 1)
+                        .allowsHitTesting(!covered)
+                        .animation(.default, value: covered)
                         .frame(maxWidth: .infinity)
                         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
                         .padding(.leading, placed.leading)

@@ -1,0 +1,9 @@
+test: scripts/tests/one-picture.test.sh
+time: 2026-12-16T12:18:10Z
+tree: 8cd4f05e823d256b69fba1146b5bd3f47d6e345d
+exit: 1
+failure:
+FAIL good pictures were flagged:
+Every picture (album art, artist photos, profile pictures, initials) is a rounded square whose corner is a fixed share of its size, sharp under the stock Liquid Glass rim (GlassRim), with no glass over the whole image and no drawn line, from one piece: ArtworkView, or .picture(side) / .picture(width:height:) and PictureFit (Core/Shared/Picture.swift, ArtworkView.swift). No circles, no hand corners or clips on a picture; a ring around one uses Picture.ring(around:padding:). Existing cases are in scripts/one-picture.baseline.
+scripts/tests/one-picture/good/Views/Shared/ArtworkView.swift	picture glass	every picture is sharp with Apple's own Liquid Glass rim over its edge, like the cards in the owner's Dec 15 screenshot: no glass over the whole image, no shadow plate, no drawn line: GlassRim's ring width comes from Picture.rim, so small art gets a thin rim or none (owner, Dec 16: far too thick on a playlist's row art); GlassRim is the stock clear glass tinted white (owner, Dec 16: more white on the edge, less reflection) masked to a rim (GlassRimRing), so the image stays sharp; no drawn line or shadow on the rim
+FAIL a picture without the stock glass rim over its edge, with glass over the whole image, a shadow plate or a drawn edge line (refracting), passed (owner, Dec 15: the image sharp with Apple's Liquid Glass rim over it, like the Search cards in his screenshot)

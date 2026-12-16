@@ -1,0 +1,23 @@
+test: scripts/tests/one-pushed-page.test.sh
+time: 2026-12-16T12:13:19Z
+tree: 0f19129349badc641e55f0ddd11c1ae515b0e79b
+exit: 1
+failure:
+FAIL the app pushes pages that keep the tab bar, or presents sheets, popovers or covers the music bar, tab bar or bar accessories show through:
+FAIL Views/Shared/BarCover.swift:0: the shared bar cover is missing: sheets, popovers and covers have nothing that hides the music bar and tab bar
+FAIL Views/Shared/SheetHeights.swift:0: FittedSheetHeights does not mark its sheet with .coversBars(), so the music bar and tab bar show through the sheet
+FAIL Views/Shared/SheetHeights.swift:0: panelSheetHeights does not mark its sheet with .coversBars(), so the music bar and tab bar show through the sheet
+FAIL Views/Shared/SheetHeights.swift:0: FittedSheet does not mark its sheet with .coversBars(), so the music bar and tab bar show through the sheet
+FAIL Views/Shared/SheetHeights.swift:0: HostedSheet does not mark its sheet with .coversBars(), so the music bar and tab bar show through the sheet
+FAIL Views/Shared/ArrowPopover.swift:0: arrowPopoverStyle does not mark its popover with .coversBars(), so the music bar and tab bar show beside it
+FAIL App/ContentView.swift:0: the music bar's isBarPresented does not read BarCover, so it stays up under sheets and covers
+FAIL Views/Shared/BarAccessory.swift:0: bar accessories do not read BarCover, so they float over sheets and covers
+FAIL App/BackroomApp.swift:225: a sheet, popover or cover whose content does not mark it as covering (.coversBars(), .fittedSheetHeights(), .panelSheetHeights() or .arrowPopoverStyle()): the music bar and tab bar would show through it
+FAIL Views/Album/AlbumZoomPush.swift:206: a UIKit present that neither holds BarCover (BarCover.hold, released when it closes), nor shows a root view marked .coversBars(), nor covers the whole screen: the music bar and tab bar would show through it
+FAIL Views/NowPlaying/NowPlayingView+TitleActions.swift:77: a sheet, popover or cover whose content does not mark it as covering (.coversBars(), .fittedSheetHeights(), .panelSheetHeights() or .arrowPopoverStyle()): the music bar and tab bar would show through it
+FAIL Views/NowPlaying/NowPlayingView.swift:541: a sheet, popover or cover whose content does not mark it as covering (.coversBars(), .fittedSheetHeights(), .panelSheetHeights() or .arrowPopoverStyle()): the music bar and tab bar would show through it
+FAIL Views/NowPlaying/PlaybackMenuContent.swift:232: a sheet, popover or cover whose content does not mark it as covering (.coversBars(), .fittedSheetHeights(), .panelSheetHeights() or .arrowPopoverStyle()): the music bar and tab bar would show through it
+FAIL Views/NowPlaying/PlaybackMenuContent.swift:257: a UIKit present that neither holds BarCover (BarCover.hold, released when it closes), nor shows a root view marked .coversBars(), nor covers the whole screen: the music bar and tab bar would show through it
+FAIL Views/Shared/FilePicker.swift:15: a UIKit present that neither holds BarCover (BarCover.hold, released when it closes), nor shows a root view marked .coversBars(), nor covers the whole screen: the music bar and tab bar would show through it
+FAIL Views/Shared/ShareKit.swift:23: a UIKit present that neither holds BarCover (BarCover.hold, released when it closes), nor shows a root view marked .coversBars(), nor covers the whole screen: the music bar and tab bar would show through it
+FAIL Views/Shared/ShareKit.swift:35: a UIKit present that neither holds BarCover (BarCover.hold, released when it closes), nor shows a root view marked .coversBars(), nor covers the whole screen: the music bar and tab bar would show through it

@@ -14,6 +14,7 @@ extension View {
             .presentationDragIndicator(.visible)
             .presentationBackgroundInteraction(.enabled(upThrough: .medium))
             .presentationContentInteraction(.resizes)
+            .coversBars()
     }
 }
 
@@ -25,6 +26,7 @@ private struct FittedSheetHeights: ViewModifier {
     func body(content: Content) -> some View {
         if fitted {
             content
+                .coversBars()
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fitter.own($0, screen: Self.screen) }
                 .onPreferenceChange(SheetFooterHeight.self) { fitter.footer($0, screen: Self.screen) }
                 .onScrollGeometryChange(for: CGFloat?.self) { geometry in
@@ -37,7 +39,7 @@ private struct FittedSheetHeights: ViewModifier {
                 .presentationDragIndicator(heights.showsDragBar ? .visible : .hidden)
                 .presentationContentInteraction(.resizes)
         } else {
-            content
+            content.coversBars()
         }
     }
 
@@ -95,7 +97,7 @@ enum FittedSheet {
     static func present<Content: View>(_ make: (@escaping () -> Void) -> Content) {
         guard let top = TopController.shown else { return }
         let host = FittedSheetHost(rootView: AnyView(EmptyView()))
-        host.rootView = AnyView(make { [weak host] in host?.dismiss(animated: true) })
+        host.rootView = AnyView(make { [weak host] in host?.dismiss(animated: true) }.coversBars())
         host.sizingOptions = .preferredContentSize
         host.modalPresentationStyle = .pageSheet
         if let sheet = host.sheetPresentationController {
@@ -116,7 +118,7 @@ enum HostedSheet {
         host.rootView = AnyView(HostedSheetRoot(content: content) { [weak top, weak host] in
             guard let top, let host, top.presentedViewController === host else { return }
             top.dismiss(animated: false)
-        })
+        }.coversBars())
         host.view.backgroundColor = .clear
         host.modalPresentationStyle = .overFullScreen
         top.present(host, animated: false)

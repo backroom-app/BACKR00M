@@ -232,6 +232,7 @@ struct PlayerDotMenuButton: View {
         .popover(item: $infoTrackItem) { track in
             TrackInfoPopoverView(track: track, in: LibraryState.shared.queueSongs)
                 .presentationCompactAdaptation(.popover)
+                .coversBars()
         }
     }
 }
@@ -243,7 +244,7 @@ struct PlayerDotMenuButton: View {
     private static let keepPopover = KeepPopover()
 
     static func trackInfo(_ track: MediaItem, from view: UIView?) {
-        let info = UIHostingController(rootView: TrackInfoPopoverView(track: track, in: LibraryState.shared.queueSongs))
+        let info = UIHostingController(rootView: TrackInfoPopoverView(track: track, in: LibraryState.shared.queueSongs).coversBars())
         info.sizingOptions = .preferredContentSize
         info.modalPresentationStyle = .popover
         info.popoverPresentationController?.sourceView = view
