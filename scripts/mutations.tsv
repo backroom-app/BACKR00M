@@ -743,3 +743,6 @@ Backroom/Core/Modules/ModuleHosts.swift	return list.map { scrubbed($0, hosts: ho
 Backroom/Core/Modules/ModuleHosts.swift	return fields.mapValues { scrubbed($0, hosts: hosts) ?? NSNull() }	return fields	ModuleHostsTests	module servers: addresses inside replies not checked
 Backroom/Core/Modules/ModuleHosts.swift	allows(address, hosts: hosts) ? address : nil	address	ModuleHostsTests	module servers: a handed-back stream on another server played
 Backroom/Core/Modules/ModuleHosts.swift	address.hasPrefix(ourAddress)	address.contains("backroom-app")	ModuleReviewTests	module review: a look-alike address counts as made by Backroom
+Backroom/Core/NowPlaying/SongSwipeBar.swift	        textSlide	        textSlide * 1.3	SongSwipeBarTests	Now Playing swipe: the waveform bar rides the title box left edge
+Backroom/Core/NowPlaying/SongSwipeBar.swift	toNext ? textSpan : -textSpan	toNext ? barWidth : -barWidth	SongSwipeBarTests	Now Playing swipe: the next bar sits beside the next title
+Backroom/Core/NowPlaying/SongSwipeBar.swift	1 - travelled(textSlide: textSlide, textSpan: textSpan)	1	SongSwipeBarTests	Now Playing swipe: the old bar fades out

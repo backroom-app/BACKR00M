@@ -1,0 +1,45 @@
+test: Tests/BackroomCoreTests/SongSwipeBarTests.swift
+time: 2026-12-16T06:10:54Z
+tree: 195168a0bd9b7a054e269b71b537b4bb50df061e
+exit: 1
+failure:
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite SongSwipeBarTests started.
+◇ Test theNextSongsBarSitsWhereTheNextSongsTextSits() started.
+◇ Test theBarsCrossFadeWithTheSwipe() started.
+◇ Test theBarRidesTheTextBoxsLeftEdge() started.
+✘ Test theNextSongsBarSitsWhereTheNextSongsTextSits() recorded an issue at SongSwipeBarTests.swift:17:9: Expectation failed: (SongSwipeBar.incomingOffset(toNext: true, textSpan: Self.span, barWidth: Self.barWidth) → 342.0) == (Self.span → 258.33000000000004)
+↳ the next song's bar trails the current one by the same window and gap as the next song's title
+✘ Test theBarsCrossFadeWithTheSwipe() recorded an issue at SongSwipeBarTests.swift:25:9: Expectation failed: (SongSwipeBar.incomingOpacity(textSlide: 0, textSpan: Self.span) → 1.0) == (0 → 0.0)
+↳ at rest the next bar is not shown
+✘ Test theNextSongsBarSitsWhereTheNextSongsTextSits() recorded an issue at SongSwipeBarTests.swift:19:9: Expectation failed: (SongSwipeBar.incomingOffset(toNext: false, textSpan: Self.span, barWidth: Self.barWidth) → -342.0) == (-Self.span → -258.33000000000004)
+↳ the previous song's bar leads by the same window and gap as the previous song's title
+✘ Test theBarRidesTheTextBoxsLeftEdge() recorded an issue at SongSwipeBarTests.swift:11:13: Expectation failed: (SongSwipeBar.slide(textSlide: slide, textSpan: Self.span, barWidth: Self.barWidth) → -342.0) == (slide → -258.33000000000004)
+↳ the waveform bar moves exactly with the title box's left edge (text slid -258.33000000000004, bar slid -342.0)
+✘ Test theBarsCrossFadeWithTheSwipe() recorded an issue at SongSwipeBarTests.swift:27:13: Expectation failed: (SongSwipeBar.outgoingOpacity(textSlide: slide, textSpan: Self.span) → 1.0) == (0 → 0.0)
+↳ a committed swipe has faded the old bar out (slide -258.33000000000004)
+✘ Test theBarsCrossFadeWithTheSwipe() recorded an issue at SongSwipeBarTests.swift:27:13: Expectation failed: (SongSwipeBar.outgoingOpacity(textSlide: slide, textSpan: Self.span) → 1.0) == (0 → 0.0)
+↳ a committed swipe has faded the old bar out (slide 258.33000000000004)
+✘ Test theBarRidesTheTextBoxsLeftEdge() recorded an issue at SongSwipeBarTests.swift:11:13: Expectation failed: (SongSwipeBar.slide(textSlide: slide, textSpan: Self.span, barWidth: Self.barWidth) → -264.77761003367783) == (slide → -200.0)
+↳ the waveform bar moves exactly with the title box's left edge (text slid -200.0, bar slid -264.77761003367783)
+✘ Test theBarsCrossFadeWithTheSwipe() recorded an issue at SongSwipeBarTests.swift:27:13: Expectation failed: (SongSwipeBar.outgoingOpacity(textSlide: slide, textSpan: Self.span) → 1.0) == (0 → 0.0)
+↳ a committed swipe has faded the old bar out (slide -516.6600000000001)
+✘ Test theBarRidesTheTextBoxsLeftEdge() recorded an issue at SongSwipeBarTests.swift:11:13: Expectation failed: (SongSwipeBar.slide(textSlide: slide, textSpan: Self.span, barWidth: Self.barWidth) → -49.64580188131459) == (slide → -37.5)
+↳ the waveform bar moves exactly with the title box's left edge (text slid -37.5, bar slid -49.64580188131459)
+✘ Test theBarRidesTheTextBoxsLeftEdge() recorded an issue at SongSwipeBarTests.swift:11:13: Expectation failed: (SongSwipeBar.slide(textSlide: slide, textSpan: Self.span, barWidth: Self.barWidth) → 15.886656602020668) == (slide → 12.0)
+↳ the waveform bar moves exactly with the title box's left edge (text slid 12.0, bar slid 15.886656602020668)
+✘ Test theNextSongsBarSitsWhereTheNextSongsTextSits() failed after 0.001 seconds with 2 issues.
+✘ Test theBarRidesTheTextBoxsLeftEdge() recorded an issue at SongSwipeBarTests.swift:11:13: Expectation failed: (SongSwipeBar.slide(textSlide: slide, textSpan: Self.span, barWidth: Self.barWidth) → 238.29984903031004) == (slide → 180.0)
+↳ the waveform bar moves exactly with the title box's left edge (text slid 180.0, bar slid 238.29984903031004)
+✘ Test theBarsCrossFadeWithTheSwipe() recorded an issue at SongSwipeBarTests.swift:33:9: Expectation failed: (half > 0 → true) && (half < 1 → false)
+↳ half way through the swipe the old bar is fading out (1.0)
+✘ Test theBarsCrossFadeWithTheSwipe() recorded an issue at SongSwipeBarTests.swift:36:9: Expectation failed: (SongSwipeBar.outgoingOpacity(textSlide: -100, textSpan: Self.span) → 1.0) < (SongSwipeBar.outgoingOpacity(textSlide: -40, textSpan: Self.span) → 1.0)
+↳ the old bar fades more the further it slides
+✘ Test theBarRidesTheTextBoxsLeftEdge() recorded an issue at SongSwipeBarTests.swift:11:13: Expectation failed: (SongSwipeBar.slide(textSlide: slide, textSpan: Self.span, barWidth: Self.barWidth) → 342.0) == (slide → 258.33000000000004)
+↳ the waveform bar moves exactly with the title box's left edge (text slid 258.33000000000004, bar slid 342.0)
+✘ Test theBarsCrossFadeWithTheSwipe() failed after 0.001 seconds with 6 issues.
+✘ Test theBarRidesTheTextBoxsLeftEdge() failed after 0.001 seconds with 6 issues.
+✘ Suite SongSwipeBarTests failed after 0.001 seconds with 14 issues.
+✘ Test run with 3 tests in 1 suite failed after 0.002 seconds with 14 issues.
