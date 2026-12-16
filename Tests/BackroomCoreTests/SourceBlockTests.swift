@@ -24,10 +24,10 @@ struct SourceBlockTests {
 
     @Test func theNoticeSaysYouTubeIsBlocking() {
         #expect(PlainReason.playFailure(SourceBlock.Blocked(triedOthers: false), provider: "YouTube Music Direct", online: true)
-                == "YouTube is blocking playback right now. Add another streaming module in Settings › Modules, or try again later.",
+                == "YouTube is blocking playback on this network right now. Add another streaming module in Settings › Modules, or try again later.",
                 "said plainly, never as the module's raw error")
         #expect(PlainReason.playFailure(SourceBlock.Blocked(triedOthers: true), provider: "YouTube Music Direct", online: true)
-                == "YouTube is blocking playback right now, and your other modules didn't have this song. Try again later.")
+                == "YouTube is blocking playback on this network right now, and your other modules didn't have this song. Try again later.")
         #expect(!OfflineCopyHint.shows(SourceBlock.Blocked(triedOthers: true), hasStreams: true))
     }
 }
