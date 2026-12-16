@@ -377,7 +377,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:42`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:167`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
-- Lantern: `Backend/Support/Lantern+Device.swift:161`
+- Lantern: `Backend/Support/Lantern+Device.swift:162`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:166`
 - QueueScrollAnchor: `Core/Playback/QueueScrollAnchor.swift:4`
 - SilenceScans: `Backend/AudioFiles/SilenceScans.swift:45`
@@ -450,7 +450,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### report (6 types)
 
 - CommentsService: `Backend/Comments/CommentsService.swift:106`
-- CreateService: `Backend/Create/CreateService.swift:526`, `Backend/Create/CreateService.swift:530`
+- CreateService: `Backend/Create/CreateService.swift:527`, `Backend/Create/CreateService.swift:531`
 - PlainReason: `Core/Playback/PlainReason.swift:12`
 - SavedFiles: `Backend/SavedData/SavedFile.swift:45`
 - SocialReportStore: `Views/Social/SocialReportStore.swift:19`
@@ -472,17 +472,23 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackRules: `Core/Playback/PlaybackRules.swift:90`
 - SongShown.NowPlaying: `Core/SongState/SongState.swift:18`
 
+### since (2 types)
+
+- PlanState.Held: `Core/Support/PlanState.swift:49`
+- StallWatch: `Core/Playback/StallWatch.swift:14`
+
 ### songIDs (3 types)
 
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:26`
 - LibraryLists: `Core/Library/LibraryLists.swift:27`
 - ListPlayOrigin: `Core/Playback/ListBackdrop.swift:5`
 
-### state (11 types)
+### state (12 types)
 
 - CleanRun: `Core/Clean/CleanRun.swift:116`
 - FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:2`
 - HistoryStore: `Backend/History/HistoryStore.swift:198`
+- Lantern.Plan: `Backend/Support/LanternPlan.swift:10`
 - LockScreenSync: `Core/Playback/LockScreenSync.swift:16`
 - NativeMorph: `Views/NowPlaying/NativeNowPlaying.swift:26`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:291`

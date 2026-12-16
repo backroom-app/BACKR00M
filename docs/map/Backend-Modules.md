@@ -314,10 +314,12 @@ Extended in: `Backend/Modules/JSValueReading.swift:3`
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### active (3 types)
+### active (5 types)
 
 - AlbumOpenClock: `Views/Album/AlbumZoomPush.swift:11`
+- Lantern.Plan: `Backend/Support/LanternPlan.swift:20`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:69`
+- PlanState: `Core/Support/PlanState.swift:20`
 - SessionTracker: `Core/History/ListeningSession.swift:105`
 
 ### albumArtistName (5 types)
@@ -339,8 +341,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - VersionDuplicates.Copy: `Core/Albums/VersionDuplicates.swift:14`
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:6`
 
-### answer (4 types)
+### answer (5 types)
 
+- AppAttestRequest: `Core/Support/AppAttestRequest.swift:50`
 - ArtistPhotos: `Backend/Search/ArtistPhotos.swift:130`
 - BoundedFetch: `Backend/Support/BoundedFetch.swift:14`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:19`
@@ -455,7 +458,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:157`
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:292`
-- Lantern: `Backend/Support/Lantern+Device.swift:189`
+- Lantern: `Backend/Support/Lantern+Device.swift:190`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:342`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:73`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:179`
@@ -696,7 +699,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:667`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
-- CreateService: `Backend/Create/CreateService.swift:559`
+- CreateService: `Backend/Create/CreateService.swift:560`
 - CreateService.Drop: `Backend/Create/CreateService.swift:22`
 - DeezerProfile: `Core/Import/ImportBatch.swift:64`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:20`
@@ -740,8 +743,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - VersionedMemo: `Core/Library/VersionedMemo.swift:8`
 - Work: `Backend/Work/Work.swift:114`
 
-### version (18 types)
+### version (19 types)
 
+- AppAttestRequest: `Core/Support/AppAttestRequest.swift:4`
 - CoverColors: `Backend/Library/CoverColors.swift:14`
 - DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:59`
 - HistorySchema: `Core/History/HistoryModels.swift:4`

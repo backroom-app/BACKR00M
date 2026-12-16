@@ -26,3 +26,6 @@ verify_jwt = false
 
 [functions.purge-removed]
 verify_jwt = false
+
+[functions.app-attest]
+verify_jwt = true

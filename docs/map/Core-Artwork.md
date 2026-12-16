@@ -323,10 +323,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:128`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:15`
 
-### date (3 types)
+### date (4 types)
 
 - CommentAge: `Core/Comments/CommentWire.swift:194`
 - FolderTrim.Entry: `Core/Artwork/FolderTrim.swift:7`
+- PlanState: `Core/Support/PlanState.swift:38`
 - SocialFriends: `Backend/Create/SocialFriends.swift:98`
 
 ### dimmed (3 types)

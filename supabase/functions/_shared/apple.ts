@@ -30,9 +30,9 @@ export type Cert = {
   extensions: Map<string, Uint8Array>;
 };
 
-type Tlv = { tag: number; value: Uint8Array; all: Uint8Array; next: number };
+export type Tlv = { tag: number; value: Uint8Array; all: Uint8Array; next: number };
 
-function tlv(buf: Uint8Array, at: number, end = buf.length): Tlv | null {
+export function tlv(buf: Uint8Array, at: number, end = buf.length): Tlv | null {
   if (at + 2 > end) return null;
   const tag = buf[at];
   if ((tag & 0x1f) === 0x1f) return null;
@@ -50,7 +50,7 @@ function tlv(buf: Uint8Array, at: number, end = buf.length): Tlv | null {
   return { tag, value: buf.subarray(p, p + length), all: buf.subarray(at, p + length), next: p + length };
 }
 
-function children(value: Uint8Array): Tlv[] | null {
+export function children(value: Uint8Array): Tlv[] | null {
   const out: Tlv[] = [];
   let at = 0;
   while (at < value.length) {
@@ -62,7 +62,7 @@ function children(value: Uint8Array): Tlv[] | null {
   return out;
 }
 
-function single(bytes: Uint8Array, tag: number): Tlv | null {
+export function single(bytes: Uint8Array, tag: number): Tlv | null {
   const node = tlv(bytes, 0);
   return node && node.tag === tag && node.next === bytes.length ? node : null;
 }

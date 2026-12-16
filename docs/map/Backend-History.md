@@ -625,7 +625,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:157`
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:292`
-- Lantern: `Backend/Support/Lantern+Device.swift:189`
+- Lantern: `Backend/Support/Lantern+Device.swift:190`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:342`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:73`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:179`
@@ -642,6 +642,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - ListActionSection: `Views/Album/AlbumActionRow.swift:82`
 - OnlineArtistView: `Views/Artist/OnlineArtistView+Header.swift:18`
 - PlaySession: `Core/History/PlaySessions.swift:5`
+
+### headers (2 types)
+
+- AppAttest: `Backend/Support/AppAttest.swift:14`
+- LibraryLedger.Recorded: `Backend/History/LibraryLedger.swift:8`
 
 ### heard (7 types)
 
@@ -899,8 +904,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - RoadPacks: `Backend/History/RoadPacks.swift:43`
 - RowDownloadRing: `Views/Album/AlbumActionMenu.swift:135`
 
-### purpose (3 types)
+### purpose (4 types)
 
+- AppAttestRequest: `Core/Support/AppAttestRequest.swift:22`
 - NetworkHost: `Core/History/NetworkLedger.swift:14`
 - NetworkVisit: `Core/History/NetworkLedger.swift:5`
 - RoadPacks: `Backend/History/RoadPacks.swift:31`
@@ -1066,11 +1072,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayOrigin: `Backend/Playback/StartPlayback.swift:74`
 - SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:156`
 
-### state (11 types)
+### state (12 types)
 
 - CleanRun: `Core/Clean/CleanRun.swift:116`
 - FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:2`
 - HistoryStore: `Backend/History/HistoryStore.swift:198`
+- Lantern.Plan: `Backend/Support/LanternPlan.swift:10`
 - LockScreenSync: `Core/Playback/LockScreenSync.swift:16`
 - NativeMorph: `Views/NowPlaying/NativeNowPlaying.swift:26`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:291`
@@ -1104,8 +1111,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SavedFile: `Backend/SavedData/SavedFile.swift:103`
 - Shelf: `Backend/Store/Cache.swift:349`
 
-### version (18 types)
+### version (19 types)
 
+- AppAttestRequest: `Core/Support/AppAttestRequest.swift:4`
 - CoverColors: `Backend/Library/CoverColors.swift:14`
 - DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:59`
 - HistorySchema: `Core/History/HistoryModels.swift:4`

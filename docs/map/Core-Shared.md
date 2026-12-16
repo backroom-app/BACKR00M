@@ -2,9 +2,9 @@
 
 Folder `Backroom/Core/Shared`: 31 files, 78 types, 795 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Library (1).
+Uses types from: Core-Library (1), Core-Support (1).
 
-Its types are used from: Views-Album (74), Views-Shared (67), Views-NowPlaying (66), Views-Social (45), Views-Library (38), Views-Settings (35), Views-Search (28), Views-Artist (26), Views-History (23), Views-Onboarding (15), Views-Stats (13), Views-Create (12), Backend-Artwork (11), Views-Lyrics (11), Views-Trackers (11), Views-QueueTab (8), Debug (7), Backend-History (6), Backend-Library (5), Backend-Search (5), Core-Library (5), Backend-Store (4), Backend-Create (3), Core-History (3), Core-NowPlaying (3), Backend-LastFM (2), Backend-Lyrics (2), Backend-Models (2), Backend-Modules (2), Backend-Playback (2), Core-Create (2), Core-Import (2), Core-Models (2), Core-Playback (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-Import (1), Backend-SavedData (1), Backend-Support (1), Core-Album (1), Core-Artwork (1), Core-Downloads (1), Core-Tracker (1), Views-MCUIHost (1), Vitrine (1).
+Its types are used from: Views-Album (74), Views-Shared (67), Views-NowPlaying (66), Views-Social (45), Views-Library (38), Views-Settings (35), Views-Search (28), Views-Artist (26), Views-History (23), Views-Onboarding (15), Views-Stats (13), Views-Create (12), Backend-Artwork (11), Views-Lyrics (11), Views-Trackers (11), Views-QueueTab (8), Debug (7), Backend-History (6), Backend-Library (5), Backend-Search (5), Core-Library (5), Backend-Store (4), Backend-Create (3), Core-History (3), Core-NowPlaying (3), Backend-LastFM (2), Backend-Lyrics (2), Backend-Models (2), Backend-Modules (2), Backend-Playback (2), Core-Create (2), Core-Import (2), Core-Models (2), Core-Playback (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-Import (1), Backend-SavedData (1), Backend-Support (1), Core-Album (1), Core-Artwork (1), Core-Downloads (1), Core-Support (1), Core-Tracker (1), Views-MCUIHost (1), Vitrine (1).
 
 ## Files
 
@@ -251,7 +251,7 @@ Declared: `Core/Shared/ClipHold.swift:3`
 
 Used by 1 files: `Views/Album/AlbumActionRow.swift` 1
 
-Uses: ClipRelease
+Uses: ClipRelease, PlanState.Held
 
 - `init(clips: ReferenceWritableKeyPath<View, Bool>, parent: (View) -> View?, isCell: (View) -> Bool)` (Core/Shared/ClipHold.swift:14)
 - `mutating func unclip(from start: View?) -> [View]` (Core/Shared/ClipHold.swift:20)
@@ -1130,7 +1130,7 @@ Uses: Design
 
 Declared: `Core/Shared/Hashing.swift:8`
 
-Used by 12 files: `Backend/Albums/AlbumQuality.swift` 1, `Backend/Artwork/AnimatedArtworkService.swift` 1, `Backend/Artwork/ImageStore.swift` 1, `Backend/Create/CreateService.swift` 1, `Backend/History/HistoryHash.swift` 2, `Backend/History/SessionRecorder.swift` 1, `Backend/LastFM/LastFMClient.swift` 1, `Backend/Playback/PreloadStore.swift` 1, `Backend/SavedData/AppDataRegistry.swift` 1, `Backend/Store/Cache.swift` 1, `Core/Models/ChatThreads.swift` 1, `Core/Models/SocialReport.swift` 1
+Used by 13 files: `Backend/Albums/AlbumQuality.swift` 1, `Backend/Artwork/AnimatedArtworkService.swift` 1, `Backend/Artwork/ImageStore.swift` 1, `Backend/Create/CreateService.swift` 1, `Backend/History/HistoryHash.swift` 2, `Backend/History/SessionRecorder.swift` 1, `Backend/LastFM/LastFMClient.swift` 1, `Backend/Playback/PreloadStore.swift` 1, `Backend/SavedData/AppDataRegistry.swift` 1, `Backend/Store/Cache.swift` 1, `Core/Models/ChatThreads.swift` 1, `Core/Models/SocialReport.swift` 1, `Core/Support/AppAttestRequest.swift` 2
 
 Uses: ModuleHash
 
@@ -2161,11 +2161,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtToy: `Core/Album/ArtToy.swift:5`
 - LoadingRing.Pose: `Core/Shared/LoadingRing.swift:5`
 
-### state (11 types)
+### state (12 types)
 
 - CleanRun: `Core/Clean/CleanRun.swift:116`
 - FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:2`
 - HistoryStore: `Backend/History/HistoryStore.swift:198`
+- Lantern.Plan: `Backend/Support/LanternPlan.swift:10`
 - LockScreenSync: `Core/Playback/LockScreenSync.swift:16`
 - NativeMorph: `Views/NowPlaying/NativeNowPlaying.swift:26`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:291`
@@ -2213,6 +2214,11 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - LoadingRing: `Core/Shared/LoadingRing.swift:54`, `Core/Shared/LoadingRing.swift:58`, `Core/Shared/LoadingRing.swift:62`
 - TiltedCapsule: `Views/Album/AlbumActionRow.swift:408`
+
+### usable (2 types)
+
+- AppAttestRequest: `Core/Support/AppAttestRequest.swift:70`
+- SongLength: `Core/Shared/SongLength.swift:6`
 
 ### value (17 types)
 
