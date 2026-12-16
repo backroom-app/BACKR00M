@@ -1092,13 +1092,13 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 **NowPlayingView** (`NowPlaying/NowPlayingView+Layout.swift`)
 
 - padding 68.33: `Design.NowPlaying.artTop` (line 16)
-- size 325: `Design.NowPlaying.landscapeArtSide` (line 96)
-- size 325: `Design.NowPlaying.landscapeArtSide` (line 96)
-- padding 14.69: `Design.NowPlaying.landscapeBarBottom` (line 121)
-- padding 32.67: `Design.NowPlaying.landscapeColumnPad` (line 125)
+- size 325: `Design.NowPlaying.landscapeArtSide` (line 97)
+- size 325: `Design.NowPlaying.landscapeArtSide` (line 97)
+- padding 14.69: `Design.NowPlaying.landscapeBarBottom` (line 122)
 - padding 32.67: `Design.NowPlaying.landscapeColumnPad` (line 126)
-- padding 24: `Design.Space.xxxl` (line 129)
-- other 24: `Design.Space.xxxl` (line 135)
+- padding 32.67: `Design.NowPlaying.landscapeColumnPad` (line 127)
+- padding 24: `Design.Space.xxxl` (line 130)
+- other 24: `Design.Space.xxxl` (line 136)
 
 **NowPlayingView** (`NowPlaying/NowPlayingView+Title.swift`)
 
