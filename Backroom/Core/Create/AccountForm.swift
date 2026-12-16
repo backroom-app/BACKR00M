@@ -23,7 +23,27 @@ enum AuthProblem: Equatable, Sendable {
 
     static func of(status: Int?, code: String?, reasons: [String] = [], offline: Bool = false,
                    mode: AccountMode) -> AuthProblem {
-        .other(mode)
+        if offline { return .offline }
+        switch code {
+        case "user_already_exists", "email_exists": return .accountExists
+        case "weak_password":
+            if reasons.contains("pwned") { return .passwordKnown }
+            if reasons.contains("characters") { return .passwordNeedsMix }
+            return .passwordTooShort
+        case "invalid_credentials": return .wrongPassword
+        case "email_not_confirmed": return .emailNotConfirmed
+        case "email_address_invalid", "validation_failed": return .invalidEmail
+        case "signup_disabled", "email_provider_disabled": return .signUpsClosed
+        case "over_email_send_rate_limit": return .tooManyEmails
+        case "over_request_rate_limit": return .tooManyTries
+        case "otp_expired": return .codeExpired
+        case "same_password": return .samePassword
+        case "email_address_not_authorized": return .emailNotSent
+        default: break
+        }
+        if status == 429 { return .tooManyTries }
+        if mode == .signIn, status == 400 { return .wrongPassword }
+        return .other(mode)
     }
 
     var offersSignIn: Bool { self == .accountExists }
@@ -72,7 +92,9 @@ enum PasswordRule {
     }
 
     static func state(_ password: String) -> State {
-        password.count >= shortest ? .ready : .empty
+        if password.isEmpty { return .empty }
+        let left = shortest - password.count
+        return left > 0 ? .short(left: left) : .ready
     }
 }
 
@@ -117,6 +139,6 @@ enum SignUpReply: Equatable, Sendable {
     case confirmEmail
 
     static func outcome(hasSession: Bool) -> SignUpReply {
-        .signedIn
+        hasSession ? .signedIn : .confirmEmail
     }
 }
