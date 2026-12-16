@@ -70,3 +70,7 @@ scripts/search-snapshots/results/
 # Made by xcodegen from project.yml at every build (CI, sign-install.sh, app-typecheck.sh); never a source.
 /Backroom.xcodeproj/
 mac-day/
+
+# Written by scripts/maps.sh (a SessionStart hook runs it); never committed, so merges never conflict on them
+/docs/map/
+/docs/DESIGN-MAP.md
