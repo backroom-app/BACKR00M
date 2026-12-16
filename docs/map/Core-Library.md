@@ -824,7 +824,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:82`
 - ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:62`
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:38`
-- CacheBook: `Backend/Support/WorkActivity.swift:228`
+- CacheBook: `Backend/Support/WorkActivity.swift:180`
 - CommentOutbox: `Core/Comments/CommentWire.swift:253`
 - PlayArt.Cover: `Core/History/PlayArt.swift:26`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:50`
@@ -921,8 +921,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### count (20 types)
 
-- ActivityItem: `Backend/Support/WorkActivity.swift:36`
-- ActivityRow: `Backend/Support/WorkActivity.swift:207`
+- ActivityItem: `Core/Support/ActivityItem.swift:35`
+- ActivityRow: `Backend/Support/WorkActivity.swift:159`
 - CacheMisses: `Core/Shared/StoreLookup.swift:59`
 - CreateService.Drop.Count: `Backend/Create/CreateService.swift:23`
 - FreezeEntry: `Debug/FreezeEntry.swift:21`
@@ -999,7 +999,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### entries (7 types)
 
 - AlbumShelf: `Core/Album/AlbumShelf.swift:4`
-- CacheRow: `Backend/Support/WorkActivity.swift:214`
+- CacheRow: `Backend/Support/WorkActivity.swift:166`
 - MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:684`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:31`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:12`
@@ -1026,7 +1026,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - LibraryHomeShelves: `Core/Library/LibraryPinList.swift:105`
 - LibraryState: `Backend/State/LibraryState.swift:240`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:540`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:551`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:13`
 - SocialProfile: `Views/Social/SocialSample.swift:138`
 - SongShown.State: `Core/SongState/SongState.swift:23`
@@ -1139,7 +1139,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:59`
 - LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
 - MapTop: `Core/History/MapDays.swift:9`
-- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:524`
+- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:537`
 - PlayArt.Cover: `Core/History/PlayArt.swift:19`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:120`
@@ -1164,7 +1164,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryStore: `Backend/History/HistoryStore.swift:370`
 - LibraryLedger.Recorded: `Backend/History/LibraryLedger.swift:9`
 - MosaicArtworkView: `Views/Library/PlaylistsView.swift:219`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:537`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:548`
 - PickListPopover: `Views/Shared/ArrowPopover.swift:43`
 - PlaylistState: `Core/History/HistoryModels.swift:9`
 - ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:79`
@@ -1195,7 +1195,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### kind (23 types)
 
-- ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
+- ActivityItem.Key: `Core/Support/ActivityItem.swift:28`
 - AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
 - AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:83`
 - ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:12`
@@ -1226,7 +1226,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### limit (13 types)
 
-- Activity: `Backend/Support/WorkActivity.swift:65`
+- Activity: `Backend/Support/WorkActivity.swift:17`
 - ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:88`
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:4`
 - CacheMisses: `Core/Shared/StoreLookup.swift:30`
@@ -1680,7 +1680,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### total (6 types)
 
-- ActivityScan: `Backend/Support/WorkActivity.swift:57`
+- ActivityScan: `Backend/Support/WorkActivity.swift:9`
 - LibraryImport: `Core/Library/LibraryArchive.swift:35`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:12`
 - NetworkLedger: `Core/History/NetworkLedger.swift:68`

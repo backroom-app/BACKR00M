@@ -206,7 +206,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricVideoRenderer.CancellationHandle: `Backend/Artwork/LyricVideoRenderer.swift:700`
 - LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:468`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:208`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:630`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:641`
 
 ### configure (2 types)
 
@@ -329,7 +329,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### total (6 types)
 
-- ActivityScan: `Backend/Support/WorkActivity.swift:57`
+- ActivityScan: `Backend/Support/WorkActivity.swift:9`
 - LibraryImport: `Core/Library/LibraryArchive.swift:35`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:12`
 - NetworkLedger: `Core/History/NetworkLedger.swift:68`

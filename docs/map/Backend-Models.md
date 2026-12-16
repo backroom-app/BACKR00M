@@ -190,7 +190,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:59`
 - LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
 - MapTop: `Core/History/MapDays.swift:9`
-- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:524`
+- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:537`
 - PlayArt.Cover: `Core/History/PlayArt.swift:19`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:120`
@@ -239,7 +239,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkStore.ArtworkCandidate: `Backend/Artwork/ArtworkStore.swift:20`
 - ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:399`
 - ArtworkStore.CoverHolders: `Backend/Artwork/ArtworkStore.swift:473`
-- CacheBook: `Backend/Support/WorkActivity.swift:233`
+- CacheBook: `Backend/Support/WorkActivity.swift:185`
 - CatalogMerge.Merged: `Backend/Search/CatalogMerge.swift:5`
 - CatalogRegroup: `Views/Trackers/ArtistCatalogRegroup.swift:34`
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:14`

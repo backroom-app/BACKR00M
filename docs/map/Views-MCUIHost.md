@@ -577,7 +577,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### refresh (7 types)
 
-- ActivityFeed: `Backend/Support/WorkActivity.swift:263`
+- ActivityFeed: `Backend/Support/WorkActivity.swift:215`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:40`
 - Lantern: `Backend/Support/Lantern+Device.swift:119`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:124`
@@ -593,7 +593,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkStore.ArtworkCandidate: `Backend/Artwork/ArtworkStore.swift:20`
 - ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:399`
 - ArtworkStore.CoverHolders: `Backend/Artwork/ArtworkStore.swift:473`
-- CacheBook: `Backend/Support/WorkActivity.swift:233`
+- CacheBook: `Backend/Support/WorkActivity.swift:185`
 - CatalogMerge.Merged: `Backend/Search/CatalogMerge.swift:5`
 - CatalogRegroup: `Views/Trackers/ArtistCatalogRegroup.swift:34`
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:14`
@@ -646,7 +646,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackroomLookup: `Views/MCUIHost/BackroomAccessories.swift:49`
 - ModuleOrigin: `Core/Modules/ModuleMoves.swift:59`
 
-### subtitle (18 types)
+### subtitle (19 types)
 
 - AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:515`
 - ApplePageCard: `Core/Search/ArtistPage.swift:5`
@@ -655,6 +655,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:16`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:241`
 - ContentView: `App/ContentView.swift:555`
+- DownloadHandoff: `Core/Downloads/DownloadHandoff.swift:20`
 - GridTile: `Views/Shared/StatsLook.swift:157`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:8`
 - MCUIFrame.Track: `Views/MCUIHost/MCUIFrame.swift:8`
@@ -669,8 +670,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### time (23 types)
 
-- ActivityItem: `Backend/Support/WorkActivity.swift:37`
-- ActivityRow: `Backend/Support/WorkActivity.swift:208`
+- ActivityItem: `Core/Support/ActivityItem.swift:36`
+- ActivityRow: `Backend/Support/WorkActivity.swift:160`
 - BackdropUniforms: `Views/NowPlaying/BackdropEngine.swift:14`
 - ChatLine: `Core/Models/ChatThreads.swift:31`
 - ChatSummary: `Core/Models/ChatThreads.swift:41`

@@ -478,8 +478,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### count (20 types)
 
-- ActivityItem: `Backend/Support/WorkActivity.swift:36`
-- ActivityRow: `Backend/Support/WorkActivity.swift:207`
+- ActivityItem: `Core/Support/ActivityItem.swift:35`
+- ActivityRow: `Backend/Support/WorkActivity.swift:159`
 - CacheMisses: `Core/Shared/StoreLookup.swift:59`
 - CreateService.Drop.Count: `Backend/Create/CreateService.swift:23`
 - FreezeEntry: `Debug/FreezeEntry.swift:21`
@@ -553,7 +553,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - LibraryHomeShelves: `Core/Library/LibraryPinList.swift:105`
 - LibraryState: `Backend/State/LibraryState.swift:240`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:540`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:551`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:13`
 - SocialProfile: `Views/Social/SocialSample.swift:138`
 - SongShown.State: `Core/SongState/SongState.swift:23`
@@ -590,7 +590,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:59`
 - LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
 - MapTop: `Core/History/MapDays.swift:9`
-- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:524`
+- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:537`
 - PlayArt.Cover: `Core/History/PlayArt.swift:19`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:120`
@@ -741,7 +741,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### refresh (7 types)
 
-- ActivityFeed: `Backend/Support/WorkActivity.swift:263`
+- ActivityFeed: `Backend/Support/WorkActivity.swift:215`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:40`
 - Lantern: `Backend/Support/Lantern+Device.swift:119`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:124`
@@ -878,8 +878,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### time (23 types)
 
-- ActivityItem: `Backend/Support/WorkActivity.swift:37`
-- ActivityRow: `Backend/Support/WorkActivity.swift:208`
+- ActivityItem: `Core/Support/ActivityItem.swift:36`
+- ActivityRow: `Backend/Support/WorkActivity.swift:160`
 - BackdropUniforms: `Views/NowPlaying/BackdropEngine.swift:14`
 - ChatLine: `Core/Models/ChatThreads.swift:31`
 - ChatSummary: `Core/Models/ChatThreads.swift:41`

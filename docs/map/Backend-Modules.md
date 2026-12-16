@@ -395,7 +395,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricVideoRenderer.CancellationHandle: `Backend/Artwork/LyricVideoRenderer.swift:700`
 - LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:468`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:208`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:630`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:641`
 
 ### capabilities (2 types)
 
@@ -463,7 +463,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### hits (5 types)
 
-- CacheRow: `Backend/Support/WorkActivity.swift:215`
+- CacheRow: `Backend/Support/WorkActivity.swift:167`
 - LibrarySearch: `Backend/Library/LocalSearchIndex.swift:89`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:43`
 - ModuleSearchSection: `Backend/Modules/ModuleSearchFanout.swift:8`
@@ -531,7 +531,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### kind (23 types)
 
-- ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
+- ActivityItem.Key: `Core/Support/ActivityItem.swift:28`
 - AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
 - AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:83`
 - ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:12`
@@ -644,7 +644,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkStore.ArtworkCandidate: `Backend/Artwork/ArtworkStore.swift:20`
 - ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:399`
 - ArtworkStore.CoverHolders: `Backend/Artwork/ArtworkStore.swift:473`
-- CacheBook: `Backend/Support/WorkActivity.swift:233`
+- CacheBook: `Backend/Support/WorkActivity.swift:185`
 - CatalogMerge.Merged: `Backend/Search/CatalogMerge.swift:5`
 - CatalogRegroup: `Views/Trackers/ArtistCatalogRegroup.swift:34`
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:14`

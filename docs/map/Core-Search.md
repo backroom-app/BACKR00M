@@ -543,7 +543,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### begin (9 types)
 
-- Activity: `Backend/Support/WorkActivity.swift:113`
+- Activity: `Backend/Support/WorkActivity.swift:65`
 - ArtMorphController: `Views/NowPlaying/ArtMorphController.swift:53`
 - CleanBook: `Core/Clean/CleanRun.swift:46`
 - DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:249`
@@ -589,10 +589,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SilenceScans.Saved: `Backend/AudioFiles/SilenceScans.swift:8`
 - SilenceTrimmer.TrimResult: `Backend/AudioFiles/SilenceTrimmer.swift:14`
 
-### end (13 types)
+### end (14 types)
 
-- Activity: `Backend/Support/WorkActivity.swift:124`
+- Activity: `Backend/Support/WorkActivity.swift:76`
 - CleanFade: `Core/Clean/CleanPlan.swift:19`
+- DownloadKeepAlive: `Backend/Library/DownloadKeepAlive.swift:31`
 - DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:254`
 - HeardWord: `Core/Clean/CleanPlan.swift:6`
 - LyricWord: `Core/Models/MusicModels.swift:157`
@@ -720,7 +721,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### kind (23 types)
 
-- ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
+- ActivityItem.Key: `Core/Support/ActivityItem.swift:28`
 - AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
 - AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:83`
 - ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:12`
@@ -754,11 +755,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanPrintCompare: `Core/Clean/CleanPrint.swift:61`
 - RecordingPick: `Core/Search/CatalogIdentity.swift:269`
 
-### link (12 types)
+### link (13 types)
 
 - BackroomCodeCard: `Views/Social/SocialProfileCode.swift:31`
 - BackroomCodeSheetBody: `Views/Social/SocialProfileCode.swift:98`
 - CommentsService: `Backend/Comments/CommentsService.swift:34`
+- DownloadLanes: `Core/Downloads/DownloadLanes.swift:6`
 - LegalDoc: `Views/Settings/LegalView.swift:18`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:151`
 - Palette: `Views/Shared/Theme.swift:5`
@@ -805,7 +807,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### note (8 types)
 
-- Activity: `Backend/Support/WorkActivity.swift:136`
+- Activity: `Backend/Support/WorkActivity.swift:88`
 - ArtworkDiary: `Backend/Artwork/ArtworkCache.swift:111`
 - DescriptionSource: `Core/Search/DescriptionSource.swift:23`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:60`
@@ -902,7 +904,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ApplePageCard: `Core/Search/ArtistPage.swift:9`
 - ImportedSong: `Core/Import/LibraryImportFile.swift:7`
 
-### subtitle (18 types)
+### subtitle (19 types)
 
 - AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:515`
 - ApplePageCard: `Core/Search/ArtistPage.swift:5`
@@ -911,6 +913,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:16`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:241`
 - ContentView: `App/ContentView.swift:555`
+- DownloadHandoff: `Core/Downloads/DownloadHandoff.swift:20`
 - GridTile: `Views/Shared/StatsLook.swift:157`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:8`
 - MCUIFrame.Track: `Views/MCUIHost/MCUIFrame.swift:8`

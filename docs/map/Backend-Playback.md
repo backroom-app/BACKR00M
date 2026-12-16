@@ -1,6 +1,6 @@
 # Backend-Playback
 
-Folder `Backroom/Backend/Playback`: 29 files, 28 types, 278 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Playback`: 29 files, 28 types, 279 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Playback (34), Backend-Work (14), Core-Models (12), Core-Support (8), Backend-Settings (6), Backend-Search (5), Core-Search (5), Views-Shared (5), Backend-Artwork (4), Backend-Modules (4), Backend-Downloads (3), Backend-History (3), Backend-Library (3), Backend-State (3), Backend-Clean (2), Backend-Create (2), Backend-LastFM (2), Backend-Lyrics (2), Backend-SavedData (2), Backend-Store (2), Backend-Support (2), Core-Library (2), Core-Shared (2), Debug (2), App (1), Core-Artwork (1), Core-Downloads (1), Core-Tracker (1), Views-Album (1), Views-NowPlaying (1), Views-Settings (1).
 
@@ -92,7 +92,7 @@ Uses: AudioEnvelope, PreloadStore, SongLoudness
 
 Declared: `Backend/Playback/MusicBackend.swift:5`
 
-Used by 37 files: `App/BackroomApp.swift` 1, `App/ContentView.swift` 4, `Backend/Artwork/AnimatedArtworkService.swift` 1, `Backend/Artwork/LyricVideoStore.swift` 3, `Backend/Artwork/NowPlayingArtwork.swift` 2, `Backend/Clean/CleanJobs.swift` 1, `Backend/Create/CreateService.swift` 1, `Backend/Library/OfflineDownloadManager.swift` 2, `Backend/Lyrics/LyricLockScreenService.swift` 1, `Backend/Playback/StartPlayback.swift` 4, `Backend/State/LibraryStateShown.swift` 1, `Views/Album/AlbumActionMenu.swift` 2, `Views/Album/AlbumDetailPieces.swift` 1, `Views/Album/AlbumDetailView+Row.swift` 1, `Views/Album/AlbumSongRow.swift` 1, `Views/Album/LocalAlbumView.swift` 1, `Views/Album/OnlineAlbumView.swift` 1, `Views/Create/CreateView.swift` 1, `Views/History/HistorySessionPlays.swift` 1, `Views/History/SessionDetailView.swift` 1, `Views/Library/LibraryHome.swift` 2, `Views/Library/LibraryListsView.swift` 1, `Views/Library/LocalArtistCatalogView.swift` 1, `Views/NowPlaying/CleanSongSheet.swift` 1, `Views/NowPlaying/FlightVideo.swift` 3, `Views/NowPlaying/NativeMorphDriver.swift` 2, `Views/NowPlaying/NowPlayingView+Panes.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 1, `Views/NowPlaying/PlaybackMenuContent.swift` 3, `Views/NowPlaying/PopupTransition.swift` 1, `Views/NowPlaying/QueueListView.swift` 1, `Views/NowPlaying/SongComments.swift` 1, `Views/NowPlaying/TransitionFrameCapture.swift` 1, `Views/NowPlaying/UpNextList.swift` 1, `Views/Onboarding/Tour.swift` 1, `Views/Settings/BackendSettingsView.swift` 7, `Views/Social/SocialProfile.swift` 2
+Used by 37 files: `App/BackroomApp.swift` 1, `App/ContentView.swift` 4, `Backend/Artwork/AnimatedArtworkService.swift` 1, `Backend/Artwork/LyricVideoStore.swift` 3, `Backend/Artwork/NowPlayingArtwork.swift` 2, `Backend/Clean/CleanJobs.swift` 1, `Backend/Create/CreateService.swift` 1, `Backend/Library/OfflineDownloadManager.swift` 3, `Backend/Lyrics/LyricLockScreenService.swift` 1, `Backend/Playback/StartPlayback.swift` 4, `Backend/State/LibraryStateShown.swift` 1, `Views/Album/AlbumActionMenu.swift` 2, `Views/Album/AlbumDetailPieces.swift` 1, `Views/Album/AlbumDetailView+Row.swift` 1, `Views/Album/AlbumSongRow.swift` 1, `Views/Album/LocalAlbumView.swift` 1, `Views/Album/OnlineAlbumView.swift` 1, `Views/Create/CreateView.swift` 1, `Views/History/HistorySessionPlays.swift` 1, `Views/History/SessionDetailView.swift` 1, `Views/Library/LibraryHome.swift` 2, `Views/Library/LibraryListsView.swift` 1, `Views/Library/LocalArtistCatalogView.swift` 1, `Views/NowPlaying/CleanSongSheet.swift` 1, `Views/NowPlaying/FlightVideo.swift` 3, `Views/NowPlaying/NativeMorphDriver.swift` 2, `Views/NowPlaying/NowPlayingView+Panes.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 1, `Views/NowPlaying/PlaybackMenuContent.swift` 3, `Views/NowPlaying/PopupTransition.swift` 1, `Views/NowPlaying/QueueListView.swift` 1, `Views/NowPlaying/SongComments.swift` 1, `Views/NowPlaying/TransitionFrameCapture.swift` 1, `Views/NowPlaying/UpNextList.swift` 1, `Views/Onboarding/Tour.swift` 1, `Views/Settings/BackendSettingsView.swift` 7, `Views/Social/SocialProfile.swift` 2
 
 Uses: AutoLibraryDownloader, Covers, LibraryMirrors, LyricLockScreenService, MediaItem, ModuleRegistry, PlaybackCoordinator, PlaybackResolver, ScrobbleService, SearchService
 
@@ -106,14 +106,15 @@ Uses: AutoLibraryDownloader, Covers, LibraryMirrors, LyricLockScreenService, Med
 
 Declared: `Backend/Playback/NetworkPath.swift:4`
 
-Used by 6 files: `Backend/Artwork/AnimatedArtworkService.swift` 2, `Backend/History/RoadPacks.swift` 2, `Backend/Library/OfflineDownloadManager.swift` 3, `Backend/Playback/PlaybackCoordinator+Interruptions.swift` 1, `Backend/Playback/PlaybackCoordinator+Preload.swift` 2, `Backend/Playback/PlaybackCoordinator.swift` 2
+Used by 6 files: `Backend/Artwork/AnimatedArtworkService.swift` 2, `Backend/History/RoadPacks.swift` 2, `Backend/Library/OfflineDownloadManager.swift` 5, `Backend/Playback/PlaybackCoordinator+Interruptions.swift` 1, `Backend/Playback/PlaybackCoordinator+Preload.swift` 2, `Backend/Playback/PlaybackCoordinator.swift` 2
 
 Uses: Locked, PlaybackRules, Work
 
 - `static func mayPreload(wifiOnly: Bool) -> Bool` (Backend/Playback/NetworkPath.swift:36)
 - `static var isOnline: Bool?` (Backend/Playback/NetworkPath.swift:41)
-- `static var isConstrained: Bool?` (Backend/Playback/NetworkPath.swift:46)
-- `static func start()` (Backend/Playback/NetworkPath.swift:51)
+- `static var isMetered: Bool?` (Backend/Playback/NetworkPath.swift:46)
+- `static var isConstrained: Bool?` (Backend/Playback/NetworkPath.swift:51)
+- `static func start()` (Backend/Playback/NetworkPath.swift:56)
 
 ### PlayOrigin (class)
 
@@ -400,7 +401,7 @@ Uses: ListenerFacingError, PlaybackResolver, PlaybackResolver.ResolveError, Play
 
 Declared: `Backend/Playback/PreloadStore.swift:3`
 
-Used by 5 files: `Backend/Create/CreateService.swift` 2, `Backend/Library/OfflineDownloadManager.swift` 1, `Backend/Playback/PlaybackCoordinator+Preload.swift` 6, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 1, `Backend/Playback/SongLoudness.swift` 1
+Used by 5 files: `Backend/Create/CreateService.swift` 2, `Backend/Library/OfflineDownloadManager.swift` 2, `Backend/Playback/PlaybackCoordinator+Preload.swift` 6, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 1, `Backend/Playback/SongLoudness.swift` 1
 
 Uses: Hashing, RecordingPick, Work
 
@@ -575,9 +576,9 @@ Extended in: `Backend/Playback/StreamAssetLoader.swift:341`
 
 ### Notification.Name (a system type)
 
-Extended in: `Backend/Playback/NetworkPath.swift:56`
+Extended in: `Backend/Playback/NetworkPath.swift:61`
 
-- `static let AMRNetworkPathChanged` (Backend/Playback/NetworkPath.swift:57)
+- `static let AMRNetworkPathChanged` (Backend/Playback/NetworkPath.swift:62)
 
 ### PlaybackResolver.ResolveError (from Backend-Search)
 
@@ -673,8 +674,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### count (20 types)
 
-- ActivityItem: `Backend/Support/WorkActivity.swift:36`
-- ActivityRow: `Backend/Support/WorkActivity.swift:207`
+- ActivityItem: `Core/Support/ActivityItem.swift:35`
+- ActivityRow: `Backend/Support/WorkActivity.swift:159`
 - CacheMisses: `Core/Shared/StoreLookup.swift:59`
 - CreateService.Drop.Count: `Backend/Create/CreateService.swift:23`
 - FreezeEntry: `Debug/FreezeEntry.swift:21`
@@ -815,7 +816,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### folder (8 types)
 
-- ActivityScan: `Backend/Support/WorkActivity.swift:53`
+- ActivityScan: `Backend/Support/WorkActivity.swift:5`
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:74`
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:19`
 - DatabaseStore: `Backend/Library/DatabaseStore.swift:6`
@@ -1246,7 +1247,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### started (6 types)
 
-- ActivityScan: `Backend/Support/WorkActivity.swift:58`
+- ActivityScan: `Backend/Support/WorkActivity.swift:10`
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:74`
 - CleanRun: `Core/Clean/CleanRun.swift:112`
 - ImportWindow: `Core/Import/ImportWindow.swift:8`
@@ -1273,8 +1274,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### time (23 types)
 
-- ActivityItem: `Backend/Support/WorkActivity.swift:37`
-- ActivityRow: `Backend/Support/WorkActivity.swift:208`
+- ActivityItem: `Core/Support/ActivityItem.swift:36`
+- ActivityRow: `Backend/Support/WorkActivity.swift:160`
 - BackdropUniforms: `Views/NowPlaying/BackdropEngine.swift:14`
 - ChatLine: `Core/Models/ChatThreads.swift:31`
 - ChatSummary: `Core/Models/ChatThreads.swift:41`

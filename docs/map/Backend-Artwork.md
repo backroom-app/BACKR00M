@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Artwork`: 12 files, 34 types, 218 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Artwork (23), Backend-Work (12), Core-Shared (11), Backend-Library (8), Core-Models (7), Backend-Playback (5), Core-Support (5), Backend-Modules (4), Backend-Search (4), Backend-Settings (3), Backend-Store (3), Backend-Support (3), Backend-SavedData (2), Core-Library (2), Debug (2), Backend-Lyrics (1), Backend-State (1), Core-Tracker (1), Views-Shared (1).
+Uses types from: Core-Artwork (23), Backend-Work (12), Core-Shared (11), Backend-Library (8), Core-Models (7), Core-Support (6), Backend-Playback (5), Backend-Modules (4), Backend-Search (4), Backend-Settings (3), Backend-Store (3), Backend-SavedData (2), Backend-Support (2), Core-Library (2), Debug (2), Backend-Lyrics (1), Backend-State (1), Core-Tracker (1), Views-Shared (1).
 
 Its types are used from: Backend-Library (8), Views-Album (8), Views-NowPlaying (6), Backend-Search (5), Backend-Playback (4), Views-Shared (4), Views-Artist (3), App (2), Backend-State (2), Views-Library (2), Views-Settings (2), Backend-Create (1), Backend-History (1), Backend-Lyrics (1), Backend-Modules (1), Views-MCUIHost (1), Views-QueueTab (1), Views-Social (1), Vitrine (1).
 
@@ -631,7 +631,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricVideoRenderer.CancellationHandle: `Backend/Artwork/LyricVideoRenderer.swift:700`
 - LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:468`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:208`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:630`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:641`
 
 ### candidates (3 types)
 
@@ -771,9 +771,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricVideoRenderer.Background: `Backend/Artwork/LyricVideoRenderer.swift:16`
 - TourController: `Views/Onboarding/Tour.swift:106`
 
-### keep (8 types)
+### keep (9 types)
 
 - Covers: `Backend/Artwork/Covers.swift:184`, `Backend/Artwork/Covers.swift:192`
+- DownloadHandoff: `Core/Downloads/DownloadHandoff.swift:8`
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:42`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:167`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
@@ -841,7 +842,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### note (8 types)
 
-- Activity: `Backend/Support/WorkActivity.swift:136`
+- Activity: `Backend/Support/WorkActivity.swift:88`
 - ArtworkDiary: `Backend/Artwork/ArtworkCache.swift:111`
 - DescriptionSource: `Core/Search/DescriptionSource.swift:23`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:60`
@@ -973,7 +974,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkStore.ArtworkCandidate: `Backend/Artwork/ArtworkStore.swift:20`
 - ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:399`
 - ArtworkStore.CoverHolders: `Backend/Artwork/ArtworkStore.swift:473`
-- CacheBook: `Backend/Support/WorkActivity.swift:233`
+- CacheBook: `Backend/Support/WorkActivity.swift:185`
 - CatalogMerge.Merged: `Backend/Search/CatalogMerge.swift:5`
 - CatalogRegroup: `Views/Trackers/ArtistCatalogRegroup.swift:34`
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:14`
@@ -992,8 +993,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### running (3 types)
 
-- Activity.Snapshot: `Backend/Support/WorkActivity.swift:69`
-- ActivityFeed: `Backend/Support/WorkActivity.swift:243`
+- Activity.Snapshot: `Backend/Support/WorkActivity.swift:21`
+- ActivityFeed: `Backend/Support/WorkActivity.swift:195`
 - ImageStore: `Backend/Artwork/ImageStore.swift:187`
 
 ### segment (2 types)
@@ -1044,7 +1045,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### subject (6 types)
 
-- ActivityItem.Key: `Backend/Support/WorkActivity.swift:31`
+- ActivityItem.Key: `Core/Support/ActivityItem.swift:30`
 - ImageSource: `Backend/Artwork/ImageStore.swift:22`
 - InboxEvent: `Core/Models/InboxGroups.swift:10`
 - InboxGroup: `Core/Models/InboxGroups.swift:17`

@@ -321,10 +321,15 @@ final class OfflineDownloadManager: ObservableObject {
         }
         let started = Task { await self.transfer(item, to: destination, resolvedStreamURL: resolvedStreamURL, refreshAfter: refreshAfter, writes: writes) }
         running[item.id] = started
+        let activity = Activity.begin(.download, "", .text(item.title))
+        let keepAlive = writes == nil ? DownloadKeepAlive(label: item.title, total: 1, userStarted: true) : nil
         defer { if running[item.id] == started { running[item.id] = nil } }
-        return await withTaskCancellationHandler {
+        let saved = await withTaskCancellationHandler {
             await started.value
         } onCancel: { started.cancel() }
+        Activity.end(activity, detail: saved == nil ? "Didn't download" : nil)
+        keepAlive?.end(success: saved != nil)
+        return saved
     }
 
     private func transfer(_ item: MediaItem, to destination: DownloadDestination, resolvedStreamURL: URL?, refreshAfter: Bool, writes: DownloadBatchWrites?) async -> URL? {
@@ -356,6 +361,8 @@ final class OfflineDownloadManager: ObservableObject {
             DatabaseStore.addToLibrary([item])
         }
         setJob(id: item.id, JobProgress(progress: 0.02, isCompleted: false))
+        let clock = ContinuousClock()
+        let began = clock.now
         do {
             let preloaded = PreloadStore.fileURL(for: item.id)
             let streamURL: URL
@@ -377,6 +384,7 @@ final class OfflineDownloadManager: ObservableObject {
 
             // googlevideo answers 403 to a plain GET and only serves closed byte
             // ranges (StreamAssetLoader documents it); its audio is AAC in MP4.
+            let resolvedAt = clock.now
             let gated = preloaded == nil && StreamAssetLoader.localURL(for: streamURL) != nil
             let ext = preloaded?.pathExtension
                 ?? (gated ? "m4a" : TrackDownloader.fileExtension(for: streamURL))
@@ -421,6 +429,7 @@ final class OfflineDownloadManager: ObservableObject {
                 try await transfer.value
             } onCancel: { transfer.cancel() }
 
+            let savedAt = clock.now
             var noBackup = URLResourceValues()
             noBackup.isExcludedFromBackup = true
             var excludable = savedURL
@@ -498,6 +507,10 @@ final class OfflineDownloadManager: ObservableObject {
             if writes == nil, destination == .library {
                 Self.flushBatchWrites(repairs: [repair], retiredIDs: item.source.isStream ? [item.id] : [], reapplyingTagEdits: true)
             }
+            #if DEBUG
+            let ms = { (span: Duration) in Int(span.components.seconds * 1000 + span.components.attoseconds / 1_000_000_000_000_000) }
+            TouchLog.log("download timing resolve \(ms(resolvedAt - began)) ms transfer \(ms(savedAt - resolvedAt)) ms finish \(ms(clock.now - savedAt)) ms batch=\(writes != nil)")
+            #endif
             if refreshAfter {
                 await MediaLibrary.shared.refresh(forceScan: true)
             }
@@ -528,8 +541,6 @@ final class OfflineDownloadManager: ObservableObject {
         var repairs: [PendingRepair] = []
         var retiredIDs: Set<String> = []
     }
-
-    private static let downloadConcurrency = 4
 
     struct PendingBatch: Codable, Sendable {
         let id: UUID
@@ -735,11 +746,36 @@ final class OfflineDownloadManager: ObservableObject {
         var failedIDs: Set<String> = []
         var failures: [DownloadFailure] = []
         batchStatus.set("Downloading \(label) (0/\(items.count))…", for: batchID)
+        let keepAlive = DownloadKeepAlive(label: label, total: items.count, userStarted: resumeID == nil && !automatic)
+        let link = DownloadLanes.link(metered: NetworkPath.isMetered, lowData: NetworkPath.isConstrained)
+        let slots = DownloadLanes.slots(link)
+        let gate = DownloadHostGate(limit: DownloadLanes.perHost(link))
+        var ahead: [String: Task<URL?, Never>] = [:]
+        var aheadNext = 0
+        func lookAhead(through end: Int) {
+            while aheadNext < min(end, items.count) {
+                let item = items[aheadNext]
+                aheadNext += 1
+                guard item.source.isStream, Self.hint(for: item, in: resolvedURLs) == nil,
+                      PreloadStore.fileURL(for: item.id) == nil, ahead[item.id] == nil else { continue }
+                ahead[item.id] = Task { @MainActor in
+                    let found = try? await MusicBackend.shared.player.resolveStreamURL(for: item)
+                    return found?.isFileURL == false ? found : nil
+                }
+            }
+        }
         await withTaskGroup(of: (id: String, failure: DownloadFailure?).self) { group in
             var upcoming = items.makeIterator()
-            for _ in 0..<Self.downloadConcurrency {
+            var started = 0
+            @MainActor func start(_ item: MediaItem) {
+                started += 1
+                lookAhead(through: started + DownloadLanes.ahead(slots: slots))
+                let early = ahead[item.id]
+                group.addTask { (id: item.id, failure: await self.downloadOne(item, resolvedURLs: resolvedURLs, early: early, gate: gate, writes: writes)) }
+            }
+            for _ in 0..<slots {
                 guard let item = upcoming.next() else { break }
-                group.addTask { (id: item.id, failure: await self.downloadOne(item, resolvedURLs: resolvedURLs, writes: writes)) }
+                start(item)
             }
             for await result in group {
                 if Task.isCancelled { group.cancelAll(); break }
@@ -750,12 +786,14 @@ final class OfflineDownloadManager: ObservableObject {
                     succeeded += 1
                 }
                 completed += 1
+                keepAlive.songFinished()
                 batchStatus.set("Downloading \(label) (\(completed)/\(items.count))…", for: batchID)
                 if let next = upcoming.next() {
-                    group.addTask { (id: next.id, failure: await self.downloadOne(next, resolvedURLs: resolvedURLs, writes: writes)) }
+                    start(next)
                 }
             }
         }
+        for task in ahead.values { task.cancel() }
         if !Task.isCancelled {
             Self.finishPendingBatch(batchID, failedIDs: failedIDs)
             Self.tellMissed(failures, automatic: automatic)
@@ -768,6 +806,7 @@ final class OfflineDownloadManager: ObservableObject {
         if succeeded > 0 {
             LibraryState.shared.apply(.downloadBatchFinished)
         }
+        keepAlive.end(success: failedIDs.isEmpty && !Task.isCancelled)
     }
 
     nonisolated static func makeRepairedItem(savedURL: URL,
@@ -871,13 +910,20 @@ final class OfflineDownloadManager: ObservableObject {
         Toast.show(text, action: Toast.Action(title: "Modules") { HostedSheet.present(ModulesView().fittedSheetHeights()) })
     }
 
-    private func downloadOne(_ item: MediaItem, resolvedURLs: [String: URL], writes: DownloadBatchWrites) async -> DownloadFailure? {
-        let hint: URL?
+    private static func hint(for item: MediaItem, in resolvedURLs: [String: URL]) -> URL? {
         if case .catalogTrack(_, let trackID, _) = item.source {
-            hint = resolvedURLs[trackID] ?? resolvedURLs[item.id]
-        } else {
-            hint = resolvedURLs[item.id]
+            return resolvedURLs[trackID] ?? resolvedURLs[item.id]
         }
+        return resolvedURLs[item.id]
+    }
+
+    private func downloadOne(_ item: MediaItem, resolvedURLs: [String: URL], early: Task<URL?, Never>?,
+                             gate: DownloadHostGate, writes: DownloadBatchWrites) async -> DownloadFailure? {
+        let resolved = Self.hint(for: item, in: resolvedURLs)
+        let hint = resolved == nil ? await early?.value : resolved
+        let host = DownloadLanes.hostKey(hint)
+        await gate.enter(host)
+        defer { gate.leave(host) }
         guard await download(item, resolvedStreamURL: hint, refreshAfter: false, writes: writes) == nil else { return nil }
         return state(for: item.id)?.failure ?? .notFound
     }

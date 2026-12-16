@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Search`: 17 files, 12 types, 135 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (29), Views-Shared (29), Backend-Search (21), Debug (12), Backend-State (7), Core-Models (7), Core-Search (4), Views-Album (4), Backend-Modules (3), Backend-Work (3), Views-Library (3), Backend-Library (2), Core-Library (2), Core-Lyrics (2), Core-SongState (2), Views-Artist (2), Backend-Downloads (1), Backend-Import (1), Backend-Lyrics (1), Backend-Playback (1), Backend-Settings (1), Core-Support (1), Views-NowPlaying (1).
+Uses types from: Views-Shared (29), Core-Shared (28), Backend-Search (21), Debug (12), Backend-State (7), Core-Models (7), Core-Search (4), Views-Album (4), Backend-Modules (3), Backend-Work (3), Views-Library (3), Backend-Library (2), Core-Library (2), Core-Lyrics (2), Core-SongState (2), Views-Artist (2), Backend-Downloads (1), Backend-Import (1), Backend-Lyrics (1), Backend-Playback (1), Backend-Settings (1), Core-Support (1), Views-NowPlaying (1).
 
 Its types are used from: Views-Library (3).
 
@@ -134,7 +134,7 @@ Declared: `Views/Search/SearchView.swift:20`; extended: `Views/Search/SearchView
 
 Used by 1 files: `Views/Library/LibraryView.swift` 1
 
-Uses: AddToPlaylist, AddressCheck, AlbumDownloads, AlbumPageDismiss, AlbumPresentation, AlbumZoomGrid, AppleSearchRanking, AppleSearchRanking.CatalogItem, ArtistMenu, ArtistPhotoView, ArtworkView, ClipRelease.Link, Design, Design.Control, Design.Corner, Design.List, Design.Search, Design.Space, Design.TextSize, ExplicitBadge, FileStorage, FrameHitchMeter, GlassField, GlassFieldBox, GlassRim, GlassSwitcher, KeyboardPeek, LastTouch, LibraryHit, LibraryState, ListFadeMask, LocalAlbum, LyricSearchIndex, LyricsService, MediaItem, ModuleRegistry, ModuleSearchSection, NativeDotsMenu, Notice, OnlineAlbum, OnlineAlbumVersionsPage, OnlineArtist, OnlineArtistView, OnlinePlaylist, OnlinePlaylistView, PageSwipeDrag, Palette, RecentSearches, SearchGenres, SearchGlassInput, SearchGlassModel, SearchGlassPhase, SearchQuery, SearchRepeat, SearchService, SearchService.SearchRow, SearchService.Section, SearchSession, SearchSwipeModel, SearchTapGuardBox, ShareKit, ShareText, SongShown, StartPlayback, TopBarButton, TopBarSize, TouchLog, TrailingSwipeMarker.View, Work
+Uses: AddToPlaylist, AddressCheck, AlbumDownloads, AlbumPageDismiss, AlbumPresentation, AlbumZoomGrid, AppleSearchRanking, AppleSearchRanking.CatalogItem, ArtistMenu, ArtistPhotoView, ArtworkView, Design, Design.Control, Design.Corner, Design.List, Design.Search, Design.Space, Design.TextSize, ExplicitBadge, FileStorage, FrameHitchMeter, GlassField, GlassFieldBox, GlassRim, GlassSwitcher, KeyboardPeek, LastTouch, LibraryHit, LibraryState, ListFadeMask, LocalAlbum, LyricSearchIndex, LyricsService, MediaItem, ModuleRegistry, ModuleSearchSection, NativeDotsMenu, Notice, OnlineAlbum, OnlineAlbumVersionsPage, OnlineArtist, OnlineArtistView, OnlinePlaylist, OnlinePlaylistView, PageSwipeDrag, Palette, RecentSearches, SearchGenres, SearchGlassInput, SearchGlassModel, SearchGlassPhase, SearchQuery, SearchRepeat, SearchService, SearchService.SearchRow, SearchService.Section, SearchSession, SearchSwipeModel, SearchTapGuardBox, ShareKit, ShareText, SongShown, StartPlayback, TopBarButton, TopBarSize, TouchLog, TrailingSwipeMarker.View, Work
 
 - `func dumpRowsIfAsked()` (Views/Search/SearchView+DebugRows.swift:8)
 - `func reposeSnapshotRowsIfPosed()` (Views/Search/SearchView+DebugRows.swift:28)
@@ -316,7 +316,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricVideoRenderer.CancellationHandle: `Backend/Artwork/LyricVideoRenderer.swift:700`
 - LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:468`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:208`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:630`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:641`
 
 ### catalog (3 types)
 
@@ -336,8 +336,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### count (20 types)
 
-- ActivityItem: `Backend/Support/WorkActivity.swift:36`
-- ActivityRow: `Backend/Support/WorkActivity.swift:207`
+- ActivityItem: `Core/Support/ActivityItem.swift:35`
+- ActivityRow: `Backend/Support/WorkActivity.swift:159`
 - CacheMisses: `Core/Shared/StoreLookup.swift:59`
 - CreateService.Drop.Count: `Backend/Create/CreateService.swift:23`
 - FreezeEntry: `Debug/FreezeEntry.swift:21`
