@@ -4,14 +4,14 @@ import Combine
 import UIKit
 
 @MainActor
-protocol MusicNPBottomPlayerSource: AnyObject {
+protocol MusicNPBottomPlayerLifecycleSource: AnyObject {
     var player: PlaybackCoordinator { get }
     var transportTintColor: UIColor { get }
     var routeLabelFont: UIFont { get }
 }
 
 extension MusicNPBottomPlayerViewController {
-    static var source: MusicNPBottomPlayerSource?
+    static var source: MusicNPBottomPlayerLifecycleSource?
 
     // 0x1002a10b0
     func setUpInitialState() {

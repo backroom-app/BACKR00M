@@ -62,21 +62,7 @@ final class MusicNPNowPlayingQueueEmptyStateLabel: UILabel {
 }
 
 @MainActor
-final class MusicNPNowPlayingQueueAutoPlayBackgroundView: UICollectionReusableView {
-
-    var backgroundView: UIView = UIView()
-
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-        backgroundView.frame = bounds
-        backgroundView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        addSubview(backgroundView)
-    }
-
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-
+extension MusicNPNowPlayingQueueAutoPlayBackgroundView {
     // 0x1002e1510
     func updateVisibility(queueIsEmpty: Bool, traitValue: UInt8) {
         if queueIsEmpty {

@@ -82,6 +82,31 @@ enum MusicNPPlayingItemChangeValues {
 }
 
 @MainActor
+private func musicNPAnimate(spring: UISpringTimingParameters, delay: TimeInterval, animations: @escaping @MainActor () -> Void, completion: (@MainActor (Bool) -> Void)?) {
+    let animator = UIViewPropertyAnimator(duration: 0, timingParameters: spring)
+    animator.addAnimations(animations)
+    if let completion {
+        animator.addCompletion { position in completion(position == .end) }
+    }
+    animator.startAnimation(afterDelay: delay)
+}
+
+@MainActor
+private func musicNPAnimate(curve: CAMediaTimingFunction, duration: TimeInterval, delay: TimeInterval, animations: @escaping @MainActor () -> Void, completion: (@MainActor (Bool) -> Void)?) {
+    var c1: [Float] = [0, 0]
+    var c2: [Float] = [0, 0]
+    curve.getControlPoint(at: 1, values: &c1)
+    curve.getControlPoint(at: 2, values: &c2)
+    let timing = UICubicTimingParameters(controlPoint1: CGPoint(x: CGFloat(c1[0]), y: CGFloat(c1[1])), controlPoint2: CGPoint(x: CGFloat(c2[0]), y: CGFloat(c2[1])))
+    let animator = UIViewPropertyAnimator(duration: duration, timingParameters: timing)
+    animator.addAnimations(animations)
+    if let completion {
+        animator.addCompletion { position in completion(position == .end) }
+    }
+    animator.startAnimation(afterDelay: delay)
+}
+
+@MainActor
 extension MusicNPMusicNowPlayingControlsViewController {
     // 0x1001ad730
     func playingItemAudioTrait(source: MusicNPPlayingItemChangeSource) -> MusicNPAudioTrait {
@@ -94,7 +119,7 @@ extension MusicNPMusicNowPlayingControlsViewController {
         if let item = nowPlaying?.tracklist?.playingItem, item.musicNPDuration.isIndefinite {
             return _playingItemAudioTrait
         }
-        if source.hapticsManagerIsActive(controls: self), hapticsState != .dolbyAtmos {
+        if source.hapticsManagerIsActive(controls: self), hapticsState.rawValue != 3 {
             return hapticsState
         }
         return _playingItemAudioTrait
@@ -113,7 +138,7 @@ extension MusicNPMusicNowPlayingControlsViewController {
 
         let newIdentifier = playingItem?.contentItemIdentifier
         let oldIdentifier = previous?.tracklist?.playingItem?.contentItemIdentifier
-        if newIdentifier != oldIdentifier, let playingItem, newIdentifier != nil {
+        if newIdentifier != oldIdentifier, let playingItem {
             MusicNPPlayingItemChangeValues.log.log("Switched to playing item=\(playingItem.contentItemIdentifier ?? "", privacy: .private)")
             source.playingItemDidSwitch(controls: self)
         }
@@ -125,23 +150,23 @@ extension MusicNPMusicNowPlayingControlsViewController {
         source.updateAutoMixTransitionInformation(controls: self, from: previous)
 
         var traitHandled = true
-        if let playingItem {
+        if singActive {
+            source.setPlayingItemAudioTrait(.unset, controls: self)
+            source.performAfterPlayingItemAudioTraitWatchdog(controls: self, nil)
+            traitHandled = false
+        } else if let playingItem {
             let duration = playingItem.musicNPDuration
-            if singActive {
-                source.setPlayingItemAudioTrait(.unset, controls: self)
-                source.performAfterPlayingItemAudioTraitWatchdog(controls: self, nil)
-                traitHandled = false
-            } else if duration.isIndefinite {
+            if duration.isIndefinite {
                 source.setPlayingItemAudioTrait(.unset, controls: self)
                 source.cancelPlayingItemAudioTraitWatchdog(controls: self)
                 guard let button = playingItemAudioTraitButton else { fatalError() }
                 if button.alpha == 0.0 {
                     source.playingItemAudioTraitButtonDidHide(controls: self)
                 } else {
-                    UIView.animate(withSpringTimingParameters: MusicNPPlayingItemChangeValues.spring, delay: 0, options: [], animations: { [self] in
+                    musicNPAnimate(spring: MusicNPPlayingItemChangeValues.spring, delay: 0, animations: { [self] in
                         source.playingItemAudioTraitButtonHideSpring(controls: self)
                     }, completion: nil)
-                    UIView.animate(withTimingFunction: MusicNPPlayingItemChangeValues.curve, duration: MusicNPPlayingItemChangeValues.duration, delay: 0, options: [], animations: { [self] in
+                    musicNPAnimate(curve: MusicNPPlayingItemChangeValues.curve, duration: MusicNPPlayingItemChangeValues.duration, delay: 0, animations: { [self] in
                         source.playingItemAudioTraitButtonHideFade(controls: self)
                     }, completion: { [weak self] _ in
                         guard let self else { return }
@@ -151,9 +176,11 @@ extension MusicNPMusicNowPlayingControlsViewController {
                 traitHandled = false
             } else if currentTrait != .unset, newTrait == .unset,
                       let traits = playingItem.musicNPSongAudioTraits, traits.contains(currentTrait) {
-                let item = DispatchWorkItem { [weak self] in
-                    guard let self else { return }
-                    source.playingItemAudioTraitWatchdogFired(controls: self)
+                let item = DispatchWorkItem { [weak self, weak source] in
+                    MainActor.assumeIsolated {
+                        guard let self, let source else { return }
+                        source.playingItemAudioTraitWatchdogFired(controls: self)
+                    }
                 }
                 source.schedulePlayingItemAudioTraitWatchdog(item, controls: self)
                 traitHandled = true
@@ -180,10 +207,10 @@ extension MusicNPMusicNowPlayingControlsViewController {
             if singIndicatorView == nil {
                 source.removeSingIndicator(controls: self)
             } else {
-                UIView.animate(withSpringTimingParameters: MusicNPPlayingItemChangeValues.spring, delay: 0, options: [], animations: { [self] in
+                musicNPAnimate(spring: MusicNPPlayingItemChangeValues.spring, delay: 0, animations: { [self] in
                     source.singIndicatorHideSpring(controls: self)
                 }, completion: nil)
-                UIView.animate(withTimingFunction: MusicNPPlayingItemChangeValues.curve, duration: MusicNPPlayingItemChangeValues.duration, delay: 0, options: [], animations: { [self] in
+                musicNPAnimate(curve: MusicNPPlayingItemChangeValues.curve, duration: MusicNPPlayingItemChangeValues.duration, delay: 0, animations: { [self] in
                     source.singIndicatorHideFade(controls: self)
                 }, completion: { [self] _ in
                     source.removeSingIndicator(controls: self)
@@ -195,10 +222,10 @@ extension MusicNPMusicNowPlayingControlsViewController {
             if button.alpha == 0.0 {
                 source.showSingIndicator(controls: self)
             } else {
-                UIView.animate(withSpringTimingParameters: MusicNPPlayingItemChangeValues.spring, delay: 0, options: [], animations: { [self] in
+                musicNPAnimate(spring: MusicNPPlayingItemChangeValues.spring, delay: 0, animations: { [self] in
                     source.playingItemAudioTraitButtonHideSpring(controls: self)
                 }, completion: nil)
-                UIView.animate(withTimingFunction: MusicNPPlayingItemChangeValues.curve, duration: MusicNPPlayingItemChangeValues.duration, delay: 0, options: [], animations: { [self] in
+                musicNPAnimate(curve: MusicNPPlayingItemChangeValues.curve, duration: MusicNPPlayingItemChangeValues.duration, delay: 0, animations: { [self] in
                     source.playingItemAudioTraitButtonHideFade(controls: self)
                 }, completion: { [self] _ in
                     source.showSingIndicator(controls: self)
@@ -233,8 +260,7 @@ extension MusicNPMusicNowPlayingControlsViewController {
 
         var hasNoVideo = true
         if let tracklist = nowPlaying?.tracklist, let indexPath = tracklist.playingItemIndexPath {
-            guard view.window != nil || view != nil else { fatalError() }
-            let style = playingItemNavigationStyle(tracklist: tracklist, indexPath: indexPath)
+            let style = playingItemNavigationStyle(tracklist: tracklist, indexPath: indexPath, windowScene: view.window?.windowScene)
             source.setPlayingItemNavigationStyle(style, controls: self)
             source.updateGoToMenu(controls: self)
         } else {
@@ -271,8 +297,8 @@ extension MusicNPMusicNowPlayingControlsViewController {
     }
 
     // 0x1003d5784
-    func playingItemNavigationStyle(tracklist: any MusicNPPlayingItemChangeTracklist, indexPath: IndexPath?) -> MusicNPPlayingItemNavigationStyle? {
-        guard let indexPath else { return nil }
+    func playingItemNavigationStyle(tracklist: any MusicNPPlayingItemChangeTracklist, indexPath: IndexPath, windowScene: UIWindowScene?) -> MusicNPPlayingItemNavigationStyle? {
+        guard windowScene != nil else { return nil }
         if let style = tracklist.musicNPRadioStationNavigationStyle(section: indexPath.section) {
             return style
         }
