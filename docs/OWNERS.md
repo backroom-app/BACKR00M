@@ -28,6 +28,7 @@ Rules for every chat:
 | Import Library, Spotify sign-in | session_017c3W6su3EpyrxWQ5SMeF7M | claude/r6-spotify-signin, claude/r5-import-autocontinue | |
 | Module security (server lock, review sheet) | session_017c3W6t18MVSTbo361TP6Rq | claude/r5-module-server-lock | docs/HANDOFF-2026-12-15-module-server-lock.md, docs/HANDOFF-2026-12-15-module-security.md |
 | App security | session_017c3W6pKoeSsZRDnjuwgrHA | claude/r6-app-security | |
+| Module kinds help, moving import, scrobble, Genius, cover art and translation into modules | session_017c3W6pi7ajkf2v5whviZLU | claude/r6-modules-move | |
 | Wikipedia module | session_017c3W6qmm8U2Z8dGFkCXqVu | claude/r6-wikipedia-module | |
 | Scrobbling | session_017c3W6rUttuPCV5rPMYs9pp | claude/r6-scrobble | |
 | Pro, plans sheet | session_017c3W6qntqVpeukzR1aK2sP | claude/r6-pro | |
@@ -49,5 +50,6 @@ Rules for every chat:
 | Bug round 3 | session_017c3W6sDS15ZYZhZSRqBxMr | claude/r3-bugs-v2, claude/r3-library-v2 | docs/HANDOFF-2026-12-15-r3-bugs.md |
 | Picture edge, Chroma glass | session_017c3W6tUoVdr7XLvbNjnvGA | claude/r6-chroma-glass-edge | docs/HANDOFF-2026-12-16-picture-edge.md |
 | Onboarding video | session_017c3W6tSAFZ9GErF7fZKPs8 | claude/r4-onboarding | docs/HANDOFF-2026-12-15-onboarding-video.md |
+| Equalizer (Core/Equalizer, the audio tap, Settings › Equalizer) | session_017c3W6tCedsoQMU7h7HUVyg | claude/r6-eq | docs/HANDOFF-2026-12-16-equalizer.md |
 | Splitting big files | session_017c3W6q7VzVxwXyrNfr5E6y | claude/split-a | docs/HANDOFF-2026-12-15-split-big-files.md |
 | Apple Now Playing port (Views/MCUI) | none active | | docs/mcui-notes/HANDOFF-2026-11-23.md |

@@ -67,6 +67,8 @@ struct RadioView: View {
     /// Swipeable pages: totals + recent first, then artists / albums / songs.
     private enum Page: String, CaseIterable, Hashable {
         case overview, artists, albums, songs
+
+        var ranked: Bool { self != .overview }
     }
     /// The List ↔ Grid switcher on the ranked pages — the same plain
     /// segmented control the search scope switcher uses.
@@ -102,6 +104,7 @@ struct RadioView: View {
     /// and the neighbour slides in. Only clearly horizontal drags count, so
     /// vertical scrolling is untouched.
     @State private var swipe = PageSwipeState()
+    @State private var scrolls = StatsPageScrolls()
 
     private var pageIndex: Int { Page.allCases.firstIndex(of: page) ?? 0 }
 
@@ -207,13 +210,23 @@ struct RadioView: View {
                         }
                         .onScrollGeometryChange(for: CGFloat.self) {
                             $0.contentOffset.y + $0.contentInsets.top
-                        } action: { _, offset in if isCurrent { setToolbarScrolled(offset > 4) } }
+                        } action: { _, offset in
+                            scrolls.set(offset, for: Page.allCases.firstIndex(of: shown) ?? 0)
+                            if isCurrent { setToolbarScrolled(offset > 4) }
+                        }
                         .scrollDisabled(!isCurrent)
                     }
                     .allowsHitTesting(isCurrent)
                     .pageSwipeShift(swipe, side: side)
                     .transition(.identity)
                 }
+            }
+            .overlay(alignment: .top) {
+                StatsSharedControls(swipe: swipe, scrolls: scrolls, shown: pageIndex,
+                                    ranked: { Page.allCases[$0].ranked }) {
+                    rankedHeader(layout: shownLayout)
+                }
+                .padding(.top, Design.Space.m)
             }
             // UIKit pan, like Now Playing's skip swipe: begins only for a
             // horizontal drag and then CANCELS the touch in the rows (no
@@ -333,6 +346,18 @@ struct RadioView: View {
         }
     }
 
+    private var shownLayout: Binding<PageLayout> {
+        switch page {
+        case .overview, .artists: $artistsLayout
+        case .albums: $albumsLayout
+        case .songs: $songsLayout
+        }
+    }
+
+    private var rankedHeaderRoom: some View {
+        Color.clear.frame(height: Design.Stats.periodPillHeight)
+    }
+
     private func rankedHeader(layout: Binding<PageLayout>) -> some View {
         VStack(alignment: .leading, spacing: Design.Space.l) {
             HStack(spacing: Design.Space.ml) {
@@ -345,6 +370,7 @@ struct RadioView: View {
                 periodMenu
             }
         }
+        .frame(height: Design.Stats.periodPillHeight)
         .padding(.horizontal, Design.Page.side)
     }
 
@@ -462,7 +488,7 @@ struct RadioView: View {
     @ViewBuilder
     private func artistsPage(_ summary: StatsSummary) -> some View {
             VStack(alignment: .leading, spacing: Design.Stats.rankedPageGap) {
-                rankedHeader(layout: $artistsLayout)
+                rankedHeaderRoom
                 graphBlock(.artists)
                 if summary.topArtists.isEmpty {
                     emptyHint("Listen to songs to see your top artists.")
@@ -520,7 +546,7 @@ struct RadioView: View {
     @ViewBuilder
     private func albumsPage(_ summary: StatsSummary) -> some View {
             VStack(alignment: .leading, spacing: Design.Stats.rankedPageGap) {
-                rankedHeader(layout: $albumsLayout)
+                rankedHeaderRoom
                 graphBlock(.albums)
                 if summary.topAlbums.isEmpty {
                     emptyHint("Your most-played albums will rank here.")
@@ -605,7 +631,7 @@ struct RadioView: View {
     @ViewBuilder
     private func songsPage(_ summary: StatsSummary) -> some View {
             VStack(alignment: .leading, spacing: Design.Stats.rankedPageGap) {
-                rankedHeader(layout: $songsLayout)
+                rankedHeaderRoom
                 graphBlock(.songs)
                 if summary.topSongs.isEmpty {
                     emptyHint("Your most-played tracks will rank here.")

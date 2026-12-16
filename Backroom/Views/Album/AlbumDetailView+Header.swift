@@ -157,6 +157,7 @@ extension AlbumDetailView {
             if let editCart, editCart.editingCover {
                 CoverEditButtons(onChoosePhoto: editCart.onChoosePhoto,
                                  onPaste: editCart.onPasteCover,
+                                 onOtherCovers: editCart.onOtherCovers,
                                  onClose: editCart.onArtwork)
                     .transition(.opacity)
             }

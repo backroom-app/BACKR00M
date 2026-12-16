@@ -124,7 +124,7 @@ struct DotMenuButton: UIViewRepresentable {
             // Ours first (top): extras, low priority for one-handed use.
             var rows: [UIMenuElement] = SliderMenuBuilder.children()
             let info = UIAction(title: "Track Info", image: UIImage.icon(systemName: "info.circle")) { _ in self.onTrackInfo() }
-            rows.append(UIMenu(options: .displayInline, children: [info]))
+            rows.append(UIMenu(options: .displayInline, children: [info, EqualizerMenu.menu()]))
 
             // The reference app's menu (screenshot 1.00.50), minus Create Station; View Credits, Share Lyrics and
             // Suggest Less have nothing behind them here yet.

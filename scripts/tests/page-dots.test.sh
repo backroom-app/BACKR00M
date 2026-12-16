@@ -32,7 +32,7 @@ if [[ $dots != *'.mask {'* || $dots != *'dotRow('* ]] || grep -q 'dotShade' Back
   exit 1
 fi
 print "ok   the bright page dot shows only inside the dot circles"
-if ! grep -q 'PageDotsPlacement.shade(' Backroom/Views/Stats/StatsPageDots.swift || ! grep -q '\.barAccessory(holds: PageDotsPlacement.holds(shade: shade))' Backroom/Views/Stats/StatsPageDots.swift; then
+if ! grep -q 'PageDotsPlacement.shade(' Backroom/Views/Stats/StatsPageDots.swift || ! grep -q '\.barAccessory(\(centersOnScreen: true, \)\?holds: PageDotsPlacement.holds(shade: shade))' Backroom/Views/Stats/StatsPageDots.swift; then
   print "FAIL the page dots ride up with Now Playing: fade them with its opening (PageDotsPlacement.shade) and hold their place on the bar's lane meanwhile (.barAccessory(holds: PageDotsPlacement.holds(shade: shade)))"
   exit 1
 fi

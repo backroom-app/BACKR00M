@@ -67,6 +67,7 @@ enum SheetFit {
         private var room: CGFloat = 0
         private var list: CGFloat?
         private var footer = Footer.none
+        private var fillsRoom = false
 
         mutating func footer(_ footer: Footer, screen: Screen) { self.footer = footer; refit(screen) }
         mutating func own(_ height: CGFloat, screen: Screen) { own = height; refit(screen) }
@@ -79,6 +80,8 @@ enum SheetFit {
 
         private mutating func refit(_ screen: Screen) {
             guard footer != .pending else { return }
+            if list == nil, heights == .measuring, own > 0, room > 0, abs(own - room) <= 1 { fillsRoom = true }
+            if list == nil, fillsRoom { return }
             let need = list.map { $0 + footer.height } ?? (own > 0 && room > 0 && abs(own - room) > 1 ? own : nil)
             heights = SheetFit.heights(after: heights, need: need, list: list != nil, screen: screen)
         }

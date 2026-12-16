@@ -45,7 +45,7 @@ struct SocialRecapReveal: View {
             }
         }
         .hidesToolbarBackground()
-        .overlay(alignment: .bottom) { footer }
+        .floatingRowOverContent { footer }
         .preferredColorScheme(.dark)
         .task(id: recap.week) {
             data = await PlayHistory.shared.weeklyRecap(recap.week)
@@ -77,8 +77,6 @@ struct SocialRecapReveal: View {
                     .buttonStyle(.universal)
                 }
             }
-            .padding(.horizontal, TileGrid.inset)
-            .padding(.bottom, Design.Space.l)
         }
     }
 }

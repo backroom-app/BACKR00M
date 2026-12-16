@@ -1,24 +1,16 @@
 import Foundation
 
 enum ModuleRole: String, CaseIterable, Identifiable {
-    case catalog, streaming, lyrics, trackers
+    case catalog, streaming, lyrics, trackers, scrobble
     var id: String { rawValue }
-
-    var icon: String {
-        switch self {
-        case .catalog: "magnifyingglass"
-        case .streaming: "doc"
-        case .lyrics: "quote.bubble"
-        case .trackers: "list.bullet"
-        }
-    }
 
     var capabilities: Set<String> {
         switch self {
-        case .catalog: ["web", "artistBio", "animatedArtwork", "description"]
+        case .catalog: ["web", "artistBio", "animatedArtwork", "description", "covers"]
         case .streaming: ["search"]
-        case .lyrics: ["lyrics"]
+        case .lyrics: ["lyrics", "translate", "romanize"]
         case .trackers: ["tracker"]
+        case .scrobble: ["scrobble"]
         }
     }
 }

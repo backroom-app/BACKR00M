@@ -1,0 +1,7 @@
+test: scripts/tests/floating-button-on-lane.test.sh
+time: 2026-12-16T12:40:54Z
+tree: eaee3b36aece26e4877b1be22495ae756a2da54f
+exit: 1
+failure:
+FAIL floating buttons placed by hand, off the music bar's lane:
+FAIL Views/Social/SocialRecapReveal.swift:48: a button floats at the bottom through its own overlay(alignment: .bottom, so it can sit on or behind the music bar or the tab bar: float it with .floatingUniversalButton / .floatingRowOverContent (or .barAccessory), which keeps it one gap above the bar on every page

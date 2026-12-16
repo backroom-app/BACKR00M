@@ -40,3 +40,13 @@ Nothing here is applied by an agent: the owner runs each step.
 ## Payments
 
 Apple in-app purchase only (owner, Dec 16: no Stripe). The `stripe-webhook` function was removed from the repo; the live copy is to be deleted. Its database side stays only because applied migrations cannot be unapplied: `public.record_charge_refund` (service role only) has no caller, and `public.payments` rows with `source = 'stripe'` will never be written. Neither can be reached by the app.
+
+## Share links and downloads
+
+A listener plays a shared drop only through `sign-play` with `share_token`; `public.share_play` (service role only) checks the link, the drop and the track in one call and returns the link's `allow_download`.
+
+- **Downloads off:** the play address is stream-only: it lives for the song's length plus a minute (2 to 15 minutes), and R2 answers it with `Content-Disposition: inline` and `Cache-Control: no-store`. The reply says `download: false`, and any client must hide Download and Save. A `save: true` request is refused with 403 before anything is signed.
+- **Downloads on, or your own track:** an hour-long address and `download: true`.
+- Turning downloads off on a link takes effect at the next request; an address already handed out keeps working until it expires (at most 15 minutes for stream-only).
+
+What this cannot stop: while a stream-only address is alive, anyone holding it can fetch the whole file with any HTTP client, and anything that plays can be recorded. `inline` only changes what a browser does with it. Stopping a copy outright would need encrypted streaming (HLS with FairPlay or similar), which is not built.

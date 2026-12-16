@@ -1,0 +1,8 @@
+test: scripts/tests/pkce-reset-link.test.sh
+time: 2026-12-16T12:56:29Z
+tree: 9da958256c5782d24d4d62763a2bfdfebf422a5b
+exit: 1
+failure:
+FAIL a password-reset email is not remembered as a reset, and a PKCE link carries no type=recovery, so its link would sign in without asking for the new password
+FAIL the code exchange does not read whether the link was a reset (pendingLinkIsRecovery)
+FAIL the saved link request keeps the reset mark inside the email address
