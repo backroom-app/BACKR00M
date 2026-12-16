@@ -1,0 +1,356 @@
+# miniplayer
+
+Source: /home/user/ghidra-out/batches/miniplayer.c (8138 lines, 122 functions). Notes are written in file order; CarPlay (MCD*, CPUI*, Car*) functions are skipped.
+
+## 0x10003a8dc BottomPlayerViewController::viewWillLayoutSubviews
+- Does: calls super, fetches `self.view`, reads its `bounds`, resets a flag to 0, then calls FUN_1002a39e0 with a local 4-word rect+flag struct.
+- Fields: none directly.
+- Calls out: _objc_msgSendSuper2 (viewWillLayoutSubviews), objc_stub::view, objc_stub::bounds, FUN_1002a39e0.
+- Values: none.
+- Unsure: the local struct passed to FUN_1002a39e0 is built from `bounds` (inferred).
+
+## 0x10003ba18 BottomPlayerViewController::viewDidLayoutSubviews
+- Does: thin wrapper that calls FUN_10003a98c (the real layout pass). The rest is stack-check noise.
+- Calls out: FUN_10003a98c.
+
+## 0x10005a038 BottomPlayerViewController::artworkView (getter)
+- Does: returns the `artworkView` field.
+- Fields: r artworkView.
+
+## 0x10005de9c BottomPlayerViewController::loadView
+- Does: calls FUN_1002a5e1c(0) first, then allocates an instance of the class from metadata (`_swift_getObjCClassFromMetadata` + `_objc_allocWithZone`), calls `init`, and sets it as `self.view`.
+- Calls out: FUN_1002a5e1c, objc_stub::init, objc_stub::setView:.
+- Values: none.
+- Unsure: which class is allocated (the RouteButtonWorkaround-style container, inferred from the nested `loadView` closure symbols `...loadViewFT_T_L_4View` in this file).
+
+## 0x10005df10 BottomPlayerViewController::viewDidLoad
+- Does: thin wrapper that calls FUN_100033904.
+- Calls out: FUN_100033904.
+
+## 0x100060a28 BottomPlayerViewController::accessibilityUpdateMetadata
+- Does: empty (returns).
+
+## 0x10006cf90 BottomPlayerViewController::setArtworkView:
+- Does: stores the argument into `artworkView` (plain setter, no release logic shown beyond ARC).
+- Fields: w artworkView.
+
+## 0x100074180 BottomPlayerViewController::viewDidAppear:
+- Does: thin wrapper that calls FUN_1000741d4 with the Bool argument.
+- Calls out: FUN_1000741d4.
+
+## 0x1002a170c BottomPlayerViewController::init
+- Does: returns the result of FUN_1002a10b0 (designated init body).
+- Calls out: FUN_1002a10b0.
+
+## 0x1002a1730 BottomPlayerViewController::initWithCoder:
+- Does: returns the result of FUN_1002a6118 (coder init body).
+- Calls out: FUN_1002a6118.
+
+## 0x1002a38a0 BottomPlayerViewController::viewWillDisappear:
+- Does: calls super, then gets FUN_10003d63c() (returns an object), and via vtable slot 0xe8 and slot 0x100 on objects it calls a method on that object and on `nowPlayingItemStackView` (field read at `___lazy_storage___nowPlayingItemStackView`) setting a byte at offset 0x18 to 0 (looks like a "isActive/isHidden" flag cleared), then calls the returned accessor with 0.
+- Fields: r ___lazy_storage___nowPlayingItemStackView.
+- Calls out: _objc_msgSendSuper2 (viewWillDisappear:), FUN_10003d63c.
+- Values: the 0 value is the only constant.
+- Unsure: exact semantics of the vtable calls (Swift class vtable offsets 0xe8, 0x100; inferred as a pause/teardown on the stack view when the mini player disappears).
+
+## 0x1002a3d04 _$s2os6LoggerV9MusicCoreE10NowPlayingO0C0E12bottomPlayerACvau (logger accessor, unsafeMutableAddressor)
+- Does: lazily initializes an os.Logger static for `MusicCore.NowPlaying.bottomPlayer` (swift_once + FUN_100005f84).
+- Calls out: _swift_once (FUN_1002a5ad4 initializer), FUN_100005f84, __s2os6LoggerVMa.
+
+## 0x1002a3d68 BottomPlayerViewController::gestureRecognizer:shouldReceiveTouch:
+- Does: returns false (0) when the touch's view is a `UIButton`; returns true when the view is nil or not a UIButton.
+- Calls out: objc_stub::view, _swift_dynamicCastObjCClass (UIButton class).
+- Values: none. Effect: the mini player's gesture (likely the open-Now-Playing gesture) ignores touches that begin on buttons (inferred).
+
+## 0x1002a3dcc BottomPlayerViewController::gestureRecognizer:shouldRecognizeSimultaneouslyWithGestureRecognizer:
+- Does: returns true unconditionally.
+
+## 0x1002a3dd4 RouteButtonWorkaround::gestureRecognizerShouldBegin:
+- Does: returns true unless the gesture recognizer is a `UITapGestureRecognizer` (returns `cast == nil`). So taps are rejected, other recognizers begin.
+- Calls out: _swift_dynamicCastObjCClass (UITapGestureRecognizer).
+- Unsure: purpose (inferred: lets a tap go to the route button rather than the pan/gesture on the bar).
+
+## 0x1002a3e14 RouteButtonWorkaround::initWithFrame:
+- Does: forwards frame (origin x/y, size w/h) to FUN_1002a5cb4.
+- Calls out: FUN_1002a5cb4.
+
+## 0x1002a3e2c RouteButtonWorkaround::initWithCoder:
+- Does: returns FUN_1002a5d48().
+- Calls out: FUN_1002a5d48.
+
+## 0x1002a3e5c BottomPlayerViewController::routeLabel (getter)
+- Does: returns `routeLabel`.
+- Fields: r routeLabel.
+
+## 0x1002a3e6c BottomPlayerViewController::setRouteLabel:
+- Does: stores `routeLabel`.
+- Fields: w routeLabel.
+
+## 0x1002a3eb4 BottomPlayerViewController::skipButton (getter)
+- Does: returns `skipButton`.
+- Fields: r skipButton.
+
+## 0x1002a3ec4 BottomPlayerViewController::setSkipButton:
+- Does: stores `skipButton`.
+- Fields: w skipButton.
+
+## 0x1002a3f0c BottomPlayerViewController::playPauseButton (getter)
+- Does: returns `playPauseButton`.
+- Fields: r playPauseButton.
+
+## 0x1002a3f1c BottomPlayerViewController::setPlayPauseButton:
+- Does: stores `playPauseButton`.
+- Fields: w playPauseButton.
+
+## 0x1002a3f64 BottomPlayerViewController::reverseButton (getter)
+- Does: returns `reverseButton`.
+- Fields: r reverseButton.
+
+## 0x1002a3f74 BottomPlayerViewController::setReverseButton:
+- Does: stores `reverseButton`.
+- Fields: w reverseButton.
+
+## 0x1002a3fbc BottomPlayerViewController::sharedListeningParticipantsLabel (getter)
+- Does: returns `sharedListeningParticipantsLabel`.
+- Fields: r sharedListeningParticipantsLabel.
+
+## 0x1002a3fcc BottomPlayerViewController::setSharedListeningParticipantsLabel:
+- Does: stores `sharedListeningParticipantsLabel`.
+- Fields: w sharedListeningParticipantsLabel.
+
+## 0x1002a46f8 BottomPlayerViewController::accessibilityNowPlayingResponse (getter)
+- Does: returns the `nowPlaying` field (the accessibility response target is the nowPlaying object).
+- Fields: r nowPlaying.
+
+## 0x1002a4708 BottomPlayerViewController::initWithNibName:bundle:
+- Does: reports unimplemented initializer (`__swift_stdlib_reportUnimplementedInitializer`, "Music.BottomPlayerViewController", "init(nibName:bundle:)"). Does not return.
+
+## 0x1002a473c BottomPlayerViewController::.cxx_destruct
+- Does: releases stored properties: playActivityFeature (bridge), prefersActionSliderAlternativeDidChangeObserver, invertColorsStatusDidChangeObserver, motionRestrictionsObserver, videoArtworksObserver, motionArtworkManager, sharePlayTogetherParticipantsSubscription, glissandoDataSource, playerSubscriptions (bridge), transportControlsController, reverseButtonConfiguration/playPauseButtonConfiguration/skipButtonConfiguration (bridge at +0x10), cancellables (bridge), dragDropController.
+- Fields: r (release) the listed fields above.
+
+## 0x1002a4cf8 BottomPlayerViewController::interaction:didChangeWithContext:
+- Does: retains the context argument, passes it to FUN_1002a6798, then releases it. Context-menu/interaction callback (inferred: UIInteraction context change).
+- Calls out: FUN_1002a6798.
+
+## 0x1002a553c BottomPlayerViewController::videoOutputShouldAutomaticallyDismissAtPictureInPictureStart:
+- Does: returns false (0). PiP does not auto-dismiss the mini player.
+
+## 0x1002a5910 BottomPlayerViewController::contextMenuInteraction:willPerformPreviewActionForMenuWithConfiguration:animator:
+- Does: retains the animator, calls FUN_1002a7014(animator), releases it. Preview-commit handler (inferred: the context-menu preview tap path that opens Now Playing).
+- Calls out: FUN_1002a7014.
+- Unsure: whether FUN_1002a7014 presents Now Playing; read in the next batch notes.
+
+## 0x1002a5a60 BottomPlayerViewController::contextMenuInteraction:configurationForMenuAtLocation:
+- Does: calls FUN_1002a7148(x, y, interaction) and returns its result (a UIContextMenuConfiguration, inferred).
+- Calls out: FUN_1002a7148.
+- Values: none.
+
+## 0x1002a5b40 _$s2os6LoggerV9MusicCoreE10NowPlayingO0C0E12bottomPlayerACvgZ (logger getter)
+- Does: returns the os.Logger for the bottomPlayer category (swift_once + FUN_100005f84, then a witness call).
+- Calls out: _swift_once (FUN_1002a5ad4), FUN_100005f84.
+
+## 0x1002a5c28 _TtCFC5Music...loadViewFT_T_L_4View::systemLayoutSizeFittingSize:
+- Does: calls `sizeThatFits:` on self via objc_msgSend and returns the width with the height unchanged (passes the input height through).
+- Calls out: objc_msgSend (sizeThatFits:).
+
+## 0x1002a5c2c _TtCFC5Music...loadViewFT_T_L_4View::systemLayoutSizeFittingSize:withHorizontalFittingPriority:verticalFittingPriority:
+- Does: same as above; priorities are ignored.
+- Calls out: objc_msgSend (sizeThatFits:).
+
+## 0x1002a5c30 _TtCFC5Music...loadViewFT_T_L_4View::sizeThatFits:
+- Does: computes the fitting size for the nested container view. Width = input width minus 2 * `HIO.SizeClass.margin`, clamped to [400, 690]. Height = input height clamped to a max of 64.
+- Calls out: __s11MusicCoreUI2HIO9SizeClassO...cfC (SizeClass init), __s11MusicCoreUI2HIO9SizeClassO6margin...vg (margin getter).
+- Values: min width 400.0, max width 690.0, max height 64.0. The margin value is not in this file (read from MusicCoreUI at runtime).
+- Note: 400 is applied as a floor (`max(400, w - 2*margin)`), then `min(..., 690)`.
+
+## 0x1002a5c98 _TtCFC5Music...loadViewFT_T_L_4View::initWithFrame:
+- Does: forwards the frame to FUN_1002a5cb4 along with self/_cmd, a 0 argument and FUN_1002a5e1c (loadView init helper).
+- Calls out: FUN_1002a5cb4, FUN_1002a5e1c.
+
+## 0x1002a5d2c _TtCFC5Music...loadViewFT_T_L_4View::initWithCoder:
+- Does: returns FUN_1002a5d48().
+- Calls out: FUN_1002a5d48.
+
+## 0x100d09b18 _$s11MusicCoreUI2HIO12BottomPlayerO8OrnamentO17overlappingHeight...vau (lazy accessor)
+- Does: swift_once initializer for `HIO.BottomPlayer.Ornament.overlappingHeight` (static CGFloat).
+- Calls out: _swift_once (FUN_100d09af4).
+
+## 0x100d09b68 _$s11MusicCoreUI2HIO12BottomPlayerO8OrnamentO17overlappingHeight...vgZ (getter)
+- Does: forces the initializer for `Ornament.overlappingHeight` (FUN_100d073fc), value not shown here.
+- Values: the constant is set in FUN_100d09af4 (not in this file; unknown).
+
+## 0x100d09bf0 _$s11MusicCoreUI2HIO12BottomPlayerO8OrnamentO6offset...vau (lazy accessor)
+- Does: swift_once initializer for `HIO.BottomPlayer.Ornament.offset` (CGPoint).
+- Calls out: _swift_once (FUN_100d09b8c).
+
+## 0x100d09c40 _$s11MusicCoreUI2HIO12BottomPlayerO8OrnamentO6offset...vgZ (getter)
+- Does: returns the CGPoint `Ornament.offset` (value from FUN_100d09b8c, not in this file).
+
+## 0x100d09c94 _$s11MusicCoreUI2HIO12BottomPlayerO4size15dynamicTypeSize...FZ (static size(dynamicTypeSize:))
+- Does: returns a Double (the CGFloat `size` for a dynamic type size). Checks the DynamicTypeSize against a threshold via `SwiftUI.DynamicTypeSize` comparison (`geo` symbol `<`/`>=`, inferred); if the input is non-nil and at or above the accessibility1 threshold, the result is 924.0, otherwise 784.0. If the input is nil, the result is 784.0.
+- Values: 924.0 (accessibility size), 784.0 (default).
+- Unsure: which parameter is the return (width/height) and the exact comparison direction (inferred from `DynamicTypeSize.accessibility1` symbol name).
+
+## 0x100d09e04 _$s11MusicCoreUI2HIO12BottomPlayerO13buttonSpacing...vau (lazy accessor)
+- Does: swift_once initializer for `HIO.BottomPlayer.buttonSpacing` (CGFloat). Value in FUN_100d09de0, not in this file.
+
+## 0x100d09e54 _$s11MusicCoreUI2HIO12BottomPlayerO13buttonSpacing...vgZ (getter)
+- Does: forces the initializer FUN_100d09de0 and returns `buttonSpacing`.
+
+## 0x100d09e9c _$s11MusicCoreUI2HIO12BottomPlayerO24contentHorizontalPadding...vau (lazy accessor)
+- Does: swift_once initializer for `HIO.BottomPlayer.contentHorizontalPadding` (CGFloat). Value in FUN_100d09e78, not in this file.
+
+## 0x100d09eec _$s11MusicCoreUI2HIO12BottomPlayerO24contentHorizontalPadding...vgZ (getter)
+- Does: forces the initializer and returns `contentHorizontalPadding`.
+
+## 0x100d0a480 _$s11MusicCoreUI2HIO12BottomPlayerOMa (metadata accessor)
+- Does: returns the type metadata for `HIO.BottomPlayer`. Trivial.
+
+## 0x100d0a490 _$s11MusicCoreUI2HIO12BottomPlayerO8OrnamentOMa (metadata accessor)
+- Does: returns the type metadata for `HIO.BottomPlayer.Ornament`. Trivial.
+
+## 0x1002a39e0 FUN_1002a39e0
+- Does: copies a 4-word rect plus a flag byte into `lastKnownViewBounds`. If the flag is 1 in both old and new, or the flag matches and the old/new width and height are equal (NaN-aware), it returns early. Otherwise it calls FUN_10005e764, FUN_100033484 and FUN_100072284 (layout update).
+- Called by: viewWillLayoutSubviews.
+- Fields: r/w lastKnownViewBounds.
+- Calls out: FUN_10005e764, FUN_100033484, FUN_100072284.
+- Unsure: what the three callees do (inferred: relayout of the bar and its contents when bounds change).
+
+## 0x10003a98c FUN_10003a98c (main layout pass, called by viewDidLayoutSubviews)
+- Does: calls super viewDidLayoutSubviews, then lays out the bar's content row by row (inferred from geometry). Reads `contentMode` (a byte, compared against 1, 2 and 3, i.e. size tiers) and `effectiveUserInterfaceLayoutDirection` (1 is treated as right-to-left, inferred). Layout steps:
+  1. Leading transport buttons, in order: shuffleButton, reverseButton, playPauseButton, skipButton, repeatButton, plus routeButton (an MPRouteButton; sized by `sizeThatFits:`) when the MediaRemoteON flag is on. Each is a square centered vertically (`centeringAlong` axis 2) at x advancing by a spacing value. Non-route buttons are 32.0 pt (contentMode <= 1) or 36.0 pt (contentMode >= 2). Spacing between shown buttons is 12.0 (contentMode <= 1) or 8.0 (contentMode >= 2). Hidden (alpha 0) buttons are skipped.
+  2. Trailing buttons from queueButton, lyricsButton, contextMenuButton (filtered to non-nil and alpha > 0), each placed from the trailing edge at MaxX - 42.0 (contentMode <= 2) or MaxX - 48.0 (contentMode >= 3), with size 42.0 or 48.0 wide. Positions step by 42 or 48 (48 when the button is a HitMyRectButton check passes, otherwise 42; inferred).
+  3. Artwork: `artworkFrame` is set to x = leading inset (or trailing edge minus a computed offset in RTL), y = top offset + MinY, width = height = a square side `dVar30` (the content height minus the vertical insets). `artworkView` is given that frame only when its superview is `view` (or both are nil).
+  4. Labels: routeLabel (MPRouteLabel) and sharedListeningParticipantsLabel are measured with `sizeThatFits:` and placed with an 8.0-pt inset from the leading or trailing edge (sharedListeningParticipantsLabel), then routeLabel uses the gap value below. A static spacing value comes from a lazily initialized global (DAT_1014d2768, value not in this file).
+  5. Stack: the `nowPlayingItemStackView` (via FUN_10003d63c) gets its frame set from the computed rect (origin from the label block, size from the content height).
+- Fields: r contentMode, shuffleButton, reverseButton, playPauseButton, skipButton, repeatButton, routeButton, queueButton, lyricsButton, contextMenuButton, routeLabel, sharedListeningParticipantsLabel, artworkView, ___lazy_storage___nowPlayingItemStackView; w artworkFrame.
+- Calls out: objc_stub::view, effectiveUserInterfaceLayoutDirection, bounds, directionalLayoutMargins, displayScale, traitCollection, intrinsicContentSize, sizeThatFits:, setFrame:, alpha, isHidden, frame, superview; MediaCoreUI CGRect helpers (`centeringAlong:in:`, `centeringAlong:bounds:scale:`, `applyingLayoutDirection:in:bounds:`, `inset:by:for:`, NSDirectionalEdgeInsets `vertical`); CoreGraphics CGRectGetMinX/MaxX/MinY/Height/Width; MediaCoreUI HitMyRectButton type check; MusicUtilities `Int.seconds` (value 10 for contentMode >= 2, otherwise 2.0 for the label gap); FUN_10003d63c; FUN_1002a3a64; FUN_100007c4cc/FUN_1009a2a90 (array element access).
+- Values: button sizes 32.0 / 36.0 (center buttons), 42.0 / 48.0 (trailing buttons); spacing 12.0 / 8.0; top inset 6.0 (contentMode <= 2) or 1.0 (>2); bottom/extra inset 2.0 (contentMode <= 2) or 0.0 (>2); label edge inset 8.0; label gap 2.0 or 10.0 (`Int.seconds(10)`, contentMode >= 2; the variable name is inferred). Center button alignment is axis 2 (vertical, inferred).
+- Unsure: exact meaning of contentMode tiers (inferred: 0/1/2/3 are compact/regular/accessibility sizes); which trailing button is first; `DAT_1014d2768`, `FUN_10003d63c`, and `FUN_1002a3a64` values are in other batches. Left-hand vs right-hand branches are inferred from `effectiveUserInterfaceLayoutDirection == 1`.
+
+## 0x1002a5e1c FUN_1002a5e1c
+- Does: returns a metatype/class reference (0x1013f74a8) used as the class for loadView's `init`.
+- Calls out: _objc_opt_self.
+
+## 0x100033904 FUN_100033904 (body of viewDidLoad)
+- Does: calls super viewDidLoad, then sets up the whole bar:
+  1. If the FeatureFlags `MediaRemoteON` flag is enabled: creates MPMediaControls (w mediaControls); creates a route button (w routeButton, class via FUN_1002a5c04, a RouteButtonWorkaround-style subclass, inferred); sets its accessory image to `UIImage.systemImageNamed("airplayaudio")`; hides its route label (setRouteLabelHidden:1); sets tintColor from a lazy global (FUN_1005c46c8); sets hitRectInsets to -20.0 on all four sides; attaches UIControl handlers (touchDown via event 1 with FUN_1002a7ebc, event 0x80 via FUN_1002a7ec4, event 0x40 via FUN_1002a7ecc); adds it as a subview of `view`.
+  2. Sets `view.directionalLayoutMargins`: `setViewRespectsSystemMinimumLayoutMargins:false`, `setInsetsLayoutMarginsFromSafeArea:false`, and `layer.setShadowPathIsBounds:true`.
+  3. Builds an observable model (0xa8-byte object) that holds the view and dragDropController (w dragDropController, callback FUN_1002a7d44). Calls FUN_10002d600, FUN_10005f36c, FUN_10005fa00 (setup, inferred).
+  4. Adds a UILongPressGestureRecognizer (w playbackCancellationGesture): numberOfTouchesRequired = 2, minimumPressDuration = 2.0 (0x4000000000000000), handler FUN_1002a1988, delegate = self, added to `view`.
+  5. Creates an MPRouteLabel (w routeLabel), font from a lazy global (FUN_1002a0ef8), textColor = UIColor.labelColor, added to `view`.
+  6. Adds the `nowPlayingItemStackView` (via FUN_10003d63c) as a subview of `view`, sets its accessibility identifier to "Bottom Player" (string literal, inferred identifier), and sets an accessibility flag from `preferredContentSizeCategory.isAccessibilityCategory`.
+  7. Shuffle button (r shuffleButton): clipsToBounds true; pointer style from `UIPointerStyle.capsule` (MusicCoreUI); colors: defaultColor = secondaryLabelColor, selectedColor = tintColor, selectedBackgroundColor = clearColor, dimmedBackgroundColor = clearColor (all on `NowPlayingShuffleButton` class globals); hitRectInsets from UIEdgeInsetsZero; touchUpInside (0x40) handler FUN_1002a1d8c; added to `view`.
+  8. Repeat button (r repeatButton): same colors pattern on `NowPlayingRepeatButton`; touchUp (0x40) handler FUN_1002a1f7c; added to `view`.
+  9. Reverse button (w reverseButton): `UIButton.buttonWithType:0` cast to NowPlayingTransportButton; wantsHighlightIndicator = false; highlightIndicatorView hidden; clipsToBounds; tint = same tint global as above; highlightIndicatorWidth = 32.0 and its width constraint constant = 32.0; control handlers 0x40 (FUN_1002a7d4c), 0x1000000 PrimaryActionTriggered (FUN_1002a7d54), 0x2000000 MenuActionTriggered (FUN_1002a7d80); hitRectInsets from UIEdgeInsetsZero; contentCompressionResistancePriority(0x443c0000 = 752.0) on the horizontal axis; _setTouchInsets zero; added to `view`.
+  10. Play/pause button (w playPauseButton): same as reverse, width 32.0, touchUp handler FUN_1002a7dac.
+  11. Skip button (w skipButton): same as reverse, width 32.0; handlers FUN_1002a7db4 (0x40), FUN_1002a7dbc (PrimaryAction), FUN_1002a7de8 (MenuAction).
+  12. Wires Combine subscriptions: `receive(on: DispatchQueue.main)` sinks FUN_10005de08, FUN_100060330, FUN_100060338 (playback/state publishers), stored in `playerSubscriptions` (AnyCancellable store). Also `$isMotionDisabled` from `NowPlayingArtworkRestrictionsMonitor.shared`, and `GroupActivitiesManager` `$isLoading` / `$participantsCount` (SharePlay, inferred).
+  13. transportControlsController: sets its callback (FUN_10005dbf0) and a retained context.
+  14. Registers a trait-change handler for `UITraitTabAccessoryEnvironment` on `view` (registerForTraitChanges with FUN_10005e70c); stores the environment into `lastSpecifiedTabAccessoryEnvironment` when it is >1 (inferred: tab accessory placement, e.g. inline vs. floating).
+- Fields: r/w mediaControls, routeButton, routeLabel, shuffleButton, repeatButton, reverseButton, playPauseButton, skipButton, playbackCancellationGesture, dragDropController, playerSubscriptions, transportControlsController, lastSpecifiedTabAccessoryEnvironment, ___lazy_storage___nowPlayingItemStackView, contentMode.
+- Calls out: UIKit (UIButton buttonWithType, UILongPressGestureRecognizer init/setNumberOfTouchesRequired/setMinimumPressDuration/addGestureRecognizer/setDelegate, MPRouteLabel init, MPMediaControls init, UIColor labelColor/secondaryLabelColor/tintColor/clearColor, UIImage systemImageNamed, UIPointerStyle capsule, registerForTraitChanges, UIContentSizeCategory isAccessibilityCategory); Combine (receive(on:), sink, AnyCancellable store); MediaCoreUI (NowPlayingArtworkRestrictionsMonitor, HitMyRectButton); MusicCore (GroupActivitiesManager, AccessibilityIdentifier.bottomPlayerView); MusicUtilities ControlEventHandling `on:handler:` (UIControl events), gesture `addHandler`; FUN_1002a1988, FUN_1002a1d8c, FUN_1002a1f7c, FUN_1002a7d44 (callbacks), FUN_10005e94c, FUN_10005ed24, FUN_10003a008, FUN_10003a02c, FUN_10003a394, FUN_10003a3b8, FUN_10003949c, FUN_1000394d8, FUN_10005ae8c, FUN_1002a0ef8, FUN_1005c46c8, FUN_1002a5c04.
+- Values: 32.0 (transport button size and highlight width), 2.0 (long-press minimum duration is 2.0), 2 (numberOfTouchesRequired), -20.0 (route button hitRectInsets), 752.0 (content compression priority), UIControl event masks: 0x40 TouchUpInside, 0x80 TouchUpOutside, 0x1 TouchDown, 0x1000000 PrimaryActionTriggered, 0x2000000 MenuActionTriggered.
+- Unsure: which Combine publishers feed the three sinks (their symbols are in the batch but not decoded); whether the MediaRemoteON branch is always taken in production (the flag value is set elsewhere).
+- Remainder of the body (after step 14):
+  15. Trait observers: registerForTraitChanges for HorizontalSizeClass + PreferredContentSizeCategory (handler FUN_1002a7e14), UIUserInterfaceStyle (on the view controller, handler FUN_1002a6064), and PreferredContentSizeCategory again (handler FUN_1002a6088).
+  16. Combine sinks on `GroupActivitiesManager` (`$participantsCount` sink FUN_1002a7e1c; `$isLoading` via receive(on: main) into the store).
+  17. `MotionArtworkManager.allowNowPlayingTallMotionArtwork` is set from `accessibilityContrast` (false when contrast == 1) and otherwise from `!UIAccessibilityIsInvertColorsEnabled()` (inferred gating for tall motion artwork). FUN_1002cb5cc runs after.
+  18. Observers: `invertColorsStatusDidChangeObserver` (NotificationObserver, handler FUN_1002a7e64) and `prefersActionSliderAlternativeDidChangeObserver` (handler FUN_1002a7e6c).
+  19. `NowPlayingConfiguration.insert` with a range (args 2 and 12, inferred), then the `_currentNowPlayingMotionData` Published sink (receive(on: main)).
+  20. Sinks: `videoArtworksObserver` (FUN_1002a7eac), `NowPlayingArtworkRestrictionsMonitor.shared.$isMotionDisabled` (receive(on: main), then a sink into FUN_1002a7eb4 stored as `motionRestrictionsObserver`).
+  21. Sets `view.accessibilityIdentifier` from `MusicCore.AccessibilityIdentifier.bottomPlayerView`; FUN_1002a324c, FUN_10006052c and FUN_1002a3368 run last (not expanded here).
+- Values in this function: 0x443c0000 = 752.0 (compression priority, horizontal axis); 0x4000000000000000 = 2.0 (press duration).
+
+## 0x1000741d4 FUN_1000741d4 (body of viewDidAppear:)
+- Does: calls super viewDidAppear with the flag, then sets a flag byte to 1 on the object returned by FUN_10003d63c (likely the nowPlayingItemStackView's title object) via vtable slots 0xe8 and 0x100 (same pattern as viewWillDisappear, with 1 instead of 0; inferred: "appear" / "start" of title marquee), then calls `window` and FUN_10007b65c with the window.
+- Fields: r ___lazy_storage___nowPlayingItemStackView.
+- Calls out: _objc_msgSendSuper2 (viewDidAppear:), FUN_10003d63c, objc_stub::view, objc_stub::window, FUN_10007b65c.
+- Values: the 1 flag, 0 in the vtable calls (not a constant of the UI itself).
+
+## 0x10002d600 FUN_10002d600
+- Does: releases a retained object if non-nil (`_swift_release`). Trivial helper.
+
+## 0x1000f5e60 FUN_1000f5e60
+- Does: lazily gets a Swift metadata (FUN_100005760) and calls its destroy/release witness on the given value. Trivial helper.
+
+## 0x1002a10b0 FUN_1002a10b0 (designated init body, called by init)
+- Does: sets every stored property of the controller to its initial value, then calls super `initWithNibName:bundle:` (nil, nil) and sets up the view and playback model:
+  - artworkView = nil; artworkFrame = zero rect; nowPlaying = nil.
+  - playActivityFeature = `MusicUI.Metrics.FeatureName.miniPlayer` raw string value (named case).
+  - autoMixTransitionInformation = nil; observers = nil (prefersActionSlider..., invertColors..., motionRestrictions, videoArtworks).
+  - motionArtworkManager = a new `MotionArtworkManager` (FUN_1002cc2a8).
+  - nowPlayingPath, sharePlayTogetherParticipantsSubscription, sharePlayTogetherSession = nil.
+  - lastKnownViewBounds = zero rect with flag 1.
+  - glissandoDataSource = a new data source object (FUN_10098fc20; strings "Now Playing" / "queue" / "Gliss" data, inferred).
+  - routeButton, mediaControls, nowPlayingItemStackView, routeLabel, skipButton, playPauseButton, reverseButton, sharedListeningParticipantsLabel = nil; playerSubscriptions = empty set.
+  - shuffleButton and repeatButton = `UIButton.buttonWithType:0` (after FUN_10003a008 / FUN_10003a394 class/color setup).
+  - playbackCancellationGesture = nil; transportControlsController = a new controller (FUN_10068e1b4, 0x68-byte object).
+  - reverseButtonConfiguration, playPauseButtonConfiguration, skipButtonConfiguration = zeroed.
+  - contextMenuButton, lyricsButton, queueButton, trailingButtonsStackView, dragDropController = nil; cancellables = empty set; isPreviewing = false; isSharedListeningLoading = false.
+  - sharedListeningParticipantsCount = 3.
+  - lastSpecifiedTabAccessoryEnvironment = nil with flag 1.
+  - contentMode = 1 (default size tier; Values tier 1 is the default used in the layout pass).
+  - springLoadedInteraction = nil.
+  - Then `view.layer.setAllowsGroupBlending:false`, and a PlayActivityData default is appended with feature (FUN_10004f5f0/FUN_10004d9c4 bookkeeping) and traitOverrides set (`UIMutableTraits.playActivityData`).
+- Fields: w almost all stored fields listed above; w contentMode = 1.
+- Calls out: UIKit (UIButton buttonWithType, UIViewController traitOverrides, UITraitOverrides), MusicUI.Metrics.FeatureName, MusicCore PlayActivityData (defaultValue, appending), MusicCore.Player.NowPlayingConfiguration.insert, FUN_10003a008, FUN_10003a394, FUN_1002d178c, FUN_1002cc2a8, FUN_10068e1b4, FUN_10098fc20, FUN_10004f5f0, FUN_10004d9c4.
+- Values: sharedListeningParticipantsCount = 3; contentMode default = 1.
+- Unsure: the exact default-value contents of `PlayActivityData` and the glissando data source.
+
+## 0x1002a6118 FUN_1002a6118 (body of initWithCoder:)
+- Does: same field initialization as FUN_1002a10b0, then calls `_assertionFailure` with "Fatal error" at "Music/BottomPlayerViewController.swift" line 38 (0x26). So `init?(coder:)` traps: the controller is not storyboard/NIB-constructible.
+- Values: contentMode = 1; sharedListeningParticipantsCount = 3.
+
+## 0x10003d63c FUN_10003d63c (lazy getter for nowPlayingItemStackView)
+- Does: returns `___lazy_storage___nowPlayingItemStackView`, creating a `MusicCore.NowPlaying.TrackTitleStackView` on first access with two `Label.Attributes` (title and subtitle, font from lazy globals, color `UIColor.labelColor`, isHidden false, `Marquee(isEnabled: true, contentGap, fadeInsets)`).
+- Fields: r/w ___lazy_storage___nowPlayingItemStackView.
+- Values: marquee args 0x4040000000000000 (32.0), 0x4020000000000000 (8.0), 0x4044000000000000 (40.0), and 0 for the others; reading these as the marquee fade insets and content gap is inferred (contentGap 40.0, fade insets top 32.0 / bottom 8.0 inferred from NSDirectionalEdgeInsets argument order).
+- Calls out: UIColor labelColor, MusicCore TrackTitleStackView init, Label.Attributes init, Marquee init, _swift_once (FUN_1002a0d90, DAT_10142da80 / DAT_10142da88 lazy globals).
+
+## 0x1002a5cb4 FUN_1002a5cb4 (super initWithFrame: helper)
+- Does: calls super `initWithFrame:` with the given rect, using the class metadata passed in (used by RouteButtonWorkaround and the loadView container).
+
+## 0x1002a5d48 FUN_1002a5d48 (super initWithCoder: helper)
+- Does: calls super `initWithCoder:`.
+
+## 0x1002a6798 FUN_1002a6798 (interaction state to background color)
+- Does: switches on `objc_stub::state(...)` (a UIInteraction/UIGestureRecognizer-like state, inferred). State 0: nothing. State 1: `view.backgroundColor = DAT_1014d2760` (a lazy UIColor; FUN_1002a0f60). State 2: adds a CABasicAnimation on `backgroundColor` (key "blink"-style name, from the string literal), from clearColor, duration 0.1 (0x3fb999999999999a), timing and repeat settings via FUN_1010267a0, FUN_10102aa40 (argument 0x40000000 = 2.0, inferred), FUN_10102a9e0, to `view.layer`. States 3 and other values: `view.backgroundColor = clearColor`.
+- Fields: r view.
+- Values: duration 0.1 s; background color state 1 uses a lazy global color; state 2 animation is 0.1 s with the repeat/autoreverse values above (inferred).
+- Unsure: what the interaction is (inferred: drag-drop or context-menu highlight of the bar).
+
+## 0x1002a7014 FUN_1002a7014 (contextMenu preview action commit)
+- Does: called from contextMenuInteraction:willPerformPreviewActionForMenuWithConfiguration:animator:. Gets a shared object via FUN_1002a5574. If that object is nil it calls FUN_1000f5e60 and `objc_stub::FUN_10102a300(animator, 0)` (completes the animator without an action, inferred). Otherwise it copies a playback context (FUN_100068cb4, FUN_10000803c), allocates a closure context capturing self, builds a stack block (`__NSConcreteStackBlock`, FUN_1002a7c8c as invoke, FUN_10005604c as copy/dispose) and passes it to `objc_stub::FUN_101016b00(animator, block)` (adds a completion block to the animator, inferred to run the "open the full Now Playing" action on commit).
+- Calls out: FUN_1002a5574, FUN_100068cb4, FUN_10000803c, FUN_100008748, FUN_1002a7c8c, FUN_10005604c, FUN_1000f5e60, objc_stub::FUN_101016b00, objc_stub::FUN_10102a300, __Block_copy/__Block_release.
+- Unsure: which view the block opens (inferred: the Now Playing screen). The commit-block target is not decoded here; check FUN_1002a7c8c in the next batch.
+
+## 0x1002a7148 FUN_1002a7148 (contextMenu configuration builder)
+- Does: builds the context-menu configuration for a long press at a point. Hit-tests the view at the point (objc_stub::FUN_10101d0a0 on `view`); if the hit view is a FUN_10003949c class instance it returns nil (no menu on that subview). Otherwise it reads `nowPlaying` -> `tracklist` -> `playingItem` -> `metadataObject` -> `innermostModelObject`, wraps it in a MusicKit GenericItem, and if available builds a `PlaybackContext` (controller, intent, playActivityData, issuer). Then it builds a UIMenu with `ActionMenuBuilder.uiMenu(excluding:includeUnsupported:)` and creates a UIContextMenuConfiguration whose action provider returns the menu (block FUN_1002a7b98) and whose preview provider returns the underlying item (`TrackMetadata.underlyingItem`, FUN_100909758) through FUN_1010192a0.
+- Fields: r view, nowPlaying.
+- Calls out: objc_stub::view, FUN_10101d0a0, FUN_10003949c, objc_stub::tracklist, playingItem, metadataObject, innermostModelObject, MusicKit GenericItem init, MusicCore ActionMenuBuilder.uiMenu, MusicCore.Actions.PlaybackContext init, MusicCore.Player CommandIssuerIdentity, FUN_1001c7fdc (item state observers), FUN_100112ac4, FUN_1002a7b98, FUN_100909710, FUN_100909758, UIContextMenuConfiguration.
+- Values: none beyond the object type names.
+- Unsure: exact preview content; treated as inferred.
+
+## 0x100006c40c margin getter (`HIO.SizeClass.margin`)
+- Does: returns a CGFloat from a static table indexed by the size-class enum case (`DAT_101144550 + case*8`). Values are not in this file.
+
+## 0x100005760 FUN_100005760 (lazy Swift metadata accessor)
+- Does: caches `_swift_getTypeByMangledNameInContext2` results. Trivial helper.
+
+## 0x100005e48 FUN_100005e48 (lazy ObjC class accessor)
+- Does: caches `_swift_getObjCClassMetadata` for an ObjC class. Trivial helper.
+
+## 0x100d073fc FUN_100d073fc (lazy static-once helper)
+- Does: runs `_swift_once` if the once-token is not -1, then returns the stored static value. Trivial helper.
+
+## 0x100d0a174 FUN_100d0a174 (witness table cache)
+- Does: caches the SwiftUI DynamicTypeSize witness table. Trivial helper.
+
+## 0x100033484 FUN_100033484 (per-layout control update, called by FUN_1002a39e0; continues in the next chunk)
+- Does: if `contentMode < 2`, sets alpha 0 on shuffleButton and repeatButton. Otherwise (contentMode >= 2): if `nowPlaying` and its `tracklist` exist, updates shuffleButton's `shuffleType` and repeatButton's `repeatType` from the tracklist (triggering FUN_10003a02c / FUN_10003a3b8 on change), sets shuffleButton and repeatButton alpha to 1.0 if the view width (CGRectGetWidth of bounds) is greater than 594.0, else 0, and enables each button only when `shuffleCommand` / `repeatCommand` is non-nil.
+- Fields: r contentMode, shuffleButton, repeatButton, nowPlaying, view, routeButton.
+- Calls out: objc_stub::setAlpha:, shuffleType, repeatType, shuffleCommand, repeatCommand, setEnabled:, tracklist, bounds, CGRectGetWidth, FUN_1000394d8, FUN_10003a02c, FUN_10003a3b8, FeatureFlags MediaRemoteON.
+- Values: width threshold 594.0 (alpha 1.0 above it, 0.0 at or below); alpha 1.0 (0x3ff0000000000000).
+- Unsure: the rest of this function (route button handling after the MediaRemoteON check) is in the next chunk.

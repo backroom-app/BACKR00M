@@ -1,0 +1,214 @@
+# lyrics-2
+
+Source: /home/user/ghidra-out/batches/lyrics-2.c (8256 lines). Notes are written in file order. Names come from the `_TtC7LyricsX...` field and class names in the decompile. Global constants (DAT_...) whose values are not in this file are marked as such.
+
+## 0x100ee2f6c SyncedLyricsTimestampLabel::initWithFrame: (FUN_100ee2f6c)
+- Does: builds the timestamp label (a pill showing the line time, with a play.fill glyph). It creates the subviews and two NSDateComponentsFormatters, zeroes the stored `line` value, sets `isInFocusedState = true`, runs the super `initWithFrame:`, adds the container and the glyph, and activates the constraints.
+- Fields: w containerView, label, secondsFormatter, minutesFormatter, line (zeroed), isInFocusedState (= 1).
+- Calls out: UIView/UILabel init, MusicUtilities `forAutolayout`, UIImage `systemImageNamed:` with the string "play.fill", `UIImageSymbolConfiguration configurationWithFont:scale:` (scale arg 1), UIFont text style UIFontTextStyleCaption2, UIImageView `initWithImage:`, CALayer shadow setters, NSLayoutConstraint `constraintEqualToAnchor:` and `activateConstraints:`. Calls FUN_100ee384c (appears to be a focus-colour refresh, see 0x100ee384c if read), FUN_100ee3b9c (appears to be a line-state init), FUN_100ee3ce4 (returns the constraint array).
+- Values: formatter options FUN_10102cba0(formatter, 0x10000) and FUN_101026080(formatter, 0xc0) (unsure, likely unitsStyle and allowedUnits). Shadow colour black. Shadow opacity = float from global DAT_1014d7e28 (value not in this file). Shadow offset (2.0, 8.0) (0x4000000000000000, 0x4020000000000000). Tint colour black. Six constraints: leading/trailing inset from globals DAT_1014d7e30 (also used as the trailing constant with a minus sign) and DAT_1014d7e40 (label leading), top inset DAT_1014d7e38, bottom inset -DAT_1014d7e38. Those global values are not in this file. Glyph is a caption2 symbol at configuration scale 1.
+- Unsure: exact anchor pairs for constraints 0 and 1 (the call passes a 0 anchor, which may be a superview anchor); what FUN_101016100(label, 1) and FUN_101015b80 do.
+
+## 0x100ee36c0 SyncedLyricsTimestampLabel::layoutSubviews (FUN_100ee36c0)
+- Does: after super layoutSubviews, sizes the container to the bounds and sets a pill shadow path.
+- Fields: r containerView.
+- Calls out: `setFrame:`, `bounds`, `frame`, `layer`, `setShadowPath:`, `UIBezierPath bezierPathWithRoundedRect:cornerRadius:`, `CGPath`, CGRectGetHeight, FUN_101015b80 (unsure; probably corner radius setter for the container).
+- Values: corner radius = height * 0.5 (0x3fe0000000000000 = 0.5). Full pill.
+- Unsure: FUN_101015b80 is called with height*0.5 (likely cornerRadius).
+
+## 0x100ee3bc0 SyncedLyricsTimestampLabel::init(coder:) (FUN_100ee3bc0)
+- Does: the required `init(coder:)` only builds the same subviews as the frame init, then calls `_assertionFailure` with the message "Fatal error" at LyricsX/SyncedLyricsTimestampLabel.swift line 40. It traps; it does not decode.
+- Fields: w containerView, label, secondsFormatter, minutesFormatter, line, isInFocusedState.
+- Calls out: `_$ss17_assertionFailure...` (Swift trap), then SoftwareBreakpoint.
+- Values: none beyond the above.
+
+## 0x100eccec4 SyncedLyricsTimestampLabel::.cxx_destruct (FUN_100eccec4)
+- Does: destroys the stored `line` value (a Swift struct at a metadata-described offset).
+- Fields: destroys line.
+- Calls out: FUN_100005760 (metadata accessor), value-witness destroy.
+
+## 0x100eeb7d0 ScrollView class accessor (FUN_100eeb7d0)
+- Does: returns static metadata for the nested scroll view class `SyncedLyricsViewController.ScrollView` (one line, trivial).
+- Calls out: `_objc_opt_self`.
+
+## 0x100ef4b38 witness table init for UITouch (FUN_100ef4b38)
+- Does: one-time lazy init of the NSObject-to-ObjC witness table for UITouch arrays (trivial).
+
+## 0x100ee6c98 SyncedLyricsViewController.viewDidLoad (_$s7LyricsX06SyncedA14ViewControllerC11viewDidLoadyyF)
+- Does: runs super.viewDidLoad, configures the root view and the two child views, registers trait and notification observers, adds the tap or press gesture, and applies the layout specs struct.
+- Fields: r view; r/w containerView, scrollView, menuRecognizer (w, for the idiom==2 path), _specs (read byte at +0x2f0 for vertical scroll indicator). Reads the 0x370-byte _specs struct via FUN_100ef31a4 and applies it with FUN_100ee9ee8.
+- Calls out: `setViewRespectsSystemMinimumLayoutMargins:`, `setClipsToBounds:`, `setShowsHorizontalScrollIndicator:`, `setShowsVerticalScrollIndicator:`, `setDelegate:`, `addSubview:`, `addGestureRecognizer:`, `addTarget:action:`, `UITapGestureRecognizer init`, `UITraitPreferredContentSizeCategory` and `registerForTraitChanges:handler:` (handlers FUN_100ef2d5c and FUN_100ef3138), `NotificationCenter notifications(named:)` for UISceneDidEnterBackgroundNotification and UISceneWillEnterForegroundNotification (async sequences that go through `AsyncCompactMapSequence` and MusicUtilities `register`), `traitCollection.userInterfaceIdiom`, `UITraitCollection systemTraitsAffectingColorAppearance`. Also FUN_10102a5c0, FUN_101015d40, FUN_101028940, FUN_101026780, FUN_1010297a0, FUN_101026020 (unsure about each one's selector).
+- Values: autoresizing mask 0x12 (= FlexibleWidth 2 | FlexibleHeight 16) on containerView and scrollView. Scroll view `clipsToBounds` = false. `showsHorizontalScrollIndicator` = false. The vertical indicator flag comes from `_specs`+0x2f0. Notification handler for the tap path: the tap gesture gets `allowedPressTypes` [5] (NSNumber 5) when `userInterfaceIdiom == 2`. This is the raw UIKit enum value 2 (`.tv` in UIKit; inferred, odd for an iPhone build). Otherwise the tap gesture is added to `view`.
+- Unsure: the meaning of the raw idiom value 2 (see the `== 2` branches in the whole file); FUN_10102a5c0(view,1), FUN_101028940(scroll,2), FUN_1010297a0(scroll,0), FUN_101015d40(scroll,0xf).
+
+## 0x100ee80c0 SyncedLyricsViewController::bottom-tap handler (FUN_100ee80c0)
+- Does: called from the tap handler. If the view is full-screen and the manager is not in its flag state (+0x3c8 == 0), and a bottom tap area height > 0, and the tap point is in the bottom strip, it calls the delegate (slot 0x28) once.
+- Fields: r isFullScreen, bottomTapAreaHeight, delegate (weak), manager flag at +0x3c8.
+- Calls out: `locationInView:`, `frame`, CGRectGetHeight, `_swift_unknownObjectWeakLoadStrong`.
+- Values: tap is "in the bottom strip" when `height - bottomTapAreaHeight < y`.
+
+## 0x100ef3378 SyncedLyricsViewController::menuHandler (FUN_100ef3378)
+- Does: when the manager's flag (+0x3c8) is set, it reads the first element of the manager's line array and builds a timing/animation pair, then calls `objc_stub::FUN_1010175a0` with a block pair and duration 0x3fd0000000000000 = 0.25 s.
+- Fields: r manager (___lazy_storage___manager), timingProvider; r manager+0x3d8 (line array); r/w manager+0x3c9 (set to 1).
+- Calls out: FUN_100ee7db0, FUN_100ee82bc, `untransformedFrame` (MusicUtilities), `__Block_copy`, `FUN_1010175a0` (likely UIView animate helper).
+- Values: duration 0.25 s. Two blocks: FUN_100ef4e14 and FUN_100ef4eb8.
+- Unsure: the concrete UIKit call behind FUN_1010175a0.
+
+## 0x100ee8574 SyncedLyricsViewController.viewDidAppear(_:) (_$s7LyricsX06SyncedA14ViewControllerC13viewDidAppearyySbF)
+- Does: calls super, creates the display link (UIUpdateLink) on the view if missing and adds an action with frame rate 0x403e000000000000 = 30.0 (FUN_100ef31e4 as handler), toggles isBackgrounded back, re-arms the manager's elapsed-time provider, and sets the link's enabled state from manager flag FUN_100ed1e64.
+- Fields: r/w displayLink, isBackgrounded (w 0), manager (FUN_100ee6c10).
+- Calls out: `UIUpdateLink` (`MusicUtilities` `addAction:withFrameRate:handler:`), `setElapsedTimeProvider:needsUpdate:` on the manager, `setEnabled:`, `os_log` ("[SyncedLyricsViewController] Creating new display link", "viewDidAppear (displayLinkShouldPause: %s").
+- Values: frame rate 30.0 (0x403e000000000000). Log string format.
+
+## 0x100ee6c10 SyncedLyricsViewController::manager getter (FUN_100ee6c10)
+- Does: lazily creates the SyncedLyricsVisualExperienceManager (stored in `___lazy_storage___manager`) and returns it.
+- Fields: r/w ___lazy_storage___manager.
+- Calls out: FUN_100edb7c4 (metadata), FUN_100ef3264 (init), `_swift_allocObject`.
+- Values: none.
+
+## 0x100ecff70 SyncedLyricsVisualExperienceManager per-frame update (FUN_100ecff70)
+- Does: the per-frame tick (driven by the display link). It walks the lines and writes each line's text-layer progress, sets the manager's animation state, and calls `manager.update()`.
+- Fields: r viewController weak (owner, at offset 0x10), manager-owned array at +0x3d0 (lines). r lineView.lineLayer.contentLayer, r/w SBS_TextContentLayer.progress, backgroundTextLayer, textLayer progress, r manager +0x50 (spatial flag), +0x58 (time provider closure), r currentAnimators.
+- Calls out: `SyncedLyricsLineView` line layer casts, `_$s7LyricsX0A0C13spatialOffset` (spatial offset getter), `FUN_100e6e6c4(progress, 1)` (sets word progress, unsure), `_$s7LyricsX06SyncedA7ManagerC6updateyyF` (manager update).
+- Values: progress is clamped by 0.5 (`dVar12 - dVar11 < 0.5` skips small changes). The progress of the text layers is set to `time - spatialOffset` when the spatial flag is set, otherwise `time`. Per-word progress is pushed to both the text layer and the background text layer.
+- Unsure: exact meaning of FUN_100e6e6c4's second arg; how FUN_100ecdcc4 and FUN_100edaab4 decide the animation. FUN_100e9dc90 is called with the line's lineLayer when the animator returns no match.
+
+## 0x100ee8dac SyncedLyricsViewController.viewDidDisappear(_:) (_$s7LyricsX06SyncedA14ViewControllerC16viewDidDisappearyySbF)
+- Does: calls super. If the view has no window, it sets isBackgrounded = true and logs "[SyncedLyricsViewController] viewDidDisappear, nil window".
+- Fields: w isBackgrounded.
+- Calls out: `window`, `view`, os_log.
+
+## 0x100ee9024 SyncedLyricsViewController.viewDidLayoutSubviews (_$s7LyricsX06SyncedA14ViewControllerC21viewDidLayoutSubviewsyyF)
+- Does: calls super, compares the current bounds with `previousBounds` using the MusicUtilities approximate-equality helper. If the height changed it calls FUN_100ed1f9c and possibly FUN_100eeb1c0 (when `containerHeight` changed). If the width changed it calls FUN_100ed040c. Then stores the new bounds.
+- Fields: r view bounds; r/w previousBounds (4 doubles), containerHeight, scrollView, containerView; r manager (FUN_100ee6c10).
+- Calls out: `ApproximatelyEquatable` (MediaCoreUI), CGRectGetHeight/Width, `bounds`, `view`.
+- Values: none concrete (equality is approximate).
+
+## 0x100ee9308 SyncedLyricsViewController.viewLayoutMarginsDidChange (_$s7LyricsX06SyncedA14ViewControllerC26viewLayoutMarginsDidChangeyyF)
+- Does: calls super, compares the layout margins with `lastSeenLayoutMargins`. If they changed, it calls manager (FUN_100ee6c10) and FUN_100ed040c to re-layout, then stores the new margins.
+- Fields: r/w lastSeenLayoutMargins (UIEdgeInsets, 4 doubles).
+- Calls out: `layoutMargins`, `view`.
+
+## 0x100eeace8 SyncedLyricsViewController share gesture handler (FUN_100eeace8)
+- Does: the share action for a tapped line. It takes the line's text layer, makes a copy of its `contentLayer` (CALayer copy), wraps it in a UIView with a sublayer, reads the line's untransformed frame, and builds a `SharingTransitionInfo` value (line layer, a 0/2 state flag, frame, a selected flag). Then it calls the `shareHandler` closure with it.
+- Fields: r lineView.lineLayer, lineLayer.line, lineLayer.contentLayer; r scrollView, shareHandler (closure), isSelected (line view).
+- Calls out: `copy`, `frame`, `initWithFrame:`, `layer`, `addSublayer:`, `isSelected`, `untransformedFrame` (MusicUtilities), FUN_10102f420 (setter on the line view), FUN_101018800, FUN_10101a140.
+- Values: state value 2 when the cast flag is true, else 0.
+- Unsure: what the two closures FUN_1006992d8 and FUN_100ef4d98 do.
+
+## 0x100eed428 SyncedLyricsViewController.didUpdateFocus(in:with:animationCoordinator:) (_$s7LyricsX06SyncedA14ViewControllerC14didUpdateFocus2in4withySo07UIFocusF7ContextC_So0J20AnimationCoordinatorCtF)
+- Does: only for idiom == 2 (see the note in viewDidLoad). It tracks focus between the scroll view and the timestamp label. When focus leaves the scroll view, it disables the focused child (FUN_101022800(scrollView)), then re-enables it after 0.1 s on the main queue. It also updates the timestamp label's `isInFocusedState` and its tint colour, then calls FUN_100ee384c.
+- Fields: r scrollView, timestampLabel; r/w SyncedLyricsTimestampLabel.isInFocusedState.
+- Calls out: `nextFocusedItem`, `setEnabled:`, `setTintColor:`, `blackColor`, `whiteColor`, `DispatchQueue.main`, `DispatchTime.now() + 0.1`, `asyncAfter(deadline:qos:flags:execute:)`.
+- Values: delay 0.1 s (0x3fb999999999999a). Tint black when focused, white when not.
+- Unsure: what the disabled child is (FUN_101022800 of scrollView).
+
+## 0x100eedb14 SyncedLyricsViewController.init(nibName:bundle:) (_$s7LyricsX06SyncedA14ViewControllerC7nibName6bundleACSSSg_So8NSBundleCSgtcfc)
+- Does: default init. Sets the view state flags and specs, creates the child views and the tap-feedback generator, sets the lazy manager, displayLink, timing, translation, and animator fields to empty, then calls super.
+- Fields: w isPlayingSpatial=false, isFullScreen=false, bottomTapAreaHeight, containerHeight (both from `Int.seconds`, the value passed is 0 so the number is not visible here), ignoreTaps=false, _specs (copied from FUN_100eca838, 0x370 bytes), delegate (weak nil), lyrics=nil, timingProvider=nil, bottomViewMetadata=nil, shareHandler=nil, containerView (new UIView), scrollView (new ScrollView), menuRecognizer=nil, currentTranslation/currentTransliteration=nil, ___lazy_storage___manager=nil, displayLink=nil, tapFeedbackGenerator (new UISelectionFeedbackGenerator), automaticallyCreatedDisclaimerLabel=nil, timestampLabel=nil, currentAnimators=(nil, empty array), lineUpdateAnimationData=nil, previousBounds=zero, isBackgrounded=false, lastSeenLayoutMargins=UIEdgeInsetsZero, isSettingLyrics=false.
+- Calls out: `UISelectionFeedbackGenerator init`, `initWithNibName:bundle:` (super), `Int.seconds` (MusicUtilities), FUN_100eca838 (default specs), `_memcpy`.
+- Values: specs struct 0x370 bytes.
+- Unsure: value of `Int.seconds` call (argument 0 hides the number).
+
+## 0x100eedec8 SyncedLyricsViewController.init(coder:) (_$s7LyricsX06SyncedA14ViewControllerC5coderACSgSo7NSCoderC_tcfc)
+- Does: same field setup as the nib init, then super `initWithCoder:`. Differs only in the super call and no bundle.
+- Fields: same as above.
+
+## 0x10000fdc8 release helper (FUN_10000fdc8)
+- Does: releases a Swift bridge object if non-nil. Helper for `.cxx_destruct` (trivial).
+
+## 0x100ef031c SyncedLyricsViewController.gestureRecognizer(_:shouldRecognizeSimultaneouslyWith:) (_$s7LyricsX06SyncedA14ViewControllerC17gestureRecognizer_33shouldRecognizeSimultaneouslyWithSbSo09UIGestureF0C_AGtF)
+- Does: for idiom == 2 it returns false for the menu recognizer paired with the other gesture, and false for the scroll view's child; otherwise true.
+- Fields: r menuRecognizer, scrollView.
+- Calls out: `NSObject ==` (`eeoi`), `UIGestureRecognizer` type metadata, `FUN_101022800`.
+
+## 0x100ef3798 SyncedLyricsViewController.gestureRecognizer(_:shouldReceiveTouch:) (FUN_100ef3798, named by caller)
+- Does: for idiom == 2 accepts all touches. Otherwise, when full-screen and the manager flag (+0x3c8) is clear and the bottom tap area is > 0, it accepts touches in the bottom strip (y > height - bottomTapAreaHeight). Otherwise false.
+- Fields: r isFullScreen, bottomTapAreaHeight, manager flag.
+- Calls out: `locationInView:`, `frame`, CGRectGetHeight.
+
+## 0x100ef051c SyncedLyricsViewController.gestureRecognizerShouldBegin(_:) (_$s7LyricsX06SyncedA14ViewControllerC28gestureRecognizerShouldBeginySbSo09UIGestureF0CF)
+- Does: for idiom == 2 and the menu recognizer: returns the manager's flag (+0x3c8 == 1). Otherwise true.
+- Fields: r menuRecognizer; manager flag.
+
+## 0x100eeca10 SyncedLyricsViewController::repositionTimestamp (FUN_100eeca10, called by scrollViewDidScroll and others)
+- Does: positions the timestamp label next to the current line. It reads the timestamp label's `line` value, picks the line view at the manager's current index (manager +0x3d0 array via FUN_100068cb4), reads that line's layer alignment (`SyncedLyricsLineLayer.alignment`; value 2 = right-aligned, which uses the max X), and moves the scroll view with FUN_10101a0c0 and the label with `setFrame:`.
+- Fields: r timestampLabel.line, manager +0x3d0, scrollView; r lineView.lineLayer.alignment.
+- Calls out: `untransformedFrame`, `CGRectGetMaxX`, `setFrame:`, `view`, FUN_10102e7a0 (sizing call with +inf sizes, inferred).
+- Values: alignment 2 (right) uses max X. The frame height argument is +inf (likely a sizing placeholder, inferred).
+
+## 0x100ef3900 SyncedLyricsViewController.scrollViewWillBeginDragging(_:) (FUN_100ef3900)
+- Does: on the start of a user drag, if the layout specs flag (`_specs`+0x0 byte) is clear, it sets the manager's flag (+0x3c8) to 1 on idiom == 2 and notifies the delegate (slot 0x10). It then calls the manager, animates the timestamp label (highlight of the line at manager index), and runs an animation block.
+- Fields: r _specs, manager, delegate, timestampLabel.line, manager +0x3d0; w manager +0x3c8.
+- Calls out: FUN_100ed6cb0 (manager), FUN_100e9e5a0(lineLayer, 0, 1), `UIView animateWithDuration:animations:`, `_swift_unknownObjectWeakLoadStrong`.
+- Values: animation duration 0.2 s (0x3fc999999999999a). Block FUN_100ef5094.
+
+## 0x100ef3c20 SyncedLyricsViewController.scrollViewDidEndDragging(_:willDecelerate:) (FUN_100ef3c20)
+- Does: if the manager's `allowAnimateToNextLineAfterScrollTimer` is nil, it creates a 3.0 s one-shot NSTimer (scheduled with a block that captures a weak self). This timer re-enables auto-advance after the user stops scrolling.
+- Fields: r/w SyncedLyricsVisualExperienceManager.allowAnimateToNextLineAfterScrollTimer; r manager.
+- Calls out: `NSTimer scheduledTimerWithTimeInterval:repeats:block:` (FUN_101025440), `Block_copy`, `swift_weakInit`.
+- Values: interval 3.0 s (0x4008000000000000); repeats false (0).
+
+## 0x100ef3d58 SyncedLyricsViewController.scrollViewWillEndDragging(_:withVelocity:targetContentOffset:) (FUN_100ef3d58)
+- Does: snaps the scroll target to the nearest lyric line. It first updates the manager's auto-scroll flag from the drag velocity (scrolling up clears it, scrolling down sets it), using delegate slots 0x10 and 0x18 and 0x20. It then loops over the manager's lines and picks the one whose midpoint is closest to the centre of the visible region, skipping songwriter credit lines (`SongwritersLine` cast). If found, it replaces the timestamp label with a new `SyncedLyricsTimestampLabel` (old one removed), fades it in (`setAlpha:` 0 then animate to 1), and writes the target content offset y = the computed position with x = 0.
+- Fields: r _specs (+0x2f3 flag, +0x38, +0x20, +0x28, +0x30 scroll geometry), scrollView frame, manager +0x3d0 (lines), manager +0x3c8, timestampLabel, delegate; w timestampLabel, targetContentOffset.
+- Calls out: FUN_1001d101c (copies line value into label.line), FUN_100e9e5a0 (line state, two calls: old line 0 and new line 1), FUN_100ee2b3c, FUN_100ee3b9c, FUN_100eeca10 (repositionTimestamp), FUN_100ee82bc, `CGRectIntersectsRect`, `CGRectGetMidY`, `UIView addSubview:`, `removeFromSuperview`, `animateWithDuration:animations:`, `_swift_dynamicCast` (SongwritersLine).
+- Values: fade duration 0.2 s (0x3fc999999999999a). Delegate-dependent branches: velocity < 0 or > 0.
+- Unsure: whether the chosen line is the first visible or the closest one (the code keeps the closest by |midY - centre|); exact meaning of the _specs +0x2f3 flag.
+
+## 0x100f841e8 field setter with didSet (FUN_100f841e8)
+- Does: writes a byte field at `self + *param_2` (after beginAccess), then calls the callback with the old value. Used by MusicJSCore lyricsMode and mode setters (JSNowPlayingViewModel).
+- Calls out: `_swift_beginAccess`.
+
+## 0x100290db8 MusicNowPlayingLyricsViewController translation-button refresh (FUN_100290db8, level 2)
+- Does: refreshes the translation / transliteration button (`translationButton`, a `MusicNowPlayingLyricsTranslationButton`). In one state (`state` enum case with tag 2, payload 0) it clears the button's `availableOptions` set, disables the button, tints it, and returns. Otherwise, with no lyrics, it hides the button. With lyrics, it compares the lyric line's translation and transliteration values against the current `currentTranslation` / `currentTransliteration` values and builds a Swift `Set` of available options (translation and transliteration, each hashed by a Bool flag). It stores that set in `availableOptions`, un-hides and enables the button, and calls the synced-lyrics view controller's update methods (vtable 0x298 and 0x2b0) when the values differ.
+- Fields: r state (payload + tag byte), lyrics, translationButton, syncedLyricsViewController, didAppearOnce (r), MusicNowPlayingLyricsTranslationButton.availableOptions (r/w); r/w LyricsX.Translation and LyricsX.Transliteration compared with the value-witness equality (`__derived_struct_equals`).
+- Calls out: `Hasher` (seed, combine UInt8, finalize) and `Set` insert, `setTintColor:` (with FUN_10102ed00 colour), `setEnabled:`, `setHidden:`, `setNeedsLayout`, FUN_100739f00 (button menu rebuild, unsure), FUN_10101a080 and FUN_10101b280 (layout helpers, unsure), `OptionsManager.shared` (FUN_100ec1130 accessor) and its vtable 0xe8 with argument 5 (only when `didAppearOnce`; unsure).
+- Values: the set uses Bool keys: translation hashes with combine(0), transliteration with combine(1) (inferred mapping of 0 and 1 to the two options). Option byte 0x80 is the "true" marker in the set storage.
+- Unsure: the exact meaning of the `state` case test and of OptionsManager key 5.
+
+## 0x10029577c MusicNowPlayingLyricsViewController translation-menu builder (FUN_10029577c, level 2)
+- Does: builds the translation/transliteration UIMenu. It reads the lyric's translation and transliteration values, and for the chosen option (`param_1`, an enum byte, the value 8 selects the "current" path) it checks availability with FUN_100629748. If the option is not available it builds a `UIAction` with a title string (27-character string, contents not visible here), a closure capturing the view controller weakly, and adds it to the translation button with `addAction:forControlEvents:` using control event mask 0x40 (UIControlEventTouchUpInside, inferred). It also builds a menu via FUN_10062d584 and FUN_100114818.
+- Fields: r lyrics, translationButton, translation/transliteration values; r/w the state enum byte captured in the closure.
+- Calls out: `UIAction init(title:subtitle:image:...)`, `addAction:forControlEvents:`, `_swift_once` for a shared global (DAT_10143d770, FUN_10062cee0), `_swift_task_create` not here. Calls FUN_10029fc8c / FUN_10029fc98 / FUN_10029fca0 / FUN_10029fcf0 / FUN_10029fcfc as closures.
+- Values: control event mask 0x40. Enum payload values 3, 4, 6 are passed to FUN_100629748 for the three option cases (inferred mapping).
+- Unsure: which strings the 27-character title and menu carry.
+
+## 0x1002971f8 MusicNowPlayingLyricsViewController vocal-attenuation slider refresh (FUN_1002971f8, level 2)
+- Does: configures the `vocalAttenuationToggleSlider` (a `MusicCoreUI.VerticalToggleSlider`) from the now-playing tracklist. Its hidden state is set from the playing item's `hasStoreLyrics`. When there is no item, the slider gets default values (`isContinuous` false, tap-to-toggle off, long-press mode 2, visually disabled off) and then `FUN_100294cc4()` runs. Otherwise it reads `isContinuous` and `isTapToToggleEnabled` from the item, sets long-press mode (2 when the flag is false, otherwise 0), sets the slider's value range (checked in order, low < high), and then creates a Swift `Task` (`_swift_task_create`, main actor) that does the asynchronous update.
+- Fields: r vocalAttenuationToggleSlider, nowPlaying; w slider.isContinuous, isTapToToggleEnabled, longPressMode, isVisuallyDisabled, valueRange.
+- Calls out: `hasStoreLyrics` (MPCPlayerResponseItem), `tracklist`, `playingItem`, FUN_101030220 (the item lookup, unsure), `setHidden:`, FUN_10101fac0 / FUN_10101fba0 / FUN_101021660 / FUN_1010218a0 (slider item getters, unsure), `_swift_task_create`.
+- Values: long-press mode 2 when no item, and otherwise 2 or 0 depending on the item check (inferred enum). Hidden = !hasStoreLyrics (inferred: the slider is visible when the item has store lyrics).
+- Unsure: which MusicCoreUI helpers the FUN_1010xxxx addresses map to.
+
+## 0x10029fec8, 0x10029ff20, 0x10029ff84 value-witness helpers (FUN_10029fec8, FUN_10029ff20, FUN_10029ff84)
+- Does: generic copy, init and destroy helpers for the `Translation` and `Transliteration` value types (they call the metadata's value witness table entries; trivial).
+
+## 0x100ebb254 LyricsX.Transliteration metadata accessor (_$s7LyricsX0A0C15TransliterationVMa)
+- Does: returns the metadata for `LyricsX.Transliteration` (one line).
+
+## 0x100c09364 MPCPlayerResponseTracklist.currentPlayEvent getter (MusicCore, level 2)
+- Does: returns an `MPModelPlayEvent` for the tracklist's current index path. It takes the index path (FUN_101023240), finds the section at that index (`sectionAtIndex:` with `metadataObject`), then builds the play event with `initWithModelObject:identifiers:` style call (FUN_10101e4a0) and a block. Returns nil when no section or metadata exists.
+- Calls out: `IndexPath` bridging, `sectionAtIndex:`, `metadataObject`, `identifiers`, `_swift_isEscapingClosureAtFileLocation`.
+
+## 0x100ec1130 LyricsX.OptionsManager.shared accessor (_$s7LyricsX0A14OptionsManagerC6sharedACvau, level 2)
+- Does: `swift_once` accessor for `OptionsManager.shared`. Trivial.
+
+## 0x10028a69c MusicNowPlayingLyricsViewController lyrics-load / song-change task (FUN_10028a69c, level 2)
+- Does: runs when the song changes (param_1 = a flag). It reads `nowPlaying.song`. If the song exists and converts to a MusicKit `Song`, it checks `MusicKit.Library.ShowLyricsAction` supported status for it. If supported, it cancels the previous `currentLyricsTask` (Task.cancel), clears `lyrics`, and starts a new `_swift_task_create` task that loads the lyrics. The task sets `currentLyricsTask`. If the song does not support lyrics, it clears `lyrics`, resets the state enum (`state`), resets the translation and transliteration to nil, sets the synced view's line data to empty (vtable 0x3d0), sets the attributed text of the lyrics label to nil, and stops the `activityIndicator` (FUN_10102dee0).
+- Fields: r song, currentLyricsTask (task + executor), lyrics, state (payload + flag), syncedLyricsViewController, activityIndicator; w lyrics=nil, state=empty, currentLyricsTask.
+- Calls out: MusicKit `Library.shared`, `ShowLyricsAction`, `supportedStatus(for:action:)`, `isSupported` (SupportedStatus), `Task.cancel`, `_swift_task_create`, `setAttributedText:`, `FUN_10029c16c` (reset helper), `FUN_100283680` / `FUN_1002892fc` / `FUN_100284034` / `FUN_100284044` (state helpers, unsure).
+- Values: none concrete (no durations).
+- Unsure: which branch runs the synced view update versus the plain text fallback.
+
+## 0x100289448 LyricsX.Specs selection (FUN_100289448, level 2)
+- Does: picks the layout specs for the lyric view. It uses the trait collection's `userInterfaceIdiom` and `MPCPlayerResponseTracklist.playingItemSupportsTimeSyncedLyrics`, then chooses between `LyricsX.Specs` static accessors `.alternative`, `.iPad`, `.static`, `.default` (FUN_1002a0880 and memcpy of the 0x370-byte struct).
+- Calls out: `_$s7LyricsX0A5SpecsV11alternativeACvau`, `_$s7LyricsX0A5SpecsV4iPadACvau`, `_$s7LyricsX0A5SpecsV6staticACvau`, `_$s7LyricsX0A5SpecsV7defaultACvau`, `UITraitCollection` subscript, `tracklist`, `userInterfaceIdiom`.
+- Unsure: the exact selection rules (the rest of the function is read in the next chunk).
+
+## 0x10029bde8 MusicNowPlayingLyricsViewController tap-to-radar visibility (FUN_10029bde8, level 2)
+- Does: updates the `tapToRadarButton` hidden state. It is hidden unless the defaults flag (FUN_1002997f0) is on, `nowPlaying` exists, and the playing item (tracklist.playingItem) exists with store lyrics. Then the button is hidden when the item does not support lyrics.
+- Fields: r tapToRadarButton, nowPlaying.
+- Calls out: `standardUserDefaults`, `tracklist`, `playingItem`, `MPCPlayerResponseItem hasStoreLyrics` / `supportsLyrics`, `setHidden:`.
+- Values: none.
+
