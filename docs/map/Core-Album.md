@@ -1,16 +1,17 @@
 # Core-Album
 
-Folder `Backroom/Core/Album`: 3 files, 5 types, 18 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Album`: 4 files, 6 types, 42 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Shared (1).
 
-Its types are used from: Views-Album (5), Views-Artist (1).
+Its types are used from: Views-Album (6), Views-Artist (1).
 
 ## Files
 
 - `Core/Album/AlbumDockPath.swift`: AlbumDockPath
 - `Core/Album/AlbumHeaderLayout.swift`: AlbumHeaderLayout
 - `Core/Album/AlbumShelf.swift`: AlbumShelf, AlbumShelfOrder, PagerArrows
+- `Core/Album/ArtToy.swift`: ArtToy
 
 ## Types
 
@@ -62,6 +63,37 @@ Uses: AlbumShelf, PagerArrows, PagerPages
 - `static func releases<Item>(_ items: [Item], id: (Item) -> String, versions: (Item) -> [Item]) -> [Item]` (Core/Album/AlbumShelf.swift:34)
 - `static func oneEach<Item>(_ items: [Item], keeping kept: Set<String>, id: (Item) -> String, name: (Item) -> String, isExplicit: (Item) -> Bool) -> [Item]` (Core/Album/AlbumShelf.swift:45)
 
+### ArtToy (struct)
+
+Declared: `Core/Album/ArtToy.swift:3`
+
+Used by 1 files: `Views/Album/HeaderArtToy.swift` 1
+
+- `var angle: Double` (Core/Album/ArtToy.swift:4)
+- `var spin: Double` (Core/Album/ArtToy.swift:5)
+- `var x: Double` (Core/Album/ArtToy.swift:6)
+- `var y: Double` (Core/Album/ArtToy.swift:7)
+- `var vx: Double` (Core/Album/ArtToy.swift:8)
+- `var vy: Double` (Core/Album/ArtToy.swift:9)
+- `private(set) var held` (Core/Album/ArtToy.swift:10)
+- `static let flingSpeed: Double` (Core/Album/ArtToy.swift:15)
+- `static let maxSpin: Double` (Core/Album/ArtToy.swift:16)
+- `static let lean: Double` (Core/Album/ArtToy.swift:17)
+- `static let friction: Double` (Core/Album/ArtToy.swift:18)
+- `static let catchSpeed: Double` (Core/Album/ArtToy.swift:19)
+- `static let nearMiddle: Double` (Core/Album/ArtToy.swift:20)
+- `static let homeStiffness: Double` (Core/Album/ArtToy.swift:21)
+- `static let homeDamping: Double` (Core/Album/ArtToy.swift:22)
+- `static let uprightStiffness: Double` (Core/Album/ArtToy.swift:23)
+- `static let uprightDamping: Double` (Core/Album/ArtToy.swift:24)
+- `static let tick: Double` (Core/Album/ArtToy.swift:25)
+- `static let longestFrame: Double` (Core/Album/ArtToy.swift:26)
+- `var resting: Bool` (Core/Album/ArtToy.swift:28)
+- `mutating func hold(at point: CGPoint, center: CGPoint)` (Core/Album/ArtToy.swift:32)
+- `mutating func move(to point: CGPoint, center: CGPoint, reduceMotion: Bool)` (Core/Album/ArtToy.swift:42)
+- `mutating func release(at point: CGPoint, velocity: CGSize, center: CGPoint, reduceMotion: Bool)` (Core/Album/ArtToy.swift:53)
+- `mutating func advance(_ seconds: Double)` (Core/Album/ArtToy.swift:78)
+
 ### PagerArrows (struct)
 
 Declared: `Core/Album/AlbumShelf.swift:20`
@@ -78,6 +110,11 @@ Uses: AlbumShelf, AlbumShelfOrder, PagerPages
 ## Same name in several places
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
+
+### advance (2 types)
+
+- ArtToy: `Core/Album/ArtToy.swift:78`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator+QueueEdits.swift:153`
 
 ### arrows (2 types)
 
@@ -142,6 +179,19 @@ Names declared here that other types declare too. Check whether one of them alre
 - LoadingRing: `Core/Shared/LoadingRing.swift:38`
 - TopBarSize: `Views/Shared/ToolbarChrome.swift:86`
 
+### held (4 types)
+
+- ArtToy: `Core/Album/ArtToy.swift:10`
+- ArtworkStore.CoverHolders: `Backend/Artwork/ArtworkStore.swift:477`
+- PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:93`
+- ReorderLock: `Views/Library/LibraryAlbumOrdering.swift:49`
+
+### hold (3 types)
+
+- ArtToy: `Core/Album/ArtToy.swift:32`
+- ArtworkStore: `Backend/Artwork/ArtworkStore.swift:107`
+- LibraryMirrors: `Backend/State/LibraryMirrors.swift:23`
+
 ### index (7 types)
 
 - AlbumShelf: `Core/Album/AlbumShelf.swift:5`
@@ -151,6 +201,22 @@ Names declared here that other types declare too. Check whether one of them alre
 - RecordingPick.Result: `Core/Search/CatalogIdentity.swift:279`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:7`
 - TourController: `Views/Onboarding/Tour.swift:103`
+
+### lean (2 types)
+
+- ArtToy: `Core/Album/ArtToy.swift:17`
+- TiltedCapsule: `Views/Album/AlbumActionRow.swift:400`
+
+### move (8 types)
+
+- AlbumOrder.Slots: `Core/Library/AlbumOrder.swift:232`
+- ArtToy: `Core/Album/ArtToy.swift:42`
+- ArtistSectionStore: `Views/Artist/ArtistShelves.swift:12`
+- BarWatch: `Core/Shared/BarMotion.swift:47`, `Core/Shared/BarMotion.swift:72`
+- ModuleRoles: `Backend/Modules/ModuleRoles.swift:58`
+- PlaylistBook: `Core/Library/PlaylistBook.swift:62`
+- PlaylistStore: `Backend/Library/PlaylistStore.swift:84`
+- SocialChartSong: `Views/Social/SocialSample.swift:166`
 
 ### none (4 types)
 
@@ -164,8 +230,45 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDockPath: `Core/Album/AlbumDockPath.swift:8`
 - LoadingRing: `Core/Shared/LoadingRing.swift:76`
 
+### release (8 types)
+
+- AlbumPageCloser: `Views/Album/AlbumPageLink.swift:6`
+- AlbumPageDismissAction: `Views/Album/AlbumPageLink.swift:37`
+- ArtToy: `Core/Album/ArtToy.swift:53`
+- ClipRelease: `Core/Shared/ClipRelease.swift:12`, `Core/Shared/ClipRelease.swift:29`
+- KeyboardPeek: `Views/Search/PullDownToOpen.swift:219`
+- MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:676`
+- PageSwipeState: `Views/Shared/SwipePager.swift:216`
+- ZoomCoverHost: `Views/Album/ZoomCoverHost.swift:50`
+
 ### releases (3 types)
 
 - AlbumShelfOrder: `Core/Album/AlbumShelf.swift:34`
 - ArtistAppleReleases: `Views/Library/LocalArtistCatalogView.swift:47`
 - OnlineAlbum: `Views/Album/OnlineAlbumView.swift:340`
+
+### spin (2 types)
+
+- ArtToy: `Core/Album/ArtToy.swift:5`
+- LoadingRing.Pose: `Core/Shared/LoadingRing.swift:5`
+
+### tick (5 types)
+
+- ArtToy: `Core/Album/ArtToy.swift:25`
+- MapCameraClock: `Views/History/HistoryMapView.swift:210`
+- PageSwipeHaptic: `Views/Shared/SwipePager.swift:335`
+- PopupTransitionProgress: `Views/NowPlaying/PopupTransition+Tick.swift:25`
+- SheetSpike: `Debug/LaunchHooks.swift:499`
+
+### x (3 types)
+
+- ArtToy: `Core/Album/ArtToy.swift:6`
+- LoadingRing.Point: `Core/Shared/LoadingRing.swift:11`
+- MapXY: `Core/History/MapBubble.swift:4`
+
+### y (4 types)
+
+- ArtToy: `Core/Album/ArtToy.swift:7`
+- LoadingRing.Point: `Core/Shared/LoadingRing.swift:12`
+- MapXY: `Core/History/MapBubble.swift:5`
+- ToastTop: `Core/Shared/ToastTop.swift:4`

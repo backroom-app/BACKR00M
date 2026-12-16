@@ -509,8 +509,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - FreezeLog.Saved: `Debug/FreezeLog.swift:22`
 - LibraryWriter: `Backend/State/LibraryState.swift:57`
 
-### hold (2 types)
+### hold (3 types)
 
+- ArtToy: `Core/Album/ArtToy.swift:32`
 - ArtworkStore: `Backend/Artwork/ArtworkStore.swift:107`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:23`
 

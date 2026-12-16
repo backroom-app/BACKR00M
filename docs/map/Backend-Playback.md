@@ -598,6 +598,11 @@ Extended in: `Backend/Playback/HTTPRange.swift:3`
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
+### advance (2 types)
+
+- ArtToy: `Core/Album/ArtToy.swift:78`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator+QueueEdits.swift:153`
+
 ### asset (2 types)
 
 - HandIcons: `Views/Shared/HandIcons.swift:5`, `Views/Shared/HandIcons.swift:11`

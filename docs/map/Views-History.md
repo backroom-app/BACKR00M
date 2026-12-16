@@ -880,8 +880,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryMapBar: `Views/History/HistoryMapPieces.swift:108`
 - PlayHistory: `Backend/History/PlayHistory.swift:79`
 
-### tick (4 types)
+### tick (5 types)
 
+- ArtToy: `Core/Album/ArtToy.swift:25`
 - MapCameraClock: `Views/History/HistoryMapView.swift:210`
 - PageSwipeHaptic: `Views/Shared/SwipePager.swift:335`
 - PopupTransitionProgress: `Views/NowPlaying/PopupTransition+Tick.swift:25`
