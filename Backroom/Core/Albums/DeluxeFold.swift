@@ -29,4 +29,8 @@ enum DeluxeFold {
         }
         return .oneAlbum(extras: extras)
     }
+
+    static func onlyExtras(standard: [String], deluxe: [String]) -> Bool {
+        false
+    }
 }
