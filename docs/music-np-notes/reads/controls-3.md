@@ -308,18 +308,70 @@ Naming: `unaff_x20` is treated as Swift self. Field names below are the Apple of
 ## 0x10041f850 (FUN_10041f850)
 - Does: Thin wrapper that calls FUN_1004204f0 with the UIView class metadata (`UIView`). Generic helper.
 
-## 0x1001a27a8 MusicNowPlayingControlsViewController layoutControls (FUN_1001a27a8) (partial notes; continued in the next block)
-- Does: The main layout pass for the Now Playing controls. It reads the layout type (`currentLayoutType`, byte; values 0, 1, 2 and 3+ are separate branches), the `mode` byte, the effective layout direction, the display scale and the view's bounds. It positions the time control, the volume slider, the shuffle/repeat/reaction buttons, the title stack and the transport row, using the `specs` struct (offsets read as `param_6[n]`, e.g. [0x1c], [0x2f], [0x12], [0x13], [0x28], [0x29], [0x20], [0xd], [0x1d], [0x10], [0x2b], [0x30], [0x21], [0x14], [0x2c], [0x2e], [0x11], [0x5]).
-- Fields: r `MusicNowPlayingControlsViewController::currentLayoutType`, `::mode`, `::timeControl`, `::volumeSlider`, `::reactionButton`, `::___lazy_storage___titlesStackView`, `::___lazy_storage___favoriteSystemButton`, `::___lazy_storage___contextSystemButton`.
-- Calls out: `effectiveUserInterfaceLayoutDirection`, `traitCollection`, `displayScale`, `bounds`, `frame`, `sizeThatFits:`, `setFrame:`, `convertRect:toCoordinateSpace:`, `isHidden`, `ascender`, `CGRect.MediaCoreUI` helpers (`centering(alongAxes:in:)`, `centering(alongAxes:bounds:scale:)`, `applyingLayoutDirection(in:bounds:)`), `UIEdgeInsets.MediaCoreUI.edges(_:inset:)`, `CGSize.MusicUtilities.uniform(_:)`, `UIView.MusicUtilities.untransformedFrame`, `SliderView.Specs.barHeight`, `FeatureFlags.isEnabled`, `UIFont` weights Semibold and Regular (`UIFontWeightSemibold`, `UIFontWeightRegular`) via FUN_10102e6a0 for the title stack's attributes, FUN_1001af068 / FUN_1001af864 (transport views), FUN_10102e7a0 (time/volume control sizing), FUN_1009a25ec (array element access), FUN_10030514c, FUN_10003eb48, FUN_101014f40.
-- Values seen so far:
-  - Constant 600.0 is a height threshold (`600 < height`). Constant 2.0 is a width/height ratio threshold (`width / height < 2.0`). Constant 800.0 appears in a later check.
-  - Fallback width/inset 34.0 (0x4041000000000000) when `local_328*3 + 2*x` exceeds a bound.
-  - Divisor 4.75 in the layout-type-1 vertical position: `(space - (...)) / 4.75`.
-  - Multipliers 0.5 (centering) and literals 30.0 and 40.0 in the vertical sum.
-  - `uniform(...)` sizes come from `specs` [0x1d] doubled and added to a width.
-  - `SliderView.Specs.barHeight` is read as a static value (not expanded here).
-- Unsure: which offsets map to which controls (no names in specs). The decompile is long; the full branch analysis continues in the next block.
+## 0x1001a27a8 MusicNowPlayingControlsViewController layoutControls (FUN_1001a27a8)
+- Does: The main layout pass for the Now Playing controls. It computes frames for the time control, volume slider, shuffle/repeat/reaction buttons, title stack, route label, SharePlay control, artwork and the transport row. It branches on `currentLayoutType` (0, 1, 2, and 3+ are separate paths) and on `mode` (cases 1, 2, 3, 4 are tested). It reads the view's bounds, `safeAreaBarRegions` (left/top/bottom), the effective layout direction (`effectiveUserInterfaceLayoutDirection`, a 1 value flips the horizontal order) and the display scale. Results go into a 0x3a8-byte output frame struct (about 116 doubles, `param_1`), not into `specs`. It then applies frames to views (`setFrame:`) and to the artwork (`bounds`).
+- Fields: r `MusicNowPlayingControlsViewController::currentLayoutType` (byte), `::mode` (byte), `::shouldUseCollapsedModeInCompactExtended` (bool), `::areControlsHidden` (bool), `::singIndicatorView`, `::smartTransitionIndicatorView`, `::attributionView`, `::artworkView`, `::deferArtworkModeUpdates`, `::nowPlayingShouldShowMotionBackground`, `::timeControl`, `::volumeSlider`, `::reactionButton`, `::routeLabel`, `::routeSharePlayTogetherControl`, `::playingItemAudioTraitButton`, `::splaweArtworkView` (Ghidra spelling), `::___lazy_storage___titlesStackView`, `::___lazy_storage___favoriteSystemButton`, `::___lazy_storage___contextSystemButton`. r `NowPlayingContentView::isBeingDonated`, `::pauseArtworkUpdates`. r `PlayerTimeControl::slider`, `::elapsedTimeLabel`, `::liveLabel`. Writes frames to the output struct only.
+- Calls out: `effectiveUserInterfaceLayoutDirection`, `traitCollection`, `displayScale`, `bounds`, `frame`, `sizeThatFits:`, `setFrame:`, `convertRect:toCoordinateSpace:`, `isHidden`, `ascender`, `MediaCoreUI.CGRect` helpers (`centering(alongAxes:in:)`, `centering(alongAxes:bounds:scale:)`, `applyingLayoutDirection(in:bounds:)`), `MediaCoreUI.UIEdgeInsets.edges(_:inset:)`, `MusicUtilities.CGSize.uniform(_:)`, `MusicUtilities.UIView.untransformedFrame`, `MusicUtilities.UIView.untransformedConvert(_:from:)`, `SliderView.Specs.barHeight`, `FeatureFlags.isEnabled` (MusicUtilities.Feature key, read twice), `UIFont` with `UIFontWeightSemibold` / `UIFontWeightRegular` (FUN_10102e6a0), FUN_1001b33e8 (titles stack), FUN_1001af068 / FUN_1001af864 (transport buttons), FUN_10102e7a0 (time/volume sizing), FUN_1009a25ec (array access), FUN_10030893c, FUN_10030514c, FUN_1000288a0, FUN_100046b80, FUN_1001a26c8, FUN_10003eb48, FUN_101014f40, FUN_101020dc0, FUN_101025340, FUN_10101a160.
+- Values:
+  - Height threshold 600.0 (`600 < height`, used as a "large" flag, bVar1). Aspect threshold 2.0 (`width / height < 2.0`, bVar13). Later threshold 800.0 (`height <= 800.0`).
+  - Fallback 34.0 (0x4041000000000000) used as a size when the spacing sum exceeds the bound (`x*3 + 2*y > bound`).
+  - Vertical divisor 4.75 in the layout-type-1 path: `top + (available - (...)) / 4.75`.
+  - Centering uses 0.5 multipliers (`(size - a) * 0.5`).
+  - Literal offsets: 30.0, 40.0 (in a vertical sum), 52.0 (in the type 3+ path: `x - y + -52.0`), and 8.0 as a minimum gap in the safe-area calculation (`max(8, ...)` in the metrics function is the same idea).
+  - The layout-type-3 path uses `specs` [0x1a] and [0x1b] as max/min heights for a slider.
+  - Mode checks: `uVar23 < 5`, `(1 << mode) & 0x19`; mode 3 with `shouldUseCollapsedModeInCompactExtended` true takes the collapsed path.
+- Unsure: which `specs` offset maps to which control (the decompile has no names for them, only indexes [0x0]..[0x2e]). The output struct field meanings. The meaning of the 4.75 divisor. The exact mode enum case names.
+
+## 0x1001a84ec MusicNowPlayingControlsViewController motion-background update (FUN_1001a84ec)
+- Does: Computes whether the artwork should show the motion background from `mode` and `shouldUseCollapsedModeInCompactExtended`, then calls FUN_100198294 (allowsMotion setter) with that flag. If an artwork view exists it first calls FUN_1001b3a10 and FUN_1001bdf30.
+- Fields: r `MusicNowPlayingControlsViewController::artworkView`, `::mode`, `::shouldUseCollapsedModeInCompactExtended`.
+- Values: mode 3 → allows motion unless collapsed. Modes where `(mode & 0xfb) == 0` (0 or 2) → allows motion. Other modes → no motion.
+- Unsure: the mode case names.
+
+## 0x1001b4204 MusicNowPlayingControlsViewController deferred top-views update (FUN_1001b4204)
+- Does: If the content view is loaded and mode is 2 or the layout type is not 1, it either runs FUN_1001cacb8 (top-views update) with a static array (`__ss20__StaticArrayStorage`), or, if an animation is running (`animationData` non-nil), logs "Currently animating, defering top views move" and sets `needsTopViewsUpdate` = 1. In the mode 3 case it also calls FUN_1001722c0(1).
+- Fields: r weak `MusicNowPlayingControlsViewController::contentView`, `::mode`, `::currentLayoutType`, `::shouldUseCollapsedModeInCompactExtended`, `::animationData`; w `::needsTopViewsUpdate` (= 1).
+- Calls out: os_log ("Currently animating, defering top views move"), FUN_1001cacb8, FUN_1001722c0, FUN_1000f2288.
+- Values: none numeric.
+
+## 0x1006bdd14 NowPlayingViewController artwork-frame sync (FUN_1006bdd14)
+- Does: Syncs the artwork frame into the lyrics view controller. It converts the artwork view's frame to the controller's coordinate space, stores it in `artworkFrame` (4 doubles), and calls FUN_100289448 if the frame changed and the view is loaded. For mode 1 it also adjusts the synced-lyrics scroll offset by `height - (bottom)`, using `NowPlayingViewController::mode` (the struct at offset 0 of self).
+- Fields: r `NowPlayingViewController::mode` (struct), `MusicNowPlayingLyricsViewController::syncedLyricsViewController`, `::artworkFrame` (w), `MusicNowPlayingControlsViewController::artworkView` (r).
+- Calls out: `frame`, `convertRect:toCoordinateSpace:`, `isViewLoaded`, `CGRectEqualToRect`, `CGRectGetHeight`, FUN_1001cf898 / FUN_1001cf940 / FUN_1006b19a8 (state helpers), FUN_100289448.
+- Values: none numeric.
+
+## 0x1001d12e8 (FUN_1001d12e8)
+- Does: Returns `mode - 1` if `mode > 1` (mode is a byte at +0x20), else 0. Small enum-to-index helper.
+
+## 0x1001be738 MusicNowPlayingControlsViewController queue-mode badge update (FUN_1001be738)
+- Does: Updates the queue mode badge (`queueModeBadgeView`) and its mask layer based on the playing item and tracklist. It chooses an image: for `repeatType == 1` it uses SF symbol "repeat.1"; for shuffle `shuffleType == 0` with repeat type 2 it uses "repeat" (or "shuffle" when shuffle is on). It uses a configured symbol (point size 0x4024000000000000 = 10.0, weight 7 = bold, inferred). It sets content mode (1 or 4), hides the badge and clears the queue-button compositing (`layer`) when there is no badge image, and shows the badge when `queueButton` is unselected (or always when the trait is true). The mask layer is set to hide when the badge is hidden.
+- Fields: r `MusicNowPlayingControlsViewController::nowPlaying`, `::currentLayoutType`, `::queueModeBadgeView`, `::queueButton`, `::queueModeBadgeMaskLayer`. Read through `objc_stub::tracklist`, `playingItem`, `repeatType`, `shuffleType`, `isSelected`, `isHidden`.
+- Calls out: `UIImage.systemImageNamed:` and `systemImageNamed:withConfiguration:`, `setImage:`, `setContentMode:` (1 = aspect-fit inferred, 4 = other), `setHidden:`, `layer`, FUN_101029220 (set mask), FUN_10069c590, FUN_10101f8e0, FUN_101016780, FUN_101020580, FUN_10101d580.
+- Values: symbol configuration point size 10.0 (0x4024000000000000), weight 7 (inferred bold). Symbol names are "repeat.1" (0x312e746165706572 / 0xe800000000000000), "repeat" (0x746165706572), "shuffle" (0x656c6666756873), and "infinity" (inferred from 0x7974696e69666e69 "infinity"). Content mode 1 and 4 (raw values).
+- Unsure: which enum case each raw value is.
+
+## 0x1001aec18 accessibility image for audio badge (FUN_1001aec18)
+- Does: Returns a SF Symbol UIImage for the audio badge by switching on an audio-trait byte. Cases: 0 → "apple.haptics.and.music.note"; 1 → "music.note.slash" (string "d.music.note.slash", with a leading character mismatch in the decompile); 2 → "Hi-Res Lossless" image (unresolved symbol); 3 → "detail.label.dolby.atmos" image (localized, `DAT_10143bd90`); 4 → "detail.label.dolby.audio"; 5 and 6 → "detail.label.dolby.atmos" (localized); 7 → nil; default → "d.exclamationmark.triangle".
+- Calls out: `UIImage.systemImageNamed:` (`_systemImageNamed:`), `FUN_10101d460`, `swift_once` (DAT_10143bd90).
+- Values: none numeric.
+- Unsure: the exact string constants for cases 2, 3, 4 (only partially decoded); whether the 'd.' prefix is a decompile artifact.
+
+## 0x1001ad730 audio trait state (FUN_1001ad730)
+- Does: Returns the current audio-trait byte for the badge. It checks the trait collection's user-interface idiom, the tracklist's playing item and duration, and the haptics state (`hapticsState`, a value other than 3), and returns `hapticsState` or the stored `_playingItemAudioTrait`.
+- Fields: r `MusicNowPlayingControlsViewController::nowPlaying`, `::musicHapticsManager`, `::hapticsState`, `::_playingItemAudioTrait`.
+- Calls out: `currentTraitCollection`, `userInterfaceIdiom`, `tracklist`, `playingItem`, `duration`, FUN_101030220, FUN_10101f7c0, FUN_101021bc0.
+- Values: haptics state 3 is excluded.
+
+## 0x1001d1240 / 0x1001d1294 (FUN_1001d1240, FUN_1001d1294)
+- Does: Lazy witness-table getters for the `AttributeScopes.UIKitAttributes` FontAttribute and ForegroundColorAttribute attributed-string keys. Generic helpers.
+
+## 0x100cbcde8 / 0x100cbcc3c / 0x100cbcf94 AccessibilityIdentifier accessors (`nowPlayingAudioBadgeDolbyButton`, `nowPlayingAudioBadgeLosslessButton`, `nowPlayingAudioBadgeSpatialButton`)
+- Does: Lazy `swift_once` accessors that return the static accessibility identifier strings for the audio-badge buttons. The identifier text is not in this file.
+
+## 0x1001aedec audio badge accessibility label (FUN_1001aedec)
+- Does: Returns a localized accessibility label for the audio badge by switching on a byte. Cases 0, 1 and 2 use fixed strings: case 0 is a 19-char literal (0xd000000000000013 with 0x800000010107dc00); case 1 is "Music Pass" ("Music" 0x614820636973754d / "pass"-like 0xed00007363697470, decoded as "Music Pass" style text, partly inferred); case 2 is "Hi-Res..." (0x2073636974706148 / 0xee00646573756150 decoded as "Hapticas Music"-like text; unresolved). Cases 5 and up are handled in a continuation not yet read. Default returns.
+- Calls out: `Locale.current`, `LocalizationValue(stringLiteral:)`, `String.localized(table:bundle:locale:comment:)`.
+- Unsure: the decoded strings are partial. Only the case split is confident.
 
 ## Summary
 (To be completed after reading the remaining chunks.)
