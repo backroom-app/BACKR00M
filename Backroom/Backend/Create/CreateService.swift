@@ -39,6 +39,7 @@ final class CreateService: ObservableObject {
         var status: Int?
         var serverText: String?
         var code: String?
+        var reasons: [String] = []
         var errorDescription: String? { message }
 
         static let signInFirst = APIError(message: "Sign in first.")
@@ -49,10 +50,13 @@ final class CreateService: ObservableObject {
             struct Body: Decodable {
                 let error: String?
                 let error_code: String?
+                let weak_password: Weak?
+                struct Weak: Decodable { let reasons: [String]? }
             }
             let parsed = try? JSONDecoder().decode(Body.self, from: body)
             var failure = httpFailure(status: status, serverText: parsed?.error)
             failure.code = parsed?.error_code
+            failure.reasons = parsed?.weak_password?.reasons ?? []
             return failure
         }
 
@@ -69,26 +73,18 @@ final class CreateService: ObservableObject {
         }
     }
 
-    enum AuthAction { case signIn, signUp, reset }
-
-    static func friendlyMessage(for error: Error, action: AuthAction) -> Notice? {
+    static func problem(for error: Error, mode: AccountMode) -> AuthProblem? {
         if error.isCancellation { return nil }
-        if let api = error as? APIError, api.status == nil { return Notice.error(api) }
-        let status = (error as? APIError)?.status
-        switch (error as? APIError)?.code {
-        case "invalid_credentials": return "Wrong email or password."
-        case "otp_expired": return "That code has expired or is wrong. Send a new one."
-        case "weak_password": return "That password is too short. Use at least 6 characters."
-        default: break
-        }
-        if status == 429 { return "Too many attempts. Try again in a few minutes." }
-        if action == .signIn, status == 400 { return "Wrong email or password." }
-        switch action {
-        case .signIn: return "Couldn't sign in. Try again."
-        case .signUp: return "Couldn't create the account. Try again."
-        case .reset: return "Couldn't send the email. Try again."
-        }
+        let api = error as? APIError
+        let offline = (error as? URLError).map { Self.offlineCodes.contains($0.code) } ?? false
+        return AuthProblem.of(status: api?.status, code: api?.code, reasons: api?.reasons ?? [],
+                              offline: offline, mode: mode)
     }
+
+    private static let offlineCodes: Set<URLError.Code> = [
+        .notConnectedToInternet, .networkConnectionLost, .timedOut, .cannotConnectToHost,
+        .cannotFindHost, .dataNotAllowed, .internationalRoamingOff,
+    ]
 
     @Published private(set) var session: Session? {
         didSet {
@@ -205,6 +201,7 @@ final class CreateService: ObservableObject {
             return nil
         }
         guard markLinkUsed(refresh) else { return nil }
+        let recovery = v("type") == "recovery"
         let changes = sessionChanges
         return Task {
             let email = try? await self.serverEmail(accessToken: access)
@@ -216,6 +213,7 @@ final class CreateService: ObservableObject {
             self.session = Session(accessToken: access, refreshToken: refresh,
                                    expiresAt: SocialFriends.expiry(fromAccessToken: access) ?? Date(),
                                    email: email)
+            if recovery { self.needsNewPassword = true }
         }
     }
 
@@ -273,18 +271,39 @@ final class CreateService: ObservableObject {
         #endif
     }
 
-    func signUp(email: String, password: String) async throws {
-        let data = try await call("auth/v1/signup", body: ["email": email, "password": password], auth: false)
+    @discardableResult
+    func signUp(email: String, password: String) async throws -> SignUpReply {
+        let data = try await call("auth/v1/signup?redirect_to=\(Self.callback)",
+                                  body: ["email": email, "password": password], auth: false)
         struct Reply: Decodable { let access_token: String? }
-        guard try JSONDecoder().decode(Reply.self, from: data).access_token != nil else {
-            throw APIError(message: "Check your email to confirm the account, then sign in.")
-        }
-        try store(tokenResponse: data, email: email)
+        let reply = SignUpReply.outcome(hasSession: try JSONDecoder().decode(Reply.self, from: data).access_token != nil)
         remember(email: email, password: password)
+        switch reply {
+        case .signedIn: try store(tokenResponse: data, email: email)
+        case .confirmEmail: noteLinkRequested(for: email)
+        }
+        return reply
     }
 
+    @Published var needsNewPassword = false
+
     func sendPasswordReset(to email: String) async throws {
-        _ = try await call("auth/v1/recover", body: ["email": email], auth: false)
+        _ = try await call("auth/v1/recover?redirect_to=\(Self.callback)", body: ["email": email], auth: false)
+        noteLinkRequested(for: email)
+    }
+
+    func verifyReset(email: String, code: String) async throws {
+        let token = code.trimmingCharacters(in: .whitespacesAndNewlines)
+        let data = try await call("auth/v1/verify", body: ["type": "recovery", "email": email, "token": token], auth: false)
+        try store(tokenResponse: data, email: email)
+        remember(email: email)
+        needsNewPassword = true
+    }
+
+    func setPassword(_ password: String) async throws {
+        _ = try await call("auth/v1/user", method: "PUT", body: ["password": password])
+        if let email = session?.email { remember(email: email, password: password) }
+        needsNewPassword = false
     }
 
     func signOut(purge: Bool = true, everywhere: Bool = false) {
@@ -294,6 +313,7 @@ final class CreateService: ObservableObject {
             if let token = PushDevices.token { Task { await self.removePushDevice(token, accessToken: ended.accessToken) } }
         }
         session = nil
+        needsNewPassword = false
         if isMainAccount { Lantern.forget() }
         Task { await self.endServerSessions() }
         if purge { purgeLocalCreateData() }
