@@ -17,8 +17,12 @@ public struct Artist: Codable, Sendable, Hashable, Identifiable {
     public let updated: Int
     /// Whether the sheet is starred ("best").
     public let isBest: Bool
+    /// The tracker module that lists this artist and reads its tracker; nil for the catalog CSV.
+    public let source: String?
+    /// A picture the listing module gave for this artist.
+    public let imageURL: String?
 
-    public var id: String { "\(name)|\(sheetId)" }
+    public var id: String { source.map { "\(name)|\(sheetId)|\($0)" } ?? "\(name)|\(sheetId)" }
     public var isLinkWorking: Bool { linksWork == 1 }
     public var isUpdated: Bool { updated == 1 }
 
@@ -32,7 +36,9 @@ public struct Artist: Codable, Sendable, Hashable, Identifiable {
         credit: String? = nil,
         linksWork: Int = 0,
         updated: Int = 0,
-        isBest: Bool = false
+        isBest: Bool = false,
+        source: String? = nil,
+        imageURL: String? = nil
     ) {
         self.name = name
         self.baseName = baseName ?? name
@@ -41,6 +47,8 @@ public struct Artist: Codable, Sendable, Hashable, Identifiable {
         self.linksWork = linksWork
         self.updated = updated
         self.isBest = isBest
+        self.source = source
+        self.imageURL = imageURL
     }
 
     /// `"Kanye West"` → `"kanyewest"`, `"A$AP Rocky"` → `"aaprocky"`.

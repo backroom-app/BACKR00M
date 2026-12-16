@@ -59,6 +59,12 @@ struct ModulesScreen: View {
             }
 
             Section {
+                PageLink("Make a Tracker Module") { TrackerModuleBuilderView() }
+            } footer: {
+                Text("For tracker sites: fill in where the site keeps its artists and trackers, or ask an AI agent to, and Backroom writes the module.")
+            }
+
+            Section {
                 ForEach(Array(installedInOrder.enumerated()), id: \.element.moduleID) { index, module in
                     moduleRow(module, rank: index + 1)
                 }
@@ -277,7 +283,9 @@ private struct ModuleSettingsView: View {
                     LabeledContent("Author", value: author)
                 }
                 LabeledContent("Talks To", value: ModuleHosts.talksTo(module.hosts))
-                if webPage(for: module.sourceURL) == nil {
+                if TrackerRecipe.isBuilt(module.sourceURL) {
+                    LabeledContent("Source", value: "Made on this iPhone")
+                } else if webPage(for: module.sourceURL) == nil {
                     LabeledContent("Source", value: "Built in")
                 }
             } header: {
@@ -289,6 +297,12 @@ private struct ModuleSettingsView: View {
                         Text(.init("[View source on \(web.host ?? "the web")](\(web.absoluteString))"))
                             .tint(ModSettings.accent)
                     }
+                }
+            }
+
+            if TrackerRecipe.isBuilt(module.sourceURL), let recipe = TrackerRecipes.recipe(for: module.moduleID) {
+                Section {
+                    PageLink("Edit Recipe") { TrackerModuleBuilderView(recipe: recipe) }
                 }
             }
 
@@ -324,7 +338,7 @@ private struct ModuleSettingsView: View {
     /// map to their normal file page; other http(s) URLs open as-is; bundled
     /// modules (bundled://) have none.
     private func webPage(for url: URL) -> URL? {
-        guard let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https" else { return nil }
+        guard let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https", !TrackerRecipe.isBuilt(url) else { return nil }
         if url.host == "raw.githubusercontent.com" {
             let parts = url.path.split(separator: "/").map(String.init) // user, repo, branch, path…
             if parts.count >= 4 {

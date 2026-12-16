@@ -9,7 +9,8 @@ public enum AssetFormat: String, Sendable, CaseIterable {
 }
 
 /// Async client for tracker services. It has no built-in addresses: the app configures
-/// `shared` from a tracker module (catalog CSV, tracker API base, asset base). Unconfigured,
+/// `shared` from its tracker modules: a catalog module's addresses (catalog CSV, tracker API
+/// base, asset base) and every module that reads trackers itself (`sources`). Unconfigured,
 /// every fetch throws `.unavailable` and images are nil.
 ///
 /// Responses are cached with ETag revalidation (memory + disk). Tracker payloads
@@ -20,6 +21,8 @@ public actor TrackerAPI {
         public var trackerBaseURL: URL?
         public var artistsCSVURL: URL?
         public var assetsBaseURL: URL?
+        /// Modules that read trackers themselves, in the user's module order.
+        public var sources: [TrackerSource]
         public var userAgent: String
 
         /// Seconds the artist catalog is served from cache **without any network request**.
@@ -32,6 +35,7 @@ public actor TrackerAPI {
             trackerBaseURL: URL? = nil,
             artistsCSVURL: URL? = nil,
             assetsBaseURL: URL? = nil,
+            sources: [TrackerSource] = [],
             userAgent: String = "TrackerKit/1.0 (iOS)",
             catalogFreshness: TimeInterval = 30 * 60,
             trackerFreshness: TimeInterval = 30 * 60
@@ -39,6 +43,7 @@ public actor TrackerAPI {
             self.trackerBaseURL = trackerBaseURL
             self.artistsCSVURL = artistsCSVURL
             self.assetsBaseURL = assetsBaseURL
+            self.sources = sources
             self.userAgent = userAgent
             self.catalogFreshness = catalogFreshness
             self.trackerFreshness = trackerFreshness
@@ -50,6 +55,7 @@ public actor TrackerAPI {
 
     public nonisolated let configuration: Configuration
     private let cache: HTTPCache
+    private var read: [String: (data: Data, at: Date)] = [:]
 
     public init(configuration: Configuration = Configuration(), session: URLSession = .shared) {
         self.configuration = configuration
@@ -67,6 +73,32 @@ public actor TrackerAPI {
     /// The list is small (a few hundred KB) and ETag-revalidated, so it's cheap
     /// to call on launch and then search locally.
     public func fetchArtists(allowCache: Bool = true) async throws -> [Artist] {
+        let listing = configuration.sources.filter { $0.artists != nil }
+        guard configuration.artistsCSVURL != nil || !listing.isEmpty else { throw TrackerError.unavailable }
+        var artists: [Artist] = []
+        var failure: Error?
+        if configuration.artistsCSVURL != nil {
+            do { artists = try await catalogArtists(allowCache: allowCache) } catch { failure = error }
+        }
+        for source in listing {
+            do {
+                let listed = try await source.artists?() ?? []
+                artists += listed.map { Self.tagged($0, source: source.id) }
+            } catch {
+                failure = failure ?? error
+            }
+        }
+        if artists.isEmpty, let failure { throw failure }
+        return artists
+    }
+
+    static func tagged(_ artist: Artist, source: String) -> Artist {
+        Artist(name: artist.name, baseName: artist.baseName, sheetId: artist.sheetId, credit: artist.credit,
+               linksWork: artist.linksWork, updated: artist.updated, isBest: artist.isBest,
+               source: source, imageURL: artist.imageURL)
+    }
+
+    private func catalogArtists(allowCache: Bool) async throws -> [Artist] {
         guard let url = configuration.artistsCSVURL else { throw TrackerError.unavailable }
         let data = try await cache.data(
             for: url,
@@ -117,12 +149,53 @@ public actor TrackerAPI {
 
     /// Convenience: resolve the full tracker for an `Artist` loaded from the catalog.
     public func fetchTracker(for artist: Artist, allowCache: Bool = true) async throws -> V3Response {
-        try await fetchTracker(sheetId: artist.sheetId, allowCache: allowCache)
+        if let id = artist.source {
+            guard let source = configuration.sources.first(where: { $0.id == id }) else { throw TrackerError.unavailable }
+            return try await read(artist.sheetId, from: source, allowCache: allowCache)
+        }
+        if configuration.trackerBaseURL != nil {
+            return try await fetchTracker(sheetId: artist.sheetId, allowCache: allowCache)
+        }
+        return try await fetchTracker(link: artist.sheetId, allowCache: allowCache).response
+    }
+
+    /// Reads a tracker link (a spreadsheet link or anything a module reads) with the first
+    /// module that can read it, in the user's module order.
+    public func fetchTracker(link: String, allowCache: Bool = true) async throws -> (response: V3Response, source: String) {
+        guard !configuration.sources.isEmpty else { throw TrackerError.unavailable }
+        var failure: Error = TrackerError.unavailable
+        for source in configuration.sources {
+            do {
+                return (try await read(link, from: source, allowCache: allowCache), source.id)
+            } catch {
+                failure = error
+            }
+        }
+        throw failure
+    }
+
+    private func read(_ id: String, from source: TrackerSource, allowCache: Bool) async throws -> V3Response {
+        let key = source.id + "|" + id
+        let data: Data
+        if allowCache, let kept = read[key], Date().timeIntervalSince(kept.at) < configuration.trackerFreshness {
+            data = kept.data
+        } else {
+            data = try await source.read(id)
+            read[key] = (data, Date())
+        }
+        do {
+            return try Self.decoder.decode(V3Response.self, from: data)
+        } catch {
+            read[key] = nil
+            throw TrackerError.decoding(String(describing: error))
+        }
     }
 
     // MARK: - URLs
 
-    public func artistImageURL(for artist: Artist, format: AssetFormat = .webp) -> URL? {
+    public nonisolated func artistImageURL(for artist: Artist, format: AssetFormat = .webp) -> URL? {
+        if let given = artist.imageURL.flatMap(URL.init(string:)), given.scheme == "https" { return given }
+        guard artist.source == nil else { return nil }
         let filename = format == .webp ? artist.imageFilename : artist.imageFilename.replacingOccurrences(of: ".webp", with: ".\(format.rawValue)")
         return configuration.assetsBaseURL?
             .appendingPathComponent(format.rawValue)
@@ -133,6 +206,7 @@ public actor TrackerAPI {
     // MARK: - Cache control
 
     public func clearCache() async {
+        read = [:]
         await cache.removeAll()
     }
 

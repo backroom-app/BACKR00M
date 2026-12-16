@@ -187,6 +187,7 @@ struct BackroomApp: App {
             app.modifier(TestRunScreen())
                 .background(LastTouch.Probe())
                 .onOpenURL { url in
+                    if TrackerRecipeInbox.shared.open(url) { return }
                     #if DEBUG
                     if SocialLinkOpener.shared.open(url) { return }
                     #endif

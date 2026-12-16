@@ -514,6 +514,7 @@ enum Design {
         static let directoryRowInsetV: CGFloat = 4.33
         static let directoryRowLeading: CGFloat = 9.5
         static let moduleRankWidth: CGFloat = 18
+        static let recipeEditorHeight: CGFloat = 320
         static let settingsIconCorner: CGFloat = 7
         static let settingsIconTile: CGFloat = 29
         static let trimVerdictHeight: CGFloat = 9

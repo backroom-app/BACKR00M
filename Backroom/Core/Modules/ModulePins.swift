@@ -18,8 +18,11 @@ enum ModulePins {
         Pin(url: ModuleMoves.lyrics, commit: "1860b79125617c05feb681ffb183789b4923d0b6",
             sha256: "aa4bb3645e8beb652a730bc8edafda5e4b5553089048ded8af1b2d52a90faca4",
             media: []),
-        Pin(url: ModuleMoves.trackers, commit: "bec20d6e6f4e8027252afee7466d4e17bcc206a1",
-            sha256: "0c0d02798f4772e6fd229aaca358c49c2f2b64000799023aacfd5a09b51db490",
+        Pin(url: ModuleMoves.trackers, commit: "adee6b52e15020db6c1410c0ce4dc18ce71583ce",
+            sha256: "610087e2c935057d9bece5fd191dd2b8c3a1eac64186d07fdd6841661f8bc849",
+            media: ["pillows.su", "pixeldrain.com", "drive.usercontent.google.com", "monochrome.tf", "imgur.gg", "juicewrldapi.com"]),
+        Pin(url: ModuleMoves.artistGrid, commit: "adee6b52e15020db6c1410c0ce4dc18ce71583ce",
+            sha256: "289f090c0fb4593bce981f7e69f2646f4f6348961709279267d9f50fba50230c",
             media: ["pillows.su", "artistgrid.cx", "monochrome.tf", "imgur.gg", "juicewrldapi.com"]),
     ]
 

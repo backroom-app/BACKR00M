@@ -9,7 +9,7 @@ enum ModuleRole: String, CaseIterable, Identifiable {
         case .catalog: ["web", "artistBio", "animatedArtwork", "description", "covers"]
         case .streaming: ["search"]
         case .lyrics: ["lyrics", "translate", "romanize"]
-        case .trackers: ["tracker"]
+        case .trackers: ["tracker", "trackerReader", "trackerArtists"]
         case .scrobble: ["scrobble"]
         case .imports: ["import"]
         }

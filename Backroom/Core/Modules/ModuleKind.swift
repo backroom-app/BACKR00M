@@ -34,8 +34,8 @@ enum ModuleKind: String, CaseIterable, Sendable {
                  cannot: "Gets only the lyric lines and their language. A reply that changes the lines is not shown.")
         case .trackers:
             Help(title: "Trackers", icon: "list.bullet",
-                 does: "Finds songs on community trackers.",
-                 cannot: "Reads only the tracker addresses it lists.")
+                 does: "Reads community trackers: spreadsheets, tracker sites and their artists, and plays their links.",
+                 cannot: "Reads only the tracker addresses it lists, and only links you open.")
         case .wikipedia:
             Help(title: "Wikipedia", icon: "doc.text",
                  does: "Adds the From Wikipedia text at the bottom of album pages and artist About.",
@@ -79,7 +79,7 @@ enum ModuleKind: String, CaseIterable, Sendable {
 
     private static let typeNeeds: [(type: String, capability: String, needs: String)] = [
         ("MODULE", "search", "a source module must export `searchTracks`."),
-        ("TRACKER", "tracker", "a tracker module must export `resolveLinks`."),
+        ("TRACKER", "tracker", "a tracker module must export `resolveLinks` or `readTracker`."),
         ("WEB", "web", "a web module must export `applePage` or `ampGet`."),
         ("LYRICS", "lyrics", "a lyrics module must export `getLyrics`."),
         ("ARTWORK", "animatedArtwork", "an artwork module must export `getAnimatedArtwork` or `getAnimatedArtistArtwork`."),
@@ -105,7 +105,9 @@ enum ModuleCapability {
         ("animatedArtwork", ["getAnimatedArtwork", "getAnimatedArtistArtwork"]),
         ("lyrics", ["getLyrics"]),
         ("web", ["applePage", "ampGet"]),
-        ("tracker", ["resolveLinks"]),
+        ("tracker", ["resolveLinks", "readTracker"]),
+        ("trackerReader", ["readTracker"]),
+        ("trackerArtists", ["getArtists"]),
         ("artistBio", ["getArtistBio"]),
         ("description", ["getDescription"]),
         ("meanings", ["getMeanings"]),
@@ -129,7 +131,7 @@ enum ModuleCapability {
         case "lyrics": .lyrics
         case "meanings", "artistBio": .genius
         case "translate", "romanize": .translation
-        case "tracker": .trackers
+        case "tracker", "trackerReader", "trackerArtists": .trackers
         case "description": .wikipedia
         case "animatedArtwork": .animatedArtwork
         case "covers": .coverArt

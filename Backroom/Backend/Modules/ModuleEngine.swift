@@ -423,6 +423,17 @@ final class ModuleEngine {
         module.runtime.stop()
     }
 
+    func tryOut(_ module: Prepared, method name: String, args: [Any]) async throws -> Any? {
+        module.runtime.name = module.info.name
+        module.runtime.hosts = module.info.hosts
+        guard let method = module.object.objectForKeyedSubscript(name), !method.isUndefined else {
+            throw ModuleError.methodMissing(name)
+        }
+        let answer = try await awaitJS(method, args: args + [["settings": [String: Any]()]], runtime: module.runtime,
+                                       moduleID: "tryout-" + module.info.moduleID)
+        return Self.plainValue(answer)
+    }
+
     func prepare(script rawScript: String, sourceURL: URL) throws -> Prepared {
         let namespace = ModuleRuntime()
         do {

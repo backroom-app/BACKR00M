@@ -35,6 +35,7 @@ struct ContentView: View {
     /// Tab, Now Playing and search text live in the router so the guided tour can drive them.
     @ObservedObject private var router = AppRouter.shared
     @ObservedObject private var unread = HomeUnread.shared
+    @ObservedObject private var recipeInbox = TrackerRecipeInbox.shared
     /// `-AMR-autoalbum <substring>`: presents that album on launch and writes a
     /// snapshot, so an album page can be captured and measured without anyone
     /// tapping the camera or navigating to it. Never set without the launch
@@ -203,6 +204,12 @@ struct ContentView: View {
             NavigationStack { AlbumVersionsPage(album: album) }
             .tint(nil)
             .coversBars()
+        }
+        .sheet(item: $recipeInbox.arrived) { arrived in
+            NavigationStack { TrackerModuleBuilderView(json: arrived.json) }
+                .tint(nil)
+                .preferredColorScheme(.dark)
+                .fittedSheetHeights()
         }
     }
 

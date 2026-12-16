@@ -37,7 +37,10 @@ struct ModuleReview: Equatable, Sendable {
 
     static func of(sourceURL: String, hosts: [String], previous: Previous?) -> ModuleReview {
         let verified = ModuleHostConsent.verified(sourceURL)
-        let who = verified ? "Made by Backroom." : "Unverified: Backroom didn't make or check this module."
+        let built = URL(string: sourceURL).map(TrackerRecipe.isBuilt) == true
+        let who = verified ? "Made by Backroom."
+            : built ? "Made on this iPhone from a tracker recipe. Unverified: Backroom didn't check the site."
+            : "Unverified: Backroom didn't make or check this module."
         let changes = previous.map { changed(from: $0, to: hosts, sourceURL: sourceURL) } ?? []
         return ModuleReview(verified: verified, lines: [who, servers(hosts), gets] + changes, changes: changes)
     }

@@ -231,6 +231,24 @@ final class ModuleRegistry: ObservableObject {
                              review: .of(sourceURL: url.absoluteString, hosts: info.hosts, previous: previous))
     }
 
+    func reviewBuilt(_ recipe: TrackerRecipe) throws -> PendingModule {
+        guard let script = recipe.script, let url = recipe.address else {
+            throw ModuleError.loadFailed(recipe.problems.first.map { "Fix the recipe first. \($0.line)" } ?? "Fix the recipe first.")
+        }
+        warmUp()
+        let prepared = try engine.prepare(script: script, sourceURL: url)
+        let info = prepared.info
+        if let other = Self.recordsFile.value?.first(where: { $0.moduleID == info.moduleID }),
+           URL(string: other.url).map(TrackerRecipe.isBuilt) != true {
+            engine.discard(prepared)
+            throw ModuleError.loadFailed("Another module already uses the name \"\(info.moduleID)\". Change the recipe's id.")
+        }
+        let previous = Self.recordsFile.value?.first { $0.moduleID == info.moduleID }
+            .map { ModuleReview.Previous(url: $0.url, hosts: URL(string: $0.url).flatMap(allowedHosts)) }
+        return PendingModule(url: url, script: script, prepared: prepared,
+                             review: .of(sourceURL: url.absoluteString, hosts: info.hosts, previous: previous))
+    }
+
     func cancel(_ pending: PendingModule) {
         engine.discard(pending.prepared)
     }
@@ -357,23 +375,62 @@ final class ModuleRegistry: ObservableObject {
     }
 
     private func applyTracker() {
-        guard let module = ModuleRoles.active(.trackers, in: installed).first,
-              engine.isInstalled(module.moduleID) else {
+        let trackers = ModuleRoles.active(.trackers, in: installed).filter { engine.isInstalled($0.moduleID) }
+        guard !trackers.isEmpty else {
             TrackerAPI.shared = TrackerAPI()
             TrackLinkResolver.linkResolver = nil
             return
         }
-        let hosts = engine.reachableHosts(module.moduleID)
         func url(_ key: String) -> URL? {
-            engine.text(moduleID: module.moduleID, key: key).flatMap(ModuleEngine.webURL)
-                .flatMap { ModuleHosts.allows($0, hosts: hosts) ? $0 : nil }
+            for module in trackers {
+                let hosts = engine.reachableHosts(module.moduleID)
+                let found = engine.text(moduleID: module.moduleID, key: key).flatMap(ModuleEngine.webURL)
+                    .flatMap { ModuleHosts.allows($0, hosts: hosts) ? $0 : nil }
+                if let found { return found }
+            }
+            return nil
         }
         TrackerAPI.shared = TrackerAPI(configuration: .init(
             trackerBaseURL: url("trackerBaseURL"),
             artistsCSVURL: url("artistsCSVURL"),
-            assetsBaseURL: url("assetsBaseURL")))
+            assetsBaseURL: url("assetsBaseURL"),
+            sources: trackers.filter { $0.hasCapability("trackerReader") }.map(trackerSource)))
+        let resolvers = trackers.filter { $0.hasCapability("tracker") }.map(\.moduleID)
+        TrackLinkResolver.linkResolver = { urls in await ModuleRegistry.shared.resolveLinks(moduleIDs: resolvers, urls) }
+    }
+
+    private func trackerSource(_ module: ModuleInfo) -> TrackerSource {
         let id = module.moduleID
-        TrackLinkResolver.linkResolver = { urls in await ModuleRegistry.shared.resolveLinks(moduleID: id, urls) }
+        let lists = module.hasCapability("trackerArtists")
+        return TrackerSource(
+            id: id, name: module.name,
+            artists: lists ? { try await ModuleRegistry.shared.trackerArtists(moduleID: id) } : nil,
+            read: { try await ModuleRegistry.shared.readTracker(moduleID: id, $0) })
+    }
+
+    private func trackerArtists(moduleID: String) async throws -> [Artist] {
+        let reply = try await engine.callAny(moduleID: moduleID, method: "getArtists", args: [])
+        return ModuleTracker.artists(reply)
+    }
+
+    private func readTracker(moduleID: String, _ id: String) async throws -> Data {
+        let reply = try await engine.callAny(moduleID: moduleID, method: "readTracker", args: [id])
+        guard let data = ModuleTracker.json(reply) else {
+            throw ModuleError.loadFailed("The tracker module didn't send a tracker.")
+        }
+        return data
+    }
+
+    private func resolveLinks(moduleIDs: [String], _ urls: [String]) async -> LinkAnswer {
+        var answer = LinkAnswer.failed
+        for id in moduleIDs {
+            switch await resolveLinks(moduleID: id, urls) {
+            case .found(let url): return .found(url)
+            case .none: answer = .none
+            case .failed: continue
+            }
+        }
+        return answer
     }
 
     private func resolveLinks(moduleID: String, _ urls: [String]) async -> LinkAnswer {

@@ -21,6 +21,9 @@ struct HomeExploreView: View {
     @State private var loads = Newest()
     @State private var zoomGrid = AlbumZoomGrid()
     @State private var pushed: Artist?
+    @State private var addingTracker = false
+    @State private var trackerLink = ""
+    @State private var trackerName = ""
 
     private var matches: [Artist] {
         query.trimmingCharacters(in: .whitespaces).isEmpty
@@ -55,7 +58,18 @@ struct HomeExploreView: View {
             .background(Color.black)
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search artists")
             .fadingTitleBar("Trackers") { _ in
+                TopBarButton(systemName: "plus", label: "Add Tracker") { addingTracker = true }
                 SettingsTopBarButton { showSettings = true }
+            }
+            .alert("Add Tracker", isPresented: $addingTracker) {
+                TextField("Google Sheets link", text: $trackerLink)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                TextField("Name (optional)", text: $trackerName)
+                Button("Cancel", role: .cancel) { trackerLink = ""; trackerName = "" }
+                Button("Add") { addTracker() }
+            } message: {
+                Text("Any tracker spreadsheet the Trackers module can read. Sheets whose owner turned off downloads can't be read.")
             }
             .hidesToolbarBackground()
             .pageDestination(isPresented: $showSettings) {
@@ -95,7 +109,11 @@ struct HomeExploreView: View {
                                 .contentShape(Rectangle())
                                 .onTapGesture { open(artist) }
                                 .accessibilityAddTraits(.isButton)
-                                .contextMenu { ArtistMenu(name: artist.baseName, from: .tracker(artist)) }
+                                .contextMenu { ArtistMenu(name: artist.baseName, from: .tracker(artist))
+                                    if MyTrackers.isMine(artist) {
+                                        Button("Remove Tracker", icon: "trash", role: .destructive) { removeTracker(artist) }
+                                    }
+                                }
                             .plainMenuTint()
                         }
                     }
@@ -108,6 +126,31 @@ struct HomeExploreView: View {
     private func open(_ artist: Artist) {
         guard zoomGrid.canCover else { pushed = artist; return }
         zoomGrid.open(id: ArtistCard.zoomID(artist), title: artist.name, page: ArtistCatalogView(artist: artist))
+    }
+
+    private func addTracker() {
+        let link = trackerLink
+        let name = trackerName
+        trackerLink = ""
+        trackerName = ""
+        guard !link.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+        Task {
+            do {
+                let artist = try await MyTrackers.add(link: link, name: name)
+                artists = [artist] + artists.filter { $0.id != artist.id }
+                failure = nil
+                open(artist)
+            } catch TrackerError.unavailable {
+                Toast.show("Add the Trackers module in Settings › Modules first.")
+            } catch {
+                Toast.show(Notice.error(error) ?? "Couldn't read that tracker.")
+            }
+        }
+    }
+
+    private func removeTracker(_ artist: Artist) {
+        MyTrackers.remove(artist)
+        artists.removeAll { $0.id == artist.id }
     }
 
     private func sectionHeader(_ text: String) -> some View {
@@ -125,9 +168,15 @@ struct HomeExploreView: View {
         failure = nil
         do {
             LaunchProbe.mark("home load start")
-            let fetched = try await TrackerAPI.shared.fetchArtists()
+            let mine = MyTrackers.all
+            let fetched: [Artist]
+            do {
+                fetched = try await TrackerAPI.shared.fetchArtists()
+            } catch TrackerError.unavailable where !mine.isEmpty {
+                fetched = []
+            }
             guard loads.holds(ticket) else { return }
-            artists = fetched
+            artists = mine + fetched.filter { artist in !mine.contains { $0.id == artist.id } }
             LaunchProbe.mark("home artists (\(artists.count))")
         } catch {
             guard loads.holds(ticket) else { return }

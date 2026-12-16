@@ -7,6 +7,6 @@ enum TrackerArtistPhotos {
         let api = TrackerAPI.shared
         guard let artists = try? await api.fetchArtists(),
               let artist = TrackerArtistMatch.pick(name, in: artists) else { return nil }
-        return await api.artistImageURL(for: artist)
+        return api.artistImageURL(for: artist)
     }
 }

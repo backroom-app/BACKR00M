@@ -26,6 +26,8 @@ struct ModulePinsTests {
         #expect(ModulePins.media(for: ModuleMoves.youtubeMusicDirect).contains("googlevideo.com"),
                 "YouTube's streams come from per-song googlevideo.com servers")
         #expect(ModulePins.media(for: ModuleMoves.trackers).contains("pillows.su"))
+        #expect(!ModulePins.media(for: ModuleMoves.trackers).contains("artistgrid.cx"), "Trackers plays links with no ArtistGrid server")
+        #expect(ModulePins.media(for: ModuleMoves.artistGrid).contains("artistgrid.cx"))
         #expect(ModulePins.media(for: "https://example.com/m.js").isEmpty, "only a pinned copy gets servers from Backroom")
     }
 }

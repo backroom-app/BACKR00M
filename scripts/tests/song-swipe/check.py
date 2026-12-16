@@ -4,7 +4,7 @@ root = sys.argv[1]
 SONG_ROWS = ["Views/Album/AlbumDetailView+Row.swift", "Views/History/HistorySongSection.swift",
              "Views/Settings/ArchiveView.swift"]
 NOT_SONG_ROWS = {"Views/Settings/ModulesView.swift", "Views/Settings/Equalizer/EqualizerScreen.swift",
-                 "Views/Settings/Equalizer/EqualizerPresetsScreen.swift"}
+                 "Views/Settings/Equalizer/EqualizerPresetsScreen.swift", "Views/Settings/TrackerModuleBuilderView.swift"}
 EXEMPT_FOLDERS = ("MCUI", "Chroma")
 CHROME = "Views/Shared/ToolbarChrome.swift"
 UP_NEXT = "Views/NowPlaying/UpNextList.swift"

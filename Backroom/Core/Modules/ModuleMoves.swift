@@ -5,6 +5,7 @@ enum ModuleMoves {
     static let webCatalog = "https://raw.githubusercontent.com/backroom-app/web-catalog/main/modules/web.js"
     static let lyrics = "https://raw.githubusercontent.com/backroom-app/lyrics/main/modules/lyrics.js"
     static let trackers = "https://raw.githubusercontent.com/backroom-app/trackers/main/modules/trackers.js"
+    static let artistGrid = "https://raw.githubusercontent.com/backroom-app/trackers/main/modules/artistgrid.js"
     static let importer = "https://raw.githubusercontent.com/backroom-app/import/main/modules/import.js"
     static let scrobble = "https://raw.githubusercontent.com/backroom-app/scrobble/main/modules/scrobble.js"
     static let covers = "https://raw.githubusercontent.com/backroom-app/covers/main/modules/covers.js"
