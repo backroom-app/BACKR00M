@@ -20,6 +20,10 @@ enum NetworkLedger {
     static let kept = 200
     static let placeNames = "Place names for your sessions"
 
+    static func site(_ host: String) -> String {
+        host
+    }
+
     static func module(_ name: String) -> String {
         name + " module"
     }
