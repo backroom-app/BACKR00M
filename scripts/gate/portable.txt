@@ -108,6 +108,8 @@ scripts/tests/sealed-store-not-in-documents.test.sh
 scripts/tests/sealed-place.test.sh
 scripts/no-secret-in-settings.sh
 scripts/tests/no-secret-in-settings.test.sh
+scripts/app-network-guard.sh
+scripts/tests/app-network-guard.test.sh
 scripts/create-own-session.sh
 scripts/tests/create-own-session.test.sh
 scripts/tests/module-server-lock.test.sh
