@@ -6,7 +6,7 @@ enum CrashReports {
     static let endpoint = URL(string: "https://vijczwrpucywnpjxfoex.supabase.co/rest/v1/rpc/submit_crash_report")!
     static let publishableKey = "sb_publishable_ewKOm3nu2vOjjPqr2zwmZg_lqT7ieyb"
 
-    nonisolated static var allowed: Bool {
+    static var allowed: Bool {
         FileDefaults.shared.object(forKey: settingKey) as? Bool ?? true
     }
 
@@ -18,7 +18,7 @@ enum CrashReports {
         Work.later(.utility) { await CrashOutboxFile.shared.send() }
     }
 
-    nonisolated static func received(_ payloads: [MXDiagnosticPayload]) {
+    static func received(_ payloads: [MXDiagnosticPayload]) {
         guard allowed else { return }
         let own: Set<String> = [Bundle.main.object(forInfoDictionaryKey: "CFBundleExecutable") as? String ?? "Backroom"]
         let reports = payloads.flatMap { CrashScrub.reports(fromPayload: $0.jsonRepresentation(), ownImages: own) }
@@ -29,7 +29,7 @@ enum CrashReports {
         }
     }
 
-    nonisolated static func switched(_ on: Bool) {
+    static func switched(_ on: Bool) {
         Work.later(.utility) {
             if on {
                 await CrashOutboxFile.shared.send()
@@ -86,7 +86,8 @@ actor CrashOutboxFile {
         guard !sending else { return }
         sending = true
         defer { sending = false }
-        var pending = CrashOutbox.fresh(load(), now: Date())
+        let found = load()
+        var pending = CrashOutbox.fresh(found, now: Date())
         var index = 0
         var tried = 0
         while index < pending.count, tried < CrashOutbox.perTurn {
@@ -102,7 +103,9 @@ actor CrashOutboxFile {
             }
             if status == nil { break }
         }
-        save(pending)
+        guard CrashReports.allowed else { clear(); return }
+        let arrived = load().filter { !found.contains($0) }
+        save(Array((pending + arrived).suffix(CrashOutbox.kept)))
     }
 
     private func post(_ report: CrashReport) async -> Int? {
