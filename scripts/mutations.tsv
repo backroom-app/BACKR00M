@@ -762,3 +762,7 @@ Backroom/Core/Import/ImportWindow.swift	static let songsAtOnce = 6	static let so
 Backroom/Core/Import/ImportPace.swift	if let retryAfter { self.heldUntil = max(heldUntil, now.addingTimeInterval(max(retryAfter, 0))) }	refusals += 1	ImportWindowTests	import: songs refused during one hold each count as a refusal
 Backroom/Core/Import/ImportModuleTurn.swift	order.first { !tried.contains($0) && !out.contains($0) }	order.first { !out.contains($0) }	ImportModuleTurnTests	import: a song is asked again of a module that had no match
 Backroom/Core/Playback/PlainReason.swift	hasStreams && !(error is ListenerFacingError)	hasStreams	PlainReasonTests	a source's own refusal (YouTube's bot check) gets the unrelated saved-streams line again (owner, Dec 16)
+Backroom/Core/Playback/PlaybackRules.swift	return target > position ? .forward : .back	return target > position ? .back : .forward	BarSlideTests	music bar: a tap later in the playing list slides forward, earlier slides back
+Backroom/Core/Playback/PlaybackRules.swift	guard !list.isEmpty, list == listOrder, 	guard !list.isEmpty, 	BarSlideTests	music bar: a song from another list switches at once
+Backroom/Core/Playback/PlaybackRules.swift	, queue[position] != id,	,	BarSlideTests	music bar: tapping the playing song does not slide
+Backroom/Core/Playback/PlaybackRules.swift	let target = queue.firstIndex(of: id) else	let target = list.firstIndex(of: id) else	BarSlideTests	music bar: shuffled, the slide goes by queue order

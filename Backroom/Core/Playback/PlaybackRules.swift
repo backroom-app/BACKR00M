@@ -109,7 +109,9 @@ enum PlaybackRules {
 
     static func barSlide(playingFrom listOrder: [String], queue: [String], at position: Int,
                          tappedIn list: [String], tapped id: String) -> BarSlide? {
-        nil
+        guard !list.isEmpty, list == listOrder, queue.indices.contains(position), queue[position] != id,
+              let target = queue.firstIndex(of: id) else { return nil }
+        return target > position ? .forward : .back
     }
 }
 
