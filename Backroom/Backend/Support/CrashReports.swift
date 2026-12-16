@@ -20,10 +20,13 @@ enum CrashReports {
 
     static func received(_ payloads: [MXDiagnosticPayload]) {
         guard allowed else { return }
+        let raw = payloads.map { $0.jsonRepresentation() }
+        guard !raw.isEmpty else { return }
         let own: Set<String> = [Bundle.main.object(forInfoDictionaryKey: "CFBundleExecutable") as? String ?? "Backroom"]
-        let reports = payloads.flatMap { CrashScrub.reports(fromPayload: $0.jsonRepresentation(), ownImages: own) }
-        guard !reports.isEmpty else { return }
         Work.later(.utility) {
+            let names = await RedactionNames.current()
+            let reports = raw.flatMap { CrashScrub.reports(fromPayload: $0, ownImages: own, names: names) }
+            guard !reports.isEmpty else { return }
             await CrashOutboxFile.shared.add(reports)
             await CrashOutboxFile.shared.send()
         }

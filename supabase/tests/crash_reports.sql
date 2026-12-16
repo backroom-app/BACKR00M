@@ -1,3 +1,5 @@
+\set samples `cat Tests/Fixtures/redaction-samples.json`
+select set_config('redact.samples', :'samples', false) is not null as samples_loaded;
 do $$
 declare
   passed text[] := '{}';
@@ -6,6 +8,9 @@ declare
   col text;
   n int;
   r record;
+  out text;
+  secret text;
+  n_samples int := 0;
 begin
   for col in select a.attname from pg_attribute a
               where a.attrelid = 'public.crash_reports'::regclass and a.attnum > 0 and not a.attisdropped loop
@@ -55,17 +60,10 @@ begin
 
   foreach bad in array array[
     good || '{"userId":"abc"}',
-    good || '{"termination":"crashed reading /var/mobile/Containers/Data/Application/x/Documents/song.mp3"}',
-    good || '{"termination":"user 1B4E28BA-2FA1-11D2-883F-0016D3CCA427 crashed"}',
-    good || '{"termination":"mail someone@example.com"}',
-    good || '{"termination":"GET https://joinbackroom.app/s/1?token=x"}',
-    good || '{"termination":"peer 192.168.1.20 dropped"}',
-    good || '{"termination":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9abcdef"}',
     good || '{"frames":[{"image":"Backroom","offset":1,"address":4294967296}]}',
     good || '{"frames":[{"image":"/private/var/containers/Bundle/Backroom"}]}',
     good || '{"frames":[{"image":"Backroom","offset":-4}]}',
     good || jsonb_build_object('frames', (select jsonb_agg('{"image":"UIKitCore"}'::jsonb) from generate_series(1, 65))),
-    good || jsonb_build_object('termination', repeat('a ', 200)),
     good || '{"device":"iPhone17,2"}',
     good || '{"kind":"other"}',
     good || '{"appVersion":"1.4 for Maya"}',
@@ -78,12 +76,52 @@ begin
     end;
   end loop;
   if (select count(*) from public.crash_reports) <> 2 then raise exception 'FAIL: a refused report left a row'; end if;
-  passed := array_append(passed, 'a report with an unknown field, a path, a UUID, an email, an address, a token, a full model id or too much size is refused'::text);
+  passed := array_append(passed, 'a report with an unknown field, a path as an image, a bad frame, a full model id or too much size is refused'::text);
+
+  for r in select * from jsonb_array_elements((current_setting('redact.samples')::jsonb)->'sensitive') s(v)
+           where not (s.v ? 'names') loop
+    out := public.redact_text(r.v->>'text');
+    for secret in select jsonb_array_elements_text(r.v->'secrets') loop
+      if strpos(lower(out), lower(secret)) > 0 then
+        raise exception 'FAIL: redact_text leaves % in %', secret, out;
+      end if;
+    end loop;
+    n_samples := n_samples + 1;
+  end loop;
+  for r in select * from jsonb_array_elements_text((current_setting('redact.samples')::jsonb)->'clean') s(v) loop
+    if public.redact_text(r.v) is distinct from r.v then
+      raise exception 'FAIL: redact_text changes a clean text: % -> %', r.v, public.redact_text(r.v);
+    end if;
+  end loop;
+  if n_samples < 25 then raise exception 'FAIL: only % shared samples were read', n_samples; end if;
+  passed := array_append(passed, 'redact_text censors every shared sensitive sample and leaves every clean one alone, like the app''s Redactor'::text);
+
+  delete from public.crash_reports;
+  perform set_config('request.jwt.claims', '{"role":"anon"}', true);
+  execute 'set local role anon';
+  if not public.submit_crash_report(good || jsonb_build_object('termination',
+      'reading /var/mobile/Containers/Data/Application/1B4E28BA-2FA1-11D2-883F-0016D3CCA427/Documents/Maya''s Song.mp3 for maya@example.com'))
+     or not public.submit_crash_report(good || jsonb_build_object('termination', 'Code 11 from 192.168.1.20 token eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9abcdef ' || repeat('a ', 300))) then
+    raise exception 'FAIL: an old app''s unclean report is refused instead of cleaned';
+  end if;
+  execute 'reset role';
+  for r in select termination as v from public.crash_reports loop
+    if r.v ~* '(maya|1B4E28BA|192\.168|eyJhbGci|Containers|Song)' or length(r.v) > 300 then
+      raise exception 'FAIL: a stored termination keeps something personal or is too long: %', r.v;
+    end if;
+  end loop;
+  insert into public.crash_reports (kind, app_version, app_build, os_version, device, frames, termination, exception_name)
+    values ('crash', '1', '1', 'iOS 26', 'iPhone17', '[]', 'mail a@b.co from /var/mobile/x', 'Maya''s exception');
+  if exists (select 1 from public.crash_reports where termination like '%a@b.co%' or exception_name is not null and exception_name like 'Maya%') then
+    raise exception 'FAIL: a row written past submit_crash_report is stored uncleaned';
+  end if;
+  delete from public.crash_reports;
+  passed := array_append(passed, 'every stored report is cleaned again on insert, even from an old app or a direct write'::text);
 
   delete from public.crash_report_intake;
   insert into public.crash_report_intake (hour, taken) values (date_trunc('hour', now()), 500);
   if public.submit_crash_report(good) then raise exception 'FAIL: the hourly cap of 500 reports is not kept'; end if;
-  if (select count(*) from public.crash_reports) <> 2 then raise exception 'FAIL: a report past the cap was kept'; end if;
+  if (select count(*) from public.crash_reports) <> 0 then raise exception 'FAIL: a report past the cap was kept'; end if;
   insert into public.crash_report_intake (hour, taken) values (date_trunc('hour', now()) - interval '3 days', 9);
   delete from public.crash_report_intake where hour = date_trunc('hour', now());
   if not public.submit_crash_report(good) then raise exception 'FAIL: a new hour does not take reports again'; end if;
@@ -92,6 +130,8 @@ begin
   end if;
   passed := array_append(passed, 'at most 500 reports an hour are kept, counted without any caller id'::text);
 
+  insert into public.crash_reports (kind, app_version, app_build, os_version, device, frames)
+    select 'crash', '1', '1', 'iOS 26', 'iPhone17', '[]' from generate_series(1, 2);
   update public.crash_reports set received_on = (now() at time zone 'utc')::date - 91 where id = (select min(id) from public.crash_reports);
   update public.crash_reports set received_on = (now() at time zone 'utc')::date - 90
    where id = (select min(id) from public.crash_reports where received_on > (now() at time zone 'utc')::date - 90);

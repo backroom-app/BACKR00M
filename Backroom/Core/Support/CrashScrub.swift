@@ -26,18 +26,19 @@ enum CrashScrub {
     static let maxBytes = 16_000
     static let maxText = 300
 
-    static func reports(fromPayload data: Data, ownImages: Set<String>) -> [CrashReport] {
+    static func reports(fromPayload data: Data, ownImages: Set<String>, names: RedactionNames = .none) -> [CrashReport] {
         guard let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return [] }
         let crashes = (root["crashDiagnostics"] as? [[String: Any]] ?? []).compactMap {
-            report($0, kind: "crash", ownImages: ownImages)
+            report($0, kind: "crash", ownImages: ownImages, names: names)
         }
         let hangs = (root["hangDiagnostics"] as? [[String: Any]] ?? []).compactMap {
-            report($0, kind: "hang", ownImages: ownImages)
+            report($0, kind: "hang", ownImages: ownImages, names: names)
         }
         return crashes + hangs
     }
 
-    static func report(_ diagnostic: [String: Any], kind: String, ownImages: Set<String>) -> CrashReport? {
+    static func report(_ diagnostic: [String: Any], kind: String, ownImages: Set<String>,
+                       names: RedactionNames = .none) -> CrashReport? {
         let meta = diagnostic["diagnosticMetaData"] as? [String: Any] ?? [:]
         let reason = meta["exceptionReason"] as? [String: Any]
         let tree = diagnostic["callStackTree"] as? [String: Any]
@@ -52,7 +53,7 @@ enum CrashScrub {
             exceptionCode: number(meta["exceptionCode"]),
             signal: number(meta["signal"]),
             exceptionName: word(reason?["exceptionName"] as? String, allowed: "_.", limit: 64),
-            termination: (meta["terminationReason"] as? String).flatMap(safeText),
+            termination: (meta["terminationReason"] as? String).flatMap { safeText($0, names: names) },
             hangMs: kind == "hang" ? (meta["hangDuration"] as? String).flatMap(milliseconds) : nil,
             frames: frames(tree, ownImages: ownImages))
         return fitted(report)
@@ -110,32 +111,13 @@ enum CrashScrub {
         return Int(min(ms, 3_600_000))
     }
 
-    private static let replacements: [(String, String)] = [
-        ("\\s+", " "),
-        ("[A-Za-z][A-Za-z0-9+.-]*://[^\\s]*", "<url>"),
-        ("[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}", "<email>"),
-        ("[^\\s]*@[^\\s]+", "<email>"),
-        ("[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}", "<uuid>"),
-        ("(~|\\.{1,2})?/.*$", "<path>"),
-        ("\\b[0-9]{1,3}(\\.[0-9]{1,3}){3}\\b", "<ip>"),
-        ("\\b[0-9A-Fa-f]{0,4}(:[0-9A-Fa-f]{0,4}){2,7}\\b", "<ip>"),
-        ("\"[^\"]*\"|'[^']*'|“[^”]*”|‘[^’]*’", "<text>"),
-        ("\\b0x[0-9A-Fa-f]{9,}\\b", "<address>"),
-        ("[A-Za-z0-9_+/=-]{33,}", "<token>"),
-        ("(?=[A-Za-z0-9_+/=-]*[0-9])(?=[A-Za-z0-9_+/=-]*[A-Za-z])[A-Za-z0-9_+/=-]{16,}", "<token>"),
-        ("\\b[0-9]{6,}\\b", "<n>"),
-    ]
-
-    static func text(_ raw: String) -> String {
-        var out = raw
-        for (pattern, placeholder) in replacements {
-            out = out.replacingOccurrences(of: pattern, with: placeholder, options: .regularExpression)
-        }
-        return out.trimmingCharacters(in: .whitespaces)
+    static func text(_ raw: String, names: RedactionNames = .none) -> String {
+        let flat = raw.replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)
+        return Redactor.text(flat, names: names).trimmingCharacters(in: .whitespaces)
     }
 
-    static func safeText(_ raw: String) -> String? {
-        let scrubbed = String(text(raw).prefix(maxText)).trimmingCharacters(in: .whitespaces)
+    static func safeText(_ raw: String, names: RedactionNames = .none) -> String? {
+        let scrubbed = String(text(raw, names: names).prefix(maxText)).trimmingCharacters(in: .whitespaces)
         guard !scrubbed.isEmpty, serverTakes(scrubbed) else { return nil }
         return scrubbed
     }

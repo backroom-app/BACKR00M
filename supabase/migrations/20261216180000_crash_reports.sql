@@ -27,6 +27,42 @@ create table if not exists public.crash_report_intake (
 alter table public.crash_report_intake enable row level security;
 revoke all on table public.crash_report_intake from public, anon, authenticated;
 
+create or replace function public.redact_text(t text) returns text
+language plpgsql immutable set search_path = '' as $$
+declare
+  r text[];
+  out text := t;
+begin
+  if t is null then
+    return null;
+  end if;
+  foreach r slice 1 in array array[
+    ['eyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]*', '<token>', 'g'],
+    ['bearer\s+\S+', 'Bearer <token>', 'gi'],
+    ['[A-Za-z][A-Za-z0-9+.-]*://\S*', '<url>', 'g'],
+    ['(token|key|secret|password|passwd|auth|session|code|sig|signature)=[^&\s]+', '\1=<secret>', 'gi'],
+    ['[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}', '<email>', 'g'],
+    ['\S+@\S+', '<email>', 'g'],
+    ['@[A-Za-z0-9_.]{2,}', '<handle>', 'g'],
+    ['[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}', '<uuid>', 'g'],
+    ['(~|\.{1,2})?/[A-Za-z][^\s/]*/[^\n]*', '<path>', 'g'],
+    ['(?<![0-9.])[0-9]{1,3}(\.[0-9]{1,3}){3}(?![0-9.])', '<ip>', 'g'],
+    ['(?<![A-Za-z0-9_:])([0-9A-Fa-f]{1,4})?(:[0-9A-Fa-f]{1,4})*::([0-9A-Fa-f]{1,4}(:[0-9A-Fa-f]{1,4})*)?(?![A-Za-z0-9_:])', '<ip>', 'g'],
+    ['(?<![A-Za-z0-9_:])([0-9A-Fa-f]{1,4}:){7}[0-9A-Fa-f]{1,4}(?![A-Za-z0-9_:])', '<ip>', 'g'],
+    ['(?<![0-9])(\+?[0-9]{1,3}[ .-])?\(?[0-9]{3}\)?[ .-]?[0-9]{3}[ .-][0-9]{4}(?![0-9])', '<phone>', 'g'],
+    ['\+[0-9]{8,15}(?![0-9])', '<phone>', 'g'],
+    ['"[^"]*"|''[^'']*''|“[^”]*”|‘[^’]*’', '<text>', 'g'],
+    ['0x[0-9A-Fa-f]{9,}(?![0-9A-Za-z])', '<address>', 'g'],
+    ['[A-Za-z0-9_+/=-]{33,}', '<token>', 'g'],
+    ['(?=[A-Za-z0-9_+/=-]*[0-9])(?=[A-Za-z0-9_+/=-]*[A-Za-z])[A-Za-z0-9_+/=-]{16,}', '<token>', 'g'],
+    ['(?<![0-9A-Za-z])[0-9]{6,}(?![0-9A-Za-z])', '<n>', 'g']
+  ] loop
+    out := regexp_replace(out, r[1], r[2], r[3]);
+  end loop;
+  return out;
+end $$;
+revoke execute on function public.redact_text(text) from public, anon, authenticated;
+
 create or replace function public.crash_text_ok(t text) returns boolean
 language sql immutable set search_path = '' as $$
   select t is null or (
@@ -40,6 +76,23 @@ language sql immutable set search_path = '' as $$
   )
 $$;
 revoke execute on function public.crash_text_ok(text) from public, anon, authenticated;
+
+create or replace function public.crash_reports_redact() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  new.termination := nullif(left(btrim(regexp_replace(public.redact_text(new.termination), '\s+', ' ', 'g')), 300), '');
+  if not public.crash_text_ok(new.termination) then
+    new.termination := null;
+  end if;
+  if new.exception_name !~ '^[0-9A-Za-z_.]{1,64}$' then
+    new.exception_name := null;
+  end if;
+  return new;
+end $$;
+revoke execute on function public.crash_reports_redact() from public, anon, authenticated;
+drop trigger if exists crash_reports_redact on public.crash_reports;
+create trigger crash_reports_redact before insert or update on public.crash_reports
+  for each row execute function public.crash_reports_redact();
 
 create or replace function public.submit_crash_report(p jsonb) returns boolean
 language plpgsql security definer set search_path = '' as $$
@@ -68,9 +121,6 @@ begin
       raise exception 'crash report: bad frame' using errcode = '22023';
     end if;
   end loop;
-  if not public.crash_text_ok(p->>'termination') then
-    raise exception 'crash report: termination reason carries something personal' using errcode = '22023';
-  end if;
 
   insert into public.crash_report_intake as i (hour, taken) values (hour_now, 1)
     on conflict (hour) do update set taken = i.taken + 1
