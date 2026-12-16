@@ -26,6 +26,7 @@ struct SwipePreview {
 final class LNPopupSkipGate: ObservableObject {
     @Published var isEnabled = true
     var tapRects: [SkipTapTarget: CGRect] = [:]
+    var scrubberTop: CGFloat?
 
     func passesThrough(_ windowPoint: CGPoint) -> Bool {
         tapRects.values.contains { $0.contains(windowPoint) }
@@ -70,6 +71,7 @@ final class SkipAnchorView: UIView {
         guard point.y >= 0, point.y <= LNPopupSkipGate.swipeBandBottom else { return nil }
         let windowPoint = convert(point, to: nil)
         if gate.passesThrough(windowPoint) { return nil }
+        if SkipSwipeZone.leavesToScrubber(windowY: windowPoint.y, scrubberTop: gate.scrubberTop) { return nil }
         if point.y > LNPopupSkipGate.artBandBottom, point.x > LNPopupSkipGate.titleBandRight {
             return nil // over the circles column — let SwiftUI buttons take it
         }

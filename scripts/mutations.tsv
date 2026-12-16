@@ -776,3 +776,5 @@ Backroom/Core/Playback/ListBackdrop.swift	return origin.songIDs.contains(playing
 Backroom/Core/Create/AuthReason.swift	case "user_already_exists", "email_exists": return .alreadyRegistered	case "user_already_exists": return .alreadyRegistered	AuthReasonTests	edge: both of Supabase's names for a taken email say so
 Backroom/Core/Create/AuthReason.swift	left(password) == 0 && !password.allSatisfy(\.isWhitespace)	left(password) == 0	AuthReasonTests	edge: spaces alone are not a password
 Backroom/Core/Create/AuthReason.swift	    static let minLength = 6	    static let minLength = 8	AuthReasonTests	rule: the app's password minimum is Supabase Auth's (6, live project, Dec 16)
+Backroom/Core/NowPlaying/SkipSwipeZone.swift	return windowY >= scrubberTop	return windowY > scrubberTop + 20	SkipSwipeZoneTests	Now Playing: a drag on the scrubber never switches songs
+Backroom/Core/NowPlaying/SkipSwipeZone.swift	guard let scrubberTop else { return false }	guard let scrubberTop else { return true }	SkipSwipeZoneTests	Now Playing: before the scrubber is measured the title band still swipes

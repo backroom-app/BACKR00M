@@ -38,6 +38,7 @@ extension NowPlayingView {
                 paneBottom = NowPlayingPlacement.paneBottom(barRowTop: $0)
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { barRowWidth = $0 }
+            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { skipGate.scrubberTop = $0 }
             .opacity(barFade)
             .overlay { incomingBar }
             .offset(x: barSlide)

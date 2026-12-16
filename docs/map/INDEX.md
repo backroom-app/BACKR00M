@@ -64,7 +64,7 @@ Every type and every non-private function and property in `Backroom/`, by folder
 | [Core-Lyrics](Core-Lyrics.md) | `Backroom/Core/Lyrics` | 4 | 5 | 14 | LyricSearchIndex, LyricSidecar, LRCParser, LyricReload, LyricMatch |
 | [Core-Models](Core-Models.md) | `Backroom/Core/Models` | 9 | 39 | 209 | MediaItem, LyricLine, ProfileColor, ChatSend, InboxGroups, InboxNotices |
 | [Core-Modules](Core-Modules.md) | `Backroom/Core/Modules` | 5 | 14 | 78 | ModuleHosts, ModuleRank, ModuleHostConsent, ModuleMoves, DefaultModules, ModuleOrigin |
-| [Core-NowPlaying](Core-NowPlaying.md) | `Backroom/Core/NowPlaying` | 5 | 6 | 18 | NowPlayingPlacement, ScrubSnap, SongSwipeBar, TallCoverKey, WaveformBars |
+| [Core-NowPlaying](Core-NowPlaying.md) | `Backroom/Core/NowPlaying` | 6 | 7 | 19 | NowPlayingPlacement, ScrubSnap, SkipSwipeZone, SongSwipeBar, TallCoverKey, WaveformBars |
 | [Core-Onboarding](Core-Onboarding.md) | `Backroom/Core/Onboarding` | 1 | 1 | 2 | TipRule |
 | [Core-Playback](Core-Playback.md) | `Backroom/Core/Playback` | 9 | 23 | 62 | PlaybackRules, ListenerFacingError, ListenClock, LoadingSong, StallWatch, LockScreenSync |
 | [Core-Search](Core-Search.md) | `Backroom/Core/Search` | 12 | 31 | 158 | CatalogMerge, ApplePageCard, AlbumEditions, AppleArtistPage, ArtistPhotoRules, DescriptionText |
@@ -83,7 +83,7 @@ Every type and every non-private function and property in `Backroom/`, by folder
 | [Views-Library](Views-Library.md) | `Backroom/Views/Library` | 12 | 59 | 201 | AddToPlaylist, ArtistMenu, MosaicArtworkView, FavoritesView, LibraryPins, ArtistPage |
 | [Views-Lyrics](Views-Lyrics.md) | `Backroom/Views/Lyrics` | 3 | 6 | 22 | LyricsPane, AttachLyricsSheet, GeniusButton, LyricOffsetPopoverView, MeaningContent, MeaningSheet |
 | [Views-MCUIHost](Views-MCUIHost.md) | `Backroom/Views/MCUIHost` | 5 | 24 | 108 | MCUIFeed, MCUIFrame, MCUISession, TrackNavMenuRows, BackroomController, BackroomHostedView |
-| [Views-NowPlaying](Views-NowPlaying.md) | `Backroom/Views/NowPlaying` | 61 | 109 | 978 | PopupTransitionProgress, SongComments, ArtMorphController, ListFadeMask, SharedGlassController, BackdropTuning |
+| [Views-NowPlaying](Views-NowPlaying.md) | `Backroom/Views/NowPlaying` | 61 | 109 | 979 | PopupTransitionProgress, SongComments, ArtMorphController, ListFadeMask, SharedGlassController, BackdropTuning |
 | [Views-Onboarding](Views-Onboarding.md) | `Backroom/Views/Onboarding` | 3 | 28 | 115 | AppRouter, MiniBarFrame, ArtistMenuTip, CenteredIconTipStyle, MiniBarTip, NowPlayingSwipeTip |
 | [Views-QueueTab](Views-QueueTab.md) | `Backroom/Views/QueueTab` | 3 | 9 | 15 | DuplicatesView, QueueFileRows, QueueTabView, DuplicateCard, DuplicateCopyRow, DuplicateOfferSheet |
 | [Views-Search](Views-Search.md) | `Backroom/Views/Search` | 17 | 12 | 135 | KeyboardPeek, SearchGlassInput, SearchGlassModel, SearchGlassPhase, SearchSession, SearchGenres |
@@ -94,7 +94,7 @@ Every type and every non-private function and property in `Backroom/`, by folder
 | [Views-Trackers](Views-Trackers.md) | `Backroom/Views/Trackers` | 5 | 14 | 50 | ArtistCatalogView, CatalogRegroup, TrackerSongs, CatalogRegroupModel, HomeExploreView, TrackerArtistPhotos |
 | [Vitrine](Vitrine.md) | `Backroom/Vitrine` | 3 | 6 | 47 | VitrineFullscreenPlayer, VitrineLyricLine, VitrineMotionLoader, VitrineNowPlayingHost, VitrineWordTiming, VitrineNowPlayingAdapter |
 
-635 files, 1630 types, 9122 members, 933 names declared in several places.
+636 files, 1631 types, 9124 members, 933 names declared in several places.
 
 ## Same name in several places, most first
 
@@ -122,7 +122,7 @@ The number is how many types declare the name. Each folder's page lists every pl
 - `restore` (8): ClipRelease (`Core/Shared/ClipRelease.swift:42`), CoverPlayhead (`Views/Shared/AnimatedCover.swift:146`), HistoryStore (`Backend/History/HistoryStore.swift:417`), Lantern (`Backend/Support/Lantern+Store.swift:39`), PlaylistBook (`Core/Library/PlaylistBook.swift:97`), SessionRecorder (`Backend/History/SessionRecorder.swift:159`), SocialSongFind.Shelf (`Core/Create/SocialSongFind.swift:14`), Store (`Backend/Store/Cache.swift:143`)
 - `rows` (8): AppleStoreLookup (`Backend/Search/AppleStoreLookup.swift:44`), CatalogRegroup (`Views/Trackers/ArtistCatalogRegroup.swift:34`), LibraryImportFile (`Core/Import/LibraryImportFile.swift:182`), LyricLookup (`Backend/Lyrics/LyricLookup.swift:26`), ModuleEngine (`Backend/Modules/ModuleEngine.swift:50`), SchoolSearch (`Core/Models/SchoolSearch.swift:23`), Song (`Backend/Models/Models.swift:66`), TrackNavMenuRows (`Views/MCUIHost/BackroomAccessories.swift:5`)
 - `song` (8): BackroomLink (`Core/Create/BackroomLink.swift:23`), CommentsService (`Backend/Comments/CommentsService.swift:50`), ExplicitBadge (`Views/Shared/ExplicitBadge.swift:35` +1), ITunesProvider (`Backend/Search/CatalogProviders.swift:143`), LibraryState (`Backend/State/LibraryState.swift:281`), ShareKit (`Views/Shared/ShareKit.swift:39`), SocialChats (`Views/Social/SocialChats.swift:43`), StartPlayback (`Backend/Playback/StartPlayback.swift:17` +1)
-- `watch` (8): ActivityFeed (`Backend/Support/WorkActivity.swift:252`), AppDataRegistry (`Backend/SavedData/AppDataRegistry.swift:204`), FrameHitchMeter (`Debug/FrameHitchMeter.swift:66`), LibraryMirrors (`Backend/State/LibraryMirrors.swift:27` +2), LibraryShelf (`Backend/State/LibraryShelf.swift:30` +1), LibraryState (`Backend/State/LibraryState.swift:471`), PopupBarMinimizationWatch (`Views/NowPlaying/PopupBar.swift:99`), PopupCloseProbe (`Views/NowPlaying/LNPopupSkipInstaller.swift:235`)
+- `watch` (8): ActivityFeed (`Backend/Support/WorkActivity.swift:252`), AppDataRegistry (`Backend/SavedData/AppDataRegistry.swift:204`), FrameHitchMeter (`Debug/FrameHitchMeter.swift:66`), LibraryMirrors (`Backend/State/LibraryMirrors.swift:27` +2), LibraryShelf (`Backend/State/LibraryShelf.swift:30` +1), LibraryState (`Backend/State/LibraryState.swift:471`), PopupBarMinimizationWatch (`Views/NowPlaying/PopupBar.swift:99`), PopupCloseProbe (`Views/NowPlaying/LNPopupSkipInstaller.swift:237`)
 - `apply` (7): ArtMorphController (`Views/NowPlaying/ArtMorphController.swift:104`), CleanBook (`Core/Clean/CleanRun.swift:58`), LibraryState (`Backend/State/LibraryState.swift:331`), LyricsService.GeniusMeanings (`Backend/Lyrics/LyricsService.swift:575`), MCUIFeed (`Views/MCUIHost/MCUIFeed.swift:143`), PlayHistoryList (`Core/Library/PlayHistoryList.swift:44`), SharedGlassController (`Views/NowPlaying/SharedGlassController+Apply.swift:6`)
 - `keep` (7): Covers (`Backend/Artwork/Covers.swift:184` +1), DuplicateLibrary (`Backend/Duplicates/DuplicateLibrary.swift:167`), ImportPlaylist (`Core/Import/ImportPlaylist.swift:14`), Lantern (`Backend/Support/Lantern+Device.swift:161`), ModuleStreamLinks (`Core/Modules/ModuleMoves.swift:164`), SilenceScans (`Backend/AudioFiles/SilenceScans.swift:45`), TrackerLinks (`Backend/Tracker/TrackerLinks.swift:26`)
 - `makeBody` (7): CenteredIconTipStyle (`Views/Onboarding/Tips.swift:107`), DimPressStyle (`Views/NowPlaying/PressStyles.swift:37`), GlassPillButtonStyle (`Views/Shared/UniversalButton.swift:45`), PlayCirclePressStyle (`Views/NowPlaying/PressStyles.swift:18`), PopoverStepButtonStyle (`Views/Shared/ArrowPopover.swift:27`), SocialMoveLabel (`Views/Social/SocialProfile.swift:776`), SolidGlassButtonStyle (`Views/Shared/UniversalButton.swift:16`)
@@ -580,8 +580,8 @@ The number is how many types declare the name. Each folder's page lists every pl
 - `before` (3): PlaylistChangeInput (`Core/History/HistoryModels.swift:140`), PlaylistEdit (`Core/Library/PlaylistBook.swift:5`), WebImportSite (`Core/Import/WebSignIn.swift:44`)
 - `bitrate` (3): DuplicateFinder.Copy (`Core/Duplicates/DuplicateFinder.swift:7`), DuplicateLibrary.Info (`Backend/Duplicates/DuplicateLibrary.swift:12`), ModuleStreamResult (`Backend/Modules/ModuleModels.swift:16`)
 - `camera` (3): ActionWheel (`Views/Album/AlbumActionRow.swift:229`), HistoryMapBubbles (`Views/History/HistoryMapPieces.swift:7`), HistoryMapSpeedTicks (`Views/History/HistoryMapPieces.swift:307`)
-- `canSkipNext` (3): PlaybackCoordinator (`Backend/Playback/PlaybackCoordinator+QueueNeighbours.swift:55`), SkipDragRecognizer (`Views/NowPlaying/LNPopupSkipInstaller.swift:95`), SkipSwipeAnchor (`Views/NowPlaying/LNPopupSkipInstaller.swift:195`)
-- `canSkipPrevious` (3): PlaybackCoordinator (`Backend/Playback/PlaybackCoordinator+QueueNeighbours.swift:61`), SkipDragRecognizer (`Views/NowPlaying/LNPopupSkipInstaller.swift:96`), SkipSwipeAnchor (`Views/NowPlaying/LNPopupSkipInstaller.swift:196`)
+- `canSkipNext` (3): PlaybackCoordinator (`Backend/Playback/PlaybackCoordinator+QueueNeighbours.swift:55`), SkipDragRecognizer (`Views/NowPlaying/LNPopupSkipInstaller.swift:97`), SkipSwipeAnchor (`Views/NowPlaying/LNPopupSkipInstaller.swift:197`)
+- `canSkipPrevious` (3): PlaybackCoordinator (`Backend/Playback/PlaybackCoordinator+QueueNeighbours.swift:61`), SkipDragRecognizer (`Views/NowPlaying/LNPopupSkipInstaller.swift:98`), SkipSwipeAnchor (`Views/NowPlaying/LNPopupSkipInstaller.swift:198`)
 - `catalog` (3): MediaItem (`Backend/Search/SearchProvider.swift:257`), ModuleRegistry (`Backend/Modules/ModuleRegistry.swift:75` +1), SearchView (`Views/Search/SearchView.swift:52`)
 - `center` (3): MapBubblePlace (`Core/History/MapBubble.swift:14`), StatsGraphHold (`Core/Stats/StatsGraphHold.swift:12`), WheelCart (`Views/Album/AlbumActionRow.swift:205`)
 - `checked` (3): CleanText (`Core/Clean/CleanRun.swift:174`), DuplicateLibrary (`Backend/Duplicates/DuplicateLibrary.swift:17`), ImportPace (`Core/Import/ImportPace.swift:10`)
@@ -598,7 +598,7 @@ The number is how many types declare the name. Each folder's page lists every pl
 - `device` (3): BackdropRenderer (`Views/NowPlaying/BackdropEngine.swift:53`), Lantern (`Backend/Support/Lantern+Device.swift:235`), Lantern.Pass (`Backend/Support/Lantern.swift:17`)
 - `dimmed` (3): ArtworkView (`Views/Shared/ArtworkView.swift:184`), SongCover.Shown (`Core/Artwork/SongCover.swift:12`), VersionRow (`Views/History/PlaylistHistoryView.swift:143`)
 - `drag` (3): MapScrub (`Core/History/MapSpan.swift:39`), PageCard (`Views/Shared/SwipePager.swift:280`), PageSwipeState (`Views/Shared/SwipePager.swift:189`)
-- `dragging` (3): LNPopupSkipGate (`Views/NowPlaying/LNPopupSkipInstaller.swift:42`), PageSwipeDrag (`Views/Shared/PageSwipeLanding.swift:94`), PageSwipeState (`Views/Shared/SwipePager.swift:194`)
+- `dragging` (3): LNPopupSkipGate (`Views/NowPlaying/LNPopupSkipInstaller.swift:43`), PageSwipeDrag (`Views/Shared/PageSwipeLanding.swift:94`), PageSwipeState (`Views/Shared/SwipePager.swift:194`)
 - `drawGeneration` (3): AlbumDetailView (`Views/Album/AlbumDetailView.swift:18` +1), AlbumPageHost (`Views/Album/AlbumPageHost.swift:127`), LocalAlbumPageModel (`Views/Album/LocalAlbumView.swift:46` +1)
 - `editing` (3): LibraryAlbumsTools (`Views/Library/LibraryAlbumOrdering.swift:5`), LibraryHome (`Views/Library/LibraryHome.swift:88`), PinEditMode (`Views/Library/LibraryPins.swift:86`)
 - `empty` (3): LibraryAlbumIndex (`Backend/Library/LibraryAlbumIndex.swift:11`), PlayStats (`Core/Stats/PlayStats.swift:117`), StatsSummary (`Core/Stats/PlayStats.swift:88`)
@@ -614,7 +614,7 @@ The number is how many types declare the name. Each folder's page lists every pl
 - `frame` (3): FrameVideoSource (`Views/Shared/AnimatedCover.swift:280`), MapBubblePlace (`Core/History/MapBubble.swift:19`), MiniBarFrame (`Views/Onboarding/Tips.swift:241`)
 - `from` (3): AlbumDockFlyer (`Views/Album/AlbumRowDownloads.swift:96`), ArtistMenu (`Views/Library/LibraryPins.swift:173`), PageSlide (`Views/Shared/PageSwipeLanding.swift:4`)
 - `full` (3): CleanStep (`Core/Clean/CleanRun.swift:8`), RevisionItems (`Core/History/HistoryModels.swift:56`), SheetFit.Screen (`Core/Shared/SheetFit.swift:13`)
-- `gate` (3): SkipDragRecognizer (`Views/NowPlaying/LNPopupSkipInstaller.swift:94`), SkipSwipeAnchor (`Views/NowPlaying/LNPopupSkipInstaller.swift:194`), SkipSwipeAnchor.Coordinator (`Views/NowPlaying/LNPopupSkipInstaller.swift:226`)
+- `gate` (3): SkipDragRecognizer (`Views/NowPlaying/LNPopupSkipInstaller.swift:96`), SkipSwipeAnchor (`Views/NowPlaying/LNPopupSkipInstaller.swift:196`), SkipSwipeAnchor.Coordinator (`Views/NowPlaying/LNPopupSkipInstaller.swift:228`)
 - `hasPage` (3): HorizontalPageSwipe (`Views/Stats/HorizontalPageSwipe.swift:23`), HorizontalPageSwipe.Coordinator (`Views/Stats/HorizontalPageSwipe.swift:78`), PageSwipeStart (`Views/Shared/PageSwipeLanding.swift:60`)
 - `held` (3): ArtworkStore.CoverHolders (`Backend/Artwork/ArtworkStore.swift:477`), PageSwipeDrag (`Views/Shared/PageSwipeLanding.swift:93`), ReorderLock (`Views/Library/LibraryAlbumOrdering.swift:49`)
 - `history` (3): LibraryPins (`Views/Library/LibraryPins.swift:12`), NowPlayingView (`Views/NowPlaying/NowPlayingView.swift:74`), QueueHeaderOverlay (`Views/NowPlaying/QueueListView.swift:56`)
@@ -776,7 +776,7 @@ The number is how many types declare the name. Each folder's page lists every pl
 - `done` (2): ActivityScan (`Backend/Support/WorkActivity.swift:56`), DuplicateFinder.Review (`Core/Duplicates/DuplicateFinder.swift:88`)
 - `downloadLatestVersion` (2): ModSettings (`Backend/Settings/ModSettings.swift:118`), ModSettings.Key (`Backend/Settings/ModSettings.swift:14`)
 - `draft` (2): AlbumEditPanel (`Views/Album/AlbumEditPanel.swift:184`), MessageBar (`Views/Shared/MessageBar.swift:5`)
-- `dragX` (2): LNPopupSkipGate (`Views/NowPlaying/LNPopupSkipInstaller.swift:41`), PageSwipeDrag (`Views/Shared/PageSwipeLanding.swift:90`)
+- `dragX` (2): LNPopupSkipGate (`Views/NowPlaying/LNPopupSkipInstaller.swift:42`), PageSwipeDrag (`Views/Shared/PageSwipeLanding.swift:90`)
 - `duplicateCopies` (2): AlbumDetailView (`Views/Album/AlbumDetailView.swift:81`), MediaLibrary (`Backend/Library/MediaLibrary.swift:696`)
 - `duplicatePairs` (2): LibraryFiles (`Backend/State/LibraryFiles.swift:20`), LibraryState (`Backend/State/LibraryState.swift:832`)
 - `earlier` (2): LibraryPinList (`Core/Library/LibraryPinList.swift:91`), LibraryPins (`Views/Library/LibraryPins.swift:23`)

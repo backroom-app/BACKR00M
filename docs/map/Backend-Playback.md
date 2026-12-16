@@ -639,14 +639,14 @@ Names declared here that other types declare too. Check whether one of them alre
 ### canSkipNext (3 types)
 
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator+QueueNeighbours.swift:55`
-- SkipDragRecognizer: `Views/NowPlaying/LNPopupSkipInstaller.swift:95`
-- SkipSwipeAnchor: `Views/NowPlaying/LNPopupSkipInstaller.swift:195`
+- SkipDragRecognizer: `Views/NowPlaying/LNPopupSkipInstaller.swift:97`
+- SkipSwipeAnchor: `Views/NowPlaying/LNPopupSkipInstaller.swift:197`
 
 ### canSkipPrevious (3 types)
 
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator+QueueNeighbours.swift:61`
-- SkipDragRecognizer: `Views/NowPlaying/LNPopupSkipInstaller.swift:96`
-- SkipSwipeAnchor: `Views/NowPlaying/LNPopupSkipInstaller.swift:196`
+- SkipDragRecognizer: `Views/NowPlaying/LNPopupSkipInstaller.swift:98`
+- SkipSwipeAnchor: `Views/NowPlaying/LNPopupSkipInstaller.swift:198`
 
 ### clear (6 types)
 
