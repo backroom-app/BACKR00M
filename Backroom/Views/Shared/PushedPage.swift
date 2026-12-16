@@ -12,25 +12,25 @@ struct PushedPage: ViewModifier {
 }
 
 struct PageLink<Destination: View, Label: View>: View {
-    private let destination: () -> Destination
-    private let label: () -> Label
+    private let destination: Destination
+    private let label: Label
 
-    init(@ViewBuilder destination: @escaping () -> Destination, @ViewBuilder label: @escaping () -> Label) {
-        self.destination = destination
-        self.label = label
+    init(@ViewBuilder destination: () -> Destination, @ViewBuilder label: () -> Label) {
+        self.destination = destination()
+        self.label = label()
     }
 
     var body: some View {
         NavigationLink {
-            destination().modifier(PushedPage())
+            destination.modifier(PushedPage())
         } label: {
-            label()
+            label
         }
     }
 }
 
 extension PageLink where Label == Text {
-    init(_ title: String, @ViewBuilder destination: @escaping () -> Destination) {
+    init(_ title: String, @ViewBuilder destination: () -> Destination) {
         self.init(destination: destination) { Text(title) }
     }
 }
