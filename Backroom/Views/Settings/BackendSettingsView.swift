@@ -49,7 +49,7 @@ struct BackendSettingsView: View {
                     .buttonStyle(.plain)
                 }
                 if shows("Credentials") { settingsPage("Credentials", icon: "key.fill") { lastFMSection; spotifySection } }
-                if shows("General") { settingsPage("General", icon: "paintpalette.fill") { appearanceSection; modSettingsSection } }
+                if shows("General") { settingsPage("General", icon: "paintpalette.fill") { generalSections } }
                 if shows("Modules") { PageLink { ModulesScreen() } label: { settingsTile("Modules", icon: "puzzlepiece.extension.fill") } }
                 #if DEBUG
                 if shows("Social") { settingsPage("Social", icon: "person.2.fill") { SocialSettingsSections() } }
@@ -151,19 +151,10 @@ struct BackendSettingsView: View {
     }
 
 
-    private var modSettingsSection: some View {
-        Section {
+    @ViewBuilder private var generalSections: some View {
+        Section("Appearance") {
             SettingRow {
-                Toggle("Lockscreen lyrics", isOn: $mod.lockScreenLyrics)
-                settingDescription("Time synced lyrics show on lock screen with fullscreen animated album art")
-            }
-            SettingRow {
-                Toggle("Speed and Sleep Timer", isOn: $mod.speedAndSleep)
-                settingDescription("Show the Speed and Sleep sliders at the top of Now Playing's ••• menu")
-            }
-            SettingRow {
-                Toggle("Fetch lyrics for offline songs", isOn: $mod.fetchOfflineLyrics)
-                settingDescription("Look up lyrics online for downloaded songs. Off keeps only lyrics already saved, attached or in the file")
+                ColorPicker("Accent Color", selection: $mod.accentColor, supportsOpacity: false)
             }
             SettingRow {
                 Toggle("Use animated album art as wallpaper", isOn: $mod.pinAnimatedArtwork)
@@ -172,6 +163,41 @@ struct BackendSettingsView: View {
                     pinnedCoverRow
                 }
             }
+        }
+        Section("Playback") {
+            SettingRow {
+                Toggle("Speed and Sleep Timer", isOn: $mod.speedAndSleep)
+                settingDescription("Show the Speed and Sleep sliders at the top of Now Playing's ••• menu")
+            }
+            #if DEBUG
+            SettingRow {
+                Toggle("Play Clean Versions", isOn: Binding(get: { mod.playClean }) { on in
+                    mod.playClean = on
+                    CleanSongs.playAll(clean: on)
+                })
+                settingDescription("On: songs with a clean version play clean. Off: every song plays explicit. Clean versions stay saved either way.")
+            }
+            SettingRow {
+                Toggle("Clean Explicit Songs Ahead", isOn: $mod.cleanAhead)
+                settingDescription("When the next song in your queue is explicit and saved on this iPhone, a clean version is made while the current song plays, so it is ready. Songs you switched back to explicit stay explicit.")
+            }
+            #endif
+        }
+        Section {
+            SettingRow {
+                Toggle("Lockscreen lyrics", isOn: $mod.lockScreenLyrics)
+                settingDescription("Time synced lyrics show on lock screen with fullscreen animated album art")
+            }
+            SettingRow {
+                Toggle("Fetch lyrics for offline songs", isOn: $mod.fetchOfflineLyrics)
+                settingDescription("Look up lyrics online for downloaded songs. Off keeps only lyrics already saved, attached or in the file")
+            }
+        } header: {
+            Text("Lyrics")
+        } footer: {
+            Text("Lyrics display with no account.")
+        }
+        Section("Downloads") {
             SettingRow {
                 Toggle("Skip downloads for older track [v#] versions", isOn: $mod.downloadLatestVersion)
             }
@@ -194,6 +220,8 @@ struct BackendSettingsView: View {
                 Toggle("Only preload on Wi-Fi", isOn: $mod.preloadWifiOnly)
                 settingDescription("Waits for Wi-Fi instead of using cellular data or a hotspot to preload. Nothing preloads in Low Data Mode.")
             }
+        }
+        Section("History and Map") {
             SettingRow {
                 Toggle("Name Sessions by Place", isOn: $mod.sessionPlaces)
                 settingDescription("Names each listening session in History after where it started, and where it ended when that was somewhere else. Places come from a list kept in the app (GeoNames, CC BY 4.0), or from Apple when Look Up Place Names with Apple is on.")
@@ -216,39 +244,14 @@ struct BackendSettingsView: View {
                 .pickerStyle(.segmented)
                 settingDescription("Each day's path on the map takes the color of its most-listened artist or album.")
             }
+        }
+        Section("Privacy") {
             PageLink {
                 NetworkActivityView()
             } label: {
                 LabeledContent("Network Activity",
                                value: "\(NetworkLedger.total(NetworkActivity.shared.visits, now: Date(), calendar: .current)) requests this month")
             }
-            #if DEBUG
-            SettingRow {
-                Toggle("Play Clean Versions", isOn: Binding(get: { mod.playClean }) { on in
-                    mod.playClean = on
-                    CleanSongs.playAll(clean: on)
-                })
-                settingDescription("On: songs with a clean version play clean. Off: every song plays explicit. Clean versions stay saved either way.")
-            }
-            SettingRow {
-                Toggle("Clean Explicit Songs Ahead", isOn: $mod.cleanAhead)
-                settingDescription("When the next song in your queue is explicit and saved on this iPhone, a clean version is made while the current song plays, so it is ready. Songs you switched back to explicit stay explicit.")
-            }
-            #endif
-        } header: {
-            Text("Mod settings")
-        } footer: {
-            Text("Lyrics display with no account.")
-        }
-    }
-
-    @ViewBuilder private var appearanceSection: some View {
-        Section {
-            SettingRow {
-                ColorPicker("Accent Color", selection: $mod.accentColor, supportsOpacity: false)
-            }
-        } header: {
-            Text("Accent Color")
         }
     }
 
