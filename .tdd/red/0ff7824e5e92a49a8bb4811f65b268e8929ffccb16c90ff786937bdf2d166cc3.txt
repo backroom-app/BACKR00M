@@ -1,0 +1,7 @@
+test: scripts/tests/account-autofill.test.sh
+time: 2026-12-16T06:12:48Z
+tree: a47cba11572d3b047bdd48d0764a6c42dc529b05
+exit: 1
+failure:
+FAIL: the Email field next to a password must say .textContentType(.username) (alone or in a choice), so iOS pairs it with the password it fills and saves
+FAIL: website/.well-known/apple-app-site-association is missing (Saved Passwords and strong passwords need webcredentials)

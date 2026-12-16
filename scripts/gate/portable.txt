@@ -439,3 +439,4 @@ scripts/tests/tour-inbox.test.sh
 scripts/tests/artist-about-link-accent.test.sh
 scripts/tests/import-sign-in-only.test.sh
 scripts/tests/module-reorder.test.sh
+scripts/tests/account-autofill.test.sh
