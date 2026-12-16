@@ -97,6 +97,11 @@ final class MusicNPWhitetailBinding {
     }
 }
 
+struct MusicNPPlayingItemNavigationStyle {
+    var kind: UInt8
+    var target: AnyObject?
+}
+
 @MainActor
 final class MusicNPTransportControlsController {
     var transportControlsDidChangeHandler: (@MainActor () -> Void)?
@@ -142,7 +147,7 @@ class MusicNPMusicNowPlayingControlsViewController: UIViewController {
     var reactionButton: UIControl?
     var reactionController: AnyObject?
     var autoMixTransitionInformation: AnyObject?
-    var attributionView: UIView = UIView()
+    var attributionView: MusicNPNowPlayingAttributionView = MusicNPNowPlayingAttributionView()
     var _lazyTitlesStackView: MusicNPTrackTitleStackView?
     var shuffleButton: MusicNPNowPlayingShuffleButton = MusicNPNowPlayingShuffleButton(type: .custom)
     var repeatButton: MusicNPNowPlayingRepeatButton = MusicNPNowPlayingRepeatButton(type: .custom)
