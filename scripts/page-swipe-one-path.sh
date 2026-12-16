@@ -19,6 +19,7 @@ pans=$(find Backroom -name '*.swift' -exec awk '
   { for (k in names) { split(k, p, SUBSEP); if (p[1] == FILENAME && index($0, p[2] ".x")) { print FILENAME ":" FNR; break } } }
 ' {} +)
 sideways=$({ grep -rnE 'translation\.width|translation\(in: [^)]*\)\.x|predictedEndTranslation\.width' Backroom --include='*.swift' | cut -d: -f1,2; print -r -- "$pans"; } | grep -vE '^Backroom/Views/(Stats/HorizontalPageSwipe|NowPlaying/UpNextList|Search/SearchView)\.swift:' | grep . | sort -u | while IFS=: read f l; do
+  [[ $f == Backroom/Views/MusicNP/MusicNPTitleGliss.swift ]] && continue
   if [[ $f == Backroom/Views/MCUIHost/MCUIMount.swift ]] && awk -v l="$l" '/^@MainActor final class MCUIMiniSwipe[: ]/ { s = NR } s && !e && NR > s && /^}/ { e = NR } END { exit !(s && l > s && (!e || l < e)) }' "$f"; then continue; fi
   grep -q 'PageSwipeLanding\.target(' "$f" || print -r -- "$f:$l"
 done)

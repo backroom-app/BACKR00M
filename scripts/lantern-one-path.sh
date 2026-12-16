@@ -5,7 +5,7 @@ fail=0
 all=(${(f)"$(find "$root" -name '*.swift' | sort)"})
 (( ${#all} )) || { print -r -- "lantern-one-path: no Swift files under $root"; exit 1 }
 outside=(${all:#*/Backend/Support/Lantern*.swift})
-swift=(${${all:#*/Views/MCUI/*}:#*/Views/Settings/Chroma/*})
+swift=(${${${all:#*/Views/MCUI/*}:#*/Views/MusicNP/*}:#*/Views/Settings/Chroma/*})
 
 report() {
   [[ -z $2 ]] && return

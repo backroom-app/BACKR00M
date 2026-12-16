@@ -32,7 +32,9 @@ class MusicNPSyncedLyricsLineLayer: MusicNPNoAnimationLayer {
     static let brightnessKeyPath = "filters.colorBrightness.inputAmount"
 
     var specs: MusicNPLyricsSpecs
-    var line: (any MusicNPSyncedLyricsLine)?
+    var line: (any MusicNPSyncedLyricsLine)? {
+        didSet { installContentLayer() }
+    }
     var transliteratedLine: (any MusicNPSyncedLyricsLine)?
     var translatedLine: (any MusicNPSyncedLyricsLine)?
     var alignment: NSTextAlignment = .natural
