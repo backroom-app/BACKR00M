@@ -22,3 +22,11 @@ From the last 25 Gate runs on GitHub (Dec 16, every one failed) and a local run.
 
 - Without a Swift toolchain, every test that compiles Swift now prints `SKIP (no compiler)` (`scripts/tests/lib/needs-swiftc.sh`); in CI a skip fails, as before.
 - SwiftLint on Linux needs the toolchain's `libsourcekitdInProc.so`; without one it stops at once (exit 132 here), and the lint-based tests fail with it.
+
+## Job slots (Dec 16, owner: "Have checks and IPA go at same time")
+
+Before: Gate (1 job) and Mutations (3 shard jobs at once, then a fan-in) grouped by commit and never cancelled, so every push of about 15 writer branches ran in full: up to 4 ubuntu jobs per push, 60 to 90 queued runs, and the macos-15-intel IPA and Release jobs waited an hour for a slot.
+
+Now: on every branch but claude/build-dec14, Gate and Mutations group by branch and a newer push cancels the older run (build-dec14 keeps one group per commit and is never cancelled), and Mutations runs at most 2 shards at once. A writer branch holds at most 3 ubuntu jobs (Gate 1, Mutations 2) whatever its number of pushes. `scripts/tests/ci-concurrency.test.sh` holds it. ipa.yml and release-build.yml are unchanged.
+
+Not done: Mutations only on build-dec14. CLAUDE.md's rule says it runs on every push that touches Core, its tests or the list, and a push is green only when Mutations is green on its newest run, so the owner would have to change that rule first.

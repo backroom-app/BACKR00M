@@ -15,8 +15,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: mutations-${{ github.sha }}
-  cancel-in-progress: false
+  group: mutations-${{ github.ref == 'refs/heads/claude/build-dec14' && github.sha || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/claude/build-dec14' }}
 jobs:
   shard:
     runs-on: ubuntu-24.04
@@ -24,6 +24,7 @@ jobs:
     timeout-minutes: 60
     strategy:
       fail-fast: false
+      max-parallel: 2
       matrix:
         shard: [0, 1, 2]
     steps:
