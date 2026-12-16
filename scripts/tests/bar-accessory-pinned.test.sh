@@ -1,8 +1,9 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
 fail=0
-accessory=Backroom/Views/Shared/BarAccessory.swift
-stack=Backroom/Core/Shared/BottomStack.swift
+app=Backroom
+accessory=$app/Views/Shared/BarAccessory.swift
+stack=$app/Core/Shared/BottomStack.swift
 grep -q 'static func pinned(covered: Bool, popupOpen: Bool, openProgress: CGFloat) -> Bool' $stack || { print -r -- "FAIL $stack: no BottomStack.pinned(covered:popupOpen:openProgress:), the one rule for when bar accessories stop following the bar (a sheet or Now Playing over it)"; fail=1 }
 grep -q 'BottomStack.pinned(covered: BarCover.shared.covered' $accessory || { print -r -- "FAIL $accessory: bar accessories do not ask BottomStack.pinned with BarCover and Now Playing, so the page dots fly up with the bar when a sheet or Now Playing opens (owner, Dec 16)"; fail=1 }
 grep -q 'static func settled(live: Lane?, held: Lane?) -> Bool' $stack || { print -r -- "FAIL $stack: no BottomStack.settled(live:held:): after a sheet closes the bar slides back up, and the accessories would ride up with it unless they wait for it to come back to their place"; fail=1 }
