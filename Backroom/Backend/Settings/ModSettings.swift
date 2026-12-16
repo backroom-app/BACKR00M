@@ -65,6 +65,12 @@ final class ModSettings: ObservableObject {
     @Published var mapColorBy: MapColorBy {
         didSet { defaults.set(mapColorBy.rawValue, forKey: Key.mapColorBy) }
     }
+    @Published var shareCrashReports: Bool {
+        didSet {
+            defaults.set(shareCrashReports, forKey: CrashReports.settingKey)
+            CrashReports.switched(shareCrashReports)
+        }
+    }
     @Published var speedAndSleep: Bool {
         didSet { defaults.set(speedAndSleep, forKey: Key.speedAndSleep) }
     }
@@ -180,6 +186,7 @@ final class ModSettings: ObservableObject {
         playClean = defaults.object(forKey: Key.playClean) as? Bool ?? true
         sessionPlaces = defaults.object(forKey: Key.byPlace) as? Bool ?? true
         speedAndSleep = defaults.object(forKey: Key.speedAndSleep) as? Bool ?? false
+        shareCrashReports = defaults.object(forKey: CrashReports.settingKey) as? Bool ?? true
         mapTrail = defaults.object(forKey: Key.mapTrail) as? Bool ?? true
         mapTilesAllowed = defaults.bool(forKey: Key.mapTilesAllowed)
         mapColorBy = (defaults.string(forKey: Key.mapColorBy)).flatMap(MapColorBy.init(rawValue:)) ?? .artist
