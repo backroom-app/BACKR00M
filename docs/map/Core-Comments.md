@@ -758,7 +758,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### playing (2 types)
 
 - CommentVersionShelf: `Core/Comments/CommentVersions.swift:33`
-- EqualizerBars: `Views/Album/AlbumSongRow.swift:263`
+- EqualizerBars: `Views/Album/AlbumSongRow.swift:278`
 
 ### problem (3 types)
 
@@ -808,7 +808,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentVersionShelf: `Core/Comments/CommentVersions.swift:88`
 - LoadingSong: `Core/Playback/PlaybackRules.swift:111`
 - LyricReload: `Core/Lyrics/LyricReload.swift:31`
-- SongLoading: `Backend/Playback/StartPlayback.swift:74`
+- SongLoading: `Backend/Playback/StartPlayback.swift:95`
 
 ### song (25 types)
 
@@ -832,11 +832,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialRecap: `Views/Social/SocialSample.swift:94`
 - SocialRecapTrack: `Views/Social/SocialSample.swift:77`
 - SocialRepliedCard: `Views/Social/SocialChatPage.swift:210`
-- SongLoading: `Backend/Playback/StartPlayback.swift:68`
+- SongLoading: `Backend/Playback/StartPlayback.swift:89`
 - SongRow: `Views/Album/AlbumSongRow.swift:9`
 - SongVideoSwitchButton: `Views/Album/SongVideoSwitch.swift:33`
 - SpeedingMark: `Core/History/Speeding.swift:9`
-- StartPlayback: `Backend/Playback/StartPlayback.swift:14`, `Backend/Playback/StartPlayback.swift:19`
+- StartPlayback: `Backend/Playback/StartPlayback.swift:17`, `Backend/Playback/StartPlayback.swift:28`
 
 ### songArtist (5 types)
 

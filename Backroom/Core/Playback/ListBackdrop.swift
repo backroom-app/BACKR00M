@@ -7,6 +7,7 @@ struct ListPlayOrigin: Equatable, Sendable {
 
 enum ListBackdrop {
     static func showsPlaying(list: String, listIDs: [String], origin: ListPlayOrigin?, playingID: String?) -> Bool {
-        false
+        guard let origin, origin.list == list, let playingID else { return false }
+        return origin.songIDs.contains(playingID) && listIDs.contains(playingID)
     }
 }

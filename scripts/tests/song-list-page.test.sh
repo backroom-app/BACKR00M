@@ -20,6 +20,10 @@ if [[ -f $page ]]; then
   for own in ActionWheel AlbumActionRow AlbumDockFlight dockedWheelItems flightSlots ToolbarItem CircleActionButton ActionPill; do
     [[ $(cat $page) != *$own* ]] || { print -r -- "SongListPage draws no header buttons or dock of its own ($own): the album page's code does it"; fail=1 }
   done
+  [[ $(cat $page) == *'ListBackdrop.showsPlaying('*'PlayOrigin.shared.current'* && $call == *'playingBackdrop:'* ]] || { print -r -- "SongListPage shows the playing song's art behind the list only through ListBackdrop.showsPlaying with where playback started (PlayOrigin), handed to AlbumDetailView as playingBackdrop"; fail=1 }
+  for start in 'StartPlayback.album(items, shuffled: false, from: listKey)' 'StartPlayback.album(items, shuffled: true, from: listKey)' 'StartPlayback.song(items[index], in: items, from: listKey)'; do
+    [[ $(cat $page) == *$start* ]] || { print -r -- "SongListPage starts playback with its list key ($start), so the page knows it started the queue"; fail=1 }
+  done
   [[ $(cat $page) == *'TrackInfoPopoverView('* ]] || { print -r -- "SongListPage opens Track Info (TrackInfoPopoverView) from a song's menu"; fail=1 }
   [[ $(cat $page) == *'ShareText.'* ]] || { print -r -- "SongListPage shares through ShareText"; fail=1 }
 else

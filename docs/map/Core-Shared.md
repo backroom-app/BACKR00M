@@ -1740,7 +1740,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanText: `Core/Clean/CleanRun.swift:166`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:31`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:11`
-- StartPlayback: `Backend/Playback/StartPlayback.swift:26`
+- StartPlayback: `Backend/Playback/StartPlayback.swift:36`
 - TabBarControllerProbe: `Views/Shared/TabBarStripBlocker.swift:5`
 - TabBarControllerProbe.ProbeView: `Views/Shared/TabBarStripBlocker.swift:16`
 
@@ -1838,10 +1838,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenSettle: `Core/Support/NamedScreen.swift:133`
 - SpeedingMark: `Core/History/Speeding.swift:8`
 
-### list (7 types)
+### list (8 types)
 
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:44`, `Views/Shared/ExplicitBadge.swift:48`
 - ListBoxFrame: `Views/Shared/UniversalButton.swift:101`
+- ListPlayOrigin: `Core/Playback/ListBackdrop.swift:4`
 - RecentSearches: `Backend/Search/RecentSearches.swift:9`
 - SheetFit.Fitter: `Core/Shared/SheetFit.swift:74`
 - SocialChats: `Views/Social/SocialChats.swift:15`
@@ -2089,7 +2090,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Locked: `Backend/Work/Locked.swift:18`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:114`, `Views/NowPlaying/PanacheDirect.swift:124`
 - SocialInboxState: `Views/Social/SocialView.swift:14`
-- SongLoading: `Backend/Playback/StartPlayback.swift:70`
+- SongLoading: `Backend/Playback/StartPlayback.swift:91`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:58`
 
 ### shows (6 types)
@@ -2099,7 +2100,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentVersionShelf: `Core/Comments/CommentVersions.swift:88`
 - LoadingSong: `Core/Playback/PlaybackRules.swift:111`
 - LyricReload: `Core/Lyrics/LyricReload.swift:31`
-- SongLoading: `Backend/Playback/StartPlayback.swift:74`
+- SongLoading: `Backend/Playback/StartPlayback.swift:95`
 
 ### size (24 types)
 
@@ -2118,7 +2119,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:14`
 - LyricVideoRenderer: `Backend/Artwork/LyricVideoRenderer.swift:8`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:14`
-- MosaicArtworkView: `Views/Library/PlaylistsView.swift:219`
+- MosaicArtworkView: `Views/Library/PlaylistsView.swift:220`
 - NetworkLedger: `Core/History/NetworkLedger.swift:72`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:112`
 - RealFFT: `Backend/Clean/CleanAudio.swift:114`

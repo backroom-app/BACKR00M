@@ -249,7 +249,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### rowsSwipe (3 types)
 
-- AlbumDetailView: `Views/Album/AlbumDetailView.swift:265`
+- AlbumDetailView: `Views/Album/AlbumDetailView.swift:268`
 - HorizontalPageSwipe: `Views/Stats/HorizontalPageSwipe.swift:21`
 - HorizontalPageSwipe.Coordinator: `Views/Stats/HorizontalPageSwipe.swift:76`
 

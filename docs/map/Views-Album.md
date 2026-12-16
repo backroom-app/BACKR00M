@@ -1,6 +1,6 @@
 # Views-Album
 
-Folder `Backroom/Views/Album`: 39 files, 96 types, 533 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Views/Album`: 39 files, 96 types, 534 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Views-Shared (89), Core-Shared (74), Backend-Search (19), Backend-Library (18), Backend-Playback (13), Debug (12), Backend-State (11), Core-Downloads (10), Core-Models (9), Views-Library (9), Backend-Artwork (8), Backend-Downloads (7), Core-Search (7), Core-Library (6), Core-SongState (6), Backend-Albums (5), Backend-Settings (5), Core-Album (5), Backend-Models (3), Views-Artist (3), Views-Onboarding (3), Backend-Work (2), Views-Settings (2), Views-Stats (2), App (1), Backend-Support (1), Core-Tracker (1), Views-NowPlaying (1).
 
@@ -121,7 +121,7 @@ Uses: ArtistPhotoView, PickList, PickListPopover, TrailingSwipeMarker.View
 
 Declared: `Views/Album/AlbumBackdrop.swift:38`; extended: `Views/Album/AlbumBackdrop.swift:73`
 
-Used by 4 files: `Views/Album/AlbumDetailView.swift` 1, `Views/Album/LocalAlbumView.swift` 1, `Views/Album/OnlineAlbumView.swift` 1, `Views/Social/SocialRecapReveal.swift` 1
+Used by 4 files: `Views/Album/AlbumDetailView.swift` 2, `Views/Album/LocalAlbumView.swift` 1, `Views/Album/OnlineAlbumView.swift` 1, `Views/Social/SocialRecapReveal.swift` 1
 
 Uses: AlbumBackdropBlur, CoverPicture, Covers, Design, DiscBackdropLayer, DiscBackdropTops, Palette, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
 
@@ -286,11 +286,12 @@ Uses: ActionPill, ActionWheel, AlbumActionRow, AlbumArtistTarget, AlbumArtistsPo
 - `var popularSongs: [Song]?` (Views/Album/AlbumDetailView.swift:179)
 - `var coverItems: [MediaItem]?` (Views/Album/AlbumDetailView.swift:180)
 - `var marksFavorites: Bool` (Views/Album/AlbumDetailView.swift:181)
-- `init(album: Album, opensArtistPage: Bool = true, artistTarget: ((String) -> AlbumArtistTarget)? = nil, onPlay: (() -> Void)? = nil, onShuffle: (() -> Void)? = nil, onPlayAfter: (() -> Void)? = nil, onSelectSong: ((Int) -> Void)? = nil, menuActions: [AlbumMenuAction] = [], onAddSongToPlaylist: ((Song) -> Void)? = nil, onMoveSongToPlaylist: ((Song) -> Void)? = nil, onDownloadSong: ((Song) -> Void)? = nil, onEditSongTags: ((Song) -> Void)? = nil, onShowSongInfo: ((Song) -> Void)? = nil, onReportSong: ((Song) -> Void)? = nil, onDeleteSong: ((Song) -> Void)? = nil, onArchiveSong: ((Song) -> Bool)? = nil, onReorderSongs: (([String]) -> Void)? = nil, headerTrailing: AnyView? = nil, duplicateCopies: ((Song) -> [SongDuplicate])? = nil, onArchiveDuplicate: ((String) -> Bool)? = nil, deleteAlbumAction: AlbumMenuAction? = nil, onDeleteAlbumFromLibrary: (() -> Void)? = nil, activeSourceID: String? = nil, activeIsPlaying: Bool = true, onDownloadAlbum: (() -> Void)? = nil, onCancelAlbumDownload: (() -> Void)? = nil, onAddAlbumToLibrary: (() -> Void)? = nil, onShareAlbum: (() -> Void)? = nil, editCart: AlbumEditCart? = nil, libraryPin: LibraryPin? = nil, moreByTitle: String? = nil, moreByAlbums: [RelatedAlbum] = [], otherVersions: [RelatedAlbum] = [], relatedDestination: ((RelatedAlbum) -> AnyView)? = nil, popularSongs: [Song]? = nil, coverItems: [MediaItem]? = nil, marksFavorites: Bool = true)` (Views/Album/AlbumDetailView.swift:183)
-- `var isPlaylist: Bool` (Views/Album/AlbumDetailView.swift:263)
-- `var rowsSwipe: Bool` (Views/Album/AlbumDetailView.swift:265)
-- `var body: some View` (Views/Album/AlbumDetailView.swift:267)
-- `var justAddedToLibrary` (Views/Album/AlbumDetailView.swift:349)
+- `var playingBackdrop: URL?` (Views/Album/AlbumDetailView.swift:182)
+- `init(album: Album, opensArtistPage: Bool = true, artistTarget: ((String) -> AlbumArtistTarget)? = nil, onPlay: (() -> Void)? = nil, onShuffle: (() -> Void)? = nil, onPlayAfter: (() -> Void)? = nil, onSelectSong: ((Int) -> Void)? = nil, menuActions: [AlbumMenuAction] = [], onAddSongToPlaylist: ((Song) -> Void)? = nil, onMoveSongToPlaylist: ((Song) -> Void)? = nil, onDownloadSong: ((Song) -> Void)? = nil, onEditSongTags: ((Song) -> Void)? = nil, onShowSongInfo: ((Song) -> Void)? = nil, onReportSong: ((Song) -> Void)? = nil, onDeleteSong: ((Song) -> Void)? = nil, onArchiveSong: ((Song) -> Bool)? = nil, onReorderSongs: (([String]) -> Void)? = nil, headerTrailing: AnyView? = nil, duplicateCopies: ((Song) -> [SongDuplicate])? = nil, onArchiveDuplicate: ((String) -> Bool)? = nil, deleteAlbumAction: AlbumMenuAction? = nil, onDeleteAlbumFromLibrary: (() -> Void)? = nil, activeSourceID: String? = nil, activeIsPlaying: Bool = true, onDownloadAlbum: (() -> Void)? = nil, onCancelAlbumDownload: (() -> Void)? = nil, onAddAlbumToLibrary: (() -> Void)? = nil, onShareAlbum: (() -> Void)? = nil, editCart: AlbumEditCart? = nil, libraryPin: LibraryPin? = nil, moreByTitle: String? = nil, moreByAlbums: [RelatedAlbum] = [], otherVersions: [RelatedAlbum] = [], relatedDestination: ((RelatedAlbum) -> AnyView)? = nil, popularSongs: [Song]? = nil, coverItems: [MediaItem]? = nil, marksFavorites: Bool = true, playingBackdrop: URL? = nil)` (Views/Album/AlbumDetailView.swift:184)
+- `var isPlaylist: Bool` (Views/Album/AlbumDetailView.swift:266)
+- `var rowsSwipe: Bool` (Views/Album/AlbumDetailView.swift:268)
+- `var body: some View` (Views/Album/AlbumDetailView.swift:270)
+- `var justAddedToLibrary` (Views/Album/AlbumDetailView.swift:361)
 
 ### AlbumDetailView.RelatedAlbum (struct)
 
@@ -1000,14 +1001,14 @@ Uses: AddToPlaylist, AlbumDownloadControl, AlbumDownloadPhase, AlbumDownloads, A
 
 ### EqualizerBars (struct)
 
-Declared: `Views/Album/AlbumSongRow.swift:262`
+Declared: `Views/Album/AlbumSongRow.swift:277`
 
 Used by 2 files: `Views/NowPlaying/SongCommentsViews.swift` 1, `Views/Shared/StatsLook.swift` 2
 
 Uses: AlbumDrawClock, ArtworkView, Design, Design.Line, Design.Space, Design.TextSize, ExplicitBadge, LoadingRingView, LoudnessBars, ModSettings, MusicBackend, Palette, SongFooter, SongLoading, SongLoudness, SongRow, SongRow.DividerStyle, SongShown, TrackSwipeTip, TrailingSwipeMarker.View
 
-- `let playing: Bool` (Views/Album/AlbumSongRow.swift:263)
-- `var body: some View` (Views/Album/AlbumSongRow.swift:267)
+- `let playing: Bool` (Views/Album/AlbumSongRow.swift:278)
+- `var body: some View` (Views/Album/AlbumSongRow.swift:282)
 
 ### EraActionRow (struct)
 
@@ -1285,14 +1286,14 @@ Uses: AddToPlaylist, AlbumArtistTarget, AlbumBackdrop, AlbumDetailView, AlbumDow
 
 ### SongFooter (struct)
 
-Declared: `Views/Album/AlbumSongRow.swift:301`
+Declared: `Views/Album/AlbumSongRow.swift:316`
 
 Used by 1 files: `Views/Album/AlbumDetailView+SongList.swift` 1
 
 Uses: AlbumDrawClock, ArtworkView, Design, Design.Line, Design.Space, Design.TextSize, EqualizerBars, ExplicitBadge, LoadingRingView, LoudnessBars, ModSettings, MusicBackend, Palette, SongLoading, SongLoudness, SongRow, SongRow.DividerStyle, SongShown, TrackSwipeTip, TrailingSwipeMarker.View
 
-- `let text: String` (Views/Album/AlbumSongRow.swift:302)
-- `var body: some View` (Views/Album/AlbumSongRow.swift:304)
+- `let text: String` (Views/Album/AlbumSongRow.swift:317)
+- `var body: some View` (Views/Album/AlbumSongRow.swift:319)
 
 ### SongRow (struct)
 
@@ -1310,7 +1311,7 @@ Uses: AlbumDrawClock, ArtworkView, Design, Design.Line, Design.Space, Design.Tex
 - `var trailingReserve: CGFloat` (Views/Album/AlbumSongRow.swift:21)
 - `var showSwipeTip: Bool` (Views/Album/AlbumSongRow.swift:23)
 - `var light: Bool` (Views/Album/AlbumSongRow.swift:24)
-- `var body: some View` (Views/Album/AlbumSongRow.swift:40)
+- `var body: some View` (Views/Album/AlbumSongRow.swift:55)
 
 ### SongRow.DividerStyle (enum)
 
@@ -1475,7 +1476,7 @@ Extended in: `Views/Album/OnlineAlbumView.swift:339`
 
 ### View (a system type)
 
-Extended in: `Views/Album/AlbumActionMenu.swift:205`, `Views/Album/AlbumActionMenu.swift:349`, `Views/Album/AlbumActionMenu.swift:383`, `Views/Album/AlbumActionRow.swift:27`, `Views/Album/AlbumActionRow.swift:115`, `Views/Album/AlbumDetailView.swift:369`, `Views/Album/AlbumDrawClock.swift:148`, `Views/Album/AlbumRowDownloads.swift:83`, `Views/Album/AlbumZoomPush.swift:298`
+Extended in: `Views/Album/AlbumActionMenu.swift:205`, `Views/Album/AlbumActionMenu.swift:349`, `Views/Album/AlbumActionMenu.swift:383`, `Views/Album/AlbumActionRow.swift:27`, `Views/Album/AlbumActionRow.swift:115`, `Views/Album/AlbumDetailView.swift:381`, `Views/Album/AlbumDrawClock.swift:148`, `Views/Album/AlbumRowDownloads.swift:83`, `Views/Album/AlbumZoomPush.swift:298`
 
 - `func emptiedFolderAlert() -> some View` (Views/Album/AlbumActionMenu.swift:206)
 - `func albumHoldMenu(_ album: OnlineAlbum) -> some View` (Views/Album/AlbumActionMenu.swift:350)
@@ -1485,7 +1486,7 @@ Extended in: `Views/Album/AlbumActionMenu.swift:205`, `Views/Album/AlbumActionMe
 - `func actionGlass<S: Shape>(in shape: S) -> some View` (Views/Album/AlbumActionRow.swift:28)
 - `func removeDownloadsDialog(isPresented: Binding<Bool>, onlyRemoveDownload: () -> Void, deleteFromLibrary: (() -> Void)?) -> some View` (Views/Album/AlbumActionRow.swift:32)
 - `func listBoxGap() -> some View` (Views/Album/AlbumActionRow.swift:116)
-- `func albumListRow() -> some View` (Views/Album/AlbumDetailView.swift:370)
+- `func albumListRow() -> some View` (Views/Album/AlbumDetailView.swift:382)
 - `func albumDrawMark(_ part: String, generation: Int) -> some View` (Views/Album/AlbumDrawClock.swift:150)
 - `func albumDrawGeometryMark(generation: Int) -> some View` (Views/Album/AlbumDrawClock.swift:159)
 - `func hiddenWhile(_ condition: Bool) -> some View` (Views/Album/AlbumRowDownloads.swift:84)
@@ -1925,21 +1926,21 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### items (21 types)
 
-- AddToPlaylistSheet: `Views/Library/PlaylistsView.swift:280`
+- AddToPlaylistSheet: `Views/Library/PlaylistsView.swift:281`
 - AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:54`
 - ChangeCover: `Views/History/LibraryChangesView.swift:400`
 - DeezerProfile.Page: `Core/Import/ImportBatch.swift:32`
 - EraActionRow: `Views/Album/AlbumActionRow.swift:50`
 - HistoryStore: `Backend/History/HistoryStore.swift:370`
 - LibraryLedger.Recorded: `Backend/History/LibraryLedger.swift:9`
-- MosaicArtworkView: `Views/Library/PlaylistsView.swift:218`
+- MosaicArtworkView: `Views/Library/PlaylistsView.swift:219`
 - OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:537`
 - PickListPopover: `Views/Shared/ArrowPopover.swift:43`
 - PlaylistState: `Core/History/HistoryModels.swift:9`
 - ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:79`
 - ShareKit: `Views/Shared/ShareKit.swift:59`
 - ShelfPager: `Views/Album/OnlineAlbumView.swift:291`
-- SongListPage: `Views/Library/SongListPage.swift:6`
+- SongListPage: `Views/Library/SongListPage.swift:7`
 - SongPages: `Views/Shared/SongPages.swift:4`
 - SoundCloudLibrary.Page: `Core/Import/WebSession/SoundCloudLibrary.swift:10`
 - SpotifyLibrary.Page: `Core/Import/WebSession/SpotifyLibrary.swift:10`
@@ -1962,7 +1963,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### libraryPin (2 types)
 
 - AlbumDetailView: `Views/Album/AlbumDetailView.swift:114`
-- SongListPage: `Views/Library/SongListPage.swift:12`
+- SongListPage: `Views/Library/SongListPage.swift:13`
 
 ### listReady (2 types)
 
@@ -2007,12 +2008,12 @@ Names declared here that other types declare too. Check whether one of them alre
 ### marksFavorites (2 types)
 
 - AlbumDetailView: `Views/Album/AlbumDetailView.swift:181`
-- SongListPage: `Views/Library/SongListPage.swift:8`
+- SongListPage: `Views/Library/SongListPage.swift:9`
 
 ### menuActions (2 types)
 
 - AlbumDetailView: `Views/Album/AlbumDetailView.swift:36`
-- SongListPage: `Views/Library/SongListPage.swift:7`
+- SongListPage: `Views/Library/SongListPage.swift:8`
 
 ### modSettings (2 types)
 
@@ -2077,7 +2078,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### onMoveSong (2 types)
 
 - AlbumEditCart: `Views/Album/AlbumEditPieces.swift:15`
-- SongListPage: `Views/Library/SongListPage.swift:9`
+- SongListPage: `Views/Library/SongListPage.swift:10`
 
 ### onPick (2 types)
 
@@ -2095,7 +2096,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumEditCart: `Views/Album/AlbumEditPieces.swift:13`
 - ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:82`
-- SongListPage: `Views/Library/SongListPage.swift:11`
+- SongListPage: `Views/Library/SongListPage.swift:12`
 
 ### onSettled (3 types)
 
@@ -2230,7 +2231,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### playing (2 types)
 
 - CommentVersionShelf: `Core/Comments/CommentVersions.swift:33`
-- EqualizerBars: `Views/Album/AlbumSongRow.swift:263`
+- EqualizerBars: `Views/Album/AlbumSongRow.swift:278`
 
 ### prepare (7 types)
 
@@ -2360,7 +2361,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### rowsSwipe (3 types)
 
-- AlbumDetailView: `Views/Album/AlbumDetailView.swift:265`
+- AlbumDetailView: `Views/Album/AlbumDetailView.swift:268`
 - HorizontalPageSwipe: `Views/Stats/HorizontalPageSwipe.swift:21`
 - HorizontalPageSwipe.Coordinator: `Views/Stats/HorizontalPageSwipe.swift:76`
 
@@ -2486,11 +2487,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialRecap: `Views/Social/SocialSample.swift:94`
 - SocialRecapTrack: `Views/Social/SocialSample.swift:77`
 - SocialRepliedCard: `Views/Social/SocialChatPage.swift:210`
-- SongLoading: `Backend/Playback/StartPlayback.swift:68`
+- SongLoading: `Backend/Playback/StartPlayback.swift:89`
 - SongRow: `Views/Album/AlbumSongRow.swift:9`
 - SongVideoSwitchButton: `Views/Album/SongVideoSwitch.swift:33`
 - SpeedingMark: `Core/History/Speeding.swift:9`
-- StartPlayback: `Backend/Playback/StartPlayback.swift:14`, `Backend/Playback/StartPlayback.swift:19`
+- StartPlayback: `Backend/Playback/StartPlayback.swift:17`, `Backend/Playback/StartPlayback.swift:28`
 
 ### sourceID (3 types)
 

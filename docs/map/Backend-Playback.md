@@ -1,10 +1,10 @@
 # Backend-Playback
 
-Folder `Backroom/Backend/Playback`: 29 files, 27 types, 272 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Playback`: 29 files, 28 types, 275 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Playback (33), Backend-Work (14), Core-Models (12), Core-Support (8), Backend-Settings (6), Backend-Search (5), Core-Search (5), Views-Shared (5), Backend-Artwork (4), Backend-Modules (4), Backend-Downloads (3), Backend-History (3), Backend-Library (3), Backend-State (3), Backend-Clean (2), Backend-Create (2), Backend-LastFM (2), Backend-Lyrics (2), Backend-SavedData (2), Backend-Store (2), Backend-Support (2), Core-Library (2), Core-Shared (2), Debug (2), App (1), Core-Artwork (1), Core-Downloads (1), Core-Tracker (1), Views-Album (1), Views-NowPlaying (1), Views-Settings (1).
+Uses types from: Core-Playback (34), Backend-Work (14), Core-Models (12), Core-Support (8), Backend-Settings (6), Backend-Search (5), Core-Search (5), Views-Shared (5), Backend-Artwork (4), Backend-Modules (4), Backend-Downloads (3), Backend-History (3), Backend-Library (3), Backend-State (3), Backend-Clean (2), Backend-Create (2), Backend-LastFM (2), Backend-Lyrics (2), Backend-SavedData (2), Backend-Store (2), Backend-Support (2), Core-Library (2), Core-Shared (2), Debug (2), App (1), Core-Artwork (1), Core-Downloads (1), Core-Tracker (1), Views-Album (1), Views-NowPlaying (1), Views-Settings (1).
 
-Its types are used from: Views-NowPlaying (26), Views-Album (13), Views-Library (11), Backend-Artwork (5), Backend-Library (5), Views-MCUIHost (5), Backend-Create (3), Backend-History (3), Backend-Modules (3), Backend-State (3), Views-History (3), Views-Social (3), App (2), Backend-AudioFiles (2), Backend-Lyrics (2), Views-Artist (2), Views-Create (2), Views-Settings (2), Views-Shared (2), Backend-Clean (1), Backend-Search (1), Debug (1), Views-Lyrics (1), Views-Onboarding (1), Views-Search (1), Views-Stats (1), Views-Trackers (1), Vitrine (1).
+Its types are used from: Views-NowPlaying (26), Views-Album (13), Views-Library (12), Backend-Artwork (5), Backend-Library (5), Views-MCUIHost (5), Backend-Create (3), Backend-History (3), Backend-Modules (3), Backend-State (3), Views-History (3), Views-Social (3), App (2), Backend-AudioFiles (2), Backend-Lyrics (2), Views-Artist (2), Views-Create (2), Views-Settings (2), Views-Shared (2), Backend-Clean (1), Backend-Search (1), Debug (1), Views-Lyrics (1), Views-Onboarding (1), Views-Search (1), Views-Stats (1), Views-Trackers (1), Vitrine (1).
 
 ## Files
 
@@ -34,7 +34,7 @@ Its types are used from: Views-NowPlaying (26), Views-Album (13), Views-Library 
 - `Backend/Playback/PreloadStore.swift`: PreloadStore
 - `Backend/Playback/RangedDownload.swift`: RangedDownload, RangedDownload.Failure, SongDownload
 - `Backend/Playback/SongLoudness.swift`: LoudnessBars, SongLoudness
-- `Backend/Playback/StartPlayback.swift`: SongLoading, SongLoading.Match, StartPlayback
+- `Backend/Playback/StartPlayback.swift`: PlayOrigin, SongLoading, SongLoading.Match, StartPlayback
 - `Backend/Playback/StreamAssetLoader.swift`: Data (extension), StreamAssetLoader
 - `Backend/Playback/SystemVolume.swift`: SystemVolume
 
@@ -114,6 +114,18 @@ Uses: Locked, PlaybackRules, Work
 - `static var isOnline: Bool?` (Backend/Playback/NetworkPath.swift:41)
 - `static var isConstrained: Bool?` (Backend/Playback/NetworkPath.swift:46)
 - `static func start()` (Backend/Playback/NetworkPath.swift:51)
+
+### PlayOrigin (class)
+
+Declared: `Backend/Playback/StartPlayback.swift:69`
+
+Used by 1 files: `Views/Library/SongListPage.swift` 1
+
+Uses: CatalogMerge, ListPlayOrigin, LoadingSong, MediaItem, MusicBackend, PlaybackRules, SongLoading, SongLoading.Match, SongVideoChoice, StartPlayback, Toast
+
+- `static let shared` (Backend/Playback/StartPlayback.swift:70)
+- `private(set) var current: ListPlayOrigin?` (Backend/Playback/StartPlayback.swift:71)
+- `func started(_ list: String?, _ queue: [MediaItem])` (Backend/Playback/StartPlayback.swift:73)
 
 ### PlaybackClock (class)
 
@@ -469,24 +481,24 @@ Uses: BoundedFetch, DiskSpace, Locked, RangeTotal, RangedDownload, StreamAssetLo
 
 ### SongLoading (class)
 
-Declared: `Backend/Playback/StartPlayback.swift:59`
+Declared: `Backend/Playback/StartPlayback.swift:80`
 
 Used by 6 files: `Backend/Playback/PlaybackCoordinator+Engine.swift` 4, `Backend/Playback/PlaybackCoordinator.swift` 2, `Backend/State/LibraryStateShown.swift` 1, `Views/Album/AlbumSongRow.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 2, `Views/Shared/LoadingRingView.swift` 4
 
-Uses: CatalogMerge, LoadingSong, MediaItem, MusicBackend, PlaybackRules, SongVideoChoice, StartPlayback, Toast
+Uses: CatalogMerge, ListPlayOrigin, LoadingSong, MediaItem, MusicBackend, PlayOrigin, PlaybackRules, SongVideoChoice, StartPlayback, Toast
 
-- `static let shared` (Backend/Playback/StartPlayback.swift:60)
-- `private(set) var song: LoadingSong?` (Backend/Playback/StartPlayback.swift:68)
-- `func set(_ next: LoadingSong?)` (Backend/Playback/StartPlayback.swift:70)
-- `func shows(_ match: Match) -> Bool` (Backend/Playback/StartPlayback.swift:74)
+- `static let shared` (Backend/Playback/StartPlayback.swift:81)
+- `private(set) var song: LoadingSong?` (Backend/Playback/StartPlayback.swift:89)
+- `func set(_ next: LoadingSong?)` (Backend/Playback/StartPlayback.swift:91)
+- `func shows(_ match: Match) -> Bool` (Backend/Playback/StartPlayback.swift:95)
 
 ### SongLoading.Match (enum)
 
-Declared: `Backend/Playback/StartPlayback.swift:62`
+Declared: `Backend/Playback/StartPlayback.swift:83`
 
 Used by 1 files: `Views/Shared/LoadingRingView.swift` 2
 
-Uses: CatalogMerge, LoadingSong, MediaItem, MusicBackend, PlaybackRules, SongVideoChoice, StartPlayback, Toast
+Uses: CatalogMerge, ListPlayOrigin, LoadingSong, MediaItem, MusicBackend, PlayOrigin, PlaybackRules, SongVideoChoice, StartPlayback, Toast
 
 Cases: id, song, anySong
 
@@ -510,18 +522,18 @@ Uses: AudioEnvelope, LoudnessBars, PreloadStore
 
 ### StartPlayback (enum)
 
-Declared: `Backend/Playback/StartPlayback.swift:5`
+Declared: `Backend/Playback/StartPlayback.swift:6`
 
 Used by 22 files: `Backend/Search/CatalogProviders.swift` 1, `Views/Album/AlbumActionMenu.swift` 3, `Views/Album/AlbumActionRow.swift` 2, `Views/Album/LocalAlbumView.swift` 2, `Views/Album/OnlineAlbumView.swift` 2, `Views/Artist/AppleSeeAllViews.swift` 1, `Views/Artist/OnlineArtistView.swift` 3, `Views/Create/CreateView.swift` 2, `Views/History/PlaylistHistoryView.swift` 1, `Views/Library/LibraryHome.swift` 2, `Views/Library/LibraryListsView.swift` 1, `Views/Library/LibraryPins.swift` 3, `Views/Library/LocalArtistCatalogView.swift` 1, `Views/Library/OnlinePlaylistView.swift` 2, `Views/Library/SongListPage.swift` 3, `Views/NowPlaying/NativeNowPlaying.swift` 1, `Views/Search/SearchView+Playback.swift` 2, `Views/Settings/DirectoryListingView.swift` 2, `Views/Social/SocialRecapReveal.swift` 1, `Views/Social/SocialSample.swift` 3, `Views/Stats/RadioView.swift` 3, `Views/Trackers/ArtistCatalogView.swift` 1
 
-Uses: CatalogMerge, LoadingSong, MediaItem, MusicBackend, PlaybackRules, SongLoading, SongLoading.Match, SongVideoChoice, Toast
+Uses: CatalogMerge, ListPlayOrigin, LoadingSong, MediaItem, MusicBackend, PlayOrigin, PlaybackRules, SongLoading, SongLoading.Match, SongVideoChoice, Toast
 
-- `static func album(_ given: [MediaItem], shuffled: Bool, onError: ((Error) -> Void)? = nil)` (Backend/Playback/StartPlayback.swift:6)
-- `static func song(_ item: MediaItem, in list: [MediaItem], onError: ((Error) -> Void)? = nil)` (Backend/Playback/StartPlayback.swift:14)
-- `static func song(_ item: MediaItem)` (Backend/Playback/StartPlayback.swift:19)
-- `static func found(title: String, artist: String, _ find: () async -> MediaItem?)` (Backend/Playback/StartPlayback.swift:26)
-- `static func shuffleMode(shuffled: Bool) -> Bool?` (Backend/Playback/StartPlayback.swift:47)
-- `static func firstIndex(in items: [MediaItem], shuffled: Bool, isMissing: (MediaItem) -> Bool) -> Int` (Backend/Playback/StartPlayback.swift:51)
+- `static func album(_ given: [MediaItem], shuffled: Bool, from list: String? = nil, onError: ((Error) -> Void)? = nil)` (Backend/Playback/StartPlayback.swift:7)
+- `static func song(_ item: MediaItem, in list: [MediaItem], from origin: String? = nil, onError: ((Error) -> Void)? = nil)` (Backend/Playback/StartPlayback.swift:17)
+- `static func song(_ item: MediaItem)` (Backend/Playback/StartPlayback.swift:28)
+- `static func found(title: String, artist: String, _ find: () async -> MediaItem?)` (Backend/Playback/StartPlayback.swift:36)
+- `static func shuffleMode(shuffled: Bool) -> Bool?` (Backend/Playback/StartPlayback.swift:57)
+- `static func firstIndex(in items: [MediaItem], shuffled: Bool, isMissing: (MediaItem) -> Bool) -> Int` (Backend/Playback/StartPlayback.swift:61)
 
 ### StreamAssetLoader (class)
 
@@ -678,7 +690,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SwipePager: `Views/Shared/SwipePager.swift:19`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:90`
 
-### current (18 types)
+### current (19 types)
 
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:117`
 - ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:566`
@@ -689,6 +701,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Locked: `Backend/Work/Locked.swift:14`
 - ModuleMoves: `Core/Modules/ModuleMoves.swift:40`
 - NowPlayingHost: `Views/NowPlaying/NowPlayingHost.swift:19`
+- PlayOrigin: `Backend/Playback/StartPlayback.swift:71`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:25`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:97`
 - ScreenFacts: `Debug/ScreenFacts+Current.swift:6`
@@ -830,7 +843,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanText: `Core/Clean/CleanRun.swift:166`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:31`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:11`
-- StartPlayback: `Backend/Playback/StartPlayback.swift:26`
+- StartPlayback: `Backend/Playback/StartPlayback.swift:36`
 - TabBarControllerProbe: `Views/Shared/TabBarStripBlocker.swift:5`
 - TabBarControllerProbe.ProbeView: `Views/Shared/TabBarStripBlocker.swift:16`
 
@@ -1173,7 +1186,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Locked: `Backend/Work/Locked.swift:18`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:114`, `Views/NowPlaying/PanacheDirect.swift:124`
 - SocialInboxState: `Views/Social/SocialView.swift:14`
-- SongLoading: `Backend/Playback/StartPlayback.swift:70`
+- SongLoading: `Backend/Playback/StartPlayback.swift:91`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:58`
 
 ### shows (6 types)
@@ -1183,7 +1196,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentVersionShelf: `Core/Comments/CommentVersions.swift:88`
 - LoadingSong: `Core/Playback/PlaybackRules.swift:111`
 - LyricReload: `Core/Lyrics/LyricReload.swift:31`
-- SongLoading: `Backend/Playback/StartPlayback.swift:74`
+- SongLoading: `Backend/Playback/StartPlayback.swift:95`
 
 ### shuffled (3 types)
 
@@ -1213,16 +1226,24 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialRecap: `Views/Social/SocialSample.swift:94`
 - SocialRecapTrack: `Views/Social/SocialSample.swift:77`
 - SocialRepliedCard: `Views/Social/SocialChatPage.swift:210`
-- SongLoading: `Backend/Playback/StartPlayback.swift:68`
+- SongLoading: `Backend/Playback/StartPlayback.swift:89`
 - SongRow: `Views/Album/AlbumSongRow.swift:9`
 - SongVideoSwitchButton: `Views/Album/SongVideoSwitch.swift:33`
 - SpeedingMark: `Core/History/Speeding.swift:9`
-- StartPlayback: `Backend/Playback/StartPlayback.swift:14`, `Backend/Playback/StartPlayback.swift:19`
+- StartPlayback: `Backend/Playback/StartPlayback.swift:17`, `Backend/Playback/StartPlayback.swift:28`
 
 ### stampedAt (2 types)
 
 - MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:16`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:8`
+
+### started (5 types)
+
+- ActivityScan: `Backend/Support/WorkActivity.swift:58`
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:74`
+- CleanRun: `Core/Clean/CleanRun.swift:112`
+- PlayOrigin: `Backend/Playback/StartPlayback.swift:73`
+- SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:156`
 
 ### step (3 types)
 

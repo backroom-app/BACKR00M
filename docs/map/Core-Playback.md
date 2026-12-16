@@ -1,13 +1,14 @@
 # Core-Playback
 
-Folder `Backroom/Core/Playback`: 6 files, 18 types, 52 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Playback`: 7 files, 20 types, 55 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Models (1), Core-Shared (1).
 
-Its types are used from: Backend-Playback (33), Views-NowPlaying (2), Backend-LastFM (1), Backend-Modules (1).
+Its types are used from: Backend-Playback (34), Views-NowPlaying (2), Backend-LastFM (1), Backend-Modules (1), Views-Library (1).
 
 ## Files
 
+- `Core/Playback/ListBackdrop.swift`: ListBackdrop, ListPlayOrigin
 - `Core/Playback/ListenClock.swift`: ListenClock
 - `Core/Playback/LockScreenSync.swift`: LockScreenSync, LockScreenSync.Command, LockScreenSync.State
 - `Core/Playback/PlainReason.swift`: ListenerFacingError, PlainReason, PlayFailureReport
@@ -16,6 +17,27 @@ Its types are used from: Backend-Playback (33), Views-NowPlaying (2), Backend-La
 - `Core/Playback/StallWatch.swift`: StallError, StallWatch, StallWatch.Step
 
 ## Types
+
+### ListBackdrop (enum)
+
+Declared: `Core/Playback/ListBackdrop.swift:8`
+
+Used by 1 files: `Views/Library/SongListPage.swift` 1
+
+Uses: ListPlayOrigin
+
+- `static func showsPlaying(list: String, listIDs: [String], origin: ListPlayOrigin?, playingID: String?) -> Bool` (Core/Playback/ListBackdrop.swift:9)
+
+### ListPlayOrigin (struct)
+
+Declared: `Core/Playback/ListBackdrop.swift:3`
+
+Used by 1 files: `Backend/Playback/StartPlayback.swift` 2
+
+Uses: ListBackdrop
+
+- `let list: String` (Core/Playback/ListBackdrop.swift:4)
+- `let songIDs: Set<String>` (Core/Playback/ListBackdrop.swift:5)
 
 ### ListenClock (struct)
 
@@ -295,6 +317,17 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsGraphView: `Views/Stats/StatsGraph.swift:9`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:74`
 
+### list (8 types)
+
+- ExplicitBadge: `Views/Shared/ExplicitBadge.swift:44`, `Views/Shared/ExplicitBadge.swift:48`
+- ListBoxFrame: `Views/Shared/UniversalButton.swift:101`
+- ListPlayOrigin: `Core/Playback/ListBackdrop.swift:4`
+- RecentSearches: `Backend/Search/RecentSearches.swift:9`
+- SheetFit.Fitter: `Core/Shared/SheetFit.swift:74`
+- SocialChats: `Views/Social/SocialChats.swift:15`
+- SocialFriends.People: `Backend/Create/SocialFriends.swift:26`
+- SongShown: `Core/SongState/SongState.swift:72`
+
 ### mayPreload (2 types)
 
 - NetworkPath: `Backend/Playback/NetworkPath.swift:36`
@@ -336,12 +369,19 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentVersionShelf: `Core/Comments/CommentVersions.swift:88`
 - LoadingSong: `Core/Playback/PlaybackRules.swift:111`
 - LyricReload: `Core/Lyrics/LyricReload.swift:31`
-- SongLoading: `Backend/Playback/StartPlayback.swift:74`
+- SongLoading: `Backend/Playback/StartPlayback.swift:95`
 
-### showsPlaying (2 types)
+### showsPlaying (3 types)
 
+- ListBackdrop: `Core/Playback/ListBackdrop.swift:9`
 - PlaybackRules: `Core/Playback/PlaybackRules.swift:90`
 - SongShown.NowPlaying: `Core/SongState/SongState.swift:18`
+
+### songIDs (3 types)
+
+- FavoritesStore: `Backend/Library/FavoritesStore.swift:26`
+- LibraryLists: `Core/Library/LibraryLists.swift:27`
+- ListPlayOrigin: `Core/Playback/ListBackdrop.swift:5`
 
 ### state (11 types)
 
