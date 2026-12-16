@@ -107,6 +107,13 @@ struct ModuleSecretsTests {
         #expect(ModuleSecrets.sendsTo(["box"], hosts: ["a.example.com"], servers: [:]) == [], "an empty server setting sends nowhere")
     }
 
+    @Test func aKeyThatNamesOneServerSettingSkipsTheOthers() {
+        guard let slskd = try? ModuleServer.read("http://192.168.1.20:5030").get(),
+              let files = try? ModuleServer.read("http://192.168.1.20:8080").get() else { Issue.record("no server"); return }
+        let hosts = ModuleSecrets.sendsTo(["slskd"], hosts: [], servers: ["slskd": slskd, "files": files])
+        #expect(hosts == ["http://192.168.1.20:5030"], "the slskd key never goes to the files server")
+    }
+
     @Test func aKeyMayNameAServerSettingButNotAnUnlistedServer() {
         #expect(ModuleSecrets.sendsToProblem(label: "Key", declared: ["slskd"], hosts: [], serverKeys: ["slskd"]) == nil)
         #expect(ModuleSecrets.sendsToProblem(label: "Key", declared: ["slskd"], hosts: [], serverKeys: []) != nil)

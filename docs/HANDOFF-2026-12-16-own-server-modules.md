@@ -32,7 +32,7 @@ Branch `claude/adoring-gauss-bjfufw` (started from `claude/intelligent-brown-pag
 - `share-music.command` was not run on a Mac (scutil, ipconfig, caffeinate, shasum, Gatekeeper's right-click Open). Its Caddyfile was run on Linux.
 - The Soulseek module was never run against a real slskd. Field names come from slskd's source (Search, Response, File, Transfer; enums as strings). Not verified: where slskd puts a finished file inside its downloads folder; the module tries `<folder>/<file>`, `<file>`, `<user>/<folder>/<file>`.
 - Whether iOS really allows `http://` to a LAN address with `NSAllowsLocalNetworking`, and the local network prompt, on a phone.
-- The planted-bug rows for this work (10 rows in `scripts/mutations.tsv`): the first five ModuleServer rows were killed; the full run of all ten was still going when this was written.
+- The planted-bug rows for this work (10 rows in `scripts/mutations.tsv`): all ten are killed. One first survived (a key sent to every server setting); `aKeyThatNamesOneServerSettingSkipsTheOthers` now catches it.
 
 ## Next
 
