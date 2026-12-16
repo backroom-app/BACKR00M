@@ -1,6 +1,10 @@
 name: Release build
 on:
   workflow_dispatch:
+    inputs:
+      configuration:
+        description: Release, or Debug for the phone build with Social, comments and debug tools
+        default: Release
   push:
     paths-ignore: ['docs/**', '*.md', 'scripts/handdrawn/**', '.github/workflows/symbols.yml']
 permissions:
@@ -30,7 +34,7 @@ jobs:
         run: |
           xcodegen generate --quiet
           defaults write com.apple.dt.Xcode IDEBuildingContinueBuildingAfterErrors -bool YES
-          if ! xcodebuild -project Backroom.xcodeproj -scheme Backroom -configuration Release \
+          if ! xcodebuild -project Backroom.xcodeproj -scheme Backroom -configuration ${{ inputs.configuration || 'Release' }} \
               -destination 'generic/platform=iOS' -derivedDataPath build/dd \
               CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build > build.log 2>&1; then
             echo "The Release configuration does not build. Every error:"
@@ -42,11 +46,11 @@ jobs:
       - name: Package
         run: |
           mkdir Payload
-          cp -R build/dd/Build/Products/Release-iphoneos/Backroom.app Payload/
-          zip -qry "Backroom-release-${GITHUB_SHA::8}.ipa" Payload
+          cp -R "build/dd/Build/Products/${{ inputs.configuration || 'Release' }}-iphoneos/Backroom.app" Payload/
+          zip -qry "Backroom-${{ inputs.configuration || 'Release' }}-${GITHUB_SHA::8}.ipa" Payload
       - uses: actions/upload-artifact@v7
         with:
-          path: Backroom-release-*.ipa
+          path: Backroom-*.ipa
           archive: false
           retention-days: 14
       - if: failure()
