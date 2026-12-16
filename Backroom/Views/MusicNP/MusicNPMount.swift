@@ -8,6 +8,7 @@ struct MusicNPMount: ViewModifier {
         content
             .tabViewBottomAccessory {
                 TabBarControllerProbe { tabs in
+                    MusicNPSources.install()
                     MusicNPSession.shared.attach(to: tabs, player: player)
                 }
             }
