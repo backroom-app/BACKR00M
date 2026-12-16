@@ -333,7 +333,7 @@ Source: /home/user/ghidra-out/batches/miniplayer.c (8138 lines, 122 functions). 
 - Values: none beyond the object type names.
 - Unsure: exact preview content; treated as inferred.
 
-## 0x100006c40c margin getter (`HIO.SizeClass.margin`)
+## 0x10006c40c margin getter (`HIO.SizeClass.margin`)
 - Does: returns a CGFloat from a static table indexed by the size-class enum case (`DAT_101144550 + case*8`). Values are not in this file.
 
 ## 0x100005760 FUN_100005760 (lazy Swift metadata accessor)
@@ -348,7 +348,7 @@ Source: /home/user/ghidra-out/batches/miniplayer.c (8138 lines, 122 functions). 
 ## 0x100d0a174 FUN_100d0a174 (witness table cache)
 - Does: caches the SwiftUI DynamicTypeSize witness table. Trivial helper.
 
-## 0x100033484 FUN_100033484 (per-layout control update, called by FUN_1002a39e0; continues in the next chunk)
+## 0x100033484 FUN_100033484 (per-layout control update, called by FUN_1002a39e0)
 - Does: if `contentMode < 2`, sets alpha 0 on shuffleButton and repeatButton. Otherwise (contentMode >= 2): if `nowPlaying` and its `tracklist` exist, updates shuffleButton's `shuffleType` and repeatButton's `repeatType` from the tracklist (triggering FUN_10003a02c / FUN_10003a3b8 on change), sets shuffleButton and repeatButton alpha to 1.0 if the view width (CGRectGetWidth of bounds) is greater than 594.0, else 0, and enables each button only when `shuffleCommand` / `repeatCommand` is non-nil.
 - Fields: r contentMode, shuffleButton, repeatButton, nowPlaying, view, routeButton.
 - Calls out: objc_stub::setAlpha:, shuffleType, repeatType, shuffleCommand, repeatCommand, setEnabled:, tracklist, bounds, CGRectGetWidth, FUN_1000394d8, FUN_10003a02c, FUN_10003a3b8, FeatureFlags MediaRemoteON.
@@ -496,10 +496,10 @@ Source: /home/user/ghidra-out/batches/miniplayer.c (8138 lines, 122 functions). 
 ## 0x10007093c _$s9MusicCore16PlayActivityDataV12defaultValue (static getter)
 - Does: lazily returns `PlayActivityData.defaultValue` (initializer FUN_100b396b8). Trivial.
 
-## 0x1002cc2a8 FUN_1002cc2a8 (MotionArtworkManager init, partial; continues in the next chunk)
+## 0x1002cc2a8 FUN_1002cc2a8 (MotionArtworkManager init; remainder below)
 - Does: allocates the `MotionArtworkManager` object's storage; sets up an `os.Logger` (log object, `os_log_type` default), a Published `initialValue` plus `projectedValue`, Combine pipelines (`Publishers.CombineLatest`, `Publishers.Map`, `removeDuplicates`, `sink`, `store(in:)`), and calls FUN_1002cb5cc (motion frames) and FUN_1002d255c / FUN_1002d3330 / FUN_100618788 (not expanded). Sets `window` as a weak reference (`_swift_weakInit`).
 - Calls out: Combine operators (CombineLatest, map, removeDuplicates, sink), os_log, FUN_1000608a8, FUN_1000efc3c, FUN_1000f0e28, FUN_1002d255c, FUN_1002d3330, FUN_100618788, NotificationObserver init.
-- Unsure: rest of the body (next chunk).
+- Unsure: see the remainder below.
 
 Remainder of FUN_1002cc2a8 (now read):
 - Initializes Published properties on MotionArtworkManager (each with `initialValue`, and a `projectedValue` publisher): `_currentNowPlayingMotionData` (empty optional), `_availableNowPlayingMotionData` (FUN_1000efc3c), `_supportedNowPlayingArtworkFlavors` (empty array), `_motionDataClients` (empty set), `_activeNowPlayingInfoCenterFlavors` (FUN_1002d255c), `_isInForeground` (Bool false), `cachedMotionData` (FUN_1000f0e28 empty array).
@@ -536,13 +536,59 @@ Remainder of FUN_1002cc2a8 (now read):
 - Calls out: objc_stub::view, window, windowScene, nowPlaying, tracklist, playingItem, metadataObject, innermostModelObject, album, sectionAtIndex:, FUN_1004ba320, IndexPath section getter.
 - Values: none.
 
-## 0x100859000 / FUN_10069a36c (array helper)
-- Does: FUN_10069a36c calls FUN_10069b290 with a closure. Trivial wrapper, used by FUN_1002a7148.
-
-## 0x10007ec2c MetricsEvent.Page metadata accessor
-- Does: returns the metadata for `MusicCore.MetricsEvent.Page` via FUN_1000057d4. Trivial.
-
-## 0x1001c7fdc FUN_1001c7fdc (playback-item context and action menu, called from FUN_1002a7148; partial)
-- Does: builds the playback-item context for a context menu: reads the tracklist's playingGenericItem (MPCPlayerResponseTracklist), wraps it in a MusicKit GenericItem, and sets up a MetricsEvent.Page, PlaybackIntentDescriptor, ActionMenuBuilder `id`/`debugDescription`, PresentationSource(viewController:position:), MetricsReportingContext, and a Player.CommandIssuer identity (`combining`). Also reads GroupActivitiesManager `participantsCount` and `hasJoined`, and `UITraitCollection` / `playActivityData` through UITraitEnvironment. Continues in the final chunk.
+## 0x1001c7fdc FUN_1001c7fdc (playback-item context and action menu, called from FUN_1002a7148)
+- Does: builds the playback-item context for a context menu: reads the tracklist's playingGenericItem (MPCPlayerResponseTracklist), wraps it in a MusicKit GenericItem, and sets up a MetricsEvent.Page, PlaybackIntentDescriptor, ActionMenuBuilder `id`/`debugDescription`, PresentationSource(viewController:position:), MetricsReportingContext, and a Player.CommandIssuer identity (`combining`). Also reads GroupActivitiesManager `participantsCount` and `hasJoined`, and `UITraitCollection` / `playActivityData` through UITraitEnvironment.
 - Calls out (selection): MusicKit GenericItem inner utilities, MusicCore.Actions.PlaybackContext init, MusicCore.MetricsReportingController.shared, PresentationSource init, GroupActivitiesManager.participantsCount/hasJoined, UIApplication.sharedApplication (objc_stub::sharedApplication), traitCollection, FUN_100063000, FUN_100112964, FUN_100112a20, FUN_100112a70, FUN_100112ac4, FUN_100112b48, FUN_100112ba0, FUN_100114864, FUN_100194c70, FUN_1001c9570, FUN_1001ceaf4, FUN_1001cfb90, FUN_1001cfc00, FUN_1001d101c, FUN_100304bec, FUN_1004c80d8, FUN_100858788, FUN_100930f74.
-- Unsure: body is partial in this chunk; see the remainder notes below.
+- Full body (read in the final chunk): builds an array of up to N action items (each a `PlaybackContext` plus `CommandIssuerIdentity`), then for each it creates a UIMenu via `ActionMenuBuilder.uiMenu(excluding:includeUnsupported:)` (FUN_1002a7148's path) or a `UIContextMenuConfiguration` action group, wraps the results in heap closures (FUN_1001ce6a0 captures self, the controller and metrics context), and writes the final `UIMenu` / configuration pair into the out-parameter (the caller FUN_1002a7148 returns it). Unsure: exact menu composition (inferred: play, add to queue, go to album/artist, share).
+
+## helpers called from 0x1001c7fdc
+- `PlaybackContext` metadata accessor (0x100a90194), `PlaybackIntentDescriptor.Type` metadata (0x100c28c48): trivial metadata accessors.
+- `UITraitEnvironment.playActivityData` getter (0x100b39dc0): reads the trait collection's PlayActivityData (FUN_100070e44). Trivial.
+- FUN_10002b6f8 (0x10002b6f8): releases a String. Trivial.
+- `ActionMenuBuilder.uiMenu(excluding:includeUnsupported:)` (0x100a7be14): builds a flat list of UIMenu elements from ActionMenu elements, skipping excluded types and nil results, then returns a `UIMenu(title:image:preferredImageVisibility:...children:)`. The menu's title and image come from `MenuType.title` / `MenuType.image`. Inline vs. nested is set by the element count (1 child inline, else 2 = `.displayInline`/nested, inferred from the `children` option). Unsure: exact option values.
+- `PlaybackContext.init(controller:intent:playActivityData:issuer:)` (0x100a8ff14): stores the controller, intent descriptor, PlayActivityData feature name (setPlayActivityFeatureName:) and recommendation data (setPlayActivityRecommendationData:) on the context, then releases its inputs. Trivial for UI purposes.
+
+## 0x10069a36c FUN_10069a36c (array wrapper)
+- Does: calls FUN_10069b290 with a closure (FUN_100859000). Trivial helper.
+
+## 0x10007ec2c _$s9MusicCore12MetricsEventV4PageVMa (metadata accessor)
+- Does: returns the metadata for `MusicCore.MetricsEvent.Page`. Trivial.
+
+---
+
+## Summary
+
+How the mini player is built and installed:
+- The class is `Music.BottomPlayerViewController` (a UIViewController subclass). `init` (0x1002a170c -> FUN_1002a10b0) sets every stored property to its default and creates `motionArtworkManager`, `transportControlsController` and a PlayActivityData with feature `MusicUI.Metrics.FeatureName.miniPlayer`. `initWithCoder:` (FUN_1002a6118) and `initWithNibName:bundle:` (0x1002a4708) trap. So it is code-only.
+- `loadView` (0x10005de9c) creates the root view: an instance of a private subclass (`..loadViewFT_T_L_4View`, class from FUN_1002a5e1c) with `init`. Its `sizeThatFits:` (0x1002a5c30) returns width clamped to [400, 690] (after subtracting `HIO.SizeClass.margin` on both sides) and height capped at 64.
+- `viewDidLoad` (FUN_100033904) builds all controls: MPMediaControls and a route button (MediaRemoteON flag), MPRouteLabel, shuffle/repeat (NowPlayingShuffleButton / NowPlayingRepeatButton), reverse/playPause/skip (NowPlayingTransportButton, 32 pt highlight indicator), the nowPlayingItemStackView (TrackTitleStackView), drag and drop interactions, a 2-finger 2-second long-press (playbackCancellationGesture), and Combine subscriptions (main queue). It also sets the accessibility identifier "Bottom Player" on the view.
+- The bar's layout happens in `viewWillLayoutSubviews` -> FUN_1002a39e0 (bounds change) and `viewDidLayoutSubviews` -> FUN_10003a98c (main pass). The main pass is driven by `contentMode` (tiers 0-3 from FUN_10005e764 using horizontal size class and content size category).
+- Installation (adding it above the tab bar) is not in this batch. Inferred: the tab accessory is wired via the `UITraitTabAccessoryEnvironment` trait (registered in viewDidLoad) and `lastSpecifiedTabAccessoryEnvironment`, which indicates a UITabAccessory-style placement.
+
+How tapping/swiping it opens Now Playing:
+- Gestures: `gestureRecognizer:shouldReceiveTouch:` (0x1002a3d68) rejects touches on UIButton subviews. `RouteButtonWorkaround.gestureRecognizerShouldBegin:` (0x1002a3dd4) blocks tap recognizers on the route button. A UILongPressGestureRecognizer (2 touches, 2.0 s, handler FUN_1002a1988) is the main gesture. The button handlers (touchUpInside, primary action, menu action) are attached in viewDidLoad and handled in FUN_1002a1d8c, FUN_1002a1f7c, FUN_1002a7d4c and siblings, which are not decoded in this batch.
+- Context menu: `contextMenuInteraction:configurationForMenuAtLocation:` (0x1002a5a60 -> FUN_1002a7148) builds a UIContextMenuConfiguration for the current item (actions from ActionMenuBuilder, preview from the item). `willPerformPreviewActionForMenuWithConfiguration:animator:` (0x1002a5910 -> FUN_1002a7014) runs the commit closure on the animator (the preview tap). The commit presentation itself (the Now Playing transition API) is in FUN_1002a7c8c, not in this batch, so the exact presentation API is not confirmed here.
+- Drag and drop: UIDragInteraction and UIDropInteraction are set up in FUN_10005f36c / FUN_10005fa00.
+- No direct `present`/`pushViewController`/`UIViewControllerTransitioningDelegate` call appears in this batch; the Now Playing open path must be read from the handlers listed above.
+
+Functions that matter most:
+1. 0x10003a98c FUN_10003a98c: the full layout pass (buttons, trailing buttons, artwork frame, labels, stack).
+2. 0x100033904 FUN_100033904: viewDidLoad body (all controls, gestures, Combine wiring).
+3. 0x1002a10b0 FUN_1002a10b0: designated init and default state (contentMode 1, sharedListeningParticipantsCount 3, motion artwork manager).
+4. 0x1002a7148: context-menu configuration builder (preview and actions).
+5. 0x1002a7014: context-menu preview commit closure.
+6. 0x100072284 FUN_100072284: trailing controls (queue, lyrics, context menu) with 640 pt width gating and symbol names.
+7. 0x10005e764 FUN_10005e764: contentMode tier computation (64.0 threshold).
+8. 0x1002a324c FUN_1002a324c: tier-dependent margins (3/8 vertical, 14/16 horizontal) and max content size category.
+9. 0x100033484 FUN_100033484: shuffle/repeat alpha (width > 594.0) and enablement.
+10. 0x10003d63c FUN_10003d63c: lazy TrackTitleStackView (nowPlayingItemStackView) with Marquee attributes.
+11. 0x1002cc2a8 FUN_1002cc2a8: MotionArtworkManager init (Published state and Combine pipelines).
+
+Key constants (all from this file):
+- Layout: button 32.0 pt (contentMode <= 1) / 36.0 pt (>= 2); trailing buttons 42.0 / 48.0 pt; spacing 12.0 / 8.0; top inset 6.0 / 1.0; bottom 2.0 / 0.0; label edge 8.0; artwork square side from content height.
+- Thresholds: 64.0 (content size tier), 594.0 (shuffle/repeat visibility), 640.0 (queue/lyrics visibility), 400.0 / 690.0 / 64.0 (sizeThatFits clamps), -20.0 (route hit rect insets), 752.0 (horizontal compression priority), 2.0 s (long-press), 0.1 s (background blink animation).
+- Margins: 3.0 / 8.0 vertical, 14.0 / 16.0 horizontal (contentMode tier).
+- Symbols: "airplayaudio", "ellipsis", "quote.bubble", "list.bullet"; compositing filters kCAFilterPlusL / PlusD by user interface style.
+- Unknown here (lazy globals, not in this batch): DAT_1014d2768 (label gap), HIO.BottomPlayer.Ornament / buttonSpacing / contentHorizontalPadding values, the margin table, and the Marquee/font globals.
+
+Unsure overall: which Now Playing presentation API the tap uses (not in this batch); the meaning of contentMode tier names; the tab accessory install point.
