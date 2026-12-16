@@ -83,7 +83,7 @@ struct SocialProfileMenu: View {
                             confirmingRemove = true
                         }
                     case .block:
-                        Button("Block", menuIcon: "xmark", role: .destructive) { confirmingBlock = true }
+                        Button("Block", menuIcon: "minus", role: .destructive) { confirmingBlock = true }
                     case .report:
                         SocialReportMenu(person: profile.person, subject: "profile")
                     }
