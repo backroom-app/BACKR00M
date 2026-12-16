@@ -38,15 +38,15 @@ extension MusicNPMusicNowPlayingControlsViewController: MusicNPVolumeSliderDispl
         }
         routeButton.showsLargeContentViewer = true
         routeButton.accessibilityIdentifier = "routeLabel"
-        routeButton.addAction(UIAction { [weak self] _ in
+        (routeButton as? UIControl)?.addAction(UIAction { [weak self] _ in
             guard let self else { return }
             self.controlsSetupSource?.routeButtonTouchDown(controls: self)
         }, for: .touchDown)
-        routeButton.addAction(UIAction { [weak self] _ in
+        (routeButton as? UIControl)?.addAction(UIAction { [weak self] _ in
             guard let self else { return }
             self.controlsSetupSource?.routeButtonTouchUpOutside(controls: self)
         }, for: .touchUpOutside)
-        routeButton.addAction(UIAction { [weak self] _ in
+        (routeButton as? UIControl)?.addAction(UIAction { [weak self] _ in
             guard let self else { return }
             self.controlsSetupSource?.routeButtonTapped(controls: self)
         }, for: .touchUpInside)
@@ -92,7 +92,7 @@ extension MusicNPMusicNowPlayingControlsViewController: MusicNPVolumeSliderDispl
         queueModeBadgeView = badge
         badge.backgroundColor = controlsSetupSource?.queueModeBadgeBackgroundColor
         badge.contentMode = .center
-        badge.layer.cornerRadius = specs.queueModeBadgeDiameter * 0.5
+        badge.layer.cornerRadius = specs[22] * 0.5
         badge.isHidden = true
         badge.accessibilityIdentifier = "queueModeBadgeView"
         controlsSetupSource?.updateQueueModeBadgeMask(controls: self)

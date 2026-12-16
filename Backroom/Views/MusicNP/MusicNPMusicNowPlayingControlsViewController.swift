@@ -118,8 +118,8 @@ class MusicNPMusicNowPlayingControlsViewController: UIViewController {
     var presentationObserver: AnyObject?
     var musicHapticsToken: (any NSCopying & NSObjectProtocol)?
     var hapticsState: MusicNPAudioTrait = .dolbyAtmos
-    var specs: MusicNPControlsSpecs = MusicNPControlsSpecs.defaults
-    var pendingLayoutFrames: MusicNPControlsLayoutFrames = MusicNPControlsLayoutFrames()
+    var specs: MusicNPNowPlayingControlsSpecs = MusicNPNowPlayingControlsSpecs.makeDefault()
+    var pendingLayoutFrames: MusicNPNowPlayingControlsLayoutFrames? = nil
     var frozenViews: Set<UIView> = []
     var specsUpdateRequiresLayout: Bool = true
     var grabberView: UIControl!
@@ -237,15 +237,16 @@ class MusicNPMusicNowPlayingControlsViewController: UIViewController {
     // 0x10019a094
     override func viewDidLoad() {
         super.viewDidLoad()
-        let layoutType = currentLayoutType
+        let layoutType = currentLayoutType.rawValue
         let referenceView = specsReferenceView()
-        specs = makeSpecs(
+        let regions = Self.controlsLayoutSource?.controlsSafeAreaBarRegions(of: referenceView) ?? (top: .zero, bottom: .zero)
+        setSpecs(MusicNPNowPlayingControlsSpecs.make(
             bounds: referenceView.bounds,
             safeAreaInsets: referenceView.safeAreaInsets,
             layoutType: layoutType,
-            traitCollection: traitCollection
-        )
-        applySpecs(specs)
+            topBarRegion: regions.top,
+            bottomBarRegion: regions.bottom,
+            traitCollection: traitCollection))
         guard let view else { fatalError() }
         view.layer.allowsGroupBlending = false
         view.insetsLayoutMarginsFromSafeArea = false
@@ -346,6 +347,13 @@ class MusicNPMusicNowPlayingControlsViewController: UIViewController {
         ]
         _lazyLyricsButtonStateImages = images
         return images
+    }
+
+    var titlesStackView: MusicNPTrackTitleStackView {
+        if let view = _lazyTitlesStackView { return view }
+        let view = makeTitlesStackView()
+        _lazyTitlesStackView = view
+        return view
     }
 
     // 0x1001bb7bc

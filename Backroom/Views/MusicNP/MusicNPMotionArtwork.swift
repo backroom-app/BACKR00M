@@ -251,12 +251,12 @@ final class MusicNPMorphingMotionArtworkContainer: UIView {
 
     // 0x1006c2fe4
     override func layoutSubviews() {
-        layoutMorphingState(frame.size)
+        super.layoutSubviews()
+        layoutMorphingState()
     }
 
     // 0x1006c2c20
-    func layoutMorphingState(_ frameSize: CGSize) {
-        super.layoutSubviews()
+    func layoutMorphingState() {
         let frameSize = frame.size
         if let state, let size = state.size, frameSize.width == size.width, frameSize.height == size.height {
             return
@@ -475,7 +475,7 @@ extension MusicNPNowPlayingViewController {
         }
         source?.updateMotionPlayback(for: self, animated: first, second)
         guard case .lyrics = mode else { return false }
-        guard (1...2).contains(controls.mode.rawValue) else { return false }
+        guard (1...2).contains(Int(controls.mode)) else { return false }
         updateBackdropPause(animated: true)
         if !(source?.isFeatureEnabled(0xd) ?? false) {
             source?.prepareSquareArtwork(for: self, animated: true)
