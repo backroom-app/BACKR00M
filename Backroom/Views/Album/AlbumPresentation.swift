@@ -108,12 +108,18 @@ enum AlbumPresentation {
                           artists: String,
                           artworkURL: URL?,
                           tracks: [MediaItem],
+                          deluxeExtras: [MediaItem] = [],
                           placeholderCount: Int? = nil,
                           fallbackGenreYear: String? = nil) -> Album {
         // Canonical order FIRST: backendIndex — the playback index row taps
         // hand back — must point into the SAME order the rows display.
-        let ordered = canonicalOrder(tracks)
-        let songs = pairingVideos(ordered.enumerated().map { makeSong(from: $0.element, index: $0.offset, albumArtists: artists) })
+        let standardCount = tracks.count
+        let ordered = canonicalOrder(tracks) + canonicalOrder(deluxeExtras)
+        let songs = pairingVideos(ordered.enumerated().map { pair in
+            var song = makeSong(from: pair.element, index: pair.offset, albumArtists: artists)
+            song.deluxeExtra = pair.offset >= standardCount
+            return song
+        })
         // An online album can paint before its tracklist lands. `placeholderCount`
         // keeps the row list the height the album says it will be, so the page
         // opens at its final size instead of growing one row at a time. The

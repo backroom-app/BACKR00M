@@ -402,11 +402,11 @@ Uses: AddressCheck, AlbumTrackList, AppleArtistPage, AppleArtistPageFetch, Apple
 
 ### OnlineAlbum (struct)
 
-Declared: `Backend/Search/SearchProvider.swift:55`; extended: `Views/Album/OnlineAlbumView.swift:339`
+Declared: `Backend/Search/SearchProvider.swift:55`; extended: `Views/Album/OnlineAlbumView.swift:364`
 
 Used by 16 files: `Backend/Search/ArtistAlbumIndex.swift` 10, `Backend/Search/CatalogMerge.swift` 3, `Backend/Search/CatalogProviders.swift` 6, `Backend/Search/SearchService.swift` 30, `Views/Album/AlbumActionMenu.swift` 2, `Views/Artist/AppleSeeAllViews.swift` 2, `Views/Artist/LocalArtistSections.swift` 1, `Views/Artist/OnlineArtistView+Albums.swift` 5, `Views/Artist/OnlineArtistView+TopSongs.swift` 1, `Views/Artist/OnlineArtistView.swift` 8, `Views/Library/LocalArtistCatalogView.swift` 6, `Views/NowPlaying/TrackDestination.swift` 2, `Views/Search/SearchView+DebugRows.swift` 1, `Views/Search/SearchView+FeatureRow.swift` 1, `Views/Search/SearchView+Open.swift` 1, `Views/Search/SearchView+Rows.swift` 2
 
-Uses: AddToPlaylist, AddressCheck, AlbumArtistTarget, AlbumBackdrop, AlbumDetailView, AlbumDownloads, AlbumEditionKey, AlbumEditions, AlbumFactsStore, AlbumMenuAction, AlbumPresentation, AlbumShelf, AlbumShelfOrder, AlbumTrackList, AppleSearchSuggestions, AppleSearchSuggestions.AlbumFacts, ArtistCredits, ArtistLogo, AudioQuality, CacheMisses, CatalogMerge, Covers, DownloadMenuSymbol, ErrorNotice, LibraryAlbumIndex, LibraryState, LocalAlbum, LocalAlbumView, MediaItem, ModuleRank, ModuleRegistry, MusicBackend, OnlineAlbumVersionsPage, OnlineAlbumView, OnlineArtist, OnlinePlaylist, OnlinePlaylistView, OnlineVideo, PagerArrows, ProviderHealth, SearchError, SearchHTTP, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, SearchService, ShareKit, ShareText, ShelfItem, ShelfPager, SongVideoChoice, StartPlayback, SwipePager, TouchLog, TrailingSwipeMarker.View, TransitionEndProbe, Work
+Uses: AddToPlaylist, AddressCheck, AlbumArtistTarget, AlbumBackdrop, AlbumDetailView, AlbumDownloads, AlbumEditionKey, AlbumEditions, AlbumFactsStore, AlbumMenuAction, AlbumPresentation, AlbumShelf, AlbumShelfOrder, AlbumTrackList, AlbumVersions, AlbumVersionsPage, AppleSearchSuggestions, AppleSearchSuggestions.AlbumFacts, ArtistCredits, ArtistLogo, AudioQuality, CacheMisses, CatalogMerge, Covers, DownloadMenuSymbol, ErrorNotice, LibraryAlbumIndex, LibraryState, LocalAlbum, LocalAlbumView, MediaItem, ModuleRank, ModuleRegistry, MusicBackend, OnlineAlbumVersionsPage, OnlineAlbumView, OnlineArtist, OnlinePlaylist, OnlinePlaylistView, OnlineVideo, PagerArrows, ProviderHealth, SearchError, SearchHTTP, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, SearchService, ShareKit, ShareText, ShelfItem, ShelfPager, SongVideoChoice, StartPlayback, SwipePager, TouchLog, TrailingSwipeMarker.View, TransitionEndProbe, Work
 
 - `let provider: SearchProviderID` (Backend/Search/SearchProvider.swift:56)
 - `let albumID: String` (Backend/Search/SearchProvider.swift:57)
@@ -423,7 +423,7 @@ Uses: AddToPlaylist, AddressCheck, AlbumArtistTarget, AlbumBackdrop, AlbumDetail
 - `var metadataPriority: Int` (Backend/Search/SearchProvider.swift:70)
 - `var subtitle: String` (Backend/Search/SearchProvider.swift:72)
 - `static func editions(_ albums: [OnlineAlbum]) -> [OnlineAlbum]` (Backend/Search/SearchProvider.swift:79)
-- `static func releases(_ albums: [OnlineAlbum]) -> [OnlineAlbum]` (Views/Album/OnlineAlbumView.swift:340)
+- `static func releases(_ albums: [OnlineAlbum]) -> [OnlineAlbum]` (Views/Album/OnlineAlbumView.swift:365)
 
 ### OnlineArtist (struct)
 
@@ -623,7 +623,7 @@ Uses: AddressCheck, AlbumEditionKey, AlbumEditions, AlbumTrackList, ArtistLogo, 
 
 Declared: `Backend/Search/SearchService.swift:6`
 
-Used by 11 files: `Backend/Playback/MusicBackend.swift` 1, `Backend/Search/PlaybackResolver.swift` 1, `Debug/LaunchHooks.swift` 7, `Views/Album/AlbumActionMenu.swift` 1, `Views/Album/OnlineAlbumView.swift` 2, `Views/Artist/OnlineArtistView.swift` 4, `Views/Library/LibraryPins.swift` 1, `Views/Library/LocalArtistCatalogView.swift` 2, `Views/Search/SearchView+DebugRows.swift` 2, `Views/Search/SearchView+Rows.swift` 3, `Views/Search/SearchView.swift` 1
+Used by 11 files: `Backend/Playback/MusicBackend.swift` 1, `Backend/Search/PlaybackResolver.swift` 1, `Debug/LaunchHooks.swift` 7, `Views/Album/AlbumActionMenu.swift` 1, `Views/Album/OnlineAlbumView.swift` 4, `Views/Artist/OnlineArtistView.swift` 4, `Views/Library/LibraryPins.swift` 1, `Views/Library/LocalArtistCatalogView.swift` 2, `Views/Search/SearchView+DebugRows.swift` 2, `Views/Search/SearchView+Rows.swift` 3, `Views/Search/SearchView.swift` 1
 
 Uses: AlbumTrackList, AppleArtistPage, AppleArtistPageFetch, AppleSearchRanking, AppleSearchRanking.CatalogItem, AppleSearchSuggestions, AppleStoreLookup, ArtistPageLink, ArtistPhotoRules, CatalogMerge, Covers, ITunesProvider, MediaItem, ModuleRegistry, OnlineAlbum, OnlineArtist, OnlineVideo, ProviderHealth, RecordingPick.Result, SearchError, SearchLead, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, SearchRepeat, SpotifyClient, SpotifySettings, Store, StoreLoad, StoreLookup, StorePolicy, Work, Work.DeadlinePassed
 
@@ -1071,11 +1071,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleSearchSection: `Backend/Modules/ModuleSearchFanout.swift:8`
 - SearchService.Section: `Backend/Search/SearchService.swift:14`
 
-### ids (5 types)
+### ids (6 types)
 
 - AlbumOrder.Slots: `Core/Library/AlbumOrder.swift:219`
 - AppleSearchRanking.Order.Positions: `Backend/Search/AppleSearchRanking.swift:22`
 - BackroomLookup: `Views/MCUIHost/BackroomAccessories.swift:47`
+- DeluxeExtras: `Views/Album/LocalAlbumView.swift:269`
 - DownloadAccessoryIDs: `Backend/Downloads/Downloads.swift:178`
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:38`
 
@@ -1129,7 +1130,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialSentSongCard: `Views/Social/SongShareSheet.swift:263`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:41`, `Core/Create/SocialSongFind.swift:76`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:23`
-- Song: `Backend/Models/Models.swift:64`
+- Song: `Backend/Models/Models.swift:65`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:218`
 - SongShareSheet: `Views/Social/SongShareSheet.swift:6`
 - Toast: `Views/Shared/Toast.swift:26`
@@ -1152,7 +1153,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistState: `Core/History/HistoryModels.swift:9`
 - ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:79`
 - ShareKit: `Views/Shared/ShareKit.swift:59`
-- ShelfPager: `Views/Album/OnlineAlbumView.swift:291`
+- ShelfPager: `Views/Album/OnlineAlbumView.swift:316`
 - SongListPage: `Views/Library/SongListPage.swift:7`
 - SongPages: `Views/Shared/SongPages.swift:4`
 - SoundCloudLibrary.Page: `Core/Import/WebSession/SoundCloudLibrary.swift:10`
@@ -1439,7 +1440,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SchoolFinder: `Views/Social/SocialSchoolSearch.swift:7`
 - SchoolSearch: `Core/Models/SchoolSearch.swift:23`
 - SearchService: `Backend/Search/SearchService.swift:28`
-- Song: `Backend/Models/Models.swift:66`
+- Song: `Backend/Models/Models.swift:67`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:41`
 - TrackNavMenuRows: `Views/MCUIHost/BackroomAccessories.swift:5`
 
@@ -1486,7 +1487,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### sections (3 types)
 
-- Album: `Backend/Models/Models.swift:107`
+- Album: `Backend/Models/Models.swift:108`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:26`
 - SearchService: `Backend/Search/SearchService.swift:17`
 
@@ -1502,7 +1503,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:55`
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:27`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:6`
-- ShelfItem: `Views/Album/OnlineAlbumView.swift:279`
+- ShelfItem: `Views/Album/OnlineAlbumView.swift:304`
 - SongComments: `Views/NowPlaying/SongComments.swift:87`
 
 ### shelfAlbums (2 types)
@@ -1514,7 +1515,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:215`, `Backend/SavedData/AppDataRegistry.swift:289`
 - AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:72`, `Backend/Search/AppleSearchRanking.swift:184`
-- LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:32`
+- LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:33`
 - MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:23`
 
 ### song (25 types)
@@ -1592,7 +1593,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### tracks (21 types)
 
-- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:651`
+- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:667`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
 - CreateService: `Backend/Create/CreateService.swift:526`
@@ -1604,7 +1605,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:10`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:25`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:400`
-- OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:249`
+- OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:274`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
 - SearchService: `Backend/Search/SearchService.swift:366`
 - SearchView.LyricIndex: `Views/Search/SearchView+Lyrics.swift:13`

@@ -4,7 +4,7 @@ Folder `Backroom/Core/Search`: 12 files, 31 types, 158 members (not private). Wr
 
 Uses types from: Core-Support (1).
 
-Its types are used from: Backend-Search (31), Views-Artist (9), Views-Album (7), Backend-Playback (5), Backend-Library (4), Views-Search (4), Backend-Modules (3), Core-Import (2), Backend-Albums (1), Backend-Clean (1), Backend-History (1), Backend-Import (1), Backend-Tracker (1), Core-Artist (1), Core-Create (1), Core-NowPlaying (1), Views-Lyrics (1).
+Its types are used from: Backend-Search (31), Views-Artist (9), Views-Album (7), Backend-Playback (5), Backend-Library (4), Views-Search (4), Backend-Albums (3), Backend-Modules (3), Core-Import (2), Backend-Clean (1), Backend-History (1), Backend-Import (1), Backend-Tracker (1), Core-Artist (1), Core-Create (1), Core-NowPlaying (1), Views-Lyrics (1).
 
 ## Files
 
@@ -200,7 +200,7 @@ Uses: ArtistPhotoFind, ArtistPhotoKind
 
 Declared: `Core/Search/CatalogIdentity.swift:3`; extended: `Backend/Search/CatalogMerge.swift:3`
 
-Used by 21 files: `Backend/Import/LibraryImporter.swift` 3, `Backend/Library/MediaLibrary.swift` 1, `Backend/Playback/PlaybackCoordinator+Engine.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 1, `Backend/Playback/StartPlayback.swift` 1, `Backend/Search/AppleSearchRanking.swift` 3, `Backend/Search/ArtistAlbumIndex.swift` 2, `Backend/Search/ArtistPhotos.swift` 1, `Backend/Search/CatalogProviders.swift` 1, `Backend/Search/DescriptionLookup.swift` 2, `Backend/Search/SearchProvider.swift` 1, `Backend/Search/SearchService.swift` 12, `Backend/Search/SpotifyClient.swift` 1, `Backend/Tracker/TrackerArtistMatch.swift` 1, `Core/Artist/ArtistReleaseList.swift` 1, `Core/Create/SocialSongFind.swift` 2, `Core/Import/LibraryImportFile.swift` 2, `Core/NowPlaying/TallCoverKey.swift` 3, `Core/Search/SearchLead.swift` 1, `Views/Album/OnlineAlbumView.swift` 1, `Views/Artist/OnlineArtistView.swift` 1
+Used by 22 files: `Backend/Albums/AlbumVersions.swift` 2, `Backend/Import/LibraryImporter.swift` 3, `Backend/Library/MediaLibrary.swift` 1, `Backend/Playback/PlaybackCoordinator+Engine.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 1, `Backend/Playback/StartPlayback.swift` 1, `Backend/Search/AppleSearchRanking.swift` 3, `Backend/Search/ArtistAlbumIndex.swift` 2, `Backend/Search/ArtistPhotos.swift` 1, `Backend/Search/CatalogProviders.swift` 1, `Backend/Search/DescriptionLookup.swift` 2, `Backend/Search/SearchProvider.swift` 1, `Backend/Search/SearchService.swift` 12, `Backend/Search/SpotifyClient.swift` 1, `Backend/Tracker/TrackerArtistMatch.swift` 1, `Core/Artist/ArtistReleaseList.swift` 1, `Core/Create/SocialSongFind.swift` 2, `Core/Import/LibraryImportFile.swift` 2, `Core/NowPlaying/TallCoverKey.swift` 3, `Core/Search/SearchLead.swift` 1, `Views/Album/OnlineAlbumView.swift` 1, `Views/Artist/OnlineArtistView.swift` 1
 
 Uses: AlbumArtistTarget, AlbumEditions, ArtistCredit, LibraryTwin, MediaItem, OnlineAlbum, RecordingPick, RecordingPick.Result, SongVideoPairs
 
@@ -292,7 +292,7 @@ Uses: AlbumArtistTarget, AlbumEditions, ArtistCredit, CatalogMerge, RecordingPic
 
 Declared: `Core/Search/CatalogIdentity.swift:267`
 
-Used by 2 files: `Backend/Playback/PreloadStore.swift` 1, `Backend/Search/PlaybackResolver.swift` 9
+Used by 3 files: `Backend/Albums/AlbumVersions.swift` 3, `Backend/Playback/PreloadStore.swift` 1, `Backend/Search/PlaybackResolver.swift` 9
 
 Uses: AlbumArtistTarget, AlbumEditions, ArtistCredit, CatalogMerge, LibraryTwin, SongVideoPairs
 
@@ -502,7 +502,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### artists (16 types)
 
-- Album: `Backend/Models/Models.swift:79`
+- Album: `Backend/Models/Models.swift:80`
 - AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView+Footer.swift:28`
 - LibraryState: `Backend/State/LibraryStateLists.swift:44`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:215`
@@ -657,7 +657,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### groups (8 types)
 
-- AlbumSection: `Backend/Models/Models.swift:146`
+- AlbumSection: `Backend/Models/Models.swift:147`
 - AlbumVersions: `Backend/Albums/AlbumVersions.swift:5`
 - ArtistAppleReleases: `Views/Library/LocalArtistCatalogView.swift:39`
 - ArtistCredit: `Core/Search/ArtistCredit.swift:60`
@@ -849,7 +849,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - DotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:63`
 - HTMLText: `Core/Search/HTMLText.swift:8`
-- ShelfItem: `Views/Album/OnlineAlbumView.swift:283`
+- ShelfItem: `Views/Album/OnlineAlbumView.swift:308`
 
 ### pullOffset (2 types)
 

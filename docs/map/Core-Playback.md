@@ -318,7 +318,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ListenClock: `Core/Playback/ListenClock.swift:4`
 - ListeningSession: `Core/History/ListeningSession.swift:33`
 - PlaySession: `Core/History/PlaySessions.swift:10`
-- SameRecording: `Backend/Albums/AlbumVersions.swift:140`
+- SameRecording: `Backend/Albums/AlbumVersions.swift:198`
 - SessionHeader: `Core/History/ListeningSession.swift:57`
 - SessionPlay: `Core/History/ListeningSession.swift:18`
 - TrailRecorder: `Backend/History/TrailRecorder.swift:41`

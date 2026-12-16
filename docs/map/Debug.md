@@ -740,7 +740,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### opening (2 types)
 
 - FreezeEntry: `Debug/FreezeEntry.swift:8`
-- ShelfPager: `Views/Album/OnlineAlbumView.swift:302`
+- ShelfPager: `Views/Album/OnlineAlbumView.swift:327`
 
 ### pages (3 types)
 

@@ -90,6 +90,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistChangeInput: `Core/History/HistoryModels.swift:141`
 - PlaylistEdit: `Core/Library/PlaylistBook.swift:6`
 
+### fold (2 types)
+
+- AlbumVersions: `Backend/Albums/AlbumVersions.swift:121`
+- LyricMatch: `Core/Lyrics/LyricMatch.swift:4`
+
 ### matches (5 types)
 
 - ArtistCredit: `Core/Search/ArtistCredit.swift:28`
