@@ -472,3 +472,4 @@ scripts/tests/profile-menu.test.sh
 scripts/tests/compare-taste.test.sh
 scripts/tests/tap-phones.test.sh
 scripts/tests/settings-picker-gray.test.sh
+scripts/tests/reaction-picker-no-scroll.test.sh
