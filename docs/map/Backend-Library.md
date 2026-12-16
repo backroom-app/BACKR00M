@@ -857,7 +857,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:77`
 - LyricVideoRenderer.CancellationHandle: `Backend/Artwork/LyricVideoRenderer.swift:700`
 - LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:468`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:208`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:227`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:639`
 
 ### clear (6 types)
@@ -990,13 +990,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongShown.State: `Core/SongState/SongState.swift:23`
 - TidalLibrary: `Core/Import/WebSession/TidalLibrary.swift:57`
 
-### file (7 types)
+### file (8 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:69`
 - AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:9`
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:5`
 - FreezeLog: `Debug/FreezeLog.swift:9`
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:64`
+- ModuleLoadMark: `Core/Modules/ModuleLoadMark.swift:6`
 - SongCover.Shown: `Core/Artwork/SongCover.swift:15`
 - SongDownload: `Backend/Playback/RangedDownload.swift:133`
 
@@ -1257,7 +1258,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:118`
 - ListeningSession: `Core/History/ListeningSession.swift:41`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:28`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:968`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:976`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:14`
 - PlaySession: `Core/History/PlaySessions.swift:6`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:23`
@@ -1308,9 +1309,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:69`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
 - TidalSession: `Backend/Import/WebSessionImport/TidalSession.swift:38`
-- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:122`
+- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:129`
 - Work.Lane: `Backend/Work/Work.swift:56`
-- YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:180`
+- YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:187`
 
 ### ready (5 types)
 
@@ -1381,7 +1382,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:39`
 - CommentMatchMemory: `Core/Comments/CommentMatch.swift:66`
-- CreateService: `Backend/Create/CreateService.swift:282`
+- CreateService: `Backend/Create/CreateService.swift:290`
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:128`
 - Lantern: `Backend/Support/Lantern+Device.swift:209`
 - LibraryWriter: `Backend/State/LibraryState.swift:40`
@@ -1474,7 +1475,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryFiles: `Backend/State/LibraryFiles.swift:31`
 - LibraryState: `Backend/State/LibraryState.swift:890`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:35`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:404`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:437`
 - MusicBackend: `Backend/Playback/MusicBackend.swift:9`
 - SchoolFinder: `Views/Social/SocialSchoolSearch.swift:20`
 - SearchProvider: `Backend/Search/SearchProvider.swift:156`
@@ -1593,7 +1594,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:667`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
-- CreateService: `Backend/Create/CreateService.swift:551`
+- CreateService: `Backend/Create/CreateService.swift:559`
 - CreateService.Drop: `Backend/Create/CreateService.swift:22`
 - DeezerProfile: `Core/Import/ImportBatch.swift:64`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:20`
@@ -1601,7 +1602,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel.Snapshot: `Views/Album/LocalAlbumView.swift:17`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:10`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:25`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:400`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:433`
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:274`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
 - SearchService: `Backend/Search/SearchService.swift:366`

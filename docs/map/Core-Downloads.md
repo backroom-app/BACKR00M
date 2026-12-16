@@ -289,7 +289,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentsService: `Backend/Comments/CommentsService.swift:34`
 - DownloadLanes: `Core/Downloads/DownloadLanes.swift:6`
 - LegalDoc: `Views/Settings/LegalView.swift:18`
-- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:151`
+- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:153`
 - Palette: `Views/Shared/Theme.swift:5`
 - SheetSpike: `Debug/LaunchHooks.swift:400`
 - SocialLinkBar: `Views/Social/SocialProfileCode.swift:182`
@@ -315,7 +315,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayFailureReport: `Core/Playback/PlainReason.swift:6`
 - SourceBlock.Blocked: `Core/Playback/SourceBlock.swift:7`
 - SpotifyImportProblem: `Core/Import/SpotifyImportProblem.swift:29`
-- WebSignIn: `Core/Import/WebSignIn.swift:28`
+- WebSignIn: `Core/Import/WebSignIn.swift:45`
 - WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:7`
 
 ### of (20 types)
@@ -328,7 +328,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CoverShade: `Core/Library/AlbumOrder.swift:73`
 - DownloadFailure: `Core/Downloads/DownloadJobSnapshot.swift:7`
 - InitialLetter: `Core/Shared/InitialLetter.swift:6`
-- ModuleReview: `Core/Modules/ModuleReview.swift:15`
+- ModuleReview: `Core/Modules/ModuleReview.swift:38`
 - PlayedSources: `Backend/Playback/PlayedSources.swift:17`
 - ProfileColor: `Core/Models/ProfileColor.swift:8`
 - SessionPlaceSteps.Failure: `Core/History/SessionPlaceSteps.swift:18`

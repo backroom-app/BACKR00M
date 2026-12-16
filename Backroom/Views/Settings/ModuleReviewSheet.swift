@@ -9,11 +9,13 @@ struct ModuleReviewSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Design.Space.m) {
                     VStack(alignment: .leading, spacing: Design.Space.xs) {
-                        Text("Install \(module.info.name)?")
+                        Text("Install \(ModuleReview.shownName(module.info.name))?")
                             .font(.title3.weight(.semibold))
-                        if let author = module.info.author, !author.isEmpty {
+                            .lineLimit(2)
+                        if let author = ModuleReview.shownAuthor(module.info.author) {
                             Text(author)
                                 .font(.subheadline)
+                                .lineLimit(1)
                                 .foregroundStyle(.secondary)
                         }
                     }

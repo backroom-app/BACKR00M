@@ -3,11 +3,17 @@ import WebKit
 @MainActor
 final class WebViewHandle: NSObject, WKScriptMessageHandler {
     weak var view: WKWebView?
+    var site: WebImportSite = .exportify
     var onToken: ((String) -> Void)?
     var onSoundCloud: ((String, String) -> Void)?
     private var soundCloud: (auth: String, client: String)?
 
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        let origin = message.frameInfo.securityOrigin
+        var page = URLComponents()
+        page.scheme = origin.protocol
+        page.host = origin.host
+        guard WebSignIn.trusts(site: site, origin: page.url, mainFrame: message.frameInfo.isMainFrame) else { return }
         if message.name == WebSessionImport.tokenMessage, let header = message.body as? String, let token = SpotifyLibrary.bearer(from: header) {
             onToken?(token)
         } else if message.name == WebSessionImport.soundCloudMessage, let body = message.body as? [String: Any],
@@ -94,13 +100,14 @@ enum WebSessionImport {
     """
 
     static func configure(_ configuration: WKWebViewConfiguration, site: WebImportSite, handle: WebViewHandle) {
+        handle.site = site
         switch site {
         case .spotify, .tidal:
             configuration.userContentController.add(handle, name: tokenMessage)
-            configuration.userContentController.addUserScript(WKUserScript(source: spotifyHook, injectionTime: .atDocumentStart, forMainFrameOnly: false))
+            configuration.userContentController.addUserScript(WKUserScript(source: spotifyHook, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         case .soundcloud:
             configuration.userContentController.add(handle, name: soundCloudMessage)
-            configuration.userContentController.addUserScript(WKUserScript(source: soundCloudHook, injectionTime: .atDocumentStart, forMainFrameOnly: false))
+            configuration.userContentController.addUserScript(WKUserScript(source: soundCloudHook, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         case .exportify, .tuneMyMusic, .youtubeMusic, .deezer:
             break
         }

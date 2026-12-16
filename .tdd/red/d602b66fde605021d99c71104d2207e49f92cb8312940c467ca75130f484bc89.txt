@@ -1,0 +1,9 @@
+test: scripts/tests/auth-callback-keeps-request.test.sh
+time: 2026-12-16T07:58:59Z
+tree: e9d209bbda27972ae14d9c5b8372a80bd98352ad
+exit: 1
+failure:
+FAIL a backroom://auth-callback with no tokens (any web page or app can open one) throws away the sign-in the user asked for: take the link request only once the link carries tokens
+FAIL handleCallback checks the pending request without taking it (pendingLinkRequest)
+FAIL every backroom:// address switches to the Create tab: switch only for auth-callback
+FAIL the tab switch is not tied to CreateService.isCallback(url)

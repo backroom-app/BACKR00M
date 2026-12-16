@@ -547,7 +547,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryPins: `Views/Library/LibraryPins.swift:21`
 - ListeningSession: `Core/History/ListeningSession.swift:49`
 - Locked: `Backend/Work/Locked.swift:14`
-- ModuleMoves: `Core/Modules/ModuleMoves.swift:40`
+- ModuleMoves: `Core/Modules/ModuleMoves.swift:42`
 - NowPlayingHost: `Views/NowPlaying/NowPlayingHost.swift:19`
 - PlayOrigin: `Backend/Playback/StartPlayback.swift:72`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:25`
@@ -657,7 +657,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Lantern: `Backend/Support/Lantern+Device.swift:189`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:342`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:73`
-- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:177`
+- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:179`
 - NewestAnswerByKey: `Core/Work/Newest.swift:53`
 - SilenceScans: `Backend/AudioFiles/SilenceScans.swift:53`
 - TrackerLinks: `Backend/Tracker/TrackerLinks.swift:31`
@@ -750,7 +750,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:167`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
 - Lantern: `Backend/Support/Lantern+Device.swift:161`
-- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:164`
+- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:166`
 - QueueScrollAnchor: `Core/Playback/QueueScrollAnchor.swift:4`
 - SilenceScans: `Backend/AudioFiles/SilenceScans.swift:45`
 - TrackerLinks: `Backend/Tracker/TrackerLinks.swift:26`
@@ -822,9 +822,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:69`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
 - TidalSession: `Backend/Import/WebSessionImport/TidalSession.swift:38`
-- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:122`
+- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:129`
 - Work.Lane: `Backend/Work/Work.swift:56`
-- YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:180`
+- YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:187`
 
 ### recent (4 types)
 
@@ -847,7 +847,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:39`
 - CommentMatchMemory: `Core/Comments/CommentMatch.swift:66`
-- CreateService: `Backend/Create/CreateService.swift:282`
+- CreateService: `Backend/Create/CreateService.swift:290`
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:128`
 - Lantern: `Backend/Support/Lantern+Device.swift:209`
 - LibraryWriter: `Backend/State/LibraryState.swift:40`
@@ -1020,7 +1020,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:29`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:969`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:977`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:54`
@@ -1058,7 +1058,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - Lantern: `Backend/Support/Lantern.swift:90`
 - ModuleHostConsent: `Core/Modules/ModuleHosts.swift:105`
-- ModuleReview: `Core/Modules/ModuleReview.swift:11`
+- ModuleReview: `Core/Modules/ModuleReview.swift:34`
 
 ### watch (8 types)
 

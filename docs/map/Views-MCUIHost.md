@@ -465,7 +465,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MiniBarLoading: `Views/NowPlaying/PopupBar.swift:68`
 - MiniBarMenu: `Views/NowPlaying/PlaybackMenuContent.swift:270`
 - MiniBarSlide: `Views/NowPlaying/PopupBar.swift:86`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:212`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:231`
 
 ### isActive (5 types)
 
@@ -647,7 +647,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### storage (2 types)
 
 - BackroomLookup: `Views/MCUIHost/BackroomAccessories.swift:49`
-- ModuleOrigin: `Core/Modules/ModuleMoves.swift:59`
+- ModuleOrigin: `Core/Modules/ModuleMoves.swift:61`
 
 ### subtitle (18 types)
 
@@ -683,7 +683,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:29`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:969`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:977`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:54`
@@ -723,7 +723,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LockScreenSync.State: `Core/Playback/LockScreenSync.swift:5`
 - LyricOffsetPopoverView: `Views/Lyrics/LyricsPopovers.swift:103`
 - MCUIArtworkTile: `Views/MCUIHost/BackroomController.swift:121`
-- ModuleStreamLinks.Source: `Core/Modules/ModuleMoves.swift:145`
+- ModuleStreamLinks.Source: `Core/Modules/ModuleMoves.swift:147`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:38`
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:7`
 

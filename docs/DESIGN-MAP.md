@@ -1695,8 +1695,8 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 - spacing 8: `Design.Space.m` (line 10)
 - spacing 4: `Design.Space.xs` (line 11)
-- padding 24: `Design.Space.xxxl` (line 26)
-- padding 24: `Design.Space.xxxl` (line 27)
+- padding 24: `Design.Space.xxxl` (line 28)
+- padding 24: `Design.Space.xxxl` (line 29)
 
 **ModuleSettingsView** (`Settings/ModulesView.swift`)
 

@@ -125,7 +125,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MiniBarLoading: `Views/NowPlaying/PopupBar.swift:68`
 - MiniBarMenu: `Views/NowPlaying/PlaybackMenuContent.swift:270`
 - MiniBarSlide: `Views/NowPlaying/PopupBar.swift:86`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:212`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:231`
 
 ### mark (6 types)
 
@@ -150,7 +150,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Retry: `Core/Work/Retry.swift:6`
 - SongMenu: `Views/Shared/SongMenu.swift:10`
 - Toast.Action: `Views/Shared/Toast.swift:14`
-- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:109`
+- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:116`
 
 ### subtitle (18 types)
 

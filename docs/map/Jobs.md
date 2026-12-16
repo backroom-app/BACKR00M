@@ -288,7 +288,7 @@ Used by 27 files: `Backend/Albums/AlbumQuality.swift`, `Backend/Albums/AlbumVers
 - Shelf: `func remove(_ key: Key)` (line 360); called from `Backend/Lyrics/LyricsService.swift`, `Backend/Modules/ModuleRegistry.swift`, `Backend/Search/SavedMatches.swift`, `Backend/Store/StoreDisk.swift`
 - Shelf: `func removeAll()` (line 365); called from `Backend/Modules/ModuleRegistry.swift`, `Backend/Store/StoreDisk.swift`
 - Shelf: `func removeAll(where shouldRemove: (Key, Value) -> Bool)` (line 373); called from `Backend/Modules/ModuleRegistry.swift`, `Backend/Store/StoreDisk.swift`
-- Shelf: `var count: Int` (line 377); called from `Backend/Albums/AlbumVersions.swift`, `Backend/Artwork/AnimatedArtworkService.swift`, `Backend/History/SessionRecorder.swift`, `Backend/Lyrics/LyricsService.swift`, `Backend/Search/AppleSearchRanking.swift`, `Backend/Search/AppleSearchSuggestions.swift`, `Backend/Search/AppleStoreLookup.swift`, `Backend/Search/SearchService.swift`, `Backend/Support/StorageBreakdown.swift`, `Views/Artist/LocalArtistSections.swift`
+- Shelf: `var count: Int` (line 377); called from `Backend/Albums/AlbumVersions.swift`, `Backend/Artwork/AnimatedArtworkService.swift`, `Backend/History/SessionRecorder.swift`, `Backend/Lyrics/LyricsService.swift`, `Backend/Modules/ModuleRegistry.swift`, `Backend/Search/AppleSearchRanking.swift`, `Backend/Search/AppleSearchSuggestions.swift`, `Backend/Search/AppleStoreLookup.swift`, `Backend/Search/SearchService.swift`, `Backend/Support/StorageBreakdown.swift`, `Views/Artist/LocalArtistSections.swift`
 
 ### Loose ends
 

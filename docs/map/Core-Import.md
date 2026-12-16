@@ -1,10 +1,10 @@
 # Core-Import
 
-Folder `Backroom/Core/Import`: 14 files, 34 types, 178 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Import`: 14 files, 34 types, 179 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Search (2), Core-Shared (2), Core-Models (1).
 
-Its types are used from: Backend-Import (29), Views-Settings (12), Backend-Search (4), Core-Create (2), Backend-Create (1), Views-Shared (1), Views-Social (1).
+Its types are used from: Backend-Import (31), Views-Settings (12), Backend-Search (4), Core-Create (2), Backend-Create (1), Views-Shared (1), Views-Social (1).
 
 ## Files
 
@@ -437,9 +437,9 @@ Uses: ImportedSong
 
 ### WebImportSite (enum)
 
-Declared: `Core/Import/LibraryImportFile.swift:15`; extended: `Core/Import/SpotifyImportProblem.swift:47`, `Core/Import/WebSignIn.swift:43`
+Declared: `Core/Import/LibraryImportFile.swift:15`; extended: `Core/Import/SpotifyImportProblem.swift:47`, `Core/Import/WebSignIn.swift:60`
 
-Used by 2 files: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift` 3, `Views/Settings/ExportifyImportView.swift` 2
+Used by 2 files: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift` 4, `Views/Settings/ExportifyImportView.swift` 2
 
 Uses: ArtistCredit, CatalogMerge, ImportMatch, ImportPace, ImportService, ImportedList, ImportedSong, LibraryImportFile, Notice, SpotifyImportProblem, WebSignIn, WebSignIn.Stop
 
@@ -451,19 +451,20 @@ Cases: exportify, tuneMyMusic, youtubeMusic, spotify, soundcloud, tidal, deezer
 - `var tip: String?` (Core/Import/LibraryImportFile.swift:43)
 - `var note: String` (Core/Import/LibraryImportFile.swift:47)
 - `var readFailed: Notice` (Core/Import/SpotifyImportProblem.swift:48)
-- `var before: String` (Core/Import/WebSignIn.swift:44)
+- `var before: String` (Core/Import/WebSignIn.swift:61)
 
 ### WebSignIn (enum)
 
 Declared: `Core/Import/WebSignIn.swift:3`
 
-Used by 1 files: `Views/Settings/ExportifyImportView.swift` 8
+Used by 3 files: `Backend/Import/WebSessionImport/DeezerSession.swift` 1, `Backend/Import/WebSessionImport/YouTubeMusicSession.swift` 1, `Views/Settings/ExportifyImportView.swift` 8
 
 Uses: Notice, WebImportSite
 
 - `static func stop(at url: URL?) -> Stop?` (Core/Import/WebSignIn.swift:13)
-- `static func failedToLoad(domain: String, code: Int) -> Bool` (Core/Import/WebSignIn.swift:22)
-- `static func notice(_ stop: Stop, site: WebImportSite) -> Notice` (Core/Import/WebSignIn.swift:28)
+- `static func trusts(site: WebImportSite, origin: URL?, mainFrame: Bool) -> Bool` (Core/Import/WebSignIn.swift:22)
+- `static func failedToLoad(domain: String, code: Int) -> Bool` (Core/Import/WebSignIn.swift:39)
+- `static func notice(_ stop: Stop, site: WebImportSite) -> Notice` (Core/Import/WebSignIn.swift:45)
 
 ### WebSignIn.Stop (enum)
 
@@ -541,7 +542,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - PlaylistChangeInput: `Core/History/HistoryModels.swift:140`
 - PlaylistEdit: `Core/Library/PlaylistBook.swift:5`
-- WebImportSite: `Core/Import/WebSignIn.swift:44`
+- WebImportSite: `Core/Import/WebSignIn.swift:61`
 
 ### checked (3 types)
 
@@ -602,7 +603,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### failedToLoad (2 types)
 
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:13`
-- WebSignIn: `Core/Import/WebSignIn.swift:22`
+- WebSignIn: `Core/Import/WebSignIn.swift:39`
 
 ### favorites (7 types)
 
@@ -661,7 +662,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:167`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
 - Lantern: `Backend/Support/Lantern+Device.swift:161`
-- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:164`
+- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:166`
 - QueueScrollAnchor: `Core/Playback/QueueScrollAnchor.swift:4`
 - SilenceScans: `Backend/AudioFiles/SilenceScans.swift:45`
 - TrackerLinks: `Backend/Tracker/TrackerLinks.swift:26`
@@ -758,7 +759,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayFailureReport: `Core/Playback/PlainReason.swift:6`
 - SourceBlock.Blocked: `Core/Playback/SourceBlock.swift:7`
 - SpotifyImportProblem: `Core/Import/SpotifyImportProblem.swift:29`
-- WebSignIn: `Core/Import/WebSignIn.swift:28`
+- WebSignIn: `Core/Import/WebSignIn.swift:45`
 - WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:7`
 
 ### of (20 types)
@@ -771,7 +772,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CoverShade: `Core/Library/AlbumOrder.swift:73`
 - DownloadFailure: `Core/Downloads/DownloadJobSnapshot.swift:7`
 - InitialLetter: `Core/Shared/InitialLetter.swift:6`
-- ModuleReview: `Core/Modules/ModuleReview.swift:15`
+- ModuleReview: `Core/Modules/ModuleReview.swift:38`
 - PlayedSources: `Backend/Playback/PlayedSources.swift:17`
 - ProfileColor: `Core/Models/ProfileColor.swift:8`
 - SessionPlaceSteps.Failure: `Core/History/SessionPlaceSteps.swift:18`
@@ -980,7 +981,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:667`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
-- CreateService: `Backend/Create/CreateService.swift:551`
+- CreateService: `Backend/Create/CreateService.swift:559`
 - CreateService.Drop: `Backend/Create/CreateService.swift:22`
 - DeezerProfile: `Core/Import/ImportBatch.swift:64`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:20`
@@ -988,7 +989,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel.Snapshot: `Views/Album/LocalAlbumView.swift:17`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:10`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:25`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:400`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:433`
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:274`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
 - SearchService: `Backend/Search/SearchService.swift:366`

@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Settings`: 13 files, 26 types, 81 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (37), Core-Shared (35), Backend-Search (13), Core-Import (12), Backend-Modules (9), Backend-Import (8), Views-Album (6), Backend-Create (5), Backend-Settings (5), Backend-State (5), Debug (5), Backend-AudioFiles (3), Backend-History (3), Backend-Library (3), Backend-Work (3), Core-Models (3), Backend-Artwork (2), Backend-Clean (2), Backend-LastFM (2), Backend-Playback (2), Core-History (2), App (1), Core-Library (1), Core-Modules (1), Views-Create (1), Views-History (1), Views-Social (1).
+Uses types from: Views-Shared (37), Core-Shared (35), Backend-Search (13), Core-Import (12), Backend-Modules (9), Backend-Import (8), Views-Album (6), Backend-Create (5), Backend-Settings (5), Backend-State (5), Debug (5), Backend-AudioFiles (3), Backend-History (3), Backend-Library (3), Backend-Work (3), Core-Models (3), Backend-Artwork (2), Backend-Clean (2), Backend-LastFM (2), Backend-Playback (2), Core-History (2), Core-Modules (2), App (1), Core-Library (1), Views-Create (1), Views-History (1), Views-Social (1).
 
 Its types are used from: Views-QueueTab (4), Debug (3), Views-Library (3), Views-Album (2), Views-Onboarding (2), Backend-Library (1), Backend-Playback (1), Views-Stats (1), Views-Trackers (1).
 
@@ -217,7 +217,7 @@ Declared: `Views/Settings/ModuleReviewSheet.swift:3`
 
 Used by 2 files: `Views/Settings/ModuleServersAsk.swift` 1, `Views/Settings/ModulesView.swift` 1
 
-Uses: Design, Design.Space, ModuleRegistry, ModuleRegistry.PendingModule, SheetBottomStack, TrailingSwipeMarker.View
+Uses: Design, Design.Space, ModuleRegistry, ModuleRegistry.PendingModule, ModuleReview, SheetBottomStack, TrailingSwipeMarker.View
 
 - `let module: ModuleRegistry.PendingModule` (Views/Settings/ModuleReviewSheet.swift:4)
 - `let onInstall: () -> Void` (Views/Settings/ModuleReviewSheet.swift:5)
@@ -433,7 +433,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentsService: `Backend/Comments/CommentsService.swift:34`
 - DownloadLanes: `Core/Downloads/DownloadLanes.swift:6`
 - LegalDoc: `Views/Settings/LegalView.swift:18`
-- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:151`
+- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:153`
 - Palette: `Views/Shared/Theme.swift:5`
 - SheetSpike: `Debug/LaunchHooks.swift:400`
 - SocialLinkBar: `Views/Social/SocialProfileCode.swift:182`
@@ -503,11 +503,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchView: `Views/Search/SearchView.swift:41`
 - TrimManagerView: `Views/Settings/TrimManagerView.swift:10`
 
-### site (3 types)
+### site (4 types)
 
 - BackroomLink: `Core/Create/BackroomLink.swift:4`
 - ExportifyImportSheet: `Views/Settings/ExportifyImportView.swift:5`
 - ExportifyWebView: `Views/Settings/ExportifyImportView.swift:190`
+- WebViewHandle: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:6`
 
 ### subtitle (18 types)
 

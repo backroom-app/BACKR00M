@@ -1,0 +1,10 @@
+test: scripts/tests/module-load-freeze.test.sh
+time: 2026-12-16T08:14:13Z
+tree: 4cc26a92039a74c4ffcbf43e186f4408b7340e5e
+exit: 1
+failure:
+FAIL a module whose script never finishes loading (while(true){}) hangs Backroom at every launch: mark it before engine.prepare and clear the mark after
+FAIL a module that froze the last launch is loaded again: skip it (frozeLoading) before engine.prepare, so Settings can be reached to remove it
+FAIL the skipped module does not say why (ModuleLoadMark.froze)
+FAIL removing a module keeps its freeze mark, so adding it again is refused forever
+FAIL adding a module again keeps its freeze mark

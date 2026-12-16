@@ -116,8 +116,14 @@ final class ModuleRegistry: ObservableObject {
                                            reason: "Its file is missing. Remove it and add it again."))
                 continue
             }
+            if frozeLoading(record.moduleID) {
+                failed.append(FailedModule(moduleID: record.moduleID, url: record.url, reason: ModuleLoadMark.froze))
+                continue
+            }
+            markLoading(record.moduleID)
             do {
                 let prepared = try engine.prepare(script: script, sourceURL: sourceURL)
+                loaded(record.moduleID)
                 if let problem = ModuleMoves.reloadProblem(saved: record.moduleID, declared: prepared.info.moduleID,
                                                            loaded: installed.map(\.moduleID)) {
                     engine.discard(prepared)
@@ -126,6 +132,7 @@ final class ModuleRegistry: ObservableObject {
                 }
                 installed.append(engine.activate(prepared))
             } catch {
+                loaded(record.moduleID)
                 os_log(.error, "[Modules] warmUp failed for %{public}@: %{public}@ %{private}@",
                        record.moduleID, SafeLog.error(error), error.localizedDescription)
                 failed.append(FailedModule(moduleID: record.moduleID, url: record.url,
@@ -179,6 +186,15 @@ final class ModuleRegistry: ObservableObject {
         FileDefaults.shared.stringArray(forKey: ModuleHostConsent.key(for: url.absoluteString))
     }
 
+    static let scriptSession: URLSession = {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.urlCache = nil
+        configuration.httpCookieStorage = nil
+        configuration.httpShouldSetCookies = false
+        configuration.requestCachePolicy = .reloadIgnoringLocalAndRemoteCacheData
+        return URLSession(configuration: configuration)
+    }()
+
     func review(from given: URL) async throws -> PendingModule {
         guard let url = ModuleMoves.admit(given.absoluteString) else {
             throw ModuleError.loadFailed("Enter a valid https module URL.")
@@ -186,7 +202,10 @@ final class ModuleRegistry: ObservableObject {
         warmUp()
         installsRunning += 1
         defer { installsRunning -= 1 }
-        let (data, response) = try await URLSession.shared.data(from: url)
+        let (data, response) = try await Self.scriptSession.data(from: url)
+        guard data.count <= ModuleMoves.longestScript else {
+            throw ModuleError.loadFailed("That module file is too big to be a module.")
+        }
         if let http = response as? HTTPURLResponse, let problem = ModuleMoves.downloadProblem(status: http.statusCode) {
             throw ModuleError.loadFailed(problem)
         }
@@ -239,7 +258,21 @@ final class ModuleRegistry: ObservableObject {
         return info
     }
 
+    private func frozeLoading(_ moduleID: String) -> Bool {
+        FileManager.default.fileExists(atPath: ModuleLoadMark.file(for: moduleID, in: Self.scriptsFolder).path)
+    }
+
+    private func markLoading(_ moduleID: String) {
+        try? FileManager.default.createDirectory(at: Self.scriptsFolder, withIntermediateDirectories: true)
+        FileManager.default.createFile(atPath: ModuleLoadMark.file(for: moduleID, in: Self.scriptsFolder).path, contents: Data())
+    }
+
+    private func loaded(_ moduleID: String) {
+        try? FileManager.default.removeItem(at: ModuleLoadMark.file(for: moduleID, in: Self.scriptsFolder))
+    }
+
     func uninstall(moduleID: String) {
+        loaded(moduleID)
         let servedMotion = installed.first(where: { $0.moduleID == moduleID })?.hasCapability("animatedArtwork")
         for record in Self.recordsFile.value ?? [] where record.moduleID == moduleID {
             FileDefaults.shared.removeObject(forKey: ModuleHostConsent.key(for: record.url))
@@ -516,6 +549,7 @@ final class ModuleRegistry: ObservableObject {
         guard let url = scriptURL(id: id) else { throw ModuleError.loadFailed("Module id \"\(id)\" can't name a file.") }
         try FileManager.default.createDirectory(at: Self.scriptsFolder, withIntermediateDirectories: true)
         try script.write(to: url, atomically: true, encoding: .utf8)
+        loaded(id)
     }
 
     private func loadScript(id: String) -> String? {
