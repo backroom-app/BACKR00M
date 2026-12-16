@@ -29,5 +29,7 @@ mosaic=$(awk '/^struct MosaicArtworkView/ {on=1} on {print} on && /^}/ {exit}' B
 [[ $mosaic == *'SongCover.mosaic('* ]] || { print -r -- "The grid cover picks its covers through SongCover.mosaic (one cover per album, never the same art twice)"; fail=1 }
 tile=$(awk '/^struct LibraryFavoritesTile/ {on=1} on {print} on && /^}/ {exit}' Backroom/Views/Library/LibraryHome.swift)
 [[ $tile == *'MosaicArtworkView('* ]] || { print -r -- "The Favorites tile on the Library home is the grid cover (MosaicArtworkView)"; fail=1 }
-[[ $fail -eq 0 ]] && print -r -- "ok   Favorites and playlists open one song-list page: share, ••• menu, Track Info, the tile's grid cover"
+songrow=$(awk '/^struct SongRow/ {on=1} on {print} on && /^}/ {exit}' Backroom/Views/Album/AlbumSongRow.swift)
+[[ $songrow == *'HStack(alignment: song.coverInRow ? .center : .top'* && $songrow == *'alignment: song.coverInRow ? .center : .top)'* ]] || { print -r -- "A song row with its cover (playlists, Favorites) centers the art, title and artists in the row like the ••• beside them (owner, Dec 16)"; fail=1 }
+[[ $fail -eq 0 ]] && print -r -- "ok   Favorites and playlists open one song-list page: share, ••• menu, Track Info, the tile's grid cover, cover rows centered"
 exit $fail
