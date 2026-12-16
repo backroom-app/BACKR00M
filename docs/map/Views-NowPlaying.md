@@ -1,8 +1,8 @@
 # Views-NowPlaying
 
-Folder `Backroom/Views/NowPlaying`: 61 files, 109 types, 978 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Views/NowPlaying`: 61 files, 109 types, 979 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (63), Views-Shared (57), Backend-Playback (26), Core-Comments (13), Core-Models (10), Backend-State (9), Debug (8), Views-Onboarding (8), Backend-Work (7), Backend-Artwork (6), Core-NowPlaying (6), Views-Album (5), Backend-Clean (4), Backend-Search (4), Core-Clean (4), Views-Library (4), Backend-Library (3), Views-MCUIHost (3), Backend-Lyrics (2), Backend-Settings (2), Core-Library (2), Core-Playback (2), Core-SongState (2), Views-Artist (2), App (1), Backend-AudioFiles (1), Backend-Comments (1), Backend-History (1), Backend-Support (1), Views-Lyrics (1), Vitrine (1).
+Uses types from: Core-Shared (63), Views-Shared (57), Backend-Playback (26), Core-Comments (13), Core-Models (10), Backend-State (9), Debug (8), Views-Onboarding (8), Backend-Work (7), Core-NowPlaying (7), Backend-Artwork (6), Views-Album (5), Backend-Clean (4), Backend-Search (4), Core-Clean (4), Views-Library (4), Backend-Library (3), Views-MCUIHost (3), Backend-Lyrics (2), Backend-Settings (2), Core-Library (2), Core-Playback (2), Core-SongState (2), Views-Artist (2), App (1), Backend-AudioFiles (1), Backend-Comments (1), Backend-History (1), Backend-Support (1), Views-Lyrics (1), Vitrine (1).
 
 Its types are used from: App (14), Views-MCUIHost (7), Views-Library (6), Debug (4), Views-Lyrics (2), Backend-Playback (1), Views-Album (1), Views-QueueTab (1), Views-Search (1), Views-Shared (1), Views-Social (1), Views-Stats (1).
 
@@ -663,21 +663,22 @@ Declared: `Views/NowPlaying/LNPopupSkipInstaller.swift:26`
 
 Used by 5 files: `App/ContentView.swift` 1, `Debug/LaunchHooks.swift` 1, `Views/NowPlaying/NativeNowPlaying.swift` 6, `Views/NowPlaying/NowPlayingHost.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 2
 
-Uses: AppRouter, PopupCloseProbe, SkipAnchorView, SkipDragRecognizer, SkipSwipeAnchor, SkipTapTarget, SongComments, SongShown, SwipeArmDirection, SwipePreview, TouchLog
+Uses: AppRouter, PopupCloseProbe, SkipAnchorView, SkipDragRecognizer, SkipSwipeAnchor, SkipSwipeZone, SkipTapTarget, SongComments, SongShown, SwipeArmDirection, SwipePreview, TouchLog
 
 - `var isEnabled` (Views/NowPlaying/LNPopupSkipInstaller.swift:27)
 - `var tapRects: [SkipTapTarget: CGRect]` (Views/NowPlaying/LNPopupSkipInstaller.swift:28)
-- `func passesThrough(_ windowPoint: CGPoint) -> Bool` (Views/NowPlaying/LNPopupSkipInstaller.swift:30)
-- `static let swipeBandBottom: CGFloat` (Views/NowPlaying/LNPopupSkipInstaller.swift:34)
-- `static let artBandBottom: CGFloat` (Views/NowPlaying/LNPopupSkipInstaller.swift:36)
-- `static let titleBandRight: CGFloat` (Views/NowPlaying/LNPopupSkipInstaller.swift:39)
-- `var dragX: CGFloat` (Views/NowPlaying/LNPopupSkipInstaller.swift:41)
-- `var dragging` (Views/NowPlaying/LNPopupSkipInstaller.swift:42)
-- `var dragDirection: SwipeArmDirection?` (Views/NowPlaying/LNPopupSkipInstaller.swift:45)
-- `var lastArmedDirection: SwipeArmDirection?` (Views/NowPlaying/LNPopupSkipInstaller.swift:49)
-- `var commitToken` (Views/NowPlaying/LNPopupSkipInstaller.swift:51)
-- `static let armDistance: CGFloat` (Views/NowPlaying/LNPopupSkipInstaller.swift:54)
-- `static let slideDistance: CGFloat` (Views/NowPlaying/LNPopupSkipInstaller.swift:56)
+- `var scrubberTop: CGFloat?` (Views/NowPlaying/LNPopupSkipInstaller.swift:29)
+- `func passesThrough(_ windowPoint: CGPoint) -> Bool` (Views/NowPlaying/LNPopupSkipInstaller.swift:31)
+- `static let swipeBandBottom: CGFloat` (Views/NowPlaying/LNPopupSkipInstaller.swift:35)
+- `static let artBandBottom: CGFloat` (Views/NowPlaying/LNPopupSkipInstaller.swift:37)
+- `static let titleBandRight: CGFloat` (Views/NowPlaying/LNPopupSkipInstaller.swift:40)
+- `var dragX: CGFloat` (Views/NowPlaying/LNPopupSkipInstaller.swift:42)
+- `var dragging` (Views/NowPlaying/LNPopupSkipInstaller.swift:43)
+- `var dragDirection: SwipeArmDirection?` (Views/NowPlaying/LNPopupSkipInstaller.swift:46)
+- `var lastArmedDirection: SwipeArmDirection?` (Views/NowPlaying/LNPopupSkipInstaller.swift:50)
+- `var commitToken` (Views/NowPlaying/LNPopupSkipInstaller.swift:52)
+- `static let armDistance: CGFloat` (Views/NowPlaying/LNPopupSkipInstaller.swift:55)
+- `static let slideDistance: CGFloat` (Views/NowPlaying/LNPopupSkipInstaller.swift:57)
 
 ### LaunchSwitch (struct)
 
@@ -1033,8 +1034,8 @@ Uses: AddToPlaylist, AirPlayRoutePicker, AppRouter, ArtistMenuTip, ArtworkView, 
 - `func bottomRow(compact: Bool = false) -> some View` (Views/NowPlaying/NowPlayingView+BottomRow.swift:106)
 - `var dragBar: some View` (Views/NowPlaying/NowPlayingView+DragBar.swift:19)
 - `var portraitStack: some View` (Views/NowPlaying/NowPlayingView+Layout.swift:9)
-- `var landscapeStack: some View` (Views/NowPlaying/NowPlayingView+Layout.swift:84)
-- `var tallCoverLayer: some View` (Views/NowPlaying/NowPlayingView+Layout.swift:139)
+- `var landscapeStack: some View` (Views/NowPlaying/NowPlayingView+Layout.swift:85)
+- `var tallCoverLayer: some View` (Views/NowPlaying/NowPlayingView+Layout.swift:140)
 - `var songComments: SongComments` (Views/NowPlaying/NowPlayingView+Panes.swift:8)
 - `var commentsKey: String` (Views/NowPlaying/NowPlayingView+Panes.swift:9)
 - `var commentsOpen: Bool` (Views/NowPlaying/NowPlayingView+Panes.swift:10)
@@ -1349,14 +1350,14 @@ Uses: Design, Design.Control, Design.Space, MiniBarLoading, PlaybackClock, Playb
 
 ### PopupCloseProbe (class)
 
-Declared: `Views/NowPlaying/LNPopupSkipInstaller.swift:231`
+Declared: `Views/NowPlaying/LNPopupSkipInstaller.swift:233`
 
 Used by 1 files: `App/ContentView.swift` 1
 
-Uses: AppRouter, LNPopupSkipGate, SkipAnchorView, SkipDragRecognizer, SkipSwipeAnchor, SkipTapTarget, SongComments, SongShown, SwipeArmDirection, SwipePreview, TouchLog
+Uses: AppRouter, LNPopupSkipGate, SkipAnchorView, SkipDragRecognizer, SkipSwipeAnchor, SkipSwipeZone, SkipTapTarget, SongComments, SongShown, SwipeArmDirection, SwipePreview, TouchLog
 
-- `static let shared` (Views/NowPlaying/LNPopupSkipInstaller.swift:232)
-- `func watch(_ contentView: LNPopupContentView)` (Views/NowPlaying/LNPopupSkipInstaller.swift:235)
+- `static let shared` (Views/NowPlaying/LNPopupSkipInstaller.swift:234)
+- `func watch(_ contentView: LNPopupContentView)` (Views/NowPlaying/LNPopupSkipInstaller.swift:237)
 
 ### PopupTransitionProgress (class)
 
@@ -1559,56 +1560,56 @@ Uses: ArtMorphController, GlassMorph, NativeMorphDriver, PopupTransitionProgress
 
 ### SkipAnchorView (class)
 
-Declared: `Views/NowPlaying/LNPopupSkipInstaller.swift:65`
+Declared: `Views/NowPlaying/LNPopupSkipInstaller.swift:66`
 
 Used by: no other file.
 
-Uses: AppRouter, LNPopupSkipGate, PopupCloseProbe, SkipDragRecognizer, SkipSwipeAnchor, SkipTapTarget, SongComments, SongShown, SwipeArmDirection, SwipePreview, TouchLog
+Uses: AppRouter, LNPopupSkipGate, PopupCloseProbe, SkipDragRecognizer, SkipSwipeAnchor, SkipSwipeZone, SkipTapTarget, SongComments, SongShown, SwipeArmDirection, SwipePreview, TouchLog
 
-- `weak var coordinator: SkipSwipeAnchor.Coordinator?` (Views/NowPlaying/LNPopupSkipInstaller.swift:66)
-- `override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView?` (Views/NowPlaying/LNPopupSkipInstaller.swift:68)
+- `weak var coordinator: SkipSwipeAnchor.Coordinator?` (Views/NowPlaying/LNPopupSkipInstaller.swift:67)
+- `override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView?` (Views/NowPlaying/LNPopupSkipInstaller.swift:69)
 
 ### SkipDragRecognizer (class)
 
-Declared: `Views/NowPlaying/LNPopupSkipInstaller.swift:93`
+Declared: `Views/NowPlaying/LNPopupSkipInstaller.swift:95`
 
 Used by: no other file.
 
-Uses: AppRouter, LNPopupSkipGate, PopupCloseProbe, SkipAnchorView, SkipSwipeAnchor, SkipTapTarget, SongComments, SongShown, SwipeArmDirection, SwipePreview, TouchLog
+Uses: AppRouter, LNPopupSkipGate, PopupCloseProbe, SkipAnchorView, SkipSwipeAnchor, SkipSwipeZone, SkipTapTarget, SongComments, SongShown, SwipeArmDirection, SwipePreview, TouchLog
 
-- `weak var gate: LNPopupSkipGate?` (Views/NowPlaying/LNPopupSkipInstaller.swift:94)
-- `var canSkipNext` (Views/NowPlaying/LNPopupSkipInstaller.swift:95)
-- `var canSkipPrevious` (Views/NowPlaying/LNPopupSkipInstaller.swift:96)
-- `override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent)` (Views/NowPlaying/LNPopupSkipInstaller.swift:100)
-- `override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent)` (Views/NowPlaying/LNPopupSkipInstaller.swift:111)
-- `override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent)` (Views/NowPlaying/LNPopupSkipInstaller.swift:161)
-- `override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent)` (Views/NowPlaying/LNPopupSkipInstaller.swift:183)
+- `weak var gate: LNPopupSkipGate?` (Views/NowPlaying/LNPopupSkipInstaller.swift:96)
+- `var canSkipNext` (Views/NowPlaying/LNPopupSkipInstaller.swift:97)
+- `var canSkipPrevious` (Views/NowPlaying/LNPopupSkipInstaller.swift:98)
+- `override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent)` (Views/NowPlaying/LNPopupSkipInstaller.swift:102)
+- `override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent)` (Views/NowPlaying/LNPopupSkipInstaller.swift:113)
+- `override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent)` (Views/NowPlaying/LNPopupSkipInstaller.swift:163)
+- `override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent)` (Views/NowPlaying/LNPopupSkipInstaller.swift:185)
 
 ### SkipSwipeAnchor (struct)
 
-Declared: `Views/NowPlaying/LNPopupSkipInstaller.swift:193`
+Declared: `Views/NowPlaying/LNPopupSkipInstaller.swift:195`
 
 Used by 2 files: `Views/NowPlaying/NowPlayingView+Layout.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 1
 
-Uses: AppRouter, LNPopupSkipGate, PopupCloseProbe, SkipAnchorView, SkipDragRecognizer, SkipTapTarget, SongComments, SongShown, SwipeArmDirection, SwipePreview, TouchLog
+Uses: AppRouter, LNPopupSkipGate, PopupCloseProbe, SkipAnchorView, SkipDragRecognizer, SkipSwipeZone, SkipTapTarget, SongComments, SongShown, SwipeArmDirection, SwipePreview, TouchLog
 
-- `let gate: LNPopupSkipGate` (Views/NowPlaying/LNPopupSkipInstaller.swift:194)
-- `var canSkipNext` (Views/NowPlaying/LNPopupSkipInstaller.swift:195)
-- `var canSkipPrevious` (Views/NowPlaying/LNPopupSkipInstaller.swift:196)
-- `func makeCoordinator() -> Coordinator` (Views/NowPlaying/LNPopupSkipInstaller.swift:198)
-- `func makeUIView(context: Context) -> UIView` (Views/NowPlaying/LNPopupSkipInstaller.swift:200)
-- `func updateUIView(_ uiView: UIView, context: Context)` (Views/NowPlaying/LNPopupSkipInstaller.swift:210)
+- `let gate: LNPopupSkipGate` (Views/NowPlaying/LNPopupSkipInstaller.swift:196)
+- `var canSkipNext` (Views/NowPlaying/LNPopupSkipInstaller.swift:197)
+- `var canSkipPrevious` (Views/NowPlaying/LNPopupSkipInstaller.swift:198)
+- `func makeCoordinator() -> Coordinator` (Views/NowPlaying/LNPopupSkipInstaller.swift:200)
+- `func makeUIView(context: Context) -> UIView` (Views/NowPlaying/LNPopupSkipInstaller.swift:202)
+- `func updateUIView(_ uiView: UIView, context: Context)` (Views/NowPlaying/LNPopupSkipInstaller.swift:212)
 
 ### SkipSwipeAnchor.Coordinator (class)
 
-Declared: `Views/NowPlaying/LNPopupSkipInstaller.swift:225`
+Declared: `Views/NowPlaying/LNPopupSkipInstaller.swift:227`
 
 Used by: not traced (another type has the same name).
 
-Uses: AppRouter, LNPopupSkipGate, PopupCloseProbe, SkipAnchorView, SkipDragRecognizer, SkipTapTarget, SongComments, SongShown, SwipeArmDirection, SwipePreview, TouchLog
+Uses: AppRouter, LNPopupSkipGate, PopupCloseProbe, SkipAnchorView, SkipDragRecognizer, SkipSwipeZone, SkipTapTarget, SongComments, SongShown, SwipeArmDirection, SwipePreview, TouchLog
 
-- `var gate: LNPopupSkipGate?` (Views/NowPlaying/LNPopupSkipInstaller.swift:226)
-- `weak var recognizer: SkipDragRecognizer?` (Views/NowPlaying/LNPopupSkipInstaller.swift:227)
+- `var gate: LNPopupSkipGate?` (Views/NowPlaying/LNPopupSkipInstaller.swift:228)
+- `weak var recognizer: SkipDragRecognizer?` (Views/NowPlaying/LNPopupSkipInstaller.swift:229)
 
 ### SkipTapTarget (enum)
 
@@ -1616,7 +1617,7 @@ Declared: `Views/NowPlaying/LNPopupSkipInstaller.swift:11`
 
 Used by: no other file.
 
-Uses: AppRouter, LNPopupSkipGate, PopupCloseProbe, SkipAnchorView, SkipDragRecognizer, SkipSwipeAnchor, SongComments, SongShown, SwipeArmDirection, SwipePreview, TouchLog
+Uses: AppRouter, LNPopupSkipGate, PopupCloseProbe, SkipAnchorView, SkipDragRecognizer, SkipSwipeAnchor, SkipSwipeZone, SongComments, SongShown, SwipeArmDirection, SwipePreview, TouchLog
 
 Cases: artist, badge, titleActions
 
@@ -1916,7 +1917,7 @@ Declared: `Views/NowPlaying/LNPopupSkipInstaller.swift:6`
 
 Used by: no other file.
 
-Uses: AppRouter, LNPopupSkipGate, PopupCloseProbe, SkipAnchorView, SkipDragRecognizer, SkipSwipeAnchor, SkipTapTarget, SongComments, SongShown, SwipePreview, TouchLog
+Uses: AppRouter, LNPopupSkipGate, PopupCloseProbe, SkipAnchorView, SkipDragRecognizer, SkipSwipeAnchor, SkipSwipeZone, SkipTapTarget, SongComments, SongShown, SwipePreview, TouchLog
 
 Cases: next, previous
 
@@ -1926,7 +1927,7 @@ Declared: `Views/NowPlaying/LNPopupSkipInstaller.swift:16`
 
 Used by 3 files: `Views/NowPlaying/NativeNowPlaying.swift` 2, `Views/NowPlaying/NowPlayingView+Title.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 3
 
-Uses: AppRouter, LNPopupSkipGate, PopupCloseProbe, SkipAnchorView, SkipDragRecognizer, SkipSwipeAnchor, SkipTapTarget, SongComments, SongShown, SwipeArmDirection, TouchLog
+Uses: AppRouter, LNPopupSkipGate, PopupCloseProbe, SkipAnchorView, SkipDragRecognizer, SkipSwipeAnchor, SkipSwipeZone, SkipTapTarget, SongComments, SongShown, SwipeArmDirection, TouchLog
 
 - `let title: String` (Views/NowPlaying/LNPopupSkipInstaller.swift:17)
 - `let artists: String` (Views/NowPlaying/LNPopupSkipInstaller.swift:18)
@@ -2240,14 +2241,14 @@ Names declared here that other types declare too. Check whether one of them alre
 ### canSkipNext (3 types)
 
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator+QueueNeighbours.swift:55`
-- SkipDragRecognizer: `Views/NowPlaying/LNPopupSkipInstaller.swift:95`
-- SkipSwipeAnchor: `Views/NowPlaying/LNPopupSkipInstaller.swift:195`
+- SkipDragRecognizer: `Views/NowPlaying/LNPopupSkipInstaller.swift:97`
+- SkipSwipeAnchor: `Views/NowPlaying/LNPopupSkipInstaller.swift:197`
 
 ### canSkipPrevious (3 types)
 
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator+QueueNeighbours.swift:61`
-- SkipDragRecognizer: `Views/NowPlaying/LNPopupSkipInstaller.swift:96`
-- SkipSwipeAnchor: `Views/NowPlaying/LNPopupSkipInstaller.swift:196`
+- SkipDragRecognizer: `Views/NowPlaying/LNPopupSkipInstaller.swift:98`
+- SkipSwipeAnchor: `Views/NowPlaying/LNPopupSkipInstaller.swift:198`
 
 ### children (4 types)
 
@@ -2429,12 +2430,12 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### dragX (2 types)
 
-- LNPopupSkipGate: `Views/NowPlaying/LNPopupSkipInstaller.swift:41`
+- LNPopupSkipGate: `Views/NowPlaying/LNPopupSkipInstaller.swift:42`
 - PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:90`
 
 ### dragging (3 types)
 
-- LNPopupSkipGate: `Views/NowPlaying/LNPopupSkipInstaller.swift:42`
+- LNPopupSkipGate: `Views/NowPlaying/LNPopupSkipInstaller.swift:43`
 - PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:94`
 - PageSwipeState: `Views/Shared/SwipePager.swift:194`
 
@@ -2556,9 +2557,9 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### gate (3 types)
 
-- SkipDragRecognizer: `Views/NowPlaying/LNPopupSkipInstaller.swift:94`
-- SkipSwipeAnchor: `Views/NowPlaying/LNPopupSkipInstaller.swift:194`
-- SkipSwipeAnchor.Coordinator: `Views/NowPlaying/LNPopupSkipInstaller.swift:226`
+- SkipDragRecognizer: `Views/NowPlaying/LNPopupSkipInstaller.swift:96`
+- SkipSwipeAnchor: `Views/NowPlaying/LNPopupSkipInstaller.swift:196`
+- SkipSwipeAnchor.Coordinator: `Views/NowPlaying/LNPopupSkipInstaller.swift:228`
 
 ### height (5 types)
 
@@ -3594,7 +3595,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryShelf: `Backend/State/LibraryShelf.swift:30`, `Backend/State/LibraryShelf.swift:38`
 - LibraryState: `Backend/State/LibraryState.swift:471`
 - PopupBarMinimizationWatch: `Views/NowPlaying/PopupBar.swift:99`
-- PopupCloseProbe: `Views/NowPlaying/LNPopupSkipInstaller.swift:235`
+- PopupCloseProbe: `Views/NowPlaying/LNPopupSkipInstaller.swift:237`
 
 ### weight (3 types)
 

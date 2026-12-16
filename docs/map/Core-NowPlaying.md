@@ -1,15 +1,16 @@
 # Core-NowPlaying
 
-Folder `Backroom/Core/NowPlaying`: 5 files, 6 types, 18 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/NowPlaying`: 6 files, 7 types, 19 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Shared (3), Core-Search (1).
 
-Its types are used from: Views-NowPlaying (6).
+Its types are used from: Views-NowPlaying (7).
 
 ## Files
 
 - `Core/NowPlaying/NowPlayingPlacement.swift`: NowPlayingPlacement
 - `Core/NowPlaying/ScrubSnap.swift`: ScrubSnap, ScrubSnap.Step
+- `Core/NowPlaying/SkipSwipeZone.swift`: SkipSwipeZone
 - `Core/NowPlaying/SongSwipeBar.swift`: SongSwipeBar
 - `Core/NowPlaying/TallCoverKey.swift`: TallCoverKey
 - `Core/NowPlaying/WaveformBars.swift`: WaveformBars
@@ -49,6 +50,14 @@ Used by: not traced (another type has the same name).
 
 - `let value: Double` (Core/NowPlaying/ScrubSnap.swift:5)
 - `let buzz: Bool` (Core/NowPlaying/ScrubSnap.swift:6)
+
+### SkipSwipeZone (enum)
+
+Declared: `Core/NowPlaying/SkipSwipeZone.swift:3`
+
+Used by 1 files: `Views/NowPlaying/LNPopupSkipInstaller.swift` 1
+
+- `static func leavesToScrubber(windowY: CGFloat, scrubberTop: CGFloat?) -> Bool` (Core/NowPlaying/SkipSwipeZone.swift:4)
 
 ### SongSwipeBar (enum)
 

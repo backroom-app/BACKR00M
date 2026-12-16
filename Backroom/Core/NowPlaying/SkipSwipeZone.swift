@@ -2,6 +2,7 @@ import Foundation
 
 enum SkipSwipeZone {
     static func leavesToScrubber(windowY: CGFloat, scrubberTop: CGFloat?) -> Bool {
-        false
+        guard let scrubberTop else { return false }
+        return windowY >= scrubberTop
     }
 }

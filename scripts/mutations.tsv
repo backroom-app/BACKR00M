@@ -748,3 +748,5 @@ Backroom/Core/NowPlaying/SongSwipeBar.swift	toNext ? textSpan : -textSpan	toNext
 Backroom/Core/NowPlaying/SongSwipeBar.swift	1 - travelled(textSlide: textSlide, textSpan: textSpan)	1	SongSwipeBarTests	Now Playing swipe: the old bar fades out
 Backroom/Core/NowPlaying/NowPlayingPlacement.swift	let target = headerSlot.flatMap { $0.isEmpty ? nil : CGPoint(x: $0.midX, y: $0.midY) } ?? queueArtCenter	let target = queueArtCenter	NpPlacementTests	Now Playing queue: the art lands on the measured header slot
 Backroom/Core/NowPlaying/NowPlayingPlacement.swift	$0.isEmpty ? nil : CGPoint	CGPoint	NpPlacementTests	Now Playing queue: a folded header slot is not a target
+Backroom/Core/NowPlaying/SkipSwipeZone.swift	return windowY >= scrubberTop	return windowY > scrubberTop + 20	SkipSwipeZoneTests	Now Playing: a drag on the scrubber never switches songs
+Backroom/Core/NowPlaying/SkipSwipeZone.swift	guard let scrubberTop else { return false }	guard let scrubberTop else { return true }	SkipSwipeZoneTests	Now Playing: before the scrubber is measured the title band still swipes
