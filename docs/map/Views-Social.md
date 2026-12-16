@@ -1607,7 +1607,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryPins: `Views/Library/LibraryPins.swift:21`
 - ListeningSession: `Core/History/ListeningSession.swift:49`
 - Locked: `Backend/Work/Locked.swift:14`
-- ModuleMoves: `Core/Modules/ModuleMoves.swift:40`
+- ModuleMoves: `Core/Modules/ModuleMoves.swift:41`
 - NowPlayingHost: `Views/NowPlaying/NowPlayingHost.swift:19`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:25`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:97`
@@ -1830,7 +1830,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackroomCodeSheetBody: `Views/Social/SocialProfileCode.swift:98`
 - CommentsService: `Backend/Comments/CommentsService.swift:34`
 - LegalDoc: `Views/Settings/LegalView.swift:18`
-- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:151`
+- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:152`
 - SheetSpike: `Debug/LaunchHooks.swift:400`
 - SocialLinkBar: `Views/Social/SocialProfileCode.swift:182`
 - SocialProfileCodeCard: `Views/Social/SocialProfileCode.swift:71`
@@ -2162,7 +2162,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryFiles: `Backend/State/LibraryFiles.swift:31`
 - LibraryState: `Backend/State/LibraryState.swift:890`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:35`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:404`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:408`
 - MusicBackend: `Backend/Playback/MusicBackend.swift:9`
 - SchoolFinder: `Views/Social/SocialSchoolSearch.swift:20`
 - SearchProvider: `Backend/Search/SearchProvider.swift:156`
@@ -2204,7 +2204,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:781`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:42`
-- ModuleOrigin: `Core/Modules/ModuleMoves.swift:86`
+- ModuleOrigin: `Core/Modules/ModuleMoves.swift:87`
 - SocialSettingsSync: `Views/Social/SocialSettings.swift:23`
 
 ### share (5 types)
@@ -2368,7 +2368,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel.Snapshot: `Views/Album/LocalAlbumView.swift:17`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:10`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:25`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:400`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:404`
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:249`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
 - SearchService: `Backend/Search/SearchService.swift:366`

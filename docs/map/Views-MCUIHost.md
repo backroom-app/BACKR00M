@@ -457,13 +457,13 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### install (7 types)
 
-- DefaultModules: `Core/Modules/DefaultModules.swift:37`
+- DefaultModules: `Core/Modules/DefaultModules.swift:38`
 - DefaultModules.Plan: `Core/Modules/DefaultModules.swift:10`
 - HangStack: `App/BackroomApp.swift:405`
 - MCUIMiniSwipe: `Views/MCUIHost/MCUIMount.swift:126`
 - MiniBarLoading: `Views/NowPlaying/PopupBar.swift:68`
 - MiniBarMenu: `Views/NowPlaying/PlaybackMenuContent.swift:270`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:212`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:216`
 
 ### isActive (5 types)
 
@@ -643,7 +643,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### storage (2 types)
 
 - BackroomLookup: `Views/MCUIHost/BackroomAccessories.swift:49`
-- ModuleOrigin: `Core/Modules/ModuleMoves.swift:59`
+- ModuleOrigin: `Core/Modules/ModuleMoves.swift:60`
 
 ### subtitle (18 types)
 
@@ -718,7 +718,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LockScreenSync.State: `Core/Playback/LockScreenSync.swift:5`
 - LyricOffsetPopoverView: `Views/Lyrics/LyricsPopovers.swift:103`
 - MCUIArtworkTile: `Views/MCUIHost/BackroomController.swift:121`
-- ModuleStreamLinks.Source: `Core/Modules/ModuleMoves.swift:145`
+- ModuleStreamLinks.Source: `Core/Modules/ModuleMoves.swift:146`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:38`
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:7`
 

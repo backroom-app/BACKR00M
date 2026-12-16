@@ -77,10 +77,14 @@ final class ModuleRegistry: ObservableObject {
                      kind: "Source", roles: [.streaming],
                      description: "YouTube Music search with direct audio playback + download support.",
                      url: URL(string: ModuleMoves.youtubeMusicDirect)!),
-        CatalogEntry(name: "Web Catalog",
-                     kind: "Web", roles: [.catalog, .lyrics, .trackers],
-                     description: "Catalog pages and API, synced lyrics + meanings, and community trackers in one module.",
+        CatalogEntry(name: "Apple Web",
+                     kind: "Web", roles: [.catalog],
+                     description: "Apple Music catalog pages and API: search, playlists, artist pages and animated covers.",
                      url: URL(string: ModuleMoves.webCatalog)!),
+        CatalogEntry(name: "Wikipedia",
+                     kind: "Web", roles: [.catalog],
+                     description: "Wikipedia summaries for artists and albums, credited at the bottom of the page.",
+                     url: URL(string: ModuleMoves.wikipedia)!),
     ]
     #else
     static let catalog: [CatalogEntry] = []

@@ -1783,7 +1783,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### hex (3 types)
 
-- ModuleOrigin: `Core/Modules/ModuleMoves.swift:51`
+- ModuleOrigin: `Core/Modules/ModuleMoves.swift:52`
 - PushRules: `Core/Support/PushRules.swift:6`
 - Sequence: `Core/Shared/Hex.swift:4`
 
@@ -2011,7 +2011,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:92`
 - LRUCache: `Core/Shared/LRUCache.swift:55`, `Core/Shared/LRUCache.swift:61`
-- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:182`
+- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:183`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:153`
 - Shelf: `Backend/Store/Cache.swift:365`, `Backend/Store/Cache.swift:373`
 - StoreDisk: `Backend/Store/StoreDisk.swift:60`

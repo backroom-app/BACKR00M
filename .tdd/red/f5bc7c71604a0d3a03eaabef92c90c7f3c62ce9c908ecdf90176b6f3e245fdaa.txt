@@ -1,0 +1,45 @@
+test: Tests/BackroomCoreTests/DefaultModulesTests.swift
+time: 2026-12-16T06:38:30Z
+tree: f0688a3d7449dff05e6454cd1654150275b33a55
+exit: 1
+failure:
+↳ every planned default is tried, one at a time, in order
+✘ Test freshInstallSecondLaunch() recorded an issue at DefaultModulesTests.swift:30:9: Expectation failed: (ids(half) → ["web-catalog", "backroom-lyrics", "trackers"]) == ([web, lyrics, trackers, wikipedia] → ["web-catalog", "backroom-lyrics", "trackers", "wikipedia"])
+± removed ["wikipedia"]
+↳ when only YouTube Music installed, the next launch adds the others
+✘ Test freshInstallGetsBoth() recorded an issue at DefaultModulesTests.swift:19:9: Expectation failed: (plan.install.map(\.url) → ["https://raw.githubusercontent.com/backroom-app/streaming/main/modules/youtubeMusicDirect.js", "https://raw.githubusercontent.com/backroom-app/web-catalog/main/modules/web.js", "https://raw.githubusercontent.com/backroom-app/lyrics/main/modules/lyrics.js", "https://raw.githubusercontent.com/backroom-app/trackers/main/modules/trackers.js"]) == ([ModuleMoves.youtubeMusicDirect, ModuleMoves.webCatalog, ModuleMoves.lyrics, ModuleMoves.trackers, wikipediaAddress] → ["https://raw.githubusercontent.com/backroom-app/streaming/main/modules/youtubeMusicDirect.js", "https://raw.githubusercontent.com/backroom-app/web-catalog/main/modules/web.js", "https://raw.githubusercontent.com/backroom-app/lyrics/main/modules/lyrics.js", "https://raw.githubusercontent.com/backroom-app/trackers/main/modules/trackers.js", "https://raw.githubusercontent.com/backroom-app/wikipedia/main/modules/wikipedia.js"])
+± removed ["https://raw.githubusercontent.com/backroom-app/wikipedia/main/modules/wikipedia.js"]
+✘ Test neverRecordedIsReadAsNeverRecorded() recorded an issue at DefaultModulesTests.swift:100:9: Expectation failed: (plan.offered → ["youtube-music-direct", "web-catalog", "backroom-lyrics", "trackers"]) == (all → ["youtube-music-direct", "web-catalog", "backroom-lyrics", "trackers", "wikipedia"])
+± removed ["wikipedia"]
+✘ Test existingInstallWithNoModulesGetsNone() recorded an issue at DefaultModulesTests.swift:55:9: Expectation failed: (first.offered → ["youtube-music-direct", "web-catalog", "backroom-lyrics", "trackers"]) == (all → ["youtube-music-direct", "web-catalog", "backroom-lyrics", "trackers", "wikipedia"])
+± removed ["wikipedia"]
+✘ Test neverRecordedIsReadAsNeverRecorded() recorded an issue at DefaultModulesTests.swift:103:9: Expectation failed: (ids(recorded) → ["youtube-music-direct", "web-catalog", "backroom-lyrics", "trackers"]) == (all → ["youtube-music-direct", "web-catalog", "backroom-lyrics", "trackers", "wikipedia"])
+± removed ["wikipedia"]
+↳ an empty record this build wrote still installs them all
+✘ Test phonesOfferedTheFourGetWikipediaOnce() recorded an issue at DefaultModulesTests.swift:121:9: Expectation failed: (ids(old) → []) == ([wikipedia] → ["wikipedia"])
+± removed ["wikipedia"]
+↳ a phone with Web Catalog (now Apple Web) from an older build gets Wikipedia once, so artist and album pages keep their Wikipedia text (owner, Dec 16: Wikipedia is its own module)
+✘ Test phonesOfferedTheFourGetWikipediaOnce() recorded an issue at DefaultModulesTests.swift:122:9: Expectation failed: (old.install.map(\.url) → []) == ([wikipediaAddress] → ["https://raw.githubusercontent.com/backroom-app/wikipedia/main/modules/wikipedia.js"])
+± removed ["https://raw.githubusercontent.com/backroom-app/wikipedia/main/modules/wikipedia.js"]
+✔ Test oneInstallAtATime() passed after 0.003 seconds.
+✘ Test offlineFirstLaunchThenOwnModuleStillGetsBoth() failed after 0.003 seconds with 2 issues.
+✘ Test phonesOfferedTheFourGetWikipediaOnce() recorded an issue at DefaultModulesTests.swift:124:9: Expectation failed: (ids(removedWeb) → []) == ([wikipedia] → ["wikipedia"])
+± removed ["wikipedia"]
+↳ Wikipedia comes even when the user removed Apple Web, which is not added back
+✘ Test existingInstallWithOtherModulesGetsNone() failed after 0.003 seconds with 2 issues.
+✘ Test existingInstallKeepsWhatItHas() failed after 0.003 seconds with 1 issue.
+✘ Test phonesOfferedTheOldPairGetLyricsAndTrackersOnce() failed after 0.003 seconds with 4 issues.
+✔ Test installedByIDFromAnyAddressIsOfferedAndUntouched() passed after 0.003 seconds.
+✘ Test addressesSavedByOlderBuildsCount() failed after 0.003 seconds with 1 issue.
+✔ Test removedAfterOfferedNeverComesBack() passed after 0.003 seconds.
+✔ Test offeringRecordsOnce() passed after 0.003 seconds.
+✘ Test freshInstallGetsBoth() failed after 0.003 seconds with 2 issues.
+✘ Test neverRecordedIsReadAsNeverRecorded() failed after 0.003 seconds with 2 issues.
+✘ Test existingInstallWithNoModulesGetsNone() failed after 0.003 seconds with 1 issue.
+✘ Test freshInstallSecondLaunch() failed after 0.003 seconds with 2 issues.
+✘ Test startSavesWhatThePlanOffered() failed after 0.004 seconds with 2 issues.
+✔ Test offeringAddsToTheStoredRecord() passed after 0.004 seconds.
+✘ Test onlyAnInstallThatWorkedIsRecorded() failed after 0.003 seconds with 1 issue.
+✘ Test phonesOfferedTheFourGetWikipediaOnce() failed after 0.003 seconds with 3 issues.
+✘ Suite DefaultModulesTests failed after 0.004 seconds with 23 issues.
+✘ Test run with 17 tests in 1 suite failed after 0.005 seconds with 23 issues.

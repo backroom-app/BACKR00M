@@ -16,6 +16,7 @@ enum DefaultModules {
         Module(id: "web-catalog", url: ModuleMoves.webCatalog),
         Module(id: "backroom-lyrics", url: ModuleMoves.lyrics),
         Module(id: "trackers", url: ModuleMoves.trackers),
+        Module(id: "wikipedia", url: ModuleMoves.wikipedia),
     ]
 
     static let offeredKey = "AMRDefaultModulesOffered.v1"

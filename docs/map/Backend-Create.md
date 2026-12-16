@@ -526,7 +526,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### expiry (2 types)
 
-- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:157`
+- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:158`
 - SocialFriends: `Backend/Create/SocialFriends.swift:227`
 
 ### fades (3 types)
@@ -909,7 +909,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel.Snapshot: `Views/Album/LocalAlbumView.swift:17`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:10`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:25`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:400`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:404`
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:249`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
 - SearchService: `Backend/Search/SearchService.swift:366`

@@ -7,14 +7,16 @@ struct DefaultModulesTests {
     let web = "web-catalog"
     let lyrics = "backroom-lyrics"
     let trackers = "trackers"
-    var all: [String] { [youTube, web, lyrics, trackers] }
+    let wikipedia = "wikipedia"
+    let wikipediaAddress = "https://raw.githubusercontent.com/backroom-app/wikipedia/main/modules/wikipedia.js"
+    var all: [String] { [youTube, web, lyrics, trackers, wikipedia] }
 
     func ids(_ plan: DefaultModules.Plan) -> [String] { plan.install.map(\.id) }
 
     @Test func freshInstallGetsBoth() {
         let plan = DefaultModules.plan(installed: [], hasModuleList: false, stored: { _ in nil }, busy: false)
-        #expect(ids(plan) == all, "YouTube Music first, then the Apple Music catalog, Lyrics and the trackers")
-        #expect(plan.install.map(\.url) == [ModuleMoves.youtubeMusicDirect, ModuleMoves.webCatalog, ModuleMoves.lyrics, ModuleMoves.trackers])
+        #expect(ids(plan) == all, "YouTube Music first, then Apple Web, Lyrics, the trackers and Wikipedia")
+        #expect(plan.install.map(\.url) == [ModuleMoves.youtubeMusicDirect, ModuleMoves.webCatalog, ModuleMoves.lyrics, ModuleMoves.trackers, wikipediaAddress])
         #expect(plan.offered.isEmpty, "a default counts as offered only once it is installed")
     }
 
@@ -25,7 +27,7 @@ struct DefaultModulesTests {
         let failed = DefaultModules.plan(installed: [], hasModuleList: false, stored: { _ in [] }, busy: false)
         #expect(ids(failed) == all, "when every install failed, nothing was saved and the next launch tries again")
         let half = DefaultModules.plan(installed: [youTube], hasModuleList: true, stored: { _ in [youTube] }, busy: false)
-        #expect(ids(half) == [web, lyrics, trackers], "when only YouTube Music installed, the next launch adds the others")
+        #expect(ids(half) == [web, lyrics, trackers, wikipedia], "when only YouTube Music installed, the next launch adds the others")
     }
 
     @Test func offlineFirstLaunchThenOwnModuleStillGetsBoth() {
@@ -62,14 +64,14 @@ struct DefaultModulesTests {
     }
 
     @Test func installedByIDFromAnyAddressIsOfferedAndUntouched() {
-        let plan = DefaultModules.plan(installed: [youTube, "other"], hasModuleList: true, stored: { _ in [web, lyrics, trackers] }, busy: false)
+        let plan = DefaultModules.plan(installed: [youTube, "other"], hasModuleList: true, stored: { _ in [web, lyrics, trackers, wikipedia] }, busy: false)
         #expect(ids(plan).isEmpty, "a YouTube Music the user added from another address is not installed over")
-        #expect(plan.offered == [web, lyrics, trackers, youTube], "a default already on the phone is recorded as offered, so removing it later sticks")
+        #expect(plan.offered == [web, lyrics, trackers, wikipedia, youTube], "a default already on the phone is recorded as offered, so removing it later sticks")
     }
 
     @Test func removedAfterOfferedNeverComesBack() {
         let first = DefaultModules.plan(installed: all, hasModuleList: true, stored: { _ in all }, busy: false)
-        let afterRemoving = DefaultModules.plan(installed: [web, lyrics, trackers], hasModuleList: true, stored: { _ in first.offered }, busy: false)
+        let afterRemoving = DefaultModules.plan(installed: [web, lyrics, trackers, wikipedia], hasModuleList: true, stored: { _ in first.offered }, busy: false)
         #expect(ids(afterRemoving).isEmpty, "YouTube Music removed by the user is not added back")
         #expect(Set(afterRemoving.offered) == Set(all))
         #expect(ids(DefaultModules.plan(installed: [], hasModuleList: true, stored: { _ in all }, busy: false)).isEmpty, "all removed stay removed")
@@ -77,7 +79,7 @@ struct DefaultModulesTests {
 
     @Test func addressesSavedByOlderBuildsCount() {
         let plan = DefaultModules.plan(installed: [], hasModuleList: true, stored: { _ in [ModuleMoves.youtubeMusicDirect] }, busy: false)
-        #expect(ids(plan) == [web, lyrics, trackers], "an older build saved the address it installed; that default stays offered")
+        #expect(ids(plan) == [web, lyrics, trackers, wikipedia], "an older build saved the address it installed; that default stays offered")
         #expect(plan.offered == [youTube], "the address becomes the module's name")
     }
 
@@ -103,14 +105,26 @@ struct DefaultModulesTests {
 
     @Test func phonesOfferedTheOldPairGetLyricsAndTrackersOnce() {
         let old = DefaultModules.plan(installed: [youTube, web], hasModuleList: true, stored: { _ in [youTube, web] }, busy: false)
-        #expect(ids(old) == [lyrics, trackers], "a phone offered YouTube Music and Web Catalog by an older build gets Lyrics and the trackers once (owner, Dec 15: Lyrics is its own module)")
-        #expect(old.install.map(\.url) == [ModuleMoves.lyrics, ModuleMoves.trackers])
+        #expect(ids(old) == [lyrics, trackers, wikipedia], "a phone offered YouTube Music and Web Catalog by an older build gets Lyrics and the trackers once (owner, Dec 15: Lyrics is its own module)")
+        #expect(old.install.map(\.url) == [ModuleMoves.lyrics, ModuleMoves.trackers, wikipediaAddress])
         let removedWeb = DefaultModules.plan(installed: [youTube], hasModuleList: true, stored: { _ in [youTube, web] }, busy: false)
-        #expect(ids(removedWeb) == [lyrics, trackers], "the new modules come even when the user had removed Web Catalog, which is not added back")
-        let after = DefaultModules.plan(installed: [youTube], hasModuleList: true, stored: { _ in [youTube, web, lyrics, trackers] }, busy: false)
+        #expect(ids(removedWeb) == [lyrics, trackers, wikipedia], "the new modules come even when the user had removed Web Catalog, which is not added back")
+        let after = DefaultModules.plan(installed: [youTube], hasModuleList: true, stored: { _ in [youTube, web, lyrics, trackers, wikipedia] }, busy: false)
         #expect(ids(after).isEmpty, "once offered, Lyrics and the trackers removed by the user stay removed")
         let hasTrackers = DefaultModules.plan(installed: [youTube, web, trackers], hasModuleList: true, stored: { _ in [youTube, web] }, busy: false)
-        #expect(ids(hasTrackers) == [lyrics], "a trackers module already on the phone is not installed again")
+        #expect(ids(hasTrackers) == [lyrics, wikipedia], "a trackers module already on the phone is not installed again")
+    }
+
+    @Test func phonesOfferedTheFourGetWikipediaOnce() {
+        let four = [youTube, web, lyrics, trackers]
+        let old = DefaultModules.plan(installed: four, hasModuleList: true, stored: { _ in four }, busy: false)
+        #expect(ids(old) == [wikipedia], "a phone with Web Catalog (now Apple Web) from an older build gets Wikipedia once, so artist and album pages keep their Wikipedia text (owner, Dec 16: Wikipedia is its own module)")
+        #expect(old.install.map(\.url) == [wikipediaAddress])
+        let removedWeb = DefaultModules.plan(installed: [youTube], hasModuleList: true, stored: { _ in four }, busy: false)
+        #expect(ids(removedWeb) == [wikipedia], "Wikipedia comes even when the user removed Apple Web, which is not added back")
+        let after = DefaultModules.plan(installed: four, hasModuleList: true, stored: { _ in four + [wikipedia] }, busy: false)
+        #expect(ids(after).isEmpty, "once offered, a Wikipedia the user removed stays removed")
+        #expect(DefaultModules.all.first { $0.id == web }?.url == ModuleMoves.webCatalog, "Apple Web keeps the id and address of Web Catalog, so installed phones keep it without a move")
     }
 
     @Test func offeringAddsToTheStoredRecord() {

@@ -5,6 +5,7 @@ enum ModuleMoves {
     static let webCatalog = "https://raw.githubusercontent.com/backroom-app/web-catalog/main/modules/web.js"
     static let lyrics = "https://raw.githubusercontent.com/backroom-app/lyrics/main/modules/lyrics.js"
     static let trackers = "https://raw.githubusercontent.com/backroom-app/trackers/main/modules/trackers.js"
+    static let wikipedia = "https://raw.githubusercontent.com/backroom-app/wikipedia/main/modules/wikipedia.js"
 
     private static let moved: [String: String] = [
         "https://raw.githubusercontent.com/gliddd4/backroom-ytmusic/main/modules/youtubeMusicDirect.js": youtubeMusicDirect,

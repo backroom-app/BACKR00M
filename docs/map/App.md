@@ -118,13 +118,13 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### install (7 types)
 
-- DefaultModules: `Core/Modules/DefaultModules.swift:37`
+- DefaultModules: `Core/Modules/DefaultModules.swift:38`
 - DefaultModules.Plan: `Core/Modules/DefaultModules.swift:10`
 - HangStack: `App/BackroomApp.swift:405`
 - MCUIMiniSwipe: `Views/MCUIHost/MCUIMount.swift:126`
 - MiniBarLoading: `Views/NowPlaying/PopupBar.swift:68`
 - MiniBarMenu: `Views/NowPlaying/PlaybackMenuContent.swift:270`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:212`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:216`
 
 ### mark (6 types)
 
