@@ -21,6 +21,8 @@ enum ModuleMoves {
             && id.unicodeScalars.allSatisfy { CharacterSet.alphanumerics.contains($0) && $0.isASCII || "._-".unicodeScalars.contains($0) }
     }
 
+    static let longestScript = 4_000_000
+
     static func downloadProblem(status: Int) -> String? {
         (200..<300).contains(status) ? nil : "That address answered with error \(status)."
     }

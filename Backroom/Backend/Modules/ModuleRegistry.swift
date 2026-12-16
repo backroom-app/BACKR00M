@@ -186,6 +186,15 @@ final class ModuleRegistry: ObservableObject {
         FileDefaults.shared.stringArray(forKey: ModuleHostConsent.key(for: url.absoluteString))
     }
 
+    static let scriptSession: URLSession = {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.urlCache = nil
+        configuration.httpCookieStorage = nil
+        configuration.httpShouldSetCookies = false
+        configuration.requestCachePolicy = .reloadIgnoringLocalAndRemoteCacheData
+        return URLSession(configuration: configuration)
+    }()
+
     func review(from given: URL) async throws -> PendingModule {
         guard let url = ModuleMoves.admit(given.absoluteString) else {
             throw ModuleError.loadFailed("Enter a valid https module URL.")
@@ -193,7 +202,10 @@ final class ModuleRegistry: ObservableObject {
         warmUp()
         installsRunning += 1
         defer { installsRunning -= 1 }
-        let (data, response) = try await URLSession.shared.data(from: url)
+        let (data, response) = try await Self.scriptSession.data(from: url)
+        guard data.count <= ModuleMoves.longestScript else {
+            throw ModuleError.loadFailed("That module file is too big to be a module.")
+        }
         if let http = response as? HTTPURLResponse, let problem = ModuleMoves.downloadProblem(status: http.statusCode) {
             throw ModuleError.loadFailed(problem)
         }
