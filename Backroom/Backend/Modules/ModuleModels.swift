@@ -28,6 +28,8 @@ struct ModuleSetting: Hashable, Sendable {
     let description: String?
     let options: [Option]
     let defaultValue: String?
+    var sendsTo: [String]? = nil
+    var signs = false
 }
 
 struct ModuleInfo: Identifiable, Hashable, Sendable {

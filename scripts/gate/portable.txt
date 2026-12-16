@@ -76,6 +76,7 @@ scripts/tests/module-origin.test.sh
 scripts/tests/default-modules-wiring.test.sh
 scripts/tests/module-settings.test.sh
 scripts/tests/module-help.test.sh
+scripts/tests/module-secrets-wiring.test.sh
 scripts/tests/module-settings-sealed.test.sh
 scripts/tests/zip-limits.test.sh
 scripts/tests/song-length-range.test.sh

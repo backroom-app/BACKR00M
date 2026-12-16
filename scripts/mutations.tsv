@@ -864,3 +864,9 @@ Backroom/Core/Models/ProfileMenu.swift	return blocked.contains { $0.id.lowercase
 Backroom/Core/Modules/ModuleKind.swift	case "description": .wikipedia	case "describe": .wikipedia	ModuleKindTests	rule: Every module kind has an entry in What the Icons Mean
 Backroom/Core/Modules/ModuleKind.swift	methods.filter { $0.methods.contains(where: has) }	methods.filter { $0.methods.allSatisfy(has) }	ModuleKindTests	review: a module exporting one of a capability's methods lost it
 Backroom/Core/Modules/ModuleKind.swift	!capabilities.contains(need.capability) else { return nil }	capabilities.contains(need.capability) else { return nil }	ModuleKindTests	review: a lyrics module without getLyrics loaded
+Backroom/Core/Modules/ModuleSecrets.swift	guard secret.hosts.contains(host) else { return nil }	guard !secret.hosts.isEmpty else { return nil }	ModuleSecretsTests	review: a module key put in a header to another server was sent
+Backroom/Core/Modules/ModuleSecrets.swift	if !secret.hosts.contains(host) { return nil }	if secret.hosts.isEmpty { return nil }	ModuleSecretsTests	review: a module key put in a body to another server was sent
+Backroom/Core/Modules/ModuleSecrets.swift	guard secret.signs else { return nil }	guard secret.signs || !secret.signs else { return nil }	ModuleSecretsTests	review: any module key could be hashed, so a short password could be guessed from its hash
+Backroom/Core/Modules/ModuleSecrets.swift	parts.percentEncodedUser == nil, 	true, 	ModuleSecretsTests	review: evil.com@api.genius.com counted as api.genius.com
+Backroom/Core/Modules/ModuleSecrets.swift	hidden = hidden.replacingOccurrences(of: secret.value, with: mark)	hidden = hidden.replacingOccurrences(of: mark, with: mark)	ModuleSecretsTests	review: a key a server echoed reached the module
+Backroom/Core/Modules/ModuleSecrets.swift	$0.1 == nil || !hosts.contains($0.1 ?? "")	$0.1 == nil	ModuleSecretsTests	review: a secret setting could name a server its module does not list

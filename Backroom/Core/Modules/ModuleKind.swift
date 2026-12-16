@@ -67,7 +67,7 @@ enum ModuleKind: String, CaseIterable, Sendable {
         "Before a module is added, Backroom shows who made it and which servers it talks to. Swiping down keeps nothing.",
         "Modules made by Backroom are pinned to the copy Backroom checked. Any other module is marked Unverified.",
         "Backroom asks again when an update adds a server, or when an unverified module's code changes.",
-        "Keys you give a module stay sealed on this iPhone.",
+        "Keys you give a module stay sealed on this iPhone. The module gets a stand-in, and Backroom puts the key only into requests to its own server.",
         "Modules never get your library, history, location, messages or Backroom account.",
         "Every module request shows in Network Activity.",
     ]
