@@ -1,0 +1,31 @@
+#!/bin/zsh
+cd "${0:A:h}/../.."
+fail=0
+eq=Backroom/Backend/Playback/Equalizer.swift
+tap=Backroom/Backend/Playback/EqualizerTap.swift
+work=Backroom/Backend/Work/Realtime.swift
+for f in $eq $tap $work; do
+  [[ -f $f ]] || { print -r -- "FAIL: $f is missing (the equalizer's player side)"; exit 1 }
+done
+for f in Backroom/Backend/Playback/PlaybackCoordinator+Engine.swift Backroom/Backend/Playback/PlaybackCoordinator+Crossfade.swift; do
+  grep -q 'let item = Equalizer.shared.attach(makePlayerItem(for: url))' $f || { print -r -- "FAIL: $f hands every song's player item to Equalizer.shared.attach, so every source gets the EQ"; fail=1 }
+done
+makers=$(grep -rn 'makePlayerItem(for:' Backroom --include='*.swift' | grep -v 'func makePlayerItem' | grep -v 'Equalizer.shared.attach(makePlayerItem(for:')
+[[ -z $makers ]] || { print -r -- "FAIL: a song's player item is made without the equalizer:"; print -r -- "$makers"; fail=1 }
+taps=$(grep -rln 'MTAudioProcessingTapCreate\|audioTapProcessor' Backroom --include='*.swift' | grep -vxF $tap)
+[[ -z $taps ]] || { print -r -- "FAIL: audio taps are made only in $tap: $taps"; fail=1 }
+sends=$(grep -rn 'EqualizerTap.source.set' Backroom --include='*.swift' | grep -v "^$eq:")
+[[ -z $sends ]] || { print -r -- "FAIL: only Equalizer sends the tap its plan: $sends"; fail=1 }
+grep -q 'EQPlan(state.settings, on: playing && !comparing)' $eq || { print -r -- "FAIL: the plan sent to the tap is off while the EQ is off, not allowed, or bypassed for comparing"; fail=1 }
+grep -q 'SavedFile<EQState>("Equalizer.json", format: .json)' $eq || { print -r -- "FAIL: the equalizer is saved through SavedFile in Equalizer.json"; fail=1 }
+gates=$(grep -rn 'EqualizerAccess.allowed' Backroom --include='*.swift' | grep -v "^$eq:")
+[[ -z $gates ]] || { print -r -- "FAIL: whether the EQ is free or Pro is read in one place (Equalizer.playing): $gates"; fail=1 }
+grep -q 'static let free = true' $eq || { print -r -- "FAIL: the EQ is free until the owner says otherwise (EqualizerAccess.free)"; fail=1 }
+process=$(awk '/private static func process\(/ {on=1} on {print} on && /^    }$/ {exit}' $tap)
+[[ $process == *'source.newer(than: state.seen)'* ]] || { print -r -- "FAIL: the audio thread reads a new plan only through RealtimeValue.newer, which never waits for a lock"; fail=1 }
+for slow in 'withLock {' 'Task' 'await' 'print(' 'Logger' 'DispatchQueue' 'NotificationCenter' 'Equalizer.shared'; do
+  [[ $process != *"$slow"* ]] || { print -r -- "FAIL: the audio thread's process callback calls $slow"; fail=1 }
+done
+[[ $process == *'chain.advance(frames: count)'* ]] || { print -r -- "FAIL: the tap moves its crossfade on once per buffer, after every channel"; fail=1 }
+grep -q 'withLockIfAvailable' $work || { print -r -- "FAIL: RealtimeValue.newer only tries the lock (withLockIfAvailable), so the audio thread never blocks"; fail=1 }
+exit $fail
