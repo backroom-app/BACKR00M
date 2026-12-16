@@ -15,3 +15,8 @@
 ## Owner's pick (Dec 16, 227ce56ac)
 - Option 1, clear glass, with "more white on edges and less of an actual reflection". GlassRim is now `.clear.tint(.white.opacity(Design.Shared.pictureGlassRimWhite))` (0.4), masked to the ring that narrows with the picture. The picker, its Settings section, the DEBUG-CHOICES entry and CLAUDE.md's temporary wording are gone.
 - Next: the owner checks the white edge on the phone. If it needs to be whiter or softer, only pictureGlassRimWhite changes.
+
+## Later the same day
+- Owner: "glass edge looks perfect on gradients, no refraction or warping" (374b31a08). GlassRim is now a soft white edge, not glass: a white strokeBorder at pictureGlassRimWhite (0.4), Picture.rim wide, blurred by half its width and clipped inside the picture. one-picture.sh refuses glass on the rim. Next: the owner checks it on the phone; tune only pictureGlassRimWhite and pictureGlassRim.
+- Lyrics study (c9753a561): docs/CHROMA-LYRICS.md has Chroma 1.2.0's lyrics values and the differences from LyricsPane. Next: a fresh chat ports it after the owner says go. It should also trace the functions the doc lists as not decoded (placeLine:at:animated:, fillTo:, glowAt:, the break view).
+- Tools to read Chroma again: download https://chroma.pw/api/patcher/v1.2.0 (needs chroma.pw allowed), unzip files/Frameworks/spotifyglass.dylib, disassemble with llvm-objdump -d, then name selectors and classes with a small chained-fixups reader (described in docs/CHROMA-ARTWORK-EDGE.md).
