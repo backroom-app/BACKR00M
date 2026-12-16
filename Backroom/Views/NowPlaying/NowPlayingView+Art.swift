@@ -61,7 +61,8 @@ extension NowPlayingView {
                     .background(Color.black)
                     .picture(Design.NowPlaying.artSlotSide)
             } else if let artworkURL {
-                ArtworkView(url: artworkURL, size: Design.NowPlaying.artSlotSide, dimmed: artworkDimmed)
+                ArtworkView(url: artworkURL, size: Design.NowPlaying.artSlotSide, dimmed: artworkDimmed,
+                            drawnSide: Design.NowPlaying.artPlayingSide)
                     // The catalog's animated cover for the playing track's exact album
                     // (title + artist must match; fetched on first sight, then saved).
                     .animatedCover(album: tallCoverURL == nil && modSettings.animatedCovers ? currentTrack?.albumTitle : nil,

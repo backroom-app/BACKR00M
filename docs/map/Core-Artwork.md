@@ -1,6 +1,6 @@
 # Core-Artwork
 
-Folder `Backroom/Core/Artwork`: 7 files, 15 types, 96 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Artwork`: 7 files, 15 types, 97 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Models (1), Core-Shared (1).
 
@@ -155,8 +155,9 @@ Used by 5 files: `App/ContentView.swift` 1, `Backend/Artwork/ArtworkCache.swift`
 - `static func same(_ url: URL) -> URL` (Core/Artwork/PictureAddress.swift:4)
 - `static func identity(_ url: URL?) -> String` (Core/Artwork/PictureAddress.swift:9)
 - `static func side(_ url: URL) -> Int?` (Core/Artwork/PictureAddress.swift:13)
-- `static func pixels(_ wanted: Int, for url: URL) -> Int` (Core/Artwork/PictureAddress.swift:17)
-- `static func fetched(_ url: URL, pixels: Int) -> URL` (Core/Artwork/PictureAddress.swift:24)
+- `static let appleLargest` (Core/Artwork/PictureAddress.swift:17)
+- `static func pixels(_ wanted: Int, for url: URL) -> Int` (Core/Artwork/PictureAddress.swift:19)
+- `static func fetched(_ url: URL, pixels: Int) -> URL` (Core/Artwork/PictureAddress.swift:26)
 
 ### RegistryPrune (enum)
 
@@ -476,7 +477,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:10`
 - Covers: `Backend/Artwork/Covers.swift:39`
 - ImageKey: `Backend/Artwork/ImageStore.swift:42`
-- PictureAddress: `Core/Artwork/PictureAddress.swift:17`
+- PictureAddress: `Core/Artwork/PictureAddress.swift:19`
 
 ### playlistAddress (2 types)
 

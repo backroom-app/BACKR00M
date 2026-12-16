@@ -29,15 +29,23 @@ struct PictureAddressTests {
                 "a Deezer cover is asked at the size shown")
     }
 
-    @Test func pixelsNeverPassTheAddressSize() {
-        #expect(PictureAddress.pixels(2000, for: apple) == 1400, "a decode is never bigger than the cover's own size")
+    @Test func aSmallAppleCoverIsDecodedAtTheSizeShown() {
+        let small = URL(string: "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/aa/1.jpg/100x100bb.jpg")!
+        #expect(PictureAddress.pixels(1026, for: small) == 1026,
+                "Apple serves any size of a cover, so a 100 px address is no cap: Now Playing decodes at its own size (owner, Dec 16: low quality that never sharpens)")
+        #expect(PictureAddress.pixels(9000, for: apple) == 3000, "a decode stops at 3000 px")
         #expect(PictureAddress.pixels(300, for: apple) == 300, "a smaller size asked is kept")
         #expect(PictureAddress.pixels(300, for: URL(string: "https://example.com/a.jpg")!) == 300, "an address with no size keeps the size asked")
     }
 
-    @Test func fetchedNeverAsksBigger() {
-        #expect(PictureAddress.fetched(apple, pixels: 2000) == apple, "a cover is never asked bigger than its address")
+    @Test func aSmallAppleCoverIsAskedBigger() {
+        let small = URL(string: "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/aa/1.jpg/100x100bb.jpg")!
+        #expect(PictureAddress.fetched(small, pixels: 1026).absoluteString.hasSuffix("/1100x1100bb.jpg"),
+                "a module's or tracker's 100 px Apple address is asked at the size shown")
+        #expect(PictureAddress.fetched(apple, pixels: 2000).absoluteString.hasSuffix("/2000x2000bb.jpg"))
+        #expect(PictureAddress.fetched(apple, pixels: 9000).absoluteString.hasSuffix("/3000x3000bb.jpg"), "never past 3000 px")
         #expect(PictureAddress.fetched(apple, pixels: 1400) == apple, "the address's own size is kept")
+        #expect(PictureAddress.fetched(deezer, pixels: 2000) == deezer, "a Deezer cover is never asked bigger than its address")
         let other = URL(string: "https://example.com/art/1400x1400bb.jpg")!
         #expect(PictureAddress.fetched(other, pixels: 100) == other, "other hosts are fetched as written")
     }

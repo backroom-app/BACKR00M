@@ -270,6 +270,7 @@ enum Design {
         static let airplayFont: CGFloat = 20.3
         static let artistRowHeight: CGFloat = 22.377
         static let artSlotSide: CGFloat = 249.33
+        static let artPlayingSide: CGFloat = 342
         static let artTop: CGFloat = 68.33
         static let audioSpecsHeight: CGFloat = 480
         static let audioSpecsWidth: CGFloat = 350
