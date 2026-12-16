@@ -33,20 +33,28 @@ private struct BarAccessory<Accessory: View>: ViewModifier {
                                         pageHeight: page.isNull ? 0 : page.height)
         return reserving(content, reserved)
             .overlay {
-                VStack(spacing: 0) {
-                    Spacer(minLength: 0)
-                    accessory
-                        .opacity(covered ? 0 : 1)
-                        .allowsHitTesting(!covered)
-                        .animation(.default, value: covered)
-                        .frame(maxWidth: .infinity)
-                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
-                        .padding(.leading, placed.leading)
-                        .padding(.trailing, placed.trailing)
-                        .padding(.bottom, placed.bottom)
-                        .safeAreaPadding(.bottom, aboveHome)
+                Color.clear
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { page = $0 }
+                    .ignoresSafeArea(.all, edges: .bottom)
+                    .allowsHitTesting(false)
+            }
+            .overlay {
+                GeometryReader { proxy in
+                    let overlap = BottomStack.keyboardOverlap(page: page, shown: proxy.frame(in: .global))
+                    VStack(spacing: 0) {
+                        Spacer(minLength: 0)
+                        accessory
+                            .opacity(covered ? 0 : 1)
+                            .allowsHitTesting(!covered)
+                            .animation(.default, value: covered)
+                            .frame(maxWidth: .infinity)
+                            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+                            .padding(.leading, placed.leading)
+                            .padding(.trailing, placed.trailing)
+                            .padding(.bottom, BottomStack.aboveKeyboard(placed: placed.bottom, overlap: overlap))
+                            .safeAreaPadding(.bottom, overlap > 0 ? .zero : aboveHome)
+                    }
                 }
-                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { page = $0 }
                 .ignoresSafeArea(.container, edges: .bottom)
             }
             .onChange(of: bar.lane, initial: true) { _, lane in

@@ -221,4 +221,19 @@ struct BottomStackTests {
         #expect(BottomStack.room(insets: insets, accessoryHeight: 50) == 147 + 50 + PageDotsPlacement.gap, "a list scrolls its last row clear of the accessory and one gap more")
         #expect(BottomStack.room(insets: nil, accessoryHeight: 50) == BottomStack.unplacedRoom, "before the music bar is measured the list keeps a fixed room")
     }
+
+    @Test func risesOnceAboveTheKeyboard() {
+        let page = CGRect(x: 0, y: 0, width: 393, height: 852)
+        #expect(BottomStack.keyboardOverlap(page: page, shown: page) == 0, "no keyboard, no overlap")
+        let shown = CGRect(x: 0, y: 0, width: 393, height: 516)
+        #expect(BottomStack.keyboardOverlap(page: page, shown: shown) == 336, "the keyboard covers what the page lost")
+        #expect(BottomStack.keyboardOverlap(page: .null, shown: shown) == 0, "an unmeasured page never lifts the row")
+        #expect(BottomStack.keyboardOverlap(page: shown, shown: page) == 0, "a page measured shorter than what is shown never lowers the row")
+        #expect(BottomStack.aboveKeyboard(placed: 110, overlap: 0) == 110, "without the keyboard the row keeps its lane")
+        #expect(BottomStack.aboveKeyboard(placed: 110, overlap: 336) == BottomStack.keyboardGap,
+                "with the keyboard up the row sits one gap above it, never its lane height above it (owner, Dec 16: it jumped too high)")
+        #expect(BottomStack.aboveKeyboard(placed: 110, overlap: 50) == 60, "mid-rise the row rides the keyboard down from its lane, one move")
+        let rises = stride(from: 0.0, through: 336.0, by: 12).map { 852 - $0 - BottomStack.aboveKeyboard(placed: 110, overlap: $0) }
+        #expect(zip(rises, rises.dropFirst()).allSatisfy { $0 >= $1 }, "as the keyboard rises the row only ever rises, never jumps back down")
+    }
 }

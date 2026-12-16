@@ -869,3 +869,6 @@ Backroom/Core/Social/TapShare.swift	if closeRun >= TapShare.closeReadings { phas
 Backroom/Core/Social/TapShare.swift	reading(dBm >= TapShare.closeSignal && dBm < 0)	reading(dBm >= TapShare.closeSignal)	TapShareTests	review: CoreBluetooth's 127 (no reading) is never close
 Backroom/Core/Social/TapShare.swift	guard phase != .declined, !sent else { return [] }	guard !sent else { return [] }	TapShareTests	review: a no is sent once
 Backroom/Core/Social/TapShare.swift	guard phase != .looking else { return [] }	guard true else { return [] }	TapShareTests	review: a yes from before the phones were close does not count
+Backroom/Core/Shared/BottomStack.swift	return max(placed - overlap, keyboardGap)	return placed + overlap	BottomStackTests	owner (Dec 16): the message bar jumped its lane height too high above the keyboard
+Backroom/Core/Shared/BottomStack.swift	return max(0, page.maxY - shown.maxY)	return page.maxY - shown.maxY	BottomStackTests	review: a page taller than what is shown never lowers the row
+Backroom/Core/Shared/BottomStack.swift	guard !page.isNull, !shown.isNull else { return 0 }	guard !shown.isNull else { return 0 }	BottomStackTests	review: an unmeasured page never lifts the row

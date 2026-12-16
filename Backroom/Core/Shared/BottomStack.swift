@@ -118,6 +118,18 @@ enum BottomStack {
         return Insets(leading: lane.minX, trailing: page.width - lane.maxX, bottom: page.maxY - lane.maxY)
     }
 
+    static let keyboardGap: CGFloat = PageDotsPlacement.gap
+
+    static func keyboardOverlap(page: CGRect, shown: CGRect) -> CGFloat {
+        guard !page.isNull, !shown.isNull else { return 0 }
+        return max(0, page.maxY - shown.maxY)
+    }
+
+    static func aboveKeyboard(placed: CGFloat, overlap: CGFloat) -> CGFloat {
+        guard overlap > 0 else { return placed }
+        return max(placed - overlap, keyboardGap)
+    }
+
     static let unplacedRoom: CGFloat = Design.Shared.barAccessoryUnplacedRoom
 
     static func room(insets: Insets?, accessoryHeight: CGFloat) -> CGFloat {
