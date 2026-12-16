@@ -91,6 +91,15 @@ enum BottomStack {
         return Lane(minX: edges.minX, maxX: edges.maxX, maxY: top - edges.gap)
     }
 
+    static func pinned(covered: Bool, popupOpen: Bool, openProgress: CGFloat) -> Bool {
+        covered || popupOpen || openProgress > 0
+    }
+
+    static func settled(live: Lane?, held: Lane?) -> Bool {
+        guard let live, let held else { return true }
+        return live.maxY <= held.maxY + 0.5
+    }
+
     static func lane(live: Lane?, held: Lane?, holds: Bool) -> Lane? {
         holds ? held ?? live : live
     }
@@ -116,6 +125,13 @@ enum BottomStack {
     static func insets(lane: Lane, page: CGRect) -> Insets? {
         guard lane.maxX <= page.width + 0.5, lane.maxY <= page.maxY + 0.5, lane.maxY > page.minY else { return nil }
         return Insets(leading: lane.minX, trailing: page.width - lane.maxX, bottom: page.maxY - lane.maxY)
+    }
+
+    static func centered(_ insets: Insets, page: CGRect, screenWidth: CGFloat) -> Insets {
+        let middle = screenWidth / 2 - page.minX
+        let half = min(middle - insets.leading, page.width - insets.trailing - middle)
+        guard half > 0 else { return insets }
+        return Insets(leading: middle - half, trailing: page.width - middle - half, bottom: insets.bottom)
     }
 
     static let unplacedRoom: CGFloat = Design.Shared.barAccessoryUnplacedRoom

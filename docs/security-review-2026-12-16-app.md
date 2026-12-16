@@ -52,3 +52,20 @@ Ranked by severity.
 11. **Low: the privacy manifest misses data the app sends** (plays and live listening, profile photos, messages and comments) — fill before App Store submission.
 12. **Low: Info.plist lacks `BGTaskSchedulerPermittedIdentifiers` and the `location` background mode** that TODO says were added (downloads hand-off, trail). Not a hole, but the features fail closed.
 13. **Pro (claude/r6-pro):** every entitlement check is on the phone (`Lantern.allows` with a signed pass); a jailbroken phone can patch it. Server-side checks (storage, sign-play) are what hold.
+
+## PKCE turned on (owner's OK, Dec 16)
+
+`CreateService.pkceLinks = true`. The sign-in code email (`/otp`), the reset email (`/recover`) and sign-up's Confirm email link (`/signup`) each send an S256 code challenge. The verifier stays in this phone's Keychain beside the link request. A `backroom://auth-callback` link must carry `?code=`; a link carrying an access or refresh token is refused. The code is exchanged at `auth/v1/token?grant_type=pkce`. A reset link still opens New Password, because the reset request is remembered with the link request. Tests: `pkce-links-on`, `pkce-reset-link`, `pkce-signup-link`.
+
+Supabase dashboard: no setting has to change. PKCE is chosen per request, and `backroom://auth-callback` must stay in Authentication > URL Configuration > Redirect URLs, as it is today.
+
+Live check on the next IPA, with a throwaway account: sign out, tap "Use Email Code Instead", send the code, then open the email's link on the same phone. It should sign in. Then confirm Supabase's auth log shows a `grant_type=pkce` token call. Typing the 6-digit code instead should also still sign in.
+
+Universal Links (`https://joinbackroom.app/auth-callback` instead of `backroom://`) need live changes, so they are not done. They need all of these:
+1. The Associated Domains capability with `applinks:joinbackroom.app` on both App IDs, in an entitlements file. This needs the paid account, and new profiles first, or signing breaks.
+2. An `applinks` section in `website/.well-known/apple-app-site-association`, with the site live on joinbackroom.app. It answers 404 today.
+3. `https://joinbackroom.app/auth-callback` added to the Supabase redirect allow list, with `CreateService.callback` switched to it.
+4. A web page at `/auth-callback` for phones without the app.
+5. `onContinueUserActivity` in BackroomApp, handing the link to `handleCallback`.
+
+With PKCE, a caught `backroom://` link is useless without the verifier, so Universal Links now only stop the link from being shown to the wrong app.

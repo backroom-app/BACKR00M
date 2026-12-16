@@ -1,7 +1,7 @@
 import Foundation
 
 extension CreateService {
-    static let pkceLinks = false
+    static let pkceLinks = true
 
     func linkBody(_ body: [String: Any]) -> [String: Any] {
         guard Self.pkceLinks else { return body }
@@ -15,8 +15,8 @@ extension CreateService {
         return KeychainStore.rawRead(account: key.linkVerifier)
     }
 
-    func noteLinkRequested(for email: String, at time: Date = Date()) {
-        KeychainStore.rawSave("\(time.timeIntervalSince1970)\n\(email)", account: key.linkRequest)
+    func noteLinkRequested(for email: String, at time: Date = Date(), recovery: Bool = false) {
+        KeychainStore.rawSave("\(time.timeIntervalSince1970)\n\(email)" + (recovery ? "\nrecovery" : ""), account: key.linkRequest)
     }
 
     func takeLinkRequest() -> String? {
@@ -26,17 +26,22 @@ extension CreateService {
 
     func pendingLinkRequest() -> String? {
         guard let raw = KeychainStore.rawRead(account: key.linkRequest) else { return nil }
-        let parts = raw.split(separator: "\n", maxSplits: 1).map(String.init)
-        guard parts.count == 2, let asked = TimeInterval(parts[0]),
+        let parts = raw.split(separator: "\n", maxSplits: 2).map(String.init)
+        guard parts.count >= 2, let asked = TimeInterval(parts[0]),
               (0..<Self.linkRequestLife).contains(Date().timeIntervalSince1970 - asked) else { return nil }
         return parts[1]
     }
 
-    func exchange(code: String?, tokensInLink: Bool, recovery: Bool) -> Task<Void, Never>? {
+    func pendingLinkIsRecovery() -> Bool {
+        KeychainStore.rawRead(account: key.linkRequest)?.split(separator: "\n", maxSplits: 2).dropFirst(2).first == "recovery"
+    }
+
+    func exchange(code: String?, tokensInLink: Bool, recovery linkSaysRecovery: Bool) -> Task<Void, Never>? {
         guard let code, !tokensInLink else {
             callbackError = Self.brokenLink
             return nil
         }
+        let recovery = linkSaysRecovery || pendingLinkIsRecovery()
         guard let requested = takeLinkRequest(), let verifier = takeLinkVerifier() else { return nil }
         let changes = sessionChanges
         return Task {

@@ -1,0 +1,8 @@
+test: scripts/tests/page-dots-centered.test.sh
+time: 2026-12-16T12:35:39Z
+tree: 01550287752573b0aa15033b5df129e612f3f72c
+exit: 1
+failure:
+FAIL Backroom/Views/Stats/StatsPageDots.swift: the page dots ride the music bar's lane centered on the lane, which an inset bar or a trailing button pushes off the screen's middle (owner, Dec 16): pass centersOnScreen: true
+FAIL Backroom/Views/Shared/BarAccessory.swift: .barAccessory has no centersOnScreen that pads the accessory evenly around the screen's middle through BottomStack.centered
+FAIL Backroom/Core/Shared/BottomStack.swift: no BottomStack.centered(_:page:screenWidth:), the one rule that centers an accessory on the screen inside the bar's lane

@@ -23,6 +23,8 @@ expect=(
   "Playback	Play Clean Versions"
   "Playback	Clean Explicit Songs Ahead"
   "Lyrics	Lockscreen lyrics"
+  "Lyrics	Translate Lyrics"
+  "Lyrics	Romanize Lyrics"
   "Lyrics	Fetch lyrics for offline songs"
   "Downloads	Skip downloads for older track [v#] versions"
   "Downloads	Auto Download Library"

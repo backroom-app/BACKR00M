@@ -27,7 +27,7 @@ struct LanternOfferTests {
     }
 
     @Test func gatedFeaturesNeedTheUnlock() {
-        #expect(UnlockFeature.allCases == [.cleanSongs], "making a clean version is the one gated feature the app has")
+        #expect(UnlockFeature.allCases == [.cleanSongs, .equalizer], "making a clean version and the equalizer are the gated features the app has")
         #expect(!LanternAsk.allows(debug: false) { false }, "locked can't use it")
         #expect(LanternAsk.allows(debug: false) { true }, "unlocked can")
         var asked = false

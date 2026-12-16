@@ -21,6 +21,7 @@ final class ScrobbleService: ObservableObject {
     private var active: ActivePlay?
     private var isFlushing = false
     private let isSignedIn: @MainActor () -> Bool
+    private let moduleLanes: ModuleScrobbles?
 
     private struct ActivePlay {
         let item: ScrobbleItem
@@ -34,6 +35,7 @@ final class ScrobbleService: ObservableObject {
          isSignedIn: @escaping @MainActor () -> Bool = { LastFMClient.storedSession() != nil }) {
         self.client = client
         self.isSignedIn = isSignedIn
+        moduleLanes = cacheURL == nil ? ModuleScrobbles() : nil
         file = cacheURL.map { SavedFile(url: $0, backupURL: $0.appendingPathExtension("backup"), format: .json) }
             ?? SavedFile("Scrobble Queue.json", format: .json)
         loadCache()
@@ -47,7 +49,7 @@ final class ScrobbleService: ObservableObject {
     func playbackStarted(track: MediaItem, at date: Date = Date()) {
         active = nil
         guard !track.source.isCreateTrack else { return }
-        guard isConfigured,
+        guard isConfigured || moduleLanes != nil,
               !track.title.isEmpty, !track.artistName.isEmpty,
               let duration = track.duration else { return }
         // Spec: only tracks longer than 30 seconds can ever scrobble.
@@ -66,8 +68,10 @@ final class ScrobbleService: ObservableObject {
             threshold: PlaybackRules.listenThreshold(duration: duration)
         )
         // "As soon as a user starts listening to a track" — never retried.
+        moduleLanes?.nowPlaying(item)
+        guard isConfigured else { return }
         Task {
-            do { try await client.updateNowPlaying(item) }
+            do { try await nowPlayingLastFM(item) }
             catch { /* spec: do not retry now-playing */ }
         }
     }
@@ -88,6 +92,7 @@ final class ScrobbleService: ObservableObject {
 
     /// Send cached scrobbles (oldest first) before new ones, ≤ 50 per request.
     func flushCache() async {
+        await moduleLanes?.flushAll()
         guard !isFlushing else { return }
         isFlushing = true
         defer { isFlushing = false }
@@ -103,7 +108,7 @@ final class ScrobbleService: ObservableObject {
         while !cache.isEmpty {
             let batch = Array(cache.prefix(50))
             do {
-                let receipt = try await client.scrobble(batch)
+                let receipt = try await sendLastFM(batch)
                 if receipt.ignored > 0 { lastError = "\(receipt.ignored) scrobble(s) ignored by Last.fm" }
                 cache.removeFirst(batch.count)
                 persist()
@@ -128,9 +133,11 @@ final class ScrobbleService: ObservableObject {
         play.submitted = true
         active = play
         let item = play.item
+        moduleLanes?.submit(item)
+        guard isConfigured else { return }
         Task {
             do {
-                _ = try await client.scrobble([item])
+                _ = try await sendLastFM([item])
             } catch LastFMClient.LastFMError.invalidSession {
                 lastError = "Last.fm session expired — scrobble kept for retry"
                 cache.append(item); persist()
@@ -143,6 +150,34 @@ final class ScrobbleService: ObservableObject {
             }
             await flushCache()
         }
+    }
+
+    private func lastFMCredentials() -> [ModuleHandoff.Credential] {
+        guard let key = LastFMClient.storedAPIKey(), let secret = LastFMClient.storedAPISecret(),
+              let session = LastFMClient.storedSession(), let host = LastFMClient.endpoint.host else { return [] }
+        return [ModuleHandoff.Credential(name: "lastfmKey", value: key, hosts: [host], signs: true),
+                ModuleHandoff.Credential(name: "lastfmSecret", value: secret, hosts: [host], signs: true),
+                ModuleHandoff.Credential(name: "lastfmSession", value: session.key, hosts: [host], signs: true)]
+    }
+
+    private func sendLastFM(_ items: [ScrobbleItem]) async throws -> LastFMClient.ScrobbleReceipt {
+        let handing = lastFMCredentials()
+        if moduleLanes != nil, !handing.isEmpty,
+           let answer = await ModuleRegistry.shared.scrobble(target: "lastfm", items, handing: handing) {
+            switch answer {
+            case .sent(let accepted, let ignored): return LastFMClient.ScrobbleReceipt(accepted: accepted, ignored: ignored)
+            case .signedOut: throw LastFMClient.LastFMError.invalidSession
+            case .retry: throw LastFMClient.LastFMError.retryable(code: 0, message: "Last.fm is busy")
+            case .rejected: throw LastFMClient.LastFMError.rejected(code: 0, message: "Last.fm refused the scrobble")
+            }
+        }
+        return try await client.scrobble(items)
+    }
+
+    private func nowPlayingLastFM(_ item: ScrobbleItem) async throws {
+        let handing = lastFMCredentials()
+        if moduleLanes != nil, !handing.isEmpty, await ModuleRegistry.shared.nowPlaying(target: "lastfm", item, handing: handing) { return }
+        try await client.updateNowPlaying(item)
     }
 
     private func loadCache() {

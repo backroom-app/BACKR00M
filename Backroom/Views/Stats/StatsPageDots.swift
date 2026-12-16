@@ -20,7 +20,7 @@ struct StatsPageDots: View {
                                                  pageWidth: swipe.drag.pageWidth, count: count)
         Color.clear
             .allowsHitTesting(false)
-            .barAccessory(holds: PageDotsPlacement.holds(shade: shade)) {
+            .barAccessory(centersOnScreen: true, holds: PageDotsPlacement.holds(shade: shade)) {
                 dotRow(.white.opacity(0.35))
                     .overlay(alignment: .leading) {
                         Circle()

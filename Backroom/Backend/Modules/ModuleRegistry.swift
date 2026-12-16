@@ -406,6 +406,58 @@ final class ModuleRegistry: ObservableObject {
 
     var describes: Bool { !catalogModules(with: "description").isEmpty }
 
+    var findsCovers: Bool { !catalogModules(with: "covers").isEmpty }
+
+    private var scrobblers: [ModuleInfo] { ModuleRoles.active(.scrobble, in: installed) }
+
+    private func scrobbler(for target: String, handing: [ModuleHandoff.Credential]) async -> ModuleInfo? {
+        warmUp()
+        for module in scrobblers {
+            if !handing.isEmpty, !ModuleHandoff.allowed(sourceURL: module.sourceURL.absoluteString,
+                                                        moduleHosts: engine.reachableHosts(module.moduleID), credentials: handing) { continue }
+            let targets = ScrobbleAnswer.targets(await answer(from: module, method: "scrobbleTargets", args: []))
+            if targets.contains(where: { $0.id == target }) { return module }
+        }
+        return nil
+    }
+
+    func scrobbleTargets() async -> [(moduleID: String, id: String, name: String, ready: Bool)] {
+        warmUp()
+        var found: [(moduleID: String, id: String, name: String, ready: Bool)] = []
+        for module in scrobblers {
+            for target in ScrobbleAnswer.targets(await answer(from: module, method: "scrobbleTargets", args: []))
+            where !found.contains(where: { $0.id == target.id }) {
+                found.append((module.moduleID, target.id, target.name, target.ready))
+            }
+        }
+        return found
+    }
+
+    func scrobble(target: String, _ items: [ScrobbleItem], handing: [ModuleHandoff.Credential] = []) async -> ScrobbleAnswer? {
+        let batch = Array(items.prefix(ScrobbleAnswer.mostAtOnce))
+        guard !batch.isEmpty, let module = await scrobbler(for: target, handing: handing) else { return nil }
+        let reply = try? await engine.callAny(moduleID: module.moduleID, method: "scrobble",
+                                              args: [["target": target, "plays": batch.map(ScrobbleAnswer.play)]], handing: handing)
+        return ScrobbleAnswer.of(reply, asked: batch.count)
+    }
+
+    func nowPlaying(target: String, _ item: ScrobbleItem, handing: [ModuleHandoff.Credential] = []) async -> Bool {
+        guard let module = await scrobbler(for: target, handing: handing), module.capabilities.contains("scrobble") else { return false }
+        let reply = try? await engine.callAny(moduleID: module.moduleID, method: "nowPlaying",
+                                              args: [["target": target, "play": ScrobbleAnswer.play(item)]], handing: handing)
+        return reply != nil
+    }
+
+    func covers(_ query: [String: Any]) async -> [CoverChoice] {
+        warmUp()
+        for module in catalogModules(with: "covers") {
+            let rows = ModuleEngine.rows(await answer(from: module, method: "getCovers", args: [query]))
+            let found = CoverChoice.list(rows, hosts: engine.handBackHosts(module.moduleID))
+            if !found.isEmpty { return found }
+        }
+        return []
+    }
+
     func description(_ query: [String: Any]) async throws -> WikipediaText? {
         warmUp()
         var failure: (any Error)?
@@ -420,6 +472,23 @@ final class ModuleRegistry: ObservableObject {
         }
         if let failure { throw failure }
         return nil
+    }
+
+    func translatedLines(_ lines: [String], to target: String, from source: String?) async -> (lines: [String], from: String?)? {
+        var query: [String: Any] = ["lines": lines, "to": target]
+        if let source { query["from"] = source }
+        return await firstAnswer(lyricsSources.filter { $0.hasCapability("translate") }, method: "translateLines", args: [query]) { reply in
+            guard let answer = reply as? [String: Any], let said = answer["lines"] as? [String] else { return nil }
+            return (said, answer["from"] as? String)
+        }
+    }
+
+    func romanizedLines(_ lines: [String], language: String?) async -> [String]? {
+        var query: [String: Any] = ["lines": lines]
+        if let language { query["language"] = language }
+        return await firstAnswer(lyricsSources.filter { $0.hasCapability("romanize") }, method: "romanizeLines", args: [query]) { reply in
+            (reply as? [String: Any])?["lines"] as? [String]
+        }
     }
 
     func meanings(_ query: [String: Any]) async -> [[String: Any]] {

@@ -15,6 +15,7 @@ struct BackendSettingsView: View {
     @ObservedObject private var spotifyClient = SpotifyClient.shared
     @ObservedObject private var mod = ModSettings.shared
     @ObservedObject private var plan = Lantern.Plan.shared
+    @ObservedObject private var equalizer = Equalizer.shared
 
 
     @State private var username = ""
@@ -50,6 +51,11 @@ struct BackendSettingsView: View {
                 }
                 if shows("Credentials") { settingsPage("Credentials", icon: "key.fill") { lastFMSection; spotifySection } }
                 if shows("General") { settingsPage("General", icon: "paintpalette.fill") { generalSections } }
+                if shows("Equalizer") {
+                    PageLink { EqualizerScreen() } label: {
+                        settingsTile("Equalizer", icon: "slider.vertical.3", detail: equalizer.state.on ? equalizer.state.presetName : "Off")
+                    }
+                }
                 if shows("Modules") { PageLink { ModulesScreen() } label: { settingsTile("Modules", icon: "puzzlepiece.extension.fill") } }
                 #if DEBUG
                 if shows("Social") { settingsPage("Social", icon: "person.2.fill") { SocialSettingsSections() } }
@@ -187,6 +193,14 @@ struct BackendSettingsView: View {
             SettingRow {
                 Toggle("Lockscreen lyrics", isOn: $mod.lockScreenLyrics)
                 settingDescription("Time synced lyrics show on lock screen with fullscreen animated album art")
+            }
+            SettingRow {
+                Toggle("Translate Lyrics", isOn: $mod.translateLyrics)
+                settingDescription("Show each lyric line in your iPhone's language under the line. The Lyrics module sends only the lines to Google Translate or MyMemory; languages downloaded for Apple's Translate app are used when they can't answer")
+            }
+            SettingRow {
+                Toggle("Romanize Lyrics", isOn: $mod.romanizeLyrics)
+                settingDescription("Show lyrics written in other alphabets, like Japanese, Korean or Russian, in Latin letters under each line")
             }
             SettingRow {
                 Toggle("Fetch lyrics for offline songs", isOn: $mod.fetchOfflineLyrics)
@@ -559,6 +573,7 @@ enum SettingsSearch {
         "Credentials": ["Last.fm", "Scrobble", "Sign In", "Password", "Spotify", "Client ID"],
         "General": ["Preload", "Download", "Wi-Fi", "Cellular", "Animated Covers", "Lyrics", "Lock Screen", "Accent Color",
                     "Color", "Speed", "Sleep Timer", "Sessions", "Place", "Location", "Clean", "Explicit", "Appearance"],
+        "Equalizer": ["EQ", "Bass", "Treble", "Preset", "AutoEQ", "Headphones", "AirPods", "Preamp", "Balance", "Parametric", "Graphic"],
         "Modules": ["Sources", "YouTube Music", "Trackers", "Streaming", "Quality"],
         "Social": ["School", "Rankings", "Friend Requests", "Messages", "Favorite Four", "Share What I'm Playing", "Ghost"],
         "Debug": ["Freeze", "Screen Pictures", "Logs"],

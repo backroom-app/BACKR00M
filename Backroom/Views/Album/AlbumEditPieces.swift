@@ -6,6 +6,7 @@ struct AlbumEditCart {
     var editingCover = false
     var onChoosePhoto: () -> Void = {}
     var onPasteCover: () -> Void = {}
+    var onOtherCovers: (() -> Void)? = nil
     var reordering = false
     var onSave: () -> Void = {}
     var onCancel: () -> Void = {}
@@ -28,6 +29,7 @@ struct AlbumMoveTarget: Identifiable, Hashable {
 struct CoverEditButtons: View {
     let onChoosePhoto: () -> Void
     let onPaste: () -> Void
+    var onOtherCovers: (() -> Void)? = nil
     let onClose: () -> Void
 
     var body: some View {
@@ -39,6 +41,9 @@ struct CoverEditButtons: View {
             VStack(spacing: Design.Space.ml) {
                 pill("Choose Photo", "photo.on.rectangle", onChoosePhoto)
                 pill("Paste Image", "doc.on.clipboard", onPaste)
+                if let onOtherCovers {
+                    pill("Other Covers", "photo.on.rectangle.angled", onOtherCovers)
+                }
             }
         }
     }
