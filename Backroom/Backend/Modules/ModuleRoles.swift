@@ -1,7 +1,7 @@
 import Foundation
 
 enum ModuleRole: String, CaseIterable, Identifiable {
-    case catalog, streaming, lyrics, trackers, scrobble
+    case catalog, streaming, lyrics, trackers, scrobble, imports
     var id: String { rawValue }
 
     var capabilities: Set<String> {
@@ -11,6 +11,7 @@ enum ModuleRole: String, CaseIterable, Identifiable {
         case .lyrics: ["lyrics", "translate", "romanize"]
         case .trackers: ["tracker"]
         case .scrobble: ["scrobble"]
+        case .imports: ["import"]
         }
     }
 }

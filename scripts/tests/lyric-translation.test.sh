@@ -1,7 +1,6 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-tmpdir=$(mktemp -d) || exit 1
-trap 'rm -rf "$tmpdir"' EXIT
+source scripts/tests/lib/probe-tree.sh
 fail=0
 check() {
   local root=$1 f=0
@@ -21,15 +20,20 @@ check() {
 check . || { print -r -- "FAIL the real tree fails the lyric translation check"; fail=1 }
 plant() {
   local why=$1 file=$2 from=$3 to=$4
-  rm -rf $tmpdir/tree && mkdir -p $tmpdir/tree && rsync -a --include='*/' --include='*.swift' --exclude='*' Backroom/ $tmpdir/tree/Backroom/
-  python3 -c 'import sys; p,a,b=sys.argv[1:]; s=open(p).read(); assert a in s, a; open(p,"w").write(s.replace(a,b,1))' "$tmpdir/tree/$file" "$from" "$to" || { print -r -- "FAIL plant text gone ($why)"; fail=1; return }
-  check $tmpdir/tree >/dev/null && { print -r -- "FAIL the check passed $why"; fail=1 }
+  local target=$probe_root/$file
+  cp "$target" "$probe_root/kept.plant"
+  if python3 -c 'import sys; p,a,b=sys.argv[1:]; s=open(p).read(); assert a in s, a; open(p,"w").write(s.replace(a,b,1))' "$target" "$from" "$to"; then
+    check $probe_root >/dev/null && { print -r -- "FAIL the check passed $why"; fail=1 }
+  else
+    print -r -- "FAIL plant text gone ($why)"; fail=1
+  fi
+  mv "$probe_root/kept.plant" "$target"
 }
-back=Backroom/Backend/Lyrics/LyricTranslation.swift
-plant "a module reply used without the line check" $back 'LyricLineAlign.answer(reply?.lines, to: ask)' 'reply?.lines'
-plant "the on-device reply used without the line check" $back 'LyricLineAlign.answer(await onDevice(ask.lines, from: language, to: target), to: ask)' 'await onDevice(ask.lines, from: language, to: target)'
-plant "every line sent for romanizing" $back 'LyricLineAlign.ask(texts, only: LyricLineAlign.needsRomanizing)' 'LyricLineAlign.ask(texts)'
-plant "lyrics sent with both switches off" $back 'guard translate || romanize else { return nil }' 'guard true else { return nil }'
+
+plant "a module reply used without the line check" Backroom/Backend/Lyrics/LyricTranslation.swift 'LyricLineAlign.answer(reply?.lines, to: ask)' 'reply?.lines'
+plant "the on-device reply used without the line check" Backroom/Backend/Lyrics/LyricTranslation.swift 'LyricLineAlign.answer(await onDevice(ask.lines, from: language, to: target), to: ask)' 'await onDevice(ask.lines, from: language, to: target)'
+plant "every line sent for romanizing" Backroom/Backend/Lyrics/LyricTranslation.swift 'LyricLineAlign.ask(texts, only: LyricLineAlign.needsRomanizing)' 'LyricLineAlign.ask(texts)'
+plant "lyrics sent with both switches off" Backroom/Backend/Lyrics/LyricTranslation.swift 'guard translate || romanize else { return nil }' 'guard true else { return nil }'
 plant "translations from any module" Backroom/Backend/Modules/ModuleRegistry.swift 'lyricsSources.filter { $0.hasCapability("translate") }, method: "translateLines"' 'registry.installed, method: "translateLines"'
 plant "the pane translating the sheet before its meanings" Backroom/Views/Lyrics/LyricsPane.swift 'await LyricTranslation.annotated(shown, for: track)' 'await LyricTranslation.annotated(sheet, for: track)'
 plant "no romanized lines shown" Backroom/Views/Lyrics/LyricsPane.swift 'if let romanized = line.romanized' 'if let romanized = Optional<String>.none'

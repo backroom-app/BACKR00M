@@ -237,6 +237,7 @@ private extension ModuleRole {
         case .lyrics: .lyrics
         case .trackers: .trackers
         case .scrobble: .scrobble
+        case .imports: .importLists
         }
     }
 
@@ -247,6 +248,7 @@ private extension ModuleRole {
         case .lyrics: "Lyrics"
         case .trackers: "Trackers"
         case .scrobble: "Scrobbling"
+        case .imports: "Import"
         }
     }
 }

@@ -82,6 +82,8 @@ scripts/tests/covers-module.test.sh
 scripts/tests/other-covers.test.sh
 scripts/tests/scrobble-module.test.sh
 scripts/tests/module-scrobble.test.sh
+scripts/tests/import-module.test.sh
+scripts/tests/module-import.test.sh
 scripts/tests/module-settings-sealed.test.sh
 scripts/tests/zip-limits.test.sh
 scripts/tests/song-length-range.test.sh

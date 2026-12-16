@@ -69,6 +69,7 @@ enum SpotifySession {
 
     static func read(token: String, progress: @escaping (String) -> Void) async -> Outcome {
         guard await isSignedIn(token: token) else { return .anonymous }
+        if let read = await ImportModuleRead.read(service: "spotify", bearer: token, progress: progress) { return .lists(read) }
         var lists: [ImportedList] = []
         var problem: SpotifyImportProblem?
         progress("Reading \(SpotifyLibrary.likedName)…")
