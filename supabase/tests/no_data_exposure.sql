@@ -16,7 +16,7 @@ declare
   dangling_baseline text[] := '{}';
   sequence_baseline text[] := '{}';
   social_reads text[] := array['social_private.friend_ids(uuid)', 'public.friends_listening()', 'public.find_people(text)'];
-  anon_functions text[] := array['public.resolve_song(jsonb,text,text,integer)', 'public.comments_page(uuid,text,uuid,text,integer)', 'public.comment_replies(uuid,timestampwithtimezone,integer)', 'public.comment_counts(uuid[])', 'public.comment_markers(uuid,integer,integer)', 'public.song_recordings(uuid)'];
+  anon_functions text[] := array['public.resolve_song(jsonb,text,text,integer)', 'public.comments_page(uuid,text,uuid,text,integer)', 'public.comment_replies(uuid,timestampwithtimezone,integer)', 'public.comment_counts(uuid[])', 'public.comment_markers(uuid,integer,integer)', 'public.song_recordings(uuid)', 'public.submit_crash_report(jsonb)'];
   definer_for_users text[] := array['public.school_chart(date)', 'social_private.are_friends(uuid,uuid)', 'social_private.is_blocked(uuid,uuid)',
                                     'social_private.is_ghost(uuid)', 'social_private.my_school()', 'social_private.takes_messages(uuid)',
                                     'social_private.takes_requests(uuid)', 'public.my_school()', 'public.set_school(text)', 'social_private.my_school_since()', 'public.my_storage()',
@@ -27,7 +27,7 @@ declare
                                     'public.delete_comment(uuid)', 'public.react_comment(uuid,text,boolean)', 'public.report_comment(uuid,text)',
                                     'public.register_push_device(text,boolean)', 'public.remove_push_device(text)', 'public.report_person(text,uuid,text,text,text)', 'public.blocked_people()', 'public.compare_taste(uuid)',
                                     'public.community_lyrics_get(text,text,text,integer)', 'public.community_lyrics_put(text,text,text,integer,boolean,text)',
-                                    'public.friends_on_repeat()',
+                                    'public.friends_on_repeat()', 'public.submit_crash_report(jsonb)',
                                     'public.my_friend_code()', 'public.reset_friend_code()', 'public.friend_code_lookup(text)',
                                     'public.autoplay_share_pairs(jsonb)', 'public.autoplay_played_after(text)', 'public.lantern_status()'];
   server_only text[] := array['public.entitlements', 'public.payments', 'public.expenses', 'public.account_closing', 'public.recaps',
@@ -308,6 +308,8 @@ begin
   insert into public.community_lyrics (title_norm, artist_norm, album_norm, duration_ms, synced, body, body_hash, contributor)
     values ('guard', 'artist', '', 200000, false, 'words', md5('words'), v);
   insert into public.community_lyrics_blocked (title_norm, artist_norm, reason) values ('blocked', 'artist', 'guard');
+  insert into public.crash_reports (kind, app_version, app_build, os_version, device, frames) values ('crash', '1', '1', 'iOS 26', 'iPhone17', '[]');
+  insert into public.crash_report_intake (hour, taken) values (date_trunc('hour', now()) - interval '2 hours', 1);
   insert into social_private.friend_codes (user_id, code) values (v, md5(v::text));
   insert into social_private.friend_code_uses (user_id, kind) values (v, 'lookup');
   insert into social_private.autoplay_pair_days (pair_from, pair_to, contributor) values ('guard a', 'guard b', md5(v::text));
