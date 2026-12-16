@@ -5,8 +5,9 @@ on:
       configuration:
         description: Release, or Debug for the phone build with Social, comments and debug tools
         default: Release
-  push:
-    paths-ignore: ['docs/**', '*.md', 'scripts/handdrawn/**', '.github/workflows/symbols.yml']
+      runner:
+        description: Mac image to build on
+        default: macos-15
 permissions:
   contents: read
   actions: read
@@ -15,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   release:
-    runs-on: macos-15-intel
+    runs-on: ${{ inputs.runner || 'macos-15' }}
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4

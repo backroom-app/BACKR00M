@@ -4,18 +4,16 @@ on:
     inputs:
       runner:
         description: Mac image to build on
-        default: macos-15-intel
-  push:
-    paths-ignore: ['docs/**', '*.md', 'scripts/handdrawn/**', '.github/workflows/symbols.yml']
+        default: macos-15
 permissions:
   contents: read
   actions: read
 concurrency:
-  group: ipa-${{ github.ref }}-${{ github.sha }}-${{ inputs.runner || 'macos-15-intel' }}
+  group: ipa-${{ github.ref }}-${{ github.sha }}-${{ inputs.runner || 'macos-15' }}
   cancel-in-progress: false
 jobs:
   build:
-    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
+    runs-on: ${{ inputs.runner || 'macos-15' }}
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
@@ -65,7 +63,7 @@ jobs:
           path: build.log
           if-no-files-found: ignore
   mac-list:
-    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
+    runs-on: ${{ inputs.runner || 'macos-15' }}
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
@@ -126,7 +124,7 @@ jobs:
           if-no-files-found: ignore
   simulator:
     needs: build
-    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
+    runs-on: ${{ inputs.runner || 'macos-15' }}
     continue-on-error: true
     timeout-minutes: 90
     steps:
