@@ -1,10 +1,10 @@
 # Core-Playback
 
-Folder `Backroom/Core/Playback`: 6 files, 18 types, 53 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Playback`: 6 files, 18 types, 54 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Models (1), Core-Shared (1).
 
-Its types are used from: Backend-Playback (33), Views-NowPlaying (2), Backend-LastFM (1), Backend-Modules (1).
+Its types are used from: Backend-Playback (33), Views-NowPlaying (2), Backend-LastFM (1), Backend-Modules (1), Views-Album (1).
 
 ## Files
 
@@ -84,13 +84,14 @@ Uses: LockScreenSync.Command
 
 Declared: `Core/Playback/PlainReason.swift:11`
 
-Used by 1 files: `Backend/Playback/PlaybackCoordinator.swift` 1
+Used by 2 files: `Backend/Playback/PlaybackCoordinator.swift` 1, `Views/Album/LocalAlbumView.swift` 2
 
 Uses: ListenerFacingError, Notice, PlayFailureReport
 
 - `static func report(_ error: any Error, provider: String?, online: Bool?, fromModule: Bool = false) -> PlayFailureReport?` (Core/Playback/PlainReason.swift:12)
 - `static func playFailure(_ error: any Error, provider: String?, online: Bool?) -> Notice?` (Core/Playback/PlainReason.swift:18)
-- `static func isOffline(_ error: any Error) -> Bool` (Core/Playback/PlainReason.swift:26)
+- `static func suggestsOfflineCopy(_ error: any Error, hasStreams: Bool) -> Bool` (Core/Playback/PlainReason.swift:26)
+- `static func isOffline(_ error: any Error) -> Bool` (Core/Playback/PlainReason.swift:30)
 
 ### PlayFailureReport (struct)
 
@@ -267,7 +268,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### isOffline (2 types)
 
-- PlainReason: `Core/Playback/PlainReason.swift:26`
+- PlainReason: `Core/Playback/PlainReason.swift:30`
 - Song: `Backend/Models/Models.swift:61`
 
 ### kind (23 types)

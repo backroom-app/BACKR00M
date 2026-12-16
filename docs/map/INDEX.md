@@ -66,7 +66,7 @@ Every type and every non-private function and property in `Backroom/`, by folder
 | [Core-Modules](Core-Modules.md) | `Backroom/Core/Modules` | 5 | 14 | 78 | ModuleHosts, ModuleRank, ModuleHostConsent, ModuleMoves, DefaultModules, ModuleOrigin |
 | [Core-NowPlaying](Core-NowPlaying.md) | `Backroom/Core/NowPlaying` | 5 | 6 | 18 | NowPlayingPlacement, ScrubSnap, SongSwipeBar, TallCoverKey, WaveformBars |
 | [Core-Onboarding](Core-Onboarding.md) | `Backroom/Core/Onboarding` | 1 | 1 | 2 | TipRule |
-| [Core-Playback](Core-Playback.md) | `Backroom/Core/Playback` | 6 | 18 | 53 | PlaybackRules, ListenClock, ListenerFacingError, LoadingSong, StallWatch, LockScreenSync |
+| [Core-Playback](Core-Playback.md) | `Backroom/Core/Playback` | 6 | 18 | 54 | PlaybackRules, ListenClock, ListenerFacingError, LoadingSong, StallWatch, LockScreenSync |
 | [Core-Search](Core-Search.md) | `Backroom/Core/Search` | 12 | 31 | 158 | CatalogMerge, ApplePageCard, AlbumEditions, AppleArtistPage, ArtistPhotoRules, DescriptionText |
 | [Core-Shared](Core-Shared.md) | `Backroom/Core/Shared` | 29 | 74 | 766 | Design, Notice, SongLength, ShareText, FavoriteSymbol, Hashing |
 | [Core-SongState](Core-SongState.md) | `Backroom/Core/SongState` | 1 | 7 | 27 | SongShown |
@@ -94,7 +94,7 @@ Every type and every non-private function and property in `Backroom/`, by folder
 | [Views-Trackers](Views-Trackers.md) | `Backroom/Views/Trackers` | 5 | 14 | 50 | ArtistCatalogView, CatalogRegroup, TrackerSongs, CatalogRegroupModel, HomeExploreView, TrackerArtistPhotos |
 | [Vitrine](Vitrine.md) | `Backroom/Vitrine` | 3 | 6 | 47 | VitrineFullscreenPlayer, VitrineLyricLine, VitrineMotionLoader, VitrineNowPlayingHost, VitrineWordTiming, VitrineNowPlayingAdapter |
 
-630 files, 1618 types, 9081 members, 932 names declared in several places.
+630 files, 1618 types, 9082 members, 932 names declared in several places.
 
 ## Same name in several places, most first
 
@@ -823,7 +823,7 @@ The number is how many types declare the name. Each folder's page lists every pl
 - `isFavorite` (2): LibraryState (`Backend/State/LibraryState.swift:301`), SongShown (`Core/SongState/SongState.swift:44`)
 - `isMoving` (2): LyricVideoRenderer.Background (`Backend/Artwork/LyricVideoRenderer.swift:16`), TourController (`Views/Onboarding/Tour.swift:106`)
 - `isMusicVideo` (2): MediaItem (`Core/Models/MusicModels.swift:39`), Song (`Backend/Models/Models.swift:54`)
-- `isOffline` (2): PlainReason (`Core/Playback/PlainReason.swift:26`), Song (`Backend/Models/Models.swift:61`)
+- `isOffline` (2): PlainReason (`Core/Playback/PlainReason.swift:30`), Song (`Backend/Models/Models.swift:61`)
 - `isStream` (2): AlbumDownloads (`Backend/Downloads/Downloads.swift:8`), TrackSource (`Core/Models/MusicModels.swift:71`)
 - `jobs` (2): AlbumDownloads (`Backend/Downloads/Downloads.swift:152`), OfflineDownloadManager (`Backend/Library/OfflineDownloadManager.swift:35`)
 - `joined` (2): CleanPlanner (`Core/Clean/CleanPlan.swift:111`), Speeding (`Core/History/Speeding.swift:15`)

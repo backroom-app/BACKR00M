@@ -23,6 +23,10 @@ enum PlainReason {
         return "\(name: provider) isn't working right now. \(why)"
     }
 
+    static func suggestsOfflineCopy(_ error: any Error, hasStreams: Bool) -> Bool {
+        hasStreams && !(error is ListenerFacingError)
+    }
+
     static func isOffline(_ error: any Error) -> Bool {
         guard let code = (error as? URLError)?.code else { return false }
         return [.notConnectedToInternet, .networkConnectionLost, .dataNotAllowed,
