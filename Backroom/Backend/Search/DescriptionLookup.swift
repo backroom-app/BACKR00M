@@ -19,7 +19,7 @@ enum DescriptionLookup {
         guard ModuleRegistry.shared.describes else { return nil }
         let key = "album|" + CatalogMerge.folded("\(title)|\(artist)")
         let found = try? await saved.value(key, subject: title) { _ in
-            WikipediaFind(text: await ModuleRegistry.shared.description(["kind": "album", "title": title, "artist": artist]))
+            WikipediaFind(text: try await ModuleRegistry.shared.description(["kind": "album", "title": title, "artist": artist]))
         }
         return DescriptionSource.note(wikipedia: found?.text)
     }
@@ -28,7 +28,7 @@ enum DescriptionLookup {
         guard ModuleRegistry.shared.describes else { return nil }
         let key = "artist|" + CatalogMerge.folded(name)
         let found = try? await saved.value(key, subject: name) { _ in
-            WikipediaFind(text: await ModuleRegistry.shared.description(["kind": "artist", "artist": name]))
+            WikipediaFind(text: try await ModuleRegistry.shared.description(["kind": "artist", "artist": name]))
         }
         return DescriptionSource.note(wikipedia: found?.text)
     }
