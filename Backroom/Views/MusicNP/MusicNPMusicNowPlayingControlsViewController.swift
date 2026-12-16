@@ -221,6 +221,7 @@ class MusicNPMusicNowPlayingControlsViewController: UIViewController {
     init(setupSource: (any MusicNPControlsSetupSource)? = nil) {
         controlsSetupSource = setupSource
         super.init(nibName: nil, bundle: nil)
+        controlsShowHideSource = MusicNPSources.controls
         glissandoDataSource = setupSource?.makeGlissandoDataSource(controls: self) ?? MusicNPGlissandoDataSource(player: MusicNPSession.shared.player)
     }
 

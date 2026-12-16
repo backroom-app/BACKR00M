@@ -173,7 +173,7 @@ final class MusicNPNowPlayingViewController: UIViewController {
         backgroundView.frame = view.bounds
         backgroundView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.addSubview(backgroundView)
-        let controls = MusicNPMusicNowPlayingControlsViewController()
+        let controls = MusicNPMusicNowPlayingControlsViewController(setupSource: MusicNPSources.controls)
         controlsViewController = controls
         if needsUpdateArtworkTransitionData {
             updateArtworkTransitionData()

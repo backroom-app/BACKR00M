@@ -16,6 +16,7 @@ extension MusicNPMusicNowPlayingControlsViewController: MusicNPVolumeSliderDispl
     // 0x10019a094
     func setUpVolumeSlider() {
         let slider = MusicNPVolumeSlider()
+        slider.volumeController = MusicNPSources.controlsVolume
         volumeSlider = slider
         slider.volumeDisplayingDelegate = self
         slider.accessibilityIdentifier = "volumeSlider"
