@@ -112,7 +112,7 @@ private struct CreateSignInView: View {
             VStack(spacing: Design.Space.ml) {
                 pill {
                     TextField("Email", text: $email)
-                        .textContentType(.emailAddress)
+                        .textContentType(usePassword ? .username : .emailAddress)
                         .keyboardType(.emailAddress)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
