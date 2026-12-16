@@ -360,7 +360,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanPrintCompare: `Core/Clean/CleanPrint.swift:96`
 - SoundMatch: `Backend/Albums/SoundMatch.swift:43`
 
-### count (19 types)
+### count (20 types)
 
 - ActivityItem: `Backend/Support/WorkActivity.swift:36`
 - ActivityRow: `Backend/Support/WorkActivity.swift:207`
@@ -368,6 +368,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CreateService.Drop.Count: `Backend/Create/CreateService.swift:23`
 - FreezeEntry: `Debug/FreezeEntry.swift:21`
 - HomeUnread: `Views/Library/LibraryView.swift:199`
+- ImportWindow: `Core/Import/ImportWindow.swift:6`
 - LRUCache: `Core/Shared/LRUCache.swift:23`
 - LibraryArtistRow: `Core/Library/LibraryLists.swift:22`
 - LoudnessBars: `Backend/Playback/SongLoudness.swift:4`
@@ -652,11 +653,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - DemucsLayout: `Core/Clean/DemucsLayout.swift:8`
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:31`
 
-### started (4 types)
+### started (5 types)
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:58`
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:74`
 - CleanRun: `Core/Clean/CleanRun.swift:112`
+- ImportWindow: `Core/Import/ImportWindow.swift:8`
 - SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:156`
 
 ### state (11 types)

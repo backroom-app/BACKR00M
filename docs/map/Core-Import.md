@@ -1,10 +1,10 @@
 # Core-Import
 
-Folder `Backroom/Core/Import`: 13 files, 33 types, 166 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Import`: 14 files, 34 types, 178 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Search (2), Core-Shared (2), Core-Models (1).
 
-Its types are used from: Backend-Import (28), Views-Settings (12), Backend-Search (4), Core-Create (2), Backend-Create (1), Views-Shared (1), Views-Social (1).
+Its types are used from: Backend-Import (29), Views-Settings (12), Backend-Search (4), Core-Create (2), Backend-Create (1), Views-Shared (1), Views-Social (1).
 
 ## Files
 
@@ -13,6 +13,7 @@ Its types are used from: Backend-Import (28), Views-Settings (12), Backend-Searc
 - `Core/Import/ImportModuleTurn.swift`: ImportModuleTurn
 - `Core/Import/ImportPace.swift`: ImportPace
 - `Core/Import/ImportPlaylist.swift`: ImportPlaylist
+- `Core/Import/ImportWindow.swift`: ImportWindow
 - `Core/Import/LibraryImportFile.swift`: ImportMatch, ImportService, ImportedList, ImportedSong, LibraryImportFile, WebImportSite
 - `Core/Import/SpotifyImportProblem.swift`: LibraryImportFile (extension), SpotifyImportProblem, WebImportSite (extension)
 - `Core/Import/WebSession/DeezerGateway.swift`: DeezerGateway, DeezerGateway.Playlist
@@ -141,12 +142,13 @@ Used by 1 files: `Backend/Import/LibraryImporter.swift` 4
 - `private(set) var tried: Set<String>` (Core/Import/ImportModuleTurn.swift:6)
 - `init(order: [String])` (Core/Import/ImportModuleTurn.swift:8)
 - `var next: String?` (Core/Import/ImportModuleTurn.swift:13)
-- `var anyLeft: Bool` (Core/Import/ImportModuleTurn.swift:17)
-- `mutating func newSong()` (Core/Import/ImportModuleTurn.swift:21)
-- `mutating func noMatch(in module: String)` (Core/Import/ImportModuleTurn.swift:25)
-- `mutating func giveUp(on module: String)` (Core/Import/ImportModuleTurn.swift:29)
-- `static let noModules` (Core/Import/ImportModuleTurn.swift:33)
-- `static func stopped(names: [String]) -> String` (Core/Import/ImportModuleTurn.swift:35)
+- `func next(skipping tried: Set<String>) -> String?` (Core/Import/ImportModuleTurn.swift:17)
+- `var anyLeft: Bool` (Core/Import/ImportModuleTurn.swift:21)
+- `mutating func newSong()` (Core/Import/ImportModuleTurn.swift:25)
+- `mutating func noMatch(in module: String)` (Core/Import/ImportModuleTurn.swift:29)
+- `mutating func giveUp(on module: String)` (Core/Import/ImportModuleTurn.swift:33)
+- `static let noModules` (Core/Import/ImportModuleTurn.swift:37)
+- `static func stopped(names: [String]) -> String` (Core/Import/ImportModuleTurn.swift:39)
 
 ### ImportPace (struct)
 
@@ -168,10 +170,10 @@ Used by 5 files: `Backend/Import/LibraryImporter.swift` 3, `Backend/Import/WebSe
 - `func isHeld(now: Date) -> Bool` (Core/Import/ImportPace.swift:36)
 - `mutating func answered()` (Core/Import/ImportPace.swift:40)
 - `mutating func refused(retryAfter: TimeInterval?, now: Date)` (Core/Import/ImportPace.swift:44)
-- `static func retryAfter(_ header: String?, now: Date) -> TimeInterval?` (Core/Import/ImportPace.swift:58)
-- `static func retryAfter(inMessage message: String) -> TimeInterval?` (Core/Import/ImportPace.swift:69)
-- `static func secondsLeft(until: Date, now: Date) -> Int` (Core/Import/ImportPace.swift:80)
-- `static func line(done: Int, total: Int, waitingFor name: String?, until: Date?, now: Date) -> String` (Core/Import/ImportPace.swift:84)
+- `static func retryAfter(_ header: String?, now: Date) -> TimeInterval?` (Core/Import/ImportPace.swift:62)
+- `static func retryAfter(inMessage message: String) -> TimeInterval?` (Core/Import/ImportPace.swift:73)
+- `static func secondsLeft(until: Date, now: Date) -> Int` (Core/Import/ImportPace.swift:84)
+- `static func line(done: Int, total: Int, waitingFor name: String?, until: Date?, now: Date) -> String` (Core/Import/ImportPace.swift:88)
 
 ### ImportPlaylist (struct)
 
@@ -207,6 +209,24 @@ Cases: spotify, appleMusic, youtubeMusic, tidal, deezer, soundcloud
 - `var readsExportFile: Bool` (Core/Import/LibraryImportFile.swift:134)
 - `var readsDeezerProfile: Bool` (Core/Import/LibraryImportFile.swift:135)
 - `var readsPhone: Bool` (Core/Import/LibraryImportFile.swift:136)
+
+### ImportWindow (struct)
+
+Declared: `Core/Import/ImportWindow.swift:3`
+
+Used by 1 files: `Backend/Import/LibraryImporter.swift` 1
+
+- `static let songsAtOnce` (Core/Import/ImportWindow.swift:4)
+- `let count: Int` (Core/Import/ImportWindow.swift:6)
+- `let width: Int` (Core/Import/ImportWindow.swift:7)
+- `private(set) var started` (Core/Import/ImportWindow.swift:8)
+- `private(set) var handedOut` (Core/Import/ImportWindow.swift:9)
+- `private(set) var landed: Set<Int>` (Core/Import/ImportWindow.swift:10)
+- `init(count: Int, width: Int = songsAtOnce)` (Core/Import/ImportWindow.swift:12)
+- `var inFlight: Int` (Core/Import/ImportWindow.swift:17)
+- `var isDone: Bool` (Core/Import/ImportWindow.swift:21)
+- `mutating func start() -> [Int]` (Core/Import/ImportWindow.swift:25)
+- `mutating func land(_ index: Int) -> [Int]` (Core/Import/ImportWindow.swift:34)
 
 ### ImportedList (struct)
 
@@ -545,6 +565,29 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialInboxState: `Views/Social/SocialView.swift:24`
 - SongShareSheet: `Views/Social/SongShareSheet.swift:7`
 
+### count (20 types)
+
+- ActivityItem: `Backend/Support/WorkActivity.swift:36`
+- ActivityRow: `Backend/Support/WorkActivity.swift:207`
+- CacheMisses: `Core/Shared/StoreLookup.swift:59`
+- CreateService.Drop.Count: `Backend/Create/CreateService.swift:23`
+- FreezeEntry: `Debug/FreezeEntry.swift:21`
+- HomeUnread: `Views/Library/LibraryView.swift:199`
+- ImportWindow: `Core/Import/ImportWindow.swift:6`
+- LRUCache: `Core/Shared/LRUCache.swift:23`
+- LibraryArtistRow: `Core/Library/LibraryLists.swift:22`
+- LoudnessBars: `Backend/Playback/SongLoudness.swift:4`
+- RevisionHeader: `Core/History/HistoryModels.swift:67`
+- ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
+- SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
+- Shelf: `Backend/Store/Cache.swift:377`
+- ShowAllButton: `Views/History/HistoryPieces.swift:80`
+- SongComments: `Views/NowPlaying/SongComments.swift:119`
+- StatsPageDots: `Views/Stats/StatsPageDots.swift:6`
+- StereoAudio: `Backend/Clean/CleanAudio.swift:11`
+- SwipePager: `Views/Shared/SwipePager.swift:19`
+- WorkSafeWords: `Core/Clean/WorkSafeWords.swift:90`
+
 ### entries (7 types)
 
 - AlbumShelf: `Core/Album/AlbumShelf.swift:4`
@@ -579,6 +622,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SoundCloudLibrary: `Core/Import/WebSession/SoundCloudLibrary.swift:28`
 - SpotifyLibrary: `Core/Import/WebSession/SpotifyLibrary.swift:15`
 - TidalLibrary: `Core/Import/WebSession/TidalLibrary.swift:15`
+
+### isDone (2 types)
+
+- ImportWindow: `Core/Import/ImportWindow.swift:21`
+- PlayHistoryStore.Landing: `Backend/Library/PlayHistoryStore.swift:27`
 
 ### items (21 types)
 
@@ -615,6 +663,18 @@ Names declared here that other types declare too. Check whether one of them alre
 - SilenceScans: `Backend/AudioFiles/SilenceScans.swift:45`
 - TrackerLinks: `Backend/Tracker/TrackerLinks.swift:26`
 
+### land (2 types)
+
+- ImportWindow: `Core/Import/ImportWindow.swift:34`
+- PlayHistoryList: `Core/Library/PlayHistoryList.swift:49`
+
+### landed (4 types)
+
+- AlbumDetailView: `Views/Album/AlbumDetailView+LightPage.swift:9`
+- ImportWindow: `Core/Import/ImportWindow.swift:10`
+- PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:164`
+- SocialRecapAlbum: `Views/Social/SocialRecapReveal.swift:88`
+
 ### likedName (3 types)
 
 - DeezerGateway: `Core/Import/WebSession/DeezerGateway.swift:15`
@@ -632,7 +692,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CommentNotice: `Core/Comments/CommentNotice.swift:36`
 - CommentNoticeText: `Core/Comments/CommentNotice.swift:48`
-- ImportPace: `Core/Import/ImportPace.swift:84`
+- ImportPace: `Core/Import/ImportPace.swift:88`
 - NetworkLedger: `Core/History/NetworkLedger.swift:51`
 - PlaylistHistoryModel.VersionLine: `Core/History/PlaylistHistoryModel.swift:6`
 - SearchView.LyricHit: `Views/Search/SearchView+Lyrics.swift:8`
@@ -658,14 +718,14 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### newSong (2 types)
 
-- ImportModuleTurn: `Core/Import/ImportModuleTurn.swift:21`
+- ImportModuleTurn: `Core/Import/ImportModuleTurn.swift:25`
 - PendingComment: `Core/Comments/CommentWire.swift:212`
 
 ### next (11 types)
 
 - DeezerProfile.Page: `Core/Import/ImportBatch.swift:33`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:87`
-- ImportModuleTurn: `Core/Import/ImportModuleTurn.swift:13`
+- ImportModuleTurn: `Core/Import/ImportModuleTurn.swift:13`, `Core/Import/ImportModuleTurn.swift:17`
 - MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:34`
 - NewestAnswer: `Core/Work/Newest.swift:15`
 - NewestAnswerByKey: `Core/Work/Newest.swift:42`
@@ -852,6 +912,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportBatch: `Core/Import/ImportBatch.swift:21`
 - OperationText: `Core/History/OperationText.swift:8`
 
+### started (5 types)
+
+- ActivityScan: `Backend/Support/WorkActivity.swift:58`
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:74`
+- CleanRun: `Core/Clean/CleanRun.swift:112`
+- ImportWindow: `Core/Import/ImportWindow.swift:8`
+- SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:156`
+
 ### steps (4 types)
 
 - CleanRun: `Core/Clean/CleanRun.swift:102`
@@ -948,6 +1016,18 @@ Names declared here that other types declare too. Check whether one of them alre
 - CacheMisses: `Core/Shared/StoreLookup.swift:83`
 - SpotifyImportProblem: `Core/Import/SpotifyImportProblem.swift:22`
 - Work.Latch: `Backend/Work/Work.swift:21`
+
+### width (9 types)
+
+- BackdropBlurMask: `Views/NowPlaying/BackdropBlurMask.swift:35`
+- BackroomCodeCard: `Views/Social/SocialProfileCode.swift:37`
+- ExplicitBadge: `Views/Shared/ExplicitBadge.swift:6`
+- GlassRimRing: `Views/Shared/ArtworkView.swift:145`
+- ImportWindow: `Core/Import/ImportWindow.swift:7`
+- LibraryAlbumCell: `Views/Library/LibraryListsView.swift:250`
+- ProgressBarView: `Views/NowPlaying/NowPlayingProgressBars.swift:15`
+- SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:10`
+- TrailingFade: `Views/Shared/TrailingFade.swift:4`
 
 ### window (5 types)
 

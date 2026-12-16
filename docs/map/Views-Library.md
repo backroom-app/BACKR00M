@@ -865,7 +865,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - TileGrid: `Views/Shared/StatsLook.swift:138`
 - TileGridView: `Views/Shared/StatsLook.swift:145`
 
-### count (19 types)
+### count (20 types)
 
 - ActivityItem: `Backend/Support/WorkActivity.swift:36`
 - ActivityRow: `Backend/Support/WorkActivity.swift:207`
@@ -873,6 +873,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CreateService.Drop.Count: `Backend/Create/CreateService.swift:23`
 - FreezeEntry: `Debug/FreezeEntry.swift:21`
 - HomeUnread: `Views/Library/LibraryView.swift:199`
+- ImportWindow: `Core/Import/ImportWindow.swift:6`
 - LRUCache: `Core/Shared/LRUCache.swift:23`
 - LibraryArtistRow: `Core/Library/LibraryLists.swift:22`
 - LoudnessBars: `Backend/Playback/SongLoudness.swift:4`
@@ -1446,12 +1447,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - FittedMarquee: `Views/Library/LibraryListsView.swift:298`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:15`
 
-### width (8 types)
+### width (9 types)
 
 - BackdropBlurMask: `Views/NowPlaying/BackdropBlurMask.swift:35`
 - BackroomCodeCard: `Views/Social/SocialProfileCode.swift:37`
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:6`
 - GlassRimRing: `Views/Shared/ArtworkView.swift:145`
+- ImportWindow: `Core/Import/ImportWindow.swift:7`
 - LibraryAlbumCell: `Views/Library/LibraryListsView.swift:250`
 - ProgressBarView: `Views/NowPlaying/NowPlayingProgressBars.swift:15`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:10`

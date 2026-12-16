@@ -1811,9 +1811,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - UpNextRow: `Views/NowPlaying/UpNextList.swift:227`
 - WeeklyRecapData.Track: `Core/Stats/WeeklyRecapData.swift:14`
 
-### landed (3 types)
+### landed (4 types)
 
 - AlbumDetailView: `Views/Album/AlbumDetailView+LightPage.swift:9`
+- ImportWindow: `Core/Import/ImportWindow.swift:10`
 - PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:164`
 - SocialRecapAlbum: `Views/Social/SocialRecapReveal.swift:88`
 
@@ -2408,12 +2409,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialRecap: `Views/Social/SocialRecapReveal.swift:10`
 - SocialSample: `Views/Social/SocialSample.swift:197`
 
-### width (8 types)
+### width (9 types)
 
 - BackdropBlurMask: `Views/NowPlaying/BackdropBlurMask.swift:35`
 - BackroomCodeCard: `Views/Social/SocialProfileCode.swift:37`
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:6`
 - GlassRimRing: `Views/Shared/ArtworkView.swift:145`
+- ImportWindow: `Core/Import/ImportWindow.swift:7`
 - LibraryAlbumCell: `Views/Library/LibraryListsView.swift:250`
 - ProgressBarView: `Views/NowPlaying/NowPlayingProgressBars.swift:15`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:10`
