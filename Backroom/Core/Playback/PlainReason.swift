@@ -18,6 +18,7 @@ enum PlainReason {
     static func playFailure(_ error: any Error, provider: String?, online: Bool?) -> Notice? {
         if error.isCancellation { return nil }
         if online == false || isOffline(error) { return "You're offline." }
+        if let blocked = error as? SourceBlock.Blocked { return blocked.notice }
         let why = reason(error)
         guard let provider else { return why }
         return "\(name: provider) isn't working right now. \(why)"

@@ -5,17 +5,20 @@ enum SourceBlock {
         let triedOthers: Bool
 
         var notice: Notice {
-            "Something went wrong while loading the song."
+            triedOthers
+                ? "YouTube is blocking playback right now, and your other modules didn't have this song. Try again later."
+                : "YouTube is blocking playback right now. Add another streaming module in Settings › Modules, or try again later."
         }
 
         var errorDescription: String? { notice.text }
     }
 
     static func isBotCheck(_ text: String) -> Bool {
-        false
+        text.replacingOccurrences(of: "’", with: "'").localizedCaseInsensitiveContains("confirm you're not a bot")
     }
 
     static func fallbacks(order: [String], blocked: String) -> [String] {
-        []
+        var seen: Set<String> = [blocked]
+        return order.filter { seen.insert($0).inserted }
     }
 }

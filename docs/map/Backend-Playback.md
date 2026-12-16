@@ -771,7 +771,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PreviewRefused: `Core/Playback/PlayedSource.swift:51`
 - SearchError: `Backend/Search/SearchProvider.swift:176`
 - SilenceTrimmer.TrimError: `Backend/AudioFiles/SilenceTrimmer.swift:240`
-- SourceBlock.Blocked: `Core/Playback/SourceBlock.swift:11`
+- SourceBlock.Blocked: `Core/Playback/SourceBlock.swift:13`
 - StallError: `Core/Playback/StallWatch.swift:41`
 
 ### file (7 types)

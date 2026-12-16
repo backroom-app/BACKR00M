@@ -4,7 +4,7 @@ Folder `Backroom/Core/Playback`: 8 files, 21 types, 58 members (not private). Wr
 
 Uses types from: Core-Shared (2), Core-Models (1).
 
-Its types are used from: Backend-Playback (33), Views-NowPlaying (2), Backend-LastFM (1), Backend-Modules (1), Views-Album (1).
+Its types are used from: Backend-Playback (33), Backend-Search (2), Views-NowPlaying (2), Backend-LastFM (1), Backend-Modules (1), Views-Album (1).
 
 ## Files
 
@@ -37,7 +37,7 @@ Declared: `Core/Playback/PlainReason.swift:3`
 
 Used by 7 files: `Backend/Modules/ModuleEngine.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 1, `Backend/Playback/PlayedSources.swift` 1, `Core/Playback/OfflineCopyHint.swift` 1, `Core/Playback/PlayedSource.swift` 1, `Core/Playback/SourceBlock.swift` 1, `Core/Playback/StallWatch.swift` 1
 
-Uses: Notice, PlainReason, PlayFailureReport
+Uses: Notice, PlainReason, PlayFailureReport, SourceBlock, SourceBlock.Blocked
 
 ### LoadingSong (struct)
 
@@ -97,11 +97,11 @@ Declared: `Core/Playback/PlainReason.swift:11`
 
 Used by 1 files: `Backend/Playback/PlaybackCoordinator.swift` 1
 
-Uses: ListenerFacingError, Notice, PlayFailureReport
+Uses: ListenerFacingError, Notice, PlayFailureReport, SourceBlock, SourceBlock.Blocked
 
 - `static func report(_ error: any Error, provider: String?, online: Bool?, fromModule: Bool = false) -> PlayFailureReport?` (Core/Playback/PlainReason.swift:12)
 - `static func playFailure(_ error: any Error, provider: String?, online: Bool?) -> Notice?` (Core/Playback/PlainReason.swift:18)
-- `static func isOffline(_ error: any Error) -> Bool` (Core/Playback/PlainReason.swift:26)
+- `static func isOffline(_ error: any Error) -> Bool` (Core/Playback/PlainReason.swift:27)
 
 ### PlayFailureReport (struct)
 
@@ -109,7 +109,7 @@ Declared: `Core/Playback/PlainReason.swift:5`
 
 Used by: no other file.
 
-Uses: ListenerFacingError, Notice, PlainReason
+Uses: ListenerFacingError, Notice, PlainReason, SourceBlock, SourceBlock.Blocked
 
 - `let notice: Notice` (Core/Playback/PlainReason.swift:6)
 - `let waitsForNetwork: Bool` (Core/Playback/PlainReason.swift:7)
@@ -209,24 +209,24 @@ Uses: ListenerFacingError, PlayedSource, PreviewAudio
 
 Declared: `Core/Playback/SourceBlock.swift:3`
 
-Used by: no other file.
+Used by 2 files: `Backend/Search/PlaybackResolver.swift` 3, `Core/Playback/PlainReason.swift` 1
 
 Uses: ListenerFacingError, Notice
 
-- `static func isBotCheck(_ text: String) -> Bool` (Core/Playback/SourceBlock.swift:14)
-- `static func fallbacks(order: [String], blocked: String) -> [String]` (Core/Playback/SourceBlock.swift:18)
+- `static func isBotCheck(_ text: String) -> Bool` (Core/Playback/SourceBlock.swift:16)
+- `static func fallbacks(order: [String], blocked: String) -> [String]` (Core/Playback/SourceBlock.swift:20)
 
 ### SourceBlock.Blocked (struct)
 
 Declared: `Core/Playback/SourceBlock.swift:4`
 
-Used by: no other file.
+Used by 2 files: `Backend/Search/PlaybackResolver.swift` 1, `Core/Playback/PlainReason.swift` 1
 
 Uses: ListenerFacingError, Notice
 
 - `let triedOthers: Bool` (Core/Playback/SourceBlock.swift:5)
 - `var notice: Notice` (Core/Playback/SourceBlock.swift:7)
-- `var errorDescription: String?` (Core/Playback/SourceBlock.swift:11)
+- `var errorDescription: String?` (Core/Playback/SourceBlock.swift:13)
 
 ### StallError (struct)
 
@@ -287,7 +287,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PreviewRefused: `Core/Playback/PlayedSource.swift:51`
 - SearchError: `Backend/Search/SearchProvider.swift:176`
 - SilenceTrimmer.TrimError: `Backend/AudioFiles/SilenceTrimmer.swift:240`
-- SourceBlock.Blocked: `Core/Playback/SourceBlock.swift:11`
+- SourceBlock.Blocked: `Core/Playback/SourceBlock.swift:13`
 - StallError: `Core/Playback/StallWatch.swift:41`
 
 ### heard (7 types)
@@ -302,7 +302,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### isOffline (2 types)
 
-- PlainReason: `Core/Playback/PlainReason.swift:26`
+- PlainReason: `Core/Playback/PlainReason.swift:27`
 - Song: `Backend/Models/Models.swift:61`
 
 ### kind (23 types)
