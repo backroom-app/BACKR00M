@@ -14,8 +14,8 @@ struct ModuleSecrets: Sendable {
     }
 
     static let secretTypes: Set = ["secret", "password"]
-    static let opening = "\u{E000}secret-"
-    static let closing = "\u{E001}"
+    static let opening = "brsecret"
+    static let closing = "terces"
     static let refusal = "fetch: a key can go only to the server it was given for"
 
     private(set) var minted: [String: Secret] = [:]

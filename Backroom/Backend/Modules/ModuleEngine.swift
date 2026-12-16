@@ -617,12 +617,12 @@ final class ModuleEngine {
         return box.value
     }
 
-    private func call(_ name: String, moduleID: String, args: [Any]) async throws -> JSValue {
+    private func call(_ name: String, moduleID: String, args: [Any], handing: [ModuleHandoff.Credential] = []) async throws -> JSValue {
         let object = try moduleObject(moduleID)
         guard let method = object.objectForKeyedSubscript(name), !method.isUndefined else {
             throw ModuleError.methodMissing(name)
         }
-        return try await awaitJS(method, args: args + [callContext(moduleID)], runtime: runtimes[moduleID], moduleID: moduleID)
+        return try await awaitJS(method, args: args + [callContext(moduleID, handing: handing)], runtime: runtimes[moduleID], moduleID: moduleID)
     }
 
     func searchTracks(moduleID: String, query: String, limit: Int = 25) async throws -> [ModuleTrack] {
@@ -666,8 +666,8 @@ final class ModuleEngine {
         return nil
     }
 
-    func callAny(moduleID: String, method name: String, args: [Any]) async throws -> Any? {
-        Self.plainValue(try await call(name, moduleID: moduleID, args: args))
+    func callAny(moduleID: String, method name: String, args: [Any], handing: [ModuleHandoff.Credential] = []) async throws -> Any? {
+        Self.plainValue(try await call(name, moduleID: moduleID, args: args, handing: handing))
     }
 
     private static func plainValue(_ value: JSValue) -> Any? {
@@ -741,7 +741,7 @@ final class ModuleEngine {
         }
     }
 
-    private func callContext(_ moduleID: String) -> [String: Any] {
+    private func callContext(_ moduleID: String, handing: [ModuleHandoff.Credential] = []) -> [String: Any] {
         guard let object = moduleObjects[moduleID] else { return ["settings": [String: Any]()] }
         let runtime = runtimes[moduleID]
         let namespace = runtime?.settingNamespace
@@ -758,6 +758,13 @@ final class ModuleEngine {
             settings[setting.key] = ["value": setting.type == "toggle" ? (value == "true") as Any : value as Any]
         }
         context["settings"] = settings
+        if let runtime, !handing.isEmpty {
+            var credentials: [String: String] = [:]
+            for credential in handing where !credential.value.isEmpty {
+                credentials[credential.name] = runtime.secrets.placeholder(for: credential.value, hosts: credential.hosts, signs: credential.signs)
+            }
+            context["credentials"] = credentials
+        }
         return context
     }
 

@@ -54,6 +54,14 @@ struct ModuleSecretsTests {
         #expect(genius.signing(Data("plain".utf8)) == Data("plain".utf8))
     }
 
+    @Test func standInsSurviveEncoding() {
+        let (secrets, mark) = secrets()
+        let encoded = mark.addingPercentEncoding(withAllowedCharacters: .alphanumerics)
+        #expect(encoded == mark, "a stand-in has only letters and digits, so a form or URL encoding keeps it and Backroom still finds it")
+        let form = ModuleSecrets.Request(url: "https://api.genius.com/x", headers: [:], body: Data(("token=" + (encoded ?? "")).utf8))
+        #expect(secrets.fill(form)?.body == Data("token=tok-123456".utf8))
+    }
+
     @Test func echoedKeysAreHidden() {
         let (secrets, mark) = secrets()
         #expect(secrets.hide("{\"token\":\"tok-123456\"}") == "{\"token\":\"" + mark + "\"}", "a server that echoes the key gives the module the stand-in back")

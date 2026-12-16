@@ -236,6 +236,7 @@ private extension ModuleRole {
         case .streaming: .streaming
         case .lyrics: .lyrics
         case .trackers: .trackers
+        case .scrobble: .scrobble
         }
     }
 
@@ -245,6 +246,7 @@ private extension ModuleRole {
         case .streaming: "Streaming"
         case .lyrics: "Lyrics"
         case .trackers: "Trackers"
+        case .scrobble: "Scrobbling"
         }
     }
 }
