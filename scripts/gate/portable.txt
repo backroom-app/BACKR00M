@@ -503,3 +503,4 @@ scripts/tests/ci-concurrency.test.sh
 scripts/tests/create-service-init-no-shared.test.sh
 scripts/tests/sheet-steady.test.sh
 scripts/tests/default-modules-later.test.sh
+scripts/tests/crash-reports.test.sh

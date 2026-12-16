@@ -81,3 +81,5 @@ scrobbling	Backroom/Views/Settings/BackendSettingsView.swift	private var lastFMS
 scrobbling	Backroom/Backend/LastFM/ModuleScrobbles.swift	final class ModuleScrobbles
 connect-agent	Backroom/Views/Settings/ModulesView.swift	ConnectAgentSection()
 community-modules	Backroom/Views/Settings/ModulesView.swift	communityRow(entry)
+crash-reports	Backroom/Views/Settings/BackendSettingsView.swift	Toggle("Share Crash Reports", isOn: $mod.shareCrashReports)
+crash-reports	Backroom/App/BackroomApp.swift	CrashReports.start()

@@ -965,3 +965,11 @@ Backroom/Core/Modules/CommunityModules.swift	if status == 429 || (status == 403 
 Backroom/Core/Modules/CommunityModules.swift	seen.insert(entry.fullName.lowercased()).inserted	seen.insert(entry.fullName).inserted	CommunityModulesTests	review: one repository listed twice in Made by People
 Backroom/Core/Modules/CommunityModules.swift	guard item["private"] as? Bool != true, item["archived"] as? Bool != true,	guard item["private"] as? Bool != true,	CommunityModulesTests	review: archived repositories offered as modules
 Backroom/Core/Modules/CommunityModules.swift	URLQueryItem(name: "q", value: "topic:\(topic)")	URLQueryItem(name: "q", value: topic)	CommunityModulesTests	review: Made by People searched every repository naming the topic, not the topic
+Backroom/Core/Support/CrashScrub.swift	ownImages.contains(image) ? number(	true ? number(	CrashScrubTests	crash reports: system image offsets sent
+Backroom/Core/Support/CrashScrub.swift	stacks.first(where: { $0["threadAttributed"] as? Bool == true }) ?? stacks.first	stacks.first	CrashScrubTests	crash reports: another thread sent instead of the crashed one
+Backroom/Core/Support/CrashScrub.swift	return String(model.prefix { $0 != "," })	return model	CrashScrubTests	crash reports: full device model sent
+Backroom/Core/Support/CrashScrub.swift	return Array(out.suffix(kept))	return out	CrashScrubTests	crash outbox grows without limit
+Backroom/Core/Support/CrashScrub.swift	if status == 429 || status >= 500	if status >= 500	CrashScrubTests	crash outbox drops a report the server only asked to slow down
+Backroom/Core/Shared/Redactor.swift	guard trimmed.count >= 4, !words.allSatisfy(commonWords.contains) else { return false }	guard trimmed.count >= 4 else { return false }	RedactorTests	redactor: a title made of crash words wipes the crash reason
+Backroom/Core/Shared/Redactor.swift	[(names.people, "<name>"), (names.titles, "<title>")]	[(names.titles, "<title>")]	RedactorTests	redactor: the account's own names kept
+Backroom/Core/Shared/Redactor.swift	sorted(by: { $0.count > $1.count })	sorted(by: { $0.count < $1.count })	RedactorTests	redactor: a shorter title leaves the rest of a longer one

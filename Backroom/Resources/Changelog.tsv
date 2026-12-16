@@ -57,3 +57,4 @@ Unreleased	Lyrics	lyrics-chroma	no	A new lyrics look: the sung line glows and ri
 1.0	Settings	network-activity	no	Network Activity shows which servers the app talked to and how much it sent.
 Unreleased	Modules	connect-agent	no	Connect Your Agent at the bottom of Modules sends you the Agents page, so your coding agent can turn any platform or GitHub repo into a module.
 Unreleased	Modules	community-modules	no	Modules made by people on GitHub show under Made by People, ready to add.
+Unreleased	Settings	crash-reports	no	Share Crash Reports sends anonymous, cleaned reports when the app crashes or freezes, and can be turned off.

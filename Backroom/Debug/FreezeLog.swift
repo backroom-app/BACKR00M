@@ -63,6 +63,18 @@ enum FreezeLog {
         }
     }
 
+    static func redactedCopies(_ files: [URL], names: RedactionNames) -> [URL] {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("Redacted Logs", isDirectory: true)
+        try? FileManager.default.removeItem(at: folder)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return files.compactMap { file in
+            guard let text = try? String(contentsOf: file, encoding: .utf8) else { return nil }
+            let copy = folder.appendingPathComponent(file.lastPathComponent)
+            guard (try? Redactor.text(text, names: names).write(to: copy, atomically: true, encoding: .utf8)) != nil else { return nil }
+            return copy
+        }
+    }
+
     static func saved() -> Saved {
         var result = Saved()
         if let text = try? String(contentsOf: file, encoding: .utf8) {
@@ -126,7 +138,14 @@ struct FreezeLogSections: View {
             Text("Debug builds save every freeze over a second: when it happened, the screen, what was going on and where the code was stuck. iOS adds its own hang reports when it has them.")
         }
         ListActionSection {
-            Button("Share Freeze Log") { ShareKit.present(saved.files) }
+            Button("Share Freeze Log") {
+                let files = saved.files
+                let names = RedactionNames.current()
+                Task {
+                    let copies = await Work.background(.userInitiated) { FreezeLog.redactedCopies(files, names: names) }
+                    ShareKit.present(copies)
+                }
+            }
                 .buttonStyle(.universal)
                 .disabled(saved.files.isEmpty)
         }
