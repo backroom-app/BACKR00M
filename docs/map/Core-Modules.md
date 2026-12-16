@@ -310,7 +310,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### keep (9 types)
 
 - Covers: `Backend/Artwork/Covers.swift:184`, `Backend/Artwork/Covers.swift:192`
-- DownloadHandoff: `Core/Downloads/DownloadHandoff.swift:6`
+- DownloadHandoff: `Core/Downloads/DownloadHandoff.swift:8`
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:42`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:167`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`

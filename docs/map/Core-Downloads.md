@@ -1,10 +1,10 @@
 # Core-Downloads
 
-Folder `Backroom/Core/Downloads`: 8 files, 19 types, 50 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Downloads`: 8 files, 19 types, 51 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Models (2), Core-Shared (1).
 
-Its types are used from: Backend-Library (10), Views-Album (10), Backend-Downloads (5), Views-QueueTab (3), Backend-State (2), Backend-Playback (1), Backend-Tracker (1), Core-SongState (1), Core-Tracker (1).
+Its types are used from: Backend-Library (11), Views-Album (10), Backend-Downloads (5), Views-QueueTab (3), Backend-State (2), Backend-Playback (1), Backend-Tracker (1), Core-SongState (1), Core-Tracker (1).
 
 ## Files
 
@@ -81,12 +81,13 @@ Cases: notFound, outOfSpace
 
 Declared: `Core/Downloads/DownloadHandoff.swift:3`
 
-Used by: no other file.
+Used by 1 files: `Backend/Library/DownloadKeepAlive.swift` 5
 
-- `static func keep(songs: Int, userStarted: Bool) -> Keep` (Core/Downloads/DownloadHandoff.swift:6)
-- `static func identifier(bundle: String, run: UUID) -> String` (Core/Downloads/DownloadHandoff.swift:10)
-- `static func title(label: String) -> String` (Core/Downloads/DownloadHandoff.swift:14)
-- `static func subtitle(done: Int, of total: Int) -> String` (Core/Downloads/DownloadHandoff.swift:18)
+- `static let permittedSuffix` (Core/Downloads/DownloadHandoff.swift:6)
+- `static func keep(songs: Int, userStarted: Bool) -> Keep` (Core/Downloads/DownloadHandoff.swift:8)
+- `static func identifier(bundle: String, run: UUID) -> String` (Core/Downloads/DownloadHandoff.swift:12)
+- `static func title(label: String) -> String` (Core/Downloads/DownloadHandoff.swift:16)
+- `static func subtitle(done: Int, of total: Int) -> String` (Core/Downloads/DownloadHandoff.swift:20)
 
 ### DownloadHandoff.Keep (enum)
 
@@ -248,7 +249,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - DownloadBatchSnapshot: `Core/Downloads/DownloadBatchSnapshot.swift:7`
 - DuplicateFinder: `Core/Duplicates/DuplicateFinder.swift:21`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:547`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:549`
 
 ### failure (5 types)
 
@@ -272,13 +273,13 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### isDownloading (2 types)
 
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:690`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:692`
 - TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:17`
 
 ### keep (9 types)
 
 - Covers: `Backend/Artwork/Covers.swift:184`, `Backend/Artwork/Covers.swift:192`
-- DownloadHandoff: `Core/Downloads/DownloadHandoff.swift:6`
+- DownloadHandoff: `Core/Downloads/DownloadHandoff.swift:8`
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:42`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:167`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
@@ -440,7 +441,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:16`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:241`
 - ContentView: `App/ContentView.swift:555`
-- DownloadHandoff: `Core/Downloads/DownloadHandoff.swift:18`
+- DownloadHandoff: `Core/Downloads/DownloadHandoff.swift:20`
 - GridTile: `Views/Shared/StatsLook.swift:157`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:8`
 - MCUIFrame.Track: `Views/MCUIHost/MCUIFrame.swift:8`

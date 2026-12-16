@@ -607,7 +607,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - LibraryHomeShelves: `Core/Library/LibraryPinList.swift:105`
 - LibraryState: `Backend/State/LibraryState.swift:240`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:549`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:551`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:13`
 - SocialProfile: `Views/Social/SocialSample.swift:138`
 - SongShown.State: `Core/SongState/SongState.swift:23`
@@ -638,7 +638,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryStore: `Backend/History/HistoryStore.swift:370`
 - LibraryLedger.Recorded: `Backend/History/LibraryLedger.swift:9`
 - MosaicArtworkView: `Views/Library/PlaylistsView.swift:218`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:546`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:548`
 - PickListPopover: `Views/Shared/ArrowPopover.swift:43`
 - PlaylistState: `Core/History/HistoryModels.swift:9`
 - ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:79`
@@ -655,7 +655,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### keep (9 types)
 
 - Covers: `Backend/Artwork/Covers.swift:184`, `Backend/Artwork/Covers.swift:192`
-- DownloadHandoff: `Core/Downloads/DownloadHandoff.swift:6`
+- DownloadHandoff: `Core/Downloads/DownloadHandoff.swift:8`
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:42`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:167`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`

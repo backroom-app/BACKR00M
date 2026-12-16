@@ -936,10 +936,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryHome: `Views/Library/LibraryHome.swift:88`
 - PinEditMode: `Views/Library/LibraryPins.swift:86`
 
-### end (13 types)
+### end (14 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:76`
 - CleanFade: `Core/Clean/CleanPlan.swift:19`
+- DownloadKeepAlive: `Backend/Library/DownloadKeepAlive.swift:31`
 - DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:254`
 - HeardWord: `Core/Clean/CleanPlan.swift:6`
 - LyricWord: `Core/Models/MusicModels.swift:157`
@@ -1044,7 +1045,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:59`
 - LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
 - MapTop: `Core/History/MapDays.swift:9`
-- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:535`
+- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:537`
 - PlayArt.Cover: `Core/History/PlayArt.swift:19`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:120`
@@ -1069,7 +1070,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryStore: `Backend/History/HistoryStore.swift:370`
 - LibraryLedger.Recorded: `Backend/History/LibraryLedger.swift:9`
 - MosaicArtworkView: `Views/Library/PlaylistsView.swift:218`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:546`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:548`
 - PickListPopover: `Views/Shared/ArrowPopover.swift:43`
 - PlaylistState: `Core/History/HistoryModels.swift:9`
 - ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:79`
@@ -1419,7 +1420,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:16`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:241`
 - ContentView: `App/ContentView.swift:555`
-- DownloadHandoff: `Core/Downloads/DownloadHandoff.swift:18`
+- DownloadHandoff: `Core/Downloads/DownloadHandoff.swift:20`
 - GridTile: `Views/Shared/StatsLook.swift:157`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:8`
 - MCUIFrame.Track: `Views/MCUIHost/MCUIFrame.swift:8`

@@ -2,7 +2,7 @@
 
 The jobs listed in `docs/API.md`: each one's front door (its non-private functions and properties and the files that call them) and its loose ends. Written from the code by `python3 scripts/code-map.py --write`.
 
-Loose ends: Song state 0 · Library 30 · Covers 8 · Cache 0 · Threads 23 · Downloads 21 (total 82)
+Loose ends: Song state 0 · Library 30 · Covers 8 · Cache 0 · Threads 23 · Downloads 22 (total 83)
 
 A loose end is a file outside a job's folders that names a type declared in those folders, other than the types of the front door file and the types its functions take or hand back. Each file and type pair counts once.  A Core type (one declared under `Core/`) counts as door only when it is a value type (struct or enum) that a function of the front door file takes as a parameter or hands back (in its return type, also inside an Optional, Array or tuple); any other Core type of the job's folders named outside them is a loose end. A file listed in two jobs' folders belongs to the longer entry (a file beats the folder it sits in). A line ``- <Job>: `Type`, `Type.member` — <why>`` under `## Not counted` in `docs/API.md` takes those names out of that job's count: a `Type` with its nested types, and a `Type.member` wherever the type is named only as `Type.member`.
 
@@ -358,7 +358,7 @@ Used by 100 files: `App/BackroomApp.swift`, `App/ContentView.swift`, `Backend/Al
 
 Front door `Backroom/Backend/Downloads/Downloads.swift`; folders `Backroom/Backend/Downloads`, `Backroom/Core/Downloads`, `Backroom/Backend/Library/OfflineDownloadManager.swift`: saving songs to the phone and whether they are saved (threads writer).
 
-Loose ends: 21 (7 of them in screen files, 16 files).
+Loose ends: 22 (7 of them in screen files, 17 files).
 
 ### Front door
 
@@ -401,6 +401,7 @@ Used by 28 files: `App/ContentView.swift`, `Backend/Clean/CleanJobs.swift`, `Bac
 ### Loose ends
 
 - `Backend/Library/DownloadHostGate.swift` (1): DownloadLanes
+- `Backend/Library/DownloadKeepAlive.swift` (1): DownloadHandoff
 - `Backend/Library/LibraryScanner.swift` (1): DownloadNames
 - `Backend/Library/MediaLibrary.swift` (2): DownloadNames, DownloadedVideos
 - `Backend/Playback/MusicBackend.swift` (1): AutoLibraryDownloader

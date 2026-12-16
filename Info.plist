@@ -23,6 +23,10 @@
 	<string>Backroom names each listening session after where it started and ended, and with Keep a Listening Map on draws a rough path of where you listened, and how fast you went, while music plays with the app open. Both stay on your iPhone; a place is only sent to Apple for a more exact town name if you allow it.</string>
 	<key>NSAppleMusicUsageDescription</key>
 	<string>Backroom reads your Music app playlists and songs when you import your library from Apple Music. Nothing leaves your phone except song names looked up in Apple's catalog.</string>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>$(PRODUCT_BUNDLE_IDENTIFIER).downloads.*</string>
+	</array>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>

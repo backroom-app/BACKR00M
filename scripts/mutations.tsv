@@ -766,3 +766,5 @@ Backroom/Core/Support/ActivityItem.swift	        case .download: return (running
 Backroom/Core/Downloads/DownloadLanes.swift	        case .wifi: 8	        case .wifi: 4	DownloadLanesTests	rule: big downloads run 8 at once on Wi-Fi (DownloadLanes)
 Backroom/Core/Downloads/DownloadLanes.swift	min(slots(link), 6)	slots(link) + 4	DownloadLanesTests	r6: one server gets more downloads at once than its share
 Backroom/Core/Downloads/DownloadLanes.swift	        case .lowData: 2	        case .lowData: 4	DownloadLanesTests	rule: Low Data Mode downloads fewer at once than cellular (DownloadLanes)
+Backroom/Core/Downloads/DownloadHandoff.swift	userStarted && songs > 1 ? .continuedTask : .backgroundTime	songs > 1 ? .continuedTask : .backgroundTime	DownloadHandoffTests	r6: a download the app started by itself puts a progress card on the screen
+Backroom/Core/Downloads/DownloadHandoff.swift	bundle + permittedSuffix + run.uuidString.lowercased()	bundle + permittedSuffix	DownloadHandoffTests	r6: two runs share a task name, so the second registration stops the app

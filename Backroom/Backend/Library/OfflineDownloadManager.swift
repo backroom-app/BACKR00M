@@ -322,11 +322,13 @@ final class OfflineDownloadManager: ObservableObject {
         let started = Task { await self.transfer(item, to: destination, resolvedStreamURL: resolvedStreamURL, refreshAfter: refreshAfter, writes: writes) }
         running[item.id] = started
         let activity = Activity.begin(.download, "", .text(item.title))
+        let keepAlive = writes == nil ? DownloadKeepAlive(label: item.title, total: 1, userStarted: true) : nil
         defer { if running[item.id] == started { running[item.id] = nil } }
         let saved = await withTaskCancellationHandler {
             await started.value
         } onCancel: { started.cancel() }
         Activity.end(activity, detail: saved == nil ? "Didn't download" : nil)
+        keepAlive?.end(success: saved != nil)
         return saved
     }
 
@@ -744,6 +746,7 @@ final class OfflineDownloadManager: ObservableObject {
         var failedIDs: Set<String> = []
         var failures: [DownloadFailure] = []
         batchStatus.set("Downloading \(label) (0/\(items.count))…", for: batchID)
+        let keepAlive = DownloadKeepAlive(label: label, total: items.count, userStarted: resumeID == nil && !automatic)
         let link = DownloadLanes.link(metered: NetworkPath.isMetered, lowData: NetworkPath.isConstrained)
         let slots = DownloadLanes.slots(link)
         let gate = DownloadHostGate(limit: DownloadLanes.perHost(link))
@@ -783,6 +786,7 @@ final class OfflineDownloadManager: ObservableObject {
                     succeeded += 1
                 }
                 completed += 1
+                keepAlive.songFinished()
                 batchStatus.set("Downloading \(label) (\(completed)/\(items.count))…", for: batchID)
                 if let next = upcoming.next() {
                     start(next)
@@ -802,6 +806,7 @@ final class OfflineDownloadManager: ObservableObject {
         if succeeded > 0 {
             LibraryState.shared.apply(.downloadBatchFinished)
         }
+        keepAlive.end(success: failedIDs.isEmpty && !Task.isCancelled)
     }
 
     nonisolated static func makeRepairedItem(savedURL: URL,
