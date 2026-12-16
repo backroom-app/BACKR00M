@@ -578,40 +578,40 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **ArtMarquee** (`Create/CreateView.swift`)
 
-- constant 96: `Design.Create.artMarqueeSide` (line 523)
-- constant 10: `Design.Space.ml` (line 524)
+- constant 96: `Design.Create.artMarqueeSide` (line 446)
+- constant 10: `Design.Space.ml` (line 447)
 
 **CodeSheet** (`Create/CreateView.swift`)
 
-- spacing 16: `Design.Space.xl` (line 464)
-- spacing 8: `Design.Space.m` (line 479)
-- size 52: `Design.Create.codeBoxHeight` (line 484)
-- corner 12: `Design.Corner.card` (line 485)
-- corner 12: `Design.Corner.card` (line 486)
-- padding 24: `Design.Space.xxxl` (line 507)
+- spacing 16: `Design.Space.xl` (line 387)
+- spacing 8: `Design.Space.m` (line 402)
+- size 52: `Design.Create.codeBoxHeight` (line 407)
+- corner 12: `Design.Corner.card` (line 408)
+- corner 12: `Design.Corner.card` (line 409)
+- padding 24: `Design.Space.xxxl` (line 430)
 
 **CreateBottomButtons** (`Create/CreateView.swift`)
 
-- spacing 8: `Design.Space.m` (line 884)
+- spacing 8: `Design.Space.m` (line 807)
 
 **CreateDropView** (`Create/CreateView.swift`)
 
-- spacing 8: `Design.Space.m` (line 774)
-- padding 6: `Design.Space.s` (line 779)
+- spacing 8: `Design.Space.m` (line 697)
+- padding 6: `Design.Space.s` (line 702)
 
 **CreateDropsView** (`Create/CreateView.swift`)
 
-- spacing 12: `Design.Space.l` (line 599)
-- spacing 12: `Design.Space.l` (line 600)
-- spacing 18: `Design.Create.dropTileBottom` (line 605)
-- padding 21.33: `Design.Create.dropsSide` (line 613)
-- padding 18.33: `Design.Create.dropsTop` (line 614)
-- other 169: `Design.Create.dropTileSize` (line 692)
-- other 169: `Design.Create.dropTileSize` (line 693)
-- font 13: `Design.TextSize.footnote` (line 695)
-- padding 8: `Design.Space.m` (line 698)
-- font 13: `Design.TextSize.footnote` (line 700)
-- padding 2: `Design.Space.xxs` (line 703)
+- spacing 12: `Design.Space.l` (line 522)
+- spacing 12: `Design.Space.l` (line 523)
+- spacing 18: `Design.Create.dropTileBottom` (line 528)
+- padding 21.33: `Design.Create.dropsSide` (line 536)
+- padding 18.33: `Design.Create.dropsTop` (line 537)
+- other 169: `Design.Create.dropTileSize` (line 615)
+- other 169: `Design.Create.dropTileSize` (line 616)
+- font 13: `Design.TextSize.footnote` (line 618)
+- padding 8: `Design.Space.m` (line 621)
+- font 13: `Design.TextSize.footnote` (line 623)
+- padding 2: `Design.Space.xxs` (line 626)
 
 **CreateSignInView** (`Create/CreateView.swift`)
 
@@ -627,31 +627,31 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - size 16: `Design.Space.xl` (line 177)
 - size 50: `Design.Create.pillHeight` (line 177)
 - size 50: `Design.Create.pillHeight` (line 177)
-- spacing 4: `Design.Space.xs` (line 245)
-- padding 20: `Design.Create.pillLeading` (line 262)
-- padding 7: `Design.Create.pillTrailing` (line 263)
-- size 50: `Design.Create.pillHeight` (line 264)
+- spacing 4: `Design.Space.xs` (line 246)
+- padding 20: `Design.Create.pillLeading` (line 263)
+- padding 7: `Design.Create.pillTrailing` (line 264)
+- size 50: `Design.Create.pillHeight` (line 265)
 
 **EditDropSheet** (`Create/CreateView.swift`)
 
-- spacing 8: `Design.Space.m` (line 858)
-
-**NewPasswordSheet** (`Create/CreateView.swift`)
-
-- spacing 16: `Design.Space.xl` (line 383)
-- size 16: `Design.Space.xl` (line 407)
-- size 16: `Design.Space.xl` (line 407)
-- size 50: `Design.Create.pillHeight` (line 407)
-- size 50: `Design.Create.pillHeight` (line 407)
-- padding 20: `Design.Create.pillLeading` (line 413)
-- padding 7: `Design.Create.pillTrailing` (line 414)
-- size 50: `Design.Create.pillHeight` (line 415)
-- spacing 4: `Design.Space.xs` (line 417)
-- padding 24: `Design.Space.xxxl` (line 432)
+- spacing 8: `Design.Space.m` (line 781)
 
 **PlaceholderArt** (`Create/CreateView.swift`)
 
-- corner 12: `Design.Corner.card` (line 576)
+- corner 12: `Design.Corner.card` (line 499)
+
+**NewPasswordSheet** (`Create/NewPasswordSheet.swift`)
+
+- spacing 16: `Design.Space.xl` (line 13)
+- size 16: `Design.Space.xl` (line 38)
+- size 16: `Design.Space.xl` (line 38)
+- size 50: `Design.Create.pillHeight` (line 38)
+- size 50: `Design.Create.pillHeight` (line 38)
+- padding 20: `Design.Create.pillLeading` (line 44)
+- padding 7: `Design.Create.pillTrailing` (line 45)
+- size 50: `Design.Create.pillHeight` (line 46)
+- spacing 4: `Design.Space.xs` (line 48)
+- padding 24: `Design.Space.xxxl` (line 63)
 
 ### History
 

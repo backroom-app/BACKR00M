@@ -55,7 +55,7 @@ Every type and every non-private function and property in `Backroom/`, by folder
 | [Core-AudioFiles](Core-AudioFiles.md) | `Backroom/Core/AudioFiles` | 2 | 5 | 16 | FLACMetadata, FLACTags, FramedAudioCut |
 | [Core-Clean](Core-Clean.md) | `Backroom/Core/Clean` | 5 | 20 | 116 | CleanFade, CleanStep, CleanPlanner, CleanRun, HeardWord, WorkSafeWords |
 | [Core-Comments](Core-Comments.md) | `Backroom/Core/Comments` | 4 | 33 | 132 | ResolvedSong, CommentAge, CommentMatchOption, CommentNotice, CommentRow, CommentSort |
-| [Core-Create](Core-Create.md) | `Backroom/Core/Create` | 6 | 15 | 55 | BackroomLink, AccountMode, AuthProblem, AccountEmail, AccountField, AccountFlow |
+| [Core-Create](Core-Create.md) | `Backroom/Core/Create` | 6 | 15 | 55 | BackroomLink, AccountMode, AuthProblem, PasswordRule, AccountEmail, AccountField |
 | [Core-Downloads](Core-Downloads.md) | `Backroom/Core/Downloads` | 6 | 15 | 40 | DownloadNames, AlbumDownloadSummary, DownloadJobSnapshot, AlbumDownloadPhase, TrackDownloadStatus, DownloadPlan |
 | [Core-Duplicates](Core-Duplicates.md) | `Backroom/Core/Duplicates` | 1 | 4 | 28 | DuplicateFinder |
 | [Core-History](Core-History.md) | `Backroom/Core/History` | 23 | 81 | 383 | PlaylistState, LibraryOperation, OperationText, PlayArt, HistoryText, SessionHeader |
@@ -78,7 +78,7 @@ Every type and every non-private function and property in `Backroom/`, by folder
 | [Debug](Debug.md) | `Backroom/Debug` | 17 | 31 | 130 | TouchLog, LaunchHooks, FrameHitchMeter, LastTouch, ScreenFacts, ScreenLaunch |
 | [Views-Album](Views-Album.md) | `Backroom/Views/Album` | 39 | 96 | 534 | ListActionSection, AlbumPresentation, DownloadMenuSymbol, AlbumDrawClock, AlbumMenuAction, AlbumZoomGrid |
 | [Views-Artist](Views-Artist.md) | `Backroom/Views/Artist` | 13 | 14 | 97 | ArtistPhotoView, ArtistPageView, OnlineArtistView, ArtistSectionHeader, ArtistSectionStore, ArtistSectionsSheet |
-| [Views-Create](Views-Create.md) | `Backroom/Views/Create` | 2 | 5 | 8 | CreateView, ReportSheet, AppleSignInFlag, CreateAction, NewPasswordSheet |
+| [Views-Create](Views-Create.md) | `Backroom/Views/Create` | 3 | 5 | 8 | CreateView, NewPasswordSheet, ReportSheet, AppleSignInFlag, CreateAction |
 | [Views-History](Views-History.md) | `Backroom/Views/History` | 9 | 31 | 111 | HistorySongLine, HistorySongSection, HistoryOutcomeAlert, HistorySongRow, LibraryChangesView, NetworkActivityView |
 | [Views-Library](Views-Library.md) | `Backroom/Views/Library` | 12 | 59 | 201 | AddToPlaylist, ArtistMenu, MosaicArtworkView, FavoritesView, LibraryPins, ArtistPage |
 | [Views-Lyrics](Views-Lyrics.md) | `Backroom/Views/Lyrics` | 3 | 6 | 22 | LyricsPane, AttachLyricsSheet, GeniusButton, LyricOffsetPopoverView, MeaningContent, MeaningSheet |
@@ -88,13 +88,13 @@ Every type and every non-private function and property in `Backroom/`, by folder
 | [Views-QueueTab](Views-QueueTab.md) | `Backroom/Views/QueueTab` | 3 | 9 | 15 | DuplicatesView, QueueFileRows, QueueTabView, DuplicateCard, DuplicateCopyRow, DuplicateOfferSheet |
 | [Views-Search](Views-Search.md) | `Backroom/Views/Search` | 17 | 12 | 135 | KeyboardPeek, SearchGlassInput, SearchGlassModel, SearchGlassPhase, SearchSession, SearchGenres |
 | [Views-Settings](Views-Settings.md) | `Backroom/Views/Settings` | 13 | 26 | 81 | SettingsSongRow, BackendSettingsView, ImportLibrarySheet, ModuleReviewSheet, ModulesView, RowChevron |
-| [Views-Shared](Views-Shared.md) | `Backroom/Views/Shared` | 34 | 122 | 486 | Palette, ArtworkView, ShareKit, TopBarButton, Toast, TouchlessRepresentable |
+| [Views-Shared](Views-Shared.md) | `Backroom/Views/Shared` | 34 | 122 | 486 | Palette, ArtworkView, ShareKit, Toast, TopBarButton, TouchlessRepresentable |
 | [Views-Social](Views-Social.md) | `Backroom/Views/Social` | 17 | 112 | 390 | SocialPerson, SocialAvatar, SocialSample, SocialSong, SocialCover, SocialPlay |
 | [Views-Stats](Views-Stats.md) | `Backroom/Views/Stats` | 4 | 8 | 37 | StatsPageDots, HorizontalPageSwipe, RadioView, StatsGraphKind, StatsGraphView, StatsChromeState |
 | [Views-Trackers](Views-Trackers.md) | `Backroom/Views/Trackers` | 5 | 14 | 50 | ArtistCatalogView, CatalogRegroup, TrackerSongs, CatalogRegroupModel, HomeExploreView, TrackerArtistPhotos |
 | [Vitrine](Vitrine.md) | `Backroom/Vitrine` | 3 | 6 | 47 | VitrineFullscreenPlayer, VitrineLyricLine, VitrineMotionLoader, VitrineNowPlayingHost, VitrineWordTiming, VitrineNowPlayingAdapter |
 
-635 files, 1636 types, 9136 members, 934 names declared in several places.
+636 files, 1636 types, 9136 members, 934 names declared in several places.
 
 ## Same name in several places, most first
 

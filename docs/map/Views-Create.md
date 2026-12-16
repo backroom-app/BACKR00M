@@ -1,14 +1,15 @@
 # Views-Create
 
-Folder `Backroom/Views/Create`: 2 files, 5 types, 8 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Views/Create`: 3 files, 5 types, 8 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (12), Core-Shared (9), Core-Create (8), Views-Album (5), Backend-Create (4), Backend-Playback (2), Backend-Search (2), Backend-Settings (1), Core-Models (1), Views-Onboarding (1).
+Uses types from: Views-Shared (14), Core-Shared (12), Core-Create (9), Backend-Create (5), Views-Album (5), Backend-Playback (2), Backend-Search (2), Backend-Settings (1), Core-Models (1), Views-Onboarding (1).
 
 Its types are used from: App (1), Views-Settings (1).
 
 ## Files
 
-- `Views/Create/CreateView.swift`: AppleSignInFlag, CreateAction, CreateView, DropUpload (extension), NewPasswordSheet
+- `Views/Create/CreateView.swift`: AppleSignInFlag, CreateAction, CreateView, DropUpload (extension)
+- `Views/Create/NewPasswordSheet.swift`: NewPasswordSheet
 - `Views/Create/ReportSheet.swift`: ReportSheet
 
 ## Types
@@ -49,13 +50,13 @@ Uses: AccountEmail, AccountField, AccountFlow, AccountMode, AlbumDetailView, Alb
 
 ### NewPasswordSheet (struct)
 
-Declared: `Views/Create/CreateView.swift:374`
+Declared: `Views/Create/NewPasswordSheet.swift:4`
 
-Used by: no other file.
+Used by 1 files: `Views/Create/CreateView.swift` 1
 
-Uses: AccountEmail, AccountField, AccountFlow, AccountMode, AlbumDetailView, AlbumEditCart, AlbumMenuAction, AlbumPresentation, AlbumZoomGrid, AppleSignInFlag, ArtworkView, AuthProblem, CreateAction, CreateService, CreateService.Drop, CreateView, Design, Design.Corner, Design.Create, Design.List, Design.Space, Design.TextSize, DropUpload, EmailCode, FilePicker, IconBox, LegalAgreementText, MediaItem, ModSettings, MusicBackend, Notice, OwnAvatar, Palette, PasswordRule, PausingClock, ReportSheet, SearchService.Section, ShareKit, ShareText, SheetBottomStack, SolidGlassButtonStyle, StartPlayback, Toast, Toast.Action, TopBarMenu, TrailingSwipeMarker.View
+Uses: CreateService, Design, Design.Create, Design.Space, PasswordRule, Toast, TrailingSwipeMarker.View
 
-- `var body: some View` (Views/Create/CreateView.swift:381)
+- `var body: some View` (Views/Create/NewPasswordSheet.swift:11)
 
 ### ReportSheet (struct)
 
@@ -72,9 +73,9 @@ Uses: CreateService, Notice, SearchService.Section, TrailingSwipeMarker.View
 
 ### DropUpload (from Core-Create)
 
-Extended in: `Views/Create/CreateView.swift:724`
+Extended in: `Views/Create/CreateView.swift:647`
 
-- `static let types: [UTType]` (Views/Create/CreateView.swift:725)
+- `static let types: [UTType]` (Views/Create/CreateView.swift:648)
 
 ## Same name in several places
 

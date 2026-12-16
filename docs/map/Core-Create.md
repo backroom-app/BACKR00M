@@ -4,7 +4,7 @@ Folder `Backroom/Core/Create`: 6 files, 15 types, 55 members (not private). Writ
 
 Uses types from: Core-Shared (3), Core-Import (2), Core-Models (1), Core-Search (1).
 
-Its types are used from: Views-Create (8), Backend-Create (4), Debug (1), Views-Shared (1), Views-Social (1).
+Its types are used from: Views-Create (9), Backend-Create (4), Debug (1), Views-Shared (1), Views-Social (1).
 
 ## Files
 
@@ -98,14 +98,14 @@ Used by 3 files: `Debug/CornersView.swift` 2, `Views/Shared/ShareKit.swift` 1, `
 
 ### DropUpload (enum)
 
-Declared: `Core/Create/DropUpload.swift:4`; extended: `Views/Create/CreateView.swift:724`
+Declared: `Core/Create/DropUpload.swift:4`; extended: `Views/Create/CreateView.swift:647`
 
 Used by: no other file.
 
 Uses: AccountEmail, AccountField, AccountFlow, AccountMode, AlbumDetailView, AlbumEditCart, AlbumMenuAction, AlbumPresentation, AlbumZoomGrid, AppleSignInFlag, ArtworkView, AuthProblem, CreateAction, CreateService, CreateService.Drop, CreateView, Design, Design.Corner, Design.Create, Design.List, Design.Space, Design.TextSize, EmailCode, FilePicker, IconBox, LegalAgreementText, MediaItem, ModSettings, MusicBackend, NewPasswordSheet, Notice, OwnAvatar, Palette, PasswordRule, PausingClock, ReportSheet, SearchService.Section, ShareKit, ShareText, SheetBottomStack, SolidGlassButtonStyle, StartPlayback, Toast, Toast.Action, TopBarMenu, TrailingSwipeMarker.View
 
 - `static func send(_ picked: [URL], with upload: (URL) async throws -> Void) async -> Notice?` (Core/Create/DropUpload.swift:5)
-- `static let types: [UTType]` (Views/Create/CreateView.swift:725)
+- `static let types: [UTType]` (Views/Create/CreateView.swift:648)
 
 ### EmailCode (enum)
 
@@ -124,7 +124,7 @@ Used by 1 files: `Views/Create/CreateView.swift` 5
 
 Declared: `Core/Create/AccountForm.swift:76`
 
-Used by 1 files: `Views/Create/CreateView.swift` 5
+Used by 2 files: `Views/Create/CreateView.swift` 2, `Views/Create/NewPasswordSheet.swift` 3
 
 Uses: AccountEmail, AccountField, AccountFlow, AccountMode, AuthProblem, Notice, SignUpReply
 
