@@ -25,7 +25,6 @@ extension MusicNPMusicNowPlayingControlsViewController: MusicNPVolumeSliderDispl
     func setUpRouteControls() {
         let label = UILabel()
         routeLabel = label
-        label.adjustsFontForContentSizeCategory = true
         let font = musicNPPreferredFont(forTextStyle: .caption1, weight: .semibold)
         label.font = font
         mainContainerView.addSubview(label)
@@ -49,7 +48,6 @@ extension MusicNPMusicNowPlayingControlsViewController: MusicNPVolumeSliderDispl
         }, for: .touchUpOutside)
         routeButton.addAction(UIAction { [weak self] _ in
             guard let self else { return }
-            self.isPresentingRoutePicker = true
             self.controlsSetupSource?.routeButtonTapped(controls: self)
         }, for: .touchUpInside)
     }
@@ -59,7 +57,6 @@ extension MusicNPMusicNowPlayingControlsViewController: MusicNPVolumeSliderDispl
         let button = MusicNPMPButton(type: .custom)
         lyricsButton = button
         button.hitRectInsets = controlsSetupSource?.easyTouchDefaultHitRectInsets ?? .zero
-        button.adjustsImageWhenHighlighted = false
         for entry in lyricsButtonStateImages {
             button.setImage(entry.image, for: entry.state)
         }

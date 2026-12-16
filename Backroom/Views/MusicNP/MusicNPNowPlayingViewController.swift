@@ -224,7 +224,7 @@ final class MusicNPNowPlayingViewController: UIViewController {
         }
 
         backgroundObserver = MusicNPNotificationObserver(name: UIScene.didEnterBackgroundNotification, object: nil, dispatchOnMainThread: true, usesLocalNotificationCenter: true) { [weak self] notification in
-            self?.fn_1006aa3f8(notification)
+            self?.unread_1006aa3f8(notification)
         }
         didActivateObserver = MusicNPNotificationObserver(name: UIScene.didActivateNotification, object: nil, dispatchOnMainThread: true, usesLocalNotificationCenter: true) { [weak self] _ in
             self?.unread_1006c8074()
@@ -445,5 +445,5 @@ final class MusicNPNowPlayingViewController: UIViewController {
     func unread_1006b21cc() {}
     func unread_1006c8008(_ animator: UIViewPropertyAnimator) {}
     func unread_1006c8010(_ animator: UIViewPropertyAnimator) {}
-    func fn_1006aa3f8(_ notification: Notification) {}
+    func unread_1006aa3f8(_ notification: Notification) {}
 }
