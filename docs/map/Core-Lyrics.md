@@ -113,9 +113,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:56`
 - BottomStack: `Core/Shared/BottomStack.swift:51`
 - CommentVersionShelf: `Core/Comments/CommentVersions.swift:88`
-- LoadingSong: `Core/Playback/PlaybackRules.swift:111`
+- LoadingSong: `Core/Playback/PlaybackRules.swift:122`
 - LyricReload: `Core/Lyrics/LyricReload.swift:31`
-- SongLoading: `Backend/Playback/StartPlayback.swift:83`
+- SongLoading: `Backend/Playback/StartPlayback.swift:84`
 
 ### symbol (4 types)
 

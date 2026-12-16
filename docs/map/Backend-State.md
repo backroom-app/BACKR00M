@@ -778,7 +778,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Locked: `Backend/Work/Locked.swift:18`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:114`, `Views/NowPlaying/PanacheDirect.swift:124`
 - SocialInboxState: `Views/Social/SocialView.swift:14`
-- SongLoading: `Backend/Playback/StartPlayback.swift:71`
+- SongLoading: `Backend/Playback/StartPlayback.swift:72`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:58`
 
 ### settled (2 types)
@@ -808,11 +808,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialRecap: `Views/Social/SocialSample.swift:94`
 - SocialRecapTrack: `Views/Social/SocialSample.swift:77`
 - SocialRepliedCard: `Views/Social/SocialChatPage.swift:210`
-- SongLoading: `Backend/Playback/StartPlayback.swift:68`
+- SongLoading: `Backend/Playback/StartPlayback.swift:69`
 - SongRow: `Views/Album/AlbumSongRow.swift:9`
 - SongVideoSwitchButton: `Views/Album/SongVideoSwitch.swift:33`
 - SpeedingMark: `Core/History/Speeding.swift:9`
-- StartPlayback: `Backend/Playback/StartPlayback.swift:14`, `Backend/Playback/StartPlayback.swift:19`
+- StartPlayback: `Backend/Playback/StartPlayback.swift:14`, `Backend/Playback/StartPlayback.swift:20`
 
 ### value (17 types)
 
@@ -877,5 +877,5 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:27`, `Backend/State/LibraryState.swift:16`, `Backend/State/LibraryState.swift:22`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:30`, `Backend/State/LibraryShelf.swift:38`
 - LibraryState: `Backend/State/LibraryState.swift:471`
-- PopupBarMinimizationWatch: `Views/NowPlaying/PopupBar.swift:99`
+- PopupBarMinimizationWatch: `Views/NowPlaying/PopupBar.swift:115`
 - PopupCloseProbe: `Views/NowPlaying/LNPopupSkipInstaller.swift:235`

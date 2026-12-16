@@ -1,10 +1,10 @@
 # Views-NowPlaying
 
-Folder `Backroom/Views/NowPlaying`: 61 files, 109 types, 976 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Views/NowPlaying`: 61 files, 110 types, 978 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (63), Views-Shared (57), Backend-Playback (26), Core-Comments (13), Core-Models (10), Backend-State (9), Debug (8), Views-Onboarding (8), Backend-Work (7), Backend-Artwork (6), Core-NowPlaying (6), Views-Album (5), Backend-Clean (4), Backend-Search (4), Core-Clean (4), Views-Library (4), Backend-Library (3), Views-MCUIHost (3), Backend-Lyrics (2), Backend-Settings (2), Core-Library (2), Core-Playback (2), Core-SongState (2), Views-Artist (2), App (1), Backend-AudioFiles (1), Backend-Comments (1), Backend-History (1), Backend-Support (1), Views-Lyrics (1), Vitrine (1).
+Uses types from: Core-Shared (63), Views-Shared (57), Backend-Playback (26), Core-Comments (13), Core-Models (11), Backend-State (9), Debug (8), Views-Onboarding (8), Backend-Work (7), Backend-Artwork (6), Core-NowPlaying (6), Views-Album (5), Backend-Clean (4), Backend-Search (4), Core-Clean (4), Views-Library (4), Backend-Library (3), Core-Playback (3), Views-MCUIHost (3), Backend-Lyrics (2), Backend-Settings (2), Core-Library (2), Core-SongState (2), Views-Artist (2), App (1), Backend-AudioFiles (1), Backend-Comments (1), Backend-History (1), Backend-Support (1), Views-Lyrics (1), Vitrine (1).
 
-Its types are used from: App (14), Views-MCUIHost (7), Views-Library (6), Debug (4), Views-Lyrics (2), Backend-Playback (1), Views-Album (1), Views-QueueTab (1), Views-Search (1), Views-Shared (1), Views-Social (1), Views-Stats (1).
+Its types are used from: App (15), Views-MCUIHost (7), Views-Library (6), Debug (4), Backend-Playback (2), Views-Lyrics (2), Views-Album (1), Views-QueueTab (1), Views-Search (1), Views-Shared (1), Views-Social (1), Views-Stats (1).
 
 ## Files
 
@@ -48,7 +48,7 @@ Its types are used from: App (14), Views-MCUIHost (7), Views-Library (6), Debug 
 - `Views/NowPlaying/NowPlayingView.swift`: NowPlayingView
 - `Views/NowPlaying/PanacheDirect.swift`: PanacheDirect, PanacheField, PanacheUniformBuffer
 - `Views/NowPlaying/PlaybackMenuContent.swift`: AccessoryCircle, DotMenuButton, DotMenuButton.Coordinator, MenuSlidersView, MiniBarMenu, PlayerDotMenuButton, SliderMenuBuilder, SpeedPitchMenuContent, TapMenuButton, TapMenuButton.Coordinator, TrackInfoPresenter
-- `Views/NowPlaying/PopupBar.swift`: MiniBarLoading, PopupBarMinimizationWatch, PopupBarProgressSink, PopupBarTransport
+- `Views/NowPlaying/PopupBar.swift`: MiniBarLoading, MiniBarSlide, PopupBarMinimizationWatch, PopupBarProgressSink, PopupBarTransport
 - `Views/NowPlaying/PopupTransition+ContentView.swift`: PopupTransitionProgress (extension)
 - `Views/NowPlaying/PopupTransition+EarlyAnnounce.swift`: PopupTransitionProgress (extension)
 - `Views/NowPlaying/PopupTransition+FlightLog.swift`: PopupTransitionProgress (extension)
@@ -762,7 +762,7 @@ Declared: `Views/NowPlaying/PopupBar.swift:65`
 
 Used by 1 files: `App/ContentView.swift` 1
 
-Uses: Design, Design.Control, Design.Space, PlaybackClock, PlaybackCoordinator, PopupBarMinimizationWatch, PopupBarProgressSink, PopupBarTransport, TouchLog, TrailingSwipeMarker.View
+Uses: Design, Design.Control, Design.Space, MediaItem, MiniBarSlide, PlaybackClock, PlaybackCoordinator, PlaybackRules, PopupBarMinimizationWatch, PopupBarProgressSink, PopupBarTransport, TouchLog, TrailingSwipeMarker.View
 
 - `static func install(on bar: LNPopupBar)` (Views/NowPlaying/PopupBar.swift:68)
 
@@ -778,6 +778,17 @@ Uses: AccessoryCircle, AddToPlaylist, Design, Design.Control, Design.TextSize, D
 - `init(player: PlaybackCoordinator)` (Views/NowPlaying/PlaybackMenuContent.swift:266)
 - `static func install(on bar: UIView)` (Views/NowPlaying/PlaybackMenuContent.swift:270)
 - `func contextMenuInteraction(_ interaction: UIContextMenuInteraction, configurationForMenuAtLocation location: CGPoint) -> UIContextMenuConfiguration?` (Views/NowPlaying/PlaybackMenuContent.swift:275)
+
+### MiniBarSlide (enum)
+
+Declared: `Views/NowPlaying/PopupBar.swift:83`
+
+Used by 2 files: `App/ContentView.swift` 1, `Backend/Playback/StartPlayback.swift` 1
+
+Uses: Design, Design.Control, Design.Space, MediaItem, MiniBarLoading, PlaybackClock, PlaybackCoordinator, PlaybackRules, PopupBarMinimizationWatch, PopupBarProgressSink, PopupBarTransport, TouchLog, TrailingSwipeMarker.View
+
+- `static func install(on bar: LNPopupBar)` (Views/NowPlaying/PopupBar.swift:86)
+- `static func arm(for item: MediaItem, in list: [MediaItem], player: PlaybackCoordinator)` (Views/NowPlaying/PopupBar.swift:90)
 
 ### MiniPlayerSlot (struct)
 
@@ -1312,27 +1323,27 @@ Uses: Design, DimPressStyle, PlayCirclePressStyle, TrailingSwipeMarker.View
 
 ### PopupBarMinimizationWatch (class)
 
-Declared: `Views/NowPlaying/PopupBar.swift:91`
+Declared: `Views/NowPlaying/PopupBar.swift:107`
 
 Used by 1 files: `App/ContentView.swift` 1
 
-Uses: Design, Design.Control, Design.Space, MiniBarLoading, PlaybackClock, PlaybackCoordinator, PopupBarProgressSink, PopupBarTransport, TouchLog, TrailingSwipeMarker.View
+Uses: Design, Design.Control, Design.Space, MediaItem, MiniBarLoading, MiniBarSlide, PlaybackClock, PlaybackCoordinator, PlaybackRules, PopupBarProgressSink, PopupBarTransport, TouchLog, TrailingSwipeMarker.View
 
-- `var minimized` (Views/NowPlaying/PopupBar.swift:92)
-- `var currentBar: LNPopupBar?` (Views/NowPlaying/PopupBar.swift:96)
-- `func watch(_ bar: LNPopupBar)` (Views/NowPlaying/PopupBar.swift:99)
+- `var minimized` (Views/NowPlaying/PopupBar.swift:108)
+- `var currentBar: LNPopupBar?` (Views/NowPlaying/PopupBar.swift:112)
+- `func watch(_ bar: LNPopupBar)` (Views/NowPlaying/PopupBar.swift:115)
 
 ### PopupBarProgressSink (struct)
 
-Declared: `Views/NowPlaying/PopupBar.swift:127`
+Declared: `Views/NowPlaying/PopupBar.swift:143`
 
 Used by 1 files: `App/ContentView.swift` 1
 
-Uses: Design, Design.Control, Design.Space, MiniBarLoading, PlaybackClock, PlaybackCoordinator, PopupBarMinimizationWatch, PopupBarTransport, TouchLog, TrailingSwipeMarker.View
+Uses: Design, Design.Control, Design.Space, MediaItem, MiniBarLoading, MiniBarSlide, PlaybackClock, PlaybackCoordinator, PlaybackRules, PopupBarMinimizationWatch, PopupBarTransport, TouchLog, TrailingSwipeMarker.View
 
-- `var clock: PlaybackClock` (Views/NowPlaying/PopupBar.swift:128)
-- `let duration: TimeInterval` (Views/NowPlaying/PopupBar.swift:129)
-- `var body: some View` (Views/NowPlaying/PopupBar.swift:131)
+- `var clock: PlaybackClock` (Views/NowPlaying/PopupBar.swift:144)
+- `let duration: TimeInterval` (Views/NowPlaying/PopupBar.swift:145)
+- `var body: some View` (Views/NowPlaying/PopupBar.swift:147)
 
 ### PopupBarTransport (struct)
 
@@ -1340,7 +1351,7 @@ Declared: `Views/NowPlaying/PopupBar.swift:15`
 
 Used by 1 files: `App/ContentView.swift` 1
 
-Uses: Design, Design.Control, Design.Space, MiniBarLoading, PlaybackClock, PlaybackCoordinator, PopupBarMinimizationWatch, PopupBarProgressSink, TouchLog, TrailingSwipeMarker.View
+Uses: Design, Design.Control, Design.Space, MediaItem, MiniBarLoading, MiniBarSlide, PlaybackClock, PlaybackCoordinator, PlaybackRules, PopupBarMinimizationWatch, PopupBarProgressSink, TouchLog, TrailingSwipeMarker.View
 
 - `let minimized: PopupBarMinimizationWatch` (Views/NowPlaying/PopupBar.swift:16)
 - `var player: PlaybackCoordinator` (Views/NowPlaying/PopupBar.swift:17)
@@ -2186,6 +2197,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchGlassInput: `Views/Search/SearchGlassModel.swift:23`
 - SharedGlassController: `Views/NowPlaying/SharedGlassController.swift:63`
 
+### barSlide (2 types)
+
+- NowPlayingView: `Views/NowPlaying/NowPlayingView+SongSwap.swift:29`
+- PlaybackRules: `Core/Playback/PlaybackRules.swift:110`
+
 ### bars (3 types)
 
 - CommentWave: `Core/Comments/CommentVersions.swift:103`
@@ -2267,7 +2283,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:51`
 - PlaybackBarRow: `Views/NowPlaying/NowPlayingProgressBars.swift:180`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:29`
-- PopupBarProgressSink: `Views/NowPlaying/PopupBar.swift:128`
+- PopupBarProgressSink: `Views/NowPlaying/PopupBar.swift:144`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:68`
 - SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:477`
 - SongCommentsPane: `Views/NowPlaying/SongCommentsViews.swift:241`
@@ -2446,7 +2462,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:57`
 - PlaybackBarRow: `Views/NowPlaying/NowPlayingProgressBars.swift:181`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:31`
-- PopupBarProgressSink: `Views/NowPlaying/PopupBar.swift:129`
+- PopupBarProgressSink: `Views/NowPlaying/PopupBar.swift:145`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:275`
 - ScrobbleItem: `Core/Models/MusicModels.swift:186`
 - SilenceScans.Saved: `Backend/AudioFiles/SilenceScans.swift:8`
@@ -2586,7 +2602,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SpotifyLibrary: `Core/Import/WebSession/SpotifyLibrary.swift:15`
 - TidalLibrary: `Core/Import/WebSession/TidalLibrary.swift:15`
 
-### install (7 types)
+### install (8 types)
 
 - DefaultModules: `Core/Modules/DefaultModules.swift:37`
 - DefaultModules.Plan: `Core/Modules/DefaultModules.swift:10`
@@ -2594,6 +2610,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIMiniSwipe: `Views/MCUIHost/MCUIMount.swift:126`
 - MiniBarLoading: `Views/NowPlaying/PopupBar.swift:68`
 - MiniBarMenu: `Views/NowPlaying/PlaybackMenuContent.swift:270`
+- MiniBarSlide: `Views/NowPlaying/PopupBar.swift:86`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:212`
 
 ### isActive (5 types)
@@ -2809,7 +2826,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### minimized (2 types)
 
-- PopupBarMinimizationWatch: `Views/NowPlaying/PopupBar.swift:92`
+- PopupBarMinimizationWatch: `Views/NowPlaying/PopupBar.swift:108`
 - PopupBarTransport: `Views/NowPlaying/PopupBar.swift:16`
 
 ### modSettings (2 types)
@@ -3235,7 +3252,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Locked: `Backend/Work/Locked.swift:18`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:114`, `Views/NowPlaying/PanacheDirect.swift:124`
 - SocialInboxState: `Views/Social/SocialView.swift:14`
-- SongLoading: `Backend/Playback/StartPlayback.swift:71`
+- SongLoading: `Backend/Playback/StartPlayback.swift:72`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:58`
 
 ### shape (3 types)
@@ -3333,11 +3350,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialRecap: `Views/Social/SocialSample.swift:94`
 - SocialRecapTrack: `Views/Social/SocialSample.swift:77`
 - SocialRepliedCard: `Views/Social/SocialChatPage.swift:210`
-- SongLoading: `Backend/Playback/StartPlayback.swift:68`
+- SongLoading: `Backend/Playback/StartPlayback.swift:69`
 - SongRow: `Views/Album/AlbumSongRow.swift:9`
 - SongVideoSwitchButton: `Views/Album/SongVideoSwitch.swift:33`
 - SpeedingMark: `Core/History/Speeding.swift:9`
-- StartPlayback: `Backend/Playback/StartPlayback.swift:14`, `Backend/Playback/StartPlayback.swift:19`
+- StartPlayback: `Backend/Playback/StartPlayback.swift:14`, `Backend/Playback/StartPlayback.swift:20`
 
 ### songID (7 types)
 
@@ -3589,7 +3606,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:27`, `Backend/State/LibraryState.swift:16`, `Backend/State/LibraryState.swift:22`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:30`, `Backend/State/LibraryShelf.swift:38`
 - LibraryState: `Backend/State/LibraryState.swift:471`
-- PopupBarMinimizationWatch: `Views/NowPlaying/PopupBar.swift:99`
+- PopupBarMinimizationWatch: `Views/NowPlaying/PopupBar.swift:115`
 - PopupCloseProbe: `Views/NowPlaying/LNPopupSkipInstaller.swift:235`
 
 ### weight (3 types)
