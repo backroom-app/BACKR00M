@@ -2423,9 +2423,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryText: `Core/History/HistoryText.swift:39`
 - StatNumberRow: `Views/Shared/StatsLook.swift:25`
 
-### of (19 types)
+### of (20 types)
 
 - ArtistAlbumGroup: `Views/Library/LocalArtistCatalogView.swift:19`
+- AuthReason: `Core/Create/AuthReason.swift:32`
 - BoxRowPlace: `Views/Shared/ArtworkView.swift:6`
 - CommentMatch: `Core/Comments/CommentMatch.swift:28`
 - CommentSource: `Core/Comments/CommentWire.swift:14`
@@ -2642,7 +2643,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### recap (5 types)
 
-- PastRecapRow: `Backend/Create/CreateService.swift:944`
+- PastRecapRow: `Backend/Create/CreateService.swift:951`
 - PictureCardLook: `Views/Shared/PictureCardLooks.swift:37`
 - SocialRecapCard: `Views/Social/SocialInbox.swift:231`
 - SocialRecapReveal: `Views/Social/SocialRecapReveal.swift:21`
@@ -2726,7 +2727,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### send (8 types)
 
 - AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:99`
-- CreateService: `Backend/Create/CreateService.swift:759`
+- CreateService: `Backend/Create/CreateService.swift:766`
 - DropUpload: `Core/Create/DropUpload.swift:5`
 - MessageBar: `Views/Shared/MessageBar.swift:6`
 - SocialChats: `Views/Social/SocialChats.swift:32`

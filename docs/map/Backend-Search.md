@@ -999,7 +999,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### errorDescription (12 types)
 
-- CreateService.APIError: `Backend/Create/CreateService.swift:42`
+- CreateService.APIError: `Backend/Create/CreateService.swift:43`
 - FramedAudioCut.Unreadable: `Core/AudioFiles/FramedAudioCut.swift:6`
 - LastFMClient.LastFMError: `Backend/LastFM/LastFMClient.swift:18`
 - ModuleError: `Backend/Modules/ModuleEngine.swift:819`
@@ -1492,7 +1492,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### session (4 types)
 
-- CreateService: `Backend/Create/CreateService.swift:93`
+- CreateService: `Backend/Create/CreateService.swift:100`
 - HistoryStore: `Backend/History/HistoryStore.swift:563`
 - SearchHTTP: `Backend/Search/SearchProvider.swift:207`
 - TidalLibrary: `Core/Import/WebSession/TidalLibrary.swift:20`
@@ -1594,7 +1594,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:651`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
-- CreateService: `Backend/Create/CreateService.swift:519`
+- CreateService: `Backend/Create/CreateService.swift:526`
 - CreateService.Drop: `Backend/Create/CreateService.swift:22`
 - DeezerProfile: `Core/Import/ImportBatch.swift:64`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:20`

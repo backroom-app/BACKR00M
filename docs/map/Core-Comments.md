@@ -627,7 +627,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### lengthMs (5 types)
 
-- CleanMapRow: `Backend/Create/CreateService.swift:898`
+- CleanMapRow: `Backend/Create/CreateService.swift:905`
 - CommentRecording: `Core/Comments/CommentVersions.swift:6`
 - CommentVersion: `Core/Comments/CommentVersions.swift:20`
 - PendingComment.NewSong: `Core/Comments/CommentWire.swift:218`
@@ -692,9 +692,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportModuleTurn: `Core/Import/ImportModuleTurn.swift:25`
 - PendingComment: `Core/Comments/CommentWire.swift:212`
 
-### of (19 types)
+### of (20 types)
 
 - ArtistAlbumGroup: `Views/Library/LocalArtistCatalogView.swift:19`
+- AuthReason: `Core/Create/AuthReason.swift:32`
 - BoxRowPlace: `Views/Shared/ArtworkView.swift:6`
 - CommentMatch: `Core/Comments/CommentMatch.swift:28`
 - CommentSource: `Core/Comments/CommentWire.swift:14`
@@ -779,7 +780,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:39`
 - CommentMatchMemory: `Core/Comments/CommentMatch.swift:66`
-- CreateService: `Backend/Create/CreateService.swift:269`
+- CreateService: `Backend/Create/CreateService.swift:276`
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:128`
 - Lantern: `Backend/Support/Lantern+Device.swift:209`
 - LibraryWriter: `Backend/State/LibraryState.swift:40`

@@ -300,7 +300,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### fades (3 types)
 
-- CleanMapRow: `Backend/Create/CreateService.swift:900`
+- CleanMapRow: `Backend/Create/CreateService.swift:907`
 - CleanPlan: `Core/Clean/CleanPlan.swift:31`
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:6`
 
@@ -357,9 +357,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanJobs: `Backend/Clean/CleanJobs.swift:19`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:12`
 
-### left (3 types)
+### left (4 types)
 
 - ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:82`
+- PasswordRule: `Core/Create/AuthReason.swift:64`
 - StereoAudio: `Backend/Clean/CleanAudio.swift:7`
 - WheelCart: `Views/Album/AlbumActionRow.swift:204`
 
@@ -370,7 +371,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### listVersion (3 types)
 
-- CleanMapRow: `Backend/Create/CreateService.swift:903`
+- CleanMapRow: `Backend/Create/CreateService.swift:910`
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:9`
 - LibraryState: `Backend/State/LibraryState.swift:237`
 
@@ -580,7 +581,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### store (3 types)
 
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:67`
-- CreateService: `Backend/Create/CreateService.swift:436`
+- CreateService: `Backend/Create/CreateService.swift:443`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:86`
 
 ### unclear (4 types)
@@ -592,7 +593,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### wordCount (3 types)
 
-- CleanMapRow: `Backend/Create/CreateService.swift:901`
+- CleanMapRow: `Backend/Create/CreateService.swift:908`
 - CleanPlan: `Core/Clean/CleanPlan.swift:32`
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:7`
 

@@ -1262,7 +1262,7 @@ Cases: sha1, sha256, sha384, sha512, md5
 
 Declared: `Core/Shared/Notice.swift:3`
 
-Used by 29 files: `Backend/Create/CreateService.swift` 4, `Backend/History/HistoryStore.swift` 6, `Backend/History/PlaylistMerge.swift` 1, `Backend/History/SessionRecorder.swift` 1, `Backend/Import/WebSessionImport/SpotifySession.swift` 1, `Backend/Library/MediaLibrary.swift` 1, `Backend/Search/SpotifyClient.swift` 2, `Core/Create/DropUpload.swift` 3, `Core/Downloads/DownloadPlan.swift` 4, `Core/History/LibraryEditUndoText.swift` 1, `Core/History/OperationText.swift` 1, `Core/Import/SpotifyImportProblem.swift` 3, `Core/Import/WebSignIn.swift` 2, `Core/Library/LibraryImportWords.swift` 1, `Core/Playback/PlainReason.swift` 4, `Core/Playback/SourceBlock.swift` 1, `Views/Create/CreateView.swift` 9, `Views/Create/ReportSheet.swift` 2, `Views/History/HistoryMapView.swift` 1, `Views/History/HistorySessionPlays.swift` 1, `Views/History/SessionDetailView.swift` 1, `Views/Library/LibraryView.swift` 2, `Views/Lyrics/AttachLyricsSheet.swift` 1, `Views/Search/SearchView+Playback.swift` 3, `Views/Search/SearchView.swift` 1, `Views/Settings/ExportifyImportView.swift` 3, `Views/Shared/Toast.swift` 3, `Views/Social/SocialChats.swift` 1, `Views/Stats/RadioView.swift` 2
+Used by 29 files: `Backend/Create/CreateService.swift` 5, `Backend/History/HistoryStore.swift` 6, `Backend/History/PlaylistMerge.swift` 1, `Backend/History/SessionRecorder.swift` 1, `Backend/Import/WebSessionImport/SpotifySession.swift` 1, `Backend/Library/MediaLibrary.swift` 1, `Backend/Search/SpotifyClient.swift` 2, `Core/Create/DropUpload.swift` 3, `Core/Downloads/DownloadPlan.swift` 4, `Core/History/LibraryEditUndoText.swift` 1, `Core/History/OperationText.swift` 1, `Core/Import/SpotifyImportProblem.swift` 3, `Core/Import/WebSignIn.swift` 2, `Core/Library/LibraryImportWords.swift` 1, `Core/Playback/PlainReason.swift` 4, `Core/Playback/SourceBlock.swift` 1, `Views/Create/CreateView.swift` 9, `Views/Create/ReportSheet.swift` 2, `Views/History/HistoryMapView.swift` 1, `Views/History/HistorySessionPlays.swift` 1, `Views/History/SessionDetailView.swift` 1, `Views/Library/LibraryView.swift` 2, `Views/Lyrics/AttachLyricsSheet.swift` 1, `Views/Search/SearchView+Playback.swift` 3, `Views/Search/SearchView.swift` 1, `Views/Settings/ExportifyImportView.swift` 3, `Views/Shared/Toast.swift` 3, `Views/Social/SocialChats.swift` 1, `Views/Stats/RadioView.swift` 2
 
 Uses: ErrorNotice
 
@@ -1851,9 +1851,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialNotesRow: `Views/Social/SocialView.swift:290`
 - SocialSample: `Views/Social/SocialSample.swift:254`
 
-### of (19 types)
+### of (20 types)
 
 - ArtistAlbumGroup: `Views/Library/LocalArtistCatalogView.swift:19`
+- AuthReason: `Core/Create/AuthReason.swift:32`
 - BoxRowPlace: `Views/Shared/ArtworkView.swift:6`
 - CommentMatch: `Core/Comments/CommentMatch.swift:28`
 - CommentSource: `Core/Comments/CommentWire.swift:14`

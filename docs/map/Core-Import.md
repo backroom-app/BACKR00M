@@ -757,9 +757,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - WebSignIn: `Core/Import/WebSignIn.swift:28`
 - WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:7`
 
-### of (19 types)
+### of (20 types)
 
 - ArtistAlbumGroup: `Views/Library/LocalArtistCatalogView.swift:19`
+- AuthReason: `Core/Create/AuthReason.swift:32`
 - BoxRowPlace: `Views/Shared/ArtworkView.swift:6`
 - CommentMatch: `Core/Comments/CommentMatch.swift:28`
 - CommentSource: `Core/Comments/CommentWire.swift:14`
@@ -902,7 +903,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### session (4 types)
 
-- CreateService: `Backend/Create/CreateService.swift:93`
+- CreateService: `Backend/Create/CreateService.swift:100`
 - HistoryStore: `Backend/History/HistoryStore.swift:563`
 - SearchHTTP: `Backend/Search/SearchProvider.swift:207`
 - TidalLibrary: `Core/Import/WebSession/TidalLibrary.swift:20`
@@ -975,7 +976,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:651`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
-- CreateService: `Backend/Create/CreateService.swift:519`
+- CreateService: `Backend/Create/CreateService.swift:526`
 - CreateService.Drop: `Backend/Create/CreateService.swift:22`
 - DeezerProfile: `Core/Import/ImportBatch.swift:64`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:20`

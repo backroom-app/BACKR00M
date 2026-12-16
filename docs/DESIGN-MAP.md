@@ -578,64 +578,64 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **ArtMarquee** (`Create/CreateView.swift`)
 
-- constant 96: `Design.Create.artMarqueeSide` (line 325)
-- constant 10: `Design.Space.ml` (line 326)
+- constant 96: `Design.Create.artMarqueeSide` (line 358)
+- constant 10: `Design.Space.ml` (line 359)
 
 **CodeSheet** (`Create/CreateView.swift`)
 
-- spacing 16: `Design.Space.xl` (line 267)
-- spacing 8: `Design.Space.m` (line 281)
-- size 52: `Design.Create.codeBoxHeight` (line 286)
-- corner 12: `Design.Corner.card` (line 287)
-- corner 12: `Design.Corner.card` (line 288)
-- padding 24: `Design.Space.xxxl` (line 309)
+- spacing 16: `Design.Space.xl` (line 300)
+- spacing 8: `Design.Space.m` (line 314)
+- size 52: `Design.Create.codeBoxHeight` (line 319)
+- corner 12: `Design.Corner.card` (line 320)
+- corner 12: `Design.Corner.card` (line 321)
+- padding 24: `Design.Space.xxxl` (line 342)
 
 **CreateBottomButtons** (`Create/CreateView.swift`)
 
-- spacing 8: `Design.Space.m` (line 686)
+- spacing 8: `Design.Space.m` (line 719)
 
 **CreateDropView** (`Create/CreateView.swift`)
 
-- spacing 8: `Design.Space.m` (line 576)
-- padding 6: `Design.Space.s` (line 581)
+- spacing 8: `Design.Space.m` (line 609)
+- padding 6: `Design.Space.s` (line 614)
 
 **CreateDropsView** (`Create/CreateView.swift`)
 
-- spacing 12: `Design.Space.l` (line 401)
-- spacing 12: `Design.Space.l` (line 402)
-- spacing 18: `Design.Create.dropTileBottom` (line 407)
-- padding 21.33: `Design.Create.dropsSide` (line 415)
-- padding 18.33: `Design.Create.dropsTop` (line 416)
-- other 169: `Design.Create.dropTileSize` (line 494)
-- other 169: `Design.Create.dropTileSize` (line 495)
-- font 13: `Design.TextSize.footnote` (line 497)
-- padding 8: `Design.Space.m` (line 500)
-- font 13: `Design.TextSize.footnote` (line 502)
-- padding 2: `Design.Space.xxs` (line 505)
+- spacing 12: `Design.Space.l` (line 434)
+- spacing 12: `Design.Space.l` (line 435)
+- spacing 18: `Design.Create.dropTileBottom` (line 440)
+- padding 21.33: `Design.Create.dropsSide` (line 448)
+- padding 18.33: `Design.Create.dropsTop` (line 449)
+- other 169: `Design.Create.dropTileSize` (line 527)
+- other 169: `Design.Create.dropTileSize` (line 528)
+- font 13: `Design.TextSize.footnote` (line 530)
+- padding 8: `Design.Space.m` (line 533)
+- font 13: `Design.TextSize.footnote` (line 535)
+- padding 2: `Design.Space.xxs` (line 538)
 
 **CreateSignInView** (`Create/CreateView.swift`)
 
-- spacing 7: `Design.Create.signInGap` (line 68)
-- padding 7: `Design.Create.signInTextBottom` (line 74)
-- padding 6: `Design.Space.s` (line 98)
-- padding 21: `Design.Create.cardPadding` (line 102)
-- padding 21: `Design.Create.cardPadding` (line 104)
-- spacing 10: `Design.Space.ml` (line 125)
-- size 16: `Design.Create.sendArrowSize` (line 137)
-- size 16: `Design.Create.sendArrowSize` (line 137)
-- size 16: `Design.Create.sendArrowSize` (line 152)
-- size 16: `Design.Create.sendArrowSize` (line 152)
-- padding 20: `Design.Create.pillLeading` (line 191)
-- padding 7: `Design.Create.pillTrailing` (line 192)
-- size 50: `Design.Create.pillHeight` (line 193)
+- spacing 7: `Design.Create.signInGap` (line 69)
+- padding 7: `Design.Create.signInTextBottom` (line 75)
+- padding 6: `Design.Space.s` (line 99)
+- padding 21: `Design.Create.cardPadding` (line 103)
+- padding 21: `Design.Create.cardPadding` (line 105)
+- spacing 10: `Design.Space.ml` (line 126)
+- size 16: `Design.Create.sendArrowSize` (line 138)
+- size 16: `Design.Create.sendArrowSize` (line 138)
+- size 16: `Design.Create.sendArrowSize` (line 168)
+- size 16: `Design.Create.sendArrowSize` (line 168)
+- padding 20: `Design.Create.pillLeading` (line 219)
+- padding 7: `Design.Create.pillTrailing` (line 220)
+- size 50: `Design.Create.pillHeight` (line 221)
 
 **EditDropSheet** (`Create/CreateView.swift`)
 
-- spacing 8: `Design.Space.m` (line 660)
+- spacing 8: `Design.Space.m` (line 693)
 
 **PlaceholderArt** (`Create/CreateView.swift`)
 
-- corner 12: `Design.Corner.card` (line 378)
+- corner 12: `Design.Corner.card` (line 411)
 
 ### History
 
