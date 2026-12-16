@@ -58,6 +58,8 @@ struct LyricsPane: View {
     @State private var showOffsetPopover = false
     @State private var timingOffset: TimeInterval = 0
     @State private var lyricNow: TimeInterval = 0
+    @State private var lyricStamp = Date()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ObservedObject private var lyricsAvailability = LyricsService.availability
     @ObservedObject private var mod = ModSettings.shared
 
@@ -135,6 +137,7 @@ struct LyricsPane: View {
     private func followClock(at time: TimeInterval) {
         guard lyrics?.isSynced == true else { return }
         let now = time + timingOffset
+        lyricStamp = clock.stampedAt
         if lyricNow != now { lyricNow = now }
     }
 
@@ -303,11 +306,18 @@ struct LyricsPane: View {
         if let lyrics, !lyrics.lines.isEmpty {
             ScrollViewReader { proxy in
                 let active = activeIndex
+                let breaks = LyricLook.breaks(in: lyrics.lines)
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 0) {
                         let firstMeaning = lyrics.lines.firstIndex { $0.meaning != nil }
                         ForEach(Array(lyrics.lines.enumerated()), id: \.element.id) { index, line in
-                            lyricLine(line, index: index, isActive: index == active)
+                            if let gap = breaks.first(where: { $0.before == index }),
+                               let progress = LyricLook.progress(of: gap, now: lyricNow) {
+                                breakDots(progress)
+                            }
+                            lyricLine(line, index: index, isActive: index == active,
+                                      look: LyricLook.line(at: index, active: active, synced: lyrics.isSynced,
+                                                           scrolling: userScrolling, reduceMotion: reduceMotion))
                                 .anchoredTip(index == firstMeaning ? LyricMeaningTip() : nil)
                                 .id(index)
                         }
@@ -398,58 +408,29 @@ struct LyricsPane: View {
         }
     }
 
-    private func lyricLine(_ line: LyricLine, index: Int, isActive: Bool) -> some View {
-        // Synced lines are tap targets (seek there); a line carrying a Genius
-        // meaning taps to open the annotation bubble INSTEAD of seeking — the
-        // annotation is that line's whole affordance, and "what does this mean"
-        // beats "play from here" for a line someone took the trouble to
-        // annotate. (A long-press alternative was considered and dropped: it is
-        // undiscoverable next to these .plain buttons and duplicates the tap.)
-        // Tapping the open line again closes its bubble. Unsynced text stays
-        // inert unless it carries a meaning.
-        // Tap seeks (every synced line, annotated or not); HOLD an underlined
-        // line for its Genius meaning in a glass popover (owner).
-        Group {
-            // Background/accent vocals (a line that is entirely parenthesized
-            // like "(808 Mafia)" or bracketed like "[hook]") sit on their
-            // own line, right-aligned — the reference app's own backing-vocal treatment.
-            // The line still participates in the normal active/inactive flow;
-            // only the alignment changes.
-            let isBackdrop = Self.isBackdropVocal(line.text)
-            let shown = LyricShown.lines(text: line.text, romanized: line.romanized, hasWords: !line.words.isEmpty, romanizedMain: mod.romanizedMain)
-            VStack(alignment: isBackdrop ? .trailing : .leading, spacing: Design.Space.xxs) {
-                lineText(Self.bigLine(line, shown), isActive: isActive)
-                    .textRenderer(LiftRenderer())
-                    // Word-landing smooth: the sung count ticks per word, so
-                    // the newly-sung word's color + lift interpolate instead
-                    // of snapping (other lines' counts never change, so only
-                    // the active line animates).
-                    .animation(.easeInOut(duration: 0.28), value: sungWordCount(line))
-                    // FIX(lyrics-size): matched to the real app screenshot
-                    // ("Lyrics UI iOS 18.png", 1170x2532): cap ink 66px → ~31pt
-                    // bold, line pitch ~110px → 36.7pt. Every line the same size —
-                    // contrast comes from the accent fill + opacity only.
+    private func lyricLine(_ line: LyricLine, index: Int, isActive: Bool, look: LyricLook.Line) -> some View {
+        let isBackdrop = Self.isBackdropVocal(line.text)
+        let shown = LyricShown.lines(text: line.text, romanized: line.romanized, hasWords: !line.words.isEmpty, romanizedMain: mod.romanizedMain)
+        let sweeps = isActive && shown.wordSynced
+        return VStack(alignment: isBackdrop ? .trailing : .leading, spacing: Design.Space.xxs) {
+            TimelineView(.animation(paused: !sweeps)) { timeline in
+                lineText(Self.bigLine(line, shown), isActive: isActive,
+                         now: LyricLook.now(clock: lyricNow, stampedAt: lyricStamp, at: timeline.date))
+                    .foregroundColor(.white)
+                    .textRenderer(LyricFillRenderer(dim: LyricLook.dim, glow: CGFloat(look.glow)))
                     .font(.system(size: Design.Lyrics.lyricsLineFontSize, weight: .bold))
                     .multilineTextAlignment(isBackdrop ? .trailing : .leading)
-                if let small = shown.small {
-                    Text(small)
-                        .font(.system(size: Design.TextSize.subheadline, weight: .medium))
-                        .foregroundStyle(.white.opacity(isActive ? 0.75 : 0.4))
-                        .multilineTextAlignment(isBackdrop ? .trailing : .leading)
-                }
-                // Auto-translation (QQ `trans`, aligned 1:1): a quiet line
-                // under the lyric, never tappable on its own.
-                if let translation = line.translation, !translation.isEmpty {
-                    Text(translation)
-                        .font(.system(size: Design.TextSize.subheadline, weight: .medium))
-                        .foregroundStyle(.white.opacity(isActive ? 0.75 : 0.4))
-                        .multilineTextAlignment(isBackdrop ? .trailing : .leading)
-                }
             }
-            .frame(maxWidth: .infinity, alignment: isBackdrop ? .trailing : .leading)
-            .padding(.vertical, Design.Space.xxs)
-            .contentShape(Rectangle())
+            if let small = shown.small {
+                secondLine(small, isBackdrop: isBackdrop)
+            }
+            if let translation = line.translation, !translation.isEmpty {
+                secondLine(translation, isBackdrop: isBackdrop)
+            }
         }
+        .frame(maxWidth: .infinity, alignment: isBackdrop ? .trailing : .leading)
+        .padding(.vertical, Design.Space.xxs)
+        .contentShape(Rectangle())
         .onTapGesture {
             TouchLog.log("lyrics tap line=\(index) time=\(line.time ?? -1) now=\(lyricNow)")
             if let time = line.time { onSeek(max(0, time - timingOffset)) }
@@ -460,9 +441,38 @@ struct LyricsPane: View {
         } onPressingChanged: { pressing in
             TouchLog.log("lyrics press line=\(index) pressing=\(pressing)")
         }
-        .animation(.easeInOut(duration: 0.22), value: isActive)
+        .blur(radius: CGFloat(look.blur))
+        .animation(.easeInOut(duration: LyricLook.blurChange), value: look.blur)
+        .scaleEffect(CGFloat(look.scale), anchor: isBackdrop ? .trailing : .leading)
+        .opacity(look.alpha)
+        .offset(y: -CGFloat(look.lift))
+        .animation(.spring(response: LyricLook.lineChange, dampingFraction: LyricLook.springDamping).delay(look.delay), value: look)
         .accessibilityAddTraits(line.time != nil ? .isButton : [])
         .accessibilityAction(named: "Show meaning") { openMeaning(at: index) }
+    }
+
+    private static let secondLineSize = CGFloat(LyricLook.secondSize(forLine: Double(Design.Lyrics.lyricsLineFontSize)))
+
+    private func secondLine(_ text: String, isBackdrop: Bool) -> some View {
+        Text(text)
+            .font(.system(size: Self.secondLineSize, weight: .semibold))
+            .foregroundStyle(.white.opacity(0.75))
+            .multilineTextAlignment(isBackdrop ? .trailing : .leading)
+    }
+
+    private func breakDots(_ progress: Double) -> some View {
+        HStack(spacing: Design.Space.s) {
+            ForEach(0..<LyricLook.breakDots, id: \.self) { place in
+                Circle()
+                    .fill(.white.opacity(LyricLook.dot(place, progress: progress)))
+                    .frame(width: Design.Lyrics.lyricsBreakDot, height: Design.Lyrics.lyricsBreakDot)
+            }
+        }
+        .animation(.linear(duration: LyricLook.tickReach), value: progress)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, Design.Space.m)
+        .transition(.opacity)
+        .accessibilityHidden(true)
     }
 
     /// The line as styled text: word-synced fill-in plus the Genius dotted
@@ -474,8 +484,8 @@ struct LyricsPane: View {
         return big
     }
 
-    private func lineText(_ line: LyricLine, isActive: Bool) -> Text {
-        let base = lineBody(line, isActive: isActive)
+    private func lineText(_ line: LyricLine, isActive: Bool, now: TimeInterval) -> Text {
+        let base = lineBody(line, isActive: isActive, now: now)
         guard line.meaning != nil else { return base }
         // Genius annotation: a dotted underline straight from Text.LineStyle
         // (iOS 16+) — no custom shape needed. It hugs the glyphs and wraps with
@@ -487,31 +497,15 @@ struct LyricsPane: View {
         return base.underline(true, pattern: .dot)
     }
 
-    /// The line as styled text. On a word-synced ACTIVE line, each token
-    /// flips from bright white to the accent color and raises a touch as its
-    /// time passes (verified against the real app's recording: sung words
-    /// render in the album accent — pink on GIVĒON — upcoming words stay
-    /// white, past lines sit gray). Non-word-synced active lines are plain
-    /// white; inactive lines are the gray "already sung / not yet" tone.
-    private func lineBody(_ line: LyricLine, isActive: Bool) -> Text {
-        guard isActive, !line.words.isEmpty else {
-            return Text(line.text).foregroundColor(.white.opacity(isActive ? 1 : 0.42))
+    private func lineBody(_ line: LyricLine, isActive: Bool, now: TimeInterval) -> Text {
+        guard isActive else { return Text(line.text) }
+        guard !line.words.isEmpty else {
+            return Text(line.text).customAttribute(SungWord(fill: 1))
         }
-        let now = lyricNow
         var composed = Text("")
         for word in line.words {
-            let sung = word.start <= now
             composed = composed + Text(word.text)
-                // Sung tokens read full white; upcoming ones sit at the
-                // unfocused line tone — the line fills left to right with
-                // light, not color.
-                .foregroundColor(.white.opacity(sung ? 1 : 0.42))
-                // FIX(lyrics-raise): the subtle per-word lift the reference lyrics
-                // do as each word lands. Drawn by LiftRenderer, not
-                // baselineOffset: an offset made the line taller, so every
-                // line below it moved down and back (owner: "inactive lyrics
-                // moving up and down").
-                .customAttribute(LiftedWord(lifted: sung))
+                .customAttribute(SungWord(fill: LyricLook.fill(start: word.start, end: word.end, now: now)))
         }
         return composed
     }
@@ -532,13 +526,6 @@ struct LyricsPane: View {
         guard t.count >= 2 else { return false }
         guard let first = t.first, let last = t.last else { return false }
         return (first == "(" && last == ")") || (first == "[" && last == "]")
-    }
-
-    /// Words already sung in this line (drives the fill animation above).
-    /// Same clock math as `lineBody` so the count ticks exactly when the
-    /// word flips.
-    private func sungWordCount(_ line: LyricLine) -> Int {
-        line.words.filter { $0.start <= lyricNow }.count
     }
 
     private func subheadRow(title: String, @ViewBuilder trailing: () -> some View) -> some View {
@@ -608,20 +595,37 @@ struct LyricsPane: View {
     }
 }
 
-/// Marks a sung word on the active lyric line (see `LiftRenderer`).
-private struct LiftedWord: TextAttribute {
-    let lifted: Bool
+private struct SungWord: TextAttribute {
+    let fill: Double
 }
 
-/// Draws sung words 2.5pt higher without touching layout, so the line's height
-/// (and every line below it) never changes as words land.
-private struct LiftRenderer: TextRenderer {
+private struct LyricFillRenderer: TextRenderer {
+    let dim: Double
+    let glow: CGFloat
+
     func draw(layout: Text.Layout, in context: inout GraphicsContext) {
         for line in layout {
             for run in line {
-                var c = context
-                if run[LiftedWord.self]?.lifted == true { c.translateBy(x: 0, y: -2.5) }
-                c.draw(run)
+                guard let fill = run[SungWord.self]?.fill else {
+                    context.draw(run)
+                    continue
+                }
+                var lifted = context
+                lifted.translateBy(x: 0, y: -CGFloat(LyricLook.wordLift * fill))
+                if fill < 1 {
+                    var under = lifted
+                    under.opacity = dim
+                    under.draw(run)
+                }
+                guard fill > 0 else { continue }
+                var lit = lifted
+                let box = run.typographicBounds.rect
+                let reach = box.width * CGFloat(fill) + (fill >= 1 ? glow * 2 : glow)
+                lit.clip(to: Path(CGRect(x: box.minX - glow, y: box.minY - glow, width: reach, height: box.height + glow * 2)))
+                if glow > 0 {
+                    lit.addFilter(.shadow(color: .white.opacity(0.5), radius: glow))
+                }
+                lit.draw(run)
             }
         }
     }

@@ -255,6 +255,7 @@ enum Design {
         static let lyricsAnchorSide: CGFloat = 1
         static let lyricsAttachLabelSize: CGFloat = 14
         static let lyricsAttachPadY: CGFloat = 9
+        static let lyricsBreakDot: CGFloat = 9
         static let lyricsEmptyGap: CGFloat = 14
         static let lyricsEmptyTop: CGFloat = 106
         static let lyricsLineFontSize: CGFloat = 30

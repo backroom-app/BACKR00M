@@ -25,6 +25,7 @@ version	area	key	plan	text
 1.0	Lyrics	lockscreen-lyrics	no	Lockscreen lyrics show the words over the moving cover on the lock screen.
 1.0	Lyrics	lyrics-translate	no	Translate Lyrics shows each line in your iPhone's language under it.
 1.0	Lyrics	lyrics-romanize	no	Romanize Lyrics shows lyrics in other alphabets in Latin letters.
+Unreleased	Lyrics	lyrics-chroma	no	A new lyrics look: the sung line glows and rises, words fill in as they're sung, the other lines shrink and blur, and dots count down long breaks.
 1.0	Search	search	no	Search the catalog, your library and your lyrics, swiping between them.
 1.0	Search	search-genres	no	Browse your genres and pick up recent searches.
 1.0	Search	search-open	no	Pull down on Library, or tap the Library tab again, to search.
