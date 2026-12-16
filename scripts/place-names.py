@@ -21,7 +21,8 @@ def main():
         return 2
     places = sorted(set(rows(sys.argv[1])), key=lambda p: (p[1], p[2], p[0]))
     out = Path(__file__).resolve().parent.parent / "Backroom/Resources/PlaceNames.tsv"
-    out.write_text("# Place names from GeoNames (geonames.org), licensed CC BY 4.0.\n" + "".join(f"{name}\t{lat:g}\t{lon:g}\n" for name, lat, lon in places), encoding="utf-8")
+    out.write_text("".join(f"{name}\t{lat:g}\t{lon:g}\n" for name, lat, lon in places), encoding="utf-8")
+    out.with_name("PlaceNames-ATTRIBUTION.txt").write_text("Place names from GeoNames (geonames.org), licensed CC BY 4.0.\n", encoding="utf-8")
     print(f"{len(places)} places in {out}")
     return 0
 
