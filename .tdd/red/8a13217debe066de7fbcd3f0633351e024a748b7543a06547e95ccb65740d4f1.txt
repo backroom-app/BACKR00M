@@ -1,0 +1,45 @@
+test: Tests/BackroomCoreTests/SheetFitTests.swift
+time: 2026-12-16T12:38:19Z
+tree: 01550287752573b0aa15033b5df129e612f3f72c
+exit: 1
+failure:
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite SheetFitTests started.
+◇ Test aListTallerThanHalfOpensHalfAndGrows() started.
+◇ Test contentThatDoesNotFitGrows() started.
+◇ Test aListAndItsReplyBarFitTogether() started.
+◇ Test aListIsMeasuredByItsContentNotTheSheet() started.
+◇ Test onlyAGrowingSheetShowsTheDragBar() started.
+◇ Test aSheetThatFillsItsRoomKeepsHalfAndFull() started.
+◇ Test everySheetSettlesInOneStep() started.
+◇ Test nothingIsDecidedTooEarly() started.
+◇ Test oneRuleDecidesWhenAListGrows() started.
+◇ Test aSheetWithNoListFitsWhatItShows() started.
+◇ Test oneSheetHasOneBottomRow() started.
+◇ Test smallChangesDoNotMoveTheSheet() started.
+◇ Test aSheetWaitsForItsBottomButtons() started.
+◇ Test aSheetOpensAtItsContentsHeight() started.
+✘ Test aSheetThatFillsItsRoomKeepsHalfAndFull() recorded an issue at SheetFitTests.swift:89:9: Expectation failed: (page.heights → .fits(600.0)) == .measuring
+↳ dragged toward full, the page grows a beat before its room is measured: it keeps half and full, never one height mid-drag (owner, Dec 16: janky, and can't go back to half)
+✘ Test aSheetThatFillsItsRoomKeepsHalfAndFull() recorded an issue at SheetFitTests.swift:92:9: Expectation failed: (page.heights → .fits(300.0)) == .measuring
+↳ the keyboard shrinking the page a beat before its room keeps half and full
+✘ Test aSheetThatFillsItsRoomKeepsHalfAndFull() recorded an issue at SheetFitTests.swift:94:9: Expectation failed: (page.heights → .fits(300.0)) == .measuring
+↳ once both are measured again it still keeps half and full
+✔ Test aListAndItsReplyBarFitTogether() passed after 0.002 seconds.
+✔ Test contentThatDoesNotFitGrows() passed after 0.002 seconds.
+✔ Test onlyAGrowingSheetShowsTheDragBar() passed after 0.002 seconds.
+✔ Test nothingIsDecidedTooEarly() passed after 0.002 seconds.
+✘ Test aSheetThatFillsItsRoomKeepsHalfAndFull() failed after 0.002 seconds with 3 issues.
+✔ Test oneRuleDecidesWhenAListGrows() passed after 0.002 seconds.
+✔ Test aSheetWithNoListFitsWhatItShows() passed after 0.002 seconds.
+✔ Test oneSheetHasOneBottomRow() passed after 0.002 seconds.
+✔ Test smallChangesDoNotMoveTheSheet() passed after 0.002 seconds.
+✔ Test aSheetWaitsForItsBottomButtons() passed after 0.002 seconds.
+✔ Test aSheetOpensAtItsContentsHeight() passed after 0.002 seconds.
+✔ Test aListTallerThanHalfOpensHalfAndGrows() passed after 0.003 seconds.
+✔ Test aListIsMeasuredByItsContentNotTheSheet() passed after 0.003 seconds.
+✔ Test everySheetSettlesInOneStep() passed after 0.005 seconds.
+✘ Suite SheetFitTests failed after 0.006 seconds with 3 issues.
+✘ Test run with 14 tests in 1 suite failed after 0.006 seconds with 3 issues.
