@@ -257,6 +257,10 @@ final class MiniBarFrame: ObservableObject {
         moved()
     }
 
+    func refresh() {
+        start()
+    }
+
     private func watch() {
         let layers = BarWatch.views(bar: bar, capsule: bar?.musicBarCapsule, tabBar: tabBar,
                                     parent: { $0.superview }, children: { $0.subviews }).map(\.layer)

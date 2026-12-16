@@ -236,4 +236,11 @@ struct BottomStackTests {
         let rises = stride(from: 0.0, through: 336.0, by: 12).map { 852 - $0 - BottomStack.aboveKeyboard(placed: 110, overlap: $0) }
         #expect(zip(rises, rises.dropFirst()).allSatisfy { $0 >= $1 }, "as the keyboard rises the row only ever rises, never jumps back down")
     }
+
+    @Test func anAccessoryWaitsWhileTheBarsPlaceIsUnknown() {
+        let held = BottomStack.Lane(minX: 16, maxX: 386, maxY: 760)
+        #expect(!BottomStack.settled(live: nil, held: held), "after Now Playing closes the bar's place can be unknown for a moment: the accessory keeps its place instead of falling to its default spot over the music bar (owner, Dec 16)")
+        #expect(BottomStack.settled(live: nil, held: nil), "with nothing held there is nothing to wait for")
+        #expect(BottomStack.settled(live: held, held: held), "the bar back at its place lets the accessory follow it again")
+    }
 }

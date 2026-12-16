@@ -96,7 +96,8 @@ enum BottomStack {
     }
 
     static func settled(live: Lane?, held: Lane?) -> Bool {
-        guard let live, let held else { return true }
+        guard let held else { return true }
+        guard let live else { return false }
         return live.maxY <= held.maxY + 0.5
     }
 
