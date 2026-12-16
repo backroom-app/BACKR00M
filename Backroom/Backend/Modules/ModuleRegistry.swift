@@ -134,7 +134,7 @@ final class ModuleRegistry: ObservableObject {
             } catch {
                 loaded(record.moduleID)
                 os_log(.error, "[Modules] warmUp failed for %{public}@: %{public}@ %{private}@",
-                       record.moduleID, SafeLog.error(error), error.localizedDescription)
+                       record.moduleID, SafeLog.error(error), (error as? ModuleError)?.detail ?? error.localizedDescription)
                 failed.append(FailedModule(moduleID: record.moduleID, url: record.url,
                                            reason: error.localizedDescription))
             }
@@ -177,7 +177,7 @@ final class ModuleRegistry: ObservableObject {
                                           verified: module.review.verified, automatic: automatic)
         if !asks.isEmpty, !(await askHosts(module)) {
             cancel(module)
-            throw ModuleError.loadFailed("\(module.info.name) wasn't added: its servers weren't allowed.")
+            throw ModuleError.loadFailed("\(ModuleReview.shownName(module.info.name)) wasn't added: its servers weren't allowed.")
         }
         return try install(module)
     }

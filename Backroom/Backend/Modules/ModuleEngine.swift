@@ -414,16 +414,17 @@ final class ModuleEngine {
         })()
         """
         guard let result = context.evaluateScript(wrapper), !result.isUndefined, !result.isNull else {
-            throw ModuleError.loadFailed(namespace.lastException ?? "Module evaluated to nothing (bad `return { ... }`?).")
+            throw ModuleError.scriptBroken(namespace.lastException ?? "Module evaluated to nothing (bad `return { ... }`?).")
         }
         guard let moduleID = result.text("id"),
               !moduleID.isEmpty else {
             throw ModuleError.loadFailed("Module has no `id`.")
         }
         guard ModuleMoves.isSafeID(moduleID) else {
-            throw ModuleError.loadFailed("Module id \"\(moduleID)\" may use only letters, numbers, dots, dashes and underscores.")
+            throw ModuleError.loadFailed("Its id may use only letters, numbers, dots, dashes and underscores.")
         }
         let name = result.text("name") ?? moduleID
+        let shown = ModuleReview.shownName(name)
         let type = result.text("type")
         let listed = ModuleHosts.listed(result.property("hosts")?.toArray())
         if let problem = ModuleHosts.loadProblem(listed) {
@@ -433,19 +434,19 @@ final class ModuleEngine {
         let capabilities = Self.capabilities(of: result)
 
         if type == "MODULE", !capabilities.contains("search") {
-            throw ModuleError.loadFailed("\(name): a source module must export `searchTracks`.")
+            throw ModuleError.loadFailed("\(shown): a source module must export `searchTracks`.")
         }
         if type == "TRACKER", !capabilities.contains("tracker") {
-            throw ModuleError.loadFailed("\(name): a tracker module must export `resolveLinks`.")
+            throw ModuleError.loadFailed("\(shown): a tracker module must export `resolveLinks`.")
         }
         if type == "WEB", !capabilities.contains("web") {
-            throw ModuleError.loadFailed("\(name): a web module must export `applePage` or `ampGet`.")
+            throw ModuleError.loadFailed("\(shown): a web module must export `applePage` or `ampGet`.")
         }
         if type == "LYRICS", !capabilities.contains("lyrics") {
-            throw ModuleError.loadFailed("\(name): a lyrics module must export `getLyrics`.")
+            throw ModuleError.loadFailed("\(shown): a lyrics module must export `getLyrics`.")
         }
         if type == "ARTWORK", !capabilities.contains("animatedArtwork") {
-            throw ModuleError.loadFailed("\(name): an artwork module must export `getAnimatedArtwork` or `getAnimatedArtistArtwork`.")
+            throw ModuleError.loadFailed("\(shown): an artwork module must export `getAnimatedArtwork` or `getAnimatedArtistArtwork`.")
         }
 
         let info = ModuleInfo(
@@ -540,7 +541,7 @@ final class ModuleEngine {
             throw ModuleError.callFailed("method returned nothing")
         }
         if promise.isUndefined {
-            if let thrown = runtime?.lastException { throw ModuleError.callFailed(thrown) }
+            if let thrown = runtime?.lastException { throw ModuleError.threw(thrown) }
             return promise
         }
         if !promise.isObject || promise.objectForKeyedSubscript("then").isUndefined {
@@ -565,7 +566,7 @@ final class ModuleEngine {
                     settle(.success(JSValueBox(value)))
                 }
                 let rejectBlock: @convention(block) (JSValue) -> Void = { error in
-                    settle(.failure(ModuleError.callFailed(error.toString() ?? "unknown error")))
+                    settle(.failure(ModuleError.threw(error.toString() ?? "unknown error")))
                 }
                 promise.invokeMethod(
                     "then",
@@ -812,17 +813,28 @@ final class ModuleRedirects: NSObject, URLSessionTaskDelegate, Sendable {
 enum ModuleError: LocalizedError, ListenerFacingError {
     case notInstalled(String)
     case loadFailed(String)
+    case scriptBroken(String)
     case callFailed(String)
+    case threw(String)
     case methodMissing(String)
     case noStream(String)
 
     var errorDescription: String? {
         switch self {
-        case .notInstalled(let id): "Module \(id) isn't installed."
+        case .notInstalled: "That module isn't installed."
         case .loadFailed(let message): message
-        case .callFailed(let message): "It answered with an error: \(message)"
+        case .scriptBroken: "Its script has an error, so it can't be loaded."
+        case .callFailed: "It didn't answer."
+        case .threw: "It answered with an error."
         case .methodMissing(let name): "Module doesn't implement \(name)."
         case .noStream(let message): message
+        }
+    }
+
+    var detail: String? {
+        switch self {
+        case .scriptBroken(let text), .callFailed(let text), .threw(let text): text
+        case .notInstalled, .loadFailed, .methodMissing, .noStream: nil
         }
     }
 }

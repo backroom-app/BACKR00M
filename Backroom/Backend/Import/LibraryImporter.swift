@@ -163,7 +163,7 @@ final class LibraryImporter: ObservableObject {
                     await sleep(nil)
                     continue
                 }
-                let retryAfter = ImportPace.retryAfter(inMessage: error.localizedDescription)
+                let retryAfter = ImportPace.retryAfter(inMessage: (error as? ModuleError)?.detail ?? error.localizedDescription)
                 paces[moduleID]?.refused(retryAfter: retryAfter, now: Date())
             }
         }
