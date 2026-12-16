@@ -747,3 +747,4 @@ Backroom/Core/History/PlayArt.swift	item.isTrackerStream	false	TrackerPlayArtTes
 Backroom/Core/History/PlayArt.swift	return "\u{1F}" + (item.artworkURL?.absoluteString ?? "")	return ""	TrackerPlayArtTests	owner: a tracker play is its own Stats and Recap row
 Backroom/Core/History/PlayArt.swift	guard item == nil || (fromRelease && !released) else { return }	guard item == nil else { return }	TrackerPlayArtTests	an album with a released play shows the released cover
 Backroom/Core/History/MapDays.swift	let albumKey = group(play.item, by: .album).key + PlayArt.apart(play.item)	let albumKey = group(play.item, by: .album).key	TrackerPlayArtTests	owner: a map pin of tracker plays shows the tracker art
+Backroom/Core/History/PlayArt.swift	guard let item, !ownsArt(item) else { return nil }	guard let item else { return nil }	TrackerPlayArtTests	owner: no released moving cover over a tracker play

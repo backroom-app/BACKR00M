@@ -56,4 +56,10 @@ struct TrackerPlayArtTests {
         let top = try #require(MapDays.top(plays, by: .album))
         #expect(top.item.artworkURL == Self.trackerArt, "the pin shows the art of the plays that won the day")
     }
+
+    @Test func aTrackerPlayGetsNoReleasedMovingCover() {
+        #expect(PlayArt.motionAlbum(tracker()) == nil, "the released album's moving cover never covers a tracker play")
+        #expect(PlayArt.motionAlbum(catalog()) == "Donda", "a released play keeps its album's moving cover")
+        #expect(PlayArt.motionAlbum(nil) == nil)
+    }
 }
