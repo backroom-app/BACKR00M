@@ -16,7 +16,7 @@ if ! print -r -- "$load" | grep -q 'account.inboxNotices()' || ! print -r -- "$l
   print -r -- "FAIL signed in, Inbox shows the server's reactions and friend requests by day and marks them seen; signed out or offline it keeps the samples"
   fail=1
 fi
-if ! awk '/^struct InboxFriendRow/,/^}/' $rows | grep -qE '\.opensProfile\(person(\)|, zoomsFromHere: false, anchor: anchor\))'; then
+if ! awk '/^struct InboxFriendRow/,/^}/' $rows | grep -qE '\.opensProfile\(person(\)|, anchor: anchor, marksAnchor: false\))'; then
   print -r -- "FAIL tapping a friend request or accept row opens that person's profile (Accept lives there)"
   fail=1
 fi

@@ -95,7 +95,7 @@ struct InboxFriendRow: View {
         .padding(.vertical, Design.Space.m)
         .opacity(notice.seen ? 0.7 : 1)
         .contentShape(Rectangle())
-        .opensProfile(person, zoomsFromHere: false, anchor: anchor)
+        .opensProfile(person, anchor: anchor, marksAnchor: false)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
     }

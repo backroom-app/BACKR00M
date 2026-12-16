@@ -175,9 +175,11 @@ struct SocialProfileTap: ViewModifier {
     var fromChat = false
     var zoomsFromHere = true
     var anchorID: String?
+    var marksAnchor = true
     @Environment(\.socialPush) private var pagePush
     @Environment(\.socialZoom) private var zoom
-    @State private var anchor = "social-tap-" + UUID().uuidString
+    @State private var ownAnchor = "social-tap-" + UUID().uuidString
+    private var anchor: String { anchorID ?? ownAnchor }
 
     func body(content: Content) -> some View {
         anchored(content)
@@ -186,25 +188,26 @@ struct SocialProfileTap: ViewModifier {
     }
 
     @ViewBuilder private func anchored(_ content: Content) -> some View {
-        if zoomsFromHere, let zoom {
-            content.albumZoomAnchor(id: anchorID ?? anchor, in: zoom)
+        if zoomsFromHere, marksAnchor, let zoom {
+            content.albumZoomAnchor(id: anchor, in: zoom)
         } else {
             content
         }
     }
 
     private var push: SocialPush {
-        guard zoomsFromHere || anchorID != nil, let zoom, zoom.canCover else { return pagePush }
-        return SocialPush { [id = anchorID ?? anchor, person] page in
-            zoom.open(id: id, title: person.name, page: SocialPageHost(page: page))
+        guard zoomsFromHere, let zoom, zoom.canCover else { return pagePush }
+        return SocialPush { [anchor, person] page in
+            zoom.open(id: anchor, title: person.name, page: SocialPageHost(page: page))
         }
     }
 }
 
 extension View {
     func opensProfile(_ person: SocialPerson, fromChat: Bool = false, zoomsFromHere: Bool = true,
-                      anchor: String? = nil) -> some View {
-        modifier(SocialProfileTap(person: person, fromChat: fromChat, zoomsFromHere: zoomsFromHere, anchorID: anchor))
+                      anchor: String? = nil, marksAnchor: Bool = true) -> some View {
+        modifier(SocialProfileTap(person: person, fromChat: fromChat, zoomsFromHere: zoomsFromHere,
+                                  anchorID: anchor, marksAnchor: marksAnchor))
     }
 
     func pushesSocialPagesFromSheet() -> some View {
@@ -348,7 +351,7 @@ struct SocialChatRow: View {
                 Text(chat.person.name)
                     .font(.body)
                     .foregroundStyle(.white)
-                    .opensProfile(chat.person, zoomsFromHere: false, anchor: anchor)
+                    .opensProfile(chat.person, anchor: anchor, marksAnchor: false)
                 Text(chat.preview)
                     .font(.subheadline)
                     .foregroundStyle(Palette.secondaryText)
