@@ -36,15 +36,11 @@ Nothing yet.
 - App Store Connect products and the server go-live steps: TODO.md, "Plans sheet".
 
 ## Next
-- The manager merged claude/r6-attest-pro into build-dec14 (2b7b293aa). It adds `Lantern.Plan.shared` (Backend/Support/LanternPlan.swift: `state: PlanState` with level, until, sandbox and source; `active`; `refresh()`), and its `Lantern.buy` now claims and then refreshes Plan. Steps:
-  1. Merge build-dec14 into r6-pro. Expect a conflict in `Lantern+Store.swift`: both sides changed `buy`; keep `buying` (the outcome) and its Plan refresh.
-  2. Have UnlockSheet, the Settings Plans row and `UnlockSheet.show` read `Plan.shared` where they now call `Lantern.allows(.extras)`.
-  3. Keep the "Your plan is active. Backroom unlocks as soon as it reaches its server." state.
-  4. Keep the pass as the only unlock until the owner answers.
-  5. Run lantern-one-path.sh, lantern.test.sh and unlock-sheet.test.sh.
-- After the merge: fix any IPA compile errors in UnlockSheet.swift and Lantern+Shop.swift.
+- Done Dec 16: build-dec14 merged (6fe4b10; Lantern+Store merged clean, CreateView kept the plans offer on build-dec14's CodePurpose sheet); UnlockSheet, `UnlockSheet.show` and the Plans row read `Lantern.Plan.shared` (8bd00c5; LanternHolds and holdsLive removed). The pass is still the only unlock.
+- Portable gate after the merge: tdd-check passes; failing, all inherited from build-dec14: file-size (CreateService 1024 lines), mutations-rows ×2 (ModuleHosts row 695 matches twice), tests-leave-app-tree-alone ×2.
+- After the IPA build: fix any compile errors in UnlockSheet.swift, Lantern+Shop.swift and CreateView.swift.
 - Then check on the phone with the StoreKit file:
-  - the sheet after a sign-up
-  - Settings › Plans
+  - the sheet after a sign-up (password, email code, confirm email)
+  - Settings › Plans (Unlocked / Active / Free)
   - Clean Song in a Release build
   - buy, cancel, Ask to Buy (pending), and restore
