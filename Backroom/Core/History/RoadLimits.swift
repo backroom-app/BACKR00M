@@ -151,6 +151,7 @@ struct RoadLimits: Sendable {
 struct RoadTile: Hashable, Codable, Sendable {
     static let side = 0.5
     static let mostAtOnce = 400
+    static let mostAsked = 8
 
     let south: Double
     let west: Double

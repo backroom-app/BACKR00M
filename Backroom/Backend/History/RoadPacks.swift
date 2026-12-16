@@ -72,7 +72,7 @@ final class RoadPacks {
 
     func download(_ tiles: [RoadTile], onCellular: Bool) async {
         guard progress == nil else { return }
-        let wanted = Array(missing(tiles).prefix(RoadTile.mostAtOnce))
+        let wanted = Array(missing(tiles).prefix(RoadTile.mostAsked))
         guard !wanted.isEmpty else { return }
         guard onCellular || NetworkPath.mayPreload(wifiOnly: true) else { return }
         problem = nil
@@ -109,7 +109,8 @@ final class RoadPacks {
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
-        request.setValue("Backroom", forHTTPHeaderField: "User-Agent")
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
+        request.setValue("Backroom/\(version) (+https://joinbackroom.app; support@joinbackroom.app)", forHTTPHeaderField: "User-Agent")
         let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-._~"))
         request.httpBody = Data(("data=" + (tile.query.addingPercentEncoding(withAllowedCharacters: allowed) ?? "")).utf8)
         let answer: (Data, URLResponse)
