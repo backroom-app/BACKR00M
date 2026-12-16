@@ -205,6 +205,7 @@ final class ModuleRegistry: ObservableObject {
         warmUp()
         installsRunning += 1
         defer { installsRunning -= 1 }
+        NetworkActivity.note(url, "Module code")
         let (data, response) = try await Self.scriptSession.data(from: url)
         guard data.count <= ModuleMoves.longestScript else {
             throw ModuleError.loadFailed("That module file is too big to be a module.")

@@ -21,7 +21,10 @@ enum NetworkLedger {
     static let placeNames = "Place names for your sessions"
 
     static func site(_ host: String) -> String {
-        host
+        let labels = host.lowercased().split(separator: ".").map(String.init)
+        guard labels.count > 2 else { return labels.joined(separator: ".") }
+        let shortPair = labels[labels.count - 1].count == 2 && labels[labels.count - 2].count <= 3
+        return labels.suffix(shortPair ? 3 : 2).joined(separator: ".")
     }
 
     static func module(_ name: String) -> String {

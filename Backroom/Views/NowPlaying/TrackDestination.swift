@@ -72,8 +72,9 @@ enum TrackDestination: Identifiable, Hashable {
     /// The iTunes `lookup` row for a catalog song, or nil (library files, other providers).
     private static func appleSong(_ track: MediaItem) async -> [String: Any]? {
         guard let storeID = track.appleStoreID,
-              let url = URL(string: "https://itunes.apple.com/lookup?id=\(storeID)"),
-              let (data, _) = try? await URLSession.shared.data(for: URLRequest(url: url, timeoutInterval: 8)),
+              let url = URL(string: "https://itunes.apple.com/lookup?id=\(storeID)") else { return nil }
+        NetworkActivity.note(url, "Search")
+        guard let (data, _) = try? await URLSession.shared.data(for: URLRequest(url: url, timeoutInterval: 8)),
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
         return (json["results"] as? [[String: Any]])?.first
     }

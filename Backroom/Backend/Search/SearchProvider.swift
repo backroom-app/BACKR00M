@@ -215,6 +215,7 @@ enum SearchHTTP {
     static func jsonObject(_ url: URL) async throws -> Any {
         var request = URLRequest(url: url)
         request.timeoutInterval = 8
+        NetworkActivity.note(url, "Search")
         let (data, response) = try await session.data(for: request)
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
             if http.statusCode == 429 { throw SearchError.limited(retryAfter: http.value(forHTTPHeaderField: "Retry-After")) }

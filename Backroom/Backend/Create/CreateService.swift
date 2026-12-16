@@ -586,6 +586,7 @@ final class CreateService: ObservableObject {
         var put = URLRequest(url: signed.upload_url)
         put.httpMethod = "PUT"
         put.setValue(mime, forHTTPHeaderField: "Content-Type")
+        NetworkActivity.note(put.url, "Backroom uploads")
         let (_, response) = try await http.upload(for: put, fromFile: url)
         guard Self.isSuccess(response) else {
             throw APIError(message: "The upload failed. Try again.", status: (response as? HTTPURLResponse)?.statusCode)
@@ -658,6 +659,7 @@ final class CreateService: ObservableObject {
     }
 
     private func send(_ req: URLRequest) async throws -> (Data, URLResponse) {
+        NetworkActivity.note(req.url, "Backroom account and Social")
         try await http.data(for: req)
     }
 

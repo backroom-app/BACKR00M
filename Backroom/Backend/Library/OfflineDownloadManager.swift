@@ -410,6 +410,7 @@ final class OfflineDownloadManager: ObservableObject {
                     OfflineDownloadManager.shared.updateProgress(id: itemID, fraction: fraction)
                 }
             }
+            NetworkActivity.note(streamURL, "Song downloads")
             let transfer = Task<URL, Error> {
                 if let preloaded {
                     try FileManager.default.createDirectory(at: destDir, withIntermediateDirectories: true)

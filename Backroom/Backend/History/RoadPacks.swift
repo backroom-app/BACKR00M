@@ -13,6 +13,12 @@ final class NetworkActivity {
         visits = file.value ?? []
     }
 
+    nonisolated static func note(_ url: URL?, _ purpose: String) {
+        guard let host = url?.host, !host.isEmpty else { return }
+        let site = NetworkLedger.site(host)
+        Task { @MainActor in shared.record(host: site, purpose: purpose) }
+    }
+
     func record(host: String, purpose: String, requests: Int = 1, bytes: Int = 0, title: String? = nil) {
         visits = NetworkLedger.adding(NetworkVisit(host: host, purpose: purpose, requests: requests, bytes: bytes, at: Date(),
                                                    title: title), to: visits)
