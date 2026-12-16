@@ -4,10 +4,10 @@ app=Backroom
 settings=$app/Views/Settings/BackendSettingsView.swift
 fail=0
 for opener in $app/Views/Library/LibraryView.swift $app/Views/Stats/RadioView.swift; do
-  if grep -q 'navigationDestination(isPresented: $showSettings)' $opener && ! grep -q 'sheet(isPresented: $showSettings)' $opener; then
+  if grep -q 'pageDestination(isPresented: $showSettings)' $opener && ! grep -q 'sheet(isPresented: $showSettings)' $opener; then
     print -r -- "ok   ${opener:t} pushes Settings full screen onto its own stack"
   else
-    print -r -- "FAIL ${opener:t} opens Settings as a sheet: push it with .navigationDestination(isPresented: \$showSettings), so it slides in full screen with the back arrow"
+    print -r -- "FAIL ${opener:t} opens Settings as a sheet: push it with .pageDestination(isPresented: \$showSettings), so it slides in full screen with the back arrow"
     fail=1
   fi
 done

@@ -15,7 +15,7 @@ struct QueueFileRows: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            NavigationLink {
+            PageLink {
                 DirectoryListingView(directoryURL: DatabaseStore.folder, isRoot: true)
                     .navigationTitle("Files")
                     .navigationBarTitleDisplayMode(.inline)
@@ -23,12 +23,12 @@ struct QueueFileRows: View {
             } label: {
                 linkRow("Files", icon: "folder.fill", detail: "\(songCount) song\(songCount == 1 ? "" : "s")")
             }
-            NavigationLink { ArtworkManagerView() } label: {
+            PageLink { ArtworkManagerView() } label: {
                 linkRow("Album Artwork", icon: "photo.on.rectangle.angled",
                         detail: artworkAlbums.isEmpty ? "" : "\(artworkAlbums.count)")
             }
             if !mergeSuggestionGroups.isEmpty {
-                NavigationLink {
+                PageLink {
                     AlbumMergerView()
                         .navigationTitle("Merge Albums")
                         .navigationBarTitleDisplayMode(.inline)
@@ -37,11 +37,11 @@ struct QueueFileRows: View {
                             detail: "\(mergeSuggestionGroups.count) potential")
                 }
             }
-            NavigationLink { DuplicatesView() } label: {
+            PageLink { DuplicatesView() } label: {
                 linkRow("Duplicates", icon: "square.on.square",
                         detail: duplicates.found.isEmpty ? "" : "\(duplicates.found.count)")
             }
-            NavigationLink { ArchiveView() } label: {
+            PageLink { ArchiveView() } label: {
                 linkRow("Deleted Songs", icon: "trash.fill", detail: archivedFiles.isEmpty ? "" : "\(archivedFiles.count)")
             }
             regenerateRows

@@ -238,10 +238,10 @@ struct RadioView: View {
             }
             .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
             .hidesToolbarBackground()
-            .navigationDestination(isPresented: $showHistory) {
+            .pageDestination(isPresented: $showHistory) {
                 LibraryChangesView()
             }
-            .navigationDestination(isPresented: $showMap) {
+            .pageDestination(isPresented: $showMap) {
                 HistoryMapView()
             }
             .alert("Maps Load from Apple", isPresented: $askingMapTiles) {
@@ -253,15 +253,15 @@ struct RadioView: View {
             } message: {
                 Text("To draw your path, Backroom loads map pictures of the area on screen from Apple. Your path itself stays on this iPhone.")
             }
-            .navigationDestination(isPresented: $showGoToAlbum) {
+            .pageDestination(isPresented: $showGoToAlbum) {
                 if let album = goToAlbum {
                     LocalAlbumView(album: album)
                 }
             }
-            .navigationDestination(for: String.self) { artistName in
+            .pageDestination(for: String.self) { artistName in
                 ArtistPageView(name: artistName)
             }
-            .navigationDestination(isPresented: $showSettings) {
+            .pageDestination(isPresented: $showSettings) {
                 BackendSettingsView()
             }
             .task(id: StatsKey(window: window, revision: history.playsVersion)) {
@@ -540,7 +540,7 @@ struct RadioView: View {
             ForEach(Array(top.prefix(60))) { stat in
                 Group {
                     if let matched = localAlbum(titled: stat.albumTitle, artist: stat.artistName) {
-                        NavigationLink {
+                        PageLink {
                             LocalAlbumView(album: matched)
                         } label: {
                             albumGridTile(stat: stat, cell: cell)
@@ -563,7 +563,7 @@ struct RadioView: View {
             ForEach(Array(top.prefix(60))) { stat in
                 Group {
                     if let matched = localAlbum(titled: stat.albumTitle, artist: stat.artistName) {
-                        NavigationLink {
+                        PageLink {
                             LocalAlbumView(album: matched)
                         } label: {
                             albumListRow(stat: stat, linked: true)

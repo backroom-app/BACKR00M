@@ -31,7 +31,7 @@ extension OnlineArtistView {
             // cards on this page are closure links and have always navigated
             // correctly; the album cards now do the same.
             if let a = album(for: card) {
-                NavigationLink { OnlineAlbumVersionsPage(album: a) } label: { row }.buttonStyle(.plain)
+                PageLink { OnlineAlbumVersionsPage(album: a) } label: { row }.buttonStyle(.plain)
                     .albumHoldMenu(a)
             } else if let url = card.url, AddressCheck.isAppleMusicPage(url) {
                 Link(destination: url) { row }.buttonStyle(.plain)

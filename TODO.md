@@ -266,6 +266,9 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 - [ ] Waiting on other writers: Queue uses `.fadingTitleBar("Queue")` since 39f454ab1 (#30); the drop's Upload circle and docked Upload still use the share glyph `square.and.arrow.up` (AlbumDetailView; library).
 - [ ] (?) #28 "Liquid glass restored": which screen lost its glass is not known; owner to name it.
 
+## Music bar on pushed pages (Dec 16, branch claude/floating-one-lane)
+- [ ] (?) Every pushed or slide-over page hides the tab bar and keeps the music bar (owner, Dec 16): all 71 push sites go through `PageLink` / `.pageDestination` / `PushedPage.prepare` (Views/Shared/PushedPage.swift), which hide the tab bar the way a UIKit push does; the vendored LNPopup already settles the music bar into the tab bar's spot alongside the push and back, following the interactive back swipe; `.barAccessory` follows the bar's lane. Gate: `scripts/tests/one-pushed-page.test.sh`. Written on Linux, not compiled. Owner to check on phone: Library > album (zoom push), Settings from the gear, an artist page, Stats > History and Map, Social profiles, Queue's file pages, Create's drop: the tab bar slides away, the music bar settles into its spot, back brings both back, a slow edge swipe back follows the finger, and the page dots / Import Audio stay one gap above the bar. Search is a full-screen cover, not a push, so it is not part of this.
+
 ## Song row swipes (Dec 14, branch claude/build-dec14)
 - [ ] (?) Owner to check on phone (written on Linux, not compiled): song rows swipe left to add (Play After on albums and playlists, Add Back in playlist History, Recover in Deleted Songs) and right to delete (album, playlist, Deleted Songs, Up Next); one shared `songSwipeActions` (c51423a test, 46ba471 fix). On album pages inside a pager (artist section shelf, regular/deluxe) the page swipe may take a row's right swipe; checks in docs/maintainability-map/mac-owed.md.
 

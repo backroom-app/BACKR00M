@@ -82,7 +82,7 @@ struct DuplicateOverview: View {
         }
         .navigationTitle(inSheet ? "Duplicates Found" : "Duplicates")
         .navigationBarTitleDisplayMode(.inline)
-        .navigationDestination(isPresented: $reviewing) { DuplicateReviewView() }
+        .pageDestination(isPresented: $reviewing) { DuplicateReviewView() }
     }
 
     @ViewBuilder

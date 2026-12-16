@@ -16,7 +16,7 @@ done
 toolbar=$(awk '/^private struct StatsToolbar/ {on=1} on {print} on && /^}$/ {exit}' $stats)
 [[ $toolbar == *'TopBarButton(systemName: "location.fill", label: "Map", action: openMap)'* ]] || { print -r -- "FAIL Stats' top bar has no Map button (owner, Dec 14: a toolbar map button)"; fail=1 }
 grep -qF 'HistoryMapView()' $stats || { print -r -- "FAIL the Map button does not open the map"; fail=1 }
-grep -qF '.toolbar(.hidden, for: .tabBar)' $view || { print -r -- "FAIL the map is not full screen (the tab bar stays)"; fail=1 }
+grep -qF '.pageDestination(isPresented: $showMap)' $stats || { print -r -- "FAIL the map is not full screen (the tab bar stays)"; fail=1 }
 grep -qF '.fullScreenCover' $view && { print -r -- "FAIL the map opens as a new fullScreenCover (pushed instead, like Settings)"; fail=1 }
 bar=$(awk '/barAccessory|safeAreaInset\(edge: \.bottom\)/ {on=1} on {print} on && /^        }$/ {exit}' $view)
 [[ $bar == *'.barAccessory(holds: true) {'*'HistoryMapBar('* && $bar != *'.padding('* ]] || { print -r -- "FAIL the map's floating panel is not on the music bar's lane (owner, Dec 16: always the music bar's width, moving with it): wrap HistoryMapBar in .barAccessory(holds: true) with no padding of its own"; fail=1 }

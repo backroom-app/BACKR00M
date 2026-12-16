@@ -43,7 +43,7 @@ enum LegalLine: Equatable {
 struct LegalListView: View {
     var body: some View {
         List(LegalDoc.allCases) { doc in
-            NavigationLink(doc.title) { LegalDocView(doc: doc) }
+            PageLink(doc.title) { LegalDocView(doc: doc) }
         }
         .listBoxGap()
         .navigationTitle("Legal")
@@ -98,7 +98,7 @@ struct LegalDocView: View {
         }
         .navigationTitle(doc.title)
         .navigationBarTitleDisplayMode(.inline)
-        .navigationDestination(item: $linked) { LegalDocView(doc: $0) }
+        .pageDestination(item: $linked) { LegalDocView(doc: $0) }
         .environment(\.openURL, OpenURLAction { url in
             guard let doc = LegalDoc(link: url) else { return .systemAction }
             linked = doc

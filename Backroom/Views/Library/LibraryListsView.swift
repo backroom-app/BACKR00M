@@ -100,7 +100,7 @@ struct LibraryArtistsView: View {
             } else {
                 List {
                     ForEach(rows) { row in
-                        NavigationLink {
+                        PageLink {
                             ArtistPageView(name: row.name)
                         } label: {
                             HStack(spacing: Design.Space.l) {

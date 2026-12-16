@@ -39,7 +39,7 @@ extension OnlineArtistView {
     }
 
     private func similarCell(_ card: ApplePageCard) -> some View {
-        NavigationLink {
+        PageLink {
             if let id = card.storeID {
                 OnlineArtistView(artist: OnlineArtist(
                     provider: .itunes,

@@ -64,7 +64,7 @@ extension OnlineArtistView {
                         let shown = OnlineAlbum.releases(albums)
                         let shelf = shown.map(ShelfItem.album)
                         ForEach(shown) { album in
-                            NavigationLink { ShelfPager.opening(.album(album), in: shelf) } label: {
+                            PageLink { ShelfPager.opening(.album(album), in: shelf) } label: {
                                 railCard(album)
                             }
                             .buttonStyle(.plain)
@@ -198,7 +198,7 @@ extension OnlineArtistView {
         }
         .contentShape(Rectangle())
         if let id = section.albumID, let album = state.album(id) {
-            NavigationLink { ShelfPager.opening(.library(album), in: shelf) } label: { card }
+            PageLink { ShelfPager.opening(.library(album), in: shelf) } label: { card }
                 .buttonStyle(.plain)
                 .albumHoldMenu(album, deleting: $pendingDelete)
         } else {
@@ -252,7 +252,7 @@ extension OnlineArtistView {
         }
         .contentShape(Rectangle())
         if let item = shelfItem(card) {
-            NavigationLink { ShelfPager.opening(item, in: shelf) } label: { artView }.buttonStyle(.plain)
+            PageLink { ShelfPager.opening(item, in: shelf) } label: { artView }.buttonStyle(.plain)
                 .albumHoldMenu(item, deleting: $pendingDelete)
         } else if let url = card.url, AddressCheck.isAppleMusicPage(url) {
             Link(destination: url) { artView }.buttonStyle(.plain)

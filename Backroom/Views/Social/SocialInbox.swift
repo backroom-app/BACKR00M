@@ -97,7 +97,7 @@ struct SocialInbox: View {
             openRecap()
         }
         .task { await WeeklyRecapNotifier.schedule(started: SocialSample.recap.weekStarted) }
-        .navigationDestination(isPresented: $recapShown) {
+        .pageDestination(isPresented: $recapShown) {
             SocialRecapReveal(recap: SocialSample.recap)
         }
     }

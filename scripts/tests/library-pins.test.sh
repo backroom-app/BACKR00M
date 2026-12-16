@@ -5,7 +5,7 @@ header=$(awk '/^struct LibrarySectionHeader/ { on = 1 } on { print } on && /^}/ 
 if grep -rq 'LibrarySeeAllHeader' Backroom || grep -q 'Text("See All")' Backroom/Views/Library/LibraryHome.swift; then
   print "FAIL Library's section headers still say See All: the title and an arrow open the list (LibrarySectionHeader)"
   failed=1
-elif [[ $(print -r -- "$header" | grep -c 'NavigationLink') -lt 2 ]]; then
+elif [[ $(print -r -- "$header" | grep -c 'PageLink') -lt 2 ]]; then
   print "FAIL a Library section header opens its list from one spot only: the title and the arrow both open it, the space between them doesn't"
   failed=1
 else

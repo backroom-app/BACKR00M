@@ -129,7 +129,7 @@ extension OnlineArtistView {
     /// `NavigationLink` instead of a dead tap.
     func sectionHeaderLink<Destination: View>(_ text: String,
                                                      @ViewBuilder destination: () -> Destination) -> some View {
-        NavigationLink {
+        PageLink {
             destination()
         } label: {
             sectionHeaderLabel(text, turned: false)
