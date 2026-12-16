@@ -76,7 +76,7 @@ final class SongLoading: ObservableObject {
         switch match {
         case .id(let id): return song.shows(rowID: id, rowKey: nil)
         case .song(let title, let artist): return song.shows(rowID: nil, rowKey: CatalogMerge.matchKey(title: title, artist: artist))
-        case .anySong: return song.id != nil
+        case .anySong: return LoadingSong.barShows(song, rowsShowing: 0)
         }
     }
 }

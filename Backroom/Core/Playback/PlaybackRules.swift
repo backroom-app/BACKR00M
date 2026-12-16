@@ -112,4 +112,8 @@ struct LoadingSong: Equatable, Sendable {
         if let rowID { return rowID == id }
         return rowKey == key
     }
+
+    static func barShows(_ song: LoadingSong?, rowsShowing: Int) -> Bool {
+        song?.id != nil
+    }
 }
