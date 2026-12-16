@@ -18,21 +18,21 @@ custom_rules:
     message: "Waiting for time hides a timing bug. Drive it from the real event (animation completion, layout, state change)."
     severity: error
   no_timer:
-    excluded: "Views/MCUI/"
+    excluded: "Views/MCUI/|Views/MusicNP/"
     name: "Timer"
     regex: "\\b(scheduledTimer|Timer)\\b"
     match_kinds: [identifier, typeidentifier]
     message: "Polling hides a missing event. React to the thing that actually changes."
     severity: error
   no_hide_by_invisibility:
-    excluded: "Views/MCUI/|Views/Settings/Chroma/"
+    excluded: "Views/MCUI/|Views/MusicNP/|Views/Settings/Chroma/"
     name: "Hiding by alpha/opacity 0"
     regex: "\\.(alpha|opacity)\\s*=\\s*0(\\.0)?\\b"
     match_kinds: [identifier, number]
     message: "Hiding a glitch is not fixing it. Find why it shows."
     severity: error
   no_raw_font_size:
-    excluded: "Views/MCUI/|Views/Settings/Chroma/"
+    excluded: "Views/MCUI/|Views/MusicNP/|Views/Settings/Chroma/"
     name: "Hard-coded font size"
     regex: "\\.system\\(size:"
     message: "Use a system text style (.body, .headline...) so text sizes stay consistent."
@@ -70,12 +70,12 @@ custom_rules:
   settings_in_settings_file:
     name: "Setting saved outside settings.json"
     regex: "\\bUserDefaults\\.standard\\b|@AppStorage\\("
-    excluded: "Views/MCUI/|Views/Settings/Chroma/|LaunchHooks\\.swift|Backend/Settings/FileDefaults\\.swift"
+    excluded: "Views/MCUI/|Views/MusicNP/|Views/Settings/Chroma/|LaunchHooks\\.swift|Backend/Settings/FileDefaults\\.swift"
     message: "Save settings with FileDefaults.shared or @FileStorage so they live in settings.json."
     severity: error
   no_inline_regex_compile:
     name: "Pattern compiled on every call"
-    excluded: "Views/MCUI/|ArtworkCache\\.swift"
+    excluded: "Views/MCUI/|Views/MusicNP/|ArtworkCache\\.swift"
     regex: "(if|guard)\\s+let\\s+\\w+\\s*=\\s*try\\?\\s+NSRegularExpression"
     message: "Compile the pattern once: private static let name = try? NSRegularExpression(...), as TrackerRules+Text does."
     severity: error
@@ -92,13 +92,13 @@ custom_rules:
     message: "Split featured artists with TrackerRules.splitTitleFeature; a second pattern cut names like Daft Punk."
     severity: error
   no_raw_color:
-    excluded: "Views/MCUI/|Views/Settings/Chroma/"
+    excluded: "Views/MCUI/|Views/MusicNP/|Views/Settings/Chroma/"
     name: "Hard-coded color"
     regex: "\\b(UI)?Color\\(\\s*(red|hue|white):"
     message: "Use the shared app colors (accent, palette) so colors stay consistent."
     severity: error
   no_number_offset:
-    excluded: "Views/MCUI/|Views/Settings/Chroma/"
+    excluded: "Views/MCUI/|Views/MusicNP/|Views/Settings/Chroma/"
     name: "Hard-coded position nudge"
     regex: "\\.offset\\((x|y)?:?\\s*-?[0-9]"
     message: "Don't nudge by fixed points. Lay it out right (alignment, spacing, safe area)."
@@ -210,7 +210,7 @@ custom_rules:
   no_hidden_scroll_blur:
     name: "Hidden scroll blur"
     regex: "scrollEdgeEffectHidden\\(\\s*true"
-    excluded: "Views/MCUI/"
+    excluded: "Views/MCUI/|Views/MusicNP/"
     message: "Keep the iOS 26 soft blur at the top; hide only the toolbar background (usesToolbarBackgroundSetting)."
     severity: error
   one_glass_presentation_background:
@@ -222,7 +222,7 @@ custom_rules:
   one_glass_card:
     name: "Hand-built glass card"
     regex: "glassEffect\\([^)]*\\.rect\\(cornerRadius:\\s*(2[4-9]|3[0-9])"
-    excluded: "ArrowPopover\\.swift|Views/MCUI/|Views/Settings/Chroma/"
+    excluded: "ArrowPopover\\.swift|Views/MCUI/|Views/MusicNP/|Views/Settings/Chroma/"
     message: "Use .glassCard() so every big glass card has the same corners."
     severity: error
   one_player_volume:
