@@ -915,7 +915,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ExportifyWebView.Catcher: `Views/Settings/ExportifyImportView.swift:271`, `Views/Settings/ExportifyImportView.swift:290`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:318`
 - RangedDownload: `Backend/Playback/RangedDownload.swift:72`
-- RoadPacks: `Backend/History/RoadPacks.swift:73`
+- RoadPacks: `Backend/History/RoadPacks.swift:90`
 - SongShown: `Core/SongState/SongState.swift:43`
 
 ### downloadSong (2 types)
@@ -1283,7 +1283,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:76`
 - PopupTransitionProgress: `Views/NowPlaying/PopupTransition.swift:59`
 - ProgressBarView: `Views/NowPlaying/NowPlayingProgressBars.swift:12`
-- RoadPacks: `Backend/History/RoadPacks.swift:41`
+- RoadPacks: `Backend/History/RoadPacks.swift:43`
 - RowDownloadRing: `Views/Album/AlbumActionMenu.swift:135`
 
 ### ranked (3 types)
@@ -1543,6 +1543,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - PageSlideDriver: `Views/Shared/SwipePager.swift:164`
 - WebSignIn: `Core/Import/WebSignIn.swift:13`
 
+### tiles (2 types)
+
+- LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:15`
+- RoadManifest: `Core/History/RoadPack.swift:56`
+
 ### toParse (2 types)
 
 - LibraryScanner.ScanPlan: `Backend/Library/LibraryScanner.swift:244`
@@ -1627,7 +1632,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - VersionedMemo: `Core/Library/VersionedMemo.swift:8`
 - Work: `Backend/Work/Work.swift:114`
 
-### version (17 types)
+### version (18 types)
 
 - CoverColors: `Backend/Library/CoverColors.swift:14`
 - DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:59`
@@ -1639,7 +1644,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:15`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:37`
 - PlaylistHistoryModel: `Core/History/PlaylistHistoryModel.swift:43`
-- RoadPacks: `Backend/History/RoadPacks.swift:44`
+- RoadPack: `Core/History/RoadPack.swift:11`
+- RoadPacks: `Backend/History/RoadPacks.swift:46`
 - ScanDiff.Row: `Core/Library/ScanDiff.swift:6`
 - SongComment: `Views/NowPlaying/SongComments.swift:11`
 - SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:478`

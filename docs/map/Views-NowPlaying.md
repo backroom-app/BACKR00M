@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/NowPlaying`: 61 files, 112 types, 987 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (63), Views-Shared (58), Backend-Playback (26), Core-Comments (13), Core-Models (11), Backend-State (9), Core-NowPlaying (8), Debug (8), Views-Onboarding (8), Backend-Work (7), Backend-Artwork (6), Core-Playback (5), Views-Album (5), Backend-Clean (4), Backend-Search (4), Core-Clean (4), Views-Library (4), Backend-Library (3), Views-MCUIHost (3), Backend-Lyrics (2), Backend-Settings (2), Core-Library (2), Core-SongState (2), Views-Artist (2), App (1), Backend-AudioFiles (1), Backend-Comments (1), Backend-History (1), Backend-Support (1), Core-Artwork (1), Views-Lyrics (1), Vitrine (1).
+Uses types from: Core-Shared (66), Views-Shared (58), Backend-Playback (26), Core-Comments (13), Core-Models (11), Backend-State (9), Core-NowPlaying (8), Debug (8), Views-Onboarding (8), Backend-Work (7), Backend-Artwork (6), Core-Playback (5), Views-Album (5), Backend-Clean (4), Backend-Search (4), Core-Clean (4), Views-Library (4), Backend-Library (3), Views-MCUIHost (3), Backend-Lyrics (2), Backend-Settings (2), Core-Library (2), Core-SongState (2), Views-Artist (2), App (1), Backend-AudioFiles (1), Backend-Comments (1), Backend-History (1), Backend-Support (1), Core-Artwork (1), Views-Lyrics (1), Vitrine (1).
 
 Its types are used from: App (15), Views-MCUIHost (7), Views-Library (6), Debug (4), Backend-Playback (2), Views-Lyrics (2), Views-Album (1), Views-History (1), Views-QueueTab (1), Views-Search (1), Views-Shared (1), Views-Social (1), Views-Stats (1).
 
@@ -1978,7 +1978,7 @@ Declared: `Views/NowPlaying/TrackDestination.swift:5`
 
 Used by 2 files: `Views/Library/LibraryJump.swift` 2, `Views/MCUIHost/BackroomAccessories.swift` 2
 
-Uses: ArtistPageView, LibraryState, LoadingRingView, LocalAlbum, LocalAlbumView, MediaItem, OnlineAlbum, OnlineAlbumView, OnlineArtist, OnlineArtistView, TrackJump, TrackJumpPage, TrailingSwipeMarker.View
+Uses: ArtistPageView, ArtworkView, Design, Design.Space, Design.TextSize, LibraryState, LocalAlbum, LocalAlbumView, MediaItem, OnlineAlbum, OnlineAlbumView, OnlineArtist, OnlineArtistView, TrackJump, TrackJumpPage, TrailingSwipeMarker.View
 
 Cases: localAlbum, onlineAlbum, localArtist, onlineArtist, lookingUp
 
@@ -1997,7 +1997,7 @@ Declared: `Views/NowPlaying/TrackDestination.swift:12`
 
 Used by: no other file.
 
-Uses: ArtistPageView, LibraryState, LoadingRingView, LocalAlbum, LocalAlbumView, MediaItem, OnlineAlbum, OnlineAlbumView, OnlineArtist, OnlineArtistView, TrackJump, TrackJumpPage, TrailingSwipeMarker.View
+Uses: ArtistPageView, ArtworkView, Design, Design.Space, Design.TextSize, LibraryState, LocalAlbum, LocalAlbumView, MediaItem, OnlineAlbum, OnlineAlbumView, OnlineArtist, OnlineArtistView, TrackJump, TrackJumpPage, TrailingSwipeMarker.View
 
 Cases: album, artist
 
@@ -2029,7 +2029,7 @@ Declared: `Views/NowPlaying/TrackDestination.swift:82`
 
 Used by: no other file.
 
-Uses: ArtistPageView, LibraryState, LoadingRingView, LocalAlbum, LocalAlbumView, MediaItem, OnlineAlbum, OnlineAlbumView, OnlineArtist, OnlineArtistView, TrackDestination, TrackDestination.LookUp, TrackJump, TrailingSwipeMarker.View
+Uses: ArtistPageView, ArtworkView, Design, Design.Space, Design.TextSize, LibraryState, LocalAlbum, LocalAlbumView, MediaItem, OnlineAlbum, OnlineAlbumView, OnlineArtist, OnlineArtistView, TrackDestination, TrackDestination.LookUp, TrackJump, TrailingSwipeMarker.View
 
 - `let track: MediaItem` (Views/NowPlaying/TrackDestination.swift:83)
 - `let kind: TrackDestination.LookUp` (Views/NowPlaying/TrackDestination.swift:84)
@@ -2622,11 +2622,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:74`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:56`
 
-### host (7 types)
+### host (8 types)
 
 - NetworkHost: `Core/History/NetworkLedger.swift:13`
 - NetworkVisit: `Core/History/NetworkLedger.swift:4`
 - NowPlayingHostMount: `Views/NowPlaying/NowPlayingHost.swift:41`
+- RoadPack: `Core/History/RoadPack.swift:10`
 - RoadPacks: `Backend/History/RoadPacks.swift:30`
 - SoundCloudLibrary: `Core/Import/WebSession/SoundCloudLibrary.swift:28`
 - SpotifyLibrary: `Core/Import/WebSession/SpotifyLibrary.swift:15`
@@ -3053,12 +3054,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongCommentReplyTarget: `Views/NowPlaying/SongComments.swift:65`
 - SongCommentRow: `Views/NowPlaying/SongCommentsViews.swift:509`
 
-### path (10 types)
+### path (11 types)
 
 - AvatarImage: `Views/Shared/AvatarImage.swift:4`
 - GlassRimRing: `Views/Shared/ArtworkView.swift:159`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:13`
 - PictureCardShape: `Views/Shared/ArtworkView.swift:38`
+- RoadPack: `Core/History/RoadPack.swift:16`
 - SidesOnlyClip: `Views/Shared/SwipePager.swift:315`
 - SongCommentTail: `Views/NowPlaying/SongCommentsViews.swift:71`
 - SongKey.Place: `Core/Library/SongKey.swift:37`
@@ -3168,7 +3170,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:76`
 - PopupTransitionProgress: `Views/NowPlaying/PopupTransition.swift:59`
 - ProgressBarView: `Views/NowPlaying/NowPlayingProgressBars.swift:12`
-- RoadPacks: `Backend/History/RoadPacks.swift:41`
+- RoadPacks: `Backend/History/RoadPacks.swift:43`
 - RowDownloadRing: `Views/Album/AlbumActionMenu.swift:135`
 
 ### put (5 types)
@@ -3285,11 +3287,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackdropUniforms: `Views/NowPlaying/BackdropEngine.swift:17`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:40`
 
-### scale (3 types)
+### scale (4 types)
 
 - Dissolve.Look: `Core/Shared/Dissolve.swift:6`
 - PageCard: `Views/Shared/SwipePager.swift:285`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:43`
+- RoadPack: `Core/History/RoadPack.swift:12`
 
 ### score (2 types)
 
@@ -3607,7 +3610,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongComment: `Views/NowPlaying/SongComments.swift:5`
 - SongCommentReplyTarget: `Views/NowPlaying/SongComments.swift:67`
 
-### version (17 types)
+### version (18 types)
 
 - CoverColors: `Backend/Library/CoverColors.swift:14`
 - DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:59`
@@ -3619,7 +3622,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:15`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:37`
 - PlaylistHistoryModel: `Core/History/PlaylistHistoryModel.swift:43`
-- RoadPacks: `Backend/History/RoadPacks.swift:44`
+- RoadPack: `Core/History/RoadPack.swift:11`
+- RoadPacks: `Backend/History/RoadPacks.swift:46`
 - ScanDiff.Row: `Core/Library/ScanDiff.swift:6`
 - SongComment: `Views/NowPlaying/SongComments.swift:11`
 - SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:478`

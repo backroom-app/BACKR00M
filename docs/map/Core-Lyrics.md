@@ -103,13 +103,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricSearchIndex: `Core/Lyrics/LyricMatch.swift:31`
 - SettingsSearch: `Views/Settings/BackendSettingsView.swift:542`
 
-### parse (7 types)
+### parse (9 types)
 
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:76`
 - AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:203`, `Backend/Search/AppleSearchRanking.swift:207`
 - FLACTags: `Core/AudioFiles/FLACTags.swift:58`
 - LRCParser: `Core/Lyrics/LRCParser.swift:4`
 - OverpassRoads: `Core/History/RoadLimits.swift:75`
+- RoadManifest: `Core/History/RoadPack.swift:64`
+- RoadPack: `Core/History/RoadPack.swift:28`
 - SpeedLimit: `Core/History/RoadLimits.swift:7`
 - TTMLParser: `Backend/Lyrics/TTMLParser.swift:4`
 

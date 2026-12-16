@@ -144,7 +144,7 @@ Uses: Activity, AppDataFile, AppDataRegistry, DatabaseStore, Locked, SavedFile, 
 
 Declared: `Backend/SavedData/SavedFolder.swift:3`
 
-Used by 6 files: `Backend/History/HistoryChunks.swift` 3, `Backend/History/HistoryStore.swift` 3, `Backend/History/RoadPacks.swift` 2, `Backend/History/TrailStore.swift` 2, `Backend/Library/LibraryScanner.swift` 1, `Backend/Lyrics/LyricsService.swift` 1
+Used by 6 files: `Backend/History/HistoryChunks.swift` 3, `Backend/History/HistoryStore.swift` 3, `Backend/History/RoadPacks.swift` 4, `Backend/History/TrailStore.swift` 2, `Backend/Library/LibraryScanner.swift` 1, `Backend/Lyrics/LyricsService.swift` 1
 
 Uses: Activity, Locked, SavedFileFormat, SavedFiles, Work
 

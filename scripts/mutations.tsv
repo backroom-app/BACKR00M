@@ -822,3 +822,11 @@ Backroom/Core/Shared/NoteMorph.swift	let first = path.indices.min { offStart(pat
 Backroom/Core/Shared/NoteMorph.swift	inner: oval(width: holeLength, height: holeWidth, tilt: holeTilt)	inner: oval(width: holeLength, height: holeWidth, tilt: .zero)	NoteMorphTests	r6: the whole note's hole is not tilted
 Backroom/Core/Create/AccountForm.swift	return left == 1 ? "1 more character" : "\(left) more characters"	return "\(left) more characters"	AccountFormTests	one character left reads as plural
 Backroom/Core/Create/AuthReason.swift	if reasons.contains("pwned") { return .passwordKnown }	if reasons.isEmpty { return .passwordKnown }	AuthReasonTests	a breached password reads as a short one
+Backroom/Core/History/RoadPack.swift	guard file.v == version else	guard file.v > 0 else	RoadPackTests	map: a pack of another version is not read as no roads
+Backroom/Core/History/RoadPack.swift	latitude += way.p[index]	latitude = way.p[index]	RoadPackTests	map: each point of a pack adds its step to the one before
+Backroom/Core/History/RoadPack.swift	guard way.l > 0, way.l.isFinite,	guard way.l.isFinite,	RoadPackTests	map: a pack way without a limit gives no stretch
+Backroom/Core/History/RoadPack.swift	return hash.isEmpty ? .empty : .pack(hash: hash)	return .pack(hash: hash)	RoadPackTests	map: a covered tile without limits needs no download
+Backroom/Core/History/RoadPack.swift	guard let hash = self.tiles[tile.name] else { return false }	guard let hash = self.tiles[tile.name] else { return true }	RoadPackTests	map: a tile the packs do not cover is not downloaded again from them
+Backroom/Core/History/RoadPack.swift	return have[tile.name] != hash	return true	RoadPackTests	map: a current pack copy is kept
+Backroom/Core/History/RoadPack.swift	guard file.v == RoadPack.version else	guard file.v > 0 else	RoadPackTests	map: a manifest of another version is not read
+Backroom/Core/History/RoadPack.swift	guard let hash = tiles[tile.name] else { return .overpass }	guard let hash = tiles[tile.name] else { return .empty }	RoadPackTests	map: a tile the packs do not cover still asks Overpass

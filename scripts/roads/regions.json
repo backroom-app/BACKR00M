@@ -1,0 +1,264 @@
+{
+ "regions": [
+  {
+   "name": "alabama",
+   "geofabrik": "north-america/us/alabama"
+  },
+  {
+   "name": "alaska",
+   "geofabrik": "north-america/us/alaska"
+  },
+  {
+   "name": "arizona",
+   "geofabrik": "north-america/us/arizona"
+  },
+  {
+   "name": "arkansas",
+   "geofabrik": "north-america/us/arkansas"
+  },
+  {
+   "name": "california",
+   "geofabrik": "north-america/us/california"
+  },
+  {
+   "name": "colorado",
+   "geofabrik": "north-america/us/colorado"
+  },
+  {
+   "name": "connecticut",
+   "geofabrik": "north-america/us/connecticut"
+  },
+  {
+   "name": "delaware",
+   "geofabrik": "north-america/us/delaware"
+  },
+  {
+   "name": "district-of-columbia",
+   "geofabrik": "north-america/us/district-of-columbia"
+  },
+  {
+   "name": "florida",
+   "geofabrik": "north-america/us/florida"
+  },
+  {
+   "name": "georgia",
+   "geofabrik": "north-america/us/georgia"
+  },
+  {
+   "name": "hawaii",
+   "geofabrik": "north-america/us/hawaii"
+  },
+  {
+   "name": "idaho",
+   "geofabrik": "north-america/us/idaho"
+  },
+  {
+   "name": "illinois",
+   "geofabrik": "north-america/us/illinois"
+  },
+  {
+   "name": "indiana",
+   "geofabrik": "north-america/us/indiana"
+  },
+  {
+   "name": "iowa",
+   "geofabrik": "north-america/us/iowa"
+  },
+  {
+   "name": "kansas",
+   "geofabrik": "north-america/us/kansas"
+  },
+  {
+   "name": "kentucky",
+   "geofabrik": "north-america/us/kentucky"
+  },
+  {
+   "name": "louisiana",
+   "geofabrik": "north-america/us/louisiana"
+  },
+  {
+   "name": "maine",
+   "geofabrik": "north-america/us/maine"
+  },
+  {
+   "name": "maryland",
+   "geofabrik": "north-america/us/maryland"
+  },
+  {
+   "name": "massachusetts",
+   "geofabrik": "north-america/us/massachusetts"
+  },
+  {
+   "name": "michigan",
+   "geofabrik": "north-america/us/michigan"
+  },
+  {
+   "name": "minnesota",
+   "geofabrik": "north-america/us/minnesota"
+  },
+  {
+   "name": "mississippi",
+   "geofabrik": "north-america/us/mississippi"
+  },
+  {
+   "name": "missouri",
+   "geofabrik": "north-america/us/missouri"
+  },
+  {
+   "name": "montana",
+   "geofabrik": "north-america/us/montana"
+  },
+  {
+   "name": "nebraska",
+   "geofabrik": "north-america/us/nebraska"
+  },
+  {
+   "name": "nevada",
+   "geofabrik": "north-america/us/nevada"
+  },
+  {
+   "name": "new-hampshire",
+   "geofabrik": "north-america/us/new-hampshire"
+  },
+  {
+   "name": "new-jersey",
+   "geofabrik": "north-america/us/new-jersey"
+  },
+  {
+   "name": "new-mexico",
+   "geofabrik": "north-america/us/new-mexico"
+  },
+  {
+   "name": "new-york",
+   "geofabrik": "north-america/us/new-york"
+  },
+  {
+   "name": "north-carolina",
+   "geofabrik": "north-america/us/north-carolina"
+  },
+  {
+   "name": "north-dakota",
+   "geofabrik": "north-america/us/north-dakota"
+  },
+  {
+   "name": "ohio",
+   "geofabrik": "north-america/us/ohio"
+  },
+  {
+   "name": "oklahoma",
+   "geofabrik": "north-america/us/oklahoma"
+  },
+  {
+   "name": "oregon",
+   "geofabrik": "north-america/us/oregon"
+  },
+  {
+   "name": "pennsylvania",
+   "geofabrik": "north-america/us/pennsylvania"
+  },
+  {
+   "name": "rhode-island",
+   "geofabrik": "north-america/us/rhode-island"
+  },
+  {
+   "name": "south-carolina",
+   "geofabrik": "north-america/us/south-carolina"
+  },
+  {
+   "name": "south-dakota",
+   "geofabrik": "north-america/us/south-dakota"
+  },
+  {
+   "name": "tennessee",
+   "geofabrik": "north-america/us/tennessee"
+  },
+  {
+   "name": "texas",
+   "geofabrik": "north-america/us/texas"
+  },
+  {
+   "name": "utah",
+   "geofabrik": "north-america/us/utah"
+  },
+  {
+   "name": "vermont",
+   "geofabrik": "north-america/us/vermont"
+  },
+  {
+   "name": "virginia",
+   "geofabrik": "north-america/us/virginia"
+  },
+  {
+   "name": "washington",
+   "geofabrik": "north-america/us/washington"
+  },
+  {
+   "name": "west-virginia",
+   "geofabrik": "north-america/us/west-virginia"
+  },
+  {
+   "name": "wisconsin",
+   "geofabrik": "north-america/us/wisconsin"
+  },
+  {
+   "name": "wyoming",
+   "geofabrik": "north-america/us/wyoming"
+  },
+  {
+   "name": "puerto-rico",
+   "geofabrik": "north-america/us/puerto-rico"
+  },
+  {
+   "name": "canada-alberta",
+   "geofabrik": "north-america/canada/alberta"
+  },
+  {
+   "name": "canada-british-columbia",
+   "geofabrik": "north-america/canada/british-columbia"
+  },
+  {
+   "name": "canada-manitoba",
+   "geofabrik": "north-america/canada/manitoba"
+  },
+  {
+   "name": "canada-new-brunswick",
+   "geofabrik": "north-america/canada/new-brunswick"
+  },
+  {
+   "name": "canada-newfoundland-and-labrador",
+   "geofabrik": "north-america/canada/newfoundland-and-labrador"
+  },
+  {
+   "name": "canada-northwest-territories",
+   "geofabrik": "north-america/canada/northwest-territories"
+  },
+  {
+   "name": "canada-nova-scotia",
+   "geofabrik": "north-america/canada/nova-scotia"
+  },
+  {
+   "name": "canada-nunavut",
+   "geofabrik": "north-america/canada/nunavut"
+  },
+  {
+   "name": "canada-ontario",
+   "geofabrik": "north-america/canada/ontario"
+  },
+  {
+   "name": "canada-prince-edward-island",
+   "geofabrik": "north-america/canada/prince-edward-island"
+  },
+  {
+   "name": "canada-quebec",
+   "geofabrik": "north-america/canada/quebec"
+  },
+  {
+   "name": "canada-saskatchewan",
+   "geofabrik": "north-america/canada/saskatchewan"
+  },
+  {
+   "name": "canada-yukon",
+   "geofabrik": "north-america/canada/yukon"
+  }
+ ]
+}

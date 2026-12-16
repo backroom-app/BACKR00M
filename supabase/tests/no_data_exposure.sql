@@ -145,7 +145,7 @@ begin
       from pg_policy po join pg_class c on c.oid = po.polrelid join pg_namespace n on n.oid = c.relnamespace
      where n.nspname || '.' || c.relname = any(own_rows_only) and po.polpermissive and po.polcmd in ('r', '*')
   loop
-    if r.qual is distinct from '(user_id = auth.uid())' then
+    if r.qual is distinct from '(user_id = auth.uid())' and r.qual is distinct from '(user_id = ( SELECT auth.uid() AS uid))' then
       problems := array_append(problems, r.rel || '.' || r.polname || ': lets a signed-in user read rows that are not their own (only user_id = auth.uid() may read it): '
                                           || coalesce(r.qual, 'none'));
     end if;
