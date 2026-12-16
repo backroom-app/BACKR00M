@@ -116,8 +116,14 @@ final class ModuleRegistry: ObservableObject {
                                            reason: "Its file is missing. Remove it and add it again."))
                 continue
             }
+            if frozeLoading(record.moduleID) {
+                failed.append(FailedModule(moduleID: record.moduleID, url: record.url, reason: ModuleLoadMark.froze))
+                continue
+            }
+            markLoading(record.moduleID)
             do {
                 let prepared = try engine.prepare(script: script, sourceURL: sourceURL)
+                loaded(record.moduleID)
                 if let problem = ModuleMoves.reloadProblem(saved: record.moduleID, declared: prepared.info.moduleID,
                                                            loaded: installed.map(\.moduleID)) {
                     engine.discard(prepared)
@@ -126,8 +132,9 @@ final class ModuleRegistry: ObservableObject {
                 }
                 installed.append(engine.activate(prepared))
             } catch {
+                loaded(record.moduleID)
                 os_log(.error, "[Modules] warmUp failed for %{public}@: %{public}@ %{private}@",
-                       record.moduleID, SafeLog.error(error), error.localizedDescription)
+                       record.moduleID, SafeLog.error(error), (error as? ModuleError)?.detail ?? error.localizedDescription)
                 failed.append(FailedModule(moduleID: record.moduleID, url: record.url,
                                            reason: error.localizedDescription))
             }
@@ -168,9 +175,12 @@ final class ModuleRegistry: ObservableObject {
         let module = try await review(from: given)
         let asks = ModuleHostConsent.asks(declared: module.info.hosts, allowed: allowedHosts(module.url),
                                           verified: module.review.verified, automatic: automatic)
-        if !asks.isEmpty, !(await askHosts(module)) {
+        let saved = loadScript(id: module.info.moduleID)
+        let codeChanged = saved != nil && saved != module.script
+        if ModuleHostConsent.reviews(asks: asks, codeChanged: codeChanged, verified: module.review.verified),
+           !(await askHosts(module)) {
             cancel(module)
-            throw ModuleError.loadFailed("\(module.info.name) wasn't added: its servers weren't allowed.")
+            throw ModuleError.loadFailed("\(ModuleReview.shownName(module.info.name)) wasn't added: its servers weren't allowed.")
         }
         return try install(module)
     }
@@ -179,6 +189,15 @@ final class ModuleRegistry: ObservableObject {
         FileDefaults.shared.stringArray(forKey: ModuleHostConsent.key(for: url.absoluteString))
     }
 
+    static let scriptSession: URLSession = {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.urlCache = nil
+        configuration.httpCookieStorage = nil
+        configuration.httpShouldSetCookies = false
+        configuration.requestCachePolicy = .reloadIgnoringLocalAndRemoteCacheData
+        return URLSession(configuration: configuration)
+    }()
+
     func review(from given: URL) async throws -> PendingModule {
         guard let url = ModuleMoves.admit(given.absoluteString) else {
             throw ModuleError.loadFailed("Enter a valid https module URL.")
@@ -186,7 +205,14 @@ final class ModuleRegistry: ObservableObject {
         warmUp()
         installsRunning += 1
         defer { installsRunning -= 1 }
-        let (data, response) = try await URLSession.shared.data(from: url)
+        NetworkActivity.note(url, "Module code")
+        let (data, response) = try await Self.scriptSession.data(from: url)
+        guard data.count <= ModuleMoves.longestScript else {
+            throw ModuleError.loadFailed("That module file is too big to be a module.")
+        }
+        if let problem = ModulePins.problem(url: url.absoluteString, sha256: Hashing.sha256Hex(data)) {
+            throw ModuleError.loadFailed(problem)
+        }
         if let http = response as? HTTPURLResponse, let problem = ModuleMoves.downloadProblem(status: http.statusCode) {
             throw ModuleError.loadFailed(problem)
         }
@@ -239,7 +265,20 @@ final class ModuleRegistry: ObservableObject {
         return info
     }
 
+    private func frozeLoading(_ moduleID: String) -> Bool {
+        ModuleLoadMark.froze(moduleID, in: Self.scriptsFolder)
+    }
+
+    private func markLoading(_ moduleID: String) {
+        ModuleLoadMark.mark(moduleID, in: Self.scriptsFolder)
+    }
+
+    private func loaded(_ moduleID: String) {
+        ModuleLoadMark.clear(moduleID, in: Self.scriptsFolder)
+    }
+
     func uninstall(moduleID: String) {
+        loaded(moduleID)
         let servedMotion = installed.first(where: { $0.moduleID == moduleID })?.hasCapability("animatedArtwork")
         for record in Self.recordsFile.value ?? [] where record.moduleID == moduleID {
             FileDefaults.shared.removeObject(forKey: ModuleHostConsent.key(for: record.url))
@@ -340,7 +379,10 @@ final class ModuleRegistry: ObservableObject {
     private func resolveLinks(moduleID: String, _ urls: [String]) async -> LinkAnswer {
         do {
             let resolved = try await engine.callAny(moduleID: moduleID, method: "resolveLinks", args: [urls])
-            return (resolved as? String).flatMap(ModuleEngine.webURL).map(LinkAnswer.found) ?? LinkAnswer.none
+            let hosts = engine.handBackHosts(moduleID)
+            return (resolved as? String).flatMap(ModuleEngine.webURL)
+                .flatMap { ModuleHosts.handsBack($0, hosts: hosts) ? $0 : nil }
+                .map(LinkAnswer.found) ?? LinkAnswer.none
         } catch {
             return .failed
         }
@@ -364,10 +406,20 @@ final class ModuleRegistry: ObservableObject {
 
     var describes: Bool { !catalogModules(with: "description").isEmpty }
 
-    func description(_ query: [String: Any]) async -> WikipediaText? {
-        await firstAnswer(catalogModules(with: "description"), method: "getDescription", args: [query]) {
-            DescriptionSource.moduleText($0 as? [String: Any])
+    func description(_ query: [String: Any]) async throws -> WikipediaText? {
+        warmUp()
+        var failure: (any Error)?
+        for module in catalogModules(with: "description") {
+            do {
+                if let text = DescriptionSource.moduleText(try await reply(from: module, method: "getDescription", args: [query]) as? [String: Any]) {
+                    return text
+                }
+            } catch {
+                failure = error
+            }
         }
+        if let failure { throw failure }
+        return nil
     }
 
     func meanings(_ query: [String: Any]) async -> [[String: Any]] {
@@ -506,6 +558,7 @@ final class ModuleRegistry: ObservableObject {
         guard let url = scriptURL(id: id) else { throw ModuleError.loadFailed("Module id \"\(id)\" can't name a file.") }
         try FileManager.default.createDirectory(at: Self.scriptsFolder, withIntermediateDirectories: true)
         try script.write(to: url, atomically: true, encoding: .utf8)
+        loaded(id)
     }
 
     private func loadScript(id: String) -> String? {

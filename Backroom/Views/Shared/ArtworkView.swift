@@ -125,18 +125,30 @@ extension View {
         let side = max(width, height)
         return frame(width: width, height: height)
             .clipShape(RoundedRectangle(cornerRadius: Picture.corner(side, fit), style: .continuous))
-            .overlay { GlassRim(corner: Picture.corner(side, fit)) }
+            .overlay { GlassRim(corner: Picture.corner(side, fit), side: min(width, height)) }
     }
 }
 
 struct GlassRim: View {
     let corner: CGFloat
+    var side: CGFloat = .infinity
 
     var body: some View {
-        Color.clear
-            .glassEffect(.clear, in: RoundedRectangle(cornerRadius: corner, style: .continuous))
-            .mask { GlassRimRing(corner: corner, width: Design.Shared.pictureGlassRim).fill(style: FillStyle(eoFill: true)) }
-            .allowsHitTesting(false)
+        #if DEBUG
+        EdgeGlassPickRim(corner: corner, side: side)
+        #else
+        stock
+        #endif
+    }
+
+    @ViewBuilder var stock: some View {
+        let width = Picture.rim(side, base: Design.Shared.pictureGlassRim)
+        if width > 0 {
+            Color.clear
+                .glassEffect(.clear, in: RoundedRectangle(cornerRadius: corner, style: .continuous))
+                .mask { GlassRimRing(corner: corner, width: width).fill(style: FillStyle(eoFill: true)) }
+                .allowsHitTesting(false)
+        }
     }
 }
 
@@ -171,13 +183,16 @@ struct ArtworkView: View {
     var keepsOnDisk: Bool = false
     var dimmed: Bool = false
     var blank: ArtworkBlank = .note
+    var drawnSide: CGFloat? = nil
 
     @State private var loadedImage: UIImage?
     @State private var remoteImage: UIImage?
 
+    private var decodeSide: CGFloat { max(size, drawnSide ?? size) }
+
     private var image: UIImage? {
         guard let url, url.isFileURL else { return nil }
-        return Covers.image(url, pixels: Covers.pixels(points: size))?.uiImage
+        return Covers.image(url, pixels: Covers.pixels(points: decodeSide))?.uiImage
     }
 
     static let albumHeaderSide: CGFloat = Design.Shared.albumHeaderArtSide
@@ -185,7 +200,7 @@ struct ArtworkView: View {
     private var shownImage: UIImage? {
         guard let url else { return nil }
         if url.isFileURL { return loadedImage ?? image }
-        if let cached = Covers.image(url, pixels: Covers.pixels(points: size))?.uiImage { return cached }
+        if let cached = Covers.image(url, pixels: Covers.pixels(points: decodeSide))?.uiImage { return cached }
         return remoteImage
     }
 
@@ -210,10 +225,10 @@ struct ArtworkView: View {
         // Keyed on the size bucket too: a tile that grows (grid 4 -> 2 columns,
         // rotation) re-decodes sharp instead of upscaling the small bitmap
         // (review PR #8).
-        .task(id: "\(url?.absoluteString ?? "")|\(Covers.pixels(points: size))") {
+        .task(id: "\(url?.absoluteString ?? "")|\(Covers.pixels(points: decodeSide))") {
             guard let url, url.isFileURL else { return }
             remoteImage = nil
-            let maxPixel = max(64, Covers.pixels(points: size))
+            let maxPixel = max(64, Covers.pixels(points: decodeSide))
             if Covers.has(url, pixels: maxPixel), let hit = Covers.image(url, pixels: maxPixel)?.uiImage {
                 loadedImage = hit
                 guard await Covers.load(url, pixels: maxPixel) == nil, !Task.isCancelled else { return }
@@ -247,10 +262,10 @@ struct ArtworkView: View {
         // down — a 48 pt row's 144 px bitmap must not pin the 254 pt
         // header to an upscale (the "blurry until you move" bug: the move
         // only upgraded it via a later prefetch overwrite).
-        .task(id: "\(url?.absoluteString ?? "")|\(Covers.pixels(points: size))") {
+        .task(id: "\(url?.absoluteString ?? "")|\(Covers.pixels(points: decodeSide))") {
             guard let url, !url.isFileURL else { return }
             loadedImage = nil
-            let need = Covers.pixels(points: size)
+            let need = Covers.pixels(points: decodeSide)
             if Covers.has(url, pixels: need) {
                 if remoteImage != nil { remoteImage = Covers.image(url, pixels: need)?.uiImage }
                 return

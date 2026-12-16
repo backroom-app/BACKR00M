@@ -352,7 +352,9 @@ struct LibraryView: View {
     private var libraryScroll: some View {
         ScrollView {
             VStack(spacing: 0) {
-                if LibraryState.shared.albumIDs.isEmpty, LibraryState.shared.isLoaded {
+                if LibraryEmpty.shows(loaded: LibraryState.shared.isLoaded, albums: LibraryState.shared.albumIDs.count,
+                                      playlists: LibraryState.shared.playlistIDs.count,
+                                      favorites: LibraryState.shared.favorites.count) {
                     emptyAlbumsHint
                 } else {
                     LibraryHome(editing: pinEdit.editing, zoomGrid: zoomGrid, onAddToPlaylist: { AddToPlaylist.present($0) },
@@ -405,23 +407,15 @@ struct LibraryView: View {
                 .font(.footnote)
                 .foregroundStyle(Palette.secondaryText)
                 .multilineTextAlignment(.center)
-            VStack(spacing: Design.Library.importButtonGap) {
-                HStack(spacing: Design.Library.importButtonGap) {
-                    Button { importing = true } label: {
-                        Label("Import Audio", icon: "square.and.arrow.down")
-                            .frame(width: Design.Library.emptyButtonWidth, height: Design.Library.emptyButtonHeight)
-                    }
-                    .buttonStyle(.universal)
-                    Button { showLibraryImport = true } label: {
-                        Label("Import Library", icon: "music.note.list")
-                            .frame(width: Design.Library.emptyButtonWidth, height: Design.Library.emptyButtonHeight)
-                    }
-                    .buttonStyle(.universal)
+            HStack(spacing: Design.Library.importButtonGap) {
+                Button { importing = true } label: {
+                    Label("Import Audio", icon: "square.and.arrow.down")
+                        .frame(width: Design.Library.emptyButtonWidth, height: Design.Library.emptyButtonHeight)
                 }
-                Button { AddToPlaylist.presentNew() } label: {
-                    Label("New Playlist", icon: "text.badge.plus")
-                        .frame(maxWidth: .infinity, minHeight: Design.Library.emptyButtonHeight,
-                               maxHeight: Design.Library.emptyButtonHeight)
+                .buttonStyle(.universal)
+                Button { showLibraryImport = true } label: {
+                    Label("Import Library", icon: "music.note.list")
+                        .frame(width: Design.Library.emptyButtonWidth, height: Design.Library.emptyButtonHeight)
                 }
                 .buttonStyle(.universal)
             }

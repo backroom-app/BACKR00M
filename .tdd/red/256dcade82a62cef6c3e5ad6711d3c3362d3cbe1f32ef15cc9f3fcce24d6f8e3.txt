@@ -1,0 +1,6 @@
+test: scripts/tests/song-list-page.test.sh
+time: 2026-12-16T06:46:21Z
+tree: e27edafa35a03b69bdcdff8d9bb1f2594ab90d1f
+exit: 1
+failure:
+A song row with its cover (playlists, Favorites) centers the art, title and artists in the row like the ••• beside them (owner, Dec 16)

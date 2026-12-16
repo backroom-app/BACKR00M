@@ -29,12 +29,13 @@ final class LibraryImporter: ObservableObject {
     private var total = 0
     private var done = 0
     private var running: Task<Void, Never>?
+    private var lookups: [Int: Task<MediaItem??, Never>] = [:]
     private var modules: [String: ModuleInfo] = [:]
     private var turn = ImportModuleTurn(order: [])
     private var paces: [String: ImportPace] = [:]
-    private var waking: CheckedContinuation<Void, Never>?
-    private var timer: Task<Void, Never>?
-    private var waitNumber = 0
+    private var sleepers: [Int: CheckedContinuation<Void, Never>] = [:]
+    private var timers: [Int: Task<Void, Never>] = [:]
+    private var nextSleeper = 0
     private var inFront = true
     private static let searchLimit = 10
 
@@ -77,7 +78,8 @@ final class LibraryImporter: ObservableObject {
         guard isWorking else { return }
         running?.cancel()
         running = nil
-        wake()
+        stopLookups()
+        wakeAll()
         saveFound()
         phase = .stopped(left: total - done, reason: "Import cancelled. The songs found so far are in the playlist.")
     }
@@ -97,27 +99,32 @@ final class LibraryImporter: ObservableObject {
 
     private func cameToFront() {
         inFront = true
-        wake()
+        wakeAll()
     }
 
-    private func wake() {
-        timer?.cancel()
-        timer = nil
-        waitNumber += 1
-        waking?.resume()
-        waking = nil
+    private func wake(_ sleeper: Int) {
+        timers.removeValue(forKey: sleeper)?.cancel()
+        sleepers.removeValue(forKey: sleeper)?.resume()
+    }
+
+    private func wakeAll() {
+        for sleeper in Array(sleepers.keys) { wake(sleeper) }
     }
 
     private func sleep(_ seconds: TimeInterval?) async {
-        wake()
-        let number = waitNumber
-        await withCheckedContinuation { continuation in
-            waking = continuation
-            guard let seconds else { return }
-            timer = Task { @MainActor in
-                await Work.pause(seconds)
-                if waitNumber == number { wake() }
+        let sleeper = nextSleeper
+        nextSleeper += 1
+        await withTaskCancellationHandler {
+            await withCheckedContinuation { continuation in
+                sleepers[sleeper] = continuation
+                guard let seconds else { return }
+                timers[sleeper] = Task { @MainActor in
+                    await Work.pause(seconds)
+                    if !Task.isCancelled { self.wake(sleeper) }
+                }
             }
+        } onCancel: {
+            Task { @MainActor in LibraryImporter.shared.wake(sleeper) }
         }
     }
 
@@ -156,7 +163,7 @@ final class LibraryImporter: ObservableObject {
                     await sleep(nil)
                     continue
                 }
-                let retryAfter = ImportPace.retryAfter(inMessage: error.localizedDescription)
+                let retryAfter = ImportPace.retryAfter(inMessage: (error as? ModuleError)?.detail ?? error.localizedDescription)
                 paces[moduleID]?.refused(retryAfter: retryAfter, now: Date())
             }
         }
@@ -170,18 +177,30 @@ final class LibraryImporter: ObservableObject {
                 state.apply(.playlistCreated(id: opened.id, name: list.name))
                 summary.lists += 1
             }
-            while let song = list.songs.first {
-                guard let found = await item(for: song) else { return }
+            let songs = list.songs
+            var window = ImportWindow(count: songs.count)
+            startLookups(window.start(), of: songs)
+            var next = 0
+            while next < songs.count {
+                guard let lookup = lookups.removeValue(forKey: next) else { return }
+                let answer = await lookup.value
+                guard let found = answer, isWorking else {
+                    stopLookups()
+                    return
+                }
+                _ = window.land(next)
                 if let item = found {
                     target.keep(item)
                     summary.found += 1
                 } else {
-                    summary.missed.append(song)
+                    summary.missed.append(songs[next])
                 }
                 list.songs.removeFirst()
                 pending[0] = list
                 done += 1
+                next += 1
                 show()
+                startLookups(window.start(), of: songs)
             }
             saveFound()
             pending.removeFirst()
@@ -190,6 +209,18 @@ final class LibraryImporter: ObservableObject {
         summary.total = total
         phase = .finished(summary)
         running = nil
+    }
+
+    private func startLookups(_ indices: [Int], of songs: [ImportedSong]) {
+        for index in indices {
+            let song = songs[index]
+            lookups[index] = Task { await self.item(for: song) }
+        }
+    }
+
+    private func stopLookups() {
+        for lookup in lookups.values { lookup.cancel() }
+        lookups = [:]
     }
 
     private func saveFound() {
@@ -211,8 +242,8 @@ final class LibraryImporter: ObservableObject {
             return .some(local)
         }
         let query = "\(CatalogMerge.leadingArtist(song.artist)) \(song.title)"
-        turn.newSong()
-        while let moduleID = turn.next, let module = modules[moduleID] {
+        var tried: Set<String> = []
+        while let moduleID = turn.next(skipping: tried), let module = modules[moduleID] {
             switch await ask(moduleID, { try await ModuleRegistry.shared.search(query: query, module: module, limit: Self.searchLimit) }) {
             case .cancelled:
                 return nil
@@ -222,11 +253,11 @@ final class LibraryImporter: ObservableObject {
                 if let pick = ImportMatch.best(song, among: items.map { (title: $0.title, artist: $0.artistName) }) {
                     return .some(items[pick])
                 }
-                turn.noMatch(in: moduleID)
+                tried.insert(moduleID)
             }
         }
         guard turn.anyLeft else {
-            stopForModules()
+            if isWorking { stopForModules() }
             return nil
         }
         return .some(nil)

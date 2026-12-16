@@ -684,7 +684,7 @@ struct RadioView: View {
             } label: {
                 HStack(spacing: Design.Space.l) {
                     ArtworkView(url: entry.item.artworkURL, size: Design.Stats.sessionArt)
-                        .animatedCover(album: mod.animatedCovers ? entry.item.albumTitle : nil, artist: entry.item.coverArtist,
+                        .animatedCover(album: mod.animatedCovers ? PlayArt.motionAlbum(entry.item) : nil, artist: entry.item.coverArtist,
                                        side: Design.Stats.sessionArt)
                         .songLoading(entry.item.id)
                     VStack(alignment: .leading, spacing: Design.Space.xxs) {

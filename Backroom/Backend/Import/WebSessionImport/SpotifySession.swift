@@ -22,6 +22,7 @@ enum SpotifySession {
         var request = URLRequest(url: url)
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         request.timeoutInterval = 12
+        NetworkActivity.note(request.url, "Spotify import")
         guard let (data, response) = try? await URLSession.shared.data(for: request), let http = response as? HTTPURLResponse else { return nil }
         return Answer(data: data, status: http.statusCode, retryAfter: http.value(forHTTPHeaderField: "Retry-After"))
     }

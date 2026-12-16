@@ -1,0 +1,36 @@
+test: Tests/BackroomCoreTests/PlainReasonTests.swift
+time: 2026-12-16T06:44:49Z
+tree: bf1c4bc990280bbda4ade3f155a4a2470f51360a
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-16 06:44:48.247
+Test Suite 'Selected tests' passed at 2026-12-16 06:44:48.248
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite PlainReasonTests started.
+◇ Test aSourceFailureNamesTheSourceAndWhy() started.
+◇ Test eachOfflineErrorSaysOffline() started.
+◇ Test theSavedStreamsHintShowsOnlyWhenTheNetworkFailed() started.
+◇ Test aModuleFailureOffersTheModulesScreen() started.
+◇ Test eachErrorCodeGetsItsOwnWords() started.
+◇ Test anUnknownNetworkStateIsNotTakenForOffline() started.
+◇ Test onlyWordsMeantForTheListenerAreShown() started.
+◇ Test aCancelledRequestGivesNoNotice() started.
+◇ Test offlineSaysSo() started.
+◇ Test aFailureSaysWhatToShowAndWhetherToWaitForTheNetwork() started.
+✔ Test eachOfflineErrorSaysOffline() passed after 0.001 seconds.
+✔ Test eachErrorCodeGetsItsOwnWords() passed after 0.001 seconds.
+✔ Test anUnknownNetworkStateIsNotTakenForOffline() passed after 0.001 seconds.
+✔ Test aCancelledRequestGivesNoNotice() passed after 0.001 seconds.
+✔ Test aModuleFailureOffersTheModulesScreen() passed after 0.001 seconds.
+✔ Test aFailureSaysWhatToShowAndWhetherToWaitForTheNetwork() passed after 0.001 seconds.
+✔ Test aSourceFailureNamesTheSourceAndWhy() passed after 0.001 seconds.
+✔ Test offlineSaysSo() passed after 0.001 seconds.
+✔ Test onlyWordsMeantForTheListenerAreShown() passed after 0.001 seconds.
+✘ Test theSavedStreamsHintShowsOnlyWhenTheNetworkFailed() recorded an issue at PlainReasonTests.swift:100:9: Expectation failed: !(PlainReason.suggestsOfflineCopy((botCheck → Said(errorDescription: Optional("It answered with an error: Playback blocked: Sign in to confirm you\'re not a bot"))), hasStreams: true) → true)
+↳ a source that answered with its own reason gets no reconnect-or-download line under it (owner, Dec 16)
+✘ Test theSavedStreamsHintShowsOnlyWhenTheNetworkFailed() failed after 0.001 seconds with 1 issue.
+✘ Suite PlainReasonTests failed after 0.002 seconds with 1 issue.
+✘ Test run with 10 tests in 1 suite failed after 0.002 seconds with 1 issue.

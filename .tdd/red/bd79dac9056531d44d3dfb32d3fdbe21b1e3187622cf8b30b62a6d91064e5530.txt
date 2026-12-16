@@ -1,0 +1,37 @@
+test: Tests/BackroomCoreTests/WebSignInTrustTests.swift
+time: 2026-12-16T08:01:13Z
+tree: 75ed74bd73020aac51cedccd75cc4a156bfc52cb
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-16 08:01:12.169
+Test Suite 'Selected tests' passed at 2026-12-16 08:01:12.170
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite WebSignInTrustTests started.
+◇ Test aFrameInsideThePageCannotHandBackroomAToken() started.
+◇ Test anotherSiteCannotHandBackroomAToken() started.
+◇ Test aTokenIsTakenOnlyFromTheSitesOwnMainPage() started.
+✔ Test aTokenIsTakenOnlyFromTheSitesOwnMainPage() passed after 0.001 seconds.
+✘ Test anotherSiteCannotHandBackroomAToken() recorded an issue at WebSignInTrustTests.swift:22:9: Expectation failed: !(WebSignIn.trusts(site: .spotify, origin: (origin("https://evil.example") → https://evil.example), mainFrame: true) → true)
+✘ Test aFrameInsideThePageCannotHandBackroomAToken() recorded an issue at WebSignInTrustTests.swift:17:9: Expectation failed: !(WebSignIn.trusts(site: .spotify, origin: (origin("https://exportify.app") → https://exportify.app), mainFrame: false) → true)
+↳ an ad or analytics frame on the page posts its own Bearer token
+✘ Test aFrameInsideThePageCannotHandBackroomAToken() failed after 0.003 seconds with 1 issue.
+✘ Test anotherSiteCannotHandBackroomAToken() recorded an issue at WebSignInTrustTests.swift:23:9: Expectation failed: !(WebSignIn.trusts(site: .spotify, origin: (origin("https://listen.tidal.com") → https://listen.tidal.com), mainFrame: true) → true)
+↳ a Tidal token is never read as a Spotify one
+✘ Test anotherSiteCannotHandBackroomAToken() recorded an issue at WebSignInTrustTests.swift:25:9: Expectation failed: !(WebSignIn.trusts(site: .tidal, origin: (origin("https://exportify.app") → https://exportify.app), mainFrame: true) → true)
+↳ a Spotify token is never sent to Tidal
+✘ Test anotherSiteCannotHandBackroomAToken() recorded an issue at WebSignInTrustTests.swift:27:9: Expectation failed: !(WebSignIn.trusts(site: .spotify, origin: (origin("https://notspotify.com") → https://notspotify.com), mainFrame: true) → true)
+✘ Test anotherSiteCannotHandBackroomAToken() recorded an issue at WebSignInTrustTests.swift:28:9: Expectation failed: !(WebSignIn.trusts(site: .spotify, origin: (origin("https://exportify.app.evil.example") → https://exportify.app.evil.example), mainFrame: true) → true)
+✘ Test anotherSiteCannotHandBackroomAToken() recorded an issue at WebSignInTrustTests.swift:29:9: Expectation failed: !(WebSignIn.trusts(site: .deezer, origin: (origin("https://evildeezer.com") → https://evildeezer.com), mainFrame: true) → true)
+↳ a suffix match let any host ending in deezer.com feed made-up playlists
+✘ Test anotherSiteCannotHandBackroomAToken() recorded an issue at WebSignInTrustTests.swift:31:9: Expectation failed: !(WebSignIn.trusts(site: .spotify, origin: (origin("http://exportify.app") → http://exportify.app), mainFrame: true) → true)
+↳ a plain http page is not the site
+✘ Test anotherSiteCannotHandBackroomAToken() recorded an issue at WebSignInTrustTests.swift:33:9: Expectation failed: !(WebSignIn.trusts(site: .youtubeMusic, origin: (origin("https://evil.example") → https://evil.example), mainFrame: true) → true)
+✘ Test anotherSiteCannotHandBackroomAToken() recorded an issue at WebSignInTrustTests.swift:34:9: Expectation failed: !(WebSignIn.trusts(site: .exportify, origin: (origin("https://exportify.app") → https://exportify.app), mainFrame: true) → true)
+↳ the export-file pages read no token
+✘ Test anotherSiteCannotHandBackroomAToken() recorded an issue at WebSignInTrustTests.swift:36:9: Expectation failed: !(WebSignIn.trusts(site: .spotify, origin: nil, mainFrame: true) → true)
+✘ Test anotherSiteCannotHandBackroomAToken() failed after 0.004 seconds with 10 issues.
+✘ Suite WebSignInTrustTests failed after 0.005 seconds with 11 issues.
+✘ Test run with 3 tests in 1 suite failed after 0.005 seconds with 11 issues.

@@ -1,0 +1,7 @@
+# Line lists every chat appends to: a merge keeps both sides' lines instead of conflicting.
+# A step listed twice still fails the gate ("steps listed more than once"); a mutation row twice fails mutations-rows.
+scripts/mutations.tsv merge=union
+scripts/gate/portable.txt merge=union
+scripts/gate/mac.txt merge=union
+TODO.md merge=union
+docs/maintainability-map/mac-owed.md merge=union

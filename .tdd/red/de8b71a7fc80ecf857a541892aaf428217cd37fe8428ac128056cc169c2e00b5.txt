@@ -1,0 +1,24 @@
+test: Tests/BackroomCoreTests/ListBackdropTests.swift
+time: 2026-12-16T06:48:58Z
+tree: 01a62fa2964b153c63d1105e2335b0d6ad5499c6
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-16 06:48:57.222
+Test Suite 'Selected tests' passed at 2026-12-16 06:48:57.224
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite ListBackdropTests started.
+◇ Test aSongOutsideTheListKeepsTheList() started.
+◇ Test aQueueThePlaylistDidNotStartKeepsTheList() started.
+◇ Test startedElsewhereKeepsTheList() started.
+◇ Test startedHereShowsThePlayingSong() started.
+✔ Test startedElsewhereKeepsTheList() passed after 0.001 seconds.
+✔ Test aSongOutsideTheListKeepsTheList() passed after 0.001 seconds.
+✔ Test aQueueThePlaylistDidNotStartKeepsTheList() passed after 0.001 seconds.
+✘ Test startedHereShowsThePlayingSong() recorded an issue at ListBackdropTests.swift:14:9: Expectation failed: ListBackdrop.showsPlaying(list: (list → "playlist-1"), listIDs: (songs → ["a", "b", "c"]), origin: (started(from: list, songs) → ListPlayOrigin(list: "playlist-1", songIDs: Set(["a", "b", "c"]))), playingID: "b")
+↳ playback started from this playlist shows the playing song's art
+✘ Test startedHereShowsThePlayingSong() failed after 0.001 seconds with 1 issue.
+✘ Suite ListBackdropTests failed after 0.002 seconds with 1 issue.
+✘ Test run with 4 tests in 1 suite failed after 0.002 seconds with 1 issue.

@@ -132,8 +132,10 @@ export function adminClient(): SupabaseClient {
 }
 
 export const cors = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": "https://joinbackroom.app",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Vary": "Origin",
 };
 
 export const json = (body: unknown, status = 200) =>

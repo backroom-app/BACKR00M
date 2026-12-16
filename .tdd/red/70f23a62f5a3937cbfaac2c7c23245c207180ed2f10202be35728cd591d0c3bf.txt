@@ -1,0 +1,10 @@
+test: scripts/tests/song-loading.test.sh
+time: 2026-12-16T06:29:12Z
+tree: e7fd4335657714e6b305755f31778720939d190e
+exit: 1
+failure:
+FAIL two loading rings show for one song: the tapped row's and the music bar's
+FAIL the music bar draws a second ring while rows show the loading song
+FAIL the music bar ring does not hear how many rows show the loading song, so two rings show for one song (SongLoading.shows(.anySong))
+FAIL a row's loading ring is not counted, so the music bar draws a second ring for the same song (Views/Shared/LoadingRingView.swift)
+FAIL a row's loading ring is not counted, so the music bar draws a second ring for the same song (Views/Album/AlbumSongRow.swift)

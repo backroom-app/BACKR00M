@@ -144,6 +144,7 @@ actor LastFMClient {
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
         request.httpBody = Self.urlEncodedBody(for: all)
 
+        NetworkActivity.note(request.url, "Last.fm")
         let (data, _) = try await URLSession.shared.data(for: request)
         // HTTP status alone is not the answer: Last.fm reports API errors as
         // HTTP 200 + an `lfm status="failed"` XML envelope, while CDN/edge

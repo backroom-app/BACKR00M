@@ -17,6 +17,7 @@ enum SoundCloudSession {
         request.setValue(authorization, forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.timeoutInterval = 12
+        NetworkActivity.note(request.url, "SoundCloud import")
         guard let (data, response) = try? await URLSession.shared.data(for: request), let http = response as? HTTPURLResponse else { return nil }
         return (data, http.statusCode)
     }

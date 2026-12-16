@@ -1,0 +1,45 @@
+test: Tests/BackroomCoreTests/ArtToyTests.swift
+time: 2026-12-16T07:31:18Z
+tree: df17d8dea4c80ad372b6077faa5bc9f6a614623f
+exit: 1
+failure:
+Test Suite 'Selected tests' passed at 2026-12-16 07:31:17.617
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite ArtToyTests started.
+◇ Test aFastThrowFliesAndComesBack() started.
+◇ Test dragTurnsTheArtWithTheFinger() started.
+◇ Test aSidewaysFlickSpinsAndSlowsDown() started.
+◇ Test aSlowPushIsNotAFling() started.
+◇ Test aSpinEndsUpright() started.
+◇ Test spinsHaveATopSpeed() started.
+◇ Test heldArtWaitsForTheFinger() started.
+◇ Test reduceMotionNeverSpinsOrFlies() started.
+✘ Test heldArtWaitsForTheFinger() recorded an issue at ArtToyTests.swift:88:9: Expectation failed: (toy.x > 0 → false) && (toy.x < 20 → <not evaluated>)
+↳ held art leans after the finger, less than it moves
+✘ Test aSidewaysFlickSpinsAndSlowsDown() recorded an issue at ArtToyTests.swift:33:9: Expectation failed: (abs(toy.spin - 8) → 8.0) < 0.0001
+↳ a flick across the edge spins at the edge's speed over its distance from the middle
+✘ Test aFastThrowFliesAndComesBack() recorded an issue at ArtToyTests.swift:54:9: Expectation failed: (toy.vx == 4000 → false) && (toy.vy == 300 → <not evaluated>)
+↳ a throw away from the middle past the fling speed flies with the finger's speed
+✘ Test dragTurnsTheArtWithTheFinger() recorded an issue at ArtToyTests.swift:27:9: Expectation failed: (abs(toy.angle - .pi / 2) → 1.5707963267948966) < 0.0001
+↳ a quarter turn of the finger around the middle turns the art a quarter turn
+✘ Test aSidewaysFlickSpinsAndSlowsDown() recorded an issue at ArtToyTests.swift:37:9: Expectation failed: (toy.spin > 0 → false) && (toy.spin < start → <not evaluated>)
+↳ friction slows the spin without turning it back
+✘ Test aFastThrowFliesAndComesBack() recorded an issue at ArtToyTests.swift:60:9: Expectation failed: (farthest → 0.0) > (400 → 400.0)
+↳ a hard throw takes the art off the screen
+✘ Test spinsHaveATopSpeed() recorded an issue at ArtToyTests.swift:49:9: Expectation failed: (toy.spin → 0.0) == (ArtToy.maxSpin → 40.0)
+↳ a wild flick near the middle spins no faster than the top speed
+✔ Test aSpinEndsUpright() passed after 0.001 seconds.
+✔ Test aSlowPushIsNotAFling() passed after 0.001 seconds.
+✘ Test heldArtWaitsForTheFinger() failed after 0.001 seconds with 1 issue.
+✘ Test dragTurnsTheArtWithTheFinger() recorded an issue at ArtToyTests.swift:28:9: Expectation failed: !((toy → ArtToy(angle: 0.0, spin: 0.0, x: 0.0, y: 0.0, vx: 0.0, vy: 0.0, held: false)).resting → true → true)
+↳ held art is never at rest
+✘ Test aFastThrowFliesAndComesBack() failed after 0.001 seconds with 2 issues.
+✔ Test reduceMotionNeverSpinsOrFlies() passed after 0.001 seconds.
+✘ Test spinsHaveATopSpeed() failed after 0.001 seconds with 1 issue.
+✘ Test aSidewaysFlickSpinsAndSlowsDown() failed after 0.001 seconds with 2 issues.
+✘ Test dragTurnsTheArtWithTheFinger() failed after 0.001 seconds with 2 issues.
+✘ Suite ArtToyTests failed after 0.001 seconds with 8 issues.
+✘ Test run with 8 tests in 1 suite failed after 0.002 seconds with 8 issues.

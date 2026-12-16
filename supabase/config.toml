@@ -3,9 +3,6 @@ project_id = "backroom"
 [functions.apple-notifications]
 verify_jwt = false
 
-[functions.stripe-webhook]
-verify_jwt = false
-
 [functions.sign-play]
 verify_jwt = false
 
@@ -29,3 +26,6 @@ verify_jwt = false
 
 [functions.purge-removed]
 verify_jwt = false
+
+[functions.app-attest]
+verify_jwt = true

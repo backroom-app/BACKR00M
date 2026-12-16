@@ -2,10 +2,12 @@ import SwiftUI
 
 enum Palette {
     static let accent = Color(hex: 0x285FF4)
+    static let link = Color(hex: 0x0A84FF)
     static let success = Color.green
     static let removed = Color.red
     static let destructive = Color.red
     static let queueSwipe = Color.orange
+    static let gold = Color(hex: 0xFFD60A)
     static func trail(_ rgb: TrailRGB) -> Color {
         func byte(_ part: Double) -> UInt { UInt((min(max(part, 0), 1) * 255).rounded()) }
         return Color(hex: byte(rgb.red) << 16 | byte(rgb.green) << 8 | byte(rgb.blue))
@@ -57,5 +59,9 @@ extension Color {
 extension View {
     func seeThrough(_ color: Color) -> some View {
         foregroundStyle(color).blendMode(.plusLighter)
+    }
+
+    func linkStyle() -> some View {
+        tint(Palette.link).seeThrough(Palette.link)
     }
 }

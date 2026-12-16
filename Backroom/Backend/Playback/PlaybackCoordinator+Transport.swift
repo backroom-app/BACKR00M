@@ -23,6 +23,7 @@ extension PlaybackCoordinator {
         forgetLiveScrub()
         pausedByUser = false
         isPlaying = true
+        updateNowPlayingInfo(force: true)
         guard resolvingPlay == nil else { return }
         guard let player = avPlayer else {
             resumeRestoredTrack()
@@ -35,7 +36,7 @@ extension PlaybackCoordinator {
         }
         player.playImmediately(atRate: playbackRate)
         overlap?.incoming.playImmediately(atRate: playbackRate)
-        updateNowPlayingInfo(rate: playbackRate)
+        updateNowPlayingInfo(force: true)
     }
 
     func pause() {
@@ -43,10 +44,10 @@ extension PlaybackCoordinator {
         forgetLiveScrub()
         endLoadingOfCurrentSong()
         isPlaying = false
+        updateNowPlayingInfo(force: true)
         guard let player = avPlayer else { return }
         player.pause()
         overlap?.incoming.pause()
-        updateNowPlayingInfo(rate: 0)
         persistSession()
     }
 
@@ -70,7 +71,7 @@ extension PlaybackCoordinator {
         listen.jumped(to: clamped)
         pendingSeekTarget = clamped
         seekIssuedAt = Date()
-        updateNowPlayingInfo(rate: shownRate)
+        updateNowPlayingInfo(force: true)
     }
 
     func scrubLive(to time: TimeInterval) {

@@ -8,11 +8,13 @@ view=$(cat $np/NowPlayingView*.swift)
 if print -r -- "$view" | grep -qE 'offset\(x: showQueue \? -?[0-9]'; then
   print "FAIL the art flies into the lyrics/queue header by a fixed offset, so it misses the header when the comments layout lifts it or the phone is wider: use NowPlayingPlacement.queueArtShift(artRest:)"
   failed=1
-elif print -r -- "$view" | grep -q 'NowPlayingPlacement.queueArtShift(artRest: artRest)' \
-  && print -r -- "$view" | grep -q 'frame(in: .named(Self.space)) } action: { artRest = $0 }'; then
-  print "ok   the art flies onto the header slot from its measured resting place"
+elif print -r -- "$view" | grep -q 'NowPlayingPlacement.queueArtShift(artRest: artRest, headerSlot: queueArtSlot)' \
+  && print -r -- "$view" | grep -q 'frame(in: .global) } action: { artRest = $0 }' \
+  && print -r -- "$view" | grep -q 'onArtSlot: { slot in if !slot.isEmpty { queueArtSlot = slot } }' \
+  && grep -q 'onArtSlot(visible ? slot : slot.offsetBy(dx: 0, dy: -Design.NowPlaying.queueHeaderHiddenDrop))' $np/QueueListView.swift; then
+  print "ok   the art flies onto the header slot from its measured resting place, both measured in one space"
 else
-  print "FAIL measure the art's resting frame (artRest, in Now Playing's space) and fly it by NowPlayingPlacement.queueArtShift(artRest: artRest)"
+  print "FAIL measure the art's resting frame and the header's art slot in one space (global) and fly it by NowPlayingPlacement.queueArtShift(artRest: artRest, headerSlot: queueArtSlot)"
   failed=1
 fi
 header=$(awk '/--- header: art/ { inside = 1 } inside { print } inside && /Spacer\(minLength: 0\)/ { exit }' $np/QueueListView.swift)

@@ -236,12 +236,26 @@ private struct EmptiedFolderAlert: ViewModifier {
 /// foregroundStyle only reddens the text.
 struct DeleteFromLibraryLabel: View {
     var body: some View {
+        DestructiveMenuLabel("Delete from Library", menuIcon: "trash")
+    }
+}
+
+struct DestructiveMenuLabel: View {
+    let title: String
+    let icon: String
+
+    init(_ title: String, menuIcon icon: String) {
+        self.title = title
+        self.icon = icon
+    }
+
+    var body: some View {
         Label {
-            Text("Delete from Library").foregroundStyle(.red)
+            Text(title).foregroundStyle(.red)
         } icon: {
             // Resolved for dark: the app is dark-only, and the light systemRed
             // (255,59,48) is a different red from the text's (255,69,58).
-            Image(menuIcon: "trash",
+            Image(menuIcon: icon,
                   color: UIColor.systemRed.resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark)))
         }
     }

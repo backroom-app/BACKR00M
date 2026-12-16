@@ -126,6 +126,7 @@ struct NowPlayingView: View {
     static let space = "NowPlaying"
     @State var paneBottom: CGFloat = .infinity
     @State var artRest: CGRect = .zero
+    @State var queueArtSlot: CGRect?
     /// Which pane the queue overlay shows. Opening the overlay from the lyrics
     /// button lands directly on `.lyrics`.
     @State var queueTab: QueueTab = .queue
@@ -136,6 +137,7 @@ struct NowPlayingView: View {
     /// Native Now Playing morph (nil on the LNPopup path): the art is drawn ONCE as a
     /// follower and this layout only holds its slot. docs/NOW-PLAYING-FLIGHT-SPEC.md
     @Environment(\.nativeMorph) var nativeMorph
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
     /// iPhone landscape (compact height): Now Playing splits into
     /// art-left / controls-right. Queue state keeps the portrait stack
     /// (its header-slot choreography has no landscape mapping).
@@ -363,7 +365,8 @@ struct NowPlayingView: View {
                 onOpenFullHistory: {
                     NowPlayingClose.now()
                     AppRouter.shared.tab = .radio
-                }
+                },
+                onArtSlot: { slot in if !slot.isEmpty { queueArtSlot = slot } }
             )
             .frame(maxHeight: paneBottom, alignment: .top)
             .mask(alignment: .top) { Color.black }

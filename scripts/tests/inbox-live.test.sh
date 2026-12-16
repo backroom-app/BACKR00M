@@ -20,7 +20,7 @@ if ! awk '/^struct InboxFriendRow/,/^}/' $rows | grep -q '\.opensProfile(person)
   print -r -- "FAIL tapping a friend request or accept row opens that person's profile (Accept lives there)"
   fail=1
 fi
-service=$(awk '/    func inboxNotices\(\) async throws/,/^    \}/' $app/Backend/Create/CreateService.swift)
+service=$(awk '/    func inboxNotices\(\) async throws/,/^    \}/' $app/Backend/Create/CreateService*.swift)
 if ! print -r -- "$service" | grep -q 'kind=in.(reaction,friend_request,friend_accept)' || ! print -r -- "$service" | grep -q 'message:messages(sender,reaction,song_title,song_artist)' \
   || ! print -r -- "$service" | grep -q 'inboxActorsAvailable = false'; then
   print -r -- "FAIL Inbox rows are read from notifications with their message, and still read reactions while the server has no actor_id yet (migration 20261215130000 not live)"

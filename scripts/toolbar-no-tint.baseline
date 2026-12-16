@@ -1,6 +1,4 @@
 Backroom/Views/Trackers/ArtistCatalogView.swift	.foregroundStyle(isOn ? Palette.pillIcon : .secondary)
-Backroom/Views/Create/CreateView.swift	.foregroundStyle(ModSettings.accent)
-Backroom/Views/Create/CreateView.swift	.foregroundStyle(ModSettings.accent))
 Backroom/Views/Create/CreateView.swift	.foregroundStyle(Palette.pillIcon))
 Backroom/Views/Create/CreateView.swift	.stroke(i == chars.count && focused ? ModSettings.accent : .clear, lineWidth: 2))
 Backroom/Views/Library/LibraryView.swift	.foregroundStyle(mod.accentColor)

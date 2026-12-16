@@ -11,6 +11,8 @@ begin
   insert into auth.users (id, email, aud, role, email_confirmed_at, is_anonymous) values
     (a, a || '@rules.invalid', 'authenticated', 'authenticated', now(), false),
     (b, b || '@rules.invalid', 'authenticated', 'authenticated', now(), false);
+  perform public.set_grant(a, 'pro', now() + interval '30 days', null);
+  perform public.set_grant(b, 'pro', now() + interval '30 days', null);
 
   perform set_config('request.jwt.claims', '', true);
   execute 'set local role anon';

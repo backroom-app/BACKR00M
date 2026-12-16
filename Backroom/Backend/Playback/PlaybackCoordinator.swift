@@ -96,6 +96,7 @@ final class PlaybackCoordinator: ObservableObject {
     static let sessionCap = 60
     @Published var queue: [MediaItem] = []
     @Published var queuePosition = 0
+    var swipeChain = PlayNextChain()
 
     let scrobbles: ScrobbleService
     private let playHistory = PlayHistoryStore.shared
@@ -313,9 +314,7 @@ final class PlaybackCoordinator: ObservableObject {
 
     var timingTapAt: CFAbsoluteTime?
 
-    var lastNPushSecond = -1
-    var lastNPushTrackID: String?
-    var lastNPushRate: Float = -1
+    var lastLockScreen: LockScreenSync.State?
 
     static let animated3x4Key = MPNowPlayingInfoProperty3x4AnimatedArtwork
     static let animated1x1Key = MPNowPlayingInfoProperty1x1AnimatedArtwork

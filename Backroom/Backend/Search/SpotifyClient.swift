@@ -180,6 +180,7 @@ final class SpotifyClient: ObservableObject {
         var request = request
         request.timeoutInterval = 8
         do {
+            NetworkActivity.note(request.url, "Spotify ranking")
             let (data, response) = try await URLSession.shared.data(for: request)
             guard let http = response as? HTTPURLResponse else {
                 record("Couldn't reach Spotify.")

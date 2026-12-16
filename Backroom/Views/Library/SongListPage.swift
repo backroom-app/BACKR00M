@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SongListPage: View {
     let name: String
+    let listKey: String
     var curator: String = "By You"
     let items: [MediaItem]
     var menuActions: [AlbumMenuAction] = []
@@ -19,11 +20,11 @@ struct SongListPage: View {
         PlayingMark { activeSourceID, activeIsPlaying in
             AlbumDetailView(
                 album: display,
-                onPlay: { StartPlayback.album(items, shuffled: false) },
-                onShuffle: { StartPlayback.album(items, shuffled: true) },
+                onPlay: { StartPlayback.album(items, shuffled: false, from: listKey) },
+                onShuffle: { StartPlayback.album(items, shuffled: true, from: listKey) },
                 onSelectSong: { index in
                     guard items.indices.contains(index) else { return }
-                    StartPlayback.song(items[index], in: items)
+                    StartPlayback.song(items[index], in: items, from: listKey)
                 },
                 menuActions: listActions + menuActions,
                 onAddSongToPlaylist: { song in
@@ -39,12 +40,19 @@ struct SongListPage: View {
                 onReorderSongs: onReorder,
                 activeSourceID: activeSourceID,
                 activeIsPlaying: activeIsPlaying,
+                onDownloadAlbum: {
+                    let songs = items
+                    let label = name
+                    Task { await AlbumDownloads.download(songs, label: label) }
+                },
+                onCancelAlbumDownload: { AlbumDownloads.cancel(items) },
                 onShareAlbum: {
                     ShareKit.present([ShareText.album(display.title, display.artists, trackTitles: display.songs.map(\.title))])
                 },
                 libraryPin: libraryPin,
                 coverItems: items,
-                marksFavorites: marksFavorites
+                marksFavorites: marksFavorites,
+                playingBackdrop: playingBackdrop(activeSourceID)
             )
         }
         .sheet(item: $infoTrack) { track in
@@ -55,6 +63,12 @@ struct SongListPage: View {
 
     private var listActions: [AlbumMenuAction] {
         [AlbumMenuAction(title: "Add to Playlist", icon: "text.badge.plus") { AddToPlaylist.present(items) }]
+    }
+
+    private func playingBackdrop(_ playingID: String?) -> URL? {
+        guard ListBackdrop.showsPlaying(list: listKey, listIDs: items.map(\.id),
+                                        origin: PlayOrigin.shared.current, playingID: playingID) else { return nil }
+        return items.first { $0.id == playingID }?.artworkURL
     }
 
     private func track(for song: Song) -> MediaItem? {

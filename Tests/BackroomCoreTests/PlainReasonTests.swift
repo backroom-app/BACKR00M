@@ -94,4 +94,15 @@ struct PlainReasonTests {
         #expect(PlainReason.report(URLError(.timedOut), provider: "Create", online: true)?.opensModules == false,
                 "an upload or a file has no module to fix")
     }
+
+    @Test func theSavedStreamsHintShowsOnlyWhenTheNetworkFailed() {
+        let botCheck = Said(errorDescription: "It answered with an error: Playback blocked: Sign in to confirm you're not a bot")
+        #expect(!OfflineCopyHint.shows(botCheck, hasStreams: true),
+                "a source that answered with its own reason gets no reconnect-or-download line under it (owner, Dec 16)")
+        #expect(OfflineCopyHint.shows(URLError(.notConnectedToInternet), hasStreams: true),
+                "a network failure on streamed songs says to reconnect or download")
+        #expect(OfflineCopyHint.shows(URLError(.timedOut), hasStreams: true))
+        #expect(!OfflineCopyHint.shows(URLError(.notConnectedToInternet), hasStreams: false),
+                "an album with no streamed songs never gets the line")
+    }
 }

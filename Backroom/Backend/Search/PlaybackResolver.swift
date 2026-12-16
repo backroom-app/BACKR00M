@@ -53,7 +53,14 @@ final class PlaybackResolver {
 
     func stream(_ item: MediaItem,
                 link: @MainActor (MediaItem) async throws -> URL) async throws -> URL {
-        guard case .catalogTrack = item.source else { return try await link(item) }
+        guard case .catalogTrack = item.source else {
+            do {
+                return try await link(item)
+            } catch let error where Self.blocked(error) {
+                guard case .moduleTrack(let moduleID, _) = item.source else { throw error }
+                return try await otherModules(item, blocked: moduleID, link: link)
+            }
+        }
 
         let start = CFAbsoluteTimeGetCurrent()
         registry.warmUp()
@@ -62,13 +69,39 @@ final class PlaybackResolver {
         var source = if case .fresh = saved.peek(key) { "memory" }
             else if saved.isLoading(key) { "network" }
             else { "disk" }
-        return try await matches.play(key, search: {
-            source = "network"
-            return try await self.resolveLive(item, via: module)
-        }, use: { match in
-            logSource(item, source, start)
-            return try await link(match)
-        })
+        do {
+            return try await matches.play(key, search: {
+                source = "network"
+                return try await self.resolveLive(item, via: module)
+            }, use: { match in
+                logSource(item, source, start)
+                return try await link(match)
+            })
+        } catch let error where Self.blocked(error) {
+            return try await otherModules(item, blocked: module.moduleID, link: link)
+        }
+    }
+
+    private static func blocked(_ error: any Error) -> Bool {
+        SourceBlock.isBotCheck(error.localizedDescription)
+    }
+
+    private func otherModules(_ item: MediaItem, blocked: String,
+                              link: @MainActor (MediaItem) async throws -> URL) async throws -> URL {
+        let modules = registry.searchSources
+        var triedOthers = false
+        for id in SourceBlock.fallbacks(order: modules.map(\.moduleID), blocked: blocked) {
+            guard let module = modules.first(where: { $0.moduleID == id }) else { continue }
+            triedOthers = true
+            do {
+                let url = try await link(try await resolveViaModule(item, module: module))
+                TouchLog.log("stream \(item.id) blocked on \(blocked), playing from \(id)")
+                return url
+            } catch {
+                Self.log.info("\(item.title, privacy: .private) via \(id, privacy: .public) after a block failed: \(SafeLog.error(error), privacy: .public)")
+            }
+        }
+        throw SourceBlock.Blocked(triedOthers: triedOthers)
     }
 
     func streamFailed(_ item: MediaItem) {

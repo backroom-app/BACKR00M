@@ -1,22 +1,33 @@
 import Combine
 import Foundation
+import Observation
 
 @MainActor
 enum StartPlayback {
-    @MainActor static func album(_ given: [MediaItem], shuffled: Bool, onError: ((Error) -> Void)? = nil) {
+    @MainActor static func album(_ given: [MediaItem], shuffled: Bool, from list: String? = nil,
+                                 onError: ((Error) -> Void)? = nil) {
         let items = SongVideoChoice.shared.queue(given).items
         guard !items.isEmpty else { return }
+        PlayOrigin.shared.started(list, items)
         let player = MusicBackend.shared.player
         let first = firstIndex(in: items, shuffled: shuffled, isMissing: player.isTrackMissing)
         start(items[first], queue: items, shuffle: shuffleMode(shuffled: shuffled), onError: onError)
     }
 
-    static func song(_ item: MediaItem, in list: [MediaItem], onError: ((Error) -> Void)? = nil) {
-        guard PlaybackRules.playsList(list, tapped: item.id) else { return song(item) }
+    static func song(_ item: MediaItem, in list: [MediaItem], from origin: String? = nil,
+                     onError: ((Error) -> Void)? = nil) {
+        guard PlaybackRules.playsList(list, tapped: item.id) else {
+            song(item)
+            PlayOrigin.shared.started(origin, [item])
+            return
+        }
+        PlayOrigin.shared.started(origin, list)
+        MiniBarSlide.arm(for: item, in: list, player: MusicBackend.shared.player)
         start(item, queue: list, shuffle: nil, onError: onError)
     }
 
     static func song(_ item: MediaItem) {
+        PlayOrigin.shared.started(nil, [])
         let player = MusicBackend.shared.player
         let idle = player.currentTrack == nil || player.queue.isEmpty
         player.playNext([item])
@@ -55,6 +66,17 @@ enum StartPlayback {
     }
 }
 
+@MainActor @Observable
+final class PlayOrigin {
+    static let shared = PlayOrigin()
+    private(set) var current: ListPlayOrigin?
+
+    func started(_ list: String?, _ queue: [MediaItem]) {
+        let next = list.map { ListPlayOrigin(list: $0, songIDs: Set(queue.map(\.id))) }
+        if current != next { current = next }
+    }
+}
+
 @MainActor
 final class SongLoading: ObservableObject {
     static let shared = SongLoading()
@@ -66,9 +88,18 @@ final class SongLoading: ObservableObject {
     }
 
     @Published private(set) var song: LoadingSong?
+    @Published private(set) var rowsShowing = 0
 
     func set(_ next: LoadingSong?) {
         if song != next { song = next }
+    }
+
+    func rowRingShown() {
+        rowsShowing += 1
+    }
+
+    func rowRingGone() {
+        rowsShowing = max(0, rowsShowing - 1)
     }
 
     func shows(_ match: Match) -> Bool {
@@ -76,7 +107,7 @@ final class SongLoading: ObservableObject {
         switch match {
         case .id(let id): return song.shows(rowID: id, rowKey: nil)
         case .song(let title, let artist): return song.shows(rowID: nil, rowKey: CatalogMerge.matchKey(title: title, artist: artist))
-        case .anySong: return song.id != nil
+        case .anySong: return LoadingSong.barShows(song, rowsShowing: rowsShowing)
         }
     }
 }

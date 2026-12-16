@@ -85,12 +85,10 @@ struct HistoryMapView: View {
             }
         }
         .ignoresSafeArea()
-        .safeAreaInset(edge: .bottom) {
+        .barAccessory(holds: true) {
             HistoryMapBar(span: $span, scrub: $scrub, speeding: $speeding, marks: marks,
                           speedingAt: speedings.map { range.duration > 0 ? $0.at.timeIntervalSince(range.start) / range.duration : 0 },
                           range: range, downloading: packs.progress)
-                .padding(.horizontal, Design.Space.xl)
-                .padding(.bottom, Design.Space.m)
         }
         .overlay {
             if loaded && points.isEmpty {
@@ -106,7 +104,7 @@ struct HistoryMapView: View {
         .toolbar(.hidden, for: .tabBar)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                TopBarMenu(systemName: "ellipsis.circle", label: "Map Options") {
+                TopBarMenu(systemName: "ellipsis", label: "Map Options") {
                     Button { downloadShownArea() } label: {
                         Label("Download Speed Limits Here", menuIcon: DownloadMenuSymbol.name)
                     }
@@ -126,7 +124,7 @@ struct HistoryMapView: View {
             switch problem {
             case .busy?: Toast.show("The speed limit server is busy. Try again later.")
             case .offline?: Toast.show("You're offline.")
-            case .failed?: Toast.show("Couldn't download speed limits.")
+            case .failed?: Toast.show(packs.cause.flatMap(Notice.error) ?? "Couldn't download speed limits.")
             case nil: break
             }
         }

@@ -37,8 +37,13 @@ struct ImportPaceTests {
         pace.refused(retryAfter: nil, now: later)
         #expect(abs(pace.take(now: later) - 120) < 0.001)
         var stubborn = ImportPace(now: start)
-        for _ in 0..<10 { stubborn.refused(retryAfter: nil, now: start) }
-        #expect(abs(stubborn.take(now: start) - ImportPace.longestBackoff) < 0.001, "the backoff stops growing at ten minutes")
+        var now = start
+        for _ in 0..<10 {
+            stubborn.refused(retryAfter: nil, now: now)
+            now = now.addingTimeInterval(ImportPace.longestBackoff)
+        }
+        let last = now.addingTimeInterval(-ImportPace.longestBackoff)
+        #expect(abs(stubborn.take(now: last) - ImportPace.longestBackoff) < 0.001, "the backoff stops growing at ten minutes")
         let answered = later.addingTimeInterval(120)
         #expect(pace.take(now: answered) == 0)
         pace.answered()
@@ -67,9 +72,9 @@ struct ImportPaceTests {
 
     @Test func fiveRefusalsInARowGiveUp() {
         var pace = ImportPace(now: start)
-        for _ in 0..<(ImportPace.refusalsInARow - 1) { pace.refused(retryAfter: 1, now: start) }
+        for step in 0..<(ImportPace.refusalsInARow - 1) { pace.refused(retryAfter: 1, now: start.addingTimeInterval(Double(step * 2))) }
         #expect(!pace.givenUp)
-        pace.refused(retryAfter: 1, now: start)
+        pace.refused(retryAfter: 1, now: start.addingTimeInterval(Double(ImportPace.refusalsInARow * 2)))
         #expect(pace.givenUp, "a module that refuses five times in a row is given up on, and the next module is asked")
         pace.answered()
         #expect(!pace.givenUp)

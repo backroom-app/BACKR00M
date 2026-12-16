@@ -1,0 +1,45 @@
+test: Tests/BackroomCoreTests/AccountFormTests.swift
+time: 2026-12-16T07:16:14Z
+tree: c6aadf85a3cdf4ef99e8d4abdf6b94309a8ad6e0
+exit: 1
+failure:
+✘ Test passwordRuleShowsWhatIsLeft() recorded an issue at AccountFormTests.swift:67:9: Expectation failed: (PasswordRule.state("ab   ") → .empty) == .short(left: 1)
+↳ spaces count, as on the server
+✘ Test everyServerAnswerHasPlainWords() recorded an issue at AccountFormTests.swift:11:9: Expectation failed: (AuthProblem.of(status: 422, code: "email_exists", mode: .signUp) → .other(BackroomCore.AccountMode.signUp)) == .accountExists
+↳ the older code for the same answer reads the same
+✘ Test passwordRuleShowsWhatIsLeft() failed after 0.001 seconds with 3 issues.
+✘ Test everyServerAnswerHasPlainWords() recorded an issue at AccountFormTests.swift:14:9: Expectation failed: (AuthProblem.of(status: 422, code: "weak_password", reasons: ["length"], mode: .signUp) → .other(BackroomCore.AccountMode.signUp)) == .passwordTooShort
+↳ a short password says how long it must be
+✘ Test everyServerAnswerHasPlainWords() recorded an issue at AccountFormTests.swift:18:9: Expectation failed: (AuthProblem.of(status: 422, code: "weak_password", reasons: ["pwned"], mode: .signUp) → .other(BackroomCore.AccountMode.signUp)) == .passwordKnown
+↳ a password found in a breach list asks for another one
+✘ Test everyServerAnswerHasPlainWords() recorded an issue at AccountFormTests.swift:20:9: Expectation failed: (AuthProblem.of(status: 422, code: "weak_password", reasons: ["characters"], mode: .signUp) → .other(BackroomCore.AccountMode.signUp)) == .passwordNeedsMix
+↳ a password missing letters, numbers or symbols says so
+✘ Test everyServerAnswerHasPlainWords() recorded an issue at AccountFormTests.swift:22:9: Expectation failed: (AuthProblem.of(status: 422, code: "weak_password", mode: .signUp) → .other(BackroomCore.AccountMode.signUp)) == .passwordTooShort
+↳ a weak password with no reasons is the length rule
+✘ Test everyServerAnswerHasPlainWords() recorded an issue at AccountFormTests.swift:25:9: Expectation failed: (AuthProblem.of(status: 400, code: "invalid_credentials", mode: .signIn) → .other(BackroomCore.AccountMode.signIn)) == .wrongPassword
+↳ wrong email or password
+✘ Test everyServerAnswerHasPlainWords() recorded an issue at AccountFormTests.swift:28:9: Expectation failed: (AuthProblem.of(status: 400, code: "email_not_confirmed", mode: .signIn) → .other(BackroomCore.AccountMode.signIn)) == .emailNotConfirmed
+↳ an unconfirmed address says to confirm it
+✘ Test everyServerAnswerHasPlainWords() recorded an issue at AccountFormTests.swift:30:9: Expectation failed: (AuthProblem.of(status: 400, code: "email_address_invalid", mode: .signUp) → .other(BackroomCore.AccountMode.signUp)) == .invalidEmail
+↳ a bad address says so
+✘ Test everyServerAnswerHasPlainWords() recorded an issue at AccountFormTests.swift:32:9: Expectation failed: (AuthProblem.of(status: 400, code: "validation_failed", mode: .signUp) → .other(BackroomCore.AccountMode.signUp)) == .invalidEmail
+↳ the server's format check is a bad address
+✘ Test everyServerAnswerHasPlainWords() recorded an issue at AccountFormTests.swift:34:9: Expectation failed: (AuthProblem.of(status: 422, code: "signup_disabled", mode: .signUp) → .other(BackroomCore.AccountMode.signUp)) == .signUpsClosed
+↳ closed sign-ups say so
+✘ Test everyServerAnswerHasPlainWords() recorded an issue at AccountFormTests.swift:36:9: Expectation failed: (AuthProblem.of(status: 429, code: "over_email_send_rate_limit", mode: .reset) → .other(BackroomCore.AccountMode.reset)) == .tooManyEmails
+↳ too many emails says to wait
+✘ Test everyServerAnswerHasPlainWords() recorded an issue at AccountFormTests.swift:38:9: Expectation failed: (AuthProblem.of(status: 429, code: nil, mode: .signIn) → .other(BackroomCore.AccountMode.signIn)) == .tooManyTries
+↳ any 429 says to wait
+✘ Test everyServerAnswerHasPlainWords() recorded an issue at AccountFormTests.swift:40:9: Expectation failed: (AuthProblem.of(status: 403, code: "otp_expired", mode: .signIn) → .other(BackroomCore.AccountMode.signIn)) == .codeExpired
+↳ an old code says to send a new one
+✘ Test everyServerAnswerHasPlainWords() recorded an issue at AccountFormTests.swift:42:9: Expectation failed: (AuthProblem.of(status: 422, code: "same_password", mode: .newPassword) → .other(BackroomCore.AccountMode.newPassword)) == .samePassword
+↳ a new password like the old one says so
+✘ Test everyServerAnswerHasPlainWords() recorded an issue at AccountFormTests.swift:44:9: Expectation failed: (AuthProblem.of(status: 400, code: "email_address_not_authorized", mode: .reset) → .other(BackroomCore.AccountMode.reset)) == .emailNotSent
+↳ an email the server can't send says so
+✘ Test everyServerAnswerHasPlainWords() recorded an issue at AccountFormTests.swift:46:9: Expectation failed: (AuthProblem.of(status: nil, code: nil, offline: true, mode: .signUp) → .other(BackroomCore.AccountMode.signUp)) == .offline
+↳ no connection says you're offline
+✘ Test everyServerAnswerHasPlainWords() recorded an issue at AccountFormTests.swift:55:9: Expectation failed: (AuthProblem.of(status: 400, code: nil, mode: .signIn) → .other(BackroomCore.AccountMode.signIn)) == .wrongPassword
+↳ a plain 400 on sign-in is a wrong password
+✘ Test everyServerAnswerHasPlainWords() failed after 0.002 seconds with 20 issues.
+✘ Suite AccountFormTests failed after 0.002 seconds with 24 issues.
+✘ Test run with 5 tests in 1 suite failed after 0.003 seconds with 24 issues.

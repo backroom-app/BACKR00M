@@ -52,9 +52,13 @@ enum ModuleHosts {
         return hosts.compactMap(name).contains(host)
     }
 
+    static func handsBack(_ url: URL, hosts: [String]) -> Bool {
+        guard let host = url.host.flatMap(name), allows(url, hosts: [host]) else { return false }
+        return hosts.compactMap(name).contains { host == $0 || host.hasSuffix("." + $0) }
+    }
+
     static func allowsRedirect(from: URL, to: URL, hosts: [String]) -> Bool {
-        if from.scheme?.lowercased() == "https", to.scheme?.lowercased() != "https" { return false }
-        return allows(to, hosts: hosts)
+        allows(to, hosts: hosts)
     }
 
     static func talksTo(_ hosts: [String]) -> String {
@@ -89,7 +93,7 @@ enum ModuleHosts {
         "fetch: \(url.host ?? url.absoluteString) isn't one of this module's servers"
     }
 
-    private static let usualPort = ["https": 443, "http": 80]
+    private static let usualPort = ["https": 443]
     private static let letters = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyz")
     private static let allowed = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyz0123456789-")
 }
@@ -103,13 +107,27 @@ enum ModuleHostConsent {
     }
 
     static func verified(_ address: String) -> Bool {
-        address.hasPrefix(ourAddress)
+        guard address.hasPrefix(ourAddress), !address.contains("%"),
+              let parts = URLComponents(string: address), parts.scheme == "https",
+              parts.host == "raw.githubusercontent.com", parts.port == nil,
+              [parts.user, parts.password, parts.query, parts.fragment].allSatisfy({ $0 == nil })
+        else { return false }
+        var path = parts.path.split(separator: "/", omittingEmptySubsequences: false).dropFirst().map(String.init)
+        guard path.count >= 4, path[0] == "backroom-app",
+              path.allSatisfy({ !$0.isEmpty && $0 != "." && $0 != ".." }) else { return false }
+        path.removeFirst(2)
+        if path.starts(with: ["refs", "heads"]) { path.removeFirst(2) }
+        return path.count >= 2 && path[0] == "main"
     }
 
     static func asks(declared: [String], allowed: [String]?, verified: Bool, automatic: Bool) -> [String] {
         if verified, automatic, allowed == nil { return [] }
         let known = allowed ?? []
         return declared.filter { !known.contains($0) }
+    }
+
+    static func reviews(asks: [String], codeChanged: Bool, verified: Bool) -> Bool {
+        !asks.isEmpty || (codeChanged && !verified)
     }
 
     static func reachable(declared: [String], allowed: [String]?) -> [String] {

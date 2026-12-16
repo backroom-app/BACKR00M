@@ -1,0 +1,23 @@
+test: scripts/tests/create-sign-up.test.sh
+time: 2026-12-16T07:19:54Z
+tree: 421d59998cea4484421bb702bcd6253b3c86d58e
+exit: 1
+failure:
+FAIL the sign-up screen's errors come from Core's AuthProblem through CreateService.problem, never one generic line (owner, Dec 16: "Couldn't create account, try again" for every error)
+FAIL an existing account offers Sign In with the email kept
+FAIL the password has a show / hide eye button
+FAIL the eye button says what it does to VoiceOver
+FAIL the live password rule comes from PasswordRule.state
+FAIL return moves to the next field from AccountFlow.next and submits on the last
+FAIL the form submits only when AccountFlow.canSubmit says so
+FAIL the main button shows that it is working
+FAIL sign-up waits for the email code when confirmation is on
+FAIL Forgot password? opens the reset code
+FAIL signing in says who is signed in
+FAIL the server's weak-password reasons are read
+FAIL sign-up returns whether it signed in or waits for the email
+FAIL a reset code signs in through the recovery verify
+FAIL the new password is saved on the account
+FAIL a reset link back into the app asks for the new password
+FAIL the new-password sheet opens wherever Create shows
+FAIL auth errors have one mapping, Core's AuthProblem; the old friendlyMessage is gone

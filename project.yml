@@ -178,6 +178,7 @@ schemes:
         MenuLabUITests: [test]
     run:
       config: Debug
+      storeKitConfiguration: StoreKit/Backroom.storekit
     test:
       config: Debug
       targets:

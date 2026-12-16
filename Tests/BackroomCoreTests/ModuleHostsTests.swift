@@ -32,7 +32,7 @@ struct ModuleHostsTests {
 
     @Test func onlyTheListedServersAreReached() {
         #expect(allowed("https://music.apple.com/us/album/1"))
-        #expect(allowed("http://music.apple.com/"))
+        #expect(!allowed("http://music.apple.com/"), "plain http is never reached")
         #expect(allowed("https://amp-api.music.apple.com/v1/catalog/us/songs/1"))
         #expect(!allowed("https://evil.example.net/steal"), "an unlisted server is refused")
         #expect(!allowed("https://music.apple.com/", []), "an empty list reaches nothing")
@@ -61,7 +61,7 @@ struct ModuleHostsTests {
 
     @Test func onlyTheSchemesUsualPortIsReached() {
         #expect(allowed("https://music.apple.com:443/"))
-        #expect(allowed("http://music.apple.com:80/"))
+        #expect(!allowed("http://music.apple.com:80/"), "plain http is never reached, on any port")
         #expect(!allowed("https://music.apple.com:8443/"), "another port is another service")
         #expect(!allowed("http://music.apple.com:443/"))
         #expect(!allowed("https://music.apple.com:0/"))

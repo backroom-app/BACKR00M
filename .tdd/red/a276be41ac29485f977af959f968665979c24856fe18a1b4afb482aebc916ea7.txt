@@ -1,0 +1,6 @@
+test: scripts/tests/history-map.test.sh
+time: 2026-12-16T06:43:18Z
+tree: d73f9853dc320370716b7c678d52db80fb87c290
+exit: 1
+failure:
+FAIL the map's floating panel is not on the music bar's lane (owner, Dec 16: always the music bar's width, moving with it): wrap HistoryMapBar in .barAccessory(holds: true) with no padding of its own

@@ -12,7 +12,7 @@ extension NowPlayingView {
             dragBar
             artFlight
                 .overlay { nativeArtSource }
-                .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: { artRest = $0 }
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { artRest = $0 }
                 .padding(.top, Design.NowPlaying.artTop - Self.commentsArtLift)
 
             titleRow()
@@ -38,6 +38,8 @@ extension NowPlayingView {
                 paneBottom = NowPlayingPlacement.paneBottom(barRowTop: $0)
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { barRowWidth = $0 }
+            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { skipGate.scrubberTop = $0 }
+            .opacity(barFade)
             .overlay { incomingBar }
             .offset(x: barSlide)
             .padding(.top, commentsOpen ? Self.commentsOpenDrop : 0)

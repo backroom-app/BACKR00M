@@ -73,6 +73,7 @@ struct QueueHeaderOverlay: View {
     var showsComments = false
     var onComments: () -> Void = {}
     var onOpenFullHistory: (() -> Void)? = nil
+    var onArtSlot: (CGRect) -> Void = { _ in }
     /// Live playback state for the mode pills (shuffle / repeat / crossfade).
     @ObservedObject private var player = MusicBackend.shared.player
 
@@ -90,6 +91,8 @@ struct QueueHeaderOverlay: View {
     // top/bottom — the last row's artist no longer sits in a permanent fade.
     @State private var listAtTop = true
     @State private var listAtBottom = false
+    @State private var listMoving = false
+    @State private var historyTopID: UUID?
 
     private var hasUpNext: Bool { LibraryState.shared.hasUpNext }
 
@@ -99,6 +102,9 @@ struct QueueHeaderOverlay: View {
             HStack(alignment: .center, spacing: 0) {
                 // art slot: the big artwork animates into this spot
                 Color.clear.frame(width: Design.NowPlaying.queueHeaderArt, height: Design.NowPlaying.queueHeaderArt)
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { slot in
+                        onArtSlot(visible ? slot : slot.offsetBy(dx: 0, dy: -Design.NowPlaying.queueHeaderHiddenDrop))
+                    }
 
                 VStack(alignment: .leading, spacing: Design.NowPlaying.queueHeaderTextGap) {
                     TileLabel(text: song.title, font: .body.weight(.semibold), color: .white)
@@ -160,7 +166,7 @@ struct QueueHeaderOverlay: View {
             // on close they fade back out immediately with everything else
             .opacity(visible ? 1 : 0)
             // slide UP into place (start below, rise to final position)
-            .offset(y: visible ? 0 : 10)
+            .offset(y: visible ? 0 : Design.NowPlaying.queueHeaderHiddenDrop)
             // CHOREOGRAPHY: the compact header fades in at the top right after
             // the original song/artist/2-dot row starts flying up + fading out.
             // Delay 0.12: lands the text ~0.24s, right as the (spring) artwork
@@ -429,7 +435,8 @@ extension QueueHeaderOverlay {
             // FIX(lyrics-collapse): only the queue pane's own scroll folds
             // the header — the outgoing pane's detector firing mid-transition
             // is what carried a hidden header into lyrics.
-            .scrollCollapseDetector(onCollapseChange: { if tab == .queue { self.collapsed = $0 } })
+            .onScrollPhaseChange { _, phase in listMoving = phase != .idle }
+            .scrollCollapseDetector(onCollapseChange: { if tab == .queue, listMoving { self.collapsed = $0 } })
             .mask(ListFadeMask(atTop: listAtTop, atBottom: listAtBottom))
         }
     }
@@ -479,7 +486,12 @@ extension QueueHeaderOverlay {
                             .buttonStyle(.plain)
                         }
                     }
+                    .scrollTargetLayout()
                     .padding(.top, Design.NowPlaying.upNextListTop)
+                }
+                .scrollPosition(id: $historyTopID, anchor: .top)
+                .onChange(of: history.map(\.id)) { old, new in
+                    historyTopID = QueueScrollAnchor.keep(old: old, new: new, topVisible: historyTopID)
                 }
                 // FIX(queue-collapse): bottom-ANCHORED growth. Collapsing
             // frees 72 (header) + 15 (pills gap) + 62.3 (subheads) = 149.3pt,
@@ -491,7 +503,8 @@ extension QueueHeaderOverlay {
             // header never leaks into the lyrics pane mid-transition.
             .frame(maxHeight: collapsed ? 413 : 264)
                 .animation(.easeOut(duration: 0.22), value: collapsed)
-                .scrollCollapseDetector(onCollapseChange: { if tab == .history { self.collapsed = $0 } })
+                .onScrollPhaseChange { _, phase in listMoving = phase != .idle }
+                .scrollCollapseDetector(onCollapseChange: { if tab == .history, listMoving { self.collapsed = $0 } })
                 .scrollEdgeTracker(onEdgeChange: { top, bottom in
                     self.listAtTop = top
                     self.listAtBottom = bottom

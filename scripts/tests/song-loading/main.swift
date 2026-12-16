@@ -18,5 +18,11 @@ let lookingUp = LoadingSong(id: nil, key: "blinding lights|the weeknd")
 check(lookingUp.shows(rowID: nil, rowKey: "blinding lights|the weeknd"), "a tapped Social card shows no ring while the song is looked up")
 check(!lookingUp.shows(rowID: "catalog:42", rowKey: nil), "a row with an id shows the ring for a song that is only being looked up")
 
+check(LoadingSong.barShows(tapped, rowsShowing: 0), "the music bar shows no loading ring when no row or card on screen draws one")
+check(!LoadingSong.barShows(tapped, rowsShowing: 1), "two loading rings show for one song: the tapped row's and the music bar's")
+check(!LoadingSong.barShows(tapped, rowsShowing: 2), "the music bar draws a second ring while rows show the loading song")
+check(!LoadingSong.barShows(nil, rowsShowing: 0), "the music bar shows a loading ring with nothing loading")
+check(!LoadingSong.barShows(lookingUp, rowsShowing: 0), "the music bar shows a loading ring for a song that is only being looked up")
+
 if failed { exit(1) }
 print("song loading: ok")

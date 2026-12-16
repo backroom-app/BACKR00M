@@ -33,4 +33,25 @@ struct NpPlacementTests {
         }
         #expect(NowPlayingPlacement.queueArtShift(artRest: CGRect.zero) == CGSize.zero, "before the art is measured it stays put")
     }
+
+    @Test func queueArtLandsOnTheMeasuredHeaderSlot() {
+        let side = Design.NowPlaying.artSlotSide
+        let art = Design.NowPlaying.queueHeaderArt
+        for (origin, inset) in [("screen top", CGFloat(0)), ("62 pt below a status bar", CGFloat(62)), ("a sheet 40 pt down", CGFloat(-40))] {
+            let rest = CGRect(x: (402 - side) / 2, y: 126.33 + inset, width: side, height: side)
+            let slot = CGRect(x: Design.NowPlaying.queueHeaderSide, y: Design.NowPlaying.queueHeaderTop + inset, width: art, height: art)
+            let shift = NowPlayingPlacement.queueArtShift(artRest: rest, headerSlot: slot)
+            #expect(abs(rest.midY + shift.height - slot.midY) < 0.01,
+                    "measured from \(origin), the small art lands on the header slot's center y \(slot.midY), not \(rest.midY + shift.height)")
+            #expect(abs(rest.midX + shift.width - slot.midX) < 0.01,
+                    "measured from \(origin), the small art lands on the header slot's center x")
+        }
+        let lowered = CGRect(x: 32, y: 140, width: art, height: art)
+        let rest = CGRect(x: 76.33, y: 126.33, width: side, height: side)
+        #expect(abs(rest.midY + NowPlayingPlacement.queueArtShift(artRest: rest, headerSlot: lowered).height - lowered.midY) < 0.01,
+                "wherever the header row really is, the art follows it")
+        let folded = CGRect(x: 32, y: 79, width: art, height: 0)
+        #expect(NowPlayingPlacement.queueArtShift(artRest: rest, headerSlot: folded) == NowPlayingPlacement.queueArtShift(artRest: rest),
+                "a folded (zero height) header slot is not a target: the traced slot is used")
+    }
 }

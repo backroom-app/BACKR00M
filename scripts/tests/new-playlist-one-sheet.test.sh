@@ -8,7 +8,7 @@ swift_alerts=$(grep -rnE '\.alert\("New Playlist"' $app --include='*.swift' | gr
 named=$(grep -rnE 'UIAlertController\(title: "New Playlist"' $app --include='*.swift' | grep -v '/MCUI/')
 [[ $(print -r -- "$named" | grep -c .) -eq 1 && $named == $src:* ]] || { print -r -- "New Playlist is one system alert, made only in AddToPlaylist ($src):"; print -r -- "$named"; fail=1 }
 grep -qE 'static func presentNew\(\)' $src || { print -r -- "AddToPlaylist.presentNew() is missing from $src"; fail=1 }
-for f in $app/Views/Library/LibraryView.swift $app/Views/Library/LibraryHome.swift; do
+for f in $app/Views/Library/LibraryHome.swift; do
   grep -q 'AddToPlaylist.presentNew()' $f || { print -r -- "$f: New Playlist must open AddToPlaylist.presentNew()"; fail=1 }
 done
 shared=$(awk '/^enum AddToPlaylist/ {on=1} on {print} on && /^}/ {exit}' $src)

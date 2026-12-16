@@ -5,8 +5,11 @@ import type { SupabaseClient } from "npm:@supabase/supabase-js@2.45.4";
 import { adminClient, discardTrack, eachLimited, presign, userClient } from "../_shared/r2.ts";
 import { adminRpc } from "../_shared/lantern.ts";
 import { handle } from "./handler.ts";
+import { gateFromEnv, guarded } from "../_shared/attest-gate.ts";
 
-Deno.serve((req) => {
+const gate = gateFromEnv(adminRpc);
+
+Deno.serve((incoming) => guarded(incoming, "sign-upload", gate, (req) => {
   let caller: SupabaseClient | undefined;
   const db = () => caller ??= userClient(req);
   return handle(req, {
@@ -32,4 +35,4 @@ Deno.serve((req) => {
     presign: (key, bytes) => presign("PUT", key, 600, bytes),
     newId: () => crypto.randomUUID(),
   });
-});
+}));

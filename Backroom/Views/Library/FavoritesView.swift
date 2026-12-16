@@ -9,7 +9,7 @@ struct FavoritesView: View {
             if items.isEmpty {
                 emptyList
             } else {
-                SongListPage(name: "Favorites", curator: "Mixed", items: items,
+                SongListPage(name: "Favorites", listKey: "favorites", curator: "Mixed", items: items,
                              marksFavorites: false,
                              onRemoveSong: { state.apply(.favorite($0, false)) })
             }

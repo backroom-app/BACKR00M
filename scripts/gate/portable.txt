@@ -71,6 +71,7 @@ scripts/tests/icon-lab-receive.test.sh
 scripts/tests/ota-serve.test.sh
 scripts/tests/edge-functions.test.sh
 scripts/tests/function-deploy.test.sh
+scripts/tests/app-attest-gated.test.sh
 scripts/tests/module-origin.test.sh
 scripts/tests/default-modules-wiring.test.sh
 scripts/tests/module-settings.test.sh
@@ -108,6 +109,17 @@ scripts/tests/sealed-store-not-in-documents.test.sh
 scripts/tests/sealed-place.test.sh
 scripts/no-secret-in-settings.sh
 scripts/tests/no-secret-in-settings.test.sh
+scripts/app-network-guard.sh
+scripts/tests/app-network-guard.test.sh
+scripts/tests/auth-callback-keeps-request.test.sh
+scripts/tests/module-load-freeze.test.sh
+scripts/tests/module-call-freeze.test.sh
+scripts/tests/module-download-own-session.test.sh
+scripts/tests/module-error-fixed-words.test.sh
+scripts/tests/debug-sign-in-test-only.test.sh
+scripts/tests/trail-private-place.test.sh
+scripts/tests/privacy-manifest-data.test.sh
+scripts/tests/network-activity-app-hosts.test.sh
 scripts/create-own-session.sh
 scripts/tests/create-own-session.test.sh
 scripts/tests/module-server-lock.test.sh
@@ -157,9 +169,8 @@ scripts/one-store.sh
 scripts/tests/one-store.test.sh
 scripts/one-design-file.sh
 scripts/tests/one-design-file.test.sh
-scripts/design-map.sh
+scripts/maps.sh
 scripts/tests/design-map.test.sh
-python3 scripts/code-map.py --check
 scripts/tests/code-map.test.sh
 scripts/toolbar-button-plain.sh
 scripts/tests/toolbar-button-plain.test.sh
@@ -181,6 +192,7 @@ scripts/description-one-path.sh
 scripts/tests/description-one-path.test.sh
 scripts/tests/audio-envelope-key.test.sh
 scripts/tests/tracker-link-failure.test.sh
+scripts/tests/description-module-failure.test.sh
 scripts/song-pages-one-path.sh
 scripts/tests/song-pages.test.sh
 scripts/tests/folder-watch-rescan.test.sh
@@ -249,6 +261,7 @@ scripts/tests/library-import.test.sh
 scripts/tests/import-waits-for-apple.test.sh
 scripts/tests/spotify-import-reasons.test.sh
 scripts/tests/import-through-modules.test.sh
+scripts/tests/spotify-sign-in.test.sh
 scripts/tests/tab-bar-follows-page.test.sh
 scripts/tests/np-fits-screen.test.sh
 scripts/tests/mini-bar-menu.test.sh
@@ -269,8 +282,11 @@ scripts/tests/top-bar-icons.test.sh
 scripts/tests/sheet-fit.test.sh
 scripts/tests/sheet-fit-settles.test.sh
 scripts/tests/new-playlist-one-sheet.test.sh
+scripts/tests/empty-library.test.sh
+scripts/tests/playlist-menu-delete.test.sh
 scripts/tests/favorites-pinned-playlist.test.sh
 scripts/tests/song-list-page.test.sh
+scripts/tests/header-art-toy.test.sh
 python3 scripts/menu-icons.py
 scripts/tests/menu-icons.test.sh
 scripts/tests/legal-text.test.sh
@@ -280,7 +296,9 @@ scripts/one-toast.sh
 scripts/tests/one-toast.test.sh
 scripts/tests/session-places.test.sh
 scripts/tests/play-share.test.sh
+scripts/tests/unlock-sheet.test.sh
 scripts/tests/history-map.test.sh
+scripts/tests/road-tiler.test.sh
 scripts/tests/place-lookup-rules.test.sh
 scripts/tests/place-lookup-consent.test.sh
 scripts/tests/place-names-list.test.sh
@@ -301,6 +319,7 @@ scripts/tests/album-dock-flight.test.sh
 scripts/tests/album-open-safety.test.sh
 scripts/tests/album-shelf.test.sh
 scripts/tests/album-description-see-through.test.sh
+scripts/tests/album-steady-insets.test.sh
 scripts/tests/video-row-number.test.sh
 scripts/tests/album-dock-morph.test.sh
 scripts/tip-anchor-one-path.sh
@@ -341,6 +360,8 @@ scripts/tests/inbox-arrow.test.sh
 scripts/tests/link-over-sheet.test.sh
 scripts/tests/inbox-live.test.sh
 scripts/tests/social-chat-live.test.sh
+scripts/tests/create-actions-one-list.test.sh
+scripts/tests/create-see-through-text.test.sh
 scripts/tests/social-settings-menus.test.sh
 scripts/tests/social-report.test.sh
 scripts/tests/profile-colors.test.sh
@@ -355,6 +376,7 @@ scripts/tests/play-tap.test.sh
 scripts/one-start-path.sh
 scripts/tests/one-start-path.test.sh
 scripts/tests/song-loading.test.sh
+scripts/tests/queue-now-downloads.test.sh
 scripts/tests/history-only-song.test.sh
 scripts/tests/scrub-snap.test.sh
 scripts/tests/artist-song-source.test.sh
@@ -372,11 +394,13 @@ scripts/tests/picture-shape.test.sh
 scripts/tests/picture-card-guard.test.sh
 scripts/tests/picture-address.test.sh
 scripts/tests/album-cover-before-open.test.sh
+scripts/tests/tracker-art-kept.test.sh
 scripts/tests/artist-photo-sources.test.sh
 python3 scripts/selection-border-only.py
 scripts/tests/selection-border-only.test.sh
 scripts/tests/menu-repeats-tap.test.sh
 scripts/tests/one-settings-button.test.sh
+scripts/tests/top-bar-no-circle.test.sh
 scripts/tests/recap-screen.test.sh
 scripts/tests/reaction-sheet.test.sh
 scripts/tests/play-failure-toast.test.sh
@@ -433,3 +457,12 @@ scripts/tests/tour-inbox.test.sh
 scripts/tests/artist-about-link-accent.test.sh
 scripts/tests/import-sign-in-only.test.sh
 scripts/tests/module-reorder.test.sh
+scripts/tests/account-autofill.test.sh
+scripts/tests/generated-files.test.sh
+scripts/tests/needs-swiftc.test.sh
+scripts/tests/tdd-start.test.sh
+scripts/swift6-sil.sh
+scripts/tests/swift6-sil.test.sh
+python3 scripts/debug-choices.py
+scripts/tests/debug-choices.test.sh
+scripts/tests/create-sign-up.test.sh

@@ -26,27 +26,23 @@ enum MapSpan: String, CaseIterable, Sendable {
 
 struct MapScrub: Equatable, Sendable {
     enum Handle: Sendable {
-        case start, end
+        case start
     }
 
-    static let smallest = 0.02
+    static let shortest: TimeInterval = 86_400
 
     private(set) var start = 0.0
-    private(set) var end = 1.0
 
-    var isFull: Bool { start == 0 && end == 1 }
+    var isFull: Bool { start == 0 }
 
     mutating func drag(_ handle: Handle, to fraction: Double) {
-        let wanted = min(max(fraction.isFinite ? fraction : 0, 0), 1)
-        switch handle {
-        case .start: start = min(wanted, end - Self.smallest)
-        case .end: end = max(wanted, start + Self.smallest)
-        }
+        start = min(max(fraction.isFinite ? fraction : 0, 0), 1)
     }
 
     func cut(_ range: DateInterval) -> DateInterval {
         guard !isFull else { return range }
-        return DateInterval(start: range.start.addingTimeInterval(range.duration * start),
-                            end: range.start.addingTimeInterval(range.duration * end))
+        let latest = range.end.addingTimeInterval(-min(Self.shortest, range.duration))
+        let from = min(range.start.addingTimeInterval(range.duration * start), latest)
+        return DateInterval(start: from, end: range.end)
     }
 }

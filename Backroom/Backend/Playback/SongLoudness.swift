@@ -15,10 +15,11 @@ enum LoudnessBars {
         return Double(loudness[first]) * (1 - blend) + Double(loudness[next]) * blend
     }
 
-    static func heights(in loudness: [Float], secondsPerSample: Double, at time: Double) -> [Double] {
-        (0..<count).map { bar in
-            level(in: loudness, secondsPerSample: secondsPerSample, at: time - Double(count - 1 - bar) * step)
-        }
+    static func bands(low: [Float], mid: [Float], high: [Float], secondsPerSample: Double, at time: Double) -> [Double] {
+        let bass = level(in: low, secondsPerSample: secondsPerSample, at: time)
+        let middle = level(in: mid, secondsPerSample: secondsPerSample, at: time)
+        let treble = level(in: high, secondsPerSample: secondsPerSample, at: time)
+        return [bass, (bass + middle) / 2, middle, (middle + treble) / 2, treble]
     }
 
     static func playhead(clock: Double, stampedAt: Date, now: Date, playing: Bool, rate: Double) -> Double {
@@ -78,8 +79,9 @@ final class SongLoudness: ObservableObject {
     }
 
     func bars(at time: Double) -> [Double]? {
-        guard let envelope, !envelope.loudness.isEmpty else { return nil }
-        return LoudnessBars.heights(in: envelope.loudness, secondsPerSample: envelope.secondsPerSample, at: time)
+        guard let envelope, !envelope.low.isEmpty else { return nil }
+        return LoudnessBars.bands(low: envelope.low, mid: envelope.mid, high: envelope.high,
+                                  secondsPerSample: envelope.secondsPerSample, at: time)
     }
 
     private func load() {

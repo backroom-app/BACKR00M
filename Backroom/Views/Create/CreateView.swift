@@ -14,7 +14,24 @@ struct CreateView: View {
         NavigationStack {
             if service.isSignedIn { CreateDropsView(inSheet: inSheet) } else { CreateSignInView() }
         }
-        .tint(nil)
+        .tint(.white)
+        .sheet(isPresented: $service.needsNewPassword) {
+            NewPasswordSheet()
+                .fixedSize(horizontal: false, vertical: true)
+                .fittedSheetHeights()
+        }
+    }
+}
+
+enum CreateAction: CaseIterable, Identifiable {
+    case newDrop
+
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .newDrop: "New Drop"
+        }
     }
 }
 
@@ -22,23 +39,40 @@ enum AppleSignInFlag {
     static let enabled = false
 }
 
+private enum CodePurpose: String, Identifiable {
+    case signIn, confirm, reset
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .signIn: "Enter Code"
+        case .confirm: "Confirm Your Email"
+        case .reset: "Reset Password"
+        }
+    }
+}
+
 private struct CreateSignInView: View {
     @ObservedObject private var service = CreateService.shared
     @State private var signingIn = false
     @State private var typingEmail = false
     @State private var email = CreateService.shared.savedEmail.isEmpty ? Self.pseudoEmail : CreateService.shared.savedEmail
-    @State private var showCode = false
+    @State private var code: CodePurpose?
+    @State private var askPlansAfterCode = false
     @State private var busy = false
-    @State private var error: Notice?
-    @State private var notice: Notice?
-    @State private var usePassword = false
+    @State private var usePassword = true
+    @State private var showPassword = false
     @State private var password = CreateService.shared.savedPassword.isEmpty ? Self.pseudoPassword : CreateService.shared.savedPassword
-    @FocusState private var emailFocused: Bool
-    @FocusState private var passwordFocused: Bool
+    @FocusState private var focus: AccountField?
 
     // shortcut: Debug sign-in is pseudo — no email is sent, any 6 digits pass,
     // and the pre-filled test account is signed into (created on first use).
     // Release runs the real email-code flow (needs custom SMTP for the code).
+    static func pseudoFor(_ address: String) -> Bool {
+        pseudo && address.trimmingCharacters(in: .whitespaces).lowercased().hasSuffix("@backroom.test")
+    }
+
     #if DEBUG
     static let pseudo = true
     static let pseudoEmail = "tester@backroom.test"
@@ -54,7 +88,8 @@ private struct CreateSignInView: View {
             ArtMarquee().ignoresSafeArea()
             // 7 between the two pills; 14 (twice that) above them.
             VStack(spacing: Design.Create.signInGap) {
-                Text("Create").font(.largeTitle.bold())
+                Text(signingIn ? "Sign In" : "Create").font(.largeTitle.bold())
+                    .accessibilityAddTraits(.isHeader)
                 Text("Upload your own tracks and play them anywhere.")
                     .font(.body)
                     .foregroundStyle(.white)
@@ -74,15 +109,16 @@ private struct CreateSignInView: View {
                 LegalAgreementText()
                     .font(.caption)
                     .foregroundStyle(.white.opacity(0.7))
-                    .tint(ModSettings.accent)
-                Button { signingIn.toggle() } label: {
+                    .linkStyle()
+                Button { switchMode() } label: {
                     (Text(signingIn ? "Don't have an account? " : "Already have an account? ")
                         .foregroundStyle(.white)
-                     + Text(signingIn ? "Sign Up" : "Sign In").bold()
-                        .foregroundStyle(ModSettings.accent))
+                     + Text(signingIn ? "Sign Up" : "Sign In").bold())
                         .font(.footnote)
+                        .linkStyle()
                 }
                 .buttonStyle(.plain)
+                .disabled(busy)
                 .padding(.top, Design.Space.s)
             }
             // 21pt = the music bar's side margin (measured on device), used
@@ -91,20 +127,24 @@ private struct CreateSignInView: View {
             .glassCard()
             .padding(.horizontal, Design.Create.cardPadding)
         }
-        .toast($error)
         .toast($service.callbackError)
-        .toast($notice, icon: "envelope.fill")
-        .sheet(isPresented: $showCode) {
-            CodeSheet(email: email, busy: busy,
-                      onCode: verify,
+        .sheet(item: $code, onDismiss: askPlansAfterSignUp) { purpose in
+            CodeSheet(title: purpose.title, email: address, busy: busy,
+                      onCode: { verify($0, for: purpose) },
                       onChangeEmail: {
-                          showCode = false
+                          code = nil
                           typingEmail = true
-                          emailFocused = true
+                          focus = .email
                       })
                 .fixedSize(horizontal: false, vertical: true)
                 .fittedSheetHeights()
         }
+    }
+
+    private var mode: CreateService.AuthAction { signingIn ? .signIn : .signUp }
+
+    private var canSubmit: Bool {
+        !busy && AccountFlow.canSubmit(email: email, password: password, usePassword: usePassword, signingUp: !signingIn)
     }
 
     /// The gray email pill turns into the email field in place.
@@ -113,57 +153,62 @@ private struct CreateSignInView: View {
             VStack(spacing: Design.Space.ml) {
                 pill {
                     TextField("Email", text: $email)
-                        .textContentType(.emailAddress)
+                        .textContentType(usePassword ? .username : .emailAddress)
                         .keyboardType(.emailAddress)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .submitLabel(usePassword ? .next : .continue)
-                        .focused($emailFocused)
-                        .onSubmit(emailSubmit)
+                        .focused($focus, equals: .email)
+                        .onSubmit { returnPressed(on: .email) }
+                        .accessibilityLabel("Email")
                     if !usePassword {
                         Button(action: send) {
-                            Image(icon: "arrow.right").fontWeight(.bold).frame(width: Design.Create.sendArrowSize, height: Design.Create.sendArrowSize) // + 10 padding = 36pt circle
+                            Image(icon: busy ? "ellipsis" : "arrow.right").fontWeight(.bold).frame(width: Design.Create.sendArrowSize, height: Design.Create.sendArrowSize) // + 10 padding = 36pt circle
                         }
                         .buttonStyle(SolidGlassButtonStyle(fill: ModSettings.accent, text: .white, shape: Circle(), useFullWidth: false, padding: 10))
-                        .disabled(busy || !email.contains("@"))
-                        .accessibilityLabel("Continue")
+                        .disabled(!canSubmit)
+                        .accessibilityLabel(busy ? "Sending Code" : "Send Code")
                     }
                 }
                 if usePassword {
                     pill {
-                        SecureField("Password", text: $password)
-                            .textContentType(signingIn ? .password : .newPassword)
-                            .submitLabel(.go)
-                            .focused($passwordFocused)
-                            .onSubmit(submitPassword)
-                        Button(action: submitPassword) {
-                            Image(icon: "arrow.right").fontWeight(.bold).frame(width: Design.Create.sendArrowSize, height: Design.Create.sendArrowSize)
+                        passwordField
+                        Button {
+                            showPassword.toggle()
+                            focus = .password
+                        } label: {
+                            Image(icon: showPassword ? "eye.slash" : "eye")
+                                .foregroundStyle(.secondary)
+                                .frame(width: Design.Create.pillHeight - Design.Space.xl, height: Design.Create.pillHeight - Design.Space.xl)
+                                .contentShape(Rectangle())
                         }
-                        .buttonStyle(SolidGlassButtonStyle(fill: ModSettings.accent, text: .white, shape: Circle(), useFullWidth: false, padding: 10))
-                        .disabled(busy || password.isEmpty || !email.contains("@"))
-                        .accessibilityLabel(signingIn ? "Sign In" : "Sign Up")
+                        .buttonStyle(.borderless)
+                        .accessibilityLabel(showPassword ? "Hide Password" : "Show Password")
                     }
-                }
-                if usePassword && signingIn {
-                    Button(action: forgotPassword) {
-                        Text("Forgot password?")
-                            .font(.footnote)
-                            .foregroundStyle(ModSettings.accent)
+                    passwordFootnote
+                    Button(action: submitPassword) {
+                        Text(busy ? (signingIn ? "Signing In…" : "Creating Account…") : (signingIn ? "Sign In" : "Create Account"))
+                            .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.plain)
-                    .disabled(busy || !email.contains("@"))
+                    .buttonStyle(.universal)
+                    .disabled(!canSubmit)
+                    .accessibilityValue(busy ? "In progress" : "")
                 }
-                Button { usePassword.toggle() } label: {
+                Button {
+                    usePassword.toggle()
+                    focus = usePassword ? .password : .email
+                } label: {
                     Text(usePassword ? "Use Email Code Instead" : "Use Password Instead")
                         .font(.footnote)
-                        .foregroundStyle(ModSettings.accent)
+                        .linkStyle()
                 }
                 .buttonStyle(.plain)
+                .disabled(busy)
             }
         } else {
             Button {
                 typingEmail = true
-                emailFocused = true
+                focus = .email
             } label: {
                 HStack { IconBox(systemName: "envelope.fill"); Text(signingIn ? "Sign in with Email" : "Sign up with Email") }
                     .frame(maxWidth: .infinity)
@@ -172,7 +217,52 @@ private struct CreateSignInView: View {
         }
     }
 
-    private var address: String { email.trimmingCharacters(in: .whitespaces) }
+    @ViewBuilder private var passwordField: some View {
+        Group {
+            if showPassword {
+                TextField("Password", text: $password)
+                    .textContentType(signingIn ? .password : .newPassword)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+            } else {
+                SecureField("Password", text: $password)
+                    .textContentType(signingIn ? .password : .newPassword)
+            }
+        }
+        .submitLabel(signingIn ? .go : .join)
+        .focused($focus, equals: .password)
+        .onSubmit { returnPressed(on: .password) }
+        .accessibilityLabel("Password")
+    }
+
+    /// One line under the password, the same height in both modes so nothing jumps:
+    /// the live length rule while signing up, Forgot Password while signing in.
+    @ViewBuilder private var passwordFootnote: some View {
+        if signingIn {
+            Button(action: forgotPassword) {
+                Text("Forgot password?")
+                    .font(.footnote)
+                    .linkStyle()
+            }
+            .buttonStyle(.plain)
+            .disabled(busy || !AccountEmail.looksValid(email))
+        } else {
+            let ready = PasswordRule.isReady(password)
+            HStack(spacing: Design.Space.xs) {
+                Image(icon: ready ? "checkmark.circle.fill" : "circle.dashed")
+                Text(PasswordRule.hint(password))
+                    .contentTransition(.numericText())
+            }
+            .font(.footnote)
+            .foregroundStyle(ready ? .primary : .secondary)
+            .animation(.snappy, value: PasswordRule.left(password))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Password needs at least \(PasswordRule.minLength) characters")
+            .accessibilityValue(PasswordRule.hint(password))
+        }
+    }
+
+    private var address: String { AccountEmail.plain(email) }
 
     private func pill<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
         HStack { content() }
@@ -184,58 +274,115 @@ private struct CreateSignInView: View {
             .glassEffect(.regular, in: .capsule)
     }
 
-    private func forgotPassword() {
-        guard address.contains("@") else { return }
-        run(.reset) {
-            try await service.sendPasswordReset(to: address)
-            notice = "Check your email."
+    private func switchMode() {
+        signingIn.toggle()
+        showPassword = false
+    }
+
+    private func returnPressed(on field: AccountField) {
+        if let next = AccountFlow.next(after: field, usePassword: usePassword) {
+            focus = next
+        } else if usePassword {
+            submitPassword()
+        } else {
+            send()
         }
     }
 
-    private func emailSubmit() {
-        if usePassword { passwordFocused = true } else { send() }
+    private func forgotPassword() {
+        guard AccountEmail.looksValid(email) else { focus = .email; return }
+        focus = nil
+        run(.reset) {
+            try await service.sendPasswordReset(to: address)
+            code = .reset
+        }
     }
 
     private func submitPassword() {
-        guard address.contains("@"), !password.isEmpty else { return }
-        passwordFocused = false
-        run(authAction) {
-            if signingIn { try await service.signIn(email: address, password: password) }
-            else { try await service.signUp(email: address, password: password) }
+        guard canSubmit else {
+            focus = AccountEmail.looksValid(email) ? .password : .email
+            return
+        }
+        focus = nil
+        let signIn = signingIn
+        run(mode) {
+            if signIn {
+                try await service.signIn(email: address, password: password)
+                Toast.show("Signed in as \(name: address)", icon: "checkmark.circle.fill")
+            } else {
+                switch try await service.signUp(email: address, password: password) {
+                case .signedIn:
+                    Toast.show("Account created. Signed in as \(name: address)", icon: "checkmark.circle.fill")
+                    UnlockSheet.show(.signedUp)
+                case .confirmEmail: code = .confirm
+                }
+            }
         }
     }
 
     private func send() {
-        guard address.contains("@") else { return }
-        emailFocused = false
-        if Self.pseudo { showCode = true; return }
-        run(authAction) {
+        guard canSubmit else { focus = .email; return }
+        focus = nil
+        if Self.pseudoFor(address) { code = .signIn; return }
+        run(mode) {
             try await service.sendCode(to: address, create: !signingIn)
-            showCode = true
+            code = .signIn
         }
     }
 
-    private func verify(_ code: String) {
-        run(authAction) {
-            if Self.pseudo {
+    private func verify(_ digits: String, for purpose: CodePurpose) {
+        run(purpose == .reset ? .reset : mode) {
+            switch purpose {
+            case .reset:
+                try await service.verifyReset(email: address, code: digits)
+            case .signIn where Self.pseudoFor(address):
                 do { try await service.signIn(email: address, password: Self.pseudoPassword) }
                 catch { try await service.signUp(email: address, password: Self.pseudoPassword) }
-            } else {
-                try await service.verify(email: address, code: code)
+            case .signIn, .confirm:
+                try await service.verify(email: address, code: digits)
             }
-            showCode = false
+            askPlansAfterCode = purpose == .confirm || (purpose == .signIn && !signingIn)
+            code = nil
+            if purpose != .reset { Toast.show("Signed in as \(name: address)", icon: "checkmark.circle.fill") }
         }
     }
 
-    private var authAction: CreateService.AuthAction { signingIn ? .signIn : .signUp }
+    private func askPlansAfterSignUp() {
+        guard askPlansAfterCode else { return }
+        askPlansAfterCode = false
+        UnlockSheet.show(.signedUp)
+    }
 
     private func run(_ failure: CreateService.AuthAction, _ action: @escaping () async throws -> Void) {
-        busy = true; error = nil; notice = nil
+        busy = true
         Task {
             defer { busy = false }
             do { try await action() } catch {
-                self.error = CreateService.friendlyMessage(for: error, action: failure)
+                show(error, failure)
             }
+        }
+    }
+
+    private func show(_ error: Error, _ failure: CreateService.AuthAction) {
+        guard let message = CreateService.friendlyMessage(for: error, action: failure) else { return }
+        switch (error as? CreateService.APIError)?.reason {
+        case .alreadyRegistered:
+            signingIn = true
+            usePassword = true
+            showPassword = false
+            focus = .password
+            Toast.show(message)
+        case .wrongPassword:
+            Toast.show(message, action: Toast.Action(title: "Reset", run: forgotPassword))
+            focus = .password
+        case .invalidEmail:
+            Toast.show(message)
+            focus = .email
+        case .passwordTooShort, .passwordKnown, .passwordNeedsMix:
+            Toast.show(message)
+            focus = .password
+        default:
+            Toast.show(message)
         }
     }
 }
@@ -243,6 +390,7 @@ private struct CreateSignInView: View {
 /// The email code (6 to 10 digits): boxes over the system number pad (one-time-code
 /// content type, so iOS offers the code from Mail/Messages above the keys).
 private struct CodeSheet: View {
+    let title: String
     let email: String
     let busy: Bool
     let onCode: (String) -> Void
@@ -253,7 +401,8 @@ private struct CodeSheet: View {
     var body: some View {
         let shown = EmailCode.digits(in: code)
         VStack(spacing: Design.Space.xl) {
-            Text("Enter Code").font(.largeTitle.bold())
+            Text(title).font(.largeTitle.bold())
+                .accessibilityAddTraits(.isHeader)
             Text("Sent to \(email)").font(.subheadline).foregroundStyle(.secondary)
             ZStack {
                 TextField("", text: $code)
@@ -382,7 +531,6 @@ private struct CreateDropsView: View {
     @ObservedObject private var avatar = OwnAvatar.shared
     @State private var pickingPhoto = false
     @State private var pickedPhoto: PhotosPickerItem?
-    @State private var importing = false
     @State private var zoomGrid = AlbumZoomGrid()
     @State private var pushed: CreateService.Drop?
 
@@ -404,7 +552,7 @@ private struct CreateDropsView: View {
             .padding(.horizontal, Design.Create.dropsSide)
             .padding(.top, Design.Create.dropsTop)
         }
-        .modifier(CreateBottomButtons(inSheet: inSheet, importing: $importing) { newTitle = ""; naming = true })
+        .modifier(CreateBottomButtons(inSheet: inSheet, run: run))
         .toast($error)
         .fadingTitleBar("Create") { _ in accountMenu }
         .hidesToolbarBackground()
@@ -439,7 +587,7 @@ private struct CreateDropsView: View {
     }
 
     private var accountMenu: some View {
-        TopBarMenu(systemName: "person.crop.circle", label: "Account") {
+        TopBarMenu(systemName: "person.fill", label: "Account") {
             if let email = service.session?.email { Label(email, menuIcon: "envelope.fill") }
             if service.avatarsAvailable {
                 Button("Choose Photo", menuIcon: "photo") { pickingPhoto = true }
@@ -449,6 +597,14 @@ private struct CreateDropsView: View {
             }
             Button("Sign Out", menuIcon: "rectangle.portrait.and.arrow.right") { service.signOut() }
             Button("Delete Account…", menuIcon: "trash", role: .destructive) { confirmDelete = true }
+        }
+    }
+
+    private func run(_ action: CreateAction) {
+        switch action {
+        case .newDrop:
+            newTitle = ""
+            naming = true
         }
     }
 
@@ -657,8 +813,7 @@ private struct EditDropSheet: View {
 
 private struct CreateBottomButtons: ViewModifier {
     let inSheet: Bool
-    @Binding var importing: Bool
-    let newDrop: () -> Void
+    let run: (CreateAction) -> Void
 
     func body(content: Content) -> some View {
         if inSheet {
@@ -666,15 +821,14 @@ private struct CreateBottomButtons: ViewModifier {
                 content
             } footer: {
                 HStack(spacing: Design.Space.m) {
-                    Button("New Drop", action: newDrop)
-                        .buttonStyle(.glassPill)
-                    Button("Import Audio") { importing = true }
-                        .buttonStyle(.glassPill)
+                    ForEach(CreateAction.allCases) { action in
+                        Button(action.title) { run(action) }
+                            .buttonStyle(.glassPill)
+                    }
                 }
             }
-            .modifier(AudioImportPicker(isPresented: $importing))
         } else {
-            content.floatingHalfUniversalButton("New Drop", action: newDrop)
+            content.floatingHalfUniversalButton(CreateAction.newDrop.title) { run(.newDrop) }
         }
     }
 }

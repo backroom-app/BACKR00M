@@ -37,6 +37,21 @@ struct SongRow: View {
 
     enum DividerStyle { case indented, full }
 
+    private var numberTop: CGFloat {
+        if song.coverInRow { return .zero }
+        return isActive ? Design.Album.dividerActiveNumberTop : Design.Album.dividerNumberTop
+    }
+
+    private var textTop: CGFloat {
+        if song.coverInRow { return .zero }
+        return subtitle == nil ? Design.Album.dividerTopPadNoSubtitle : Design.Album.dividerTopPadSubtitle
+    }
+
+    private var textBottom: CGFloat {
+        if song.coverInRow { return .zero }
+        return subtitle == nil ? Design.Album.dividerBottomPadNoSubtitle : Design.Album.dividerBottomPadSubtitle
+    }
+
     var body: some View {
         #if DEBUG
         let started = CFAbsoluteTimeGetCurrent()
@@ -56,7 +71,7 @@ struct SongRow: View {
             // against that block dropped it to 677.00 where the reference
             // keeps it on the title's line at 668.00. 0.6 puts a 15pt
             // digit's ink back where .center had it on a single-line row.
-            HStack(alignment: .top, spacing: Design.Album.dividerNumberGap) {
+            HStack(alignment: song.coverInRow ? .center : .top, spacing: Design.Album.dividerNumberGap) {
                 // Number column: a 14pt box at the trace's x24pt with the digit
                 // CENTRED in it. The reference app centres the track number, so each
                 // digit sits on its own side bearing — the trace's "1" ink
@@ -84,6 +99,7 @@ struct SongRow: View {
                             .songLoading(song.sourceID)
                     } else if loading.shows(.id(song.sourceID)) {
                         LoadingRingView()
+                            .countsAsLoadingRing()
                     } else if isActive {
                         EqualizerBars(playing: isPlaying)
                     } else {
@@ -98,7 +114,7 @@ struct SongRow: View {
                 // 0.1, not 0.6: the digits measured +1.00 against the reference's
                 // 668.00/731.00 on rows 2 and 3 (x was exact), i.e. 0.33 low
                 // inside the row on top of the block's own +0.5.
-                .padding(.top, isActive ? Design.Album.dividerActiveNumberTop : Design.Album.dividerNumberTop)   // .center parity
+                .padding(.top, numberTop)
                 .frame(minWidth: Design.Album.dividerNumberWidth, alignment: .center)
                 // 1.67, not 2: CRUSH's feature line inked 688.67-700.33
                 // against the reference's 688.00-699.67 — 0.67 low while the title in
@@ -224,8 +240,8 @@ struct SongRow: View {
             // on the two-line one (row 2 measured 667.33 against 668.00)
             // lands the ink on the reference's lines and keeps every row height
             // pinned, so K POP cannot go short again.
-            .padding(.top, subtitle == nil ? Design.Album.dividerTopPadNoSubtitle : Design.Album.dividerTopPadSubtitle)
-            .padding(.bottom, subtitle == nil ? Design.Album.dividerBottomPadNoSubtitle : Design.Album.dividerBottomPadSubtitle)
+            .padding(.top, textTop)
+            .padding(.bottom, textBottom)
             .padding(.leading, Design.Album.dividerLeadingInset)
             .padding(.trailing, Design.Page.side)
             // Pinned content height, bottom-aligned: row 3 (K POP) came out
@@ -242,7 +258,7 @@ struct SongRow: View {
             // to the frame's top, which is where the 4.86 pad + line-box
             // slack already measured 21.00 — and keeps the row's height
             // fixed regardless of how the row's own content sizes itself.
-            .frame(height: (subtitle == nil ? 51.0 : 59.65) + shownExtra, alignment: .top)
+            .frame(height: (subtitle == nil ? 51.0 : 59.65) + shownExtra, alignment: song.coverInRow ? .center : .top)
             // The row's 1pt rule is no longer drawn here: it is the LIST's own
             // separator (see `row(for:)`), because UIKit paints separators
             // outside the cell. That is what keeps the long-press highlight
@@ -263,10 +279,11 @@ struct EqualizerBars: View {
     let playing: Bool
     @ObservedObject private var player = MusicBackend.shared.player
     private let loudness = SongLoudness.shared
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         let moving = playing && player.isPlaying
-        TimelineView(.animation(minimumInterval: nil, paused: !moving)) { context in
+        TimelineView(.animation(minimumInterval: nil, paused: !moving || scenePhase != .active)) { context in
             let levels = moving ? loudness.bars(at: playhead(at: context.date)) : nil
             // 5 bars of 2 with 1pt gaps = 14.00, the number column's own
             // width. At 3/2 the bars measured 23 wide, so the column grew

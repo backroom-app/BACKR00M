@@ -1,0 +1,2 @@
+{"type":"Feature","id":"w1","geometry":{"type":"LineString","coordinates":[[-82.4,27.6],[-82.41,27.6]]},"properties":{"highway":"primary","maxspeed":"55 mph"}}
+{"type":"Feature","id":"w6","geometry":{"type":"Point","coordinates":[-82.4,27.6]},"properties":{"maxspeed":"30"}}

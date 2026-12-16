@@ -272,6 +272,12 @@ NS_SWIFT_UI_ACTOR
 /// suppressed for the duration of every flight.
 - (BOOL)ln_amrSuppressTransitionMirror;
 
+/// AMR: the next time the bar's title becomes `title`, the titles turn the
+/// page the way a swipe on the bar does (the paging controller's own animated
+/// page turn), forward like a skip or back. Any other title change, or another
+/// call, drops it. One turn however far apart the two songs are.
+- (void)ln_amrSlideWhenTitleBecomes:(NSString*)title forward:(BOOL)forward NS_SWIFT_NAME(ln_amrSlide(whenTitleBecomes:forward:));
+
 @end
 
 typedef NS_ENUM(NSInteger, LNPopupBarEnvironment) {

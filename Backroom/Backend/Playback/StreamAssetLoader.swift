@@ -71,6 +71,7 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, Sendable
         guard total > cdnPrefixCap else { return true }
         var request = URLRequest(url: url, bytes: (total - 1)...(total - 1))
         request.timeoutInterval = 20
+        NetworkActivity.note(url, "Streaming")
         guard let (_, response) = try? await URLSession.shared.data(for: request),
               let http = response as? HTTPURLResponse else { return false }
         let playable = http.statusCode == 206
@@ -85,6 +86,7 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, Sendable
         if let cached = shared.cachedLength(url) { return cached }
         var request = URLRequest(url: url, bytes: 0...0)
         request.timeoutInterval = 20
+        NetworkActivity.note(url, "Streaming")
         guard let (_, response) = try? await URLSession.shared.data(for: request),
               let http = response as? HTTPURLResponse,
               let total = totalLength(of: http), total > 0 else { return nil }
@@ -217,6 +219,7 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, Sendable
         do {
             var head = URLRequest(url: remote, bytes: 0...0)
             head.timeoutInterval = 20
+            NetworkActivity.note(remote, "Streaming")
             let (_, response) = try await session.data(for: head)
             guard let http = response as? HTTPURLResponse,
                   (200..<300).contains(http.statusCode) else {
@@ -280,6 +283,7 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, Sendable
             request.timeoutInterval = 30
 
             do {
+                NetworkActivity.note(remote, "Streaming")
                 let (data, response) = try await session.data(for: request)
                 guard let http = response as? HTTPURLResponse,
                       (200..<300).contains(http.statusCode) else {

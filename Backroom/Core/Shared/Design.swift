@@ -63,6 +63,7 @@ enum Design {
     }
 
     enum Album {
+        static let listBottomRoom: CGFloat = 160
         static let actionCircle: CGFloat = 48
         static let actionCircleGlyph: CGFloat = 19
         static let actionPillFont: CGFloat = 17.3
@@ -252,10 +253,10 @@ enum Design {
 
     enum Map {
         static let barCorner: CGFloat = 26
-        static let barHandle: CGFloat = 28
-        static let barHandleGrip: CGFloat = 14
+        static let barKnobRestShare: CGFloat = 267.3 / 278.6667
+        static let barKnobSlot: CGFloat = 17.3333
+        static let barMarkRow: CGFloat = 16
         static let barMarkHeight: CGFloat = 6
-        static let barTrackHeight: CGFloat = 4
         static let bubbleArt: CGFloat = 56
         static let bubbleArrow: CGFloat = 8
         static let lineWidth: CGFloat = 5
@@ -270,6 +271,7 @@ enum Design {
         static let airplayFont: CGFloat = 20.3
         static let artistRowHeight: CGFloat = 22.377
         static let artSlotSide: CGFloat = 249.33
+        static let artPlayingSide: CGFloat = 342
         static let artTop: CGFloat = 68.33
         static let audioSpecsHeight: CGFloat = 480
         static let audioSpecsWidth: CGFloat = 350
@@ -348,6 +350,7 @@ enum Design {
         static let queueFavoriteIcon: CGFloat = 17.5
         static let queueGlyphFont: CGFloat = 21
         static let queueHeaderArt: CGFloat = 72
+        static let queueHeaderHiddenDrop: CGFloat = 10
         static let queueHeaderSide: CGFloat = 32
         static let queueHeaderTextGap: CGFloat = 9
         static let queueHeaderTextLead: CGFloat = 12.67
@@ -450,6 +453,22 @@ enum Design {
         static let versionChipPadY: CGFloat = 5
     }
 
+    enum Unlock {
+        static let badgeSide: CGFloat = 7
+        static let compareColumn: CGFloat = 64
+        static let compareRowGap: CGFloat = 10
+        static let headerGap: CGFloat = 6
+        static let linkGap: CGFloat = 18
+        static let planGap: CGFloat = 10
+        static let planHeight: CGFloat = 120
+        static let ring: CGFloat = 2
+        static let rowCorner: CGFloat = 18
+        static let rowPadding: CGFloat = 14
+        static let side: CGFloat = 20
+        static let stack: CGFloat = 16
+        static let top: CGFloat = 26
+    }
+
     enum QueueTab {
         static let duplicateEmptyInset: CGFloat = 40
         static let duplicateReviewInset: CGFloat = 32
@@ -490,6 +509,11 @@ enum Design {
     enum Shared {
         static let barAccessoryUnplacedRoom: CGFloat = 72
         static let pictureGlassRim: CGFloat = 2
+        static let pictureGlassRimWide: CGFloat = 3
+        static let pictureGlassFadeBand: CGFloat = 6
+        static let pictureGlassRimHairline: CGFloat = 0.5
+        static let pictureGlassRimFrom: CGFloat = 24
+        static let pictureGlassRimSidePerPoint: CGFloat = 88
         static let watermarkTracking: CGFloat = 1.5
         static let albumHeaderArtSide: CGFloat = 254
         static let artworkBarPixels: CGFloat = 90

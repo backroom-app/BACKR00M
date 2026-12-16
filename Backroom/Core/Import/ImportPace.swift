@@ -42,6 +42,10 @@ struct ImportPace: Equatable, Sendable {
     }
 
     mutating func refused(retryAfter: TimeInterval?, now: Date) {
+        if let heldUntil, heldUntil > now {
+            if let retryAfter { self.heldUntil = max(heldUntil, now.addingTimeInterval(max(retryAfter, 0))) }
+            return
+        }
         refusals += 1
         tokens = 0
         checked = now

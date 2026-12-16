@@ -11,6 +11,10 @@ struct ImportModuleTurn: Equatable, Sendable {
     }
 
     var next: String? {
+        next(skipping: tried)
+    }
+
+    func next(skipping tried: Set<String>) -> String? {
         order.first { !tried.contains($0) && !out.contains($0) }
     }
 
