@@ -123,15 +123,16 @@ final class PlayHistoryStore: ObservableObject {
 
     private struct Bucket {
         let first: MediaItem
-        var pictured: MediaItem?
+        var cover = PlayArt.Cover()
         var count = 0
         var seconds: TimeInterval = 0
+        var pictured: MediaItem? { cover.item }
         var shown: MediaItem { pictured ?? first }
 
         init(first: MediaItem) { self.first = first }
 
         mutating func add(_ item: MediaItem, seconds added: TimeInterval) {
-            if pictured == nil, item.artworkURL != nil { pictured = item }
+            cover.add(item)
             count += 1
             seconds += added
         }
@@ -160,7 +161,7 @@ final class PlayHistoryStore: ObservableObject {
             let secs = entry.heardSeconds
             totalSeconds += secs
 
-            let songKey = "\(entry.item.title.lowercased())|\(entry.item.artistName.lowercased())"
+            let songKey = "\(entry.item.title.lowercased())|\(entry.item.artistName.lowercased()) + PlayArt.apart(entry.item)
             songs[songKey, default: Bucket(first: entry.item)].add(entry.item, seconds: secs)
 
             let rawArtist = entry.item.libraryArtist

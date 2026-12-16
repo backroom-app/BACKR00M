@@ -1,8 +1,8 @@
 # Core-Stats
 
-Folder `Backroom/Core/Stats`: 5 files, 20 types, 92 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Stats`: 5 files, 20 types, 93 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Library (2), Core-Models (2).
+Uses types from: Core-History (2), Core-Library (2), Core-Models (2).
 
 Its types are used from: Views-Stats (10), Backend-Library (7), Backend-History (6), Views-Social (6), Backend-Support (3), Backend-Create (1).
 
@@ -216,15 +216,15 @@ Declared: `Core/Stats/WeeklyRecapData.swift:3`
 
 Used by 2 files: `Backend/History/PlayHistory.swift` 2, `Views/Social/SocialRecapReveal.swift` 6
 
-Uses: MediaItem, PlayCount, PlayHistoryEntry
+Uses: MediaItem, PlayArt, PlayArt.Cover, PlayCount, PlayHistoryEntry
 
-- `let album: Album` (Core/Stats/WeeklyRecapData.swift:28)
-- `let tracks: [Track]` (Core/Stats/WeeklyRecapData.swift:29)
-- `let artists: [Artist]` (Core/Stats/WeeklyRecapData.swift:30)
-- `let sign: Sign?` (Core/Stats/WeeklyRecapData.swift:31)
-- `static func of(_ entries: [PlayHistoryEntry], week: DateInterval, calendar: Calendar = .current) -> WeeklyRecapData?` (Core/Stats/WeeklyRecapData.swift:33)
-- `static let trackCount` (Core/Stats/WeeklyRecapData.swift:39)
-- `static let artistCount` (Core/Stats/WeeklyRecapData.swift:40)
+- `let album: Album` (Core/Stats/WeeklyRecapData.swift:29)
+- `let tracks: [Track]` (Core/Stats/WeeklyRecapData.swift:30)
+- `let artists: [Artist]` (Core/Stats/WeeklyRecapData.swift:31)
+- `let sign: Sign?` (Core/Stats/WeeklyRecapData.swift:32)
+- `static func of(_ entries: [PlayHistoryEntry], week: DateInterval, calendar: Calendar = .current) -> WeeklyRecapData?` (Core/Stats/WeeklyRecapData.swift:34)
+- `static let trackCount` (Core/Stats/WeeklyRecapData.swift:40)
+- `static let artistCount` (Core/Stats/WeeklyRecapData.swift:41)
 
 ### WeeklyRecapData.Album (struct)
 
@@ -232,47 +232,48 @@ Declared: `Core/Stats/WeeklyRecapData.swift:4`
 
 Used by: not traced (another type has the same name).
 
-Uses: MediaItem, PlayCount, PlayHistoryEntry, WeeklyRecapData.Sign
+Uses: MediaItem, PlayArt, PlayArt.Cover, PlayCount, PlayHistoryEntry, WeeklyRecapData.Sign
 
 - `let title: String` (Core/Stats/WeeklyRecapData.swift:5)
 - `let artist: String` (Core/Stats/WeeklyRecapData.swift:6)
 - `let artworkURL: URL?` (Core/Stats/WeeklyRecapData.swift:7)
 - `let plays: Int` (Core/Stats/WeeklyRecapData.swift:8)
 - `let seconds: TimeInterval` (Core/Stats/WeeklyRecapData.swift:9)
+- `var ownArt` (Core/Stats/WeeklyRecapData.swift:10)
 
 ### WeeklyRecapData.Artist (struct)
 
-Declared: `Core/Stats/WeeklyRecapData.swift:17`
+Declared: `Core/Stats/WeeklyRecapData.swift:18`
 
 Used by: not traced (another type has the same name).
 
-Uses: MediaItem, PlayCount, PlayHistoryEntry, WeeklyRecapData.Sign
+Uses: MediaItem, PlayArt, PlayArt.Cover, PlayCount, PlayHistoryEntry, WeeklyRecapData.Sign
 
-- `let name: String` (Core/Stats/WeeklyRecapData.swift:18)
-- `let plays: Int` (Core/Stats/WeeklyRecapData.swift:19)
+- `let name: String` (Core/Stats/WeeklyRecapData.swift:19)
+- `let plays: Int` (Core/Stats/WeeklyRecapData.swift:20)
 
 ### WeeklyRecapData.Sign (struct)
 
-Declared: `Core/Stats/WeeklyRecapData.swift:22`
+Declared: `Core/Stats/WeeklyRecapData.swift:23`
 
 Used by 1 files: `Views/Social/SocialRecapReveal.swift` 3
 
-Uses: MediaItem, PlayCount, PlayHistoryEntry
+Uses: MediaItem, PlayArt, PlayArt.Cover, PlayCount, PlayHistoryEntry
 
-- `let emoji: String` (Core/Stats/WeeklyRecapData.swift:23)
-- `let title: String` (Core/Stats/WeeklyRecapData.swift:24)
-- `let detail: String` (Core/Stats/WeeklyRecapData.swift:25)
+- `let emoji: String` (Core/Stats/WeeklyRecapData.swift:24)
+- `let title: String` (Core/Stats/WeeklyRecapData.swift:25)
+- `let detail: String` (Core/Stats/WeeklyRecapData.swift:26)
 
 ### WeeklyRecapData.Track (struct)
 
-Declared: `Core/Stats/WeeklyRecapData.swift:12`
+Declared: `Core/Stats/WeeklyRecapData.swift:13`
 
 Used by: not traced (another type has the same name).
 
-Uses: MediaItem, PlayCount, PlayHistoryEntry, WeeklyRecapData.Sign
+Uses: MediaItem, PlayArt, PlayArt.Cover, PlayCount, PlayHistoryEntry, WeeklyRecapData.Sign
 
-- `let item: MediaItem` (Core/Stats/WeeklyRecapData.swift:13)
-- `let plays: Int` (Core/Stats/WeeklyRecapData.swift:14)
+- `let item: MediaItem` (Core/Stats/WeeklyRecapData.swift:14)
+- `let plays: Int` (Core/Stats/WeeklyRecapData.swift:15)
 
 ### WeeklyRecapNotice (struct)
 
@@ -360,7 +361,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsDay: `Core/Stats/PlayStats.swift:104`
 - SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:18`
 - UpNextRow: `Views/NowPlaying/UpNextList.swift:228`
-- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:30`
+- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:31`
 
 ### bar (2 types)
 
@@ -381,7 +382,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MapDays: `Core/History/MapDays.swift:34`
 - PlayStats: `Core/Stats/PlayStats.swift:115`
 - SocialRecap: `Views/Social/SocialSample.swift:93`
-- StatsDaily: `Backend/History/StatsDaily.swift:20`
+- StatsDaily: `Backend/History/StatsDaily.swift:22`
 - StatsGraphView: `Views/Stats/StatsGraph.swift:8`
 
 ### detail (13 types)
@@ -398,12 +399,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialSign: `Views/Social/SocialSample.swift:89`
 - SongCommentMatchPicker: `Views/NowPlaying/SongCommentsViews.swift:231`
 - StatsRow: `Views/Shared/StatsLook.swift:66`
-- WeeklyRecapData.Sign: `Core/Stats/WeeklyRecapData.swift:25`
+- WeeklyRecapData.Sign: `Core/Stats/WeeklyRecapData.swift:26`
 
 ### emoji (2 types)
 
 - SocialSign: `Views/Social/SocialSample.swift:87`
-- WeeklyRecapData.Sign: `Core/Stats/WeeklyRecapData.swift:23`
+- WeeklyRecapData.Sign: `Core/Stats/WeeklyRecapData.swift:24`
 
 ### empty (3 types)
 
@@ -427,7 +428,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsDay: `Core/Stats/PlayStats.swift:102`
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:13`
 
-### item (22 types)
+### item (23 types)
 
 - AlbumPageDestination: `Views/Album/AlbumPageLink.swift:55`
 - ArtistReleaseList.Entry: `Core/Artist/ArtistReleaseList.swift:7`
@@ -439,6 +440,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
 - MapTop: `Core/History/MapDays.swift:9`
 - OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:524`
+- PlayArt.Cover: `Core/History/PlayArt.swift:19`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:120`
 - SocialSentSongCard: `Views/Social/SongShareSheet.swift:263`
@@ -450,7 +452,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Toast: `Views/Shared/Toast.swift:26`
 - TrackerSongs: `Views/Trackers/TrackerSongs.swift:10`
 - UpNextRow: `Views/NowPlaying/UpNextList.swift:227`
-- WeeklyRecapData.Track: `Core/Stats/WeeklyRecapData.swift:13`
+- WeeklyRecapData.Track: `Core/Stats/WeeklyRecapData.swift:14`
 
 ### merged (3 types)
 
@@ -492,7 +494,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:29`, `Core/Downloads/AlbumDownloadSummary.swift:34`
 - TrailColor: `Core/History/TrailColor.swift:14`
 - WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:13`
-- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:33`
+- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:34`
 
 ### plan (6 types)
 
@@ -526,8 +528,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialRecapTrack: `Views/Social/SocialSample.swift:78`
 - StatsRanked: `Core/Stats/PlayStats.swift:95`
 - WeeklyRecapData.Album: `Core/Stats/WeeklyRecapData.swift:8`
-- WeeklyRecapData.Artist: `Core/Stats/WeeklyRecapData.swift:19`
-- WeeklyRecapData.Track: `Core/Stats/WeeklyRecapData.swift:14`
+- WeeklyRecapData.Artist: `Core/Stats/WeeklyRecapData.swift:20`
+- WeeklyRecapData.Track: `Core/Stats/WeeklyRecapData.swift:15`
 
 ### prefix (2 types)
 
@@ -567,7 +569,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIMiniSwipe.Transition: `Views/MCUIHost/MCUIMount.swift:94`
 - SocialRecap: `Views/Social/SocialSample.swift:99`
 - SocialRecapPodium: `Views/Social/SocialRecapReveal.swift:163`
-- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:31`
+- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:32`
 
 ### summary (4 types)
 
@@ -627,7 +629,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CreateService.Drop: `Backend/Create/CreateService.swift:24`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:61`
 - OnlinePlaylist: `Backend/Search/ApplePlaylist.swift:11`
-- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:39`
+- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:40`
 
 ### tracks (21 types)
 
@@ -651,7 +653,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialRecapArtist: `Views/Social/SocialSample.swift:83`
 - SocialRecapTracks: `Views/Social/SocialRecapReveal.swift:136`
 - SpotifyLibrary: `Core/Import/WebSession/SpotifyLibrary.swift:41`
-- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:29`
+- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:30`
 
 ### unsent (2 types)
 

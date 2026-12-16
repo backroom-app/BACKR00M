@@ -118,7 +118,7 @@ struct SocialRecapAlbum: View {
     @ViewBuilder private func cover(_ side: CGFloat) -> some View {
         if landed {
             ArtworkView(url: album.artworkURL, size: side)
-                .animatedCover(album: album.title, artist: album.artist, side: side)
+                .animatedCover(album: album.ownArt ? nil : album.title, artist: album.artist, side: side)
         } else {
             Rectangle()
                 .fill(Palette.controlBackground)

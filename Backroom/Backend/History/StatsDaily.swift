@@ -3,16 +3,18 @@ import Foundation
 enum StatsDaily {
     static let maxBars = 90
 
-    private typealias Counts = [String: (name: String, plays: Int, artwork: URL?)]
+    private typealias Counts = [String: (name: String, plays: Int, cover: PlayArt.Cover)]
 
-    private static func bump(_ counts: inout Counts, _ name: String, _ artwork: URL?) {
-        let key = name.lowercased()
-        counts[key] = (counts[key]?.name ?? name, (counts[key]?.plays ?? 0) + 1, counts[key]?.artwork ?? artwork)
+    private static func bump(_ counts: inout Counts, _ name: String, _ item: MediaItem, apart: String = "") {
+        let key = name.lowercased() + apart
+        var cover = counts[key]?.cover ?? PlayArt.Cover()
+        cover.add(item)
+        counts[key] = (counts[key]?.name ?? name, (counts[key]?.plays ?? 0) + 1, cover)
     }
 
     private static func top(_ counts: Counts) -> [StatsRanked] {
         let ranked = counts.values
-            .map { StatsRanked(name: $0.name, plays: $0.plays, artworkURL: $0.artwork) }
+            .map { StatsRanked(name: $0.name, plays: $0.plays, artworkURL: $0.cover.url) }
             .sorted { $0.plays != $1.plays ? $0.plays > $1.plays : $0.name < $1.name }
         return Array(ranked.prefix(3))
     }
@@ -45,11 +47,11 @@ enum StatsDaily {
             guard offset >= 0, index < count else { continue }
             seconds[index] += entry.heardSeconds
             let artist = entry.item.libraryArtist
-            if !artist.isEmpty { bump(&artists[index], artist, entry.item.artworkURL) }
+            if !artist.isEmpty { bump(&artists[index], artist, entry.item) }
             if let album = entry.item.albumTitle?.trimmingCharacters(in: .whitespacesAndNewlines), !album.isEmpty {
-                bump(&albums[index], album, entry.item.artworkURL)
+                bump(&albums[index], album, entry.item)
             }
-            bump(&songs[index], entry.item.title, entry.item.artworkURL)
+            bump(&songs[index], entry.item.title, entry.item, apart: PlayArt.apart(entry.item))
         }
 
         return (0..<count).map { index in

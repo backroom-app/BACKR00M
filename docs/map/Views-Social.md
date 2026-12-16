@@ -1518,7 +1518,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsDay: `Core/Stats/PlayStats.swift:104`
 - SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:18`
 - UpNextRow: `Views/NowPlaying/UpNextList.swift:228`
-- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:30`
+- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:31`
 
 ### asked (2 types)
 
@@ -1634,7 +1634,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MapDays: `Core/History/MapDays.swift:34`
 - PlayStats: `Core/Stats/PlayStats.swift:115`
 - SocialRecap: `Views/Social/SocialSample.swift:93`
-- StatsDaily: `Backend/History/StatsDaily.swift:20`
+- StatsDaily: `Backend/History/StatsDaily.swift:22`
 - StatsGraphView: `Views/Stats/StatsGraph.swift:8`
 
 ### detail (13 types)
@@ -1651,12 +1651,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialSign: `Views/Social/SocialSample.swift:89`
 - SongCommentMatchPicker: `Views/NowPlaying/SongCommentsViews.swift:231`
 - StatsRow: `Views/Shared/StatsLook.swift:66`
-- WeeklyRecapData.Sign: `Core/Stats/WeeklyRecapData.swift:25`
+- WeeklyRecapData.Sign: `Core/Stats/WeeklyRecapData.swift:26`
 
 ### emoji (2 types)
 
 - SocialSign: `Views/Social/SocialSample.swift:87`
-- WeeklyRecapData.Sign: `Core/Stats/WeeklyRecapData.swift:23`
+- WeeklyRecapData.Sign: `Core/Stats/WeeklyRecapData.swift:24`
 
 ### face (2 types)
 
@@ -1785,7 +1785,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialProfile: `Views/Social/SocialSample.swift:139`
 - SongComment: `Views/NowPlaying/SongComments.swift:6`
 
-### item (22 types)
+### item (23 types)
 
 - AlbumPageDestination: `Views/Album/AlbumPageLink.swift:55`
 - ArtistReleaseList.Entry: `Core/Artist/ArtistReleaseList.swift:7`
@@ -1797,6 +1797,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
 - MapTop: `Core/History/MapDays.swift:9`
 - OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:524`
+- PlayArt.Cover: `Core/History/PlayArt.swift:19`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:120`
 - SocialSentSongCard: `Views/Social/SongShareSheet.swift:263`
@@ -1808,7 +1809,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Toast: `Views/Shared/Toast.swift:26`
 - TrackerSongs: `Views/Trackers/TrackerSongs.swift:10`
 - UpNextRow: `Views/NowPlaying/UpNextList.swift:227`
-- WeeklyRecapData.Track: `Core/Stats/WeeklyRecapData.swift:13`
+- WeeklyRecapData.Track: `Core/Stats/WeeklyRecapData.swift:14`
 
 ### landed (3 types)
 
@@ -2026,8 +2027,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialRecapTrack: `Views/Social/SocialSample.swift:78`
 - StatsRanked: `Core/Stats/PlayStats.swift:95`
 - WeeklyRecapData.Album: `Core/Stats/WeeklyRecapData.swift:8`
-- WeeklyRecapData.Artist: `Core/Stats/WeeklyRecapData.swift:19`
-- WeeklyRecapData.Track: `Core/Stats/WeeklyRecapData.swift:14`
+- WeeklyRecapData.Artist: `Core/Stats/WeeklyRecapData.swift:20`
+- WeeklyRecapData.Track: `Core/Stats/WeeklyRecapData.swift:15`
 
 ### preview (3 types)
 
@@ -2225,7 +2226,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIMiniSwipe.Transition: `Views/MCUIHost/MCUIMount.swift:94`
 - SocialRecap: `Views/Social/SocialSample.swift:99`
 - SocialRecapPodium: `Views/Social/SocialRecapReveal.swift:163`
-- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:31`
+- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:32`
 
 ### sizeThatFits (3 types)
 
@@ -2376,7 +2377,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialRecapArtist: `Views/Social/SocialSample.swift:83`
 - SocialRecapTracks: `Views/Social/SocialRecapReveal.swift:136`
 - SpotifyLibrary: `Core/Import/WebSession/SpotifyLibrary.swift:41`
-- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:29`
+- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:30`
 
 ### trailing (8 types)
 
