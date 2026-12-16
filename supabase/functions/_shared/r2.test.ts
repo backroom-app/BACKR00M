@@ -1,4 +1,4 @@
-import { eachLimited } from "./r2.ts";
+import { cors, eachLimited, json } from "./r2.ts";
 
 function equal(actual: unknown, expected: unknown, what: string) {
   if (JSON.stringify(actual) !== JSON.stringify(expected)) {
@@ -71,4 +71,10 @@ Deno.test("an empty list does nothing and a limit of one runs in order", async (
     order.push(k);
   });
   equal(order, ["a", "b", "c"], "in order");
+});
+
+Deno.test("functions answer browsers only from Backroom's own site, never any origin", () => {
+  equal(cors["Access-Control-Allow-Origin"], "https://joinbackroom.app", "allowed origin");
+  equal(json({ ok: true }).headers.get("Access-Control-Allow-Origin"), "https://joinbackroom.app", "json reply origin");
+  equal((cors as Record<string, string>)["Access-Control-Allow-Methods"], "POST, OPTIONS", "allowed methods");
 });
