@@ -168,6 +168,7 @@ final class MusicNPNowPlayingViewController: UIViewController {
             .sink { [weak self] value in
                 MainActor.assumeIsolated { self?.unread_1006c804c(value) }
             }
+        if source == nil { unread_1006c804c(MusicNPSession.shared.player) }
         view.clipsToBounds = true
         backgroundView.frame = view.bounds
         backgroundView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -416,6 +417,7 @@ final class MusicNPNowPlayingViewController: UIViewController {
             self.unread_1006c8008(animator)
         }, completion: { [weak self] _ in
             self?.unread_1006c8010(animator)
+            self?.isViewTransitioning = false
         })
     }
 
@@ -429,7 +431,10 @@ final class MusicNPNowPlayingViewController: UIViewController {
         fn_10069e5e4(didAppearOnce)
     }
 
-    func unread_1006c804c(_ value: PlaybackCoordinator?) {}
+    func unread_1006c804c(_ value: PlaybackCoordinator?) {
+        nowPlaying = value
+        controlsViewController?.nowPlaying = value
+    }
     func unread_1006c8054() {}
     func unread_1006c805c() {}
     func unread_1006c8064() {}

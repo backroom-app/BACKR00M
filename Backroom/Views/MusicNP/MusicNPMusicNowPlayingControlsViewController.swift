@@ -221,7 +221,7 @@ class MusicNPMusicNowPlayingControlsViewController: UIViewController {
     init(setupSource: (any MusicNPControlsSetupSource)? = nil) {
         controlsSetupSource = setupSource
         super.init(nibName: nil, bundle: nil)
-        glissandoDataSource = setupSource?.makeGlissandoDataSource(controls: self)
+        glissandoDataSource = setupSource?.makeGlissandoDataSource(controls: self) ?? MusicNPGlissandoDataSource(player: MusicNPSession.shared.player)
     }
 
     // 0x1001cec88

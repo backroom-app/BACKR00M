@@ -40,6 +40,12 @@ extension MusicNPMusicNowPlayingControlsViewController {
         mainContainerView.addSubview(contextSystemButton)
         mainContainerView.addSubview(titlesStackView)
         mainContainerView.addSubview(attributionView)
+        if let dataSource = glissandoDataSource as? MusicNPGlissandoDataSource {
+            let coordinator = MusicNPGlissCoordinator(dataSource: dataSource)
+            coordinator.coordinate(titlesStackView)
+            coordinator.install(on: titlesStackView)
+            _lazyGlissCoordinator = coordinator
+        }
     }
 
     // 0x10019a094
