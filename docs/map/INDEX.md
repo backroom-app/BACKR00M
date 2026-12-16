@@ -58,7 +58,7 @@ Every type and every non-private function and property in `Backroom/`, by folder
 | [Core-Create](Core-Create.md) | `Backroom/Core/Create` | 5 | 7 | 41 | BackroomLink, EmailCode, PausingClock, SocialSongFind, DropUpload |
 | [Core-Downloads](Core-Downloads.md) | `Backroom/Core/Downloads` | 6 | 15 | 40 | DownloadNames, AlbumDownloadSummary, DownloadJobSnapshot, AlbumDownloadPhase, TrackDownloadStatus, DownloadPlan |
 | [Core-Duplicates](Core-Duplicates.md) | `Backroom/Core/Duplicates` | 1 | 4 | 28 | DuplicateFinder |
-| [Core-History](Core-History.md) | `Backroom/Core/History` | 23 | 80 | 379 | PlaylistState, LibraryOperation, OperationText, HistoryText, PlayArt, SessionHeader |
+| [Core-History](Core-History.md) | `Backroom/Core/History` | 23 | 80 | 379 | PlaylistState, LibraryOperation, OperationText, PlayArt, HistoryText, SessionHeader |
 | [Core-Import](Core-Import.md) | `Backroom/Core/Import` | 12 | 31 | 162 | ImportedSong, ImportedList, ImportPace, LibraryImportFile, SpotifyImportProblem, DeezerProfile |
 | [Core-Library](Core-Library.md) | `Backroom/Core/Library` | 27 | 59 | 242 | PlayHistoryEntry, ArtistCredits, LibraryPin, HomePage, SongKey, AlbumEditionKey |
 | [Core-Lyrics](Core-Lyrics.md) | `Backroom/Core/Lyrics` | 4 | 5 | 14 | LyricSearchIndex, LyricSidecar, LRCParser, LyricReload, LyricMatch |

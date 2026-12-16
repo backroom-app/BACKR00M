@@ -4,7 +4,7 @@ Folder `Backroom/Core/History`: 23 files, 80 types, 379 members (not private). W
 
 Uses types from: Core-Models (3), Core-Shared (3), Core-Library (2).
 
-Its types are used from: Backend-History (71), Views-History (52), Backend-Library (4), Backend-State (3), Backend-Settings (2), Core-Stats (2), Views-Settings (2), Views-Social (2), Backend-Modules (1), Core-Library (1), Views-Shared (1), Views-Stats (1).
+Its types are used from: Backend-History (71), Views-History (52), Backend-Library (4), Backend-State (3), Backend-Settings (2), Core-Stats (2), Views-Settings (2), Views-Social (2), Backend-Modules (1), Backend-Search (1), Core-Library (1), Views-Shared (1), Views-Stats (1).
 
 ## Files
 
@@ -501,7 +501,7 @@ Used by 2 files: `Backend/History/RoadPacks.swift` 1, `Backend/History/SessionPl
 
 Declared: `Core/History/PlayArt.swift:3`
 
-Used by 7 files: `Backend/History/StatsDaily.swift` 3, `Backend/Library/PlayHistoryStore.swift` 1, `Core/History/MapDays.swift` 1, `Core/Stats/WeeklyRecapData.swift` 3, `Views/History/HistoryPieces.swift` 1, `Views/History/HistorySessionPlays.swift` 2, `Views/Stats/RadioView.swift` 1
+Used by 8 files: `Backend/History/StatsDaily.swift` 3, `Backend/Library/PlayHistoryStore.swift` 2, `Backend/Search/AlbumFactsStore.swift` 1, `Core/History/MapDays.swift` 1, `Core/Stats/WeeklyRecapData.swift` 3, `Views/History/HistoryPieces.swift` 1, `Views/History/HistorySessionPlays.swift` 2, `Views/Stats/RadioView.swift` 1
 
 Uses: MediaItem
 
