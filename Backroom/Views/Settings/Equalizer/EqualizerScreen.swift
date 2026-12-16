@@ -3,6 +3,7 @@ import UniformTypeIdentifiers
 
 struct EqualizerScreen: View {
     @ObservedObject private var eq = Equalizer.shared
+    @ObservedObject private var plan = Lantern.Plan.shared
     @State private var selected: Int?
     @State private var naming = false
     @State private var name = ""
@@ -13,12 +14,14 @@ struct EqualizerScreen: View {
         Form {
             Section {
                 SettingRow {
-                    Toggle("Equalizer", isOn: Binding(get: { eq.state.on }, set: { on in eq.update { $0.on = on } }))
+                    Toggle("Equalizer", isOn: Binding(get: { eq.state.on }, set: { on in eq.change { $0.on = on } }))
+                        .unlockToEdit()
                     note("Shapes every song as it plays: downloads, files on your iPhone and streams. Music videos play as they are.")
                 }
             }
             Section {
                 EqualizerCurve(settings: settings, selected: $selected) { edit($0) }
+                    .unlockToEdit()
                     .listRowInsets(EdgeInsets())
                 LabeledContent(eq.state.presetName, value: EQText.headroom(EQHeadroom(settings)))
                     .foregroundStyle(.secondary)
@@ -30,7 +33,8 @@ struct EqualizerScreen: View {
                     eq.compare(!eq.comparing)
                 }
                 .buttonStyle(.universal)
-                .disabled(!eq.state.on)
+                .disabled(!eq.state.on && eq.unlocked)
+                .unlockToEdit()
             }
             Section {
                 Picker("Mode", selection: setting(\.mode)) {
@@ -38,19 +42,24 @@ struct EqualizerScreen: View {
                     Text("Graphic").tag(EQMode.graphic)
                 }
                 .pickerStyle(.segmented)
+                .unlockToEdit()
             }
             if settings.mode == .graphic {
                 EqualizerGraphicBands(settings: settings) { edit($0) }
+                    .unlockToEdit()
             } else {
                 EqualizerBands(settings: settings, selected: $selected) { edit($0) }
+                    .unlockToEdit()
                 if settings.bands.count < EQLimits.mostBands {
                     ListActionSection {
                         Button("Add Band", icon: "plus") { addBand() }
                             .buttonStyle(.universal)
+                            .unlockToEdit()
                     }
                 }
             }
             levelSection
+                .unlockToEdit()
             Section("Presets") {
                 PageLink { EqualizerPresetsScreen() } label: {
                     LabeledContent("Presets", value: eq.state.presetName)
@@ -65,6 +74,7 @@ struct EqualizerScreen: View {
                     naming = true
                 }
                 .buttonStyle(.universal)
+                .unlockToEdit()
             }
         }
         .listBoxGap()
@@ -75,7 +85,7 @@ struct EqualizerScreen: View {
         .alert("Save Preset", isPresented: $naming) {
             TextField("Name", text: $name)
             Button("Cancel", role: .cancel) {}
-            Button("Save") { eq.update { $0.saveAs(name, id: "user.\(UUID().uuidString)") } }
+            Button("Save") { eq.change { $0.saveAs(name, id: "user.\(UUID().uuidString)") } }
         }
     }
 
@@ -122,7 +132,7 @@ struct EqualizerScreen: View {
     }
 
     private func edit(_ next: EQSettings) {
-        eq.update { $0.edit(next) }
+        eq.change { $0.edit(next) }
     }
 
     private func addBand() {
@@ -193,6 +203,8 @@ struct EqualizerBands: View {
 struct EqualizerBandRows: View {
     let band: EQBand
     let change: (EQBand) -> Void
+    @State private var typing: EQKnob?
+    @State private var typed = ""
 
     var body: some View {
         Group {
@@ -203,29 +215,47 @@ struct EqualizerBandRows: View {
                 }
             }
             .tint(.white)
-            SettingRow {
-                LabeledContent("Frequency", value: EQText.frequency(band.frequency))
-                Slider(value: Binding(get: { EQCurveScale.x(band.frequency) }, set: { x in
-                    var next = band
-                    next.frequency = (EQCurveScale.frequency(x: x)).rounded()
-                    change(next.clamped)
-                }), in: 0...1)
-            }
+            slider("Frequency", .frequency, value: EQText.frequency(band.frequency))
             if band.kind.hasGain {
-                SettingRow {
-                    LabeledContent("Gain", value: EQText.gain(band.gain))
-                    Slider(value: Binding(get: { band.gain }, set: { gain in var next = band; next.gain = gain; change(next) }),
-                           in: -EQLimits.mostGain...EQLimits.mostGain, step: 0.1)
+                slider("Gain", .gain, value: EQText.gain(band.gain))
+            }
+            slider("Q", .q, value: String(format: "%.2f", band.q))
+        }
+        .alert(typing.map(title) ?? "", isPresented: Binding(get: { typing != nil }, set: { if !$0 { typing = nil } })) {
+            TextField(typing.map(title) ?? "", text: $typed)
+                .keyboardType(.numbersAndPunctuation)
+            Button("Cancel", role: .cancel) { typing = nil }
+            Button("Set") {
+                if let typing, let next = EQSlider.typed(band, typing, typed) { change(next) }
+                typing = nil
+            }
+        }
+    }
+
+    private func slider(_ name: String, _ knob: EQKnob, value: String) -> some View {
+        SettingRow {
+            LabeledContent(name) {
+                Button(value) {
+                    typed = ""
+                    typing = knob
                 }
+                .buttonStyle(.plain)
+                .monospacedDigit()
+                .foregroundStyle(.secondary)
+                .accessibilityHint("Type a value")
             }
-            SettingRow {
-                LabeledContent("Width", value: EQText.q(band.q))
-                Slider(value: Binding(get: { log(band.q) }, set: { value in
-                    var next = band
-                    next.q = (exp(value) * 100).rounded() / 100
-                    change(next.clamped)
-                }), in: log(EQLimits.lowestQ)...log(EQLimits.highestQ))
-            }
+            Slider(value: Binding(get: { EQSlider.position(band, knob) }, set: { position in
+                change(EQSlider.moved(band, knob, to: position))
+            }), in: 0...1)
+            .accessibilityValue(value)
+        }
+    }
+
+    private func title(_ knob: EQKnob) -> String {
+        switch knob {
+        case .frequency: "Frequency (Hz)"
+        case .gain: "Gain (dB)"
+        case .q: "Q"
         }
     }
 }

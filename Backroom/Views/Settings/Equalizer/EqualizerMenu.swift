@@ -7,12 +7,12 @@ enum EqualizerMenu {
         let eq = Equalizer.shared
         let toggle = UIAction(title: eq.state.on ? "Turn Off" : "Turn On",
                               image: UIImage.icon(systemName: eq.state.on ? "power.circle.fill" : "power.circle")) { _ in
-            eq.update { $0.on.toggle() }
+            eq.change { $0.on.toggle() }
         }
         let presets = eq.state.presets.map { preset in
             UIAction(title: preset.name, image: UIImage.icon(systemName: "slider.horizontal.3"),
                      state: eq.state.presetID == preset.id ? .on : .off) { _ in
-                eq.update {
+                eq.change {
                     $0.choose(preset.id)
                     $0.on = true
                 }

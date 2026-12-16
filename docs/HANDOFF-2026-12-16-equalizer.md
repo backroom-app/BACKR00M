@@ -8,6 +8,10 @@ Owner's ask (via the manager): an extremely customizable EQ in Settings, aimed a
 - Views: `Views/Settings/Equalizer/` (the screen, the curve, the presets and outputs pages, the menu and the sheet), the Settings row and search words, and Now Playing's ••• menu (a one-line edit in PlaybackMenuContent.swift). Sizes live in `Design.Equalizer`.
 - Guards: `scripts/tests/equalizer-wiring.test.sh` and `equalizer-screen.test.sh` (in portable.txt, with red proofs).
 
+## Owner decisions (Dec 16, via the manager)
+- The EQ is Pro. Locked, Settings › Equalizer and its curve still show; every control carries `.unlockToEdit()` (no edits, a tap opens the plans sheet once), and every change goes through `eq.change`, which opens `UnlockSheet.show(.feature(.equalizer))` when `Equalizer.update` refuses (`EQGate.changed`). Now Playing's Equalizer menu and preset picks, import and save ask the same way. A lapsed plan plays flat (`EQGate.plays`) and keeps Equalizer.json as it was; the tap re-reads access when the plan changes, the app becomes active or a song starts. An output change still moves to its preset while locked. Debug stays unlocked (`EQGate.unlocked(debug: true)`).
+- The band editor is sliders: frequency on the curve dots' log scale, gain in 0.1 dB, Q on a log scale (`EQSlider`, Core), each with its live value; tapping the value opens a small alert to type one (`EQSlider.typed`: 2.5k, +3.5 dB, Q 2).
+
 ## Confirmed by the owner
 - Nothing yet. The plan was approved by the manager. Nothing is compiled for iOS or tried on a phone.
 

@@ -1,13 +1,16 @@
 import AVFoundation
 import Combine
 import Foundation
+import UIKit
 
 enum EqualizerAccess {
-    static let free = true
-
     @MainActor
     static var allowed: Bool {
-        free || LanternAsk.allows(debug: false) { Lantern.allows(.extras) }
+        #if DEBUG
+        EQGate.unlocked(debug: true) { Lantern.allows(.extras) }
+        #else
+        EQGate.unlocked(debug: false) { Lantern.allows(.extras) }
+        #endif
     }
 }
 
@@ -27,6 +30,7 @@ final class Equalizer: ObservableObject {
     private let file = SavedFile<EQState>("Equalizer.json", format: .json)
     private var held: [Held] = []
     private var routeWatch: AnyCancellable?
+    private var accessWatch: AnyCancellable?
 
     private init() {
         state = file.value ?? EQState()
@@ -34,25 +38,40 @@ final class Equalizer: ObservableObject {
         routeWatch = NotificationCenter.default.publisher(for: AVAudioSession.routeChangeNotification)
             .receive(on: Work.main)
             .sink { [weak self] _ in self?.routeChanged() }
+        accessWatch = Lantern.Plan.shared.objectWillChange.map { _ in () }
+            .merge(with: NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification).map { _ in () })
+            .receive(on: Work.main)
+            .sink { [weak self] _ in self?.accessChanged() }
         state.moved(to: output)
         send()
     }
 
-    var playing: Bool { state.on && EqualizerAccess.allowed }
+    var playing: Bool { EQGate.plays(state, unlocked: EqualizerAccess.allowed) }
+
+    var unlocked: Bool { EqualizerAccess.allowed }
 
     func attach(_ item: AVPlayerItem) -> AVPlayerItem {
         held.removeAll { $0.item == nil }
         held.append(Held(item: item, tapped: false))
-        if playing { tapHeld() }
+        accessChanged()
         return item
     }
 
-    func update(_ change: (inout EQState) -> Void) {
-        var next = state
-        change(&next)
+    @discardableResult
+    func update(_ change: (inout EQState) -> Void) -> Bool {
+        guard let next = EQGate.changed(state, unlocked: EqualizerAccess.allowed, change) else { return false }
+        apply(next)
+        return true
+    }
+
+    private func apply(_ next: EQState) {
         guard next != state else { return }
         state = next
         file.save(next)
+        accessChanged()
+    }
+
+    private func accessChanged() {
         if playing { tapHeld() }
         send()
     }
@@ -64,8 +83,7 @@ final class Equalizer: ObservableObject {
     }
 
     func importText(_ text: String) -> EQPresetText.Read? {
-        guard let read = EQPresetText.read(text) else { return nil }
-        update { $0.edit(read.settings) }
+        guard let read = EQPresetText.read(text), update({ $0.edit(read.settings) }) else { return nil }
         return read
     }
 
@@ -93,7 +111,9 @@ final class Equalizer: ObservableObject {
         let now = Self.currentOutput()
         guard now != output else { return }
         output = now
-        update { $0.moved(to: now) }
+        var next = state
+        next.moved(to: now)
+        apply(next)
     }
 
     private static func currentOutput() -> EQOutput? {

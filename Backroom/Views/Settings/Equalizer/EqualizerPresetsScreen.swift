@@ -22,10 +22,10 @@ struct EqualizerPresetsScreen: View {
                                     renaming = preset
                                 }
                                 Button("Delete", icon: "trash", role: .destructive) {
-                                    eq.update { $0.delete(preset.id) }
+                                    eq.change { $0.delete(preset.id) }
                                 }
                             }
-                            .deleteSwipeAction { eq.update { $0.delete(preset.id) } }
+                            .deleteSwipeAction { eq.change { $0.delete(preset.id) } }
                     }
                 }
             }
@@ -51,7 +51,7 @@ struct EqualizerPresetsScreen: View {
             TextField("Name", text: $name)
             Button("Cancel", role: .cancel) { renaming = nil }
             Button("Save") {
-                if let renaming { eq.update { $0.rename(renaming.id, to: name) } }
+                if let renaming { eq.change { $0.rename(renaming.id, to: name) } }
                 renaming = nil
             }
         }
@@ -59,7 +59,7 @@ struct EqualizerPresetsScreen: View {
 
     private func row(_ preset: EQPreset) -> some View {
         Button {
-            eq.update { $0.choose(preset.id) }
+            eq.change { $0.choose(preset.id) }
         } label: {
             HStack {
                 Text(preset.name).foregroundStyle(.white)
@@ -75,6 +75,7 @@ struct EqualizerPresetsScreen: View {
     }
 
     private func importFile() {
+        guard EqualizerUnlock.unlocked else { return EqualizerUnlock.ask() }
         FilePicker.present(types: [.plainText, .text], multiple: false) { urls in
             guard let url = urls.first else { return }
             importText(try? String(contentsOf: url, encoding: .utf8))
@@ -82,6 +83,7 @@ struct EqualizerPresetsScreen: View {
     }
 
     private func importText(_ text: String?) {
+        guard EqualizerUnlock.unlocked else { return EqualizerUnlock.ask() }
         guard let text, let read = eq.importText(text) else {
             Toast.show("That isn't an equalizer profile.")
             return
@@ -104,7 +106,7 @@ struct EqualizerOutputsScreen: View {
         Form {
             Section {
                 SettingRow {
-                    Toggle("Switch by Output", isOn: Binding(get: { eq.state.followsOutput }, set: { on in eq.update { $0.followsOutput = on } }))
+                    Toggle("Switch by Output", isOn: Binding(get: { eq.state.followsOutput }, set: { on in eq.change { $0.followsOutput = on } }))
                     Text("Plugging in headphones or connecting AirPods or a car picks the preset saved for them, and leaving them goes back to the one you picked.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
@@ -114,7 +116,7 @@ struct EqualizerOutputsScreen: View {
             if let output = eq.output {
                 Section("Playing To") {
                     Picker(output.name, selection: Binding(get: { eq.state.rule(for: output) ?? "" }, set: { id in
-                        eq.update {
+                        eq.change {
                             $0.assign(output, to: id.isEmpty ? nil : id)
                             $0.moved(to: output)
                         }
@@ -131,7 +133,7 @@ struct EqualizerOutputsScreen: View {
                 Section("Saved") {
                     ForEach(eq.state.outputRules, id: \.self) { rule in
                         LabeledContent(rule.output.name, value: eq.state.preset(rule.presetID)?.name ?? "")
-                            .deleteSwipeAction { eq.update { $0.assign(rule.output, to: nil) } }
+                            .deleteSwipeAction { eq.change { $0.assign(rule.output, to: nil) } }
                     }
                 }
             }
