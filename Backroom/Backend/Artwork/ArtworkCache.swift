@@ -32,10 +32,6 @@ final class ArtworkCache {
         storedPixels(for: url) >= PictureAddress.pixels(pixels, for: url)
     }
 
-    func isCached(_ url: URL, minPixels: Int) -> Bool {
-        has(url, minPixels)
-    }
-
     func remember(_ url: URL, pixels: Int, keepsOnDisk: Bool = false) async {
         guard !has(url, pixels) else { return }
         if let running = ImageStore.shared.runningAny(Self.source(url), .plain, atLeast: PictureAddress.pixels(pixels, for: url)) {
