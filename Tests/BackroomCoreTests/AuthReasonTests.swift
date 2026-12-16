@@ -23,6 +23,11 @@ struct AuthReasonTests {
         #expect(reason(#"{"error_code":"email_address_invalid"}"#, status: 400) == .invalidEmail)
         #expect(reason(#"{"error_code":"signup_disabled"}"#, status: 422) == .signupsOff)
         #expect(reason("<html>bad gateway</html>", status: 502) == .server(502), "anything else names the server's answer, never a bare try again")
+        #expect(reason(#"{"error_code":"weak_password","msg":"Password is known to be weak","weak_password":{"reasons":["pwned"]}}"#, status: 422)
+                == .passwordKnown, "a password on a breach list asks for another one")
+        #expect(reason(#"{"error_code":"weak_password","weak_password":{"reasons":["characters"]}}"#, status: 422)
+                == .passwordNeedsMix, "a password missing letters, numbers or symbols says so")
+        #expect(reason(#"{"error_code":"same_password"}"#, status: 422) == .samePassword, "a new password like the old one says so")
     }
 
     @Test func thePasswordRuleMatchesTheServer() {

@@ -108,6 +108,11 @@ scripts/tests/sealed-store-not-in-documents.test.sh
 scripts/tests/sealed-place.test.sh
 scripts/no-secret-in-settings.sh
 scripts/tests/no-secret-in-settings.test.sh
+scripts/app-network-guard.sh
+scripts/tests/app-network-guard.test.sh
+scripts/tests/auth-callback-keeps-request.test.sh
+scripts/tests/module-load-freeze.test.sh
+scripts/tests/module-download-own-session.test.sh
 scripts/create-own-session.sh
 scripts/tests/create-own-session.test.sh
 scripts/tests/module-server-lock.test.sh
@@ -450,3 +455,4 @@ scripts/swift6-sil.sh
 scripts/tests/swift6-sil.test.sh
 python3 scripts/debug-choices.py
 scripts/tests/debug-choices.test.sh
+scripts/tests/create-sign-up.test.sh

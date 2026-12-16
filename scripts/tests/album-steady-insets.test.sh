@@ -1,6 +1,8 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-list=$(sed -n '/var songList: some View {/,/^    }/p' Backroom/Views/Album/AlbumDetailView+SongList.swift)
+source scripts/tests/lib/probe-tree.sh
+file=$probe_root/Backroom/Views/Album/AlbumDetailView+SongList.swift
+list=$(sed -n '/var songList: some View {/,/^    }/p' $file)
 [[ -n $list ]] || { print "FAIL: AlbumDetailView.songList is gone"; exit 1 }
 fail=0
 print -r -- "$list" | grep -qF '.ignoresSafeArea(.container, edges: .bottom)' || { print "FAIL: the album and playlist list takes the bottom safe area, so the music bar appearing when a song starts lays the page out again and the header art moves (owner, Dec 16): the list ignores the bottom container safe area"; fail=1 }

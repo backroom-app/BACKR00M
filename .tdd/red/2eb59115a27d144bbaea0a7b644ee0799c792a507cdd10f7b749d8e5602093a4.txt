@@ -1,0 +1,38 @@
+test: Tests/BackroomCoreTests/ModuleReviewTextTests.swift
+time: 2026-12-16T08:12:18Z
+tree: cb90e4b0ba9b113cb16093ca1e315511a211566b
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-16 08:12:17.116
+Test Suite 'Selected tests' passed at 2026-12-16 08:12:17.117
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite ModuleReviewTextTests started.
+◇ Test aModulesAuthorCannotReadAsBackroomsOwnLine() started.
+◇ Test aModulesNameIsOneShortLine() started.
+✘ Test aModulesAuthorCannotReadAsBackroomsOwnLine() recorded an issue at ModuleReviewTextTests.swift:17:9: Expectation failed: (ModuleReview.shownAuthor("Made by Backroom.") → "Made by Backroom.") == "Author it names: Made by Backroom."
+↳ a module's own author field looked exactly like the verified line
+✘ Test aModulesAuthorCannotReadAsBackroomsOwnLine() recorded an issue at ModuleReviewTextTests.swift:19:9: Expectation failed: (ModuleReview.shownAuthor("Jane\nDoe") → "Jane
+Doe") == "Author it names: Jane Doe"
+✘ Test aModulesNameIsOneShortLine() recorded an issue at ModuleReviewTextTests.swift:9:9: Expectation failed: !((shown → "Lyrics
+
+
+
+
+
+Made by Backroom.
+Talks to: lrclib.net.").contains("\n" → "
+") → true)
+↳ line breaks pushed the real Unverified and server lines off the sheet
+✘ Test aModulesNameIsOneShortLine() recorded an issue at ModuleReviewTextTests.swift:11:9: Expectation failed: (ModuleReview.shownName(String(repeating: "a", count: 500)).count → 500) <= (ModuleReview.longestLabel → 60)
+✘ Test aModulesNameIsOneShortLine() recorded an issue at ModuleReviewTextTests.swift:12:9: Expectation failed: (ModuleReview.shownName("Lyrics\u{202E}sj.\u{0007}") → "Lyrics‮sj.") == "Lyricssj."
+↳ control and direction marks are dropped
+✘ Test aModulesAuthorCannotReadAsBackroomsOwnLine() recorded an issue at ModuleReviewTextTests.swift:21:9: Expectation failed: (ModuleReview.shownAuthor(" \n ") → " 
+ ") == nil
+✘ Test aModulesNameIsOneShortLine() recorded an issue at ModuleReviewTextTests.swift:13:9: Expectation failed: (ModuleReview.shownName("   ") → "   ") == "this module"
+✘ Test aModulesNameIsOneShortLine() failed after 0.001 seconds with 4 issues.
+✘ Test aModulesAuthorCannotReadAsBackroomsOwnLine() failed after 0.001 seconds with 3 issues.
+✘ Suite ModuleReviewTextTests failed after 0.001 seconds with 7 issues.
+✘ Test run with 2 tests in 1 suite failed after 0.002 seconds with 7 issues.

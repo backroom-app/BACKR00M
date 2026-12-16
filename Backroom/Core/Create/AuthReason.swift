@@ -4,6 +4,9 @@ enum AuthReason: Equatable, Sendable {
     case wrongPassword
     case codeExpired
     case passwordTooShort(Int)
+    case passwordKnown
+    case passwordNeedsMix
+    case samePassword
     case alreadyRegistered
     case notConfirmed
     case rateLimited
@@ -15,10 +18,13 @@ enum AuthReason: Equatable, Sendable {
         let code: String?
         let errorCode: String?
         let words: String?
+        let reasons: [String]
 
         enum Keys: String, CodingKey {
-            case code, msg, message, error, error_code, error_description
+            case code, msg, message, error, error_code, error_description, weak_password
         }
+
+        private struct Weak: Decodable { let reasons: [String]? }
 
         init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: Keys.self)
@@ -26,6 +32,7 @@ enum AuthReason: Equatable, Sendable {
             errorCode = try? c.decode(String.self, forKey: .error_code)
             words = [Keys.msg, .message, .error_description, .error].lazy
                 .compactMap { try? c.decode(String.self, forKey: $0) }.first
+            reasons = (try? c.decode(Weak.self, forKey: .weak_password))?.reasons ?? []
         }
     }
 
@@ -36,7 +43,12 @@ enum AuthReason: Equatable, Sendable {
         switch code {
         case "invalid_credentials": return .wrongPassword
         case "otp_expired": return .codeExpired
-        case "weak_password": return .passwordTooShort(minimum(in: words))
+        case "weak_password":
+            let reasons = parsed?.reasons ?? []
+            if reasons.contains("pwned") { return .passwordKnown }
+            if reasons.contains("characters") { return .passwordNeedsMix }
+            return .passwordTooShort(minimum(in: words))
+        case "same_password": return .samePassword
         case "user_already_exists", "email_exists": return .alreadyRegistered
         case "email_not_confirmed": return .notConfirmed
         case "over_request_rate_limit", "over_email_send_rate_limit", "over_sms_send_rate_limit": return .rateLimited

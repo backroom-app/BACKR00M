@@ -19,6 +19,23 @@ enum WebSignIn {
         return nil
     }
 
+    static func trusts(site: WebImportSite, origin: URL?, mainFrame: Bool) -> Bool {
+        guard mainFrame, let origin, origin.scheme?.lowercased() == "https",
+              let host = origin.host?.lowercased() else { return false }
+        return trustedHosts(site).contains { host == $0 || host.hasSuffix("." + $0) }
+    }
+
+    private static func trustedHosts(_ site: WebImportSite) -> [String] {
+        switch site {
+        case .spotify: ["exportify.app", "spotify.com"]
+        case .tidal: ["tidal.com"]
+        case .soundcloud: ["soundcloud.com"]
+        case .deezer: ["deezer.com"]
+        case .youtubeMusic: ["youtube.com"]
+        case .exportify, .tuneMyMusic: []
+        }
+    }
+
     static func failedToLoad(domain: String, code: Int) -> Bool {
         let cancelled = domain == NSURLErrorDomain && code == NSURLErrorCancelled
         let handedToDownload = domain == "WebKitErrorDomain" && code == 102
