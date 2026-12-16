@@ -474,3 +474,4 @@ scripts/tests/tap-phones.test.sh
 scripts/tests/settings-picker-gray.test.sh
 scripts/tests/reaction-picker-no-scroll.test.sh
 scripts/tests/bar-accessory-keyboard.test.sh
+scripts/tests/social-zoom-steady.test.sh

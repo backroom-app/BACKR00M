@@ -156,6 +156,7 @@ struct SocialPageHost: View {
 
     var body: some View {
         page.page
+            .steadyBottom(Design.Social.pageBottomRoom)
             .environment(\.socialPush, SocialPush { next = $0 })
             .albumPageDestination(item: $next) { SocialPageHost(page: $0) }
     }
