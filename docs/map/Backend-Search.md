@@ -431,7 +431,7 @@ Declared: `Backend/Search/SearchProvider.swift:96`; extended: `Views/Artist/Arti
 
 Used by 7 files: `Backend/Search/SearchService.swift` 8, `Debug/LaunchHooks.swift` 1, `Views/Album/AlbumDetailView+Artists.swift` 1, `Views/Artist/OnlineArtistView+Similar.swift` 1, `Views/Artist/OnlineArtistView.swift` 2, `Views/NowPlaying/TrackDestination.swift` 2, `Views/Search/SearchView+Open.swift` 1
 
-Uses: AddressCheck, AlbumEditionKey, AlbumEditions, AlbumTrackList, ArtistLogo, ArtistPageLink, ArtistPageView, ArtistSectionOrder, ArtistSectionStore, ArtistSectionsSheet, ArtistShelf, AudioQuality, CacheMisses, CatalogMerge, Covers, Design.List, FileDefaults, LibraryAlbumIndex, MediaItem, ModuleRank, ModuleRegistry, OnlineAlbum, OnlineArtistView, OnlineVideo, ProviderHealth, SearchError, SearchHTTP, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, TrailingSwipeMarker.View, Work
+Uses: AddressCheck, AlbumEditionKey, AlbumEditions, AlbumTrackList, ArtistLogo, ArtistPageLink, ArtistPageView, ArtistSectionOrder, ArtistSectionStore, ArtistSectionsSheet, ArtistShelf, AudioQuality, CacheMisses, CatalogMerge, Covers, Design.List, FileDefaults, LibraryAlbumIndex, LoadingRingView, MediaItem, ModuleRank, ModuleRegistry, OnlineAlbum, OnlineArtistView, OnlineVideo, ProviderHealth, SearchError, SearchHTTP, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, TrailingSwipeMarker.View, Work
 
 - `let provider: SearchProviderID` (Backend/Search/SearchProvider.swift:97)
 - `let artistID: String` (Backend/Search/SearchProvider.swift:98)
@@ -1172,7 +1172,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LRUCache: `Core/Shared/LRUCache.swift:25`
 - SentKeys: `Core/Models/SocialReport.swift:89`
 
-### kind (23 types)
+### kind (24 types)
 
 - ActivityItem.Key: `Core/Support/ActivityItem.swift:28`
 - AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
@@ -1196,6 +1196,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchSwipeModel: `Core/Search/SearchSwipeModel.swift:10`
 - SessionOrigin: `Core/History/ListeningSession.swift:6`
 - StatsGraphView: `Views/Stats/StatsGraph.swift:9`
+- TrackJumpPage: `Views/NowPlaying/TrackDestination.swift:84`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:74`
 
 ### lastError (3 types)
@@ -1310,7 +1311,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialPageHost: `Views/Social/SocialView.swift:151`
 - SocialRoute: `Views/Social/SocialView.swift:135`
 - SwipePager: `Views/Shared/SwipePager.swift:20`
-- TrackDestination: `Views/NowPlaying/TrackDestination.swift:23`
+- TrackDestination: `Views/NowPlaying/TrackDestination.swift:27`
 
 ### parse (7 types)
 

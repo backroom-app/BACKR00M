@@ -494,7 +494,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Design.Search: `Core/Shared/Design.swift:475`
 - SearchGlassModel: `Views/Search/SearchGlassModel.swift:30`
 
-### track (17 types)
+### track (18 types)
 
 - ArtistCatalogView.CatalogRow: `Views/Trackers/ArtistCatalogView.swift:73`
 - AttachLyricsSheet: `Views/Lyrics/AttachLyricsSheet.swift:9`
@@ -512,6 +512,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScrobbleItem: `Core/Models/MusicModels.swift:182`
 - SearchView.LyricHit: `Views/Search/SearchView+Lyrics.swift:7`
 - SongStats: `Core/Stats/PlayStats.swift:62`
+- TrackJumpPage: `Views/NowPlaying/TrackDestination.swift:83`
 - VitrineNowPlayingHost: `Vitrine/VitrineNowPlayingAdapter.swift:74`
 
 ### tracks (21 types)

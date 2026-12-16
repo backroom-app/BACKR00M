@@ -65,6 +65,7 @@ struct ArtistPageView: View {
                 OnlineArtistView(artist: .library(name))
             } else {
                 Color.black.ignoresSafeArea()
+                    .overlay { LoadingRingView() }
             }
         }
         .task(id: name) {

@@ -761,7 +761,6 @@ Backroom/Core/Import/ImportWindow.swift	guard index >= handedOut, index < starte
 Backroom/Core/Import/ImportWindow.swift	static let songsAtOnce = 6	static let songsAtOnce = 1	ImportWindowTests	rule: LibraryImporter matches six songs at once (owner, Dec 16: 200 songs one at a time is slow)
 Backroom/Core/Import/ImportPace.swift	if let retryAfter { self.heldUntil = max(heldUntil, now.addingTimeInterval(max(retryAfter, 0))) }	refusals += 1	ImportWindowTests	import: songs refused during one hold each count as a refusal
 Backroom/Core/Import/ImportModuleTurn.swift	order.first { !tried.contains($0) && !out.contains($0) }	order.first { !out.contains($0) }	ImportModuleTurnTests	import: a song is asked again of a module that had no match
-Backroom/Core/Playback/PlainReason.swift	hasStreams && !(error is ListenerFacingError)	hasStreams	PlainReasonTests	a source's own refusal (YouTube's bot check) gets the unrelated saved-streams line again (owner, Dec 16)
 Backroom/Core/Shared/Picture.swift	guard side >= Design.Shared.pictureGlassRimFrom else { return 0 }	guard side >= 0 else { return 0 }	GlassRimSizeTests	owner, Dec 16: tiny art (22 pt chips) gets a glass rim
 Backroom/Core/Shared/Picture.swift	return min(base, side / Design.Shared.pictureGlassRimSidePerPoint)	return base	GlassRimSizeTests	owner, Dec 16: the glass rim on a playlist row thumbnail is as thick as on big art
 Backroom/Core/NowPlaying/NowPlayingPlacement.swift	let target = headerSlot.flatMap { $0.isEmpty ? nil : CGPoint(x: $0.midX, y: $0.midY) } ?? queueArtCenter	let target = queueArtCenter	NpPlacementTests	Now Playing queue: the art lands on the measured header slot
@@ -790,3 +789,5 @@ Backroom/Core/Albums/DeluxeFold.swift	if verdicts.contains(where: { $0 == nil })
 Backroom/Core/Albums/DeluxeFold.swift	if against.contains(where: { $0 == nil }) { return .waiting }	_ = against	DeluxeFoldTests	owner Dec 16: a deluxe song not compared yet is not called an extra
 Backroom/Core/Albums/DeluxeFold.swift	if against.contains(true) { continue }	continue	DeluxeFoldTests	owner Dec 16: songs only on the deluxe show under Deluxe
 Backroom/Core/Albums/DeluxeFold.swift	!standard.isEmpty && !deluxe.isEmpty && Set(standard).isDisjoint(with: deluxe)	!standard.isEmpty && !deluxe.isEmpty	DeluxeFoldTests	owner Dec 16: a deluxe holding a standard song is compared by sound, not folded by name
+Backroom/Core/NowPlaying/TrackJump.swift	return storeID?.isEmpty == false ? .openThenLookUp : .nothing	return .nothing	TrackJumpTests	Go to Album on a catalog song opens the page at once, the page looks the album up
+Backroom/Core/NowPlaying/TrackJump.swift	return trimmed.isEmpty ? .nothing : .byName(trimmed)	return .nothing	TrackJumpTests	Go to Artist on a song with no store id opens the artist page by name

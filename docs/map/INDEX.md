@@ -64,7 +64,7 @@ Every type and every non-private function and property in `Backroom/`, by folder
 | [Core-Lyrics](Core-Lyrics.md) | `Backroom/Core/Lyrics` | 4 | 5 | 14 | LyricSearchIndex, LyricSidecar, LRCParser, LyricReload, LyricMatch |
 | [Core-Models](Core-Models.md) | `Backroom/Core/Models` | 9 | 39 | 209 | MediaItem, LyricLine, ProfileColor, ChatSend, InboxGroups, InboxNotices |
 | [Core-Modules](Core-Modules.md) | `Backroom/Core/Modules` | 5 | 14 | 78 | ModuleHosts, ModuleRank, ModuleHostConsent, ModuleMoves, DefaultModules, ModuleOrigin |
-| [Core-NowPlaying](Core-NowPlaying.md) | `Backroom/Core/NowPlaying` | 6 | 7 | 19 | NowPlayingPlacement, ScrubSnap, SkipSwipeZone, SongSwipeBar, TallCoverKey, WaveformBars |
+| [Core-NowPlaying](Core-NowPlaying.md) | `Backroom/Core/NowPlaying` | 7 | 9 | 21 | NowPlayingPlacement, ScrubSnap, SkipSwipeZone, SongSwipeBar, TallCoverKey, TrackJump |
 | [Core-Onboarding](Core-Onboarding.md) | `Backroom/Core/Onboarding` | 1 | 1 | 2 | TipRule |
 | [Core-Playback](Core-Playback.md) | `Backroom/Core/Playback` | 9 | 23 | 62 | PlaybackRules, ListenerFacingError, ListenClock, LoadingSong, StallWatch, LockScreenSync |
 | [Core-Search](Core-Search.md) | `Backroom/Core/Search` | 12 | 31 | 158 | CatalogMerge, ApplePageCard, AlbumEditions, AppleArtistPage, ArtistPhotoRules, DescriptionText |
@@ -83,7 +83,7 @@ Every type and every non-private function and property in `Backroom/`, by folder
 | [Views-Library](Views-Library.md) | `Backroom/Views/Library` | 12 | 59 | 201 | AddToPlaylist, ArtistMenu, MosaicArtworkView, FavoritesView, LibraryPins, ArtistPage |
 | [Views-Lyrics](Views-Lyrics.md) | `Backroom/Views/Lyrics` | 3 | 6 | 22 | LyricsPane, AttachLyricsSheet, GeniusButton, LyricOffsetPopoverView, MeaningContent, MeaningSheet |
 | [Views-MCUIHost](Views-MCUIHost.md) | `Backroom/Views/MCUIHost` | 5 | 24 | 108 | MCUIFeed, MCUIFrame, MCUISession, TrackNavMenuRows, BackroomController, BackroomHostedView |
-| [Views-NowPlaying](Views-NowPlaying.md) | `Backroom/Views/NowPlaying` | 61 | 109 | 979 | PopupTransitionProgress, SongComments, ArtMorphController, ListFadeMask, SharedGlassController, BackdropTuning |
+| [Views-NowPlaying](Views-NowPlaying.md) | `Backroom/Views/NowPlaying` | 61 | 111 | 984 | PopupTransitionProgress, SongComments, ArtMorphController, ListFadeMask, SharedGlassController, BackdropTuning |
 | [Views-Onboarding](Views-Onboarding.md) | `Backroom/Views/Onboarding` | 3 | 28 | 115 | AppRouter, MiniBarFrame, ArtistMenuTip, CenteredIconTipStyle, MiniBarTip, NowPlayingSwipeTip |
 | [Views-QueueTab](Views-QueueTab.md) | `Backroom/Views/QueueTab` | 3 | 9 | 15 | DuplicatesView, QueueFileRows, QueueTabView, DuplicateCard, DuplicateCopyRow, DuplicateOfferSheet |
 | [Views-Search](Views-Search.md) | `Backroom/Views/Search` | 17 | 12 | 135 | KeyboardPeek, SearchGlassInput, SearchGlassModel, SearchGlassPhase, SearchSession, SearchGenres |
@@ -94,7 +94,7 @@ Every type and every non-private function and property in `Backroom/`, by folder
 | [Views-Trackers](Views-Trackers.md) | `Backroom/Views/Trackers` | 5 | 14 | 50 | ArtistCatalogView, CatalogRegroup, TrackerSongs, CatalogRegroupModel, HomeExploreView, TrackerArtistPhotos |
 | [Vitrine](Vitrine.md) | `Backroom/Vitrine` | 3 | 6 | 47 | VitrineFullscreenPlayer, VitrineLyricLine, VitrineMotionLoader, VitrineNowPlayingHost, VitrineWordTiming, VitrineNowPlayingAdapter |
 
-642 files, 1640 types, 9151 members, 934 names declared in several places.
+643 files, 1644 types, 9158 members, 934 names declared in several places.
 
 ## Same name in several places, most first
 
