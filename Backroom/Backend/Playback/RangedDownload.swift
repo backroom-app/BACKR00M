@@ -132,6 +132,7 @@ enum SongDownload {
 
     static func file(from url: URL, to dest: URL,
                      progress: (@Sendable (Double) -> Void)? = nil) async throws -> URL {
+        NetworkActivity.note(url, "Song downloads")
         if isGated(url) {
             return try await RangedDownload.download(from: url, to: dest, progress: progress)
         }

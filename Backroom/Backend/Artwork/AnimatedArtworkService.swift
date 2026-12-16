@@ -243,7 +243,8 @@ final class AnimatedArtworkService {
         return try? await Work.deadline(.seconds(ArtworkLimits.motionCallSeconds)) { @MainActor in
             let result = try await ModuleEngine.shared.callAny(
                 moduleID: moduleID, method: "getAnimatedArtwork", args: [albumID, "us", type])
-            return result.flatMap(Self.videoURL(in:))
+            let hosts = ModuleEngine.shared.handBackHosts(moduleID)
+            return result.flatMap(Self.videoURL(in:)).flatMap { ModuleHosts.handsBack($0, hosts: hosts) ? $0 : nil }
         }
     }
 

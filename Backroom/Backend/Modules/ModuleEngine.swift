@@ -21,6 +21,7 @@ final class ModuleEngine {
         var hosts: [String] = [] {
             didSet { redirects.hosts.set(hosts) }
         }
+        var media: [String] = []
         let redirects = ModuleRedirects()
         let session: URLSession
 
@@ -352,6 +353,7 @@ final class ModuleEngine {
         module.runtime.prefix = prefix
         module.runtime.settingNamespace = Self.settingNamespace(of: module.info)
         module.runtime.name = module.info.name
+        module.runtime.media = ModulePins.media(for: module.info.sourceURL.absoluteString)
         module.runtime.hosts = ModuleHostConsent.reachable(
             declared: module.info.hosts,
             allowed: FileDefaults.shared.stringArray(forKey: ModuleHostConsent.key(for: module.info.sourceURL.absoluteString)))
@@ -414,16 +416,17 @@ final class ModuleEngine {
         })()
         """
         guard let result = context.evaluateScript(wrapper), !result.isUndefined, !result.isNull else {
-            throw ModuleError.loadFailed(namespace.lastException ?? "Module evaluated to nothing (bad `return { ... }`?).")
+            throw ModuleError.scriptBroken(namespace.lastException ?? "Module evaluated to nothing (bad `return { ... }`?).")
         }
         guard let moduleID = result.text("id"),
               !moduleID.isEmpty else {
             throw ModuleError.loadFailed("Module has no `id`.")
         }
         guard ModuleMoves.isSafeID(moduleID) else {
-            throw ModuleError.loadFailed("Module id \"\(moduleID)\" may use only letters, numbers, dots, dashes and underscores.")
+            throw ModuleError.loadFailed("Its id may use only letters, numbers, dots, dashes and underscores.")
         }
         let name = result.text("name") ?? moduleID
+        let shown = ModuleReview.shownName(name)
         let type = result.text("type")
         let listed = ModuleHosts.listed(result.property("hosts")?.toArray())
         if let problem = ModuleHosts.loadProblem(listed) {
@@ -433,19 +436,19 @@ final class ModuleEngine {
         let capabilities = Self.capabilities(of: result)
 
         if type == "MODULE", !capabilities.contains("search") {
-            throw ModuleError.loadFailed("\(name): a source module must export `searchTracks`.")
+            throw ModuleError.loadFailed("\(shown): a source module must export `searchTracks`.")
         }
         if type == "TRACKER", !capabilities.contains("tracker") {
-            throw ModuleError.loadFailed("\(name): a tracker module must export `resolveLinks`.")
+            throw ModuleError.loadFailed("\(shown): a tracker module must export `resolveLinks`.")
         }
         if type == "WEB", !capabilities.contains("web") {
-            throw ModuleError.loadFailed("\(name): a web module must export `applePage` or `ampGet`.")
+            throw ModuleError.loadFailed("\(shown): a web module must export `applePage` or `ampGet`.")
         }
         if type == "LYRICS", !capabilities.contains("lyrics") {
-            throw ModuleError.loadFailed("\(name): a lyrics module must export `getLyrics`.")
+            throw ModuleError.loadFailed("\(shown): a lyrics module must export `getLyrics`.")
         }
         if type == "ARTWORK", !capabilities.contains("animatedArtwork") {
-            throw ModuleError.loadFailed("\(name): an artwork module must export `getAnimatedArtwork` or `getAnimatedArtistArtwork`.")
+            throw ModuleError.loadFailed("\(shown): an artwork module must export `getAnimatedArtwork` or `getAnimatedArtistArtwork`.")
         }
 
         let info = ModuleInfo(
@@ -515,6 +518,10 @@ final class ModuleEngine {
         runtimes[moduleID]?.hosts ?? []
     }
 
+    func handBackHosts(_ moduleID: String) -> [String] {
+        reachableHosts(moduleID) + (runtimes[moduleID]?.media ?? [])
+    }
+
     static func unwrapModuleScript(_ script: String) -> String {
         if let range = script.range(of: #"export\s+const\s+\w+\s*=\s*`"#, options: .regularExpression) {
             let afterOpen = script[range.upperBound...]
@@ -534,13 +541,16 @@ final class ModuleEngine {
         )
     }
 
-    private func awaitJS(_ method: JSValue, args: [Any], runtime: ModuleRuntime?) async throws -> JSValue {
+    private func awaitJS(_ method: JSValue, args: [Any], runtime: ModuleRuntime?, moduleID: String) async throws -> JSValue {
         runtime?.lastException = nil
-        guard let promise = method.call(withArguments: args) else {
+        ModuleLoadMark.mark(moduleID)
+        let answer = method.call(withArguments: args)
+        ModuleLoadMark.clear(moduleID)
+        guard let promise = answer else {
             throw ModuleError.callFailed("method returned nothing")
         }
         if promise.isUndefined {
-            if let thrown = runtime?.lastException { throw ModuleError.callFailed(thrown) }
+            if let thrown = runtime?.lastException { throw ModuleError.threw(thrown) }
             return promise
         }
         if !promise.isObject || promise.objectForKeyedSubscript("then").isUndefined {
@@ -565,7 +575,7 @@ final class ModuleEngine {
                     settle(.success(JSValueBox(value)))
                 }
                 let rejectBlock: @convention(block) (JSValue) -> Void = { error in
-                    settle(.failure(ModuleError.callFailed(error.toString() ?? "unknown error")))
+                    settle(.failure(ModuleError.threw(error.toString() ?? "unknown error")))
                 }
                 promise.invokeMethod(
                     "then",
@@ -586,19 +596,21 @@ final class ModuleEngine {
         guard let method = object.objectForKeyedSubscript(name), !method.isUndefined else {
             throw ModuleError.methodMissing(name)
         }
-        return try await awaitJS(method, args: args + [callContext(moduleID)], runtime: runtimes[moduleID])
+        return try await awaitJS(method, args: args + [callContext(moduleID)], runtime: runtimes[moduleID], moduleID: moduleID)
     }
 
     func searchTracks(moduleID: String, query: String, limit: Int = 25) async throws -> [ModuleTrack] {
         let result = try await call("searchTracks", moduleID: moduleID, args: [query, limit])
-        return Self.rows(result.property("tracks")?.toArray()).compactMap { Self.decodeTrack($0) }
+        let hosts = handBackHosts(moduleID)
+        return Self.rows(result.property("tracks")?.toArray()).compactMap { Self.decodeTrack($0, hosts: hosts) }
     }
 
     func streamURL(moduleID: String, trackID: String) async throws -> ModuleStreamResult {
         let object = try moduleObject(moduleID)
         let requested = quality(moduleID, object)
         let result = try await call("getTrackStreamUrl", moduleID: moduleID, args: [trackID, requested])
-        guard let url = result.text("streamUrl").flatMap(Self.webURL) else {
+        guard let url = result.text("streamUrl").flatMap(Self.webURL)
+                .flatMap({ ModuleHosts.handsBack($0, hosts: handBackHosts(moduleID)) ? $0 : nil }) else {
             throw ModuleError.noStream("Module returned no usable stream URL.")
         }
         let echoed = result.objectForKeyedSubscript("track")
@@ -621,7 +633,7 @@ final class ModuleEngine {
         let requested = quality(moduleID, object)
         let result = try await call("getTrackDownloadUrl", moduleID: moduleID, args: [trackID, requested])
         for key in ["downloadUrl", "streamUrl"] {
-            if let url = result.text(key).flatMap(Self.webURL) {
+            if let url = result.text(key).flatMap(Self.webURL), ModuleHosts.handsBack(url, hosts: handBackHosts(moduleID)) {
                 return url
             }
         }
@@ -739,7 +751,7 @@ final class ModuleEngine {
                      declared: Self.settings(from: object.objectForKeyedSubscript("settings")))
     }
 
-    private static func decodeTrack(_ dict: [String: Any]) -> ModuleTrack? {
+    private static func decodeTrack(_ dict: [String: Any], hosts: [String]) -> ModuleTrack? {
         guard let id = dict["id"] as? String ?? (dict["id"] as? NSNumber)?.stringValue,
               !id.isEmpty else { return nil }
         let title = TagText.cappedLine(dict["title"] as? String ?? dict["name"] as? String ?? "Untitled")
@@ -752,6 +764,7 @@ final class ModuleEngine {
             ?? dict["image"] as? String
             ?? dict["thumbnail"] as? String
         let artwork = artworkString.flatMap { Self.upscaledArtworkURL(from: $0) }
+            .flatMap { ModuleHosts.handsBack($0, hosts: hosts) ? $0 : nil }
         return ModuleTrack(id: id, title: title, artistName: artist,
                            albumTitle: album, albumArtistName: albumArtist,
                            duration: seconds, artworkURL: artwork)
@@ -812,17 +825,28 @@ final class ModuleRedirects: NSObject, URLSessionTaskDelegate, Sendable {
 enum ModuleError: LocalizedError, ListenerFacingError {
     case notInstalled(String)
     case loadFailed(String)
+    case scriptBroken(String)
     case callFailed(String)
+    case threw(String)
     case methodMissing(String)
     case noStream(String)
 
     var errorDescription: String? {
         switch self {
-        case .notInstalled(let id): "Module \(id) isn't installed."
+        case .notInstalled: "That module isn't installed."
         case .loadFailed(let message): message
-        case .callFailed(let message): "It answered with an error: \(message)"
+        case .scriptBroken: "Its script has an error, so it can't be loaded."
+        case .callFailed: "It didn't answer."
+        case .threw: "It answered with an error."
         case .methodMissing(let name): "Module doesn't implement \(name)."
         case .noStream(let message): message
+        }
+    }
+
+    var detail: String? {
+        switch self {
+        case .scriptBroken(let text), .callFailed(let text), .threw(let text): text
+        case .notInstalled, .loadFailed, .methodMissing, .noStream: nil
         }
     }
 }

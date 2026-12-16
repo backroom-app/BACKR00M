@@ -1,0 +1,7 @@
+test: scripts/tests/module-call-freeze.test.sh
+time: 2026-12-16T08:59:14Z
+tree: e32da1f322dd77b735fb93471f62069c1e1e9bdd
+exit: 1
+failure:
+FAIL a module call that never returns (a loop in searchTracks) freezes Backroom on every search after each launch: mark the module before its code runs and clear the mark after, so the next launch skips it
+FAIL the registry does not read the shared mark (ModuleLoadMark.froze)

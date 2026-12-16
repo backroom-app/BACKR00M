@@ -2,9 +2,32 @@ import Foundation
 
 @MainActor
 final class TrailStore {
-    static let shared = TrailStore(folder: DatabaseStore.folder
-        .appendingPathComponent(HistoryStore.folderName, isDirectory: true)
-        .appendingPathComponent("Trail", isDirectory: true))
+    static let shared = TrailStore(folder: TrailStore.place)
+
+    static let place: URL = {
+        let fm = FileManager.default
+        var folder = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("Trail", isDirectory: true)
+        try? fm.createDirectory(at: folder, withIntermediateDirectories: true)
+        try? fm.setAttributes([.protectionKey: FileProtectionType.completeUnlessOpen], ofItemAtPath: folder.path)
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try? folder.setResourceValues(values)
+        let old = DatabaseStore.folder
+            .appendingPathComponent(HistoryStore.folderName, isDirectory: true)
+            .appendingPathComponent("Trail", isDirectory: true)
+        for name in (try? fm.contentsOfDirectory(atPath: old.path)) ?? [] {
+            let from = old.appendingPathComponent(name)
+            let to = folder.appendingPathComponent(name)
+            if fm.fileExists(atPath: to.path) { continue }
+            try? fm.moveItem(at: from, to: to)
+            try? fm.setAttributes([.protectionKey: FileProtectionType.completeUnlessOpen], ofItemAtPath: to.path)
+        }
+        if ((try? fm.contentsOfDirectory(atPath: old.path)) ?? []).allSatisfy({ fm.fileExists(atPath: folder.appendingPathComponent($0).path) }) {
+            try? fm.removeItem(at: old)
+        }
+        return folder
+    }()
 
     private let files: SavedFolder<[TrailPoint]>
     private(set) var version = 0

@@ -134,7 +134,7 @@ final class ModuleRegistry: ObservableObject {
             } catch {
                 loaded(record.moduleID)
                 os_log(.error, "[Modules] warmUp failed for %{public}@: %{public}@ %{private}@",
-                       record.moduleID, SafeLog.error(error), error.localizedDescription)
+                       record.moduleID, SafeLog.error(error), (error as? ModuleError)?.detail ?? error.localizedDescription)
                 failed.append(FailedModule(moduleID: record.moduleID, url: record.url,
                                            reason: error.localizedDescription))
             }
@@ -175,9 +175,12 @@ final class ModuleRegistry: ObservableObject {
         let module = try await review(from: given)
         let asks = ModuleHostConsent.asks(declared: module.info.hosts, allowed: allowedHosts(module.url),
                                           verified: module.review.verified, automatic: automatic)
-        if !asks.isEmpty, !(await askHosts(module)) {
+        let saved = loadScript(id: module.info.moduleID)
+        let codeChanged = saved != nil && saved != module.script
+        if ModuleHostConsent.reviews(asks: asks, codeChanged: codeChanged, verified: module.review.verified),
+           !(await askHosts(module)) {
             cancel(module)
-            throw ModuleError.loadFailed("\(module.info.name) wasn't added: its servers weren't allowed.")
+            throw ModuleError.loadFailed("\(ModuleReview.shownName(module.info.name)) wasn't added: its servers weren't allowed.")
         }
         return try install(module)
     }
@@ -202,9 +205,13 @@ final class ModuleRegistry: ObservableObject {
         warmUp()
         installsRunning += 1
         defer { installsRunning -= 1 }
+        NetworkActivity.note(url, "Module code")
         let (data, response) = try await Self.scriptSession.data(from: url)
         guard data.count <= ModuleMoves.longestScript else {
             throw ModuleError.loadFailed("That module file is too big to be a module.")
+        }
+        if let problem = ModulePins.problem(url: url.absoluteString, sha256: Hashing.sha256Hex(data)) {
+            throw ModuleError.loadFailed(problem)
         }
         if let http = response as? HTTPURLResponse, let problem = ModuleMoves.downloadProblem(status: http.statusCode) {
             throw ModuleError.loadFailed(problem)
@@ -259,16 +266,15 @@ final class ModuleRegistry: ObservableObject {
     }
 
     private func frozeLoading(_ moduleID: String) -> Bool {
-        FileManager.default.fileExists(atPath: ModuleLoadMark.file(for: moduleID, in: Self.scriptsFolder).path)
+        ModuleLoadMark.froze(moduleID, in: Self.scriptsFolder)
     }
 
     private func markLoading(_ moduleID: String) {
-        try? FileManager.default.createDirectory(at: Self.scriptsFolder, withIntermediateDirectories: true)
-        FileManager.default.createFile(atPath: ModuleLoadMark.file(for: moduleID, in: Self.scriptsFolder).path, contents: Data())
+        ModuleLoadMark.mark(moduleID, in: Self.scriptsFolder)
     }
 
     private func loaded(_ moduleID: String) {
-        try? FileManager.default.removeItem(at: ModuleLoadMark.file(for: moduleID, in: Self.scriptsFolder))
+        ModuleLoadMark.clear(moduleID, in: Self.scriptsFolder)
     }
 
     func uninstall(moduleID: String) {
@@ -373,7 +379,10 @@ final class ModuleRegistry: ObservableObject {
     private func resolveLinks(moduleID: String, _ urls: [String]) async -> LinkAnswer {
         do {
             let resolved = try await engine.callAny(moduleID: moduleID, method: "resolveLinks", args: [urls])
-            return (resolved as? String).flatMap(ModuleEngine.webURL).map(LinkAnswer.found) ?? LinkAnswer.none
+            let hosts = engine.handBackHosts(moduleID)
+            return (resolved as? String).flatMap(ModuleEngine.webURL)
+                .flatMap { ModuleHosts.handsBack($0, hosts: hosts) ? $0 : nil }
+                .map(LinkAnswer.found) ?? LinkAnswer.none
         } catch {
             return .failed
         }

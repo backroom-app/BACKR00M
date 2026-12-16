@@ -69,6 +69,10 @@ private struct CreateSignInView: View {
     // shortcut: Debug sign-in is pseudo — no email is sent, any 6 digits pass,
     // and the pre-filled test account is signed into (created on first use).
     // Release runs the real email-code flow (needs custom SMTP for the code).
+    static func pseudoFor(_ address: String) -> Bool {
+        pseudo && address.trimmingCharacters(in: .whitespaces).lowercased().hasSuffix("@backroom.test")
+    }
+
     #if DEBUG
     static let pseudo = true
     static let pseudoEmail = "tester@backroom.test"
@@ -319,7 +323,7 @@ private struct CreateSignInView: View {
     private func send() {
         guard canSubmit else { focus = .email; return }
         focus = nil
-        if Self.pseudo { code = .signIn; return }
+        if Self.pseudoFor(address) { code = .signIn; return }
         run(mode) {
             try await service.sendCode(to: address, create: !signingIn)
             code = .signIn
@@ -331,7 +335,7 @@ private struct CreateSignInView: View {
             switch purpose {
             case .reset:
                 try await service.verifyReset(email: address, code: digits)
-            case .signIn where Self.pseudo:
+            case .signIn where Self.pseudoFor(address):
                 do { try await service.signIn(email: address, password: Self.pseudoPassword) }
                 catch { try await service.signUp(email: address, password: Self.pseudoPassword) }
             case .signIn, .confirm:

@@ -113,7 +113,13 @@ scripts/app-network-guard.sh
 scripts/tests/app-network-guard.test.sh
 scripts/tests/auth-callback-keeps-request.test.sh
 scripts/tests/module-load-freeze.test.sh
+scripts/tests/module-call-freeze.test.sh
 scripts/tests/module-download-own-session.test.sh
+scripts/tests/module-error-fixed-words.test.sh
+scripts/tests/debug-sign-in-test-only.test.sh
+scripts/tests/trail-private-place.test.sh
+scripts/tests/privacy-manifest-data.test.sh
+scripts/tests/network-activity-app-hosts.test.sh
 scripts/create-own-session.sh
 scripts/tests/create-own-session.test.sh
 scripts/tests/module-server-lock.test.sh

@@ -111,7 +111,7 @@ final class CreateService: ObservableObject {
         }
     }
 
-    private var sessionChanges = 0
+    private(set) var sessionChanges = 0
 
     private func persistSession() {
         guard let session else {
@@ -124,13 +124,14 @@ final class CreateService: ObservableObject {
         }
     }
 
-    private struct Keys {
+    struct Keys {
         let session: String
         let email: String
         let password: String
         let linkRequest: String
         let usedLinks: String
         let goodbye: String
+        let linkVerifier: String
 
         init(prefix: String) {
             session = prefix + "session"
@@ -139,10 +140,11 @@ final class CreateService: ObservableObject {
             linkRequest = prefix + "linkRequest"
             usedLinks = prefix + "usedLinks"
             goodbye = prefix + "goodbye"
+            linkVerifier = prefix + "linkVerifier"
         }
     }
 
-    private let key: Keys
+    let key: Keys
     private let http: URLSession
     private let isMainAccount: Bool
 
@@ -150,7 +152,7 @@ final class CreateService: ObservableObject {
         http = Self.ownSession(protocolClasses: protocolClasses)
         key = Keys(prefix: keychainPrefix)
         isMainAccount = keychainPrefix == "create."
-        KeychainStore.forgetLeftovers([key.session, key.email, key.linkRequest, key.usedLinks, key.goodbye]
+        KeychainStore.forgetLeftovers([key.session, key.email, key.linkRequest, key.usedLinks, key.goodbye, key.linkVerifier]
                                       + Lantern.leftoverAccounts,
                                       unless: KeychainStore.installMarker)
         KeychainStore.moveFileValueToKeychain(account: key.session)
@@ -178,7 +180,7 @@ final class CreateService: ObservableObject {
 
     func sendCode(to email: String, create: Bool = true) async throws {
         _ = try await call("auth/v1/otp?redirect_to=\(Self.callback)",
-                           body: ["email": email, "create_user": create], auth: false)
+                           body: linkBody(["email": email, "create_user": create]), auth: false)
         noteLinkRequested(for: email)
     }
 
@@ -192,25 +194,8 @@ final class CreateService: ObservableObject {
     private var inboxActorsAvailable = true
     private var chatSongIDsAvailable = true
 
-    private static let brokenLink: Notice = "That sign-in link didn't work. Send a new one."
-    private static let linkRequestLife: TimeInterval = 3600
-
-    func noteLinkRequested(for email: String, at time: Date = Date()) {
-        KeychainStore.rawSave("\(time.timeIntervalSince1970)\n\(email)", account: key.linkRequest)
-    }
-
-    private func takeLinkRequest() -> String? {
-        defer { KeychainStore.rawDelete(account: key.linkRequest) }
-        return pendingLinkRequest()
-    }
-
-    private func pendingLinkRequest() -> String? {
-        guard let raw = KeychainStore.rawRead(account: key.linkRequest) else { return nil }
-        let parts = raw.split(separator: "\n", maxSplits: 1).map(String.init)
-        guard parts.count == 2, let asked = TimeInterval(parts[0]),
-              (0..<Self.linkRequestLife).contains(Date().timeIntervalSince1970 - asked) else { return nil }
-        return parts[1]
-    }
+    static let brokenLink: Notice = "That sign-in link didn't work. Send a new one."
+    static let linkRequestLife: TimeInterval = 3600
 
     @discardableResult
     func handleCallback(_ url: URL) -> Task<Void, Never>? {
@@ -219,6 +204,7 @@ final class CreateService: ObservableObject {
         f.query = url.fragment
         let v = { (k: String) in f.queryItems?.first(where: { $0.name == k })?.value
             ?? URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == k })?.value }
+        if Self.pkceLinks { return exchange(code: v("code"), tokensInLink: v("access_token") != nil, recovery: v("type") == "recovery") }
         guard let access = v("access_token"), let refresh = v("refresh_token") else {
             callbackError = Self.brokenLink
             return nil
@@ -312,7 +298,7 @@ final class CreateService: ObservableObject {
     @Published var needsNewPassword = false
 
     func sendPasswordReset(to email: String) async throws {
-        _ = try await call("auth/v1/recover?redirect_to=\(Self.callback)", body: ["email": email], auth: false)
+        _ = try await call("auth/v1/recover?redirect_to=\(Self.callback)", body: linkBody(["email": email]), auth: false)
         noteLinkRequested(for: email)
     }
 
@@ -587,6 +573,7 @@ final class CreateService: ObservableObject {
         var put = URLRequest(url: signed.upload_url)
         put.httpMethod = "PUT"
         put.setValue(mime, forHTTPHeaderField: "Content-Type")
+        NetworkActivity.note(put.url, "Backroom uploads")
         let (_, response) = try await http.upload(for: put, fromFile: url)
         guard Self.isSuccess(response) else {
             throw APIError(message: "The upload failed. Try again.", status: (response as? HTTPURLResponse)?.statusCode)
@@ -669,6 +656,7 @@ final class CreateService: ObservableObject {
     }
 
     private func send(_ req: URLRequest) async throws -> (Data, URLResponse) {
+        NetworkActivity.note(req.url, "Backroom account and Social")
         try await http.data(for: req)
     }
 
@@ -684,7 +672,7 @@ final class CreateService: ObservableObject {
         try JSONDecoder().decode(T.self, from: try await call(path, method: method, body: body))
     }
 
-    private func call(_ path: String, method: String = "POST", body: Any?,
+    func call(_ path: String, method: String = "POST", body: Any?,
                       auth: Bool = true, extraHeaders: [String: String] = [:],
                       photo: Data? = nil, retried: Bool = false, attestRetried: Bool = false) async throws -> Data {
         if auth, let s = session, s.expiresAt < Date().addingTimeInterval(60) { try await refresh() }

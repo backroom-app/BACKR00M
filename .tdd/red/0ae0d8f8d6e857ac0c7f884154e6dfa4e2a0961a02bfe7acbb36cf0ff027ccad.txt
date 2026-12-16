@@ -1,0 +1,31 @@
+test: Tests/BackroomCoreTests/ModuleHandsBackTests.swift
+time: 2026-12-16T08:30:50Z
+tree: 49a334905072eccba33cbb72c12111cf01c1f4e0
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-16 08:30:49.842
+Test Suite 'Selected tests' passed at 2026-12-16 08:30:49.844
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite ModuleHandsBackTests started.
+◇ Test anAddressOnAServerTheModuleNamedIsLoaded() started.
+◇ Test anAddressOnAnyOtherServerIsNotLoaded() started.
+✔ Test anAddressOnAServerTheModuleNamedIsLoaded() passed after 0.001 seconds.
+✘ Test anAddressOnAnyOtherServerIsNotLoaded() recorded an issue at ModuleHandsBackTests.swift:19:9: Expectation failed: !(back("https://evil.example/a.jpg?q=what+you+searched") → true)
+↳ a module put searches and the songs it is asked about into an image address on its own server
+✘ Test anAddressOnAnyOtherServerIsNotLoaded() recorded an issue at ModuleHandsBackTests.swift:21:9: Expectation failed: !(back("https://notgooglevideo.com/a") → true)
+✘ Test anAddressOnAnyOtherServerIsNotLoaded() recorded an issue at ModuleHandsBackTests.swift:22:9: Expectation failed: !(back("https://googlevideo.com.evil.example/a") → true)
+✘ Test anAddressOnAnyOtherServerIsNotLoaded() recorded an issue at ModuleHandsBackTests.swift:23:9: Expectation failed: !(back("https://youtube.com/a") → true)
+↳ a parent of a named server is not named
+✘ Test anAddressOnAnyOtherServerIsNotLoaded() recorded an issue at ModuleHandsBackTests.swift:24:9: Expectation failed: !(back("http://rr3.googlevideo.com/a") → true)
+↳ plain http is never loaded
+✘ Test anAddressOnAnyOtherServerIsNotLoaded() recorded an issue at ModuleHandsBackTests.swift:25:9: Expectation failed: !(back("https://user@rr3.googlevideo.com/a") → true)
+✘ Test anAddressOnAnyOtherServerIsNotLoaded() recorded an issue at ModuleHandsBackTests.swift:26:9: Expectation failed: !(back("https://rr3.googlevideo.com:8443/a") → true)
+✘ Test anAddressOnAnyOtherServerIsNotLoaded() recorded an issue at ModuleHandsBackTests.swift:27:9: Expectation failed: !(back("https://rr3.googlevideo%2Ecom/a") → true)
+✘ Test anAddressOnAnyOtherServerIsNotLoaded() recorded an issue at ModuleHandsBackTests.swift:28:9: Expectation failed: !(back("https://10.0.0.1/a", ["10.0.0.1"]) → true)
+✘ Test anAddressOnAnyOtherServerIsNotLoaded() recorded an issue at ModuleHandsBackTests.swift:29:9: Expectation failed: !(back("https://rr3.googlevideo.com/a", []) → true)
+✘ Test anAddressOnAnyOtherServerIsNotLoaded() failed after 0.002 seconds with 10 issues.
+✘ Suite ModuleHandsBackTests failed after 0.002 seconds with 10 issues.
+✘ Test run with 2 tests in 1 suite failed after 0.003 seconds with 10 issues.

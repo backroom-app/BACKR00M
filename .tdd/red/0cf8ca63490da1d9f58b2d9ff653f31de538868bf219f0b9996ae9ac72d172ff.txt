@@ -1,0 +1,21 @@
+test: Tests/BackroomCoreTests/NetworkSiteTests.swift
+time: 2026-12-16T08:56:09Z
+tree: 271e07b42167d287f49ff68dec0ac769426c8c70
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-16 08:56:09.002
+Test Suite 'Selected tests' passed at 2026-12-16 08:56:09.003
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite NetworkSiteTests started.
+◇ Test serversOfOneSiteShowAsOneRow() started.
+✘ Test serversOfOneSiteShowAsOneRow() recorded an issue at NetworkSiteTests.swift:7:9: Expectation failed: (NetworkLedger.site("rr3---sn-abc.googlevideo.com") → "rr3---sn-abc.googlevideo.com") == "googlevideo.com"
+↳ each song's stream server would push every other row out of the 200 kept
+✘ Test serversOfOneSiteShowAsOneRow() recorded an issue at NetworkSiteTests.swift:9:9: Expectation failed: (NetworkLedger.site("is1-ssl.mzstatic.com") → "is1-ssl.mzstatic.com") == "mzstatic.com"
+✘ Test serversOfOneSiteShowAsOneRow() recorded an issue at NetworkSiteTests.swift:10:9: Expectation failed: (NetworkLedger.site("API.Spotify.com.") → "API.Spotify.com.") == "spotify.com"
+✘ Test serversOfOneSiteShowAsOneRow() recorded an issue at NetworkSiteTests.swift:11:9: Expectation failed: (NetworkLedger.site("www.bbc.co.uk") → "www.bbc.co.uk") == "bbc.co.uk"
+✘ Test serversOfOneSiteShowAsOneRow() failed after 0.001 seconds with 4 issues.
+✘ Suite NetworkSiteTests failed after 0.001 seconds with 4 issues.
+✘ Test run with 1 test in 1 suite failed after 0.001 seconds with 4 issues.

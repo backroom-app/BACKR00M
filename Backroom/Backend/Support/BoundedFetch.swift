@@ -20,6 +20,7 @@ enum BoundedFetch {
             return Answer(outcome: intake.finish(failed: true, cancelled: true), status: nil, contentRange: nil)
         }
         let reader = Reader(intake)
+        NetworkActivity.note(request.url, "Covers, pictures and song pieces")
         let task = URLSession.shared.dataTask(with: request)
         task.delegate = reader
         return await withTaskCancellationHandler {

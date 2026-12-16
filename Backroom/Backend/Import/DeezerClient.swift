@@ -27,6 +27,7 @@ enum DeezerClient {
             guard let current = url else { break }
             var request = URLRequest(url: current)
             request.timeoutInterval = 10
+            NetworkActivity.note(request.url, "Deezer import")
             guard let (data, response) = try? await URLSession.shared.data(for: request),
                   (response as? HTTPURLResponse)?.statusCode == 200,
                   let page = read(data) else { return items.isEmpty ? nil : items }
