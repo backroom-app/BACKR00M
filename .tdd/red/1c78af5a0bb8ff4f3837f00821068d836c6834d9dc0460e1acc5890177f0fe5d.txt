@@ -1,0 +1,10 @@
+test: scripts/tests/debug-sign-in-test-only.test.sh
+time: 2026-12-16T08:41:48Z
+tree: 41b9bc0948b992b0d5026020997f72ad94f674ca
+exit: 1
+failure:
+FAIL Debug builds sign any typed email in with the one fixed password from the repo, on the live project (someone with a Debug build can take over or pre-register a real person's account): the shortcut is only for @backroom.test addresses (Self.pseudoFor(address))
+319:        if Self.pseudo { code = .signIn; return }
+331:            case .signIn where Self.pseudo:
+FAIL pseudoFor does not keep the shortcut to @backroom.test addresses
+FAIL pseudoFor is on outside Debug
