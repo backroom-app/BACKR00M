@@ -40,6 +40,7 @@ final class RoadPacks {
     @ObservationIgnored private let session: URLSession
     private(set) var progress: (done: Int, of: Int)?
     private(set) var problem: Problem?
+    @ObservationIgnored private(set) var cause: (any Error)?
     private(set) var version = 0
 
     init(folder: URL) {
@@ -75,6 +76,7 @@ final class RoadPacks {
         guard !wanted.isEmpty else { return }
         guard onCellular || NetworkPath.mayPreload(wifiOnly: true) else { return }
         problem = nil
+        cause = nil
         progress = (0, wanted.count)
         var sent = 0
         var bytes = 0
@@ -114,16 +116,22 @@ final class RoadPacks {
         do {
             answer = try await session.data(for: request)
         } catch {
+            cause = error
             return (.failure(error.isCancellation ? .failed : (NetworkPath.isOnline == false ? .offline : .failed)), 0)
         }
         let (data, response) = answer
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard status != 429, status != 504 else { return (.failure(.busy), data.count) }
-        guard (200..<300).contains(status), data.count <= Self.largest else { return (.failure(.failed), data.count) }
         let body = data
+        let said = await Work.background(.utility) { OverpassRoads.problem(body) }
+        guard (200..<300).contains(status), data.count <= Self.largest, said == nil else {
+            cause = OverpassFailure(said: said ?? (data.count > Self.largest ? "the answer was too big" : "HTTP \(status)"))
+            return (.failure(.failed), data.count)
+        }
         let parsed: Result<[RoadSegment], Problem> = await Work.background(.utility) {
             (try? OverpassRoads.parse(body)).map { .success($0) } ?? .failure(.failed)
         }
+        if case .failure = parsed { cause = OverpassFailure(said: OverpassRoads.notMapData) }
         return (parsed, data.count)
     }
 }
