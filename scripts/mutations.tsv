@@ -772,12 +772,12 @@ Backroom/Core/Playback/PlainReason.swift	if let blocked = error as? SourceBlock.
 Backroom/Core/Playback/ListBackdrop.swift	guard let origin, origin.list == list, let playingID else { return false }	guard let origin, let playingID else { return false }	ListBackdropTests	playlist backdrop follows a song started from another list
 Backroom/Core/Playback/ListBackdrop.swift	return origin.songIDs.contains(playingID) && listIDs.contains(playingID)	return listIDs.contains(playingID)	ListBackdropTests	playlist backdrop follows a song its start did not queue
 Backroom/Core/Playback/ListBackdrop.swift	return origin.songIDs.contains(playingID) && listIDs.contains(playingID)	return origin.songIDs.contains(playingID)	ListBackdropTests	playlist backdrop follows a song taken out of the list
-Backroom/Core/Support/ProPlans.swift	guard product.renews else { return true }	guard product.renews else { return false }	ProPlansTests	lifetime purchase not Pro
-Backroom/Core/Support/ProPlans.swift	return expires > now	return expires >= now	ProPlansTests	a plan ending right now still Pro
-Backroom/Core/Support/ProPlans.swift	guard let product = ProProduct(rawValue: holding.productID), !holding.revoked, !holding.upgraded else { return false }	guard let product = ProProduct(rawValue: holding.productID), !holding.upgraded else { return false }	ProPlansTests	refunded plan still Pro
-Backroom/Core/Support/ProPlans.swift	case .signedUp: !isPro && !shownAfterSignUp	case .signedUp: !isPro	ProPlansTests	paywall after every sign-up, not once
-Backroom/Core/Support/ProPlans.swift	case .feature: !isPro	case .feature: true	ProPlansTests	Pro feature asks Pro users to buy
-Backroom/Core/Support/ProPlans.swift	debug || isPro	true	ProPlansTests	Free can use Pro features
-Backroom/Core/Support/ProPlans.swift	if case .bought = outcome { return true }	if case .pending = outcome { return true }	ProPlansTests	paywall closes while a purchase waits
-Backroom/Core/Support/ProPlans.swift	guard twelve > 0, year < twelve else { return nil }	guard twelve > 0 else { return nil }	ProPlansTests	dearer year shown as a saving
-Backroom/Core/Support/ProPlans.swift	guard let days, days > 0 else { return nil }	guard let days else { return nil }	ProPlansTests	zero-day offer shown as a trial
+Backroom/Core/Support/LanternOffer.swift	guard plan.renews else { return true }	guard plan.renews else { return false }	LanternOfferTests	lifetime holding not counted
+Backroom/Core/Support/LanternOffer.swift	return expires > now	return expires >= now	LanternOfferTests	a plan ending right now still counts
+Backroom/Core/Support/LanternOffer.swift	guard let plan = holding.plan, !holding.revoked, !holding.upgraded else { return false }	guard let plan = holding.plan, !holding.upgraded else { return false }	LanternOfferTests	refunded plan still counts
+Backroom/Core/Support/LanternOffer.swift	case .signedUp: !unlocked && !askedAfterSignUp	case .signedUp: !unlocked	LanternOfferTests	plans shown after every sign-up, not once
+Backroom/Core/Support/LanternOffer.swift	case .feature: !unlocked	case .feature: true	LanternOfferTests	gated feature asks unlocked users to pay
+Backroom/Core/Support/LanternOffer.swift	debug || unlocked()	true	LanternOfferTests	locked users can use gated features
+Backroom/Core/Support/LanternOffer.swift	case .bought, .boughtAwaitingPass: true	case .bought, .boughtAwaitingPass, .waiting: true	LanternOfferTests	sheet closes while a payment waits
+Backroom/Core/Support/LanternOffer.swift	guard twelve > 0, year < twelve else { return nil }	guard twelve > 0 else { return nil }	LanternOfferTests	dearer year shown as a saving
+Backroom/Core/Support/LanternOffer.swift	guard let days, days > 0 else { return nil }	guard let days else { return nil }	LanternOfferTests	zero-day offer shown as free days
