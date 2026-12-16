@@ -66,9 +66,18 @@ final class SongLoading: ObservableObject {
     }
 
     @Published private(set) var song: LoadingSong?
+    @Published private(set) var rowsShowing = 0
 
     func set(_ next: LoadingSong?) {
         if song != next { song = next }
+    }
+
+    func rowRingShown() {
+        rowsShowing += 1
+    }
+
+    func rowRingGone() {
+        rowsShowing = max(0, rowsShowing - 1)
     }
 
     func shows(_ match: Match) -> Bool {
@@ -76,7 +85,7 @@ final class SongLoading: ObservableObject {
         switch match {
         case .id(let id): return song.shows(rowID: id, rowKey: nil)
         case .song(let title, let artist): return song.shows(rowID: nil, rowKey: CatalogMerge.matchKey(title: title, artist: artist))
-        case .anySong: return LoadingSong.barShows(song, rowsShowing: 0)
+        case .anySong: return LoadingSong.barShows(song, rowsShowing: rowsShowing)
         }
     }
 }

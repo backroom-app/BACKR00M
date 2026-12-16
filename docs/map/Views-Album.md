@@ -1000,14 +1000,14 @@ Uses: AddToPlaylist, AlbumDownloadControl, AlbumDownloadPhase, AlbumDownloads, A
 
 ### EqualizerBars (struct)
 
-Declared: `Views/Album/AlbumSongRow.swift:262`
+Declared: `Views/Album/AlbumSongRow.swift:263`
 
 Used by 2 files: `Views/NowPlaying/SongCommentsViews.swift` 1, `Views/Shared/StatsLook.swift` 2
 
 Uses: AlbumDrawClock, ArtworkView, Design, Design.Line, Design.Space, Design.TextSize, ExplicitBadge, LoadingRingView, LoudnessBars, ModSettings, MusicBackend, Palette, SongFooter, SongLoading, SongLoudness, SongRow, SongRow.DividerStyle, SongShown, TrackSwipeTip, TrailingSwipeMarker.View
 
-- `let playing: Bool` (Views/Album/AlbumSongRow.swift:263)
-- `var body: some View` (Views/Album/AlbumSongRow.swift:267)
+- `let playing: Bool` (Views/Album/AlbumSongRow.swift:264)
+- `var body: some View` (Views/Album/AlbumSongRow.swift:268)
 
 ### EraActionRow (struct)
 
@@ -1285,14 +1285,14 @@ Uses: AddToPlaylist, AlbumArtistTarget, AlbumBackdrop, AlbumDetailView, AlbumDow
 
 ### SongFooter (struct)
 
-Declared: `Views/Album/AlbumSongRow.swift:301`
+Declared: `Views/Album/AlbumSongRow.swift:302`
 
 Used by 1 files: `Views/Album/AlbumDetailView+SongList.swift` 1
 
 Uses: AlbumDrawClock, ArtworkView, Design, Design.Line, Design.Space, Design.TextSize, EqualizerBars, ExplicitBadge, LoadingRingView, LoudnessBars, ModSettings, MusicBackend, Palette, SongLoading, SongLoudness, SongRow, SongRow.DividerStyle, SongShown, TrackSwipeTip, TrailingSwipeMarker.View
 
-- `let text: String` (Views/Album/AlbumSongRow.swift:302)
-- `var body: some View` (Views/Album/AlbumSongRow.swift:304)
+- `let text: String` (Views/Album/AlbumSongRow.swift:303)
+- `var body: some View` (Views/Album/AlbumSongRow.swift:305)
 
 ### SongRow (struct)
 
@@ -2229,7 +2229,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### playing (2 types)
 
 - CommentVersionShelf: `Core/Comments/CommentVersions.swift:33`
-- EqualizerBars: `Views/Album/AlbumSongRow.swift:263`
+- EqualizerBars: `Views/Album/AlbumSongRow.swift:264`
 
 ### prepare (7 types)
 

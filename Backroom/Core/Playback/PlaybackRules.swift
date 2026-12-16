@@ -114,6 +114,6 @@ struct LoadingSong: Equatable, Sendable {
     }
 
     static func barShows(_ song: LoadingSong?, rowsShowing: Int) -> Bool {
-        song?.id != nil
+        song?.id != nil && rowsShowing == 0
     }
 }

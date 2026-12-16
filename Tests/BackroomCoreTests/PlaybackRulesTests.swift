@@ -12,6 +12,13 @@ struct PlaybackRulesTests {
 
     private static var songs: [MediaItem] { (0..<10).map { song("s\($0)") } }
 
+    @Test func oneLoadingRingPerSong() {
+        let tapped = LoadingSong(id: "catalog:42", key: "blinding lights|the weeknd")
+        #expect(LoadingSong.barShows(tapped, rowsShowing: 0), "the music bar shows the ring when no row on screen does")
+        #expect(!LoadingSong.barShows(tapped, rowsShowing: 1), "two loading rings show for one song: the row's and the music bar's")
+        #expect(!LoadingSong.barShows(LoadingSong(id: nil, key: "a|b"), rowsShowing: 0), "the music bar rings for a song only being looked up")
+    }
+
     @Test func shuffledListStartsWithTheChosenSongAndHoldsEverySongOnce() {
         let items = Self.songs
         let order = PlaybackRules.queueOrder(items, startingWith: items[5], shuffled: true)

@@ -1,6 +1,6 @@
 # Backend-Playback
 
-Folder `Backroom/Backend/Playback`: 29 files, 27 types, 274 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Playback`: 29 files, 27 types, 277 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Playback (30), Backend-Work (14), Core-Models (12), Core-Support (8), Backend-Settings (6), Backend-Search (5), Core-Search (5), Views-Shared (5), Backend-Artwork (4), Backend-Modules (4), Backend-Downloads (3), Backend-History (3), Backend-Library (3), Backend-State (3), Backend-Clean (2), Backend-Create (2), Backend-LastFM (2), Backend-Lyrics (2), Backend-SavedData (2), Backend-Store (2), Backend-Support (2), Core-Library (2), Core-Shared (2), Debug (2), App (1), Core-Artwork (1), Core-Downloads (1), Core-Tracker (1), Views-Album (1), Views-NowPlaying (1), Views-Settings (1).
 
@@ -473,14 +473,17 @@ Uses: BoundedFetch, DiskSpace, Locked, RangeTotal, RangedDownload, StreamAssetLo
 
 Declared: `Backend/Playback/StartPlayback.swift:59`
 
-Used by 6 files: `Backend/Playback/PlaybackCoordinator+Engine.swift` 4, `Backend/Playback/PlaybackCoordinator.swift` 2, `Backend/State/LibraryStateShown.swift` 1, `Views/Album/AlbumSongRow.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 2, `Views/Shared/LoadingRingView.swift` 4
+Used by 6 files: `Backend/Playback/PlaybackCoordinator+Engine.swift` 4, `Backend/Playback/PlaybackCoordinator.swift` 2, `Backend/State/LibraryStateShown.swift` 1, `Views/Album/AlbumSongRow.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 2, `Views/Shared/LoadingRingView.swift` 6
 
 Uses: CatalogMerge, LoadingSong, MediaItem, MusicBackend, PlaybackRules, SongVideoChoice, StartPlayback, Toast
 
 - `static let shared` (Backend/Playback/StartPlayback.swift:60)
 - `private(set) var song: LoadingSong?` (Backend/Playback/StartPlayback.swift:68)
-- `func set(_ next: LoadingSong?)` (Backend/Playback/StartPlayback.swift:70)
-- `func shows(_ match: Match) -> Bool` (Backend/Playback/StartPlayback.swift:74)
+- `private(set) var rowsShowing` (Backend/Playback/StartPlayback.swift:69)
+- `func set(_ next: LoadingSong?)` (Backend/Playback/StartPlayback.swift:71)
+- `func rowRingShown()` (Backend/Playback/StartPlayback.swift:75)
+- `func rowRingGone()` (Backend/Playback/StartPlayback.swift:79)
+- `func shows(_ match: Match) -> Bool` (Backend/Playback/StartPlayback.swift:83)
 
 ### SongLoading.Match (enum)
 
@@ -1169,7 +1172,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Locked: `Backend/Work/Locked.swift:18`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:114`, `Views/NowPlaying/PanacheDirect.swift:124`
 - SocialInboxState: `Views/Social/SocialView.swift:14`
-- SongLoading: `Backend/Playback/StartPlayback.swift:70`
+- SongLoading: `Backend/Playback/StartPlayback.swift:71`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:58`
 
 ### shows (6 types)
@@ -1179,7 +1182,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentVersionShelf: `Core/Comments/CommentVersions.swift:88`
 - LoadingSong: `Core/Playback/PlaybackRules.swift:111`
 - LyricReload: `Core/Lyrics/LyricReload.swift:31`
-- SongLoading: `Backend/Playback/StartPlayback.swift:74`
+- SongLoading: `Backend/Playback/StartPlayback.swift:83`
 
 ### shuffled (3 types)
 

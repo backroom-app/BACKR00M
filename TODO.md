@@ -228,6 +228,9 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 - [x] Calm icon copies (review2-9): HandDrawnBig (323 files, about 3 MB) was never drawn, since BigIcon draws only the always-plain transport glyphs; deleted with the owner's OK (Dec 15, claude/r3-bugs): big icons stay plain SF Symbols (`hand-icons-big.test.sh`).
 - [ ] (?) Album song rows got a favorite star on Dec 12 (a771ff67, from the owner's "favorite icon same size as the download icon in song list"); before that no album song row had a star. Owner asked which song list was meant; the star stays until the answer.
 
+## Download spinner (Dec 16, branch claude/r6-download-spinner)
+- [ ] (?) "2 spinning animations" while a song downloads (owner, Dec 16, Release build fba693aa): the loading ring drew on the tapped row and on the music bar's art at once. Now the bar's ring shows only while no row or card on screen shows that song (`LoadingSong.barShows`, `.countsAsLoadingRing()`; `song-loading.test.sh`, `PlaybackRulesTests`). Written on Linux, not compiled. Owner to check on phone: tap a song that isn't on the phone in an album, Search or Library; one ring shows, on the row; skipping with the music bar's forward still rings on the bar.
+
 ## Chrome (Dec 14, branch claude/bugs-chrome; phone checks in docs/maintainability-map/mac-owed.md)
 - [ ] Commit bd0b346 (Trackers on Library's grid) changed one setup line of scripts/tests/tile-grid-one-path.test.sh with no `Test-edit:` trailer, so tdd-check fails on it; no force push (manager, Dec 14): fix it when the branches are merged.
 - [ ] (?) Not done: the floating arrow (owner to say which screen) and the universal button's clipped press swell (needs the phone's "row unclip" log line).

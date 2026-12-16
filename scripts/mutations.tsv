@@ -743,3 +743,5 @@ Backroom/Core/Modules/ModuleHosts.swift	return list.map { scrubbed($0, hosts: ho
 Backroom/Core/Modules/ModuleHosts.swift	return fields.mapValues { scrubbed($0, hosts: hosts) ?? NSNull() }	return fields	ModuleHostsTests	module servers: addresses inside replies not checked
 Backroom/Core/Modules/ModuleHosts.swift	allows(address, hosts: hosts) ? address : nil	address	ModuleHostsTests	module servers: a handed-back stream on another server played
 Backroom/Core/Modules/ModuleHosts.swift	address.hasPrefix(ourAddress)	address.contains("backroom-app")	ModuleReviewTests	module review: a look-alike address counts as made by Backroom
+Backroom/Core/Playback/PlaybackRules.swift	        song?.id != nil && rowsShowing == 0	        song?.id != nil	PlaybackRulesTests	r6: the music bar draws a second loading ring beside the row's
+Backroom/Core/Playback/PlaybackRules.swift	        song?.id != nil && rowsShowing == 0	        rowsShowing == 0	PlaybackRulesTests	r6: the music bar rings while a song is only looked up
