@@ -6,7 +6,7 @@ import os
 final class CreateService: ObservableObject {
     static let shared = CreateService()
 
-    private let base = URL(string: "https://vijczwrpucywnpjxfoex.supabase.co")!
+    let base = URL(string: "https://vijczwrpucywnpjxfoex.supabase.co")!
     private let apiKey = "sb_publishable_ewKOm3nu2vOjjPqr2zwmZg_lqT7ieyb"
 
     struct Session: Codable {
