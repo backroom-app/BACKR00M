@@ -1,14 +1,15 @@
 # Core-Playback
 
-Folder `Backroom/Core/Playback`: 5 files, 15 types, 46 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Playback`: 6 files, 18 types, 52 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Models (1), Core-Shared (1).
 
-Its types are used from: Backend-Playback (30), Views-NowPlaying (2), Backend-LastFM (1), Backend-Modules (1).
+Its types are used from: Backend-Playback (33), Views-NowPlaying (2), Backend-LastFM (1), Backend-Modules (1).
 
 ## Files
 
 - `Core/Playback/ListenClock.swift`: ListenClock
+- `Core/Playback/LockScreenSync.swift`: LockScreenSync, LockScreenSync.Command, LockScreenSync.State
 - `Core/Playback/PlainReason.swift`: ListenerFacingError, PlainReason, PlayFailureReport
 - `Core/Playback/PlaybackRules.swift`: LoadingSong, PlaybackRules, PlaybackRules.Engine, PlaybackRules.SleepEnding
 - `Core/Playback/PlayedSource.swift`: PlayedSource, PlayedSource.Kind, PreviewAudio, PreviewRefused
@@ -47,6 +48,36 @@ Uses: MediaItem, PlaybackRules, PlaybackRules.Engine, PlaybackRules.SleepEnding
 - `let id: String?` (Core/Playback/PlaybackRules.swift:108)
 - `let key: String` (Core/Playback/PlaybackRules.swift:109)
 - `func shows(rowID: String?, rowKey: String?) -> Bool` (Core/Playback/PlaybackRules.swift:111)
+
+### LockScreenSync (enum)
+
+Declared: `Core/Playback/LockScreenSync.swift:3`
+
+Used by 2 files: `Backend/Playback/PlaybackCoordinator+NowPlayingInfo.swift` 4, `Backend/Playback/PlaybackCoordinator.swift` 1
+
+- `static func state(trackID: String, showsPlaying: Bool, playbackRate: Float, elapsed: TimeInterval) -> State` (Core/Playback/LockScreenSync.swift:16)
+- `static func pushesOnTick(_ new: State, over last: State?, showsPlaying: Bool, advancing: Bool) -> Bool` (Core/Playback/LockScreenSync.swift:20)
+- `static func wantsPlaying(after command: Command, showsPlaying: Bool) -> Bool` (Core/Playback/LockScreenSync.swift:24)
+
+### LockScreenSync.Command (enum)
+
+Declared: `Core/Playback/LockScreenSync.swift:10`
+
+Used by 1 files: `Backend/Playback/PlaybackCoordinator+NowPlayingInfo.swift` 1
+
+Cases: play, pause, toggle
+
+### LockScreenSync.State (struct)
+
+Declared: `Core/Playback/LockScreenSync.swift:4`
+
+Used by: not traced (another type has the same name).
+
+Uses: LockScreenSync.Command
+
+- `let trackID: String` (Core/Playback/LockScreenSync.swift:5)
+- `let rate: Float` (Core/Playback/LockScreenSync.swift:6)
+- `let second: Int` (Core/Playback/LockScreenSync.swift:7)
 
 ### PlainReason (enum)
 
@@ -282,6 +313,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - ListenClock: `Core/Playback/ListenClock.swift:12`
 - SessionHeader: `Core/History/ListeningSession.swift:60`
 
+### rate (2 types)
+
+- LockScreenSync.State: `Core/Playback/LockScreenSync.swift:6`
+- MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:15`
+
 ### report (6 types)
 
 - CommentsService: `Backend/Comments/CommentsService.swift:106`
@@ -305,6 +341,20 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackRules: `Core/Playback/PlaybackRules.swift:90`
 - SongShown.NowPlaying: `Core/SongState/SongState.swift:18`
 
+### state (11 types)
+
+- CleanRun: `Core/Clean/CleanRun.swift:116`
+- FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:2`
+- HistoryStore: `Backend/History/HistoryStore.swift:198`
+- LockScreenSync: `Core/Playback/LockScreenSync.swift:16`
+- NativeMorph: `Views/NowPlaying/NativeNowPlaying.swift:26`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:291`
+- OnlineArtistView: `Views/Artist/OnlineArtistView.swift:65`
+- PageSwipeShift: `Views/Shared/SwipePager.swift:253`
+- SocialFriendButton: `Views/Social/SocialProfile.swift:50`
+- SocialFriends: `Backend/Create/SocialFriends.swift:211`
+- SongCommentVersionSwipe: `Views/NowPlaying/SongCommentsViews.swift:151`
+
 ### step (3 types)
 
 - LoudnessBars: `Backend/Playback/SongLoudness.swift:5`
@@ -318,6 +368,16 @@ Names declared here that other types declare too. Check whether one of them alre
 - ListenClock: `Core/Playback/ListenClock.swift:22`
 - TrailFilter: `Core/History/TrailFilter.swift:53`
 - Work.Latch: `Backend/Work/Work.swift:17`
+
+### trackID (7 types)
+
+- DuplicateFinder.Copy: `Core/Duplicates/DuplicateFinder.swift:5`
+- LockScreenSync.State: `Core/Playback/LockScreenSync.swift:5`
+- LyricOffsetPopoverView: `Views/Lyrics/LyricsPopovers.swift:103`
+- MCUIArtworkTile: `Views/MCUIHost/BackroomController.swift:121`
+- ModuleStreamLinks.Source: `Core/Modules/ModuleMoves.swift:145`
+- SongLoudness: `Backend/Playback/SongLoudness.swift:38`
+- VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:7`
 
 ### tries (2 types)
 

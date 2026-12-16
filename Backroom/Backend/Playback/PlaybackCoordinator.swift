@@ -313,9 +313,7 @@ final class PlaybackCoordinator: ObservableObject {
 
     var timingTapAt: CFAbsoluteTime?
 
-    var lastNPushSecond = -1
-    var lastNPushTrackID: String?
-    var lastNPushRate: Float = -1
+    var lastLockScreen: LockScreenSync.State?
 
     static let animated3x4Key = MPNowPlayingInfoProperty3x4AnimatedArtwork
     static let animated1x1Key = MPNowPlayingInfoProperty1x1AnimatedArtwork

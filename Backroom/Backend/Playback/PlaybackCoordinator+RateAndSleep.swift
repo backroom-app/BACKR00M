@@ -16,7 +16,7 @@ extension PlaybackCoordinator {
             avPlayer?.rate = clamped
             overlap?.incoming.rate = clamped
         }
-        updateNowPlayingInfo(rate: isPlaying ? clamped : 0)
+        updateNowPlayingInfo(force: true)
     }
 
     func setSleepTimer(minutes: Int?) {

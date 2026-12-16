@@ -26,7 +26,7 @@ extension PlaybackCoordinator {
         isPlaying = false
         seek(to: 0)
         listen = ListenClock()
-        updateNowPlayingInfo(rate: 0)
+        updateNowPlayingInfo(force: true)
         persistSession()
     }
 

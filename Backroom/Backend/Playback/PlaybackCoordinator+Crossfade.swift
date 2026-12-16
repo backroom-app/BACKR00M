@@ -77,7 +77,7 @@ extension PlaybackCoordinator {
         isPlaying = true
         pausedByUser = false
         watchLink(st.incomingItem, track: st.track, url: st.url)
-        updateNowPlayingInfo(rate: 1)
+        updateNowPlayingInfo(force: true)
         scrobbles.playbackStarted(track: st.track)
         onPlaybackStarted?(self, st.track)
     }

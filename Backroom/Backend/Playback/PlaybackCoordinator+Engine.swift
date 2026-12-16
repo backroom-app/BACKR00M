@@ -83,7 +83,7 @@ extension PlaybackCoordinator {
                 let seconds = length.seconds
                 guard seconds.isFinite, seconds > 0, abs(seconds - self.duration) > 0.5 else { return }
                 self.duration = seconds
-                self.updateNowPlayingInfo(rate: self.shownRate, force: true)
+                self.updateNowPlayingInfo(force: true)
             }
         return (player, item)
     }
@@ -98,12 +98,12 @@ extension PlaybackCoordinator {
         guard !pausedByUser else {
             endLoading()
             isPlaying = false
-            updateNowPlayingInfo(rate: 0)
+            updateNowPlayingInfo(force: true)
             return
         }
         player.playImmediately(atRate: playbackRate)
         isPlaying = true
-        updateNowPlayingInfo(rate: playbackRate)
+        updateNowPlayingInfo(force: true)
     }
 
     private func watchLoading(_ player: AVPlayer, _ item: AVPlayerItem, url: URL) {
@@ -205,7 +205,7 @@ extension PlaybackCoordinator {
         currentPlayerItem = nil
         isPlaying = false
         endLoadingOfCurrentSong()
-        updateNowPlayingInfo(rate: 0)
+        updateNowPlayingInfo(force: true)
         persistSession()
     }
 

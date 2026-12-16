@@ -570,6 +570,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - StreamAssetLoader: `Backend/Playback/StreamAssetLoader.swift:25`
 - Work.Lane: `Backend/Work/Work.swift:27`
 
+### rate (2 types)
+
+- LockScreenSync.State: `Core/Playback/LockScreenSync.swift:6`
+- MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:15`
+
 ### refresh (7 types)
 
 - ActivityFeed: `Backend/Support/WorkActivity.swift:263`
@@ -707,9 +712,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongStats: `Core/Stats/PlayStats.swift:62`
 - VitrineNowPlayingHost: `Vitrine/VitrineNowPlayingAdapter.swift:74`
 
-### trackID (6 types)
+### trackID (7 types)
 
 - DuplicateFinder.Copy: `Core/Duplicates/DuplicateFinder.swift:5`
+- LockScreenSync.State: `Core/Playback/LockScreenSync.swift:5`
 - LyricOffsetPopoverView: `Views/Lyrics/LyricsPopovers.swift:103`
 - MCUIArtworkTile: `Views/MCUIHost/BackroomController.swift:121`
 - ModuleStreamLinks.Source: `Core/Modules/ModuleMoves.swift:145`

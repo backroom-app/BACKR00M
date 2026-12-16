@@ -488,6 +488,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongCover: `Core/Artwork/SongCover.swift:72`
 - SongKey: `Core/Library/SongKey.swift:41`
 
+### remote (2 types)
+
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator+NowPlayingInfo.swift:58`
+- SongCover.Shown: `Core/Artwork/SongCover.swift:16`
+
 ### room (4 types)
 
 - BottomStack.ScrollRoom: `Core/Shared/BottomStack.swift:107`

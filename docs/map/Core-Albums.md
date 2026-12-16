@@ -173,9 +173,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - Song: `Backend/Models/Models.swift:16`
 - VersionDuplicates.Copy: `Core/Albums/VersionDuplicates.swift:13`
 
-### trackID (6 types)
+### trackID (7 types)
 
 - DuplicateFinder.Copy: `Core/Duplicates/DuplicateFinder.swift:5`
+- LockScreenSync.State: `Core/Playback/LockScreenSync.swift:5`
 - LyricOffsetPopoverView: `Views/Lyrics/LyricsPopovers.swift:103`
 - MCUIArtworkTile: `Views/MCUIHost/BackroomController.swift:121`
 - ModuleStreamLinks.Source: `Core/Modules/ModuleMoves.swift:145`
