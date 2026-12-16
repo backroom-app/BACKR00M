@@ -39,7 +39,7 @@ Every type and every non-private function and property in `Backroom/`, by folder
 | [Backend-Lyrics](Backend-Lyrics.md) | `Backroom/Backend/Lyrics` | 5 | 12 | 55 | LyricsService, LyricLockScreenService, LyricLookup, LyricOutcome, TTMLParser, LyricFileRead |
 | [Backend-Models](Backend-Models.md) | `Backroom/Backend/Models` | 2 | 4 | 42 | AlbumSection, Album, Song, SourceState |
 | [Backend-Modules](Backend-Modules.md) | `Backroom/Backend/Modules` | 7 | 17 | 125 | ModuleRegistry, ModuleInfo, ModuleRoles, ModuleEngine, ModuleTrack, ModuleSearchSection |
-| [Backend-Playback](Backend-Playback.md) | `Backroom/Backend/Playback` | 29 | 27 | 274 | MusicBackend, StartPlayback, PlaybackCoordinator, PlaybackClock, AudioEnvelope, NetworkPath |
+| [Backend-Playback](Backend-Playback.md) | `Backroom/Backend/Playback` | 29 | 27 | 272 | MusicBackend, StartPlayback, PlaybackCoordinator, PlaybackClock, AudioEnvelope, NetworkPath |
 | [Backend-SavedData](Backend-SavedData.md) | `Backroom/Backend/SavedData` | 4 | 12 | 58 | SavedFile, AppDataRegistry, SavedFileFormat, SavedFiles, SavedFolder, SavedMoveLog |
 | [Backend-Search](Backend-Search.md) | `Backroom/Backend/Search` | 18 | 48 | 304 | OnlineAlbum, SearchService, ITunesProvider, AlbumFactsStore, AppleSearchSuggestions, OnlineArtist |
 | [Backend-Settings](Backend-Settings.md) | `Backroom/Backend/Settings` | 2 | 4 | 65 | ModSettings, FileDefaults, FileStorage |
@@ -66,7 +66,7 @@ Every type and every non-private function and property in `Backroom/`, by folder
 | [Core-Modules](Core-Modules.md) | `Backroom/Core/Modules` | 5 | 14 | 78 | ModuleHosts, ModuleRank, ModuleHostConsent, ModuleMoves, DefaultModules, ModuleOrigin |
 | [Core-NowPlaying](Core-NowPlaying.md) | `Backroom/Core/NowPlaying` | 4 | 5 | 14 | NowPlayingPlacement, ScrubSnap, TallCoverKey, WaveformBars |
 | [Core-Onboarding](Core-Onboarding.md) | `Backroom/Core/Onboarding` | 1 | 1 | 2 | TipRule |
-| [Core-Playback](Core-Playback.md) | `Backroom/Core/Playback` | 6 | 18 | 52 | PlaybackRules, ListenClock, ListenerFacingError, LoadingSong, StallWatch, PlayedSource |
+| [Core-Playback](Core-Playback.md) | `Backroom/Core/Playback` | 6 | 18 | 52 | PlaybackRules, ListenClock, ListenerFacingError, LoadingSong, StallWatch, LockScreenSync |
 | [Core-Search](Core-Search.md) | `Backroom/Core/Search` | 12 | 31 | 158 | CatalogMerge, ApplePageCard, AlbumEditions, AppleArtistPage, ArtistPhotoRules, DescriptionText |
 | [Core-Shared](Core-Shared.md) | `Backroom/Core/Shared` | 29 | 77 | 776 | Design, Notice, SongLength, ShareText, FavoriteSymbol, Hashing |
 | [Core-SongState](Core-SongState.md) | `Backroom/Core/SongState` | 1 | 7 | 27 | SongShown |
@@ -94,7 +94,7 @@ Every type and every non-private function and property in `Backroom/`, by folder
 | [Views-Trackers](Views-Trackers.md) | `Backroom/Views/Trackers` | 5 | 14 | 50 | ArtistCatalogView, CatalogRegroup, TrackerSongs, CatalogRegroupModel, HomeExploreView, TrackerArtistPhotos |
 | [Vitrine](Vitrine.md) | `Backroom/Vitrine` | 3 | 6 | 47 | VitrineFullscreenPlayer, VitrineLyricLine, VitrineMotionLoader, VitrineNowPlayingHost, VitrineWordTiming, VitrineNowPlayingAdapter |
 
-625 files, 1612 types, 9048 members, 929 names declared in several places.
+625 files, 1612 types, 9046 members, 930 names declared in several places.
 
 ## Same name in several places, most first
 
@@ -215,7 +215,7 @@ The number is how many types declare the name. Each folder's page lists every pl
 - `moved` (3): ClipHold (`Core/Shared/ClipHold.swift:30`), ScreenLaunch (`Debug/ScreenLaunch.swift:71`), SearchTapGuard (`Core/Search/SearchSwipeModel.swift:65`)
 - `page` (3): AlbumLookup (`Core/Library/AlbumLookup.swift:25`), CommentsService (`Backend/Comments/CommentsService.swift:71`), MeaningPages (`Views/Shared/PageSwipeLanding.swift:190`)
 - `pastedCover` (3): AlbumEdits (`Views/Album/AlbumEditPanel.swift:14`), Covers (`Backend/Artwork/Covers.swift:241`), ImageStore (`Backend/Artwork/ImageStore.swift:350`)
-- `pause` (3): AlbumPageActivity (`Views/Album/AlbumPageHost.swift:9`), PlaybackCoordinator (`Backend/Playback/PlaybackCoordinator+Transport.swift:41`), Work (`Backend/Work/Work.swift:162`)
+- `pause` (3): AlbumPageActivity (`Views/Album/AlbumPageHost.swift:9`), PlaybackCoordinator (`Backend/Playback/PlaybackCoordinator+Transport.swift:42`), Work (`Backend/Work/Work.swift:162`)
 - `people` (3): ChatThreads (`Core/Models/ChatThreads.swift:102`), CreateService (`Backend/Create/CreateService.swift:708`), InboxNotices (`Core/Models/InboxNotices.swift:79`)
 - `phase` (3): AlbumDownloadSummary (`Core/Downloads/AlbumDownloadSummary.swift:60`), AlbumDownloads (`Backend/Downloads/Downloads.swift:37`), SearchGlassModel (`Views/Search/SearchGlassModel.swift:36`)
 - `photo` (3): ArtistPhotoRules (`Core/Search/ArtistPhotoRules.swift:138` +2), ArtistPhotos (`Backend/Search/ArtistPhotos.swift:30`), TrackerArtistPhotos (`Views/Trackers/TrackerArtistPhotos.swift:6`)
@@ -378,6 +378,7 @@ The number is how many types declare the name. Each folder's page lists every pl
 - `reload` (2): FileDefaults (`Backend/Settings/FileDefaults.swift:57`), SavedFile (`Backend/SavedData/SavedFile.swift:114`)
 - `reloadFromDisk` (2): AppDataFile (`Backend/SavedData/AppDataRegistry.swift:4`), SavedFile (`Backend/SavedData/SavedFile.swift:255`)
 - `remembering` (2): LibraryPinList (`Core/Library/LibraryPinList.swift:87`), RecentSearches (`Backend/Search/RecentSearches.swift:13`)
+- `remote` (2): PlaybackCoordinator (`Backend/Playback/PlaybackCoordinator+NowPlayingInfo.swift:58`), SongCover.Shown (`Core/Artwork/SongCover.swift:16`)
 - `removeEmptiedFolder` (2): LibraryScanner (`Backend/Library/LibraryScanner.swift:55`), LibraryState (`Backend/State/LibraryState.swift:845`)
 - `removeSnapshot` (2): HistoryStore (`Backend/History/HistoryStore.swift:470`), LibraryLedger (`Backend/History/LibraryLedger.swift:338`)
 - `rename` (2): PlaylistBook (`Core/Library/PlaylistBook.swift:28`), PlaylistStore (`Backend/Library/PlaylistStore.swift:52`)

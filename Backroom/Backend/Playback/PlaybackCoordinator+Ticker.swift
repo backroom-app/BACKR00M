@@ -31,7 +31,10 @@ extension PlaybackCoordinator {
         let playing = PlaybackRules.showsPlaying(engine: engine,
                                                  starting: resolvingPlay != nil || loadingTrackID != nil || stall.isStalled,
                                                  pausedByUser: pausedByUser)
-        if playing != isPlaying { isPlaying = playing }
+        if playing != isPlaying {
+            isPlaying = playing
+            updateNowPlayingInfo(advancing: engine == .playing)
+        }
         if let tapAt = timingTapAt, player.timeControlStatus != .playing {
             amrTimingLog("tick \(Int((CFAbsoluteTimeGetCurrent() - tapAt) * 1000))ms waiting: \(player.reasonForWaitingToPlay?.rawValue ?? "paused")")
         }
@@ -70,9 +73,7 @@ extension PlaybackCoordinator {
         guard player.currentItem?.status != .failed else { return }
         let playhead = player.currentTime().seconds
         if isPlaying || playhead != clock.time { clock.time = playhead }
-        if isPlaying {
-            updateNowPlayingInfo(rate: shownRate)
-        }
+        updateNowPlayingInfo(advancing: engine == .playing)
 
         if isPlaying {
             let before = listen.heard

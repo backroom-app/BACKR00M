@@ -4,7 +4,7 @@ Folder `Backroom/Core/Playback`: 6 files, 18 types, 52 members (not private). Wr
 
 Uses types from: Core-Models (1), Core-Shared (1).
 
-Its types are used from: Backend-Playback (30), Views-NowPlaying (2), Backend-LastFM (1), Backend-Modules (1).
+Its types are used from: Backend-Playback (33), Views-NowPlaying (2), Backend-LastFM (1), Backend-Modules (1).
 
 ## Files
 
@@ -53,17 +53,17 @@ Uses: MediaItem, PlaybackRules, PlaybackRules.Engine, PlaybackRules.SleepEnding
 
 Declared: `Core/Playback/LockScreenSync.swift:3`
 
-Used by: no other file.
+Used by 2 files: `Backend/Playback/PlaybackCoordinator+NowPlayingInfo.swift` 4, `Backend/Playback/PlaybackCoordinator.swift` 1
 
 - `static func state(trackID: String, showsPlaying: Bool, playbackRate: Float, elapsed: TimeInterval) -> State` (Core/Playback/LockScreenSync.swift:16)
 - `static func pushesOnTick(_ new: State, over last: State?, showsPlaying: Bool, advancing: Bool) -> Bool` (Core/Playback/LockScreenSync.swift:20)
-- `static func wantsPlaying(after command: Command, showsPlaying: Bool) -> Bool` (Core/Playback/LockScreenSync.swift:25)
+- `static func wantsPlaying(after command: Command, showsPlaying: Bool) -> Bool` (Core/Playback/LockScreenSync.swift:24)
 
 ### LockScreenSync.Command (enum)
 
 Declared: `Core/Playback/LockScreenSync.swift:10`
 
-Used by: no other file.
+Used by 1 files: `Backend/Playback/PlaybackCoordinator+NowPlayingInfo.swift` 1
 
 Cases: play, pause, toggle
 

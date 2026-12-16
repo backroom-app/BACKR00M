@@ -11,19 +11,16 @@ import UIKit
 extension PlaybackCoordinator {
     func republishNowPlaying() {
         guard currentTrack != nil else { return }
-        updateNowPlayingInfo(rate: shownRate, force: true)
+        updateNowPlayingInfo(force: true)
     }
 
-    var shownRate: Float { isPlaying ? playbackRate : 0 }
-
-    func updateNowPlayingInfo(rate: Float, force: Bool = false) {
+    func updateNowPlayingInfo(force: Bool = false, advancing: Bool = true) {
         guard let track = currentTrack else { return }
         syncFavoriteCommand()
-        let second = Int(currentTime)
-        if !force, track.id == lastNPushTrackID, second == lastNPushSecond, rate == lastNPushRate { return }
-        lastNPushSecond = second
-        lastNPushTrackID = track.id
-        lastNPushRate = rate
+        let state = LockScreenSync.state(trackID: track.id, showsPlaying: isPlaying, playbackRate: playbackRate, elapsed: currentTime)
+        guard force || LockScreenSync.pushesOnTick(state, over: lastLockScreen, showsPlaying: isPlaying, advancing: advancing) else { return }
+        lastLockScreen = state
+        let rate = state.rate
         var info: [String: Any] = [
             MPMediaItemPropertyTitle: track.title,
             MPMediaItemPropertyArtist: track.artistName,
@@ -58,6 +55,11 @@ extension PlaybackCoordinator {
         return keys.first
     }
 
+    func remote(_ command: LockScreenSync.Command) {
+        setPlaying(LockScreenSync.wantsPlaying(after: command, showsPlaying: isPlaying))
+        updateNowPlayingInfo(force: true)
+    }
+
     func wireRemoteCommandsIfNeeded() {
         guard !remoteCommandsWired else { return }
         remoteCommandsWired = true
@@ -67,17 +69,17 @@ extension PlaybackCoordinator {
         // assumeIsolated is safe here.
         center.playCommand.addTarget { [weak self] _ in
             guard let self else { return .commandFailed }
-            MainActor.assumeIsolated { self.setPlaying(true) }
+            MainActor.assumeIsolated { self.remote(.play) }
             return .success
         }
         center.pauseCommand.addTarget { [weak self] _ in
             guard let self else { return .commandFailed }
-            MainActor.assumeIsolated { self.pause() }
+            MainActor.assumeIsolated { self.remote(.pause) }
             return .success
         }
         center.togglePlayPauseCommand.addTarget { [weak self] _ in
             guard let self else { return .commandFailed }
-            MainActor.assumeIsolated { self.togglePlayPause() }
+            MainActor.assumeIsolated { self.remote(.toggle) }
             return .success
         }
         center.nextTrackCommand.addTarget { [weak self] _ in

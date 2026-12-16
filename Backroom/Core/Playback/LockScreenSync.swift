@@ -18,8 +18,7 @@ enum LockScreenSync {
     }
 
     static func pushesOnTick(_ new: State, over last: State?, showsPlaying: Bool, advancing: Bool) -> Bool {
-        guard showsPlaying else { return false }
-        return new != last
+        new != last || (showsPlaying && !advancing)
     }
 
     static func wantsPlaying(after command: Command, showsPlaying: Bool) -> Bool {

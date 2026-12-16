@@ -132,7 +132,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### pause (3 types)
 
 - AlbumPageActivity: `Views/Album/AlbumPageHost.swift:9`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator+Transport.swift:41`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator+Transport.swift:42`
 - Work: `Backend/Work/Work.swift:162`
 
 ### queue (12 types)

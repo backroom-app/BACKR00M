@@ -743,3 +743,7 @@ Backroom/Core/Modules/ModuleHosts.swift	return list.map { scrubbed($0, hosts: ho
 Backroom/Core/Modules/ModuleHosts.swift	return fields.mapValues { scrubbed($0, hosts: hosts) ?? NSNull() }	return fields	ModuleHostsTests	module servers: addresses inside replies not checked
 Backroom/Core/Modules/ModuleHosts.swift	allows(address, hosts: hosts) ? address : nil	address	ModuleHostsTests	module servers: a handed-back stream on another server played
 Backroom/Core/Modules/ModuleHosts.swift	address.hasPrefix(ourAddress)	address.contains("backroom-app")	ModuleReviewTests	module review: a look-alike address counts as made by Backroom
+Backroom/Core/Playback/LockScreenSync.swift	new != last || (showsPlaying && !advancing)	showsPlaying && new != last	LockScreenSyncTests	a pause the player made by itself reaches the lock screen (owner, Dec 16)
+Backroom/Core/Playback/LockScreenSync.swift	new != last || (showsPlaying && !advancing)	new != last	LockScreenSyncTests	a loading song keeps the lock screen clock still
+Backroom/Core/Playback/LockScreenSync.swift	rate: showsPlaying ? playbackRate : 0	rate: showsPlaying ? 1 : 0	LockScreenSyncTests	the lock screen shows the chosen speed, never a fixed 1
+Backroom/Core/Playback/LockScreenSync.swift	case .toggle: !showsPlaying	case .toggle: showsPlaying	LockScreenSyncTests	the headphone toggle does the opposite of what the app shows
