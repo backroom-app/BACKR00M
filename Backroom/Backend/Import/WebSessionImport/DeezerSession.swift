@@ -21,7 +21,7 @@ enum DeezerSession {
     }
 
     private static func account(_ view: WKWebView) async -> (id: String, token: String)? {
-        guard view.url?.host?.hasSuffix("deezer.com") == true,
+        guard WebSignIn.trusts(site: .deezer, origin: view.url, mainFrame: true),
               let data = await call(DeezerGateway.userMethod, "{}", token: nil, view) else { return nil }
         return DeezerGateway.user(data)
     }
