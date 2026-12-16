@@ -305,5 +305,21 @@ Naming: `unaff_x20` is treated as Swift self. Field names below are the Apple of
 - Does: Logs "Resign active container=%{public}s" (default log level) and removes the matching container from an array held by param_2 (`+0x20`), then releases it. It is a lifecycle helper with no layout values.
 - Calls out: os_log, `describing:` (String), FUN_100855040, FUN_10007dc7c, FUN_100008748.
 
+## 0x10041f850 (FUN_10041f850)
+- Does: Thin wrapper that calls FUN_1004204f0 with the UIView class metadata (`UIView`). Generic helper.
+
+## 0x1001a27a8 MusicNowPlayingControlsViewController layoutControls (FUN_1001a27a8) (partial notes; continued in the next block)
+- Does: The main layout pass for the Now Playing controls. It reads the layout type (`currentLayoutType`, byte; values 0, 1, 2 and 3+ are separate branches), the `mode` byte, the effective layout direction, the display scale and the view's bounds. It positions the time control, the volume slider, the shuffle/repeat/reaction buttons, the title stack and the transport row, using the `specs` struct (offsets read as `param_6[n]`, e.g. [0x1c], [0x2f], [0x12], [0x13], [0x28], [0x29], [0x20], [0xd], [0x1d], [0x10], [0x2b], [0x30], [0x21], [0x14], [0x2c], [0x2e], [0x11], [0x5]).
+- Fields: r `MusicNowPlayingControlsViewController::currentLayoutType`, `::mode`, `::timeControl`, `::volumeSlider`, `::reactionButton`, `::___lazy_storage___titlesStackView`, `::___lazy_storage___favoriteSystemButton`, `::___lazy_storage___contextSystemButton`.
+- Calls out: `effectiveUserInterfaceLayoutDirection`, `traitCollection`, `displayScale`, `bounds`, `frame`, `sizeThatFits:`, `setFrame:`, `convertRect:toCoordinateSpace:`, `isHidden`, `ascender`, `CGRect.MediaCoreUI` helpers (`centering(alongAxes:in:)`, `centering(alongAxes:bounds:scale:)`, `applyingLayoutDirection(in:bounds:)`), `UIEdgeInsets.MediaCoreUI.edges(_:inset:)`, `CGSize.MusicUtilities.uniform(_:)`, `UIView.MusicUtilities.untransformedFrame`, `SliderView.Specs.barHeight`, `FeatureFlags.isEnabled`, `UIFont` weights Semibold and Regular (`UIFontWeightSemibold`, `UIFontWeightRegular`) via FUN_10102e6a0 for the title stack's attributes, FUN_1001af068 / FUN_1001af864 (transport views), FUN_10102e7a0 (time/volume control sizing), FUN_1009a25ec (array element access), FUN_10030514c, FUN_10003eb48, FUN_101014f40.
+- Values seen so far:
+  - Constant 600.0 is a height threshold (`600 < height`). Constant 2.0 is a width/height ratio threshold (`width / height < 2.0`). Constant 800.0 appears in a later check.
+  - Fallback width/inset 34.0 (0x4041000000000000) when `local_328*3 + 2*x` exceeds a bound.
+  - Divisor 4.75 in the layout-type-1 vertical position: `(space - (...)) / 4.75`.
+  - Multipliers 0.5 (centering) and literals 30.0 and 40.0 in the vertical sum.
+  - `uniform(...)` sizes come from `specs` [0x1d] doubled and added to a width.
+  - `SliderView.Specs.barHeight` is read as a static value (not expanded here).
+- Unsure: which offsets map to which controls (no names in specs). The decompile is long; the full branch analysis continues in the next block.
+
 ## Summary
 (To be completed after reading the remaining chunks.)

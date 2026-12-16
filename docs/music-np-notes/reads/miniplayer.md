@@ -353,4 +353,92 @@ Source: /home/user/ghidra-out/batches/miniplayer.c (8138 lines, 122 functions). 
 - Fields: r contentMode, shuffleButton, repeatButton, nowPlaying, view, routeButton.
 - Calls out: objc_stub::setAlpha:, shuffleType, repeatType, shuffleCommand, repeatCommand, setEnabled:, tracklist, bounds, CGRectGetWidth, FUN_1000394d8, FUN_10003a02c, FUN_10003a3b8, FeatureFlags MediaRemoteON.
 - Values: width threshold 594.0 (alpha 1.0 above it, 0.0 at or below); alpha 1.0 (0x3ff0000000000000).
-- Unsure: the rest of this function (route button handling after the MediaRemoteON check) is in the next chunk.
+- Remainder: if the MediaRemoteON flag is on and routeButton has no superview, adds routeButton to `view`. Returns 0.
+
+## 0x100072284 FUN_100072284 (trailing control buttons: queue, lyrics, context menu)
+- Does: updates alpha of the three trailing controls and creates them lazily when needed.
+  - queueButton alpha = 1.0 if `view.bounds.width >= 640.0`, else 0.0.
+  - lyricsButton alpha = 1.0 if `view.bounds.width >= 640.0`, else 0.0.
+  - contextMenuButton alpha = 1.0 if contentMode >= 2, else 0.0 (only if the button exists).
+  - If contentMode > 1 and contextMenuButton is nil: creates a `UIButton` with `Configuration.plain()`, baseForegroundColor = labelColor, image SF Symbol "ellipsis", preferredSymbolConfigurationForImage = `UIImage.SymbolConfiguration(font: preferredFont(forTextStyle: .body, weight: .semibold), scale: 3)`, `contextMenuInteractionEnabled = true`, `showsMenuAsPrimaryAction = true`, pointer style capsule, `allowsGroupBlending = false`, a lazy `UIMenu` (childrenProvider FUN_1002a7c98, `setShowsMenuFromSource(false)`), added to `view`.
+  - If lyricsButton is nil: creates a `HitMyRectButton` with config plain, labelColor, image "quote.bubble", touchUpInside handler FUN_1002a7ca0, pointer capsule, allowsGroupBlending false, added to `view`.
+  - If queueButton is nil: same with image "list.bullet", touchUpInside handler FUN_1002a7cc8, added to `view`.
+- Fields: r view, contentMode, queueButton, lyricsButton, contextMenuButton; w queueButton, lyricsButton, contextMenuButton (on creation).
+- Calls out: UIButton.Configuration (plain, baseForegroundColor, image, preferredSymbolConfigurationForImage, configuration setter), UIImageSymbolConfiguration configurationWithFont:scale:, UIFont preferredFont(forTextStyle:weight:) (MediaCoreUI), UIImage systemImageNamed:, UIMenu lazy(title:image:options:cached:childrenProvider:) (MusicCoreUI), UIPointerStyle capsule (MusicCoreUI), ControlEventHandling `on:handler:`, setContextMenuInteractionEnabled:, setShowsMenuAsPrimaryAction:, setMenu:, setShowsMenuFromSource:, setAllowsGroupBlending:, addSubview:, HitMyRectButton metadata.
+- Values: width threshold 640.0 (alpha 1 at or above, 0 below); scale 3 for the symbol config; font weight semibold, text style body; controls use touchUpInside (event mask 0x40).
+- Unsure: which handlers FUN_1002a7c98 / FUN_1002a7ca0 / FUN_1002a7cc8 do (not decoded here; likely the context-menu children, and the lyrics and queue actions). The three symbol names are read from the string literals (quote.bubble, list.bullet, ellipsis).
+
+## 0x10005e764 FUN_10005e764 (recompute contentMode tier, called by FUN_1002a39e0)
+- Does: sets `contentMode` (byte) from the view's trait collection and bounds, then if it changed calls FUN_1002a324c (re-layout and margins).
+  - Tier 1 by default (compact).
+  - When FUN_10005ea00 (content-size tier enum) == 3: contentMode = 1 if horizontalSizeClass > 1, else 0 (the only place 0 is written).
+  - When the tier is 2, horizontalSizeClass == 2 (and not 0 or 1): contentMode = 3 if the scaled body value and the bounds value straddle the 64.0 threshold as the code shows (see below), else 2.
+  - The scaled value is `UIFontMetrics(forTextStyle: .body).scaledValue(for: 64.0)` (0x4050000000000000 = 64.0) compared with an in-register bounds value.
+- Fields: r view, traitCollection; w contentMode.
+- Calls out: objc_stub::bounds, traitCollection, preferredContentSizeCategory, horizontalSizeClass, UIFontMetrics initForTextStyle:, scaledValueForValue:, FUN_10005ea00, FUN_1002a324c.
+- Values: 64.0 threshold; tiers 1, 2, 3 (inferred: 1 compact, 2 large, 3 accessibility or wide).
+- Unsure: the second comparison's bounds source (in_d3) is not labeled in this file.
+
+## 0x10007c4cc FUN_10007c4cc (array element getter, UIView)
+- Does: thin wrapper that calls FUN_100030f60 with the UIView class. Trivial.
+
+## 0x1000394d8 FUN_1000394d8 (FeatureFlags witness-table cache)
+- Does: caches the witness table for `Feature.MediaRemoteON`. Trivial.
+
+## 0x100d9c90c _$s11MusicCoreUI15HitMyRectButtonCMa (metadata accessor)
+- Does: returns class metadata for MusicCoreUI.HitMyRectButton. Trivial.
+
+## 0x1009a2a90 FUN_1009a2a90 (array element accessor, HitMyRectButton)
+- Does: thin wrapper around FUN_1009a2d70 with HitMyRectButton metadata. Trivial.
+
+## 0x100039864 _$sSi14MusicUtilitiesE7secondsSdvg (Int.seconds getter)
+- Does: returns the integer argument as a Double. Used for the 10-second value in the layout pass. Trivial.
+
+## 0x1002a3a64 FUN_1002a3a64 (in-place array reverse)
+- Does: reverses the Swift array pointed to by the argument in place (swaps elements from both ends, copy-on-write via `isUniquelyReferenced`). Used on the trailing button array before its layout in FUN_10003a98c (inferred: so the trailing buttons are placed in the opposite order).
+- Calls out: FUN_10007c4cc, `_swift_isUniquelyReferenced_nonNull_bridgeObject`, thunk_FUN_10085ba78 (copy).
+- Unsure: the caller's array contents (inferred).
+
+## 0x10002d2cc _$s12FeatureFlags...isEnabledSbvg (FeatureFlags.isEnabled getter)
+- Does: looks up a feature flag (`FeatureFlags` key `MusicUtilities.Feature.MediaRemoteON` passed in as `param_1`) and returns its Bool. Trivial.
+
+## 0x100027454 FUN_100027454 (lazy witness table cache for Combine publishers)
+- Does: caches a witness table for a Combine Publisher type. Trivial.
+
+## 0x100c8f444 _$s9MusicCore22GroupActivitiesManagerC10$isLoading... (getter)
+- Does: returns the `$isLoading` Published publisher for GroupActivitiesManager (FUN_10002cbd0). Trivial.
+
+## 0x100c8e594 _$s9MusicCore22GroupActivitiesManagerC18$participantsCount... (getter)
+- Does: returns the `$participantsCount` Published publisher for GroupActivitiesManager (FUN_10002cbd0). Trivial.
+
+## 0x1002a324c FUN_1002a324c (apply tier-dependent layout settings)
+- Does: calls FUN_10003c808 and FUN_10005866c (not expanded), then FUN_100072284 (trailing controls), FUN_100033484 (shuffle/repeat/route alpha and enablement), then:
+  - `view.maximumContentSizeCategory` = `UIContentSizeCategory.extraExtraExtraLarge` when contentMode <= 2, otherwise `UIContentSizeCategory.accessibilityMedium`.
+  - `view.directionalLayoutMargins`: top and bottom = 3.0 when contentMode <= 2 or 8.0 when contentMode >= 3; leading and trailing = 14.0 when contentMode <= 2 or 16.0 when contentMode >= 3.
+  - `view.setNeedsLayout()`.
+- Fields: r contentMode, view; (writes the view's layout properties).
+- Values: margins 3.0 / 8.0 (vertical) and 14.0 / 16.0 (horizontal); max content size category tiers as above.
+
+## 0x100cbc088 _$s9MusicCore23AccessibilityIdentifierV16bottomPlayerView (static getter)
+- Does: lazily returns the `MusicCore.AccessibilityIdentifier.bottomPlayerView` string set (accessibility identifier used in viewDidLoad).
+
+## 0x1002a5c04 FUN_1002a5c04 (class metatype getter)
+- Does: returns the class reference used for the route-button subclass (RouteButtonWorkaround). Trivial.
+
+## 0x10005f36c FUN_10005f36c (drag and drop interaction setup)
+- Does: creates the drag interaction. If the drag controller at +0x88 is nil, it creates one (FUN_10005f5c0, then `init`), else reuses it. Sets three closures on its drag delegate: dragItemsProvider (FUN_100321f0c, capturing the item source FUN_100033874 inputs), onDragSessionWillBegin (FUN_100321f14, weak self), onDragSessionDidEnd (FUN_100321f44, weak self). Then creates a `UIDragInteraction(delegate:)` and attaches it via FUN_10005f894. The drag source is the mini player's now-playing item (inferred from the dragItemsProvider closure).
+- Calls out: UIDragInteraction initWithDelegate:, FUN_10005f5c0, FUN_100033874, FUN_10005f894, FUN_100321f0c, FUN_100321f14, FUN_100321f44, FUN_10002d600.
+- Values: none.
+- Unsure: what the dragged payload is (inferred: current track).
+
+## 0x10005ed24 FUN_10005ed24 (class getter)
+- Does: returns a class reference (trivial).
+
+## 0x100036860 FUN_100036860 (compositing filter on button images)
+- Does: sets `layer.compositingFilter` on the image views of shuffleButton, repeatButton, queueButton, lyricsButton and contextMenuButton. Filter is `kCAFilterPlusL` (plusLighter) when `traitCollection.userInterfaceStyle == 2` (dark, inferred), otherwise `kCAFilterPlusD` (plusDarker).
+- Fields: r shuffleButton, repeatButton, queueButton, lyricsButton, contextMenuButton, traitCollection.
+- Calls out: objc_stub::imageView, layer, setCompositingFilter:, traitCollection, userInterfaceStyle, CoreAnimation filter name strings.
+- Values: compositing filter names kCAFilterPlusL / kCAFilterPlusD; userInterfaceStyle 2 selects PlusL (inferred dark mode).
+
+## 0x100e3e4a8 ControlEventHandling `on:handler:` (MusicUtilities helper)
+- Does: wraps a Swift closure as a UIAction and adds it with `addAction:forControlEvents:` on the control. Used throughout viewDidLoad and FUN_100072284 for the touch handlers. Trivial helper; the event mask is passed by the caller.
