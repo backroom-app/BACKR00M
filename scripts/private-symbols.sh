@@ -5,6 +5,16 @@ raw=$(grep -rn 'dlsym(' Backroom --include='*.swift' | grep -v '^Backroom/Backen
 if [[ -n "$raw" ]]; then
   print -r -- "Look up Apple's hidden symbols only through PrivateSymbol (Backend/Support/PrivateSymbol.swift), never dlsym:"; print -r -- "$raw"; fail=1
 fi
+raw=$(grep -rn '__swift5_types' Backroom --include='*.swift' | grep -v '^Backroom/Backend/Support/PrivateType.swift:')
+if [[ -n "$raw" ]]; then
+  print -r -- "Find Apple's hidden Swift types only through PrivateType (Backend/Support/PrivateType.swift), never by reading __swift5_types:"; print -r -- "$raw"; fail=1
+fi
+typelist=Backroom/Backend/Support/PrivateType.swift
+types=(${(f)"$(sed -nE 's/^ *case ([A-Za-z0-9_]+) = "([^".]+\.[^"]+)"$/\2/p' $typelist 2>/dev/null)"})
+typecases=$(grep -cE '^ *case ' $typelist 2>/dev/null)
+if (( ${#types} == 0 || typecases != ${#types} )); then
+  print -r -- "private-symbols: $typelist declares ${typecases:-0} cases but ${#types} read as 'case name = \"Image.Type\"' (one per line); write every case that way so each type is checked"; exit 1
+fi
 list=Backroom/Backend/Support/PrivateSymbol.swift
 cases=(${(f)"$(sed -nE 's/^ *case ([A-Za-z0-9_]+) = "([^"]+)"$/\1\t\2/p' $list)"})
 if (( ${#cases} == 0 )); then
@@ -168,13 +178,22 @@ print -r -- "private-symbols: names checked against $source"
 [[ -n $PRIVATE_SYMBOL_TABLE_COPY ]] && cp $table $PRIVATE_SYMBOL_TABLE_COPY
 print -rl -- $names > $work/names
 print -rl -- $deviceNames > $work/device
-python3 -I - $table $work/names "$source" $work/device <<'PY' || fail=1
+print -rl -- $types > $work/types
+print -r -- "private-symbols: Swift types (PrivateType) checked against $source"
+python3 -I - $table $work/names "$source" $work/device $work/types <<'PY' || fail=1
 import re, sys
-table, names_file, source, device_file = sys.argv[1:5]
+table, names_file, source, device_file, types_file = sys.argv[1:6]
 device = {n for n in open(device_file).read().split("\n") if n}
 rows = [line.rstrip("\n").split("\t") for line in open(table) if line.count("\t") >= 3]
 exported = {r[2] for r in rows if r[1] == "exported"}
 bad = 0
+for wanted in [t for t in open(types_file).read().split("\n") if t]:
+    image, name = wanted.split(".", 1)
+    struct = re.compile(r"(^|[^0-9])" + str(len(name)) + re.escape(name) + r"(33_[0-9A-F]{32}LL)?V$")
+    if any(r[0] in (image, "fixture") and struct.search(r[2]) for r in rows):
+        continue
+    bad = 1
+    print(f'No Swift struct "{wanted}" in {source} (no symbol names it as a struct of {image}): fix PrivateType.')
 for name in [n for n in open(names_file).read().split("\n") if n]:
     want = "_" + name
     if want in exported:
