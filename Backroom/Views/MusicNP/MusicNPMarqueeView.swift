@@ -96,15 +96,16 @@ final class MusicNPMarqueeView: UIView, @MainActor CAAnimationDelegate, MusicNPT
         super.layoutSubviews()
         contentView.semanticContentAttribute = animationDirection == 0 ? .forceLeftToRight : .forceRightToLeft
         let bounds = self.bounds
+        let layoutIsRightToLeft = effectiveUserInterfaceLayoutDirection == .rightToLeft
         let distance = max(contentSize.width + contentGap, bounds.width)
         replicatorLayer.instanceTransform = CATransform3DMakeTranslation((isRightToLeft ? -1 : 1) * distance, 0, 0)
         replicatorLayer.instanceCount = 2
-        let leading = isRightToLeft ? fadeEdgeInsets.right : fadeEdgeInsets.left
-        var frame = MusicNPPrivateUIKit.rectCenteredYInRectScale(CGRect(x: leading, y: 0, width: contentSize.width, height: contentSize.height), bounds, traitCollection.displayScale) // guess
+        let leading = layoutIsRightToLeft ? fadeEdgeInsets.right : fadeEdgeInsets.left
+        var frame = MusicNPPrivateUIKit.rectCenteredYInRectScale(CGRect(x: leading, y: 0, width: contentSize.width, height: contentSize.height), bounds, 0.0)
         if frame.width < bounds.width - fadeEdgeInsets.left {
             frame.size.width += bounds.width - (contentSize.width + fadeEdgeInsets.left)
         }
-        if isRightToLeft {
+        if layoutIsRightToLeft {
             frame.origin.x = bounds.maxX - frame.minX - frame.width
         }
         contentView.frame = frame
