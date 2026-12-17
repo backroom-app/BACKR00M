@@ -333,6 +333,7 @@ extension MusicNPSyncedLyricsLineLayer {
         // 0x100e6b260
         @discardableResult
         func makeLayer(color: CGColor, kind: UInt8, specs: MusicNPLyricsSpecs, animator: MusicNPLayerPropertyAnimator? = nil) -> LineLayer {
+            let previousMaxSublayerHeight = maxSublayerHeight
             maxSublayerHeight = frame.height
             let lineLayer: LineLayer
             let container: CALayer
@@ -390,6 +391,14 @@ extension MusicNPSyncedLyricsLineLayer {
                 lineLayer.addSublayer(container)
             } else {
                 lineLayer.mask = container
+            }
+            if maxSublayerHeight != previousMaxSublayerHeight, let gradient = lineLayer.gradientLayer {
+                let font = specs.titleFont as CTFont
+                let lineHeight = (CTFontGetAscent(font) + CTFontGetDescent(font)) * specs.metric108 + specs.metric238 * 2 // 0x100e06b70
+                let pad = abs(lineHeight - frame.height) * 0.5
+                var rect = gradient.frame
+                rect.size.height = pad * 2 + maxSublayerHeight // 0x100e6ba2c
+                gradient.frame = rect
             }
             return lineLayer
         }
