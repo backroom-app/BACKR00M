@@ -13,8 +13,10 @@ has $pane '.anchoredTip(LyricMeaningTip()).allowsHitTesting(false)' "the meaning
 
 has $look 'static func jumped(from old: TimeInterval, to new: TimeInterval, after elapsed: TimeInterval, playing: Bool) -> Bool' "Core tells a jump of the clock (scrub, seek) from playback running on"
 has $pane 'let jump = LyricLook.jumped(from: lyricNow, to: now, after: clock.stampedAt.timeIntervalSince(lyricStamp), playing: playing)' "the lyrics follow the clock knowing when it jumped"
-has $pane 'still.disablesAnimations = true' "after a jump the lines take their new look at once, with no spring or cascade"
-has $pane 'guard !jumped else { proxy.scrollTo(index, anchor: .center); return }' "after a jump the lyrics move to the new line at once, no scroll animation"
+has $pane 'scrub.disablesAnimations = true' "after a jump the lines drop their spring and cascade, so they never move out of step"
+has $pane 'var scrub = Transaction(animation: reduceMotion ? nil : .easeOut(duration: LyricLook.scrubGlide))' "while scrubbing the lines glide to their new look together, quick enough to keep up (owner: snapping on every scrub step isn't smooth)"
+has $pane 'withAnimation(reduceMotion ? nil : .easeOut(duration: LyricLook.scrubGlide)) { proxy.scrollTo(index, anchor: .center) }' "while scrubbing the lyrics glide to the new line with the same quick ease"
+lacks $pane 'guard !jumped else { proxy.scrollTo(index, anchor: .center); return }' "while scrubbing the lyrics snap to each new line"
 has $pane 'private func breakDots(_ progress: Double?) -> some View' "the break dots keep their place while not shown, so the lines never move when the time crosses a break"
 lacks $pane 'if let gap = breaks.first(where: { $0.before == index }),' "the break dots row is put in and taken out as the time moves, shifting every line"
 

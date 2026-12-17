@@ -148,9 +148,9 @@ struct LyricsPane: View {
         glide = false
         guard lyricNow != now else { return }
         guard jumped else { lyricNow = now; return }
-        var still = Transaction()
-        still.disablesAnimations = true
-        withTransaction(still) { lyricNow = now }
+        var scrub = Transaction(animation: reduceMotion ? nil : .easeOut(duration: LyricLook.scrubGlide))
+        scrub.disablesAnimations = true
+        withTransaction(scrub) { lyricNow = now }
     }
 
     /// Refresh: re-resolve every provider and show the next genuinely
@@ -385,7 +385,10 @@ struct LyricsPane: View {
                 .onChange(of: active, initial: true) { _, index in
                     TouchLog.log("lyrics active line=\(index ?? -1) userScrolling=\(userScrolling)")
                     guard let index, !userScrolling else { return }
-                    guard !jumped else { proxy.scrollTo(index, anchor: .center); return }
+                    guard !jumped else {
+                        withAnimation(reduceMotion ? nil : .easeOut(duration: LyricLook.scrubGlide)) { proxy.scrollTo(index, anchor: .center) }
+                        return
+                    }
                     withAnimation(.easeInOut(duration: 0.35)) {
                         proxy.scrollTo(index, anchor: .center)
                     }

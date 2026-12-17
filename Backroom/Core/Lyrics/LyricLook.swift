@@ -34,6 +34,7 @@ enum LyricLook {
     static let breakDots = 3
     static let tickReach: TimeInterval = 0.2
     static let jumpLeast: TimeInterval = 0.75
+    static let scrubGlide: TimeInterval = 0.2
 
     static func line(at index: Int, active: Int?, synced: Bool, scrolling: Bool, reduceMotion: Bool) -> Line {
         guard synced else {

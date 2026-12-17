@@ -1,0 +1,9 @@
+test: scripts/tests/lyrics-tap-scrub-fill.test.sh
+time: 2026-12-17T02:34:56Z
+tree: ab253d9216c894ae8084a7fe0014b2847e2741a9
+exit: 1
+failure:
+FAIL after a jump the lines drop their spring and cascade, so they never move out of step
+FAIL while scrubbing the lines glide to their new look together, quick enough to keep up (owner: snapping on every scrub step isn't smooth)
+FAIL while scrubbing the lyrics glide to the new line with the same quick ease
+FAIL while scrubbing the lyrics snap to each new line

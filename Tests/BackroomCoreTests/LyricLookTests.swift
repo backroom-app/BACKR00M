@@ -119,6 +119,12 @@ struct LyricLookTests {
         #expect(!LyricLook.jumped(from: 10, to: 10.5, after: 3, playing: false), "half a second is close enough to follow smoothly")
     }
 
+    @Test func aScrubGlideEndsBeforeTheNextClockTick() {
+        #expect(LyricLook.scrubGlide > 0, "a scrub moves the lines, it does not snap them")
+        #expect(LyricLook.scrubGlide <= LyricLook.tickReach, "each glide ends before the scrub's next step, so the lines keep up")
+        #expect(LyricLook.scrubGlide < LyricLook.lineChange)
+    }
+
     @Test func aPausedFillRestsAtTheNearestGapBetweenLetters() {
         let edges = [0.2, 0.45, 0.7, 1.0]
         #expect(LyricLook.restingFill(0.5, edges: edges) == 0.45)
