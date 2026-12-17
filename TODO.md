@@ -35,6 +35,8 @@ Next ID: T23
 ## Agent
 
 - [ ] T4 Queue screen guesses
+  note: round 1 b49739525 waits to merge after the menu build (history clear 0x1002ec82c/0x1002ed238 with Apple's alert, playlistEntry id carries MediaItem.id, repeat 0x1002dfa30); left: move target 0x1002ef80c / 0x10007a9f4 (limitedDisplayIndexPath) kept as glue
+  tried: check that clearHistory's setQueue(dropFirst(position), position: 0) does not restart the playing song before pushing
   files: MusicNPNowPlayingQueueViewController.swift, MusicNPNowPlayingQueueCompositionalLayout.swift, MusicNPNowPlayingQueueEmptyState.swift, QueueCell.swift, QueueHeaders.swift, QueueFooter.swift, MusicNPQueueCellBackroom.swift, MusicNPSourcesQueue.swift
   note: Sonnet helper running
 - [ ] T5 Motion artwork with real data
