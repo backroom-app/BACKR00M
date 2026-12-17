@@ -99,6 +99,5 @@ extension MusicNPMusicNowPlayingControlsViewController {
             Haptics.success()
         }
         favoritingUpdate = nil
-        (favoriteSystemButton as? UIButton)?.setNeedsUpdateConfiguration()
     }
 }
