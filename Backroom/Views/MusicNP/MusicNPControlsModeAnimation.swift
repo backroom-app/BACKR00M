@@ -474,12 +474,13 @@ extension MusicNPMusicNowPlayingControlsViewController {
 
     // 0x1001b698c
     func setArtworkRegular() {
-        let playing: UInt16 = nowPlaying?.isPlaying == true ? 1 : 0
+        let playing: UInt16 = nowPlaying?.isPlaying == true ? 1 : 0 // guess: state == 2 is PlaybackCoordinator.isPlaying
         let video = playingItemHasVideo()
         guard let artworkView else { return }
         let old = artworkView.mode.rawValue
         artworkView.mode = MusicNPNowPlayingContentViewMode(rawValue: (video ? 0x100 : 0) | playing | 0x4000)
         if old & 0xc000 == 0x4000 && (playing ^ old) & 1 == 0 && (old & 0x100 != 0) == video { return }
+        artworkView.updateCornerConfiguration() // 0x10004716c
         refreshArtworkMode(artworkView)
     }
 
@@ -489,11 +490,12 @@ extension MusicNPMusicNowPlayingControlsViewController {
         return item.track.isMusicVideo
     }
 
+    // 0x1001b698c
     func refreshArtworkMode(_ artworkView: MusicNPNowPlayingContentView) {
         let mode = artworkView.mode.rawValue
         let kind = mode >> 14
         if kind == 0 || (kind == 2 && mode == 0x8000) {
-            if artworkView.traitCollection.userInterfaceIdiom != .pad || MusicNPMotionArtworkHooks.source?.isFeatureEnabled(0) == true {
+            if artworkView.traitCollection.userInterfaceIdiom != .pad || MusicNPMotionArtworkHooks.source?.isFeatureEnabled(0xd) == true {
                 artworkView.squareMotionContainerView?.removeFromSuperview()
                 artworkView.artworkView.isHidden = false
             }

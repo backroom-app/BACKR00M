@@ -22,8 +22,13 @@ extension MusicNPControlsSources {
     func ingestNowPlaying(controls: MusicNPMusicNowPlayingControlsViewController) {
         let track = (nowPlaying(controls: controls)?.tracklist?.playingItem as? MusicNPControlsItem)?.track // guess
         let dataSource = controls.glissandoDataSource as? MusicNPGlissandoDataSource // 0x100033874
-        let metadata = dataSource?.metadata(for: track) ?? .notDefined // 0x1001ceaf4
-        let hasContent = track != nil // guess
+        var metadata = MusicNPTrackMetadata.notDefined // 0x1001ceaf4
+        if nowPlaying(controls: controls) != nil {
+            metadata = dataSource?.metadata(for: track) ?? .notDefined
+        } else if controls.nowPlayingPath != nil {
+            metadata = MusicNPTrackMetadata(title: .none, subtitle: .none, isSystemMusic: false) // guess: TrackMetadata.init(path, false)
+        }
+        let hasContent = metadata.isSystemMusic // 0x1001cc608
 
         controls.timeControl.isHidden = !hasContent
         controls.titlesStackView.titleAttributes.color = titleColor(isNotPlaying: !hasContent, controls: controls) // 0x1001c2f20
@@ -46,7 +51,7 @@ extension MusicNPControlsSources {
         favorite?.isHidden = !favoriteIsAvailable(controls: controls) // 0x1001bab50
 
         let manager = controls.musicHapticsManager
-        if manager.isActive, hasContent, let code = track?.isrc { // guess
+        if manager.isActive, hasContent, let code = track?.isrc { // guess: 0x101021bc0 musicHapticsEnabled is not on MAMusicHapticsManager, store id is isrc
             Task { @MainActor [weak controls] in // 0x1001be40c
                 let available = await manager.isHapticTrackAvailable(forMediaMatching: code)
                 guard let controls else { return }
@@ -69,7 +74,7 @@ extension MusicNPControlsSources {
             } else {
                 controls.hapticsState = MusicNPAudioTrait(rawValue: 0) ?? .dolbyAtmos
             }
-            let trait = controls.playingItemAudioTrait(source: self) // guess
+            let trait = controls.playingItemAudioTrait(source: self) // guess: 0x10102f9e0 takes no argument, Backroom's method takes the trait
             self.updatePlayingItemAudioTraitButton(trait, controls: controls) // 0x10102f9e0
         }
     }

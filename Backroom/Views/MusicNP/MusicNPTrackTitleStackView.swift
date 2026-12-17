@@ -19,6 +19,7 @@ struct MusicNPTrackMetadata {
 
     var title: StringKind
     var subtitle: StringKind
+    var isSystemMusic: Bool = false // 0x1001cc608
 
     static let notDefined = MusicNPTrackMetadata(title: .none, subtitle: .none)
 }

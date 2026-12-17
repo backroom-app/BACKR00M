@@ -28,7 +28,7 @@ extension MusicNPMusicNowPlayingControlsViewController {
         if let coordinator = nowPlaying ?? MusicNPSession.shared.player { // guess: Backroom's player when controls.nowPlaying is unset
             playing = coordinator.isPlaying
         } else if let path = nowPlayingPath as? NSObject {
-            playing = !((path.value(forKey: "isSystemMusicPath") as? Bool) ?? false) // guess
+            playing = !(path.responds(to: NSSelectorFromString("isSystemMusicPath")) && (path.value(forKey: "isSystemMusicPath") as? Bool) == true) // 0x1010205c0
         } else {
             playing = false
         }

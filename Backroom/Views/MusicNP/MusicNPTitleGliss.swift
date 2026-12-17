@@ -250,7 +250,7 @@ final class MusicNPGlissandoDataSource {
 
     func metadata(for item: MediaItem?) -> MusicNPTrackMetadata {
         guard let item else { return .notDefined }
-        return MusicNPTrackMetadata(title: .text(item.title), subtitle: .text(item.artistName))
+        return MusicNPTrackMetadata(title: .text(item.title), subtitle: .text(item.artistName), isSystemMusic: true) // guess: isSystemMusic true for a playing item
     }
 
     var currentMetadata: MusicNPTrackMetadata {
