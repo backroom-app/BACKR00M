@@ -39,13 +39,6 @@ protocol MusicNPSyncedLyricsSource: AnyObject {
 
 typealias MusicNPLyrics = MusicNPSyncedLyricsSource
 
-extension MusicNPSyncedLyricsSource {
-    // guess
-    var type: MusicNPLyricsType {
-        .timedLines
-    }
-}
-
 protocol MusicNPSyncedLyricsTimingProvider: AnyObject {
     var elapsedTime: Double { get }
     var isPaused: Bool { get }
