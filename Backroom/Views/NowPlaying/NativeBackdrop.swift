@@ -9,10 +9,12 @@ import MachO
 /// Swift type list (PrivateType). Used when the running OS has it in that shape; otherwise
 /// `AnimatedArtworkBackground` keeps the Metal replica.
 enum NativeBackdrop {
-    private static let backdropType: (any View.Type)? =
+    private static var backdropType: (any View.Type)? {
         PrivateType.backdropView.resolved({ metadata($0) as? any View.Type }, absent: nil)
-    private static let intensityKey: (any EnvironmentKey.Type)? =
+    }
+    private static var intensityKey: (any EnvironmentKey.Type)? {
         PrivateType.backdropIntensityKey.resolved({ metadata($0) as? any EnvironmentKey.Type }, absent: nil)
+    }
 
     static let available: Bool = {
         let ok = backdropType.flatMap { built($0, nil) } != nil
