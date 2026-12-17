@@ -460,7 +460,7 @@ final class MusicNPNowPlayingQueueViewController: UIViewController, UICollection
         if indexPath.item == collectionView.numberOfItems(inSection: indexPath.section) - 1 {
             return NSDirectionalEdgeInsets(top: 0, leading: view.frame.width, bottom: 0, trailing: 0)
         }
-        guard let cell = collectionView.cellForItem(at: indexPath) else { return .zero } // guess
+        let cell: UIView = collectionView.cellForItem(at: indexPath) ?? collectionView
         return NSDirectionalEdgeInsets(top: 0, leading: gap + (artwork + cell.directionalLayoutMargins.leading), bottom: 0, trailing: 0)
     }
 
@@ -765,7 +765,7 @@ final class MusicNPNowPlayingQueueViewController: UIViewController, UICollection
     // 0x1002de5b4
     func presentClearQueueAlert() {
         guard let player = _playerResponse, player.queuePosition + 1 < player.queue.count else { return }
-        let alert = UIAlertController(title: nil, message: nil, preferredStyle: .alert) // guess
+        let alert = UIAlertController(title: nil, message: String(localized: "Are you sure you want to clear your queue?"), preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: String(localized: "Clear Queue"), style: .destructive) { [weak self] _ in
             guard let player = self?._playerResponse else { return }
             while player.queuePosition + 1 < player.queue.count {
@@ -867,7 +867,9 @@ final class MusicNPNowPlayingQueueViewController: UIViewController, UICollection
         if wantsPlayingItemHeader {
             snapshot.appendSections([.playing])
         }
-        snapshot.appendSections([.controls]) // guess
+        if MusicNPNowPlayingQueueViewControllerValues.queueFAIsEnabled, wantsPlayingItemHeader || UITraitCollection.current.userInterfaceIdiom.rawValue == 6 {
+            snapshot.appendSections([.controls])
+        }
         snapshot.appendSections([.upNext])
         let upNextStart = min(position + 1, queue.count)
         snapshot.appendItems((upNextStart..<queue.count).map { .playerResponseItem(indexPath: IndexPath(item: $0, section: 0)) }, toSection: .upNext)
