@@ -12,7 +12,8 @@ final class MusicNPFavoritingUpdate {
 }
 
 extension MusicNPMusicNowPlayingControlsViewController {
-    static let favoriteLogger = Logger(subsystem: "com.apple.Music", category: "NowPlaying") // guess
+    // 0x100739d0c
+    static let favoriteLogger = Logger(subsystem: "com.apple.amp.Music", category: "Favoriting")
 
     var isPlayingItemFavorited: Bool? {
         guard let track = nowPlaying?.currentTrack else { return nil }
@@ -26,12 +27,14 @@ extension MusicNPMusicNowPlayingControlsViewController {
                 self?.toggleFavorite()
             }
         }
-        let button = UIButton(configuration: .plain(), primaryAction: action) // guess
+        let button = MusicNPHitMyRectButton(configuration: .plain(), primaryAction: action)
         button.configurationUpdateHandler = { [weak self] button in
             self?.updateFavoriteButtonConfiguration(button)
         }
+        button.hitRectAdjustment = .minimumSize(CGSize(width: specs[20], height: 68))
         button.isExclusiveTouch = true
         button.setContentCompressionResistancePriority(UILayoutPriority(1000), for: .horizontal)
+        musicNPSetLayoutDebuggingIdentifier(button, "favoriteButton")
         button.minimumContentSizeCategory = .large
         button.maximumContentSizeCategory = .extraLarge
         button.accessibilityIdentifier = "Music.NowPlaying.FavoriteButton"
@@ -92,8 +95,10 @@ extension MusicNPMusicNowPlayingControlsViewController {
             (favoriteSystemButton as? UIButton)?.imageView?.addSymbolEffect(.bounce.up, options: .default)
         }
         LibraryState.shared.apply(.favorite(track, !wasFavorited)) // guess
-        Haptics.success() // guess
-        favoritingUpdate = nil // guess
+        if !wasFavorited {
+            Haptics.success()
+        }
+        favoritingUpdate = nil
         (favoriteSystemButton as? UIButton)?.setNeedsUpdateConfiguration()
     }
 }
