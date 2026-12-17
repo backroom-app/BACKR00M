@@ -324,8 +324,9 @@ class MusicNPSyncedLyricsLineLayer: MusicNPNoAnimationLayer {
 }
 
 extension MusicNPSyncedLyricsLineLayer {
+    @MainActor
     final class Line {
-        var words: [AnyObject] = []
+        var words: [Word] = []
         var text: String = ""
         var characterRange = NSRange(location: 0, length: 0)
         var isTransliteration: Bool = false
@@ -336,12 +337,12 @@ extension MusicNPSyncedLyricsLineLayer {
         var frame: CGRect = .zero
         var layer: LineLayer?
         var ignoreProgress: Bool = false
-        var lastProgressedToSyllable: Int?
+        var lastProgressedToSyllable: Syllable?
         var maxSublayerHeight: CGFloat = 0
 
         // 0x100e6b260
         @discardableResult
-        func makeLayer(color: CGColor, kind: UInt8, specs: MusicNPLyricsSpecs, contents: [CALayer]) -> LineLayer {
+        func makeLayer(color: CGColor, kind: UInt8, specs: MusicNPLyricsSpecs) -> LineLayer {
             maxSublayerHeight = frame.height
             let lineLayer = LineLayer(kind: kind, specs: specs, direction: direction, animationKind: animationKind, frame: frame)
             if animationKind == 0 {
@@ -355,8 +356,25 @@ extension MusicNPSyncedLyricsLineLayer {
             let container = MusicNPNoAnimationLayer()
             container.frame = CGRect(x: 0, y: 0, width: frame.width, height: frame.height)
             layer = lineLayer
-            for content in contents {
-                container.addSublayer(content)
+            let parameters = animationKind == 1 ? Word.CrossfadeAnimationParameters(defaultColor: color, selectedColor: kind == 1 ? specs.color1E0 : specs.color1D0) : nil
+            for word in words {
+                if word.layer == nil {
+                    CATransaction.begin()
+                    CATransaction.setDisableActions(true)
+                    // 0x100e6bc64
+                    let wordLayer = word.makeLayer(specs: specs, crossfadeAnimationParameters: parameters)
+                    container.addSublayer(wordLayer)
+                    if maxSublayerHeight < wordLayer.frame.height {
+                        maxSublayerHeight = wordLayer.frame.height
+                    }
+                    CATransaction.commit()
+                } else {
+                    let wordLayer = word.makeLayer(specs: specs, crossfadeAnimationParameters: parameters)
+                    container.addSublayer(wordLayer)
+                    if maxSublayerHeight < wordLayer.frame.height {
+                        maxSublayerHeight = wordLayer.frame.height
+                    }
+                }
             }
             if animationKind == 1 {
                 lineLayer.addSublayer(container)
@@ -366,12 +384,29 @@ extension MusicNPSyncedLyricsLineLayer {
             return lineLayer
         }
 
+        // 0x100e6ad48
+        func wordAndNextWord(at time: Double) -> (Word, Word?)? {
+            for (index, word) in words.enumerated() {
+                let start = word.syllables.first?.startTime ?? 0
+                let end = word.syllables.last?.endTime ?? 0
+                if (start..<end).contains(time) {
+                    return (word, words.indices.contains(index + 1) ? words[index + 1] : nil)
+                }
+            }
+            return nil
+        }
+
+        // 0x100e6be30
+        var syllables: [Syllable] {
+            words.flatMap { $0.syllables }
+        }
+
         // 0x100e6a100
-        func setProgress(_ time: Double, specs: MusicNPLyricsSpecs, progressX: CGFloat) {
+        func setProgress(_ time: Double, specs: MusicNPLyricsSpecs) {
             if ignoreProgress || animationKind != 0 {
                 return
             }
-            guard let gradient = layer?.gradientLayer else {
+            guard let lineLayer = layer, let gradient = lineLayer.gradientLayer else {
                 return
             }
             let font = specs.titleFont as CTFont
@@ -380,26 +415,75 @@ extension MusicNPSyncedLyricsLineLayer {
             let feather = specs.metric250
             var rect = gradient.frame
             if endTime > time {
-                if time >= startTime {
-                    if direction == 1 {
-                        rect = CGRect(x: frame.width - progressX - feather, y: rect.minY, width: pad + progressX + feather, height: rect.height) // guess
-                    } else {
-                        rect.size.width = pad + feather + progressX // guess
-                    }
-                } else {
+                if time < startTime {
                     lastProgressedToSyllable = nil
                     if direction == 1 {
                         rect.origin.x = pad * 0.5 + frame.width
                     } else {
                         rect.size.width = pad
                     }
+                    gradient.frame = rect
+                    gradient.setNeedsDisplay()
+                    return
                 }
-            } else if direction == 1 {
+                let found = wordAndNextWord(at: time)
+                let all = syllables
+                var syllable: Syllable?
+                var nextSyllable: Syllable?
+                for (index, candidate) in all.enumerated() where (candidate.startTime..<candidate.endTime).contains(time) {
+                    syllable = candidate
+                    nextSyllable = all.indices.contains(index + 1) ? all[index + 1] : nil
+                    break
+                }
+                guard let (word, nextWord) = found, let syllable else {
+                    gradient.setNeedsDisplay()
+                    return
+                }
+                if let last = lastProgressedToSyllable, last === syllable {
+                    return
+                }
+                let boundary = direction == 1 ? words.first?.syllables.first : words.last?.syllables.last
+                let factor: CGFloat
+                if let boundary, boundary === syllable {
+                    factor = 1
+                } else {
+                    let wordLength = syllable.correspondingLyricSyllable.wordLength
+                    if wordLength != 0 && wordLength < 3 {
+                        factor = 0.5
+                    } else if nextSyllable != nil && syllable.correspondingLyricSyllable.text.count < 3 {
+                        factor = 0.25
+                    } else {
+                        factor = 0.12
+                    }
+                }
+                if direction == 1 {
+                    let x = word.frame.origin.x + syllable.frame.origin.x - feather * factor - pad
+                    rect = CGRect(x: x, y: rect.minY, width: frame.width - x, height: rect.height)
+                } else {
+                    let reach: CGFloat
+                    if let nextWord, syllable.correspondingLyricSyllable == word.syllables.last?.correspondingLyricSyllable {
+                        reach = nextWord.frame.origin.x
+                    } else {
+                        reach = word.frame.origin.x + syllable.frame.maxX
+                    }
+                    rect.size.width = pad + (feather * factor + reach)
+                }
+                lineLayer.animateGradient(to: rect, duration: syllable.endTime - syllable.startTime)
+                lastProgressedToSyllable = syllable
+                gradient.setNeedsDisplay()
+                return
+            }
+            if direction == 1 {
                 rect = CGRect(x: -(feather + pad), y: rect.minY, width: pad + frame.width + feather, height: rect.height)
             } else {
-                rect.size.width = pad + (feather + progressX) // guess
+                guard let lastWord = words.last, let lastSyllable = lastWord.syllables.last else {
+                    gradient.setNeedsDisplay()
+                    return
+                }
+                rect.size.width = pad + (feather + (lastWord.frame.origin.x + lastSyllable.frame.maxX))
             }
             gradient.frame = rect
+            gradient.setNeedsDisplay()
         }
 
         final class LineLayer: CALayer {
@@ -437,6 +521,20 @@ extension MusicNPSyncedLyricsLineLayer {
 
             required init?(coder: NSCoder) {
                 fatalError("init(coder:) has not been implemented")
+            }
+
+            // 0x100e6b028
+            @MainActor
+            func animateGradient(to rect: CGRect, duration: Double) {
+                guard let gradient = gradientLayer else {
+                    return
+                }
+                let animator = MusicNPLayerPropertyAnimator(delay: 0, layers: [gradient], animationCurve: .linear(duration: duration))
+                animator.addAnimations {
+                    gradient.frame = rect
+                    _ = gradient.perform(NSSelectorFromString("layoutBelowIfNeeded"))
+                }
+                animator.startAnimation(afterDelay: 0)
             }
 
             // 0x100e6c6c8

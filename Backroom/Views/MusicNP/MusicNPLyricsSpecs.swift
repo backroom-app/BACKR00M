@@ -219,6 +219,7 @@ struct MusicNPLyricsSpecs {
     // 0x100ec95ac
     func resolved(with traits: UITraitCollection) -> MusicNPLyricsSpecs {
         var specs = self
+        specs.metric08 = traits.displayScale
         specs.color168 = color168.resolvedColor(with: traits)
         specs.color178 = color178.resolvedColor(with: traits)
         specs.color188 = color188.resolvedColor(with: traits)

@@ -1,24 +1,121 @@
 import UIKit
 
+struct MusicNPLyricsWord {
+    enum Emphasis {
+        case factor(Double)
+        case none
+    }
+
+    var originalStartTime: Double
+    var originalEndTime: Double
+    let text: String
+    let syllables: [MusicNPLyricsSyllable]
+    let emphasis: Emphasis
+}
+
 extension MusicNPSyncedLyricsLineLayer {
     @MainActor
     final class Word {
+        final class WordLayer: MusicNPNoAnimationLayer {}
+
+        struct CrossfadeAnimationParameters {
+            var defaultColor: CGColor
+            var selectedColor: CGColor
+        }
+
+        let correspondingLyricWord: MusicNPLyricsWord
         var text: String
         var range: NSRange
         var index: Int
         var startTime: Double
         var endTime: Double
         var frame: CGRect = .zero
-        var layer: MusicNPNoAnimationLayer?
-        var overlayLayer: CALayer?
-        var segments: [CALayer] = []
+        var layer: CALayer?
+        var crossfadeAnimationParameters: CrossfadeAnimationParameters?
+        var overlayLayer: MusicNPNoAnimationLayer?
+        var syllables: [Syllable] = []
 
         init(text: String, range: NSRange, index: Int, startTime: Double, endTime: Double) {
+            self.correspondingLyricWord = MusicNPLyricsWord(
+                originalStartTime: startTime,
+                originalEndTime: endTime,
+                text: text,
+                syllables: [MusicNPLyricsSyllable(startTime: startTime, endTime: endTime, text: text, range: range, wordLength: range.length)],
+                emphasis: .none
+            )
             self.text = text
             self.range = range
             self.index = index
             self.startTime = startTime
             self.endTime = endTime
+        }
+
+        // 0x100e8c534
+        func makeLayer(specs: MusicNPLyricsSpecs, crossfadeAnimationParameters parameters: CrossfadeAnimationParameters?) -> CALayer {
+            if let layer {
+                layer.rasterizationScale = specs.metric08
+                if layer is Syllable.SyllableLayer {
+                    let syllable = syllables[0]
+                    let origin = overlayLayer == nil ? CGPoint(x: frame.origin.x, y: syllable.frame.origin.y) : .zero
+                    _ = syllable.makeLayer(specs: specs, frame: CGRect(origin: origin, size: syllable.frame.size))
+                } else {
+                    let origin = overlayLayer == nil ? frame.origin : .zero
+                    addSublayers(to: layer, specs: specs)
+                    layer.frame = CGRect(origin: origin, size: frame.size)
+                }
+                if let overlayLayer {
+                    overlayLayer.frame = frame
+                    return overlayLayer
+                }
+                return layer
+            }
+            let created: CALayer
+            if case .none = correspondingLyricWord.emphasis, syllables.count == 1 {
+                let syllable = syllables[0]
+                created = syllable.makeLayer(specs: specs, frame: CGRect(origin: CGPoint(x: frame.origin.x, y: syllable.frame.origin.y), size: syllable.frame.size))
+            } else {
+                let wordLayer = WordLayer()
+                wordLayer.name = "Word " + text
+                wordLayer.frame = frame
+                addSublayers(to: wordLayer, specs: specs)
+                created = wordLayer
+            }
+            created.rasterizationScale = specs.metric08
+            created.shouldRasterize = true
+            created.shadowColor = specs.color228
+            created.shadowRadius = specs.metric238
+            created.shadowOpacity = 0
+            created.shadowOffset = .zero
+            layer = created
+            if let parameters {
+                crossfadeAnimationParameters = parameters
+                let overlay = MusicNPNoAnimationLayer()
+                overlay.name = "WordOverlayLayer " + text
+                overlay.backgroundColor = parameters.defaultColor
+                overlay.mask = created
+                overlay.frame = created.frame
+                created.frame = CGRect(origin: .zero, size: created.frame.size)
+                overlayLayer = overlay
+                return overlay
+            }
+            overlayLayer?.removeFromSuperlayer()
+            overlayLayer = nil
+            crossfadeAnimationParameters = nil
+            return created
+        }
+
+        // 0x100e8dd4c
+        func addSublayers(to layer: CALayer, specs: MusicNPLyricsSpecs) {
+            if case .none = correspondingLyricWord.emphasis {
+                for syllable in syllables {
+                    layer.addSublayer(syllable.makeLayer(specs: specs, frame: nil))
+                }
+                return
+            }
+            // 0x100e8ce7c
+            for glyph in syllables.flatMap({ $0.glyphs }) {
+                layer.addSublayer(glyph.makeLayer(specs: specs))
+            }
         }
     }
 }
@@ -198,9 +295,6 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
                 line.layer?.removeFromSuperlayer()
             }
             lines = []
-            for word in words {
-                word.segments = []
-            }
             let nsText = text as NSString
             let fullRange = manager.glyphRange(for: container)
             manager.enumerateLineFragments(forGlyphRange: fullRange) { _, usedRect, _, lineGlyphRange, _ in
@@ -209,55 +303,63 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
                 line.text = nsText.substring(with: lineCharacters)
                 line.characterRange = lineCharacters
                 line.frame = usedRect
-                var pieces: [CALayer] = []
                 var times: [Double] = []
+                let ctLine = CTLineCreateWithAttributedString(NSAttributedString(string: line.text, attributes: [.font: self.specs.lineFont])) // guess
+                var ascent: CGFloat = 0
+                CTLineGetTypographicBounds(ctLine, &ascent, nil, nil)
+                let runs = CTLineGetGlyphRuns(ctLine) as? [CTRun] ?? []
                 for word in self.words {
-                    let wordGlyphs = manager.glyphRange(forCharacterRange: word.range, actualCharacterRange: nil)
-                    let part = NSIntersectionRange(lineGlyphRange, wordGlyphs)
-                    if part.length == 0 {
+                    let local = NSIntersectionRange(word.range, lineCharacters)
+                    if local.length == 0 {
                         continue
                     }
-                    let rect = manager.boundingRect(forGlyphRange: part, in: container)
-                    let characters = manager.characterRange(forGlyphRange: part, actualGlyphRange: nil)
-                    let piece = CATextLayer()
-                    piece.contentsScale = UIScreen.main.scale
-                    piece.string = NSAttributedString(
-                        string: nsText.substring(with: characters),
-                        attributes: [.font: self.specs.lineFont, .foregroundColor: UIColor.white]
-                    )
-                    piece.frame = CGRect(x: rect.minX - usedRect.minX, y: 0, width: rect.width, height: usedRect.height)
-                    piece.actions = ["contents": NSNull(), "bounds": NSNull(), "position": NSNull()]
-                    pieces.append(piece)
-                    word.segments.append(piece)
-                    if word.segments.count == 1 {
-                        word.frame = CGRect(x: rect.minX, y: usedRect.minY, width: rect.width, height: usedRect.height)
+                    let start = local.location - lineCharacters.location
+                    let end = start + local.length
+                    let lineWord = MusicNPSyncedLyricsLineLayer.Word(text: nsText.substring(with: local), range: local, index: word.index, startTime: word.startTime, endTime: word.endTime) // guess
+                    for run in runs {
+                        let runRange = CTRunGetStringRange(run)
+                        let count = CTRunGetGlyphCount(run)
+                        var indices = [CFIndex](repeating: 0, count: count)
+                        CTRunGetStringIndices(run, CFRange(location: 0, length: count), &indices)
+                        let glyphs = indices.indices.filter { indices[$0] >= start && indices[$0] < end }
+                        guard let first = glyphs.first, let last = glyphs.last, runRange.length > 0 else {
+                            continue
+                        }
+                        let characters = NSRange(location: indices[first], length: (last < count - 1 ? indices[last + 1] : runRange.location + runRange.length) - indices[first])
+                        let minX = CTLineGetOffsetForStringIndex(ctLine, characters.location, nil)
+                        let maxX = CTLineGetOffsetForStringIndex(ctLine, characters.location + characters.length, nil)
+                        if lineWord.syllables.isEmpty {
+                            lineWord.frame = CGRect(x: minX, y: 0, width: maxX - minX, height: usedRect.height) // guess
+                        } else {
+                            lineWord.frame.size.width = maxX - lineWord.frame.origin.x // guess
+                        }
+                        let syllableText = (line.text as NSString).substring(with: characters)
+                        let syllable = MusicNPSyncedLyricsLineLayer.Syllable(
+                            correspondingLyricSyllable: MusicNPLyricsSyllable(startTime: word.startTime, endTime: word.endTime, text: syllableText, range: characters, wordLength: local.length),
+                            text: syllableText,
+                            glyphs: [],
+                            range: NSRange(location: first, length: last - first + 1),
+                            run: run,
+                            textPosition: CGPoint(x: -minX, y: ascent - usedRect.height),
+                            startTime: word.startTime,
+                            endTime: word.endTime,
+                            frame: CGRect(x: minX - lineWord.frame.origin.x, y: 0, width: maxX - minX, height: usedRect.height)
+                        ) // guess
+                        lineWord.syllables.append(syllable)
+                    }
+                    if !lineWord.syllables.isEmpty {
+                        line.words.append(lineWord)
                     }
                     times.append(word.startTime)
                     times.append(word.endTime)
                 }
                 line.startTime = times.min() ?? 0
                 line.endTime = times.max() ?? 0
-                let lineLayer = line.makeLayer(color: self.lineBackgroundColor, kind: self.kind.rawValue, specs: self.specs, contents: pieces)
+                let lineLayer = line.makeLayer(color: self.lineBackgroundColor, kind: self.kind.rawValue, specs: self.specs)
                 self.addSublayer(lineLayer)
                 self.lines.append(line)
             }
             setProgress(progress, animated: false) // guess
-        }
-
-        func progressX(of line: MusicNPSyncedLyricsLineLayer.Line, at time: Double) -> CGFloat { // guess
-            var x: CGFloat = 0
-            for word in words {
-                for segment in word.segments where segment.superlayer === line.layer?.mask {
-                    let piece = segment.frame
-                    if time >= word.endTime {
-                        x = max(x, piece.maxX)
-                    } else if time > word.startTime {
-                        let fraction = (time - word.startTime) / max(word.endTime - word.startTime, 0.001)
-                        x = max(x, piece.minX + piece.width * CGFloat(fraction))
-                    }
-                }
-            }
-            return x
         }
 
         func setSelected(_ selected: Bool, animated: Bool) { // guess
@@ -281,13 +383,13 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
                     CATransaction.begin()
                     CATransaction.setDisableActions(true)
                     for line in lines {
-                        line.setProgress(time, specs: specs, progressX: progressX(of: line, at: time))
+                        line.setProgress(time, specs: specs)
                     }
                     CATransaction.commit()
                     return
                 }
                 for line in lines {
-                    line.setProgress(time, specs: specs, progressX: progressX(of: line, at: time))
+                    line.setProgress(time, specs: specs)
                 }
                 return
             }
