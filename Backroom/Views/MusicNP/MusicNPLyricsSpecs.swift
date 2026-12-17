@@ -75,8 +75,8 @@ struct MusicNPLyricsSpecs {
     var color1A8: UIColor
     var color1B0: CGColor
     var color1B8: UIColor
-    var metric1C0: Double
-    var metric1C8: Double
+    var color1C0: CGColor?
+    var color1C8: UIColor?
     var color1D0: CGColor
     var tintColor1D8: UIColor
     var color1E0: CGColor
@@ -175,8 +175,8 @@ struct MusicNPLyricsSpecs {
             color1A8: dynamic({ label.withAlphaComponent(0.65) }, white.withAlphaComponent(0.15)),
             color1B0: clear,
             color1B8: dynamic({ label.withAlphaComponent(0.4) }, white.withAlphaComponent(0.4)),
-            metric1C0: 0,
-            metric1C8: 0,
+            color1C0: nil,
+            color1C8: nil,
             color1D0: clear,
             tintColor1D8: dynamic({ tint }, white),
             color1E0: clear,

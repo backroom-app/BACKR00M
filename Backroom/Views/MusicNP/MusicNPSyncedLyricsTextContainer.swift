@@ -114,13 +114,14 @@ final class MusicNPSyncedLyricsTextContainer {
         }
 
         // 0x100e761fc
-        func layoutText(force: Bool, size: CGSize, input: Input) -> MusicNPSyncedLyricsTextContainer? {
+        func layoutText(force: Bool, size: CGSize, input: Input, updateTranslationLabel: (CGFloat, Bool) -> Void) -> MusicNPSyncedLyricsTextContainer? {
             var previousLines = textContainer?.lines ?? []
             if let container = textContainer {
                 let previousText = container.text.replacingOccurrences(of: "\n", with: "")
                 if previousText == input.adjustedText.replacingOccurrences(of: "\n", with: "") {
                     if container.transliterationText == input.transliteratedText, !force {
-                        return container // 0x100e79904 guess
+                        updateTranslationLabel(size.width, false) // 0x100e79904
+                        return container
                     }
                     if textLayoutDiffMetadata == nil {
                         textLayoutDiffMetadata = TextLayoutDiffMetadata(container: container)
@@ -175,16 +176,19 @@ final class MusicNPSyncedLyricsTextContainer {
             }
             let frame = CGRect(x: 0, y: 0, width: width, height: height)
             let container: MusicNPSyncedLyricsTextContainer
+            var frameChanged = true
             if let existing = textContainer {
+                frameChanged = !existing.frame.equalTo(frame)
                 existing.text = input.adjustedText
                 existing.transliterationText = input.transliteratedText
                 existing.lines = state.lines
-                existing.frame = frame // 0x100e79904 guess
+                existing.frame = frame
                 container = existing
             } else {
-                container = MusicNPSyncedLyricsTextContainer(text: input.adjustedText, transliterationText: input.transliteratedText, lines: state.lines, frame: frame) // 0x100e79904 guess
+                container = MusicNPSyncedLyricsTextContainer(text: input.adjustedText, transliterationText: input.transliteratedText, lines: state.lines, frame: frame)
                 textContainer = container
             }
+            updateTranslationLabel(size.width, frameChanged) // 0x100e79904
             textLayoutDiffMetadata?.reusedLines = state.reusedLines // 0x100e76cb0
             return container
         }

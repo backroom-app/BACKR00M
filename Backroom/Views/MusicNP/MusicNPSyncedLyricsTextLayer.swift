@@ -235,8 +235,10 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
         nonisolated(unsafe) var adjustedText: String
         nonisolated(unsafe) var kind: Kind
         nonisolated(unsafe) var transliteratedText: String?
+        nonisolated(unsafe) var translatedText: String?
+        nonisolated(unsafe) var translationLanguage: Locale.Language?
         var pendingTranslationUpdate: TranslationLabelUpdate?
-        var translationLabel: CALayer? // guess
+        var translationLabel: MusicNPTextKitLabel?
         let textBuilder = MusicNPSyncedLyricsTextContainer.Builder()
 
         var lines: [MusicNPSyncedLyricsLineLayer.Line] {
@@ -266,6 +268,8 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
             adjustedText = other?.adjustedText ?? ""
             kind = other?.kind ?? .primary
             transliteratedText = other?.transliteratedText
+            translatedText = other?.translatedText
+            translationLanguage = other?.translationLanguage
             super.init(layer: layer)
         }
 
@@ -327,7 +331,17 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
             if abs(width - lastSizedWidth) < 1 {
                 return false
             }
-            return abs(width - container.frame.width) >= 1
+            if abs(width - container.frame.width) < 1 {
+                return false
+            }
+            guard let label = translationLabel else {
+                return true
+            }
+            var labelWidth = label.frame.width
+            if case .update(_, let rect) = pendingTranslationUpdate {
+                labelWidth = rect.width
+            }
+            return abs(width - labelWidth) >= 1
         }
 
         // 0x100e6f92c
@@ -344,7 +358,18 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
             guard let container = textBuilder.textContainer else {
                 return .zero
             }
-            return container.frame.size
+            var height = container.frame.height
+            if let label = translationLabel {
+                switch pendingTranslationUpdate {
+                case .remove:
+                    break
+                case .update(_, let rect):
+                    height = rect.maxY
+                default:
+                    height = label.frame.maxY
+                }
+            }
+            return CGSize(width: container.frame.width, height: height)
         }
 
         // 0x100e761fc
@@ -359,7 +384,9 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
                 kind: kind.rawValue,
                 alignment: alignment,
                 direction: direction
-            ))
+            ), updateTranslationLabel: { [self] width, force in
+                updateTranslationLabel(width: width, force: force)
+            })
             setNeedsLayout()
         }
 
@@ -419,6 +446,10 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
                 addSublayer(line.makeLayer(color: color, kind: kind.rawValue, specs: specs, animator: animator))
             }
             if let animator {
+                if let pending = pendingTranslationUpdate {
+                    applyTranslationLabelUpdate(pending, animator: animator)
+                    pendingTranslationUpdate = nil
+                }
                 if !sameTransliteration, textBuilder.textLayoutDiffMetadata != nil {
                     for animation in animations {
                         animation() // 0x100e72bf0 guess
@@ -538,6 +569,9 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
                 return
             }
             isSelected = selected
+            if textBuilder.textContainer != nil, let translated = translatedText, let label = translationLabel {
+                label.attributedText = makeTranslationText(translated)
+            }
             let color = lineBackgroundColor
             let opacity: Float = selected ? 1 : 0
             var words: [MusicNPSyncedLyricsLineLayer.Word] = []
