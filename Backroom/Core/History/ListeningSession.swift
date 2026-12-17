@@ -6,6 +6,12 @@ struct SessionOrigin: Codable, Equatable, Sendable {
     let kind: Kind
     let id: String?
     let name: String
+
+    static func kept(_ first: SessionOrigin?, now: SessionOrigin?) -> SessionOrigin? {
+        guard let first else { return now }
+        guard let now, first.kind == .playlist, now.kind == .playlist, first.id != nil, now.id == first.id else { return first }
+        return now
+    }
 }
 
 enum SessionRepeat: String, Codable, Sendable {
@@ -202,7 +208,7 @@ struct SessionTracker: Sendable {
         session.elapsed = snapshot.elapsed
         session.shuffled = snapshot.shuffled
         session.repeatMode = snapshot.repeatMode
-        if session.origin == nil { session.origin = snapshot.origin }
+        session.origin = SessionOrigin.kept(session.origin, now: snapshot.origin)
         if snapshot.isPlaying || wasPlaying { session.endedAt = now }
     }
 
