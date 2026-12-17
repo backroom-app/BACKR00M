@@ -76,7 +76,7 @@ Next ID: T24
   rule: only add the buttons, do not restructure the TODO
 - [ ] T11 Merge, build, check and push helpers
   files: none of the above, only cherry-picks
-  note: each helper's work merged, built, checked and pushed; builder round 7 pushed; menu round fd6c0881b cherry-picked and building (background bwsa74v8q), then queue b49739525 and open/close 5b5c2dfef; run the five checks as ./script (they are zsh), not bash script
+  note: each helper's work merged, built, checked and pushed; builder round 7 pushed; menu round pushed; queue b49739525 and open/close 5b5c2dfef cherry-picked and building (background b4mz24nvn), push when it ends in BUILD SUCCEEDED and the checks pass; run the five checks as ./script (they are zsh), not bash script
 
 
 One list for every chat. When a commit finishes or finds something here, update this file in that commit.
