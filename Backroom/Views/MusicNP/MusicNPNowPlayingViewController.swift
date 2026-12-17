@@ -366,7 +366,6 @@ final class MusicNPNowPlayingViewController: UIViewController {
         startLyricsFullScreenTimer(interval: 4.0)
         guard let controls = controlsViewController else { return }
         controls.artworkDidChangeHandler = { [weak self] in self?.artworkDidChange() }
-        artworkDidChange() // guess
         if let artworkView = controls.artworkView {
             artworkView.artworkCachingReference = artworkCachingReference
             artworkView.updateCornerConfiguration()
@@ -624,10 +623,6 @@ final class MusicNPNowPlayingViewController: UIViewController {
     func timeDidChange(_ time: Double, tracking: Bool) {
         if !tracking {
             Task { @MainActor in await Self.jump(to: time) }
-            if case .lyrics(let data) = mode, let lyrics = data.viewController as? MusicNPMusicNowPlayingLyricsViewController {
-                // guess
-                MusicNPLyricsPanelHooks.source?.lyricsNowPlayingDidChange(lyrics)
-            }
             return
         }
         guard case .lyrics(let data) = mode, playingItem != nil,
@@ -666,8 +661,8 @@ final class MusicNPNowPlayingViewController: UIViewController {
     func presentationDidDismiss(_ notification: Notification) {
         // guess
         guard notification.object is UIActivityViewController else { return }
-        // guess
-        guard (notification.userInfo?["UIPresentationControllerDismissalTransitionDidEndCompletedKey"] as? Bool) == true,
+        let completedKey = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "UIPresentationControllerDismissalTransitionDidEndCompletedKey")!.assumingMemoryBound(to: NSString.self).pointee as String
+        guard (notification.userInfo?[completedKey] as? Bool) == true,
               case .lyrics = mode else { return }
         controlsViewController?.backdropView.isHidden = true
     }
