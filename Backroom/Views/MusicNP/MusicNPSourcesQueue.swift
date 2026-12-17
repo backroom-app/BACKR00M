@@ -213,7 +213,7 @@ final class MusicNPQueueSources: NSObject, MusicNPNowPlayingQueueSource, MusicNP
             UIColor.label.withAlphaComponent(traits[MusicNPMotionBackgroundTrait.self] ? 0.08 : 0.7)
         }
     }
-    var explicitSymbol: String { "E" } // guess
+    var explicitSymbol: String { "E" }
     var explicitAccessibilityLabel: String { "Explicit" }
 
     func trait_10131a360(_ traits: UITraitCollection) -> Bool {

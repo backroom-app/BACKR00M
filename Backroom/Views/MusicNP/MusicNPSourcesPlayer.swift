@@ -28,7 +28,7 @@ final class MusicNPPlayerBottomSources: NSObject, MusicNPBottomPlayerSource, Mus
     }
 
     func sizeClassMargin(forWidth width: CGFloat) -> CGFloat {
-        UIDevice.current.userInterfaceIdiom == .pad ? 16 : 0 // guess
+        UIDevice.current.userInterfaceIdiom == .pad ? 16 : 0
     }
 
     // 0x1002a0f3c
@@ -91,7 +91,7 @@ extension MusicNPBottomPlayerViewController: MusicNPBottomPlayerGesturesSource {
         // 0x1002a1020
         UIColor { traits in
             traits.userInterfaceStyle == .dark
-                ? UIColor(red: 25.0 / 255.0, green: 25.0 / 255.0, blue: 28.0 / 255.0, alpha: 0.2) // guess
+                ? UIColor(red: 25.0 / 255.0, green: 25.0 / 255.0, blue: 28.0 / 255.0, alpha: 0.2)
                 : UIColor(white: 0.75, alpha: 0.2)
         }
     }
@@ -131,7 +131,7 @@ final class MusicNPPlayerBackgroundSource: NSObject, MusicNPBackgroundSource {
     }
 
     func refreshBackgroundView() {
-        controller?.animatedBackgroundView.setNeedsLayout() // guess
+        controller?.animatedBackgroundView.setNeedsLayout()
     }
 
     var sceneIsForegroundActive: Bool {
@@ -211,7 +211,7 @@ final class MusicNPPlayerMotionSource: NSObject, MusicNPMotionArtworkSource {
             manager.updateNowPlayingMotionData()
         }
         if manager.supportedNowPlayingArtworkFlavors.isEmpty {
-            manager.supportedNowPlayingArtworkFlavors = [.motionDetailTall, .motionDetailSquare] // guess
+            manager.supportedNowPlayingArtworkFlavors = [.motionDetailTall, .motionDetailSquare]
         }
     }
 

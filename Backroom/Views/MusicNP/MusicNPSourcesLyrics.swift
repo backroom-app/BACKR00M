@@ -29,8 +29,8 @@ final class MusicNPBackroomInstrumentalLine: MusicNPSyncedLyricsInstrumentalLine
 }
 
 final class MusicNPBackroomSyncedLyrics: MusicNPSyncedLyricsSource {
-    static let instrumentalGap: Double = 8 // guess
-    static let lastLineLength: Double = 5 // guess
+    static let instrumentalGap: Double = 8
+    static let lastLineLength: Double = 5
 
     let lines: [any MusicNPSyncedLyricsLine]
     let spatialOffset: Double = 0
