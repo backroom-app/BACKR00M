@@ -252,23 +252,10 @@ final class MusicNPPlayerMotionSource: NSObject, MusicNPMotionArtworkSource {
         controller.view.bounds.size
     }
 
-    func resetMotionArtwork(for controller: MusicNPNowPlayingViewController, _ a: Bool, _ b: Bool) {
-        controller.morphingMotionArtworkContainer?.state?.isMotionPlaying = false
-        controller.morphingMotionArtworkContainer?.state?.showsPlainMotion = false
-    }
-
     func updateMotionPlayback(for controller: MusicNPNowPlayingViewController, animated: Bool, _ b: Bool) {
         let playing = MusicNPPlayerAccess.player.isPlaying
         controller.morphingMotionArtworkContainer?.state?.isMusicPlaying = playing
         controller.morphingMotionArtworkContainer?.state?.isMotionPlaying = playing
-    }
-
-    func prepareSquareArtwork(for controller: MusicNPNowPlayingViewController, animated: Bool) {
-        controller.controlsViewController?.artworkView?.setNeedsLayout()
-    }
-
-    func updateSquareMotion(in contentView: MusicNPNowPlayingContentView, _ a: Bool, _ b: Bool) {
-        contentView.setNeedsLayout()
     }
 
     func refreshMotion(in contentView: MusicNPNowPlayingContentView) { contentView.setNeedsLayout() }

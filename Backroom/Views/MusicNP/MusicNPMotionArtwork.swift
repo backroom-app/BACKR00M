@@ -100,10 +100,7 @@ protocol MusicNPMotionArtworkSource: AnyObject {
     func viewSupportsMotionBackground(size: CGSize) -> Bool
     func controlsAvailableMotionData(_ controls: MusicNPMusicNowPlayingControlsViewController, contains flavor: MusicNPEditorialVideoArtworkFlavor) -> Bool
     func motionTargetSize(for controller: MusicNPNowPlayingViewController, _ a: Bool, _ b: Bool, _ c: Bool) -> CGSize
-    func resetMotionArtwork(for controller: MusicNPNowPlayingViewController, _ a: Bool, _ b: Bool)
     func updateMotionPlayback(for controller: MusicNPNowPlayingViewController, animated: Bool, _ b: Bool)
-    func prepareSquareArtwork(for controller: MusicNPNowPlayingViewController, animated: Bool)
-    func updateSquareMotion(in contentView: MusicNPNowPlayingContentView, _ a: Bool, _ b: Bool)
     func refreshMotion(in contentView: MusicNPNowPlayingContentView)
     func didLayoutSquareArtwork(_ contentView: MusicNPNowPlayingContentView, for controller: MusicNPNowPlayingViewController)
 }
@@ -179,10 +176,7 @@ final class MusicNPDefaultMotionArtworkSource: MusicNPMotionArtworkSource { // g
         controller.view.bounds.size
     }
 
-    func resetMotionArtwork(for controller: MusicNPNowPlayingViewController, _ a: Bool, _ b: Bool) {}
     func updateMotionPlayback(for controller: MusicNPNowPlayingViewController, animated: Bool, _ b: Bool) {}
-    func prepareSquareArtwork(for controller: MusicNPNowPlayingViewController, animated: Bool) {}
-    func updateSquareMotion(in contentView: MusicNPNowPlayingContentView, _ a: Bool, _ b: Bool) {}
     func refreshMotion(in contentView: MusicNPNowPlayingContentView) { contentView.setNeedsLayout() }
     func didLayoutSquareArtwork(_ contentView: MusicNPNowPlayingContentView, for controller: MusicNPNowPlayingViewController) {}
 }
@@ -438,7 +432,7 @@ extension MusicNPNowPlayingViewController {
         let animated = animateMotionBackground(duration: 0)
         if returnIfAnimated && animated { return animated }
         guard let motionData = currentMotionData, let keyframe = motionData.keyframeData else {
-            source?.resetMotionArtwork(for: self, true, true)
+            hideMorphingMotionArtwork(animated: true, removesContainer: true)
             guard let artworkView = controls.artworkView else { return false }
             artworkView.motionData = nil
             source?.refreshMotion(in: artworkView)
@@ -466,7 +460,7 @@ extension MusicNPNowPlayingViewController {
                 let snapshot = artworkView.squareMotionSnapshot
                 artworkView.squareMotionSnapshot = nil
                 snapshot?.removeFromSuperview()
-                source?.updateSquareMotion(in: artworkView, false, true)
+                artworkView.hideSquareMotion(animated: false, clearsContainer: true)
             }
         }
         if let artworkView = controls.artworkView {
@@ -478,11 +472,11 @@ extension MusicNPNowPlayingViewController {
         guard (1...2).contains(Int(controls.mode)) else { return false }
         updateBackdropPause(animated: true)
         if !(source?.isFeatureEnabled(0xd) ?? false) {
-            source?.prepareSquareArtwork(for: self, animated: true)
+            hideMorphingMotionView(animated: true)
             return showSquareArtwork(animated: true)
         }
         if let artworkView = controls.artworkView {
-            source?.updateSquareMotion(in: artworkView, true, false)
+            artworkView.hideSquareMotion(animated: true, clearsContainer: false)
         }
         return false
     }
