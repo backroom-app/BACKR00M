@@ -1,6 +1,6 @@
 # To do
 
-Next ID: T23
+Next ID: T24
 
 ## Rules
 
@@ -36,7 +36,7 @@ Next ID: T23
 
 - [ ] T4 Queue screen guesses
   note: round 1 b49739525 waits to merge after the menu build (history clear 0x1002ec82c/0x1002ed238 with Apple's alert, playlistEntry id carries MediaItem.id, repeat 0x1002dfa30); left: move target 0x1002ef80c / 0x10007a9f4 (limitedDisplayIndexPath) kept as glue
-  tried: check that clearHistory's setQueue(dropFirst(position), position: 0) does not restart the playing song before pushing
+  note: checked: setQueue only rewrites queue and position (PlaybackCoordinator+QueueEdits.swift:134), the playing item keeps playing; safe to merge
   files: MusicNPNowPlayingQueueViewController.swift, MusicNPNowPlayingQueueCompositionalLayout.swift, MusicNPNowPlayingQueueEmptyState.swift, QueueCell.swift, QueueHeaders.swift, QueueFooter.swift, MusicNPQueueCellBackroom.swift, MusicNPSourcesQueue.swift
   note: Sonnet helper running
 - [ ] T5 Motion artwork with real data
@@ -70,9 +70,13 @@ Next ID: T23
   note: manager chat, Dec 17: mini bar Ghidra port still in progress
 - [ ] T22 Check MCUI Xcode 27 rewrites
   note: xcode27 stubs worker: 14 @LazyState rewrites, two nonisolated(unsafe) self passes, ObservationPrivate stub on the iOS 26 path; built, never run
+- [ ] T23 Check and X buttons in pane
+  files: ~/claude-mods/todo-flow-marketplace/plugins/todo-flow (outside the repo)
+  note: owner, Dec 17: a check (done) and an X (won't do) on each pane item, removing it and telling the chat; Sonnet helper running; owner may need /reload-plugins
+  rule: only add the buttons, do not restructure the TODO
 - [ ] T11 Merge, build, check and push helpers
   files: none of the above, only cherry-picks
-  note: each helper's work merged, built, checked and pushed; b1a515889 (builder round 7) and 2647d20e7 are committed but not pushed until the build log ../_logs/musicnp-devbuild.log ends in BUILD SUCCEEDED and the five checks pass
+  note: each helper's work merged, built, checked and pushed; builder round 7 pushed; menu round fd6c0881b cherry-picked and building (background bwsa74v8q), then queue b49739525 and open/close 5b5c2dfef; run the five checks as ./script (they are zsh), not bash script
 
 
 One list for every chat. When a commit finishes or finds something here, update this file in that commit.
