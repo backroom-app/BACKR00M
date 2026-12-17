@@ -35,7 +35,8 @@ final class MusicNPNowPlayingTransitionsButton: UIButton {
     var selectedColor: UIColor?
     var selectedBackgroundColor: UIColor?
 
-    static let logger = Logger(subsystem: "com.apple.Music", category: "NowPlaying") // guess
+    // 0x10034dc50
+    static let logger = Logger(subsystem: "com.apple.amp.Music", category: "SmartTransition")
 
     // 0x10023cf74
     override init(frame: CGRect) {
