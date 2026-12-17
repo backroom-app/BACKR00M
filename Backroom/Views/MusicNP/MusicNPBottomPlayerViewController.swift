@@ -1,4 +1,5 @@
 import UIKit
+import Combine
 
 @MainActor
 protocol MusicNPBottomPlayerSource: AnyObject {
@@ -48,7 +49,7 @@ final class MusicNPBottomPlayerViewController: UIViewController {
     var invertColorsStatusDidChangeObserver: Any?
     var motionRestrictionsObserver: AnyObject?
     var videoArtworksObserver: AnyObject?
-    var motionArtworkManager: Any?
+    var motionArtworkManager = MusicNPMotionArtworkManager()
     var nowPlayingPath: Any?
     var sharePlayTogetherParticipantsSubscription: AnyObject?
     var sharePlayTogetherSession: AnyObject?
@@ -58,12 +59,12 @@ final class MusicNPBottomPlayerViewController: UIViewController {
     var routeButton: UIView?
     var mediaControls: Any?
     var nowPlayingItemStackView: MusicNPTrackTitleStackView?
-    var routeLabel: UIView?
+    var routeLabel: UILabel?
     var skipButton: MusicNPNowPlayingTransportButton?
     var playPauseButton: MusicNPNowPlayingTransportButton?
     var reverseButton: MusicNPNowPlayingTransportButton?
     var sharedListeningParticipantsLabel: UILabel?
-    var playerSubscriptions: Set<AnyHashable> = []
+    var playerSubscriptions: Set<AnyCancellable> = []
     var shuffleButton = MusicNPNowPlayingShuffleButton(frame: .zero)
     var repeatButton = MusicNPNowPlayingRepeatButton(frame: .zero)
     var playbackCancellationGesture: UILongPressGestureRecognizer?
@@ -75,7 +76,7 @@ final class MusicNPBottomPlayerViewController: UIViewController {
     var lyricsButton: UIButton?
     var queueButton: UIButton?
     var trailingButtonsStackView: UIStackView?
-    var cancellables: Set<AnyHashable> = []
+    var cancellables: Set<AnyCancellable> = []
     var dragDropController: Any?
     var isPreviewing: Bool = false
     var isSharedListeningLoading: Bool = false

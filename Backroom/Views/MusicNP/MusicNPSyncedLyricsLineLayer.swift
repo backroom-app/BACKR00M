@@ -33,7 +33,7 @@ class MusicNPSyncedLyricsLineLayer: MusicNPNoAnimationLayer {
 
     var specs: MusicNPLyricsSpecs
     var line: (any MusicNPSyncedLyricsLine)? {
-        didSet { installContentLayer() }
+        didSet { MainActor.assumeIsolated { installContentLayer() } }
     }
     var transliteratedLine: (any MusicNPSyncedLyricsLine)?
     var translatedLine: (any MusicNPSyncedLyricsLine)?

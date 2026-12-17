@@ -13,7 +13,7 @@ final class MusicNPStaticLyricsContentViewController: UIViewController {
     var shouldShowReportConcernButton = false
     var songIdentifier: String?
     var contentMargins: UIEdgeInsets?
-    var lyricsFont: UIFont = MusicNPLyricsSpecs.preferredFont(forTextStyle: .title3, weight: .bold)
+    var lyricsFont: UIFont = UIFont.preferredFont(forTextStyle: .title3, weight: .bold)
     var lyricsViewController: UIViewController?
 
     lazy var textView: UITextView = {

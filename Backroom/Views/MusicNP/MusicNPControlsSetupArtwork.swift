@@ -25,23 +25,23 @@ extension MusicNPMusicNowPlayingControlsViewController {
 
     // 0x10019a094
     func setUpGestureRecognizers() {
-        let tap = UITapGestureRecognizer()
+        let tap = UITapGestureRecognizer(target: self, action: #selector(musicNP_artworkTapped(_:)))
         artworkTapGestureRecognizer = tap
         tap.delegate = self as? UIGestureRecognizerDelegate
         view.addGestureRecognizer(tap)
-        tap.addAction(UIAction { [weak self, weak tap] _ in
-            guard let self, let tap else { return }
-            self.controlsSetupSource?.artworkTapped(tap, controls: self)
-        })
 
-        let pinch = UIPinchGestureRecognizer()
+        let pinch = UIPinchGestureRecognizer(target: self, action: #selector(musicNP_videoPinched(_:)))
         videoPinchGestureRecognizer = pinch
         pinch.delegate = self as? UIGestureRecognizerDelegate
         view.addGestureRecognizer(pinch)
-        pinch.addAction(UIAction { [weak self, weak pinch] _ in
-            guard let self, let pinch else { return }
-            self.controlsSetupSource?.videoPinched(pinch, controls: self)
-        })
+    }
+
+    @objc func musicNP_artworkTapped(_ tap: UITapGestureRecognizer) {
+        controlsSetupSource?.artworkTapped(tap, controls: self)
+    }
+
+    @objc func musicNP_videoPinched(_ pinch: UIPinchGestureRecognizer) {
+        controlsSetupSource?.videoPinched(pinch, controls: self)
     }
 
     // 0x10019a094

@@ -102,7 +102,7 @@ extension MusicNPNowPlayingViewController {
         lyrics.view.translatesAutoresizingMaskIntoConstraints = false
         lyrics.delegate = self
         source?.setSyncedLyricsDelegate(lyrics)
-        lyrics.nowPlaying = nowPlaying
+        lyrics.nowPlaying = nowPlaying?.currentTrack
         source?.lyricsNowPlayingDidChange(lyrics)
         let oldLayout = lyrics.layout
         lyrics.layout = layout > 2
@@ -113,7 +113,7 @@ extension MusicNPNowPlayingViewController {
         }
         controls.addChild(lyrics)
         lyrics.didMove(toParent: controls)
-        let container = CustomMarginView()
+        let container = MusicNPCustomMarginView()
         container.overrideLeadingMargin = layout != 1 ? 38.0 : nil
         container.preservesSuperviewLayoutMargins = true
         container.translatesAutoresizingMaskIntoConstraints = false
@@ -162,12 +162,12 @@ extension MusicNPNowPlayingViewController {
     }
 
     // 0x1006b6a98
-    func dismissLyrics(_ lyrics: MusicNPMusicNowPlayingLyricsViewController, container: CustomMarginView, constraints: [NSLayoutConstraint], animated: Bool) {
+    func dismissLyrics(_ lyrics: MusicNPMusicNowPlayingLyricsViewController, container: MusicNPCustomMarginView, constraints: [NSLayoutConstraint], animated: Bool) {
         let source = MusicNPLyricsPanelHooks.source
         if animated && UIAccessibility.isReduceMotionEnabled {
             guard let controlsView = controlsViewController?.view else { return }
             UIView.transition(with: controlsView, duration: 0.3, options: [.transitionCrossDissolve], animations: { [self] in
-                dismissLyrics(lyrics, container: container, constraints: constraints, animated: false)
+                self.dismissLyrics(lyrics, container: container, constraints: constraints, animated: false)
             }, completion: nil)
             return
         }
@@ -314,7 +314,7 @@ extension MusicNPNowPlayingViewController {
         source?.setControlsMode(0, animated: animated)
         controlsViewController?.lyricsButton?.isSelected = false
         source?.controlsRefreshLyricsButton()
-        if case .lyrics(let data) = previous, let lyrics = data.viewController as? MusicNPMusicNowPlayingLyricsViewController, let container = data.containerView as? CustomMarginView {
+        if case .lyrics(let data) = previous, let lyrics = data.viewController as? MusicNPMusicNowPlayingLyricsViewController, let container = data.containerView as? MusicNPCustomMarginView {
             dismissLyrics(lyrics, container: container, constraints: data.constraints, animated: animated)
         }
     }
@@ -351,5 +351,27 @@ extension MusicNPNowPlayingViewController {
     // 0x1006b21cc
     func animateAlongsideSizeTransition(_ animations: @escaping () -> Void) {
         UIView.animate(withDuration: 0.33, delay: 0.33, options: [], animations: animations, completion: nil)
+    }
+}
+
+extension MusicNPNowPlayingViewController: MusicNPMusicNowPlayingLyricsViewControllerDelegate {}
+
+final class MusicNPCustomMarginView: UIView {
+    var overrideLeadingMargin: CGFloat? {
+        didSet { setNeedsLayout() }
+    }
+
+    override var layoutMargins: UIEdgeInsets {
+        get {
+            var margins = super.layoutMargins
+            guard let overrideLeadingMargin else { return margins }
+            if effectiveUserInterfaceLayoutDirection == .rightToLeft {
+                margins.right = overrideLeadingMargin
+            } else {
+                margins.left = overrideLeadingMargin
+            }
+            return margins
+        }
+        set { super.layoutMargins = newValue }
     }
 }

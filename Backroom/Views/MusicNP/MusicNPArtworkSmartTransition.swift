@@ -16,7 +16,7 @@ enum MusicNPArtworkSmartTransitionValues {
     static let logger = Logger(subsystem: "com.apple.Music", category: "ArtworkSmartTransition")
 
     // 0x1009856fc
-    static let timingFunction = CAMediaTimingFunction(controlPoints: 0.62, 0.0, 0.8, 1.0)
+    nonisolated(unsafe) static let timingFunction = CAMediaTimingFunction(controlPoints: 0.62, 0.0, 0.8, 1.0)
 
     static func solve(_ function: CAMediaTimingFunction, forInput input: Float) -> Float {
         let selector = NSSelectorFromString("_solveForInput:")

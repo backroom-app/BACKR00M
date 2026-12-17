@@ -31,7 +31,7 @@ extension MusicNPMusicNowPlayingControlsViewController {
             if currentLayoutType == .regularExtended { return }
         }
         let views = controlsShowHideSource.controlsHiddenFadeViews(controls: self)
-        let source = controlsShowHideSource
+        let source: any MusicNPControlsShowHideSource = controlsShowHideSource
         var distance: CGFloat = 0
         if currentLayoutType != .compactExtended {
             distance = mainContainerView.bounds.maxY - timeControl.frame.maxY
@@ -73,7 +73,7 @@ extension MusicNPMusicNowPlayingControlsViewController {
 
     // 0x1001a82d8
     func controlsTraitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        let source = controlsShowHideSource
+        let source: any MusicNPControlsShowHideSource = controlsShowHideSource
         var flag: Int
         if let previous = previousTraitCollection {
             if previous == traitCollection { return }

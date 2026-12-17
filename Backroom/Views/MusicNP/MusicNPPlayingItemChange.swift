@@ -75,8 +75,8 @@ protocol MusicNPPlayingItemChangeSource: AnyObject {
 }
 
 enum MusicNPPlayingItemChangeValues {
-    static let spring = UISpringTimingParameters(mass: 1.0, stiffness: 300.0, damping: 40.0, initialVelocity: CGVector(dx: 0, dy: 0))
-    static let curve = CAMediaTimingFunction(controlPoints: 0.75, 0, 0.25, 1)
+    @MainActor static let spring = UISpringTimingParameters(mass: 1.0, stiffness: 300.0, damping: 40.0, initialVelocity: CGVector(dx: 0, dy: 0))
+    nonisolated(unsafe) static let curve = CAMediaTimingFunction(controlPoints: 0.75, 0, 0.25, 1)
     static let duration: TimeInterval = 0.25
     static let log = Logger(subsystem: "com.apple.Music", category: "NowPlaying")
 }

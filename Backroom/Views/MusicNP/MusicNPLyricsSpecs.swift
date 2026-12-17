@@ -238,7 +238,7 @@ struct MusicNPLyricsSpecs {
     }
 }
 
-private extension UIFont {
+extension UIFont {
     static func preferredFont(forTextStyle style: UIFont.TextStyle, weight: UIFont.Weight) -> UIFont {
         let descriptor = UIFontDescriptor.preferredFontDescriptor(withTextStyle: style)
         let size = descriptor.pointSize

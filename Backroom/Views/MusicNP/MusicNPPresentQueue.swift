@@ -80,7 +80,7 @@ final class MusicNPNowPlayingViewControllerAnimationDescriptor {
 }
 
 @MainActor
-final class MusicNPNowPlayingViewControllerAnimationData: CustomStringConvertible {
+final class MusicNPNowPlayingViewControllerAnimationData: @MainActor CustomStringConvertible {
     var totalComplete = 0
     var completionBlocks: [() -> Void] = []
     let positionAnimationDescriptor: MusicNPNowPlayingViewControllerAnimationDescriptor

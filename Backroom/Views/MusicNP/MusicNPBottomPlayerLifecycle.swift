@@ -43,7 +43,7 @@ extension MusicNPBottomPlayerViewController {
         isSharedListeningLoading = false
         sharedListeningParticipantsCount = 3
         lastSpecifiedTabAccessoryEnvironment = nil
-        contentMode = 1
+        contentMode = .one
         springLoadedInteraction = nil
         view.layer.allowsGroupBlending = false
     }
@@ -73,7 +73,9 @@ extension MusicNPBottomPlayerViewController {
         }
         routeLabel.textColor = .label
         view.addSubview(routeLabel)
-        view.addSubview(nowPlayingItemStackView)
+        if let nowPlayingItemStackView {
+            view.addSubview(nowPlayingItemStackView)
+        }
         updateRouteLabel()
         let capsule: (UIButton, UIPointerEffect, UIPointerShape) -> UIPointerStyle? = { button, effect, _ in
             UIPointerStyle(effect: effect, shape: .roundedRect(button.frame, radius: button.frame.height / 2))
@@ -173,13 +175,13 @@ extension MusicNPBottomPlayerViewController {
     private func makeTransportButton() -> MusicNPNowPlayingTransportButton {
         let button = MusicNPNowPlayingTransportButton(type: .custom)
         button.wantsHihglightIndicator = false
-        button.highlightIndicatorView.isHidden = true
+        button.highlightIndicatorView?.isHidden = true
         button.clipsToBounds = true
         if let tint = Self.lifecycleSource?.transportTintColor {
             button.tintColor = tint
         }
         button.highlightIndicatorWidth = 32.0
-        button.highlightIndicatorWidthConstraint.constant = 32.0
+        button.highlightIndicatorWidthConstraint?.constant = 32.0
         button.invalidateIntrinsicContentSize()
         return button
     }
@@ -221,8 +223,8 @@ extension MusicNPBottomPlayerViewController {
         if deferred {
             newArtworkView.setNeedsLayout()
         }
-        let mode = newArtworkView.mode
-        newArtworkView.mode = 0
+        let mode = newArtworkView.mode.rawValue
+        newArtworkView.mode = MusicNPNowPlayingContentViewMode(rawValue: 0)
         guard mode & 0xc101 != 0 else { return }
         let kind = mode >> 14
         if kind == 0 || (kind == 2 && mode == 0x8000) {

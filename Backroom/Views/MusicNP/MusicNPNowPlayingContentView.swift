@@ -104,7 +104,7 @@ class MusicNPNowPlayingContentView: UIView {
     var layoutHandler: ((MusicNPNowPlayingContentView) -> Void)?
     var pauseArtworkUpdates: Bool = false
     var updateConfigurationTask: Task<Void, Never>?
-    var _internalCatalog: MPArtworkCatalog?
+    var _internalCatalog: AnyObject?
     let artworkView: UIView & MusicNPNowPlayingContentArtwork
     let containerView: UIView
     var lastSeenBounds: CGRect = .zero

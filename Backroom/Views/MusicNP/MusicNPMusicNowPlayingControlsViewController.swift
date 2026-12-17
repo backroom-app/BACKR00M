@@ -121,7 +121,7 @@ class MusicNPMusicNowPlayingControlsViewController: UIViewController {
         didSet { artworkViewDidSet(oldValue) }
     }
     var presentationObserver: AnyObject?
-    var musicHapticsToken: (any NSCopying & NSObjectProtocol)?
+    var musicHapticsToken: (any NSCopying)?
     var hapticsState: MusicNPAudioTrait = .dolbyAtmos
     var specs: MusicNPNowPlayingControlsSpecs = MusicNPNowPlayingControlsSpecs.makeDefault()
     var pendingLayoutFrames: MusicNPNowPlayingControlsLayoutFrames? = nil
@@ -257,7 +257,6 @@ class MusicNPMusicNowPlayingControlsViewController: UIViewController {
         view.layer.allowsGroupBlending = false
         view.insetsLayoutMarginsFromSafeArea = false
         attributionView.isHidden = true
-        mainContainerView.traitOverrides.userInterfaceRenderingMode = .flattened
 
         setUpGrabberAndDismissButton()
         setUpContextAndTitles()

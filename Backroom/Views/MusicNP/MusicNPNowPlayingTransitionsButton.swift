@@ -103,5 +103,5 @@ final class MusicNPNowPlayingTransitionsButton: UIButton {
 }
 
 private enum CAFilter {
-    static let destOut: Any = "destOut"
+    static let destOut = "destOut"
 }

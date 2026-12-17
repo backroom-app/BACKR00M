@@ -18,6 +18,12 @@ final class MusicNPQueueGradientView: UIView {
 
 @MainActor
 final class MusicNPNowPlayingQueueHeaderView: UICollectionReusableView {
+    enum QueueButtonState: UInt8 {
+        case off = 0
+        case on = 1
+        case other = 2
+    }
+
     let backdropView: MusicNPBackdropView
     let gradientView: MusicNPBackdropView
     let titleLabel: UILabel
@@ -64,7 +70,7 @@ final class MusicNPNowPlayingQueueHeaderView: UICollectionReusableView {
         buttonsStackViewTrailingConstraint = nil
         titleLabelBottomAnchorConstraint = nil
         subtitleButtonBottomAnchorConstraint = nil
-        gradientView.gradientMaskType = 1
+        gradientView.gradientMaskType = .top
 
         titleLabel = UILabel()
         titleLabel.accessibilityIdentifier = "NowPlayingQueueHeaderView.titleLabel"
@@ -259,7 +265,7 @@ final class MusicNPNowPlayingHistoryHeaderView: UICollectionReusableView {
         addSubview(backdrop)
         addSubview(label)
         addSubview(button)
-        gradientView.gradientMaskType = 1
+        gradientView.gradientMaskType = .top
         addSubview(gradientView)
         NSLayoutConstraint.activate([
             backdrop.topAnchor.constraint(equalTo: topAnchor),

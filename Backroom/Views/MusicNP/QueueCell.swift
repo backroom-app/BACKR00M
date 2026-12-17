@@ -284,7 +284,7 @@ final class MusicNPNowPlayingQueueCell: UICollectionViewCell {
         style.lineSpacing = isAccessibilityCategory ? 0 : values.DAT_1014d3038
         style.lineBreakMode = .byTruncatingTail
         style.allowsDefaultTighteningForTruncation = traitCollection.layoutDirection == .rightToLeft
-        let text = NSMutableAttributedString(NSAttributedString(subtitle))
+        let text = NSMutableAttributedString(attributedString: NSAttributedString(subtitle))
         text.addAttributes([
             .paragraphStyle: style,
             .font: UIFont(descriptor: UIFontDescriptor.preferredFontDescriptor(withTextStyle: .footnote).withSymbolicTraits(UIFontDescriptor.SymbolicTraits(rawValue: 0x100)) ?? UIFontDescriptor.preferredFontDescriptor(withTextStyle: .footnote), size: 0),

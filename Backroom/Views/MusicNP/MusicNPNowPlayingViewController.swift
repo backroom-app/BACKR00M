@@ -71,11 +71,11 @@ final class MusicNPNowPlayingViewController: UIViewController {
     var playActivityFeature: String = ""
     var animationData: AnimationData?
     var isAnimatingDismissal = false
-    var artworkViewMask: MusicNPArtworkSmartTransition.Mask?
+    var artworkViewMask: MusicNPArtworkSmartTransitionMask?
     var shouldShowSmartTransition = false
     var isInTransition = false
     var needsUpdateArtworkTransitionData = false
-    var artworkTransitionData: MusicNPArtworkSmartTransition.Data?
+    var artworkTransitionData: MusicNPArtworkTransitionData = .initial
     var didReceiveDonatedArtwork = false
     var outgoingArtwork: UIView?
     var morphingMotionArtworkContainer: MusicNPMorphingMotionArtworkContainer?
@@ -86,7 +86,7 @@ final class MusicNPNowPlayingViewController: UIViewController {
     var motionKeyframeObserver: AnyCancellable?
     var observedMotionData: MusicNPMotionData?
     var currentMotionData: MusicNPMotionData?
-    var previousMotionVideoArtwork: URL?
+    var previousMotionVideoArtwork: MusicNPVideoArtwork?
     var previousMotionBackgroundDataWasReady = false
     var invertColorsStatusDidChangeObserver: MusicNPNotificationObserver?
     var shouldShowMotionBackground = false

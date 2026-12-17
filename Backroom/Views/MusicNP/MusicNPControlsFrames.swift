@@ -21,7 +21,7 @@ extension CGRect {
         musicNPFrames_centering(along: axes, bounds: view.bounds, scale: view.traitCollection.displayScale)
     }
 
-    fileprivate func musicNPFrames_applyingLayoutDirection(in view: UIView) -> CGRect {
+    @MainActor fileprivate func musicNPFrames_applyingLayoutDirection(in view: UIView) -> CGRect {
         MusicNPTrackTitleStackView.musicNP_applyingLayoutDirection(self, in: view)
     }
 }
