@@ -137,17 +137,25 @@ private struct SongLoadingMark: ViewModifier {
         content
             .overlay {
                 if shows {
-                    GeometryReader { box in
-                        let side = min(min(box.size.width, box.size.height) * Design.Shared.loadingRingShare, Design.Shared.loadingRingLargest)
-                        LoadingRingView(side: side)
-                            .countsAsLoadingRing(match == .anySong ? .bar : .row)
-                            .frame(width: box.size.width, height: box.size.height)
-                    }
-                    .allowsHitTesting(false)
-                    .transition(.opacity)
+                    FittedLoadingRing(place: match == .anySong ? .bar : .row)
+                        .transition(.opacity)
                 }
             }
             .animation(.easeInOut(duration: 0.2), value: shows)
+    }
+}
+
+struct FittedLoadingRing: View {
+    var place: RingClaims.Place = .row
+
+    var body: some View {
+        GeometryReader { box in
+            let side = min(min(box.size.width, box.size.height) * Design.Shared.loadingRingShare, Design.Shared.loadingRingLargest)
+            LoadingRingView(side: side)
+                .countsAsLoadingRing(place)
+                .frame(width: box.size.width, height: box.size.height)
+        }
+        .allowsHitTesting(false)
     }
 }
 

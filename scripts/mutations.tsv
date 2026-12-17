@@ -993,3 +993,5 @@ Backroom/Core/Playback/PlaybackRules.swift	guard current == id, !showsPlaying el
 Backroom/Core/Playback/PlaybackRules.swift	guard current == id, !showsPlaying else { return .start }	guard !showsPlaying else { return .start }	PlaybackRulesTests	tapping another song while one is paused starts the tapped song
 Backroom/Core/Playback/PlaybackRules.swift	guard list.count > 1, list != listOrder else { return .resume }	guard list != listOrder else { return .resume }	PlaybackRulesTests	a paused lone song resumes in place
 Backroom/Core/Playback/PlaybackRules.swift	guard list.count > 1, list != listOrder else { return .resume }	guard list.count > 1 else { return .resume }	PlaybackRulesTests	the paused song resumes in place when the list is the queue
+Backroom/Core/Playback/SongMark.swift	if loading { return .ring }	if loading && !active { return .ring }	SongMarkTests	a song still loading shows only the ring, never the playing bars (owner via the manager, Dec 16: the waveform overlapped the download ring)
+Backroom/Core/Playback/SongMark.swift	return active ? .bars : .number	return .number	SongMarkTests	a playable active song shows the playing bars
