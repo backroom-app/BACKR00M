@@ -547,16 +547,6 @@ final class MusicNPControlsSources: NSObject,
         controls.presentingVideo = false
     }
 
-    // 0x1001aa694 0x10098f00c 0x1001cc608
-    func updateBindings(controls: MusicNPMusicNowPlayingControlsViewController) {
-        let track = player?.currentTrack
-        let metadata = (controls.glissandoDataSource as? MusicNPGlissandoDataSource)?.metadata(for: track)
-            ?? MusicNPTrackMetadata(title: track.map { .text($0.title) } ?? .none, subtitle: track.map { .text($0.artistName) } ?? .none)
-        controls.titlesStackView.adopt(metadata, from: controls.titlesStackView.transition)
-        controls.artworkView?.setArtwork(track?.artworkURL)
-        controls.view.setNeedsLayout()
-    }
-
     func updateFavoriting(controls: MusicNPMusicNowPlayingControlsViewController, from previous: (any MusicNPPlayingItemChangeResponse)?) {
         if let favorite = controls._lazyFavoriteSystemButton as? UIButton { refreshFavorite(favorite) }
     }

@@ -69,7 +69,7 @@ protocol MusicNPPlayingItemChangeSource: AnyObject {
     func setPlayingItemNavigationStyle(_ style: MusicNPPlayingItemNavigationStyle?, controls: MusicNPMusicNowPlayingControlsViewController)
     func updateGoToMenu(controls: MusicNPMusicNowPlayingControlsViewController)
     func clearVideoOutput(controls: MusicNPMusicNowPlayingControlsViewController)
-    func updateBindings(controls: MusicNPMusicNowPlayingControlsViewController)
+    func updateBindings(controls: MusicNPMusicNowPlayingControlsViewController, from previous: (any MusicNPPlayingItemChangeResponse)?)
     func updateFavoriting(controls: MusicNPMusicNowPlayingControlsViewController, from previous: (any MusicNPPlayingItemChangeResponse)?)
     func updateArtwork(controls: MusicNPMusicNowPlayingControlsViewController)
 }
@@ -291,7 +291,7 @@ extension MusicNPMusicNowPlayingControlsViewController {
 
         updateArtworkSmartTransition(styles: [.squareToSquare])
         source.updateFavoriting(controls: self, from: previous)
-        source.updateBindings(controls: self)
+        source.updateBindings(controls: self, from: previous)
         if artworkView != nil {
             source.updateArtwork(controls: self)
         }
