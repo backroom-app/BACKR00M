@@ -94,7 +94,8 @@ Next ID: T25
   rule: feed Backroom's real moving covers in (owner wants real data)
   note: rounds 1 and 2 merged and pushed (MorphingMotionArtwork body 0x1006c1458, state factory 0x1006b34b8, showMorphingMotionView 0x1006a4ae4 wired at 0x1006b6a98, 0x1006b74a0, 0x1006ba78c, 0x1006bac80; keyframe step 0x1006b4ffc; hide-outgoing-artwork mask 0x1006b4c94/0x1006c55ac; source = defaultSource through Covers)
   note: call site 0x1006bbc4c wired with the controls mode change (f999a3a66); left: .mcui.motionCollection play/pause not ported (needs PrivateSymbol cases and a bridging helper); guesses: hide-mask style .fadeOut, belowSubview insertions, plain-mode mask frame from artworkLayoutGuide
-  tried: snapshotKeyframe uses layer.render instead of MediaCoreUI's async snapshot 0x10025c3f8 (may be blank); Corner/Border.artwork drawn by hand (3 guesses)
+  note: Dec 17 pushed: snapshotKeyframe uses MediaCoreUI's CALayer.mcui.snapshot 0x10025c3f8 through an unsafeBitCast async-closure trick (crash risk at the first moving-cover change: test first on the phone)
+  note: left: previousContainer guard, border inset/stroke (needs Ghidra export of FUN_100d20934), AnyView witness table in MusicNPNowPlayingArtworkBackground.swift
   note: Dec 17: motion helper done; ac1a53d03 (play/pause via motionCollection 0x1006c1458) and 1a44787d7 (Corner/Border, mask style, insertions) cherry-picked locally, build interrupted, checks not run, NOT pushed
   note: left: async snapshot 0x10025c3f8 (snapshotKeyframe still layer.render); guesses: border inset/stroke, previousContainer guard, AnyView witness table
 - [ ] T6 Menu, favorite and hold-to-scan guesses
@@ -103,7 +104,8 @@ Next ID: T25
   note: d8ad8919f pushed: Add (not on phone), Favorite/Undo, Share, Add to Playlist, Go to Album, Go to Artist, View Credits (Track Info), Share Lyrics (only when lyrics cached); path 0x1001c4860 -> 0x1001c7fdc -> 0x1004c826c
   rule: owner, Dec 17: no Create Station and no Suggest Less in the ••• menu
   note: left out: Create Playlist… removed (queue action); guesses: medium quick row, Share Lyrics icon quote.bubble, nav order, 27.0.1 says Share not Share Song…
-  note: left: scan rate 8 stays a guess (Music.app only calls beginSeekWithDirection/endSeek; the system sets the rate); updateBindings body still glue (Apple's 0x1001aa694 -> 0x10098f00c -> 0x1001cc608, ~3 KB, titles, route, artwork, favorite visibility, haptics); guesses: inline-section mapping, Create Playlist action body
+  note: Dec 17 pushed: updateBindings 0x1001aa694/0x10098f00c/0x1001cc608 in MusicNPSourcesControls+Bindings.swift; guesses: hasContent byte +0x24, gliss coordinator vtable 0x158, favorite availability checks, haptics reply 0x1001cfc98, route label via KVC, route block inert (no nowPlayingPath), artwork mode 0x1001b3a10 not decompiled
+  note: left: scan rate 8 stays a guess (Music.app only calls beginSeekWithDirection/endSeek; the system sets the rate); guesses: inline-section mapping, Create Playlist action body
   files: MusicNPAudioBadge.swift, MusicNPNowPlayingAttributionView.swift, MusicNPNowPlayingRouteSharePlayTogetherControl.swift, MusicNPNowPlayingTransitionsButton.swift, MusicNPPalettePresentation.swift, MusicNPFavoriteButton.swift, MusicNPNowPlayingMenu.swift, MusicNPSourcesControls.swift
   note: Sonnet helper running
 - [ ] T8 Lyrics glow and builder wiring
@@ -121,7 +123,8 @@ Next ID: T25
   note: left: translation 0x100e72bf0, 0x100e71b08, label 0x100e79904 and the translation-label branches of 0x100e6f804/0x100e6f92c (need TextKitLabel); gradient-frame update at the end of Line.makeLayer; setSelected's syllable spring (stiffness 14, damping 7) and translation-color branch 0x100e792e8; helpers 0x100e8d6cc/0x100e8ce7c in cancelAnimations
   note: Dec 17: translation helper done on branch worktree-agent-a2ed50e540152d305: 958411ed7 (TextKitLabel, 0x100e79904, 0x100e71b08, label branches) and ed2f5a7b2 (Line.makeLayer gradient-frame tail); built and 5 checks passed there; not merged; translatedText still nil everywhere (no source wired)
   note: left: setSelected syllable spring, helpers 0x100e8d6cc/0x100e8ce7c (decompiles in ~/Projects/BACKR00M-re/xa2ed-1); 0x100e72bf0 is the layout-diff animation runner, not translation
-  note: guesses: setSelected spring = specs.lineSpring, word defaultColor overwrite, animationStatus cases, translationLabel typed CALayer, removeStaleLayers compares container.lines
+  note: Dec 17 pushed: setSelected syllable spring (14/7) and line-change spring, cancelAnimations 0x100e8d6cc/0x100e8ce7c; left: defaultColor at word+0xe8 layout unverified
+  note: old guesses (some now resolved): word defaultColor overwrite, animationStatus cases, translationLabel typed CALayer, removeStaleLayers compares container.lines
 - [ ] T12 Rebuild vphone music machine
   note: owner OK ("we can"); after the port, one creation at a time, check free disk first; old machine kernel-panics at boot (SEP sks)
 - [ ] T20 Check MediaCoreUI still links
