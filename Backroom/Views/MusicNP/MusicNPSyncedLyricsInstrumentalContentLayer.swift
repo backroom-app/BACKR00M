@@ -338,6 +338,27 @@ extension MusicNPLayerPropertyAnimator {
 }
 
 extension CALayer {
+    // 0x100e037b4
+    var untransformedFrame: CGRect {
+        CGRect(
+            x: position.x - bounds.width * anchorPoint.x,
+            y: position.y - bounds.height * anchorPoint.y,
+            width: bounds.width,
+            height: bounds.height
+        )
+    }
+
+    // 0x100e03ba0
+    func musicNPSetAnchorPoint(_ point: CGPoint, preservingFrame: Bool) {
+        guard preservingFrame else {
+            anchorPoint = point
+            return
+        }
+        let frame = untransformedFrame
+        anchorPoint = point
+        musicNPSetUntransformedFrame(frame)
+    }
+
     // 0x100e0389c
     func musicNPSetUntransformedFrame(_ frame: CGRect) {
         position = CGPoint(x: frame.minX + frame.width * anchorPoint.x, y: frame.minY + frame.height * anchorPoint.y)

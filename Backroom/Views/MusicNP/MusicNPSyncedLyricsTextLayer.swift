@@ -34,6 +34,10 @@ extension MusicNPSyncedLyricsLineLayer {
         var crossfadeAnimationParameters: CrossfadeAnimationParameters?
         var overlayLayer: MusicNPNoAnimationLayer?
         var syllables: [Syllable] = []
+        // 0x100e7b1a8
+        var animationStatus: MusicNPLyricsAnimationStatus = .initialState
+        var widthOffset: CGFloat = 0
+        var deglowAnimator: MusicNPLayerPropertyAnimator?
 
         init(text: String, range: NSRange, index: Int, startTime: Double, endTime: Double) {
             self.correspondingLyricWord = MusicNPLyricsWord(
