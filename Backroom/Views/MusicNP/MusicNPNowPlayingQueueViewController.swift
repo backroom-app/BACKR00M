@@ -959,7 +959,7 @@ final class MusicNPNowPlayingQueueViewController: UIViewController, UICollection
 
     // 0x1002ef80c
     func collectionView(_ collectionView: UICollectionView, targetIndexPathForMoveOfItemFromOriginalIndexPath originalIndexPath: IndexPath, atCurrentIndexPath currentIndexPath: IndexPath, toProposedIndexPath proposedIndexPath: IndexPath) -> IndexPath {
-        canMoveItem(at: proposedIndexPath) ? proposedIndexPath : currentIndexPath // guess
+        limitedMoveTarget(original: originalIndexPath, proposed: proposedIndexPath)
     }
 
     // 0x1002e642c
