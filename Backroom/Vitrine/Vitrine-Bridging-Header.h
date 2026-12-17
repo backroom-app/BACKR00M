@@ -7,4 +7,5 @@
 #import "AMRPrivateUIKit.h"
 #import "MusicNPMediaPlayerPrivate.h"
 #import "QuartzCorePrivate.h"
+#import "../Views/MusicNP/MusicNPMediaCoreUI.h"
 #include "../Debug/HangSignal.h"

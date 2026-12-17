@@ -8,6 +8,26 @@ enum PrivateSymbol: String, CaseIterable {
     case uiEnhancedLandscapeEnabled = "_UIEnhancedLandscapeEnabled"
     case mobileGestaltCurrentDevice = "MobileGestalt_get_current_device"
     case mobileGestaltHasExtendedColorDisplay = "MobileGestalt_get_hasExtendedColorDisplay"
+    case mobileGestaltProductType = "MGGetProductType"
+    case metalContextMetadata = "$s11MediaCoreUI12MetalContextVMa"
+    case metalContextShared = "$s11MediaCoreUI12MetalContextV6sharedACSgvgZ"
+    case metalContextDevice = "$s11MediaCoreUI12MetalContextV6deviceSo9MTLDevice_pvg"
+    case metalContextSupportsBGRA10 = "$s11MediaCoreUI12MetalContextV14supportsBGRA10Sbvg"
+    case backdropViewConfigurationMetadata = "$s11MediaCoreUI8BackdropO17ViewConfigurationVMa"
+    case backdropPerformanceConcessions = "$s11MediaCoreUI8BackdropO22PerformanceConcessionsSi24preferredFramesPerSecond_Si010transitionhiJ0Si14blurDownsampletvgZ"
+    case compositeRendererMetadata = "$s11MediaCoreUI8BackdropO17CompositeRendererCMa"
+    case compositeRendererInit = "$s11MediaCoreUI8BackdropO17CompositeRendererC7context13configurationAeA12MetalContextV_AC17ViewConfigurationVSgtcfc"
+    case compositeRendererSetObserver = "$s11MediaCoreUI8BackdropO17CompositeRendererC8observerAA0D8Observer_pSgvsTj"
+    case compositeRendererSetPlaceholderColor = "$s11MediaCoreUI8BackdropO17CompositeRendererC19setPlaceholderColor_8animatedySo7UIColorC_SbtF"
+    case compositeRendererSetFramebufferPixelFormat = "$s11MediaCoreUI8BackdropO17CompositeRendererC22framebufferPixelFormatSo08MTLPixelI0VvsTj"
+    case compositeRendererCrossfadeDuration = "$s11MediaCoreUI8BackdropO17CompositeRendererC17crossfadeDurationSfvgTj"
+    case compositeRendererSetCrossfadeDuration = "$s11MediaCoreUI8BackdropO17CompositeRendererC17crossfadeDurationSfvsTj"
+    case compositeRendererIsBehindLyrics = "$s11MediaCoreUI8BackdropO17CompositeRendererC14isBehindLyricsSbvgTj"
+    case compositeRendererSpectrumAnalysis = "$s11MediaCoreUI8BackdropO17CompositeRendererC16spectrumAnalysisAA08SpectrumH0CvgTj"
+    case compositeRendererPreferredFramesPerSecond = "$s11MediaCoreUI8BackdropO17CompositeRendererC24preferredFramesPerSecond3forSiSo9MTLDevice_p_tFTj"
+    case compositeRendererContext = "$s11MediaCoreUI8BackdropO17CompositeRendererC7contextAA12MetalContextVvg"
+    case compositeRendererSetImage = "$s11MediaCoreUI8BackdropO17CompositeRendererC8setImage_8animatedySo7UIImageCSg_SbtF"
+    case spectrumAnalysisSetDelayCount = "$s11MediaCoreUI16SpectrumAnalysisC10delayCountSivsTj"
     case uiPresentationControllerDismissalTransitionDidEndCompletedKey = "UIPresentationControllerDismissalTransitionDidEndCompletedKey"
     case caPackageTypeArchive = "kCAPackageTypeArchive"
     case uiRoundToScale = "UIRoundToScale"
@@ -23,7 +43,10 @@ enum PrivateSymbol: String, CaseIterable {
         address.map(use) ?? absent
     }
 
+    nonisolated(unsafe) private static let mediaCoreUI = dlopen("/System/Library/PrivateFrameworks/MediaCoreUI.framework/MediaCoreUI", RTLD_LAZY)
+
     private var address: UnsafeMutableRawPointer? {
-        dlsym(UnsafeMutableRawPointer(bitPattern: -2), rawValue)
+        if rawValue.hasPrefix("$s11MediaCoreUI") && Self.mediaCoreUI == nil { return nil }
+        return dlsym(UnsafeMutableRawPointer(bitPattern: -2), rawValue)
     }
 }

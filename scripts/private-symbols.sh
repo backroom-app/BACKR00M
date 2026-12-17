@@ -91,13 +91,16 @@ for r in rows:
     build=${${image:t}#*_${target}_}; build=${build%%_*}
     newest="iOS $target ($build, ${${image:t}%%_*})"
     root=${PRIVATE_SYMBOL_DYLIBS:-$HOME/Library/Caches/backroom-gate/private-symbols}/$build
-    if [[ ! -f $root/System/Library/$wanted[1] || ! -f $root/System/Library/$wanted[2] ]]; then
+    if [[ ! -f $root/System/Library/$wanted[1] || ! -f $root/System/Library/$wanted[2] || ! -f $root/exports/${wanted[2]:t}.tbd ]]; then
       command -v ipsw >/dev/null 2>&1 || { print -r -- "private-symbols: reading $image:t needs ipsw (brew install blacktop/tap/ipsw)"; exit 1 }
       print -r -- "private-symbols: extracting the device shared cache from $image:t (once per build, kept in $root)"
       ipsw extract --dyld --dyld-arch arm64e -o $work/ipsw $image > $work/ipsw.log 2>&1 || { cat $work/ipsw.log; exit 1 }
       dsc=($work/ipsw/**/dyld_shared_cache_arm64e(N))
       [[ -n $dsc ]] || { print -r -- "private-symbols: $image:t gave no arm64e shared cache"; cat $work/ipsw.log; exit 1 }
       rm -rf $root.part && pull $dsc[1] $root.part || exit 1
+      for b in $wanted; do
+        ipsw dyld tbd $dsc[1] ${${:-/System/Library/$b}:a} -o $root.part/exports > $work/tbd.log 2>&1 || { cat $work/tbd.log; exit 1 }
+      done
       rm -rf $work/ipsw
       rm -rf $root && mkdir -p ${root:h} && mv $root.part $root || exit 1
     fi
@@ -168,6 +171,15 @@ if same:
         for (i = 1; i <= NF; i++) if ($i == "external") name = $(i+1)
         print bin "\tundefined\t" name "\t" lib }' >> $one
     fi
+    tbd=$root/exports/${binary:t}.tbd
+    [[ -f $tbd ]] && awk -v bin=${binary:t} '
+      /^ *(weak-)?symbols:/ { reading = 1; sub(/^[^:]*:/, "") }
+      /^ *[a-z-]+:/ && !/^ *(weak-)?symbols:/ { reading = 0 }
+      reading {
+        n = split($0, parts, /[^A-Za-z0-9_$.]+/)
+        for (i = 1; i <= n; i++) if (parts[i] != "") print bin "\texported\t" parts[i] "\t"
+        if ($0 ~ /\]/) reading = 0
+      }' $tbd >> $one
     cat $one >> $table
     if [[ -n $kept && -s $one ]]; then
       cp $one $kept.part && mv $kept.part $kept
