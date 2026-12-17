@@ -322,100 +322,17 @@ class MusicNPMusicNowPlayingControlsViewController: UIViewController {
     // 0x1001af068
     var contextSystemButton: UIControl {
         if let button = _lazyContextSystemButton { return button }
-        let button = makeContextSystemButton()
+        let button = makeContextButton()
         _lazyContextSystemButton = button
         return button
-    }
-
-    // 0x1001af088
-    func makeContextSystemButton() -> UIControl {
-        let control = controlsSetupSource?.makeContextSystemButton(controls: self) ?? UIButton(configuration: .plain())
-        guard let button = control as? UIButton else { return control }
-        button.configuration = .plain()
-        button.configurationUpdateHandler = { [weak self] button in
-            self?.contextSystemButtonConfigurationUpdate(button)
-        }
-        button.preferredMenuElementOrder = .fixed
-        button.isExclusiveTouch = true
-        button.setContentCompressionResistancePriority(UILayoutPriority(1000.0), for: .horizontal)
-        button.accessibilityIdentifier = "contextualMenuButton"
-        button.minimumContentSizeCategory = .large
-        button.maximumContentSizeCategory = .extraLarge
-        return button
-    }
-
-    // 0x1001af550
-    func contextSystemButtonConfigurationUpdate(_ button: UIButton) {
-        var configuration = UIButton.Configuration.plain()
-        if traitCollection[MusicNPMotionBackgroundTrait.self] {
-            button.tintColor = .white
-        } else {
-            button.tintColor = nil
-        }
-        configuration.image = UIImage(systemName: "ellipsis")
-        configuration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(font: musicNPPreferredFont(forTextStyle: .title3, weight: .semibold), scale: .medium)
-        button.configuration = configuration
     }
 
     // 0x1001af864
     var favoriteSystemButton: UIControl {
         if let button = _lazyFavoriteSystemButton { return button }
-        let button = makeFavoriteSystemButton()
+        let button = makeFavoriteButton()
         _lazyFavoriteSystemButton = button
         return button
-    }
-
-    // 0x1001af884
-    func makeFavoriteSystemButton() -> UIControl {
-        let control = controlsSetupSource?.makeFavoriteSystemButton(controls: self) ?? UIButton(configuration: .plain())
-        guard let button = control as? UIButton else { return control }
-        button.configuration = .plain()
-        button.configurationUpdateHandler = { [weak self] button in
-            self?.favoriteSystemButtonConfigurationUpdate(button)
-        }
-        button.isExclusiveTouch = true
-        button.setContentCompressionResistancePriority(UILayoutPriority(1000.0), for: .horizontal)
-        button.accessibilityIdentifier = "nowPlayingFavoriteButton"
-        button.minimumContentSizeCategory = .large
-        button.maximumContentSizeCategory = .extraLarge
-        return button
-    }
-
-    // 0x1001b0020
-    func favoriteSystemButtonConfigurationUpdate(_ button: UIButton) {
-        var configuration = button.configuration ?? .plain()
-        let player = nowPlaying ?? MusicNPSession.shared.player
-        let isFavorited = player?.currentTrack.map { LibraryState.shared.isFavorite($0.id) } ?? false // guess
-        let motionBackground = traitCollection[MusicNPMotionBackgroundTrait.self]
-        if motionBackground {
-            button.tintColor = .white
-        } else {
-            button.tintColor = nil
-        }
-        if !UIAccessibility.buttonShapesEnabled {
-            configuration.cornerStyle = .fixed
-            configuration.background.cornerRadius = 0
-        } else {
-            configuration.cornerStyle = .capsule
-        }
-        if let imageView = button.imageView {
-            var shadowColor: UIColor = .white
-            if !motionBackground, let tint = button.tintColor {
-                shadowColor = tint.resolvedColor(with: button.traitCollection)
-            }
-            imageView.layer.shadowColor = shadowColor.cgColor
-            imageView.layer.shadowOpacity = isFavorited ? 0.2 : 0.0
-            imageView.layer.shadowRadius = 5.0
-            imageView.layer.shadowOffset = .zero
-        }
-        configuration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(font: musicNPPreferredFont(forTextStyle: .title3, weight: .semibold), scale: .medium)
-        configuration.image = UIImage(systemName: isFavorited ? "star.fill" : "star")
-        if isFavorited {
-            button.accessibilityTraits.insert(.selected)
-        } else {
-            button.accessibilityTraits.remove(.selected)
-        }
-        button.configuration = configuration
     }
 
     // 0x1001b37b4

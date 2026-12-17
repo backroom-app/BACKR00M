@@ -410,7 +410,7 @@ extension MusicNPNowPlayingViewController: MusicNPNowPlayingLayoutSource {
     }
 
     func pauseBackdropAnimation(_ pause: Bool) {
-        animatedBackgroundView.layer.speed = pause ? 0 : 1
+        _ = pause
     }
 
     func removeMorphingContainerAndRefreshArtwork() {

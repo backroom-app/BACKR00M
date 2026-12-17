@@ -164,21 +164,62 @@ import UIKit
 
     // 0x1005d066c
     func prepare(_ transitionContext: any UIViewControllerContextTransitioning) {
-        isPrepared = true
-        let miniView = bottomPlayerView
-        let forward = isForward
-        addNoninteractiveAnimations { [weak self] in
-            guard let self else { return }
-            miniView?.isUserInteractionEnabled = false
-            self.basicAnimator.addAnimations {
-                miniView?.alpha = forward ? 0 : 1
+        guard let forward = transitionContext.view(forKey: isReversed ? .from : .to),
+              let bottomPlayerView = MusicNPSession.shared.bottomPlayerViewController?.view else { return }
+        var moved = false
+        addNoninteractiveAnimations { [weak self, weak transitionContext] in
+            guard let self, let transitionContext else { return }
+            UIView.performWithoutAnimation {
+                if !moved {
+                    MusicNPSession.shared.freezeBottomPlayer()
+                    forward.addSubview(bottomPlayerView)
+                    var frame = bottomPlayerView.frame
+                    let scale = forward.traitCollection.displayScale
+                    let x = forward.bounds.midX - frame.width * 0.5
+                    frame.origin.x = scale > 0 ? (x * scale).rounded() / scale : x.rounded()
+                    bottomPlayerView.frame = frame
+                    bottomPlayerView.autoresizingMask = [.flexibleLeftMargin, .flexibleRightMargin, .flexibleBottomMargin]
+                    moved = true
+                }
+                if !self.isPrepared {
+                    self.prepareAnimations(transitionContext, forwardView: forward, bottomPlayerView: bottomPlayerView)
+                }
             }
             self.basicAnimator.startAnimation()
         }
         addNoninteractiveCompletion { _ in
-            miniView?.alpha = 1.0
-            miniView?.isUserInteractionEnabled = true
+            forward.isUserInteractionEnabled = true
         }
+        _ = super.interruptibleAnimator(using: transitionContext)
+        if !transitionContext.isInteractive {
+            prepareAnimations(transitionContext, forwardView: forward, bottomPlayerView: bottomPlayerView)
+        }
+    }
+
+    // 0x1005d1c54
+    func prepareAnimations(_ transitionContext: any UIViewControllerContextTransitioning, forwardView: UIView, bottomPlayerView: UIView) {
+        guard !isPrepared else { return }
+        forwardView.isUserInteractionEnabled = false
+        if !isReversed {
+            let animator = basicAnimator
+            animator.addAnimations {
+                UIView.animateKeyframes(withDuration: animator.duration, delay: 0, options: []) {
+                    UIView.addKeyframe(withRelativeStartTime: 0, relativeDuration: 0.5) {
+                        bottomPlayerView.alpha = 0
+                    }
+                }
+            }
+        } else {
+            bottomPlayerView.alpha = 0
+            basicAnimator.addAnimations {
+                bottomPlayerView.alpha = 1
+            }
+        }
+        completionBlocks.append { _ in
+            MusicNPSession.shared.restoreBottomPlayer(bottomPlayerView)
+            bottomPlayerView.alpha = 1
+        }
+        isPrepared = true
     }
 
     // 0x1005d1c00

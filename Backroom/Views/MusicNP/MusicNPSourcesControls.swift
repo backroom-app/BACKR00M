@@ -160,8 +160,7 @@ final class MusicNPControlsSources: NSObject,
     }
 
     private func refreshFavorite(_ button: UIButton) {
-        let on = player?.currentTrack.map { LibraryState.shared.isFavorite($0.id) } ?? false
-        button.setImage(UIImage(systemName: on ? "star.fill" : "star"), for: .normal)
+        button.setNeedsUpdateConfiguration()
     }
 
     func makeGlissandoDataSource(controls: MusicNPMusicNowPlayingControlsViewController) -> AnyObject? {
@@ -172,9 +171,7 @@ final class MusicNPControlsSources: NSObject,
         (controls.delegate ?? MusicNPSession.shared.nowPlayingViewController)?.dismiss(animated: true)
     }
 
-    func contextButtonClicked(controls: MusicNPMusicNowPlayingControlsViewController) {
-        updateGoToMenu(controls: controls)
-    }
+    func contextButtonClicked(controls: MusicNPMusicNowPlayingControlsViewController) {}
 
     func audioTraitButtonTapped(controls: MusicNPMusicNowPlayingControlsViewController) {}
 
@@ -190,7 +187,7 @@ final class MusicNPControlsSources: NSObject,
     func routeButtonTouchUpOutside(controls: MusicNPMusicNowPlayingControlsViewController) {}
 
     func routeButtonTapped(controls: MusicNPMusicNowPlayingControlsViewController) {
-        guard let picker = controls.routeSharePlayTogetherControl.subviews.compactMap({ $0 as? UIControl }).first else { return }
+        guard let picker = controls.routeSharePlayTogetherControl.routeButton.subviews.compactMap({ $0 as? UIControl }).first else { return }
         picker.sendActions(for: .touchUpInside)
     }
 
@@ -258,6 +255,7 @@ final class MusicNPControlsSources: NSObject,
 
     func refreshControlStates(controls: MusicNPMusicNowPlayingControlsViewController) {
         updatePlayPauseImage(controls: controls)
+        controls.artworkView?.musicNP_updateSquareMotionMode(playing: player?.isPlaying ?? false, flag8: player?.currentTrack != nil, nowPlayingShouldShowMotionBackground: controls.nowPlayingShouldShowMotionBackground) // 0x1001b3a10
         updateShuffleAndRepeatButtons(controls: controls)
         updateLyricsButton(controls: controls)
         updateQueueModeBadge(controls: controls)
@@ -265,11 +263,14 @@ final class MusicNPControlsSources: NSObject,
         controls.contextSystemButton.isHidden = player?.currentTrack == nil
     }
 
-    // guess
     func updatePlayPauseImage(controls: MusicNPMusicNowPlayingControlsViewController) {
         let playing = player?.isPlaying ?? false
-        let configuration = UIImage.SymbolConfiguration(pointSize: 68.0, weight: .medium)
-        controls.playPauseStopButton?.setImage(UIImage.icon(systemName: playing ? "pause.fill" : "play.fill", withConfiguration: configuration), for: .normal)
+        let enabled: @MainActor () -> Void = {}
+        controls.updateTransportButtons(
+            left: MusicNPTransportButtonConfiguration(intent: .skip(-1), handlers: [0: enabled]),
+            middle: MusicNPTransportButtonConfiguration(intent: playing ? .pause : .play, handlers: [0: enabled]),
+            right: MusicNPTransportButtonConfiguration(intent: .skip(1), handlers: [0: enabled])
+        )
     }
 
     func updateLyricsButton(controls: MusicNPMusicNowPlayingControlsViewController) {
@@ -281,7 +282,7 @@ final class MusicNPControlsSources: NSObject,
     }
 
     func refreshAppearance(controls: MusicNPMusicNowPlayingControlsViewController) {
-        controls.view.tintColor = .white
+        controls.updateControlsAppearance()
         updateQueueModeBadge(controls: controls)
     }
 
@@ -401,8 +402,9 @@ final class MusicNPControlsSources: NSObject,
         guard let player else { return }
         controls.shuffleButton.isSelected = player.isShuffled
         controls.repeatButton.isSelected = player.repeatMode != .off
-        controls.repeatButton.repeatType = player.repeatMode == .off ? 0 : (player.repeatMode == .all ? 1 : 2)
+        controls.repeatButton.repeatType = player.repeatMode == .off ? 0 : (player.repeatMode == .one ? 1 : 2)
         controls.repeatButton.setImage(MusicNPNowPlayingRepeatButton.image(for: controls.repeatButton.repeatType), for: .normal)
+        controls.updateShuffleAndRepeatButtonsVisibility()
     }
 
     func contextSystemButton(controls: MusicNPMusicNowPlayingControlsViewController) -> UIView {

@@ -117,7 +117,7 @@ final class MusicNPNowPlayingViewController: UIViewController {
 
     // 0x10069ca20
     lazy var animatedBackgroundView: UIView = {
-        let view = Self.source?.makeAnimatedBackgroundView() ?? UIView()
+        let view = MusicNPLyricsBackgroundView()
         view.translatesAutoresizingMaskIntoConstraints = false
         return view
     }()
@@ -702,7 +702,7 @@ final class MusicNPNowPlayingViewController: UIViewController {
 
     // 0x1006aff30
     func artworkDidChange() {
-        _ = animatedBackgroundView
+        updateBackgroundArtwork()
     }
 
     // 0x1006b0494
