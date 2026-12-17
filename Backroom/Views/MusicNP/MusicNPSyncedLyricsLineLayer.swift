@@ -27,6 +27,12 @@ final class MusicNPLineProgressGradientLayer: CALayer {
     var fillLayer = MusicNPNoAnimationLayer()
 }
 
+@MainActor
+protocol MusicNPSyncedLyricsLineContentLayer: CALayer {
+    func setSelected(_ selected: Bool, animated: Bool)
+    func size(selected: Bool, fitting size: CGSize) -> CGSize
+}
+
 class MusicNPSyncedLyricsLineLayer: MusicNPNoAnimationLayer {
     static let blurKeyPath = "filters.gaussianBlur.inputRadius"
     static let brightnessKeyPath = "filters.colorBrightness.inputAmount"
@@ -44,7 +50,7 @@ class MusicNPSyncedLyricsLineLayer: MusicNPNoAnimationLayer {
     var isScrolling: Bool = true
     var isSelected: Bool = false
     var containerLayer = MusicNPNoAnimationLayer()
-    var contentLayer: CALayer?
+    var contentLayer: (any MusicNPSyncedLyricsLineContentLayer)?
     var backgroundLayer: CALayer?
     var blurFilter: NSObject
     var blurRadius: CGFloat = 0
@@ -269,7 +275,7 @@ extension MusicNPSyncedLyricsLineLayer {
     }
 }
 
-final class MusicNPSyncedLyricsLineView: UIView {
+final class MusicNPSyncedLyricsLineView: UIControl {
     var lineLayer: MusicNPSyncedLyricsLineLayer
     var layoutAnimator: MusicNPLayerPropertyAnimator?
 
@@ -284,13 +290,23 @@ final class MusicNPSyncedLyricsLineView: UIView {
     }
 
     // 0x100ee2014
-    var isHighlighted: Bool {
-        get { lineLayer.isHighlighted }
+    override var isHighlighted: Bool {
+        get { super.isHighlighted }
         set {
+            super.isHighlighted = newValue
             let previous = lineLayer.isHighlighted
-            lineLayer.isHighlighted = newValue
+            lineLayer.isHighlighted = isHighlighted
             lineLayer.updateHighlight(from: previous)
         }
+    }
+
+    // 0x100ee2524
+    override func sizeThatFits(_ size: CGSize) -> CGSize {
+        let selected = isSelected
+        guard let content = lineLayer.contentLayer else {
+            return .zero
+        }
+        return content.size(selected: selected, fitting: size)
     }
 }
 

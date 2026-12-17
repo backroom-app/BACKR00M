@@ -1,7 +1,11 @@
 import UIKit
+import os
 
 extension MusicNPSyncedLyricsVisualExperienceManager {
-    // 0x100ed7808 // guess
+    // 0x100edb63c
+    static let logger = Logger(subsystem: "com.apple.amp.Music", category: "SyncedLyricsVisualExperienceManager")
+
+    // 0x100ed7808
     func targetFrame(for lineView: MusicNPSyncedLyricsLineView, selected: Bool?, previousFrame: CGRect?) -> CGRect {
         guard let controller else {
             return .zero
@@ -19,7 +23,13 @@ extension MusicNPSyncedLyricsVisualExperienceManager {
             }
         }
         let fittingWidth = width * factor
-        var height = (lineView.lineLayer.contentLayer as? MusicNPSBSTextContentLayer)?.fittedSize(width: fittingWidth).height ?? 0
+        var height: CGFloat
+        let fitting = CGSize(width: fittingWidth, height: .infinity)
+        if let selected {
+            height = lineView.lineLayer.contentLayer?.size(selected: selected, fitting: fitting).height ?? 0
+        } else {
+            height = lineView.sizeThatFits(fitting).height
+        }
         if let line, line is any MusicNPSyncedLyricsInstrumentalLine {
             height = 0
             if !specs.isStatic, let visible = instrumentalBreakVisibleView, visible.lineLayer.line?.index == line.index {
@@ -87,7 +97,7 @@ extension MusicNPSyncedLyricsVisualExperienceManager {
                 }
             }]
             if animated {
-                select(lineData, curve: .linear(duration: 0.25), animated: true, scrolls: true)
+                select(lineData, curve: .linear(duration: 0.25), deselectingOthers: true, startsInstrumentalBreak: true)
             }
             controller.performLineUpdates([MusicNPSyncedLyricsAnimationDescriptor(curve: .linear(duration: 0.25), views: views, delay: 0, animations: actions, completionBlocks: [])], tracksAnimators: false)
             return
@@ -101,7 +111,7 @@ extension MusicNPSyncedLyricsVisualExperienceManager {
             return
         }
         if !selected && animated {
-            select(lineData, curve: nil, animated: true, scrolls: false)
+            select(lineData, curve: nil, deselectingOthers: true, startsInstrumentalBreak: false)
         }
         let frame = targetFrame(for: target, selected: nil, previousFrame: nil)
         if frame.height != target.frame.height {
@@ -134,15 +144,56 @@ extension MusicNPSyncedLyricsVisualExperienceManager {
     }
 
     // 0x100ed8fa0 // guess
-    func select(_ line: any MusicNPSyncedLyricsLine, curve: MusicNPLayerPropertyAnimator.AnimationCurve?, animated: Bool, scrolls: Bool) {
-        guard lineViews.indices.contains(line.index) else {
+    func select(_ line: any MusicNPSyncedLyricsLine, curve: MusicNPLayerPropertyAnimator.AnimationCurve?, deselectingOthers: Bool, startsInstrumentalBreak: Bool) {
+        let lineView = lineViews[line.index]
+        if deselectingOthers {
+            for selected in selectedLineViews where selected != lineView {
+                if selected.isHighlighted {
+                    selected.isHighlighted = false
+                    selected.cancelTracking(with: nil)
+                }
+                selected.isSelected = false
+                selected.lineLayer.setSelected(false, curve: curve)
+            }
+            selectedLineViews = []
+        }
+        if lineView.isHighlighted {
+            lineView.isHighlighted = false
+            lineView.cancelTracking(with: nil)
+        }
+        lineView.isSelected = true
+        lineView.lineLayer.setSelected(true, curve: curve)
+        updateProgress(of: lineView, animated: curve != nil)
+        setBlurRadius(0, of: lineView, animated: true)
+        selectedLineViews.append(lineView)
+        let message = "[SyncedLyricsDebug] selecting line \(line)"
+        Self.logger.log("\(message, privacy: .public)")
+    }
+
+    // 0x100ed76cc
+    func updateProgress(of lineView: MusicNPSyncedLyricsLineView, animated: Bool) {
+        guard let content = lineView.lineLayer.contentLayer as? MusicNPSBSTextContentLayer else {
             return
         }
-        let lineView = lineViews[line.index]
-        if !selectedLineViews.contains(lineView) {
-            selectedLineViews.append(lineView)
+        guard let manager, let provider = manager.elapsedTimeProvider else {
+            return
         }
-        lineView.lineLayer.setSelected(true)
+        let elapsed = provider()
+        let offset = manager.isPlayingSpatial ? (manager.lyrics?.spatialOffset ?? 0) : 0
+        content.setProgress(elapsed - offset, animated: animated)
+    }
+
+    // 0x100ed9a58
+    func setBlurRadius(_ radius: CGFloat, of lineView: MusicNPSyncedLyricsLineView, animated: Bool) {
+        if !specs.lineBlurEnabled || controller == nil || controller?.traitCollection.accessibilityContrast == .high, radius > 0 {
+            return
+        }
+        lineView.lineLayer.setBlurRadius(radius > 4 ? 4 : radius, animated: animated)
+        if radius == 0 {
+            blurredLineViews.remove(lineView)
+        } else {
+            blurredLineViews.insert(lineView)
+        }
     }
 
     // 0x100eddc74 // guess
@@ -154,8 +205,28 @@ extension MusicNPSyncedLyricsVisualExperienceManager {
         controller.scrollView.setContentOffset(offset, animated: animated)
     }
 
-    // 0x100ed96a4 // guess
+    // 0x100ed96a4
     func lineViews(around line: any MusicNPSyncedLyricsLine, in rect: CGRect) -> [MusicNPSyncedLyricsLineView] {
-        lineViews.filter { $0.frame.intersects(rect) }
+        var views: [MusicNPSyncedLyricsLineView] = []
+        let index = line.index
+        var before = index
+        while before >= 0 {
+            let view = lineViews[before]
+            guard view.frame.intersects(rect) else {
+                break
+            }
+            views.append(view)
+            before -= 1
+        }
+        var after = index + 1
+        while after < lineViews.count {
+            let view = lineViews[after]
+            guard view.frame.intersects(rect) else {
+                break
+            }
+            views.append(view)
+            after += 1
+        }
+        return views.sorted { ($0.lineLayer.line?.index ?? 0) < ($1.lineLayer.line?.index ?? 0) }
     }
 }
