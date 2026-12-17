@@ -100,6 +100,7 @@ Next ID: T25
   note: Dec 17 pushed fe5b7cd39: border body 0x100d1e864, previous-container insert, motionCollection on the real background type (watch for crash or leak on play/pause)
   note: Dec 17: motion helper done; ac1a53d03 (play/pause via motionCollection 0x1006c1458) and 1a44787d7 (Corner/Border, mask style, insertions) cherry-picked locally, build interrupted, checks not run, NOT pushed
   note: left: async snapshot 0x10025c3f8 (snapshotKeyframe still layer.render); guesses: border inset/stroke, previousContainer guard, AnyView witness table
+  note: Dec 17 pushed 433d4364c: feature-0xd branch of 0x1006a4ae4 (square keyframe -> 0x100773214, 0x1007717a8); never runs today (source says 0xd off); left: SquareMotionContainer<MotionView> build in 0x100773214 (MotionView.init not in exports, needs bridging) and 0x1007717a8 new _UIHostingView each time
 - [ ] T6 Menu, favorite and hold-to-scan guesses
   note: round 2 pushed: ••• menu is Apple's (ActionMenuBuilder 0x100a7df30/0x100a7c124 via 0x1001c4860, 0x1001c7fdc, 0x1001c9920, 0x1001c5284): Create Playlist… (list.bullet) then Go to Artist (music.mic), each its own untitled section; Report a Concern (lyrics mode only) left out; Go to Album icon is music.square
   rule: owner, Dec 17: Apple's real ••• menu has Add, Favorite, Share Song, Add to Playlist, Create Station, Go to Album, Go to Artist, View Credits, Share Lyrics, Suggest Less; round 2 (only Create Playlist… and Go to Artist) was wrong
@@ -109,6 +110,7 @@ Next ID: T25
   note: Dec 17 pushed f980e399a: setArtworkRegular corner update 0x1001b698c, feature key 0xd, TrackMetadata.isSystemMusic; guesses left: playing = isPlaying (no state==2), nowPlaying ?? session player, gliss coordinator vtable 0x158, haptics musicHapticsEnabled vs isActive
   note: Dec 17 pushed 3a596e262: artwork mode 0x1001b3a10, haptics reply 0x1001cfc98, haptics isActive; left: setArtworkRegular 0x1001b698c corner update, refreshArtworkMode feature key 0 vs 0xd
   note: Dec 17 pushed: updateBindings 0x1001aa694/0x10098f00c/0x1001cc608 in MusicNPSourcesControls+Bindings.swift; guesses: hasContent byte +0x24, gliss coordinator vtable 0x158, favorite availability checks, haptics reply 0x1001cfc98, route label via KVC, route block inert (no nowPlayingPath), artwork mode 0x1001b3a10 not decompiled
+  note: Dec 17 pushed eb54ee88e: title change through Gliss.Coordinator.setItem 0x100056680 (statically linked, ported; equal item skipped, queued mid-swipe); guesses: animated path (UIViewPropertyAnimator with Gliss.Animation not ported), item after a committed swipe; BottomPlayerLifecycle still calls adopt directly
   note: left: scan rate 8 stays a guess (Music.app only calls beginSeekWithDirection/endSeek; the system sets the rate); guesses: inline-section mapping, Create Playlist action body
   files: MusicNPAudioBadge.swift, MusicNPNowPlayingAttributionView.swift, MusicNPNowPlayingRouteSharePlayTogetherControl.swift, MusicNPNowPlayingTransitionsButton.swift, MusicNPPalettePresentation.swift, MusicNPFavoriteButton.swift, MusicNPNowPlayingMenu.swift, MusicNPSourcesControls.swift
   note: Sonnet helper running
@@ -118,7 +120,7 @@ Next ID: T25
   note: left: layout diff of 0x100e6fef4 (0x100e6ff4c-0x100e704bc, animator 0x100e64234/0x100e6fc4c, then 0x100e89020, 0x100e71b08, 0x100e83f90, 0x100e64968): a relayout at a new width with the same text can leave stale line layers; translation-label branches of 0x100e6f804/0x100e6f92c; transliteration and language fields passed nil
   tried: setNeedsLayout inside layoutSublayers follows Apple; check on device it does not relayout every frame
 - [ ] T9 Lyrics text container builder
-  note: Dec 17: first 0x100e7b6b0 round was an approximation, not merged; helper redoing it literally
+  note: Dec 17: 0x100e7b6b0 second round still mostly approximate (literal: CTLineIsRightToLeft 0x100e05b70, word Hashable 0x100ec3a2c/0x100eba330), not merged; helper decoding the first loop (0x100e67728, 0x100e847d8, 0x100edcbf8, 0x100e86394, 0x100e888a8) and the remaining cases
   note: Dec 17 pushed: transliteration wiring 2a0dabb27 (0x100e773c4 word set, transliteration block of 0x100e775cc, layoutText keepsContainer flag); line-break heuristic 0x100e7b6b0 (32 KB) stubbed .reset, Sonnet helper porting it (decompile in ~/Projects/BACKR00M-re/xtl)
   files: MusicNPLyricsTextKitManager.swift, MusicNPSyncedLyricsTextContainer.swift, MusicNPSyncedLyricsWordBuilder.swift
   note: round 7 merged locally (0556744e7: CTRunGetFont, makeLine, right align, line times, layoutText, removeLayers); left: translation label 0x100e79904 (needs TextKitLabel and TextLayer translation fields), transliteration 0x100e773c4/0x100e7b6b0 with the line-break pass, layoutText second flag
