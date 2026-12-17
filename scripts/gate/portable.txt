@@ -428,6 +428,7 @@ scripts/tests/play-failure-toast.test.sh
 scripts/tests/listener-facing-error.test.sh
 scripts/toast-top-bar.sh
 scripts/tests/toast-top-bar.test.sh
+scripts/tests/toast-ends.test.sh
 scripts/tests/history-sessions.test.sh
 scripts/tests/stats-graph-hold.test.sh
 scripts/swift-parse.sh
