@@ -420,6 +420,17 @@ final class ModuleRegistry: ObservableObject {
         return nil
     }
 
+    func importSignIn(_ service: String) async -> ModuleSignIn.Recipe? {
+        warmUp()
+        for module in importers where module.capabilities.contains("import") {
+            let reply = try? await engine.callAny(moduleID: module.moduleID, method: "signIn", args: [["service": service]])
+            if let recipe = ModuleSignIn.recipe(reply, service: service, moduleHosts: engine.reachableHosts(module.moduleID)) {
+                return recipe
+            }
+        }
+        return nil
+    }
+
     func importPage(moduleID: String, service: ImportSteps.Service, request: ImportSteps.Request?,
                     status: Int?, body: String?) async -> ImportSteps.Page? {
         var asked: [String: Any] = ["service": service.id]

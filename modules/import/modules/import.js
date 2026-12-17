@@ -64,6 +64,35 @@ function readSpotify(request, status, body) {
     return { lists: [{ name: name, songs: spotifySongs(json) }], next: spotifyNext(json, request.id) };
 }
 
+// ---------- Spotify sign-in (Exportify's public app key; Backroom opens the page and makes the trade) ----------
+
+// Exportify (exportify.app) is a free open-source tool whose Spotify app is open to everyone. Backroom opens
+// Spotify's own sign-in with Exportify's app key, adds its own PKCE code and state, catches Spotify's answer
+// on its way to exportify.app before that page loads, and trades the code at Spotify's token server itself.
+// This module never sees the code or the token. If Exportify's key or Spotify's pages change, change them here.
+const EXPORTIFY_APP = '9950ac751e34487dbbe027c4fd7f8e99';
+
+const SIGN_IN = {
+    spotify: {
+        catch: 'code',
+        open: 'https://accounts.spotify.com/authorize',
+        params: {
+            response_type: 'code',
+            client_id: EXPORTIFY_APP,
+            scope: 'playlist-read-private playlist-read-collaborative user-library-read',
+        },
+        redirect: 'https://exportify.app/',
+        token: 'https://accounts.spotify.com/api/token',
+        fields: { client_id: EXPORTIFY_APP, grant_type: 'authorization_code' },
+        shows: ['accounts.spotify.com', 'challenge.spotify.com', 'appleid.apple.com'],
+    },
+};
+
+function signIn(asked) {
+    var service = asked && asked.service;
+    return Object.prototype.hasOwnProperty.call(SIGN_IN, service) ? SIGN_IN[service] : null;
+}
+
 // ---------- YouTube Music (its own browse call, made by Backroom inside the signed-in page) ----------
 
 function walk(node, visit) {
@@ -257,11 +286,12 @@ function readPage(input) {
 return {
     id: 'backroom-import',
     name: 'Import',
-    version: '1.0.0',
+    version: '1.1.0',
     author: 'Backroom',
-    description: 'Reads your playlists and liked songs from Spotify, YouTube Music and export files for Import Library.',
+    description: 'Says where to sign in to Spotify, and reads your playlists and liked songs from Spotify, YouTube Music and export files for Import Library.',
     type: 'IMPORT',
-    hosts: ['api.spotify.com', 'music.youtube.com'],
+    hosts: ['api.spotify.com', 'accounts.spotify.com', 'music.youtube.com'],
+    signIn: signIn,
     readPage: readPage,
     readFile: readFile,
 };

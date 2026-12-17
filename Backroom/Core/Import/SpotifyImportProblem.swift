@@ -29,17 +29,17 @@ enum SpotifyImportProblem: Equatable, Sendable {
     var notice: Notice {
         switch self {
         case .noAppKey:
-            "Paste Playlist Link needs a Spotify app key (Client ID and Secret in Settings › Credentials). Without one, use Import from Spotify or Use Exportify."
+            "Paste Playlist Link needs a Spotify app key (Client ID and Secret in Settings › Credentials). Without one, use Import from Spotify."
         case .notReadable:
-            "Spotify doesn't let apps read this playlist: it is private, or made by Spotify (like Discover Weekly or Today's Top Hits). Use Exportify instead."
+            "Spotify doesn't let apps read this playlist: it is private, or made by Spotify (like Discover Weekly or Today's Top Hits)."
         case .limited(let seconds?) where seconds > 0:
-            "Spotify asked Backroom to wait \(seconds) s before reading more. Try again then, or use Exportify."
+            "Spotify asked Backroom to wait \(seconds) s before reading more. Try again then."
         case .limited:
-            "Spotify asked Backroom to slow down. Try again in a few minutes, or use Exportify."
+            "Spotify asked Backroom to slow down. Try again in a few minutes."
         case .unreachable:
             "Couldn't reach Spotify. Check the connection and try again."
         case .answered(let status):
-            "Spotify sent back an error (HTTP \(status)). Use Exportify instead."
+            "Spotify sent back an error (HTTP \(status)). Try again later."
         }
     }
 }
@@ -47,10 +47,10 @@ enum SpotifyImportProblem: Equatable, Sendable {
 extension WebImportSite {
     var readFailed: Notice {
         switch self {
-        case .spotify: "Couldn't read your Spotify library. Close this and tap Use Exportify instead."
+        case .spotify: "Couldn't read your Spotify library. Tap Sign In Again, or try again later."
         case .youtubeMusic: "Couldn't read your YouTube Music library. Close this and sign in again."
         case .tidal, .soundcloud, .deezer: "Couldn't read your library. Close this and tap Choose Export File instead."
-        case .exportify, .tuneMyMusic: "Couldn't read that export. Close this and try again."
+        case .tuneMyMusic: "Couldn't read that export. Close this and try again."
         }
     }
 }
@@ -59,7 +59,7 @@ extension LibraryImportFile {
     static func spotifyLinkProblem(_ text: String?) -> Notice {
         let link = (text ?? "").trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         if link.contains("spotify.link/") || link.contains("spotify.app.link/") {
-            return "Backroom can't open short spotify.link links. Open the link in Safari and copy the open.spotify.com address it lands on, or use Exportify."
+            return "Backroom can't open short spotify.link links. Open the link in Safari and copy the open.spotify.com address it lands on, or use Import from Spotify."
         }
         if link.contains("spotify.com"), link.contains("/album/") || link.contains("/track/") || link.contains("/artist/") {
             return "That's a Spotify album, song or artist link. Paste Playlist Link reads playlists only."

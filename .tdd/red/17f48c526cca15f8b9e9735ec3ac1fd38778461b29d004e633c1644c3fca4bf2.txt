@@ -1,0 +1,18 @@
+test: scripts/tests/spotify-sign-in.test.sh
+time: 2026-12-17T01:29:42Z
+tree: e6fc50afc261f90480b4760fc0598938cffb7868
+exit: 1
+failure:
+FAIL there is no ModuleSignIn in Core/Import: which sign-in page a module may open, where its answer is caught and where the code is traded are checked in Core (owner, Dec 16: Spotify's sign-in lives in a module, so it is fixed without an app update)
+FAIL the app holds Exportify's Spotify app key; the import module names it, so a change at Exportify or Spotify is fixed in the module
+FAIL the import module does not say where to sign in to Spotify
+FAIL Backroom does not ask the import module where to sign in
+FAIL the sheet does not take Spotify's sign-in from the import module
+FAIL the sheet does not catch the sign-in's answer before its page (Exportify's) loads
+FAIL the sign-in page is shown on any host, not only the sign-in pages the module names
+FAIL the web view is not kept out of sight behind Backroom's own screen while it is on no sign-in page
+FAIL the sheet does not trade the code for a token itself
+FAIL Backroom does not make the code trade itself
+FAIL Spotify still has two options (owner, Dec 16: remove the duplicate, one Spotify option)
+FAIL Spotify still names Exportify's page as a second way in
+FAIL Exportify's own page is still a site the app can open
