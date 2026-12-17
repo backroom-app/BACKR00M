@@ -96,7 +96,9 @@ Next ID: T24
   note: Sonnet helper running
 - [ ] T8 Lyrics glow and builder wiring
   files: MusicNPSyncedLyrics*.swift, LineLayer and PartialRunLayer files
-  note: helper running; emphasized-word glow 0x100e8b74c, per-word loop in setProgress, wire builder into TextLayer layoutText, Word.init(correspondingLyricWord:...)
+  note: round merged locally, building (background bif2qqkvr): 79cddefa6 glow 0x100e8b74c, ffda8e000 per-word loop 0x100e6a100, a6cd45cd8 builder wired into layoutSublayers 0x100e6fae0 / layoutText 0x100e6fef4; guesses 46 -> 40; push when BUILD SUCCEEDED and the 5 checks pass
+  note: left: layout diff of 0x100e6fef4 (0x100e6ff4c-0x100e704bc, animator 0x100e64234/0x100e6fc4c, then 0x100e89020, 0x100e71b08, 0x100e83f90, 0x100e64968): a relayout at a new width with the same text can leave stale line layers; translation-label branches of 0x100e6f804/0x100e6f92c; transliteration and language fields passed nil
+  tried: setNeedsLayout inside layoutSublayers follows Apple; check on device it does not relayout every frame
 - [ ] T9 Lyrics text container builder
   files: MusicNPLyricsTextKitManager.swift, MusicNPSyncedLyricsTextContainer.swift, MusicNPSyncedLyricsWordBuilder.swift
   note: round 7 merged locally (0556744e7: CTRunGetFont, makeLine, right align, line times, layoutText, removeLayers); left: translation label 0x100e79904 (needs TextKitLabel and TextLayer translation fields), transliteration 0x100e773c4/0x100e7b6b0 with the line-break pass, layoutText second flag
@@ -114,8 +116,8 @@ Next ID: T24
   note: xcode27 stubs worker: 14 @LazyState rewrites, two nonisolated(unsafe) self passes, ObservationPrivate stub on the iOS 26 path; built, never run
 - [ ] T23 Check and X buttons in pane
   files: ~/claude-mods/todo-flow-marketplace/plugins/todo-flow (outside the repo)
-  note: owner, Dec 17: a check (done) and an X (won't do) on each pane item, removing it and telling the chat; built in hooks/register.tsx (plugin validate passes, never click-tested); owner runs /reload-plugins and ticks this item with the check if it works
-  rule: only add the buttons, do not restructure the TODO
+  note: first version built; owner's corrections sent to the same Sonnet helper: buttons only on You items, a check/X on every sub-line (check: lines), green check and red X, note box full width with Add trailing; owner runs /reload-plugins after
+  rule: owner items are one check: line per sub-point so each can be ticked alone
 - [ ] T11 Merge, build, check and push helpers
   files: none of the above, only cherry-picks
   note: each helper's work merged, built, checked and pushed; builder round 7 pushed; menu, queue and open/close rounds pushed; waiting on the motion artwork (T5) and lyrics (T8) helpers; run the five checks as ./script (they are zsh), not bash script
