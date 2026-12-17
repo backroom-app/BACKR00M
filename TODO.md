@@ -94,7 +94,8 @@ Next ID: T25
   note: rounds 1 and 2 merged and pushed (MorphingMotionArtwork body 0x1006c1458, state factory 0x1006b34b8, showMorphingMotionView 0x1006a4ae4 wired at 0x1006b6a98, 0x1006b74a0, 0x1006ba78c, 0x1006bac80; keyframe step 0x1006b4ffc; hide-outgoing-artwork mask 0x1006b4c94/0x1006c55ac; source = defaultSource through Covers)
   note: call site 0x1006bbc4c wired with the controls mode change (f999a3a66); left: .mcui.motionCollection play/pause not ported (needs PrivateSymbol cases and a bridging helper); guesses: hide-mask style .fadeOut, belowSubview insertions, plain-mode mask frame from artworkLayoutGuide
   tried: snapshotKeyframe uses layer.render instead of MediaCoreUI's async snapshot 0x10025c3f8 (may be blank); Corner/Border.artwork drawn by hand (3 guesses)
-  note: Sonnet helper running
+  note: Dec 17: motion helper done; ac1a53d03 (play/pause via motionCollection 0x1006c1458) and 1a44787d7 (Corner/Border, mask style, insertions) cherry-picked locally, build interrupted, checks not run, NOT pushed
+  note: left: async snapshot 0x10025c3f8 (snapshotKeyframe still layer.render); guesses: border inset/stroke, previousContainer guard, AnyView witness table
 - [ ] T6 Menu, favorite and hold-to-scan guesses
   note: round 2 pushed: ••• menu is Apple's (ActionMenuBuilder 0x100a7df30/0x100a7c124 via 0x1001c4860, 0x1001c7fdc, 0x1001c9920, 0x1001c5284): Create Playlist… (list.bullet) then Go to Artist (music.mic), each its own untitled section; Report a Concern (lyrics mode only) left out; Go to Album icon is music.square
   note: owner may want Add to Playlist, Go to Album and Share back in the ••• menu (Apple's has none of them); asked in the report
@@ -114,6 +115,8 @@ Next ID: T25
   files: MusicNPSyncedLyrics*.swift, MusicNPLyricsTextKitManager.swift, MusicNPSyncedLyricsTextContainer.swift, MusicNPSyncedLyricsWordBuilder.swift
   note: pushed: layout diff of 0x100e6fef4 with animator and stale-layer cleanup (0x100e6fc4c, 0x100e71048, Line.makeLayer reuse 0x100e6b260/0x100e6bb08); setSelected 0x100e6d424 and Word.cancelAnimations 0x100e8d1b4
   note: left: translation 0x100e72bf0, 0x100e71b08, label 0x100e79904 and the translation-label branches of 0x100e6f804/0x100e6f92c (need TextKitLabel); gradient-frame update at the end of Line.makeLayer; setSelected's syllable spring (stiffness 14, damping 7) and translation-color branch 0x100e792e8; helpers 0x100e8d6cc/0x100e8ce7c in cancelAnimations
+  note: Dec 17: translation helper done on branch worktree-agent-a2ed50e540152d305: 958411ed7 (TextKitLabel, 0x100e79904, 0x100e71b08, label branches) and ed2f5a7b2 (Line.makeLayer gradient-frame tail); built and 5 checks passed there; not merged; translatedText still nil everywhere (no source wired)
+  note: left: setSelected syllable spring, helpers 0x100e8d6cc/0x100e8ce7c (decompiles in ~/Projects/BACKR00M-re/xa2ed-1); 0x100e72bf0 is the layout-diff animation runner, not translation
   note: guesses: setSelected spring = specs.lineSpring, word defaultColor overwrite, animationStatus cases, translationLabel typed CALayer, removeStaleLayers compares container.lines
 - [ ] T12 Rebuild vphone music machine
   note: owner OK ("we can"); after the port, one creation at a time, check free disk first; old machine kernel-panics at boot (SEP sks)
@@ -129,7 +132,7 @@ Next ID: T25
   note: corrections built in hooks/register.tsx (buttons only on You items, a check/X per check: line, green/red, note box with trailing Add) and isOff declared; validate passes with warnings; never click-tested; someone else is editing register.tsx at the same time (resetRequested, cooldownTurns, isExtracted, SEARCH_COMMAND not defined yet); owner runs /reload-plugins
   rule: owner items are one check: line per sub-point so each can be ticked alone
 - [ ] T11 Merge, build, check and push helpers
-  note: two Sonnet helpers running from base d48f414b4: a2ed50e540152d305 (T10 lyrics translation label), a8d7a59438d26b7cb (T5 motion collection play/pause and morphing guesses); controls mode change, lyrics state handler, lyrics layout diff and setSelected merged and pushed; their reports arrive as messages; cherry-pick each commit onto claude/musicnp-build-87f05a, build (command in the shared notes folder's musicnp-handoff.md), run the five checks as ./script, push, then tell the owner in plain words
+  note: no helpers running (Dec 17); next: build (hand-off command), five checks, push 1a44787d7, then check 958411ed7/ed2f5a7b2 for .claude changes, cherry-pick, build, check, push; controls mode change, lyrics state handler, lyrics layout diff and setSelected merged and pushed; their reports arrive as messages; cherry-pick each commit onto claude/musicnp-build-87f05a, build (command in the shared notes folder's musicnp-handoff.md), run the five checks as ./script, push, then tell the owner in plain words
   note: full state and open guesses: ~/Library/Application Support/Claude/side-session-notes/local_0d64dabb-9d9c-4e4d-a91d-afbbefc36729/musicnp-handoff.md
   files: none of the above, only cherry-picks
   note: each helper's work merged, built, checked and pushed; builder round 7 pushed; menu, queue and open/close rounds pushed; waiting on the motion artwork (T5) and lyrics (T8) helpers; run the five checks as ./script (they are zsh), not bash script
