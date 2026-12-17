@@ -19,14 +19,12 @@ protocol MusicNPPresentQueueSource: AnyObject {
     func refreshSquareMotion(controller: MusicNPNowPlayingViewController, layout: UInt32)
     func applyMode(controller: MusicNPNowPlayingViewController, previous: MusicNPNowPlayingViewController.Mode)
     func applyQueueLayout(controller: MusicNPNowPlayingViewController, data: MusicNPNowPlayingViewControllerQueueModeData)
-    func controlsUpdateLayout(controls: MusicNPMusicNowPlayingControlsViewController, layout: UInt32, animated: Bool)
     func controlsContentViewDidChange(controls: MusicNPMusicNowPlayingControlsViewController)
     func controlsPanelButtonsDidChange(controls: MusicNPMusicNowPlayingControlsViewController, includesLyrics: Bool)
     func controlsDidRemovePanelContent(controls: MusicNPMusicNowPlayingControlsViewController)
     func restoreArtworkAfterPanel(controller: MusicNPNowPlayingViewController)
     func lyricsBackgroundView(controller: MusicNPNowPlayingViewController) -> UIView?
     func updateMotionBackdropForPanel(controller: MusicNPNowPlayingViewController)
-    func makeDismissAnimationData(controller: MusicNPNowPlayingViewController, view: UIView, animated: Bool) -> MusicNPNowPlayingViewControllerAnimationData?
 }
 
 @MainActor
@@ -192,7 +190,7 @@ extension MusicNPNowPlayingViewController {
             mode = .queue(reversing)
             source?.applyMode(controller: self, previous: previous)
             guard let controls = controlsViewController else { return }
-            source?.controlsUpdateLayout(controls: controls, layout: layout, animated: animated)
+            controls.setMode(UInt8(truncatingIfNeeded: layout), animated: animated)
             animationData.completionBlocks.append { [weak self] in self?.installReversedQueue() }
             animationData.advance()
             if persistsPreference {
@@ -226,7 +224,7 @@ extension MusicNPNowPlayingViewController {
         if layoutType != .compactExtended {
             source?.refreshSquareMotion(controller: self, layout: layout)
         }
-        source?.controlsUpdateLayout(controls: controls, layout: layout, animated: animated)
+        controls.setMode(UInt8(truncatingIfNeeded: layout), animated: animated)
         let contentView = MusicNPPassthroughView()
         contentView.translatesAutoresizingMaskIntoConstraints = false
         contentView.layer.allowsGroupBlending = false
@@ -392,7 +390,7 @@ extension MusicNPNowPlayingViewController {
             return
         }
         let queueView: UIView = data.viewController.view
-        guard let animationData = source?.makeDismissAnimationData(controller: self, view: queueView, animated: animated) else {
+        guard let animationData = dismissAnimationData(for: queueView, animated: animated) else {
             tearDownQueue(data)
             return
         }
@@ -404,6 +402,67 @@ extension MusicNPNowPlayingViewController {
         animationData.completionBlocks.append { [weak self] in self?.dismissQueueCompletion(data) }
         self.animationData = animationData
         animationDataDidChange()
+    }
+
+    // 0x1006b8f0c
+    func dismissAnimationData(for view: UIView, animated: Bool) -> MusicNPNowPlayingViewControllerAnimationData? {
+        guard animated else {
+            view.removeFromSuperview()
+            if let controls = controlsViewController {
+                MusicNPPresentQueueHooks.source?.controlsDidRemovePanelContent(controls: controls)
+            }
+            return nil
+        }
+        let opacityAnimator = UIViewPropertyAnimator(
+            duration: 0.18,
+            controlPoint1: CGPoint(x: 0.42, y: 0),
+            controlPoint2: CGPoint(x: 0.58, y: 1.0),
+            animations: nil)
+        let positionAnimator: UIViewPropertyAnimator
+        let transform: CGAffineTransform
+        if case .regular = mode, layoutType != .regularExtended, let controls = controlsViewController {
+            let spring = UISpringTimingParameters(mass: 1.0, stiffness: 450, damping: 45, initialVelocity: .zero)
+            positionAnimator = UIViewPropertyAnimator(duration: 0, timingParameters: spring)
+            let height = controls.contentLayoutGuide.layoutFrame.height
+            transform = CGAffineTransform(translationX: 0, y: height).scaledBy(x: 0.9, y: 0.9)
+        } else {
+            positionAnimator = UIViewPropertyAnimator(
+                duration: 0.3,
+                controlPoint1: CGPoint(x: 0.33, y: 0),
+                controlPoint2: CGPoint(x: 0.2, y: 1.0),
+                animations: nil)
+            transform = CGAffineTransform(scaleX: 0.9, y: 0.9)
+        }
+        let position = MusicNPNowPlayingViewControllerAnimationDescriptor(
+            animator: positionAnimator,
+            setup: { view.transform = .identity },
+            animation: { view.transform = transform },
+            delay: 0,
+            reversedDelay: 0)
+        let opacity = MusicNPNowPlayingViewControllerAnimationDescriptor(
+            animator: opacityAnimator,
+            setup: { view.alpha = 1.0 },
+            animation: { view.alpha = 0 },
+            delay: 0,
+            reversedDelay: 0.1)
+        let data = MusicNPNowPlayingViewControllerAnimationData(positionAnimationDescriptor: position, opacityAnimationDescriptor: opacity)
+        data.completionBlocks.append { [weak self, weak view, weak data] in
+            guard let self, let view else { return }
+            var isContentViewGone = true
+            switch mode {
+            case .queue(let current):
+                if current.viewController.view === view { isContentViewGone = false } else { view.removeFromSuperview() }
+            case .lyrics(let current):
+                if current.viewController.view === view { isContentViewGone = false } else { view.removeFromSuperview() }
+            case .regular:
+                view.removeFromSuperview()
+            }
+            if isContentViewGone, let controls = controlsViewController {
+                MusicNPPresentQueueHooks.source?.controlsDidRemovePanelContent(controls: controls)
+            }
+            MusicNPPresentQueueHooks.log.log("dismiss \(data?.description ?? "nil", privacy: .public) completion isContentViewGone=\(isContentViewGone, privacy: .public)")
+        }
+        return data
     }
 
     func dismissQueueCompletion(_ data: MusicNPNowPlayingViewControllerQueueModeData) {

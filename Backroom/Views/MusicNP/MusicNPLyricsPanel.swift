@@ -7,7 +7,6 @@ protocol MusicNPLyricsPanelSource: AnyObject {
     var lyricsOptionNineEnabled: Bool { get }
     func usesAlternateLyricLook() -> Bool
     func updateMotionArtwork(controlsMode: UInt8)
-    func setControlsMode(_ mode: UInt8, animated: Bool)
     func controlsArtworkTopOffsetDidChange()
     func controlsRefreshQueueButton()
     func controlsRefreshButtonRow()
@@ -28,10 +27,6 @@ protocol MusicNPLyricsPanelSource: AnyObject {
     func setLyricsBottomInset(_ lyrics: MusicNPMusicNowPlayingLyricsViewController, _ inset: CGFloat)
     func lyricsContainerSizeDidChange(_ lyrics: MusicNPMusicNowPlayingLyricsViewController)
     func lyricsArtworkFrameDidChange(_ lyrics: MusicNPMusicNowPlayingLyricsViewController)
-    func makeAnimationData(view: UIView, previousMode: MusicNPNowPlayingViewController.Mode) -> MusicNPNowPlayingViewController.AnimationData
-    func makeDismissAnimationData(view: UIView, flag: Bool) -> MusicNPNowPlayingViewController.AnimationData?
-    func startAnimationData()
-    func reverse(_ data: MusicNPNowPlayingViewController.AnimationData)
     func presentLyricsReversalDidComplete()
     func motionBackgroundUnavailable() -> Bool
     func motionBoundsAreEmpty(_ bounds: CGRect) -> Bool
@@ -75,12 +70,12 @@ extension MusicNPNowPlayingViewController {
             let previous = mode
             if let reversing = data.mode { mode = reversing }
             applyMode(previous: previous)
-            source?.setControlsMode(controlsMode, animated: animated)
+            controlsViewController?.setMode(controlsMode, animated: animated)
             data.completionBlocks.append { [weak self] in
                 guard self != nil else { return }
                 source?.presentLyricsReversalDidComplete()
             }
-            source?.reverse(data)
+            data.advance()
             return true
         }
         MusicNPLyricsPanelHooks.log.log("presentLyrics not reversing \(String(describing: self.animationData), privacy: .public)")
@@ -97,7 +92,7 @@ extension MusicNPNowPlayingViewController {
         if topOffset != 0 {
             source?.controlsArtworkTopOffsetDidChange()
         }
-        source?.setControlsMode(controlsMode, animated: animated)
+        controls.setMode(controlsMode, animated: animated)
         let lyrics = MusicNPMusicNowPlayingLyricsViewController(lyricsSource: MusicNPSources.lyricsSource, player: MusicNPSession.shared.player)
         lyrics.view.translatesAutoresizingMaskIntoConstraints = false
         lyrics.delegate = self
@@ -144,11 +139,11 @@ extension MusicNPNowPlayingViewController {
         applyMode(previous: previous)
         lyrics.containerSize = controlsView.frame.size
         source?.lyricsContainerSizeDidChange(lyrics)
-        if animated, let source {
-            let data = source.makeAnimationData(view: lyrics.view, previousMode: previous)
+        if animated {
+            let data = queueAnimationData(for: lyrics.view, from: previous)
             data.mode = .lyrics(ModeData(viewController: lyrics, containerView: container, constraints: containerConstraints))
             animationData = data
-            source.startAnimationData()
+            animationDataDidChange()
         }
         view.layoutIfNeeded()
         let artworkRect = controls.artworkView?.frame ?? .zero
@@ -192,15 +187,15 @@ extension MusicNPNowPlayingViewController {
         if let data = animationData, case .lyrics? = data.mode {
             MusicNPLyricsPanelHooks.log.log("dismissLyrics reversing")
             data.completionBlocks.append { finish() }
-            source?.reverse(data)
+            data.advance()
             return
         }
-        guard let data = source?.makeDismissAnimationData(view: lyrics.view, flag: true) else { return }
+        guard let data = dismissAnimationData(for: lyrics.view, animated: animated) else { return }
         MusicNPLyricsPanelHooks.log.log("dismissLyrics")
         data.mode = .lyrics(ModeData(viewController: lyrics, containerView: container, constraints: constraints))
         data.completionBlocks.append { finish() }
         animationData = data
-        source?.startAnimationData()
+        animationDataDidChange()
     }
 
     // 0x1006b65b0
@@ -288,7 +283,7 @@ extension MusicNPNowPlayingViewController {
         }
         mode = .regular
         applyMode(previous: previous)
-        source?.setControlsMode(0, animated: animated)
+        controlsViewController?.setMode(0, animated: animated)
         controlsViewController?.queueButton?.isSelected = false
         source?.controlsRefreshQueueButton()
         source?.controlsRefreshButtonRow()
@@ -311,7 +306,7 @@ extension MusicNPNowPlayingViewController {
         }
         mode = .regular
         applyMode(previous: previous)
-        source?.setControlsMode(0, animated: animated)
+        controlsViewController?.setMode(0, animated: animated)
         controlsViewController?.lyricsButton?.isSelected = false
         source?.controlsRefreshLyricsButton()
         if case .lyrics(let data) = previous, let lyrics = data.viewController as? MusicNPMusicNowPlayingLyricsViewController, let container = data.containerView as? MusicNPCustomMarginView {

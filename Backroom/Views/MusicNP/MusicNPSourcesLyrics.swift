@@ -130,20 +130,6 @@ final class MusicNPLyricsPanelSources: NSObject, MusicNPLyricsPanelSource, Music
         nowPlayingController?.updateMotionBackgroundForPanel()
     }
 
-    func setControlsMode(_ mode: UInt8, animated: Bool) {
-        guard let controls else { return }
-        controls.mode = mode
-        controls.allowsMotion = mode == 3 ? !controls.shouldUseCollapsedModeInCompactExtended : (mode & 0xfb) == 0
-        controls.view.setNeedsLayout()
-        if animated {
-            UIView.animate(withDuration: 0.5, delay: 0, usingSpringWithDamping: 1, initialSpringVelocity: 0, options: [.beginFromCurrentState, .allowUserInteraction]) {
-                controls.view.layoutIfNeeded()
-            }
-        } else {
-            controls.view.layoutIfNeeded()
-        }
-    }
-
     func controlsArtworkTopOffsetDidChange() {
         guard let controls else { return }
         controls.updateTopViewsTransform()
@@ -244,71 +230,6 @@ final class MusicNPLyricsPanelSources: NSObject, MusicNPLyricsPanelSource, Music
 
     func lyricsArtworkFrameDidChange(_ lyrics: MusicNPMusicNowPlayingLyricsViewController) {
         lyrics.view.setNeedsLayout()
-    }
-
-    func makeAnimationData(view: UIView, previousMode: MusicNPNowPlayingViewController.Mode) -> MusicNPNowPlayingViewController.AnimationData {
-        var toRegular = false
-        if case .regular = previousMode { toRegular = true }
-        let opacityAnimator = UIViewPropertyAnimator(
-            duration: toRegular ? 0.3 : 0.18,
-            controlPoint1: CGPoint(x: 0.42, y: 0),
-            controlPoint2: CGPoint(x: 0.58, y: 1.0),
-            animations: nil)
-        let spring = UISpringTimingParameters(mass: 1.0, stiffness: 450, damping: 45, initialVelocity: .zero)
-        let positionAnimator = UIViewPropertyAnimator(duration: 0, timingParameters: spring)
-        let transform: CGAffineTransform
-        if toRegular, nowPlayingController?.layoutType != .regularExtended, let controls {
-            let height = controls.contentLayoutGuide.layoutFrame.height
-            transform = CGAffineTransform(translationX: 0, y: height).scaledBy(x: 0.95, y: 0.95)
-        } else {
-            transform = CGAffineTransform(scaleX: 0.9, y: 0.9)
-        }
-        let position = MusicNPNowPlayingViewControllerAnimationDescriptor(
-            animator: positionAnimator,
-            setup: { view.transform = transform },
-            animation: { view.transform = .identity },
-            delay: toRegular ? 0 : 0.07,
-            reversedDelay: 0)
-        let opacity = MusicNPNowPlayingViewControllerAnimationDescriptor(
-            animator: opacityAnimator,
-            setup: { view.alpha = 0 },
-            animation: { view.alpha = 1.0 },
-            delay: MusicNPPresentQueueHooks.opacityDelayTable[toRegular ? 0 : 1],
-            reversedDelay: 0)
-        return MusicNPNowPlayingViewControllerAnimationData(positionAnimationDescriptor: position, opacityAnimationDescriptor: opacity)
-    }
-
-    func makeDismissAnimationData(view: UIView, flag: Bool) -> MusicNPNowPlayingViewController.AnimationData? {
-        guard flag else { return nil }
-        let opacityAnimator = UIViewPropertyAnimator(
-            duration: 0.18,
-            controlPoint1: CGPoint(x: 0.42, y: 0),
-            controlPoint2: CGPoint(x: 0.58, y: 1.0),
-            animations: nil)
-        let spring = UISpringTimingParameters(mass: 1.0, stiffness: 450, damping: 45, initialVelocity: .zero)
-        let positionAnimator = UIViewPropertyAnimator(duration: 0, timingParameters: spring)
-        let transform = CGAffineTransform(scaleX: 0.9, y: 0.9)
-        let position = MusicNPNowPlayingViewControllerAnimationDescriptor(
-            animator: positionAnimator,
-            setup: { view.transform = .identity },
-            animation: { view.transform = transform },
-            delay: 0,
-            reversedDelay: 0)
-        let opacity = MusicNPNowPlayingViewControllerAnimationDescriptor(
-            animator: opacityAnimator,
-            setup: { view.alpha = 1.0 },
-            animation: { view.alpha = 0 },
-            delay: 0,
-            reversedDelay: 0)
-        return MusicNPNowPlayingViewControllerAnimationData(positionAnimationDescriptor: position, opacityAnimationDescriptor: opacity)
-    }
-
-    func startAnimationData() {
-        nowPlayingController?.animationDataDidChange()
-    }
-
-    func reverse(_ data: MusicNPNowPlayingViewController.AnimationData) {
-        data.advance()
     }
 
     func presentLyricsReversalDidComplete() {
