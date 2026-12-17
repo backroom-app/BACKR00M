@@ -145,21 +145,24 @@ enum MusicNPSyncedLyricsWordBuilder {
                 let wordWidth = wordBounds.width + 2 * padding
                 if let index = previous.firstIndex(where: { reusable($0, text: String(substring), range: wordRange, lyricWord: lyricWord, textY: textY, height: height) }) {
                     let word = previous[index]
-                    let shift = wordX - word.frame.origin.x
+                    word.xOffset += wordX - word.frame.origin.x
                     word.frame = CGRect(x: wordX, y: 0, width: wordWidth, height: height)
                     for syllable in word.syllables {
-                        syllable.xOffset += shift // guess
+                        syllable.xOffset = word.xOffset
                         for glyph in syllable.glyphs {
-                            glyph.xOffset = syllable.xOffset
+                            glyph.xOffset = word.xOffset
                         }
                     }
+                    word.originalFrame = word.frame
                     word.index = result.count
                     result.append(word)
                     previous.remove(at: index) // 0x100ec5da4
                     continue
                 }
-                let word = Word(text: String(substring), range: wordRange, index: result.count, startTime: lyricWord.originalStartTime, endTime: lyricWord.originalEndTime) // guess
+                let word = Word(correspondingLyricWord: lyricWord, text: String(substring), range: wordRange, index: result.count) // 0x100e7b1a8
+                word.run = run
                 word.frame = CGRect(x: wordX, y: 0, width: wordWidth, height: height)
+                word.originalFrame = word.frame
                 word.syllables = makeSyllables(
                     lyricWord: lyricWord,
                     run: run,

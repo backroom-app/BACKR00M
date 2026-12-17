@@ -325,6 +325,7 @@ final class MusicNPSyncedLyricsTextContainer {
                 }
                 word.layer?.removeFromSuperlayer()
                 word.layer = nil
+                word.animationStatus = .initialState
             }
             line.layer?.removeFromSuperlayer()
             line.layer = nil
