@@ -1,3 +1,4 @@
 # Commits that passed Gate under an id a history rewrite replaced. Same tree, new id.
 cd5adc03d7c3bb3577a1437da241331cc358d7ff # claude/build-dec14 after the Dec 15 capture scrub; was 044c80d5, green in Gate run of Dec 15 03:05
 e61c698e8df840f72e1fffb0303a46480de6cd32 # claude/build-dec14 after the Dec 16 rewrite; same tree as cd5adc03d above
+5c6130fe8e94db52db00dbc09577931797ea0a9d # MusicNP: adds 9 names to scripts/tests/private-symbols/exports.txt (a test fixture) with only No-test, which needs Test-edit; reviewed by the manager, Dec 17
