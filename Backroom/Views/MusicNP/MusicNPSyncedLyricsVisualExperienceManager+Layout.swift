@@ -110,6 +110,17 @@ extension MusicNPSyncedLyricsVisualExperienceManager {
             animate(to: line, at: elapsedTime, duration: nil)
             return
         }
+        if let instrumental = lineData as? any MusicNPSyncedLyricsInstrumentalLine {
+            let breakView = lineViews[instrumental.index]
+            if let content = breakView.lineLayer.contentLayer as? MusicNPSyncedLyricsInstrumentalContentLayer {
+                instrumentalBreakVisibleView = breakView
+                if selected {
+                    content.update(elapsedTime: elapsedTime)
+                } else {
+                    content.start(at: elapsedTime)
+                }
+            }
+        }
         if !selected && animated {
             select(lineData, curve: nil, deselectingOthers: true, startsInstrumentalBreak: false)
         }
@@ -164,6 +175,16 @@ extension MusicNPSyncedLyricsVisualExperienceManager {
         lineView.isSelected = true
         lineView.lineLayer.setSelected(true, curve: curve)
         updateProgress(of: lineView, animated: curve != nil)
+        if let content = lineView.lineLayer.contentLayer as? MusicNPSyncedLyricsInstrumentalContentLayer {
+            instrumentalBreakVisibleView = lineView
+            if startsInstrumentalBreak {
+                var elapsed: Double = 0
+                if let manager, let provider = manager.elapsedTimeProvider {
+                    elapsed = provider() - (manager.isPlayingSpatial ? (manager.lyrics?.spatialOffset ?? 0) : 0)
+                }
+                content.start(at: elapsed)
+            }
+        }
         setBlurRadius(0, of: lineView, animated: true)
         selectedLineViews.append(lineView)
         let message = "[SyncedLyricsDebug] selecting line \(line)"
@@ -237,31 +258,17 @@ extension MusicNPSyncedLyricsVisualExperienceManager {
         controller.performLineUpdates([MusicNPSyncedLyricsAnimationDescriptor(curve: .spring(spring), views: views, delay: 0, animations: [layout], completionBlocks: [])], tracksAnimators: true)
     }
 
-    // 0x100ed3af8 // guess
-    func animateLineChange(to line: any MusicNPSyncedLyricsLine, contentOffset: CGPoint, at elapsedTime: Double, duration: Double?, tapped: Bool, _ flag: Bool) {
-        guard let controller = delegate else {
-            return
-        }
-        let spring = lineChangeSpring(for: duration)
-        select(line, curve: .spring(spring), deselectingOthers: true, startsInstrumentalBreak: true)
-        let views = controller.visibleLineViews()
-        let layout: () -> Void = {
-            controller.scrollView.contentOffset = contentOffset
-            for view in views {
-                view.frame = self.targetFrame(for: view, selected: nil, previousFrame: nil)
-                self.delegate?.didUpdateLayout(of: view)
-            }
-        }
-        controller.performLineUpdates([MusicNPSyncedLyricsAnimationDescriptor(curve: .spring(spring), views: views, delay: 0, animations: [layout], completionBlocks: [])], tracksAnimators: true)
-    }
-
     // 0x100ed7580
     func lineChangeSpring(for duration: Double?) -> MusicNPSyncedLyricsSpring {
         if lyrics?.type == .timedWords {
             return specs.lineChangeSpring(for: duration)
         }
         let values = specs.lineChangeSpringTimingParametersValues
-        return MusicNPSyncedLyricsSpring(mass: values.mass, stiffness: values.stiffness, damping: values.damping, initialVelocity: 0, isEnabled: true)
+        let animation = CASpringAnimation()
+        animation.mass = values.mass
+        animation.stiffness = values.stiffness
+        animation.damping = values.damping
+        return MusicNPSyncedLyricsSpring(mass: values.mass, stiffness: values.stiffness, damping: values.damping, initialVelocity: 0, isEnabled: true, duration: animation.settlingDuration)
     }
 
     // 0x100ed96a4
@@ -295,7 +302,11 @@ extension MusicNPLyricsSpecs {
     func lineChangeSpring(for duration: Double?) -> MusicNPSyncedLyricsSpring {
         guard let duration else {
             let values = lineChangeSpringTimingParametersValues
-            return MusicNPSyncedLyricsSpring(mass: values.mass, stiffness: values.stiffness, damping: values.damping, initialVelocity: 0, isEnabled: true)
+            let animation = CASpringAnimation()
+            animation.mass = values.mass
+            animation.stiffness = values.stiffness
+            animation.damping = values.damping
+            return MusicNPSyncedLyricsSpring(mass: values.mass, stiffness: values.stiffness, damping: values.damping, initialVelocity: 0, isEnabled: true, duration: animation.settlingDuration)
         }
         var progress = ((duration > 0.75 ? 0.75 : duration) + -0.2) / 0.55
         progress = duration >= 0.2 ? progress : 0

@@ -113,3 +113,47 @@ static inline const void *MusicNPBackdropObserverWitnessTable(void) {
     static const void *table[2] = { NULL, (const void *)&MusicNPBackdropObserverDidChangeState };
     return table;
 }
+
+typedef struct {
+    uint64_t first;
+    uint64_t second;
+} MusicNPStringValue;
+
+typedef struct {
+    void (*make)(void *out, void *info);
+    void *info;
+} MusicNPStaticArt;
+
+extern const void *swift_getWitnessTable(const void *conformance, const void *type, const void *const *instantiationArgs);
+
+static inline const void *MusicNPWitnessTable(const void *conformance, const void *type) {
+    return swift_getWitnessTable(conformance, type, NULL);
+}
+
+static inline const void *MusicNPGenericTypeMetadata(const void *fn, const void *argument, const void *witnessTable) {
+    return ((MUSICNP_SWIFTCALL MusicNPMetadataResponse (*)(size_t, const void *, const void *))fn)(0, argument, witnessTable).metadata;
+}
+
+static inline void MusicNPCallGenericStaticIndirect(const void *fn, void *out, const void *argument, const void *witnessTable) {
+    ((MUSICNP_SWIFTCALL void (*)(MUSICNP_SWIFT_OUT void *, const void *, const void *))fn)(out, argument, witnessTable);
+}
+
+MUSICNP_SWIFTCALL static inline void MusicNPStaticArtThunk(MUSICNP_SWIFT_OUT void *out, MUSICNP_SWIFT_SELF void *context) {
+    const MusicNPStaticArt *staticArt = (const MusicNPStaticArt *)context;
+    staticArt->make(out, staticArt->info);
+}
+
+static inline void MusicNPCallArtworkBackgroundInit(const void *fn, void *out, void *videoURL, bool showsPlainMotion, double width, double height, bool sizeIsNil, void *aspectRatio, MusicNPStaticArt *staticArt, const void *content, const void *contentView) {
+    int64_t widthBits = 0, heightBits = 0;
+    __builtin_memcpy(&widthBits, &width, sizeof widthBits);
+    __builtin_memcpy(&heightBits, &height, sizeof heightBits);
+    ((MUSICNP_SWIFTCALL void (*)(MUSICNP_SWIFT_OUT void *, void *, bool, int64_t, int64_t, bool, void *, const void *, void *, const void *, const void *))fn)(out, videoURL, showsPlainMotion, widthBits, heightBits, sizeIsNil, aspectRatio, (const void *)&MusicNPStaticArtThunk, staticArt, content, contentView);
+}
+
+static inline void MusicNPCallAnyViewInit(const void *fn, void **out, void *value, const void *type, const void *witnessTable) {
+    *out = ((MUSICNP_SWIFTCALL void *(*)(void *, const void *, const void *))fn)(value, type, witnessTable);
+}
+
+static inline MusicNPStringValue MusicNPCallSizeDescription(const void *fn, double width, double height) {
+    return ((MUSICNP_SWIFTCALL MusicNPStringValue (*)(double, double))fn)(width, height);
+}

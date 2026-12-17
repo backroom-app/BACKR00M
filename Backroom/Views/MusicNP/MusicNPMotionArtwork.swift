@@ -5,9 +5,24 @@ import os
 import SwiftUI
 import UIKit
 
-struct MusicNPVideoArtwork: Equatable, Sendable {
+struct MusicNPVideoArtwork: Equatable, Sendable, CustomStringConvertible {
     var url: URL
     var flavor: MusicNPEditorialVideoArtworkFlavor
+
+    var description: String { "\(flavor) \(url.lastPathComponent)" }
+    var previewFrame: MusicNPVideoArtworkPreviewFrame { MusicNPVideoArtworkPreviewFrame(url: url) }
+}
+
+struct MusicNPVideoArtworkPreviewFrame: Sendable {
+    var url: URL
+
+    func image(width: CGFloat, height: CGFloat, pixelLength: CGFloat) async throws -> UIImage {
+        let generator = AVAssetImageGenerator(asset: AVURLAsset(url: URL(fileURLWithPath: url.path)))
+        generator.appliesPreferredTrackTransform = true
+        generator.maximumSize = CGSize(width: width, height: height)
+        let frame = try await generator.image(at: .zero).image
+        return UIImage(cgImage: frame, scale: 1 / pixelLength, orientation: .up)
+    }
 }
 
 enum MusicNPMotionKeyframeData {
@@ -23,26 +38,41 @@ enum MusicNPMotionKeyframeData {
 
 @MainActor
 final class MusicNPMotionData: ObservableObject, MusicNPNowPlayingContentMotionData {
+    // 0x1002d1684
+    static let motionLogger = Logger(subsystem: "com.apple.amp.Music", category: "NowPlaying.Motion")
     let videoArtwork: MusicNPVideoArtwork
     let videoFlavor: MusicNPEditorialVideoArtworkFlavor
     @Published var keyframeData: MusicNPMotionKeyframeData?
-    var keyframeSnapshot: UIImage?
+    var keyframeSnapshot: UIView?
     var shouldSnapshotKeyframe: Bool
     var keyframeSnapshotSize: CGSize?
-    var keyframeSize: CGSize?
+    let keyframeSize: CGSize
     var loadKeyframeDataTask: Task<Void, Never>?
-    var keyframeSnapshotTask: Task<Void, Never>?
+    var keyframeSnapshotTask: Task<Void, Error>?
 
-    init(videoArtwork: MusicNPVideoArtwork, shouldSnapshotKeyframe: Bool = false) {
+    // 0x10025a278
+    init(window: UIWindow, videoArtwork: MusicNPVideoArtwork, videoFlavor: MusicNPEditorialVideoArtworkFlavor) {
         self.videoArtwork = videoArtwork
-        self.videoFlavor = videoArtwork.flavor
+        self.videoFlavor = videoFlavor
         self.keyframeData = nil
         self.keyframeSnapshot = nil
-        self.shouldSnapshotKeyframe = shouldSnapshotKeyframe
+        self.shouldSnapshotKeyframe = false
         self.keyframeSnapshotSize = nil
-        self.keyframeSize = nil
         self.loadKeyframeDataTask = nil
         self.keyframeSnapshotTask = nil
+        let scale = window.traitCollection.displayScale
+        let bounds = window.screen.bounds
+        switch videoFlavor {
+        case .motionDetailSquare:
+            let side = min(bounds.width, bounds.height)
+            self.keyframeSize = CGSize(width: scale * side, height: scale * side)
+        case .motionDetailTall:
+            self.keyframeSize = CGSize(width: scale * bounds.width, height: scale * (bounds.width * 4.0 / 3.0))
+        }
+    }
+
+    convenience init(videoArtwork: MusicNPVideoArtwork) {
+        self.init(window: UIApplication.shared.appKeyWindow ?? UIWindow(), videoArtwork: videoArtwork, videoFlavor: videoArtwork.flavor)
     }
 
     var squareMotionPresence: MusicNPSquareMotionPresence {
@@ -51,21 +81,70 @@ final class MusicNPMotionData: ObservableObject, MusicNPNowPlayingContentMotionD
         return .absent
     }
 
-    func loadKeyframeData() { // guess
-        guard keyframeData == nil, loadKeyframeDataTask == nil else { return }
-        let source = videoArtwork.url
-        let flavor = videoFlavor
-        loadKeyframeDataTask = Task { [weak self] in
-            guard source.isFileURL else { return }
-            let asset = AVURLAsset(url: URL(fileURLWithPath: source.path))
-            let generator = AVAssetImageGenerator(asset: asset)
-            generator.appliesPreferredTrackTransform = true
-            guard let frame = try? await generator.image(at: .zero).image else { return }
-            let image = UIImage(cgImage: frame)
-            guard let self else { return }
-            self.keyframeSize = image.size
-            self.keyframeData = flavor == .motionDetailTall ? .tall(image) : .square(image)
-            self.loadKeyframeDataTask = nil
+    // 0x10025a90c
+    func loadKeyframeData() {
+        guard loadKeyframeDataTask == nil else { return }
+        loadKeyframeDataTask = Task { @MainActor in
+            await self.fetchKeyframeData()
+        }
+    }
+
+    // 0x10025af44
+    func fetchKeyframeData() async {
+        Self.motionLogger.log("Fetching keyframe data for \(self.videoArtwork.description, privacy: .public)")
+        let artwork = videoArtwork.previewFrame
+        do {
+            let image = try await artwork.image(width: keyframeSize.width, height: keyframeSize.height,
+                                                pixelLength: 1 / UITraitCollection.current.displayScale)
+            keyframeData = videoFlavor == .motionDetailSquare ? .square(image) : .tall(image)
+            snapshotKeyframeIfNeeded()
+        } catch {
+            Self.motionLogger.log("MotionData: MINP keyframe image download failed with error: \(error as NSError, privacy: .public).")
+        }
+    }
+
+    // 0x10025bbb8
+    func snapshotKeyframeIfNeeded() {
+        guard shouldSnapshotKeyframe, let size = keyframeSnapshotSize, let keyframeData else {
+            keyframeSnapshotTask?.cancel()
+            keyframeSnapshotTask = nil
+            return
+        }
+        if let keyframeSnapshot, keyframeSnapshot.frame.size == size { return }
+        switch keyframeData {
+        case .tall: guard videoFlavor == .motionDetailTall else { return }
+        case .square: guard videoFlavor == .motionDetailSquare else { return }
+        }
+        let image = keyframeData.image
+        keyframeSnapshotTask?.cancel()
+        keyframeSnapshotTask = Task { @MainActor in
+            try await self.snapshotKeyframe(image: image, size: size)
+        }
+    }
+
+    // 0x10025c130
+    func snapshotKeyframe(image: UIImage, size: CGSize) async throws {
+        let ratio: MusicNPNowPlayingArtworkBackground.AspectRatio = image.size.width == image.size.height ? .square : .tall3x4
+        // 0x10025e2bc
+        let staticArt = Image(uiImage: image).resizable(capInsets: EdgeInsets(), resizingMode: .stretch)
+        guard let background = MusicNPNowPlayingArtworkBackground.view(videoURL: nil, showsPlainMotion: false, maximumMotionSize: nil,
+                                                                         artworkAspectRatio: ratio, staticArt: staticArt) else { return }
+        let hostingView = _UIHostingView(rootView: background)
+        hostingView.frame = CGRect(x: 0, y: 0, width: size.width, height: size.height)
+        let sizeDescription = MusicNPNowPlayingArtworkBackground.description(of: size)
+        Self.motionLogger.log("Snapshotting keyframe for \(self.videoArtwork.description, privacy: .public) @ \(sizeDescription, privacy: .public)")
+        do {
+            try Task.checkCancellation()
+            let snapshot = UIGraphicsImageRenderer(bounds: hostingView.bounds).image { hostingView.layer.render(in: $0.cgContext) } // guess
+            try Task.checkCancellation()
+            Self.motionLogger.log("Did snapshot keyframe for \(self.videoArtwork.description, privacy: .public) @ \(sizeDescription, privacy: .public)")
+            let snapshotView = UIImageView(image: snapshot)
+            snapshotView.frame = hostingView.frame
+            keyframeSnapshot = snapshotView
+        } catch is CancellationError {
+            Self.motionLogger.log("Cancelled snapshot for \(self.videoArtwork.description, privacy: .public) @ \(sizeDescription, privacy: .public)")
+        } catch {
+            Self.motionLogger.error("Error with snapshot for \(self.videoArtwork.description, privacy: .public) @ \(sizeDescription, privacy: .public): \(error as NSError)")
         }
     }
 
@@ -698,9 +777,36 @@ extension MusicNPNowPlayingViewController {
             container.frame = view!.bounds
             container.autoresizingMask = [.flexibleWidth, .flexibleHeight]
             Self.motionLogger.log("| 🫥😐 – Hiding morphingMotionView: full-screen mode")
-            let oldOutgoingArtwork = outgoingArtwork // guess
-            outgoingArtwork = container
-            if oldOutgoingArtwork !== container { oldOutgoingArtwork?.removeFromSuperview() }
+            let extensionView = MusicNPBackgroundExtensionView(contentView: container)
+            let controls = controlsViewController!
+            let reference: UIView
+            if shouldShowMotionBackground {
+                reference = animatedBackgroundViewContainer
+            } else {
+                reference = controls.artworkView ?? animatedBackgroundViewContainer
+            }
+            controls.view.insertSubview(extensionView, aboveSubview: reference)
+            let width = view!.bounds.width * (4.0 / 3.0)
+            let height = view!.bounds.height * (4.0 / 3.0)
+            extensionView.frame = CGRect(x: (view!.frame.width - width) * 0.5, y: (view!.frame.height - height) * 0.5,
+                                         width: width, height: height)
+            container.frame = CGRect(x: abs(extensionView.frame.origin.x), y: abs(extensionView.frame.origin.y),
+                                     width: view!.bounds.width, height: view!.bounds.height)
+            if let mask = MusicNPArtworkSmartTransitionMask(style: .fadeOut, view: extensionView) {
+                mask.metalView.frame = CGRect(x: 0, y: 0, width: width, height: height)
+                // 0x1006c5668
+                mask.completionHandler = { [weak self] in
+                    self?.morphingMotionFadeOutDidComplete()
+                }
+                artworkViewMask = mask
+                mask.metalView.isPaused = true
+                mask.metalView.draw()
+                mask.metalView.isPaused = false
+            }
+            let oldOutgoingArtwork = outgoingArtwork
+            outgoingArtwork = extensionView
+            if let oldOutgoingArtwork, oldOutgoingArtwork !== extensionView { oldOutgoingArtwork.removeFromSuperview() }
+            MusicNPArtworkSmartTransitionValues.addTransformAnimation(outgoing: true, to: extensionView)
         } else {
             Self.motionLogger.log("| 🫥😐 – Hiding morphingMotionView: plain motion mode")
             let oldOutgoingArtwork = outgoingArtwork
@@ -709,6 +815,14 @@ extension MusicNPNowPlayingViewController {
         }
         morphingMotionArtworkContainer?.state = nil
         morphingMotionContainerViewConstraints = []
+    }
+
+    // 0x1006b5c78
+    func morphingMotionFadeOutDidComplete() {
+        let oldOutgoingArtwork = outgoingArtwork
+        outgoingArtwork = nil
+        oldOutgoingArtwork?.removeFromSuperview()
+        artworkViewMask = nil
     }
 }
 

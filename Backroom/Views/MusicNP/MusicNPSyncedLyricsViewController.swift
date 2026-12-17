@@ -346,9 +346,15 @@ extension MusicNPSyncedLyricsViewController: MusicNPSyncedLyricsVisualExperience
         scrollView.contentInset = insets
     }
 
-    // 0x100eeb814 // guess
+    // 0x100eeb814
     func automaticallyCreatedDisclaimerText() -> NSAttributedString? {
-        nil
+        MusicNPSyncedLyricsDisclaimer.automaticallyCreatedDisclaimerText(
+            currentTranslation: currentTranslation as? any MusicNPLyricsAutomaticallyCreatedContent,
+            currentTransliteration: currentTransliteration as? any MusicNPLyricsAutomaticallyCreatedContent,
+            lyricsCurrentTranslation: nil, // guess
+            lyricsCurrentTransliteration: nil, // guess
+            specs: _specs
+        )
     }
 }
 
@@ -475,6 +481,6 @@ extension MusicNPSyncedLyricsLineView {
             }
             animator.reset()
         }
-        (lineLayer.contentLayer as? MusicNPSBSTextContentLayer)?.cancelAnimations()
+        lineLayer.contentLayer?.cancelAnimations()
     }
 }

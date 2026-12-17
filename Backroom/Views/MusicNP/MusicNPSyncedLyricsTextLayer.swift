@@ -29,7 +29,12 @@ extension MusicNPSyncedLyricsSpring {
         let mass = Double(1)
         let factor = Double(2) * .pi / response
         let stiffness = mass * (factor * factor)
-        self.init(mass: mass, stiffness: stiffness, damping: dampingRatio * (2 * (mass * stiffness).squareRoot()), initialVelocity: 0, isEnabled: true)
+        let damping = dampingRatio * (2 * (mass * stiffness).squareRoot())
+        let animation = CASpringAnimation()
+        animation.mass = mass
+        animation.stiffness = stiffness
+        animation.damping = damping
+        self.init(mass: mass, stiffness: stiffness, damping: damping, initialVelocity: 0, isEnabled: true, duration: animation.settlingDuration)
     }
 }
 
@@ -420,6 +425,14 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
 extension MusicNPSyncedLyricsLineLayer {
     @MainActor
     func installContentLayer() {
+        if let instrumental = line as? any MusicNPSyncedLyricsInstrumentalLine {
+            contentLayer?.removeFromSuperlayer()
+            let content = MusicNPSyncedLyricsInstrumentalContentLayer(line: instrumental, specs: specs)
+            content.alignment = alignment
+            contentLayer = content
+            containerLayer.addSublayer(content)
+            return
+        }
         guard let line, let (text, words) = MusicNPSBSTextContentLayer.words(for: line) else {
             return
         }

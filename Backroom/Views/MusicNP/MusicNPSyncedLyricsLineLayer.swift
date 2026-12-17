@@ -31,6 +31,7 @@ final class MusicNPLineProgressGradientLayer: CALayer {
 protocol MusicNPSyncedLyricsLineContentLayer: CALayer {
     func setSelected(_ selected: Bool, animated: Bool)
     func size(selected: Bool, fitting size: CGSize) -> CGSize
+    func cancelAnimations()
 }
 
 class MusicNPSyncedLyricsLineLayer: MusicNPNoAnimationLayer {
