@@ -98,6 +98,15 @@ let afterFlight = ScreenPictureBook.fileName(when.addingTimeInterval(3600), fact
 check(ScreenPictureBook.stale(pictures([beforeFlight, afterFlight]), limits: .init(pictures: 1, bytes: 1_000_000)) == [beforeFlight], "after the clock moves back, the older picture still goes first")
 check(ScreenPictureBook.stamp(when) == "20270115-080000-250", "the time in a name is UTC, whatever the phone's time zone")
 
+let appWindow = NSObject()
+let keyboardWindow = NSObject()
+check(ScreenPictureBook.isPage("Screen", shownIn: appWindow, appWindow: appWindow), "a screen that appears in the app's window is a new page")
+check(ScreenPictureBook.isPage("UIAlertController", shownIn: appWindow, appWindow: appWindow), "an alert in the app's window is a new page")
+check(!ScreenPictureBook.isPage("_UICursorAccessoryViewController", shownIn: appWindow, appWindow: appWindow), "UIKit's private screens in the app's window (the text cursor's, when the keyboard goes) are not a new page")
+check(!ScreenPictureBook.isPage("Screen", shownIn: keyboardWindow, appWindow: appWindow), "the keyboard's own screens appearing in its window are not a new page, so showing or hiding the keyboard takes no picture")
+check(!ScreenPictureBook.isPage("Screen", shownIn: nil, appWindow: appWindow), "a screen in no window is not a new page")
+check(!ScreenPictureBook.isPage("Screen", shownIn: appWindow, appWindow: nil), "with no app window there is no page to picture")
+
 try? FileManager.default.removeItem(at: folder)
 if failures > 0 { exit(1) }
 print("screen-pictures: ok")
