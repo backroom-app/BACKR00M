@@ -2,10 +2,17 @@ import UIKit
 import os
 
 enum MusicNPMusicCoreUIBundle {
+    final class BundleFinder {}
+
     // 0x1000418b8
     static let module: Bundle = {
         let bundleName = "MusicFoundation_MusicCoreUI"
-        let candidates = [Bundle.main.resourceURL, Bundle.main.bundleURL] // guess
+        let overrides: [URL] = []
+        let candidates = overrides + [
+            Bundle.main.resourceURL,
+            Bundle(for: BundleFinder.self).resourceURL,
+            Bundle.main.bundleURL,
+        ]
         for candidate in candidates {
             if let url = candidate?.appendingPathComponent(bundleName + ".bundle"), let bundle = Bundle(url: url) {
                 return bundle
@@ -91,7 +98,7 @@ enum MusicNPCAPackageArchive {
     typealias PackageWithData = @convention(c) (AnyObject, Selector, NSData, NSString, NSDictionary?, UnsafeMutablePointer<NSError?>?) -> CAPackage?
 
     static let type: String = {
-        guard let symbol = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "kCAPackageTypeArchive") else { return "com.apple.coreanimation-archive" } // guess
+        guard let symbol = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "kCAPackageTypeArchive") else { return "com.apple.coreanimation-archive" }
         return symbol.assumingMemoryBound(to: NSString.self).pointee as String
     }()
 
@@ -140,7 +147,8 @@ final class MusicNPCoreAnimationPackageView: UIView {
         case missingRootLayer
     }
 
-    private static let logger = Logger(subsystem: "com.apple.Music", category: "CoreAnimationPackageView") // guess
+    // 0x100cf3a30
+    private static let logger = Logger(OSLog(subsystem: "com.apple.amp.Music", category: "MusicCoreUI"))
 
     var definition: MusicNPCAPackageDefinition {
         // 0x100cf0d80
@@ -160,7 +168,7 @@ final class MusicNPCoreAnimationPackageView: UIView {
         // 0x100cf1978
         didSet {
             guard stateName != oldValue, let packageLayer else { return }
-            let state = packageLayer.state(withName: stateName ?? "") // guess
+            let state = packageLayer.perform(#selector(CALayer.state(withName:)), with: stateName)?.takeUnretainedValue() as? CAState
             if let state, let stateController {
                 stateController.setState(state, of: packageLayer, transitionSpeed: UIView.areAnimationsEnabled ? 1 : 0)
             }
