@@ -943,7 +943,8 @@ extension MCUI {
         @Environment(NPVM.Artwork.DefaultArtwork.self) var defaultArtwork
         @Environment(NPVM.Presentation.self) var presentation
         @EnvironmentObject var lifecycle: NPVM.Lifecycle
-        @LazyState var cornerStyle = ArtworkCornerStyle(radius: 0, style: .circular)     // 0x1ce0a9794
+        var _cornerStyle: LazyState<ArtworkCornerStyle> = LazyState(wrappedValue: ArtworkCornerStyle(radius: 0, style: .circular))     // 0x1ce0a9794
+        var cornerStyle: ArtworkCornerStyle { get { _cornerStyle.wrappedValue } nonmutating set { _cornerStyle.wrappedValue = newValue } }
 
         func body(content: Content) -> some View {   // 0x1cded78ac, 0x1cdebce64
             content

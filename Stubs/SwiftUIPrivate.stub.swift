@@ -3,21 +3,13 @@
 // SwiftUICore implementation (symbols listed in the SDK's SwiftUICore.tbd). Only the .swiftinterface ships.
 import SwiftUI
 
-/// SwiftUI.LazyState ($s7SwiftUI9LazyStateVMn). Surface = what MediaCoreUI 27.0.1 calls.
-@available(iOS 13.0, macOS 10.15, *)
-@_originallyDefinedIn(module: "SwiftUI", iOS 13.0, macOS 10.15)
-@propertyWrapper
-public struct LazyState<Value>: DynamicProperty {
-  public init(wrappedValue: @autoclosure @escaping () -> Value) { fatalError() }   // ...wrappedValueACyxGxyXA_tcfC
-  public var wrappedValue: Value {                                                   // ...wrappedValuexvg / xvs
-    get { fatalError() }
-    nonmutating set { fatalError() }
-  }
-  public var projectedValue: Binding<Value> { fatalError() }                        // ...projectedValueAA7BindingVyxGvg
-  public enum Storage {
-    case thunk(() -> Value)
-    case value(Value)
-  }
+// SwiftUI.LazyState is public in the iOS 27 SDK (SwiftUICore, iOS 17+), but not as a property wrapper:
+// callers keep explicit `_name: LazyState<T>` storage. Its init(initialValue:) is the old
+// init(wrappedValue:) symbol ($s7SwiftUI9LazyStateV12wrappedValueACyxGxyXA_tcfC); this keeps that spelling.
+@available(iOS 17.0, macOS 14.0, *)
+extension LazyState {
+  @_alwaysEmitIntoClient
+  public init(wrappedValue: @autoclosure @escaping () -> Value) { self.init(initialValue: wrappedValue) }
 }
 
 @available(iOS 13.0, macOS 10.15, *)

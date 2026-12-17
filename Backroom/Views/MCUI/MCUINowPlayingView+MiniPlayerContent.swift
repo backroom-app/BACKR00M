@@ -330,7 +330,8 @@ extension MCUI.MiniPlayerContentView {
     // 0x1ce24c138
     struct TrackingHoverState: ViewModifier {
         var key: WritableKeyPath<EnvironmentValues, Bool>
-        @LazyState var isHovered = false   // 0x1cdee8cd0, 0x1ce1b1dbc
+        var _isHovered: LazyState<Bool> = LazyState(wrappedValue: false)   // 0x1cdee8cd0, 0x1ce1b1dbc
+        var isHovered: Bool { get { _isHovered.wrappedValue } nonmutating set { _isHovered.wrappedValue = newValue } }
         // 0x1cdebff44, 0x1cdee337c
         func body(content: Content) -> some View {
             content
@@ -786,7 +787,8 @@ extension MCUI {
     struct MiniPlayerEdgeButton<A: NowPlayingController>: View {
         let configuration: any TransportButtonConfiguration   // 0x1ce249ce0
         let action: (NPVM.TransportButtonAction) -> Void
-        @LazyState var isPressed: Bool
+        var _isPressed: LazyState<Bool>
+        var isPressed: Bool { get { _isPressed.wrappedValue } nonmutating set { _isPressed.wrappedValue = newValue } }
         @Environment(\.layout) var layout: DeviceMetricsLayout?
         @Environment(NPVM.WindowProperties.self) var windowProperties
         // 0x1cdec48ec, 0x1cdedd860
@@ -796,7 +798,7 @@ extension MCUI {
             TransportButton<A>(configuration: configuration, isPressed: isPressed, action: action) // 0x1cdec4f88..0x1cdec4fec
                 .aspectRatio(1, contentMode: .fit) // 0x1cdec4ff8..0x1cdec5018
                 .font(specs.edgeButtonFont(configuration.image, windowProperties.miniPlayerContainerSize.height))   // 0x1cdec4f80, 0x1cdec503c, 0x1cdec50c0
-                .buttonStyle(NowPlayingTransportButtonStyle(scale: 1, isPressed: $isPressed)) // 0x1cdec50e4..0x1cdec51c8
+                .buttonStyle(NowPlayingTransportButtonStyle(scale: 1, isPressed: _isPressed.projectedValue)) // 0x1cdec50e4..0x1cdec51c8
                 .dynamicTypeSize(.large) // 0x1cdec5204..0x1cdec5260
                 .foregroundStyle(TransportButtonColor()) // 0x1cdec52c4..0x1cdec52ec
         }
