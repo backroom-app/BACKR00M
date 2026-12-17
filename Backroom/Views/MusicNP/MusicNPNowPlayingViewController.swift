@@ -729,6 +729,134 @@ final class MusicNPNowPlayingViewController: UIViewController {
     }
 }
 
+extension MusicNPNowPlayingViewController: MusicNPPalettePresentationTransitioning {
+    // 0x1006c5c88
+    func prepareForPalettePresentationTransition(donationItems: [MusicNPPresentationDonationItem], animationController: MusicNPPalettePresentationAnimationController) {
+        let isReversed = animationController.isReversed
+        isAnimatingDismissal = isReversed
+        controlsViewController!.isAnimatingDismissal = isReversed
+        if Self.source?.isFeatureEnabled(13) == true {
+            let splaweArtworkView = controlsViewController!.splaweArtworkView
+            if Self.source?.isFeatureEnabled(13) == true, !UIAccessibility.isReduceMotionEnabled, !UIAccessibility.isInvertColorsEnabled,
+               splaweArtworkView.traitCollection.accessibilityContrast != .high, splaweArtworkView.state.allowsMotion, currentMotionData != nil {
+                let splaweArtworkView = controlsViewController!.splaweArtworkView
+                if isReversed {
+                    splaweArtworkView.alpha = 0
+                    controlsViewController!.artworkView?.alpha = 1
+                    controlsViewController!.artworkView?.artworkView.alpha = 1
+                    controlsViewController!.artworkView?.isHidden = false
+                } else {
+                    for item in donationItems {
+                        item.view.alpha = 0
+                    }
+                }
+            }
+        }
+        if isReversed {
+            controlsViewController?.backdropView.isHidden = true
+            cancelArtworkTransitionAnimations()
+        }
+        if case .regular = mode {
+            let mainContainerView = controlsViewController!.mainContainerView
+            mainContainerView.layer.allowsGroupOpacity = false
+            mainContainerView.alpha = isReversed ? 1 : 0
+            if !nowPlayingItemHidesAnimatedBackground() {
+                animatedBackgroundView.alpha = isReversed ? 1 : 0
+            }
+        } else {
+            containerView!.layer.allowsGroupOpacity = false
+            containerView!.alpha = isReversed ? 1 : 0
+        }
+        if isReversed {
+            controlsViewController!.view.autoresizingMask = []
+            backgroundView.alpha = nowPlayingItemHidesAnimatedBackground() ? 1 : 0
+        } else {
+            backgroundView.alpha = 0
+        }
+        controlsViewController!.grabberView!.alpha = isReversed ? 1 : 0
+        let basicAnimator = animationController.basicAnimator
+        if morphingMotionArtworkContainerIsVisible, controlsViewController!.allowsMotion, isReversed, let contentView = controlsViewController!.artworkView {
+            let displayCornerRadius = traitCollection.displayCornerRadius
+            let radius = contentView.artworkView.effectiveRadius(corner: .allCorners)
+            contentView.containerView.layer.cornerCurve = .continuous
+            contentView.containerView.layer.cornerRadius = displayCornerRadius
+            basicAnimator.addAnimations {
+                contentView.containerView.layer.cornerCurve = .circular
+                contentView.containerView.layer.cornerRadius = radius
+            }
+            basicAnimator.addAnimations {
+                UIView.animateKeyframes(withDuration: basicAnimator.duration, delay: 0, options: []) {
+                    UIView.addKeyframe(withRelativeStartTime: 0.7, relativeDuration: 0.3) {
+                        contentView.artworkView.alpha = 1
+                        contentView.morphingMotionSnapshot?.alpha = 0
+                    }
+                } completion: { _ in
+                    contentView.morphingMotionSnapshot?.removeFromSuperview()
+                }
+            }
+        }
+        if let currentMotionData, case .square = currentMotionData.keyframeData, controlsViewController!.allowsMotion, isReversed,
+           let contentView = controlsViewController!.artworkView {
+            basicAnimator.addAnimations {
+                UIView.animateKeyframes(withDuration: basicAnimator.duration, delay: 0, options: []) {
+                    UIView.addKeyframe(withRelativeStartTime: 0.6, relativeDuration: 0.3) {
+                        contentView.squareMotionSnapshot?.alpha = 0
+                    }
+                }
+            }
+        }
+        if let artworkView = controlsViewController!.artworkView, isReversed {
+            view.addSubview(artworkView)
+        }
+    }
+
+    // 0x1006c6568
+    func addPalettePresentationTransitionAnimations(animationController: MusicNPPalettePresentationAnimationController) {
+        let isReversed = animationController.isReversed
+        var modeViewController: UIViewController?
+        if case .lyrics(let data) = mode {
+            modeViewController = data.viewController
+        }
+        let basicAnimator = animationController.basicAnimator
+        basicAnimator.addAnimations { [self] in
+            UIView.animateKeyframes(withDuration: basicAnimator.duration, delay: 0, options: UIView.KeyframeAnimationOptions(rawValue: 2)) {
+                UIView.addKeyframe(withRelativeStartTime: isReversed ? 0 : 0.5, relativeDuration: 0.5) {
+                    let alpha: CGFloat = isReversed ? 0 : 1
+                    controlsViewController!.grabberView!.alpha = alpha
+                    if let modeViewController {
+                        modeViewController.view!.alpha = alpha
+                    }
+                }
+            }
+        }
+        animationController.easingAnimator?.addAnimations { [self] in
+            let alpha: CGFloat = isReversed ? 0 : 1
+            if case .regular = mode {
+                controlsViewController!.mainContainerView.alpha = alpha
+            } else {
+                containerView!.alpha = alpha
+            }
+            if !nowPlayingItemHidesAnimatedBackground() {
+                animatedBackgroundView.alpha = alpha
+            }
+            backgroundView.alpha = isReversed ? 0 : (nowPlayingItemHidesAnimatedBackground() ? 1 : 0)
+        }
+        animationController.completionBlocks.append { [self] _ in
+            backgroundView.alpha = 1
+            isAnimatingDismissal = false
+            controlsViewController!.isAnimatingDismissal = false
+        }
+    }
+
+    // 0x1006b5f64
+    func nowPlayingItemHidesAnimatedBackground() -> Bool { // guess
+        if let playingItem, playingItem.isMusicVideo {
+            return true
+        }
+        return traitCollection.accessibilityContrast == .high
+    }
+}
+
 @MainActor
 final class MusicNPPreviousPlayingTracklist: MusicNPPlayingItemChangeTracklist {
     let playingItem: (any MusicNPPlayingItemChangeItem)?

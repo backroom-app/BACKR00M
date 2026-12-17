@@ -142,11 +142,31 @@ import UIKit
     }
 }
 
+@MainActor final class MusicNPPresentationDonationItem {
+    let identifier: String
+    let view: UIView
+
+    init(identifier: String, view: UIView) {
+        self.identifier = identifier
+        self.view = view
+    }
+}
+
+@MainActor protocol MusicNPPalettePresentationTransitioning: AnyObject {
+    func prepareForPalettePresentationTransition(donationItems: [MusicNPPresentationDonationItem], animationController: MusicNPPalettePresentationAnimationController) // guess
+    func addPalettePresentationTransitionAnimations(animationController: MusicNPPalettePresentationAnimationController) // guess
+}
+
 @MainActor final class MusicNPPalettePresentationAnimationController: MusicNPSheetAnimationController {
     weak var interaction: MusicNPPalettePresentation?
     var completionBlocks: [(Bool) -> Void] = []
     var isPrepared = false
     let basicAnimator = UIViewPropertyAnimator(duration: 0.5, timingParameters: UICubicTimingParameters())
+    let easingAnimator: UIViewPropertyAnimator? = {
+        guard let parameters = MusicNPCubicSpring.timingParameters(mass: 3, stiffness: 500, damping: 1000) else { return nil }
+        MusicNPCubicSpring.setSpringCubicTimingParameters(UICubicTimingParameters(controlPoint1: CGPoint(x: 0.1878, y: 0.0023), controlPoint2: CGPoint(x: 0.5399, y: 0.9629)), on: parameters)
+        return MusicNPCubicSpring.animator(duration: 0, timingParameters: parameters)
+    }()
     weak var bottomPlayerView: UIView?
 
     // 0x1005d2220
@@ -185,7 +205,11 @@ import UIKit
                     self.prepareAnimations(transitionContext, forwardView: forward, bottomPlayerView: bottomPlayerView)
                 }
             }
+            for transitioner in [transitionContext.viewController(forKey: .from), transitionContext.viewController(forKey: .to)].compactMap({ $0 as? MusicNPPalettePresentationTransitioning }) {
+                transitioner.addPalettePresentationTransitionAnimations(animationController: self)
+            }
             self.basicAnimator.startAnimation()
+            self.easingAnimator?.startAnimation()
         }
         addNoninteractiveCompletion { _ in
             forward.isUserInteractionEnabled = true
@@ -199,6 +223,9 @@ import UIKit
     // 0x1005d1c54
     func prepareAnimations(_ transitionContext: any UIViewControllerContextTransitioning, forwardView: UIView, bottomPlayerView: UIView) {
         guard !isPrepared else { return }
+        for transitioner in [transitionContext.viewController(forKey: .from), transitionContext.viewController(forKey: .to)].compactMap({ $0 as? MusicNPPalettePresentationTransitioning }) {
+            transitioner.prepareForPalettePresentationTransition(donationItems: [], animationController: self)
+        }
         forwardView.isUserInteractionEnabled = false
         if !isReversed {
             let animator = basicAnimator
