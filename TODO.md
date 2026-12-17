@@ -89,6 +89,9 @@ Next ID: T24
 - [ ] T5 Motion artwork with real data
   files: MusicNPArtworkSmartTransition.swift, MusicNPArtworkSmartTransition.metal, MusicNPMotionArtwork.swift, MusicNPMotionArtworkManager.swift, MusicNPPlayingItemChange.swift, MusicNPLayerPropertyAnimator.swift, Morphing* files
   rule: feed Backroom's real moving covers in (owner wants real data)
+  note: round 1 d71779642 (MorphingMotionArtwork body 0x1006c1458, handlers 0x1006c2594/26e4/289c, state factory 0x1006b34b8, showMorphingMotionView 0x1006a4ae4, real Covers.albumMotion data) not merged yet: merge together with round 2
+  note: round 2 running in the same helper: source = defaultSource in MusicNPSourcesPlayer.swift, the five 0x1006a4ae4 call sites, motionCollection play/pause, 0x1006b4ffc and the hide-outgoing-artwork mask
+  tried: snapshotKeyframe uses layer.render instead of MediaCoreUI's async snapshot 0x10025c3f8 (may be blank); Corner/Border.artwork drawn by hand (3 guesses)
   note: Sonnet helper running
 - [ ] T6 Menu, favorite and hold-to-scan guesses
   note: round 1 merged and pushed (titles, Go to Artist condition 0x1001c9920, favorite 0x1001b1abc, hold-to-scan display link); left: 2 icons, scan rate 8, updateBindings glue, menu order from ActionMenuBuilder 0x100a7df30/0x100a7c124 not decoded
@@ -96,7 +99,7 @@ Next ID: T24
   note: Sonnet helper running
 - [ ] T8 Lyrics glow and builder wiring
   files: MusicNPSyncedLyrics*.swift, LineLayer and PartialRunLayer files
-  note: round merged locally, building (background bif2qqkvr): 79cddefa6 glow 0x100e8b74c, ffda8e000 per-word loop 0x100e6a100, a6cd45cd8 builder wired into layoutSublayers 0x100e6fae0 / layoutText 0x100e6fef4; guesses 46 -> 40; push when BUILD SUCCEEDED and the 5 checks pass
+  note: round pushed: 79cddefa6 glow 0x100e8b74c, ffda8e000 per-word loop 0x100e6a100, a6cd45cd8 builder wired into layoutSublayers 0x100e6fae0 / layoutText 0x100e6fef4; guesses 46 -> 40
   note: left: layout diff of 0x100e6fef4 (0x100e6ff4c-0x100e704bc, animator 0x100e64234/0x100e6fc4c, then 0x100e89020, 0x100e71b08, 0x100e83f90, 0x100e64968): a relayout at a new width with the same text can leave stale line layers; translation-label branches of 0x100e6f804/0x100e6f92c; transliteration and language fields passed nil
   tried: setNeedsLayout inside layoutSublayers follows Apple; check on device it does not relayout every frame
 - [ ] T9 Lyrics text container builder
