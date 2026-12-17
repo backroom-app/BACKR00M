@@ -1,6 +1,6 @@
 # To do
 
-Next ID: T12
+Next ID: T13
 
 ## Rules
 
@@ -16,10 +16,7 @@ Next ID: T12
 - [ ] T1 Check Now Playing port on phone
   files: Views/MusicNP (Music.app Now Playing port, Debug › Music.app Now Playing)
   note: art not blank, lyrics background draws, lyric lines light up and animate, instrumental dots, queue drag works
-- [ ] T2 Decide whether to rebuild vphone music
-  note: vphone "music" (iOS 27.3) kernel-panics at every boot (SEP sks); rebuilding is the owner's call
-- [ ] T3 Re-enable SIP after vphone work
-  note: run `csrutil enable` in Recovery when vphone work is done
+  note: "when actually done"
 
 ## Agent
 
@@ -42,9 +39,12 @@ Next ID: T12
   note: helper running; emphasized-word glow 0x100e8b74c, per-word loop in setProgress, wire builder into TextLayer layoutText, Word.init(correspondingLyricWord:...)
 - [ ] T9 Lyrics text container builder
   files: MusicNPLyricsTextKitManager.swift, MusicNPSyncedLyricsTextContainer.swift, MusicNPSyncedLyricsWordBuilder.swift
-  note: helper running; CTRunGetFont via PrivateSymbol, 0x100e79904, 0x100e78e10, align and line-break passes, removeLayers, transliteration
+  note: round 7 merged locally (0556744e7: CTRunGetFont, makeLine, right align, line times, layoutText, removeLayers); left: translation label 0x100e79904 (needs TextKitLabel and TextLayer translation fields), transliteration 0x100e773c4/0x100e7b6b0 with the line-break pass, layoutText second flag
+  tried: needs Word.xOffset/originalFrame/animationStatus and Input.direction from T8 (sent to the lyrics helper)
 - [ ] T10 Lyrics layout, selection, translation
   note: starts after T8 and T9; 0x100e6fef4 (layout), 0x100e6d424 (setSelected), 0x100e72bf0 (translation)
+- [ ] T12 Rebuild vphone music machine
+  note: owner OK ("we can"); after the port, one creation at a time, check free disk first; old machine kernel-panics at boot (SEP sks)
 - [ ] T11 Merge, build, check and push helpers
   files: none of the above, only cherry-picks
   note: each helper's work merged, built, checked and pushed
