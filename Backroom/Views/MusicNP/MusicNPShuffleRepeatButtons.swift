@@ -114,12 +114,12 @@ extension MusicNPMusicNowPlayingControlsViewController {
             return
         }
         guard let nowPlaying else { return }
-        let shuffleType: UInt = nowPlaying.isShuffled ? 1 : 0 // guess
+        let shuffleType: UInt = nowPlaying.isShuffled ? 1 : 0
         if shuffleButton.shuffleType != shuffleType {
             shuffleButton.shuffleType = shuffleType
             shuffleButton.updateAppearance()
         }
-        let repeatType: UInt = switch nowPlaying.repeatMode { // guess
+        let repeatType: UInt = switch nowPlaying.repeatMode {
         case .off: 0
         case .one: 1
         case .all: 2
@@ -128,7 +128,7 @@ extension MusicNPMusicNowPlayingControlsViewController {
             repeatButton.repeatType = repeatType
             repeatButton.updateAppearance()
         }
-        shuffleButton.isHidden = false // guess
-        repeatButton.isHidden = false // guess
+        shuffleButton.isHidden = false
+        repeatButton.isHidden = false
     }
 }
