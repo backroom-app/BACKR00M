@@ -48,7 +48,7 @@ extension MusicNPBottomPlayerViewController {
         view.layer.allowsGroupBlending = false
     }
 
-    // guess
+    // 0x10005de9c
     override func loadView() {
         view = MusicNPBottomPlayerView()
     }
