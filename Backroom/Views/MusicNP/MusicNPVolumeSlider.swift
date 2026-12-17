@@ -28,11 +28,7 @@ extension MusicNPVolumeSliderSource {
 
 @MainActor
 protocol MusicNPVolumeSliderDisplayingDelegate: AnyObject {
-    var isVolumeSliderObscured: Bool { get } // guess
-}
-
-extension MusicNPVolumeSliderDisplayingDelegate {
-    var isVolumeSliderObscured: Bool { false } // guess
+    var isVolumeSliderObscured: Bool { get } // 0x1001c7120
 }
 
 @MainActor
@@ -136,9 +132,9 @@ final class MusicNPVolumeSlider: UIView, MusicNPVolumeControllerDelegate {
     var volumeController: any MusicNPVolumeSliderSource
     var isTracking: Bool
     var ignoreAnimationForVolumeEvents: Bool
-    var elapsedTrackColor: UIColor { didSet { updateTrackColors() } } // guess
-    var remainingTrackColor: UIColor { didSet { updateTrackColors() } } // guess
-    var trackingColor: UIColor { didSet { updateTrackColors() } } // guess
+    var elapsedTrackColor: UIColor { didSet { updateTrackColors() } } // 0x1001c3058
+    var remainingTrackColor: UIColor { didSet { updateTrackColors() } } // 0x1001c3058
+    var trackingColor: UIColor { didSet { updateTrackColors() } } // 0x1001c3058
     var slider: MusicNPSlider
     let trackLayoutGuide: UILayoutGuide
     // 0x1008e45b8
@@ -387,15 +383,10 @@ final class MusicNPVolumeSlider: UIView, MusicNPVolumeControllerDelegate {
         unsafeBitCast(slider.method(for: selector), to: Setter.self)(slider, selector, visible, duration)
     }
 
+    // 0x1008e5db4
     private static func musicNP_animateUsingSpring(mass: Double, stiffness: Double, damping: Double, animations: @escaping @MainActor () -> Void) {
-        let selector = NSSelectorFromString("_animateUsingSpringWithDuration:delay:options:mass:stiffness:damping:initialVelocity:animations:completion:")
-        let block: @convention(block) () -> Void = { MainActor.assumeIsolated { animations() } }
-        guard let metaclass = object_getClass(UIView.self), class_respondsToSelector(metaclass, selector),
-              let implementation = class_getMethodImplementation(metaclass, selector) else {
-            UIView.animate(withDuration: 1.0, delay: 0.0, options: [.allowUserInteraction], animations: block) // guess
-            return
-        }
-        typealias Animate = @convention(c) (AnyObject, Selector, Double, Double, UInt, Double, Double, Double, Double, @convention(block) () -> Void, (@convention(block) (Bool) -> Void)?) -> Void
-        unsafeBitCast(implementation, to: Animate.self)(UIView.self, selector, 1.0, 0.0, UIView.AnimationOptions.allowUserInteraction.rawValue, mass, stiffness, damping, 0.0, block, nil)
+        UIView._animateUsingSpring(withDuration: 1.0, delay: 0.0, options: .allowUserInteraction, mass: mass, stiffness: stiffness, damping: damping, initialVelocity: 0.0, animations: {
+            MainActor.assumeIsolated { animations() }
+        }, completion: nil)
     }
 }
