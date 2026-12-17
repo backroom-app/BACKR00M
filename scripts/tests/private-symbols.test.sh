@@ -29,7 +29,8 @@ AMR_GUARD_ROOT=$probe_root scripts/private-symbols.sh >/dev/null 2>&1 && { print
 fakes=$(mktemp -d)
 mkdir -p $fakes/bin $fakes/root/System/Library/PrivateFrameworks/UIKitCore.framework $fakes/root/System/Library/PrivateFrameworks/MediaCoreUI.framework $fakes/root/System/Library/Frameworks/SwiftUI.framework
 for f in PrivateFrameworks/UIKitCore.framework/UIKitCore PrivateFrameworks/MediaCoreUI.framework/MediaCoreUI Frameworks/SwiftUI.framework/SwiftUI; do print x > $fakes/root/System/Library/$f; done
-print -r -- '{"runtimes":[{"platform":"iOS","isAvailable":true,"version":"26.1","name":"iOS 26.1","buildversion":"BUILD1","runtimeRoot":"'$fakes'/root"}]}' > $fakes/runtimes.json
+mkdir -p $fakes/newer $fakes/images
+print -r -- '{"runtimes":[{"platform":"iOS","isAvailable":true,"version":"26.1","name":"iOS 26.1","buildversion":"BUILD1","runtimeRoot":"'$fakes'/root"},{"platform":"iOS","isAvailable":true,"version":"26.4","name":"iOS 26.4","buildversion":"BUILD9","runtimeRoot":"'$fakes'/newer"}]}' > $fakes/runtimes.json
 print -r -- '#!/bin/sh
 [ "$1 $2 $3" = "simctl list runtimes" ] && exec cat "'$fakes'/runtimes.json"
 exit 1' > $fakes/bin/xcrun
@@ -39,11 +40,21 @@ if [ "$1" = -m ]; then echo "                 (undefined) external _fakeImport (
 awk "NF { print \"0000000000000080 T \" \$NF }" "'$PRIVATE_SYMBOL_EXPORTS'"
 echo "0000000000000090 t _fakeLocal"' > $fakes/bin/nm
 chmod +x $fakes/bin/xcrun $fakes/bin/nm
-mac_run() { env -u PRIVATE_SYMBOL_EXPORTS PATH=$fakes/bin:$PATH PRIVATE_SYMBOL_TABLE_COPY=$fakes/$1.tsv ${2:+PRIVATE_SYMBOL_CACHE=$2} zsh scripts/private-symbols.sh 2>&1 }
+mac_run() { env -u PRIVATE_SYMBOL_EXPORTS PATH=$fakes/bin:$PATH PRIVATE_SYMBOL_IOS=${ios:-26.1} PRIVATE_SYMBOL_IPSW_DIR=$fakes/images PRIVATE_SYMBOL_DYLIBS=$fakes/dylibs PRIVATE_SYMBOL_TABLE_COPY=$fakes/$1.tsv ${2:+PRIVATE_SYMBOL_CACHE=$2} zsh scripts/private-symbols.sh 2>&1 }
 rm -f $fakes/nm.calls
 out=$(mac_run plain) || { print -r -- "FAIL: the Mac path with fake binaries failed: $out"; fail=1 }
 [[ -s $fakes/nm.calls ]] || { print -r -- "FAIL: the Mac path never read the binaries with nm: $out"; fail=1 }
 [[ -s $fakes/plain.tsv ]] || { print -r -- "FAIL: the name table copy is missing or empty: $out"; fail=1 }
+[[ $out == *"names checked against iOS 26.1 (BUILD1) simulator"* ]] || { print -r -- "FAIL: the check did not read the target iOS's runtime (a newer one is installed): $out"; fail=1 }
+out=$(ios=26.2 mac_run missing) && { print -r -- "FAIL: a target iOS with no runtime and no restore image passed on another runtime: $out"; fail=1 }
+[[ $out == *"no iOS 26.2 here"* ]] || { print -r -- "FAIL: a missing target iOS is not named: $out"; fail=1 }
+print x > $fakes/images/iPhone1,1_26.1_DEV1_Restore.ipsw
+mkdir -p $fakes/dylibs && cp -R $fakes/root $fakes/dylibs/DEV1
+rm -f $fakes/nm.calls
+out=$(mac_run device) && { print -r -- "FAIL: on the device's own frameworks a missing device-only name passed: $out"; fail=1 }
+[[ -s $fakes/nm.calls ]] || { print -r -- "FAIL: the restore image's frameworks were not read: $out"; fail=1 }
+[[ $out == *"iOS 26.1 (DEV1, iPhone1,1) device shared cache"* && $out == *'No hidden symbol named "_UIEnhancedLandscapeEnabled"'* ]] || { print -r -- "FAIL: the restore image of the target iOS was not preferred, or a device-only name was excused on the device: $out"; fail=1 }
+rm -rf $fakes/images/* $fakes/dylibs
 rm -f $fakes/nm.calls
 out=$(mac_run filled $fakes/cache) || { print -r -- "FAIL: the run that fills the cache failed: $out"; fail=1 }
 [[ -s $fakes/nm.calls ]] || { print -r -- "FAIL: an empty cache did not read the binaries: $out"; fail=1 }
