@@ -115,42 +115,68 @@ enum MusicNPMotionArtworkHooks {
 final class MusicNPDefaultMotionArtworkSource: MusicNPMotionArtworkSource { // guess
     weak var manager: MusicNPMotionArtworkManager?
     private(set) var currentResponse: [MusicNPMotionData] = []
+    private var track: MediaItem?
     private var trackObserver: AnyCancellable?
+    private var animatedCoversObserver: AnyCancellable?
     private var lookupTask: Task<Void, Never>?
     private var lookupKey: String?
 
     init(player: PlaybackCoordinator, manager: MusicNPMotionArtworkManager) {
         self.manager = manager
         trackObserver = player.$currentTrack.sink { [weak self] track in
-            MainActor.assumeIsolated { self?.trackDidChange(track) }
+            MainActor.assumeIsolated {
+                self?.track = track
+                self?.refresh(track: track, animated: ModSettings.shared.animatedCovers)
+            }
+        }
+        animatedCoversObserver = ModSettings.shared.$animatedCovers.sink { [weak self] animated in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.refresh(track: self.track, animated: animated)
+            }
         }
     }
 
-    private func trackDidChange(_ track: MediaItem?) {
+    private func refresh(track: MediaItem?, animated: Bool) {
         let album = track?.albumTitle ?? ""
         let artist = track?.coverArtist ?? ""
-        let key = "\(album)|\(artist)"
+        let disc = track?.coverDisc ?? 1
+        let key = TallCoverKey.of(album: album, artist: artist, disc: disc, animated: animated)
         guard key != lookupKey else { return }
         lookupKey = key
         lookupTask?.cancel()
-        currentResponse = []
-        manager?.updateNowPlayingMotionData()
-        guard let track, !album.isEmpty else { return }
+        guard animated, let track, !album.isEmpty else {
+            setResponse([])
+            return
+        }
+        let tallNow = Covers.albumMotionNow(albumTitle: album, artist: artist, type: "tall", disc: track.coverDisc)
+        let squareNow = Covers.albumMotionNow(albumTitle: album, artist: artist, type: "square", disc: track.coverDisc)
+        setResponse(Self.response(tall: tallNow, square: squareNow, reusing: []))
         let storeID = track.appleStoreID
         lookupTask = Task { [weak self] in
-            var found: [MusicNPMotionData] = []
-            let service = AnimatedArtworkService.shared
-            if let tall = await service.albumMotionVideo(albumTitle: album, artist: artist, type: "tall", storeID: storeID) {
-                found.append(MusicNPMotionData(videoArtwork: MusicNPVideoArtwork(url: tall, flavor: .motionDetailTall)))
-            }
-            if let square = await service.albumMotionVideo(albumTitle: album, artist: artist, type: "square", storeID: storeID) {
-                found.append(MusicNPMotionData(videoArtwork: MusicNPVideoArtwork(url: square, flavor: .motionDetailSquare)))
-            }
+            let tall = await Covers.albumMotion(albumTitle: album, artist: artist, type: "tall", storeID: storeID, disc: track.coverDisc)
+            let square = await Covers.albumMotion(albumTitle: album, artist: artist, type: "square", storeID: storeID, disc: track.coverDisc)
             guard !Task.isCancelled, let self, self.lookupKey == key else { return }
-            found.forEach { $0.loadKeyframeData() }
-            self.currentResponse = found
-            self.manager?.updateNowPlayingMotionData()
+            let response = Self.response(tall: tall, square: square, reusing: self.currentResponse)
+            guard response.map(\.videoArtwork) != self.currentResponse.map(\.videoArtwork) else { return }
+            self.setResponse(response)
         }
+    }
+
+    private static func response(tall: URL?, square: URL?, reusing current: [MusicNPMotionData]) -> [MusicNPMotionData] {
+        let videos = [
+            tall.map { MusicNPVideoArtwork(url: $0, flavor: .motionDetailTall) },
+            square.map { MusicNPVideoArtwork(url: $0, flavor: .motionDetailSquare) },
+        ].compactMap { $0 }
+        return videos.map { video in
+            current.first { $0.videoArtwork == video } ?? MusicNPMotionData(videoArtwork: video)
+        }
+    }
+
+    private func setResponse(_ response: [MusicNPMotionData]) {
+        response.forEach { $0.loadKeyframeData() }
+        currentResponse = response
+        manager?.updateNowPlayingMotionData()
     }
 
     func isFeatureEnabled(_ key: Int) -> Bool { false }

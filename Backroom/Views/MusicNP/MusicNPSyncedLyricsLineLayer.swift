@@ -300,7 +300,7 @@ extension MusicNPSyncedLyricsVisualExperienceManager {
         guard let controller = controller else {
             return
         }
-        guard specs.blursUnfocusedLines, controller.traitCollection.accessibilityContrast != .high else {
+        guard specs.lineBlurEnabled, controller.traitCollection.accessibilityContrast != .high else {
             for lineView in blurredLineViews {
                 let layer = lineView.lineLayer
                 if layer.blurRadius != 0 {
