@@ -120,7 +120,7 @@ extension MCUI {
             #if MCUI_APPLE_INTERNAL
             if let leading = transportControls.leading {   // 0x1cdfff154, 0x1ce20fcf0, 0x1d0143930, 0x1cdec77fc
                 let controller = self.controller   // 0x1cded78c8
-                MCUI.MiniPlayerEdgeButton<A>(configuration: leading, action: { controller.performLeadingTransportAction($0) }, isPressed: false)   // 0x1ce03a448, 0x1cdee2c74, 0x1ce03a49c
+                MCUI.MiniPlayerEdgeButton<A>(configuration: leading, action: { controller.performLeadingTransportAction($0) }, _isPressed: LazyState(wrappedValue: false))   // 0x1ce03a448, 0x1cdee2c74, 0x1ce03a49c
                     .fn_1cdee9428("leadingTransportControl", attributes: [])   // 0x1cdee9428, 0x1e0169448
                     .disabled(!(transportControls.availabilityOverride ?? MCUI.NPVM.TransportControls.Availability(leading: transportControls.hasCurrentItem, center: true, trailing: transportControls.hasCurrentItem)).leading)   // 0x1cdfff154, 0x1ce034130, 0x1cdecf898, 0x1d016d030
             }
@@ -144,7 +144,7 @@ extension MCUI {
             #if MCUI_APPLE_INTERNAL
             if let trailing = transportControls.trailing {   // 0x1cdfff154, 0x1ce20fd20, 0x1d0143930, 0x1cdec77fc
                 let controller = self.controller   // 0x1cded78c8
-                MCUI.MiniPlayerEdgeButton<A>(configuration: trailing, action: { controller.performTrailingTransportAction($0) }, isPressed: false)   // 0x1cdeee5f8, 0x1cdee2c74, 0x1ce03a410
+                MCUI.MiniPlayerEdgeButton<A>(configuration: trailing, action: { controller.performTrailingTransportAction($0) }, _isPressed: LazyState(wrappedValue: false))   // 0x1cdeee5f8, 0x1cdee2c74, 0x1ce03a410
                     .fn_1cdee9428("trailingTransportControl", attributes: [])   // 0x1cdee9428, 0x1e0169448
                     .disabled(!(transportControls.availabilityOverride ?? MCUI.NPVM.TransportControls.Availability(leading: transportControls.hasCurrentItem, center: true, trailing: transportControls.hasCurrentItem)).trailing)   // 0x1cdfff154, 0x1ce034130, 0x1cdecf898, 0x1d016d030
             }

@@ -47,7 +47,8 @@ extension MCUI {
         let content: Content
         let placeholder: Placeholder
         #if MCUI_APPLE_INTERNAL
-        @LazyState var isPresented: Bool
+        var _isPresented: LazyState<Bool>
+        var isPresented: Bool { get { _isPresented.wrappedValue } nonmutating set { _isPresented.wrappedValue = newValue } }
         #endif
 
         // 0x1ce1ddda4
@@ -106,7 +107,7 @@ func fn_1ce1420c0TrailingLookup<C: View>(_ marquee: MCUI.Marquee<C>) -> CGFloat?
 #if MCUI_APPLE_INTERNAL
 // 0x1ce142b10
 @MainActor func fn_1ce142b10<C: View>(_ marquee: MCUI.Marquee<C>, _ loggingContext: String) -> some View {
-    let content = MCUI.MarqueeingContent(content: marquee.content, configuration: marquee.configuration, animationDuration: marquee.$animationDuration)   // 0x1ce15054c, 0x1ce141b58, 0x1ce142f4c
+    let content = MCUI.MarqueeingContent(content: marquee.content, configuration: marquee.configuration, animationDuration: marquee._animationDuration.projectedValue)   // 0x1ce15054c, 0x1ce141b58, 0x1ce142f4c
     let feathering: [HorizontalEdge: CGFloat]
     if let legacyFeathering = marquee.legacyFeathering {   // 0x1ce142d6c
         feathering = [.leading: legacyFeathering, .trailing: legacyFeathering]   // 0x1ce14defc

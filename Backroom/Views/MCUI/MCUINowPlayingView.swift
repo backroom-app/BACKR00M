@@ -2324,7 +2324,8 @@ extension MCUI {
         let content: B
         @Environment(NPVM.TrackSections.self) var trackSections
         @Environment(\.layout) var layout: DeviceMetricsLayout?
-        @LazyState var _collapsedHeight: CGFloat = 0   // 0x1ce006a6c, 0x1cdee21d4
+        var __collapsedHeight: LazyState<CGFloat> = LazyState(wrappedValue: 0)   // 0x1ce006a6c, 0x1cdee21d4
+        var _collapsedHeight: CGFloat { get { __collapsedHeight.wrappedValue } nonmutating set { __collapsedHeight.wrappedValue = newValue } }
 
         // 0x1ce0065f0
         init(foreground: A, content: () -> B) {
@@ -5416,8 +5417,10 @@ extension MCUI.NowPlayingView {
         @Environment(\.scenePhase) var scenePhase   // 0x1ce2157c8
         @Environment(\.displayedHostedContent) var hostedContent   // 0x1ce215800
         @Environment(\.colorSchemeContrast) var contrast   // 0x1ce215828
-        @LazyState var isVideoObscuringContent = false   // 0x1ce18b8d8, 0x1cdeef2a8
-        @LazyState var unpauseBackdropTask: Task<Void, Never>? = nil   // 0x1ce18be1c, 0x1ce18bba0
+        var _isVideoObscuringContent: LazyState<Bool> = LazyState(wrappedValue: false)   // 0x1ce18b8d8, 0x1cdeef2a8
+        var isVideoObscuringContent: Bool { get { _isVideoObscuringContent.wrappedValue } nonmutating set { _isVideoObscuringContent.wrappedValue = newValue } }
+        var _unpauseBackdropTask: LazyState<Task<Void, Never>?> = LazyState(wrappedValue: nil)   // 0x1ce18be1c, 0x1ce18bba0
+        var unpauseBackdropTask: Task<Void, Never>? { get { _unpauseBackdropTask.wrappedValue } nonmutating set { _unpauseBackdropTask.wrappedValue = newValue } }
 
         // 0x1cded8710
         func body(content: Content) -> some View { fn_1cdeb4924(content) }
@@ -5904,8 +5907,9 @@ extension MCUI {
             ]
             notificationObservers = pairs.map { name, phase -> Any in   // 0x1ce09a3b0, 0x1ce09a678
                 NotificationCenter.default.addObserver(forName: name, object: scene, queue: .main) { [weak self] _ in   // 0x1ce09a5a8, 0x1cdef142c, 0x1cdef1854
+                    nonisolated(unsafe) let owner = self
                     MainActor.assumeIsolated {   // 0x1cdef17d0, 0x1ce0eb460
-                        Self.fn_1ce09a858(name, self, phase)   // 0x1ce09b254
+                        Self.fn_1ce09a858(name, owner, phase)   // 0x1ce09b254
                     }
                 }
             }
