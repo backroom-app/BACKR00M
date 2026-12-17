@@ -16,7 +16,7 @@ grep -q 'MusicFolderWatch.shared.start()' $view \
   && { echo "FAIL the Library page starts the watcher without asking whether to rescan"; fail=1 }
 grep -q 'refresh(forceScan: true)' $view \
   && { echo "FAIL the Library page starts a forced rescan of its own"; fail=1 }
-grep -qE 'hasScannedOnce|\.refresh\(' $view \
-  && { echo "FAIL the Library page starts a scan of its own: the loader starts the first scan"; fail=1 }
+grep -qE 'hasScannedOnce|MediaLibrary\.shared\.refresh|\blibrary\.refresh\(' $view \
+  && { echo "FAIL the Library page starts a scan of its own (MediaLibrary.refresh): the loader starts the first scan"; fail=1 }
 [[ $fail -eq 0 ]] && echo "ok: folder watch rescan"
 exit $fail

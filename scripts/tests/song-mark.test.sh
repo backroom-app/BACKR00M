@@ -1,8 +1,9 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
+app=$PWD/Backroom
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 fail=0
-row=Backroom/Views/Album/AlbumSongRow.swift
+row=$app/Views/Album/AlbumSongRow.swift
 
 check() {
   local file=$1 bad=0
