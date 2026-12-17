@@ -136,7 +136,7 @@ final class MusicNPPlaybackVolumeSource: MusicNPVolumeSliderSource {
 
     var volume: Float { SystemVolume.current ?? coordinator.volume }
 
-    var isVolumeControlAvailable: Bool { SystemVolume.isAvailable }
+    var isVolumeControlAvailable: Bool { SystemVolume.current != nil }
 
     var volumeChanged: ((Float) -> Void)?
 

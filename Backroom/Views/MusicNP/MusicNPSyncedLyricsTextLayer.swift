@@ -47,24 +47,24 @@ final class MusicNPSyncedLyricsLineAnimator {
 final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
     static let featherWidth: CGFloat = 0.12 // guess
 
-    var progress: Double = 0
+    nonisolated(unsafe) var progress: Double = 0
     var textLayer: TextLayer?
     var backgroundTextLayer: TextLayer?
-    var specs: MusicNPLyricsSpecs
-    var isSelected: Bool = false
+    nonisolated(unsafe) var specs: MusicNPLyricsSpecs
+    nonisolated(unsafe) var isSelected: Bool = false
     var lastSizedWidth: CGFloat = 0
 
     @MainActor
     final class TextLayer: MusicNPNoAnimationLayer {
-        var text: String = ""
-        var words: [MusicNPSyncedLyricsLineLayer.Word] = []
-        var specs: MusicNPLyricsSpecs
-        var isSelected: Bool = false
-        var progress: Double = 0
-        var alignment: NSTextAlignment = .natural
-        var textColor: UIColor
-        var fillsByProgress: Bool
-        var lastSizedWidth: CGFloat = 0
+        nonisolated(unsafe) var text: String = ""
+        nonisolated(unsafe) var words: [MusicNPSyncedLyricsLineLayer.Word] = []
+        nonisolated(unsafe) var specs: MusicNPLyricsSpecs
+        nonisolated(unsafe) var isSelected: Bool = false
+        nonisolated(unsafe) var progress: Double = 0
+        nonisolated(unsafe) var alignment: NSTextAlignment = .natural
+        nonisolated(unsafe) var textColor: UIColor
+        nonisolated(unsafe) var fillsByProgress: Bool
+        nonisolated(unsafe) var lastSizedWidth: CGFloat = 0
         var textContainer: NSTextContainer?
         var textKitManager: NSLayoutManager?
         var textStorage: NSTextStorage?

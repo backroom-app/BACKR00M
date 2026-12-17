@@ -629,3 +629,50 @@ final class MusicNPSyncedLyricsViewController: UIViewController, UIScrollViewDel
         label.frame = CGRect(origin: converted, size: size)
     }
 }
+
+extension MusicNPSyncedLyricsVisualExperienceManager {
+    // guess
+    func performLineUpdates(_ updates: [MusicNPSyncedLyricsLineUpdate], animated: Bool) {
+        guard !animated else {
+            for update in updates {
+                update.lineView.lineLayer.startScrolling(with: [update])
+            }
+            return
+        }
+        for update in updates {
+            update.lineView.frame = update.frame
+            delegate?.visualExperienceManager(self, didUpdateLayoutOf: update.lineView)
+        }
+    }
+
+    // guess
+    func removeBlurFromLineViews() {
+        for lineView in blurredLineViews {
+            let layer = lineView.lineLayer
+            if layer.blurRadius != 0 {
+                layer.setValue(NSNumber(value: 0.0), forKeyPath: MusicNPSyncedLyricsLineLayer.blurKeyPath)
+                layer.blurRadius = 0
+            }
+        }
+        blurredLineViews.removeAll()
+    }
+
+    // guess
+    func updateBlurredLineViews(animated: Bool) {
+        updateBlur(for: nil)
+    }
+
+    // guess
+    func beginUserScrolling() {
+        allowAnimateToNextLineAfterScrollTimer?.invalidate()
+        allowAnimateToNextLineAfterScrollTimer = nil
+        allowAnimateToNextLineAfterScroll = false
+        removeBlurFromLineViews()
+    }
+
+    // guess
+    func allowAnimateToNextLineAfterScrollTimerFired() {
+        allowAnimateToNextLineAfterScrollTimer = nil
+        allowAnimateToNextLineAfterScroll = true
+    }
+}
