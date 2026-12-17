@@ -26,7 +26,7 @@ extension MusicNPSyncedLyricsLineLayer {
         var layer: SyllableLayer?
         var xOffset: CGFloat = 0
         var originalFrame: CGRect
-        // guess
+        // 0x100e7ad4c
         var animationStatus: MusicNPLyricsAnimationStatus = .initialState
 
         init(correspondingLyricSyllable: MusicNPLyricsSyllable, text: String, glyphs: [Glyph], range: NSRange, run: CTRun, textPosition: CGPoint, startTime: Double, endTime: Double, frame: CGRect) {

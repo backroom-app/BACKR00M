@@ -26,6 +26,8 @@ protocol MusicNPNowPlayingViewControllerSource: AnyObject {
 
 final class MusicNPArtworkCachingReference {}
 
+final class MusicNPLyricsSharingActivityViewController: UIActivityViewController {}
+
 @MainActor
 final class MusicNPNotificationObserver {
     private var token: NSObjectProtocol?
@@ -454,13 +456,13 @@ final class MusicNPNowPlayingViewController: UIViewController {
         nowPlayingDidChange(previousPlayingItem: previousPlayingItem, previousNextItem: previousNextItem)
     }
 
-    // guess
+    // 0x10098f2a0
     static func item(after item: MediaItem?, in player: PlaybackCoordinator) -> MediaItem? {
         guard let item, let index = player.queue.firstIndex(where: { $0.id == item.id }), index + 1 < player.queue.count else { return nil }
         return player.queue[index + 1]
     }
 
-    // guess
+    // Backroom glue: the player has no response state, so Backroom's own playback state gives the three values Apple reads (1 nothing, 2 playing, 3 paused)
     var nowPlayingState: Int {
         guard let nowPlaying, nowPlaying.currentTrack != nil else { return 1 }
         return nowPlaying.isPlaying ? 2 : 3
@@ -659,8 +661,7 @@ final class MusicNPNowPlayingViewController: UIViewController {
 
     // 0x1006aad38
     func presentationDidDismiss(_ notification: Notification) {
-        // guess
-        guard notification.object is UIActivityViewController else { return }
+        guard notification.object is MusicNPLyricsSharingActivityViewController else { return }
         let completedKey = PrivateSymbol.uiPresentationControllerDismissalTransitionDidEndCompletedKey.resolved({ $0.assumingMemoryBound(to: NSString.self).pointee as String }, absent: "UIPresentationControllerDismissalTransitionDidEndCompletedKey")
         guard (notification.userInfo?[completedKey] as? Bool) == true,
               case .lyrics = mode else { return }

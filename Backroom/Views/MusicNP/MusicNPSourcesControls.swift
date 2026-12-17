@@ -176,13 +176,16 @@ final class MusicNPControlsSources: NSObject,
 
     func audioTraitButtonTapped(controls: MusicNPMusicNowPlayingControlsViewController) {}
 
+    private let scan = MusicNPTransportScan()
+
     func transportHoldBegan(forward: Bool, controls: MusicNPMusicNowPlayingControlsViewController) {
         guard let player else { return }
-        let step: TimeInterval = forward ? 10 : -10 // guess
-        player.seek(to: max(0, player.currentTime + step))
+        scan.begin(player: player, forward: forward)
     }
 
-    func transportHoldEnded(forward: Bool, controls: MusicNPMusicNowPlayingControlsViewController) {}
+    func transportHoldEnded(forward: Bool, controls: MusicNPMusicNowPlayingControlsViewController) {
+        scan.end()
+    }
 
     // 0x10019f5cc
     func routeButtonTouchDown(controls: MusicNPMusicNowPlayingControlsViewController) {
@@ -617,5 +620,38 @@ extension MusicNPSources {
         MusicNPNowPlayingTransitionsButton.source = controlsTransitions
         MusicNPNowPlayingShuffleButton.source = controlsShuffleRepeat
         MusicNPNowPlayingRepeatButton.source = controlsShuffleRepeat
+    }
+}
+
+@MainActor
+final class MusicNPTransportScan: NSObject {
+    private var link: CADisplayLink?
+    private weak var player: PlaybackCoordinator?
+    private var direction: Double = 1
+    private var last: CFTimeInterval = 0
+    private let rate: Double = 8 // guess
+
+    func begin(player: PlaybackCoordinator, forward: Bool) {
+        end()
+        self.player = player
+        direction = forward ? 1 : -1
+        let link = CADisplayLink(target: self, selector: #selector(step(_:)))
+        last = CACurrentMediaTime()
+        link.add(to: .main, forMode: .common)
+        self.link = link
+    }
+
+    func end() {
+        link?.invalidate()
+        link = nil
+    }
+
+    @objc private func step(_ link: CADisplayLink) {
+        guard let player else { return end() }
+        let now = link.timestamp
+        let delta = now - last
+        last = now
+        let target = player.currentTime + direction * rate * delta
+        player.seek(to: min(max(0, target), max(0, player.duration)))
     }
 }

@@ -212,15 +212,12 @@ final class MusicNPLyricsBackgroundView: UIView {
         defaultDuration = nil
         super.init(frame: frame)
         setupMetal()
-        playerPathSubscription = NotificationCenter.default // guess
-            .publisher(for: AVAudioSession.routeChangeNotification) // guess
-            .map { _ in () } // guess
-            .prepend(()) // guess
+        playerPathSubscription = Self.routePublisher
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in
+            .sink { [weak self] route in
                 // 0x10043e8b0
                 MainActor.assumeIsolated {
-                    self?.updateDelay(isLowLatencyRoute: Self.currentRouteIsLowLatency) // guess
+                    self?.updateDelay(isLowLatencyRoute: route)
                 }
             }
         guard let gradientView else { return }
@@ -246,10 +243,18 @@ final class MusicNPLyricsBackgroundView: UIView {
         return ![0x30eb0f9f, 0x553ac326, 0x669eebc5, 0x89cccc92, 0xd9472b31, 0xc1468187, 0x0d9dc786, 0x1df0f251, 0x80ac7ae0, 0x875c4129].contains(productType())
     }()
 
-    static var currentRouteIsLowLatency: Bool? { // guess
-        let outputs = AVAudioSession.sharedInstance().currentRoute.outputs // guess
-        if outputs.isEmpty { return nil } // guess
-        return !outputs.contains { $0.portType == .airPlay } // guess
+    // Backroom glue: Apple's publisher is Player.$path mapped to MPCPlayerPath.route.isLowLatencyRoute; Backroom has no MPCPlayerPath, so the audio session's real route stands in (AirPlay is the only route that is not low latency)
+    static var routePublisher: AnyPublisher<Bool?, Never> {
+        NotificationCenter.default
+            .publisher(for: AVAudioSession.routeChangeNotification)
+            .map { _ in () }
+            .prepend(())
+            .map { _ -> Bool? in
+                let outputs = AVAudioSession.sharedInstance().currentRoute.outputs
+                if outputs.isEmpty { return nil }
+                return !outputs.contains { $0.portType == .airPlay }
+            }
+            .eraseToAnyPublisher()
     }
 
     // 0x100ccfa48

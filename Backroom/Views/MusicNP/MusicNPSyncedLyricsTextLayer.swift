@@ -27,27 +27,24 @@ extension MusicNPSyncedLyricsLineLayer {
         var text: String
         var range: NSRange
         var index: Int
-        var startTime: Double
-        var endTime: Double
+        var run: CTRun?
+        var originalFrame: CGRect = .zero
         var frame: CGRect = .zero
         var layer: CALayer?
         var crossfadeAnimationParameters: CrossfadeAnimationParameters?
         var overlayLayer: MusicNPNoAnimationLayer?
         var syllables: [Syllable] = []
+        // 0x100e7b1a8
+        var animationStatus: MusicNPLyricsAnimationStatus = .initialState
+        var widthOffset: CGFloat = 0
+        var deglowAnimator: MusicNPLayerPropertyAnimator?
+        var xOffset: CGFloat = 0
 
-        init(text: String, range: NSRange, index: Int, startTime: Double, endTime: Double) {
-            self.correspondingLyricWord = MusicNPLyricsWord(
-                originalStartTime: startTime,
-                originalEndTime: endTime,
-                text: text,
-                syllables: [MusicNPLyricsSyllable(startTime: startTime, endTime: endTime, text: text, range: range, wordLength: range.length)],
-                emphasis: .none
-            )
+        init(correspondingLyricWord: MusicNPLyricsWord, text: String, range: NSRange, index: Int) {
+            self.correspondingLyricWord = correspondingLyricWord
             self.text = text
             self.range = range
             self.index = index
-            self.startTime = startTime
-            self.endTime = endTime
         }
 
         // 0x100e8c534
@@ -191,7 +188,7 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
         }
 
         nonisolated(unsafe) var text: String = ""
-        nonisolated(unsafe) var words: [MusicNPSyncedLyricsLineLayer.Word] = []
+        nonisolated(unsafe) var words: [MusicNPLyricsWord] = []
         nonisolated(unsafe) var specs: MusicNPLyricsSpecs {
             didSet {
                 nonisolated(unsafe) let layer = self
@@ -204,17 +201,21 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
         var currentAnimators: [MusicNPLayerPropertyAnimator] = []
         nonisolated(unsafe) var progress: Double = 0
         nonisolated(unsafe) var alignment: NSTextAlignment = .natural
+        nonisolated(unsafe) var direction: UInt8 = 0
         nonisolated(unsafe) var lastSizedWidth: CGFloat = 0
+        nonisolated(unsafe) var adjustedText: String
         nonisolated(unsafe) var kind: Kind
-        var lines: [MusicNPSyncedLyricsLineLayer.Line] = []
-        var textContainer: NSTextContainer?
-        var textKitManager: NSLayoutManager?
-        var textStorage: NSTextStorage?
+        let textBuilder = MusicNPSyncedLyricsTextContainer.Builder()
 
-        init(specs: MusicNPLyricsSpecs, text: String, words: [MusicNPSyncedLyricsLineLayer.Word], kind: Kind) {
+        var lines: [MusicNPSyncedLyricsLineLayer.Line] {
+            textBuilder.textContainer?.lines ?? []
+        }
+
+        init(specs: MusicNPLyricsSpecs, text: String, words: [MusicNPLyricsWord], kind: Kind) {
             self.specs = specs
             self.text = text
             self.words = words
+            adjustedText = text
             self.kind = kind
             super.init()
         }
@@ -228,7 +229,9 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
             isSelected = other?.isSelected ?? false
             progress = other?.progress ?? 0
             alignment = other?.alignment ?? .natural
+            direction = other?.direction ?? 0
             lastSizedWidth = other?.lastSizedWidth ?? 0
+            adjustedText = other?.adjustedText ?? ""
             kind = other?.kind ?? .primary
             super.init(layer: layer)
         }
@@ -240,10 +243,11 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
         // 0x100e6d2e8
         func specsDidChange(from previous: MusicNPLyricsSpecs) {
             if specs.affectsLayout(comparedTo: previous) {
-                textContainer = nil
+                textBuilder.textContainer?.removeLayers()
+                textBuilder.textContainer = nil
                 setNeedsLayout()
             } else {
-                layoutText(width: lastSizedWidth)
+                layoutText()
             }
         }
 
@@ -265,21 +269,65 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
 
         // 0x100e6fc04
         override func layoutSublayers() {
-            super.layoutSublayers()
             nonisolated(unsafe) let layer = self
-            MainActor.assumeIsolated { layer.layoutText(width: layer.bounds.width) }
+            MainActor.assumeIsolated { layer.layoutSublayersOnMain() }
         }
 
-        func fittedSize(width: CGFloat) -> CGSize {
-            let storage = NSTextStorage(string: text, attributes: [.font: specs.lineFont])
-            let manager = NSLayoutManager()
-            let container = NSTextContainer(size: CGSize(width: width, height: .greatestFiniteMagnitude))
-            container.lineFragmentPadding = 0
-            manager.addTextContainer(container)
-            storage.addLayoutManager(manager)
-            manager.ensureLayout(for: container)
-            let used = manager.usedRect(for: container)
-            return CGSize(width: ceil(used.width), height: ceil(used.height))
+        // 0x100e6fae0
+        func layoutSublayersOnMain() {
+            super.layoutSublayers()
+            let force = needsLayout(width: bounds.width)
+            if force {
+                adjustedText = adjustedText.replacingOccurrences(of: "\n", with: "")
+                lastSizedWidth = bounds.width
+            }
+            layoutText(force: force, size: bounds.size)
+            layoutText()
+            setProgress(progress, animated: false)
+        }
+
+        // 0x100e6f804
+        func needsLayout(width: CGFloat) -> Bool {
+            guard let container = textBuilder.textContainer else {
+                return true
+            }
+            if abs(width - lastSizedWidth) < 1 {
+                return false
+            }
+            return abs(width - container.frame.width) >= 1
+        }
+
+        // 0x100e6f92c
+        func sizeThatFits(_ size: CGSize) -> CGSize {
+            if size == .zero {
+                return .zero
+            }
+            let force = needsLayout(width: size.width)
+            if force {
+                adjustedText = adjustedText.replacingOccurrences(of: "\n", with: "")
+                lastSizedWidth = size.width
+            }
+            layoutText(force: force, size: size)
+            guard let container = textBuilder.textContainer else {
+                return .zero
+            }
+            return container.frame.size
+        }
+
+        // 0x100e761fc
+        func layoutText(force: Bool, size: CGSize) {
+            _ = textBuilder.layoutText(force: force, size: size, input: MusicNPSyncedLyricsTextContainer.Input(
+                adjustedText: adjustedText,
+                words: words,
+                transliteratedText: nil,
+                transliteratedWords: nil,
+                language: nil,
+                specs: specs,
+                kind: kind.rawValue,
+                alignment: alignment,
+                direction: direction
+            ))
+            setNeedsLayout()
         }
 
         var lineBackgroundColor: CGColor {
@@ -290,90 +338,19 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
         }
 
         // 0x100e6fef4
-        func layoutText(width: CGFloat) {
-            guard width > 0, !text.isEmpty else {
+        func layoutText() {
+            guard bounds.width > 0, let container = textBuilder.textContainer else {
                 return
             }
-            let storage = NSTextStorage(string: text, attributes: [.font: specs.lineFont])
-            let manager = NSLayoutManager()
-            let container = NSTextContainer(size: CGSize(width: width, height: .greatestFiniteMagnitude))
-            container.lineFragmentPadding = 0
-            manager.addTextContainer(container)
-            storage.addLayoutManager(manager)
-            manager.ensureLayout(for: container)
-            textStorage = storage
-            textKitManager = manager
-            textContainer = container
-            lastSizedWidth = width
-            for line in lines {
-                line.layer?.removeFromSuperlayer()
+            if alignment == .center {
+                container.frame.origin.x = (bounds.maxX - container.frame.width) * 0.5
+            } else if alignment == .right {
+                container.frame.origin.x = bounds.maxX - container.frame.width
             }
-            lines = []
-            let nsText = text as NSString
-            let fullRange = manager.glyphRange(for: container)
-            manager.enumerateLineFragments(forGlyphRange: fullRange) { _, usedRect, _, lineGlyphRange, _ in
-                let lineCharacters = manager.characterRange(forGlyphRange: lineGlyphRange, actualGlyphRange: nil)
-                let line = MusicNPSyncedLyricsLineLayer.Line()
-                line.text = nsText.substring(with: lineCharacters)
-                line.characterRange = lineCharacters
-                line.frame = usedRect
-                var times: [Double] = []
-                let ctLine = CTLineCreateWithAttributedString(NSAttributedString(string: line.text, attributes: [.font: self.specs.lineFont])) // guess
-                var ascent: CGFloat = 0
-                CTLineGetTypographicBounds(ctLine, &ascent, nil, nil)
-                let runs = CTLineGetGlyphRuns(ctLine) as? [CTRun] ?? []
-                for word in self.words {
-                    let local = NSIntersectionRange(word.range, lineCharacters)
-                    if local.length == 0 {
-                        continue
-                    }
-                    let start = local.location - lineCharacters.location
-                    let end = start + local.length
-                    let lineWord = MusicNPSyncedLyricsLineLayer.Word(text: nsText.substring(with: local), range: local, index: word.index, startTime: word.startTime, endTime: word.endTime) // guess
-                    for run in runs {
-                        let runRange = CTRunGetStringRange(run)
-                        let count = CTRunGetGlyphCount(run)
-                        var indices = [CFIndex](repeating: 0, count: count)
-                        CTRunGetStringIndices(run, CFRange(location: 0, length: count), &indices)
-                        let glyphs = indices.indices.filter { indices[$0] >= start && indices[$0] < end }
-                        guard let first = glyphs.first, let last = glyphs.last, runRange.length > 0 else {
-                            continue
-                        }
-                        let characters = NSRange(location: indices[first], length: (last < count - 1 ? indices[last + 1] : runRange.location + runRange.length) - indices[first])
-                        let minX = CTLineGetOffsetForStringIndex(ctLine, characters.location, nil)
-                        let maxX = CTLineGetOffsetForStringIndex(ctLine, characters.location + characters.length, nil)
-                        if lineWord.syllables.isEmpty {
-                            lineWord.frame = CGRect(x: minX, y: 0, width: maxX - minX, height: usedRect.height) // guess
-                        } else {
-                            lineWord.frame.size.width = maxX - lineWord.frame.origin.x // guess
-                        }
-                        let syllableText = (line.text as NSString).substring(with: characters)
-                        let syllable = MusicNPSyncedLyricsLineLayer.Syllable(
-                            correspondingLyricSyllable: MusicNPLyricsSyllable(startTime: word.startTime, endTime: word.endTime, text: syllableText, range: characters, wordLength: local.length),
-                            text: syllableText,
-                            glyphs: [],
-                            range: NSRange(location: first, length: last - first + 1),
-                            run: run,
-                            textPosition: CGPoint(x: -minX, y: ascent - usedRect.height),
-                            startTime: word.startTime,
-                            endTime: word.endTime,
-                            frame: CGRect(x: minX - lineWord.frame.origin.x, y: 0, width: maxX - minX, height: usedRect.height)
-                        ) // guess
-                        lineWord.syllables.append(syllable)
-                    }
-                    if !lineWord.syllables.isEmpty {
-                        line.words.append(lineWord)
-                    }
-                    times.append(word.startTime)
-                    times.append(word.endTime)
-                }
-                line.startTime = times.min() ?? 0
-                line.endTime = times.max() ?? 0
-                let lineLayer = line.makeLayer(color: self.lineBackgroundColor, kind: self.kind.rawValue, specs: self.specs)
-                self.addSublayer(lineLayer)
-                self.lines.append(line)
+            let color = lineBackgroundColor
+            for line in container.lines {
+                addSublayer(line.makeLayer(color: color, kind: kind.rawValue, specs: specs, animator: nil))
             }
-            setProgress(progress, animated: false) // guess
         }
 
         func setSelected(_ selected: Bool, animated: Bool) { // guess
@@ -425,7 +402,7 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
         }
     }
 
-    init(specs: MusicNPLyricsSpecs, text: String, words: [MusicNPSyncedLyricsLineLayer.Word]) {
+    init(specs: MusicNPLyricsSpecs, text: String, words: [MusicNPLyricsWord]) {
         self.specs = specs
         super.init()
         let primary = TextLayer(specs: specs, text: text, words: words, kind: .primary)
@@ -528,23 +505,23 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
 
     // 0x100e9122c
     func size(selected: Bool, fitting size: CGSize) -> CGSize {
-        var height = textLayer!.fittedSize(width: size.width).height
+        var height = textLayer!.sizeThatFits(size).height
         if selected, let background = backgroundTextLayer {
-            height = background.fittedSize(width: size.width).height + height + specs.backgroundVocalsTopSpacing
+            height = background.sizeThatFits(size).height + height + specs.backgroundVocalsTopSpacing
         }
         return CGSize(width: size.width, height: height)
     }
 
-    static func words(for line: any MusicNPSyncedLyricsLine) -> (String, [MusicNPSyncedLyricsLineLayer.Word])? {
+    static func words(for line: any MusicNPSyncedLyricsLine) -> (String, [MusicNPLyricsWord])? {
         guard let source = line as? MusicNPBackroomSyncedLine else {
             return nil
         }
         let text = source.text
         let nsText = text as NSString
-        var result: [MusicNPSyncedLyricsLineLayer.Word] = []
+        var result: [MusicNPLyricsWord] = []
         var cursor = 0
         if !source.words.isEmpty {
-            for (index, entry) in source.words.enumerated() {
+            for entry in source.words {
                 let trimmed = entry.text.trimmingCharacters(in: .whitespaces)
                 if trimmed.isEmpty {
                     continue
@@ -554,7 +531,7 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
                     continue
                 }
                 cursor = found.location + found.length
-                result.append(MusicNPSyncedLyricsLineLayer.Word(text: trimmed, range: found, index: index, startTime: entry.start, endTime: entry.end))
+                result.append(lyricWord(text: trimmed, range: found, startTime: entry.start, endTime: entry.end))
             }
         }
         if result.isEmpty {
@@ -566,10 +543,20 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
             for (index, range) in tokens.enumerated() {
                 let begin = source.startTime + span * Double(index) / Double(tokens.count)
                 let end = source.startTime + span * Double(index + 1) / Double(tokens.count)
-                result.append(MusicNPSyncedLyricsLineLayer.Word(text: nsText.substring(with: range), range: range, index: index, startTime: begin, endTime: end)) // guess
+                result.append(lyricWord(text: nsText.substring(with: range), range: range, startTime: begin, endTime: end)) // guess
             }
         }
         return (text, result)
+    }
+
+    static func lyricWord(text: String, range: NSRange, startTime: Double, endTime: Double) -> MusicNPLyricsWord {
+        MusicNPLyricsWord(
+            originalStartTime: startTime,
+            originalEndTime: endTime,
+            text: text,
+            syllables: [MusicNPLyricsSyllable(startTime: startTime, endTime: endTime, text: text, range: range, wordLength: range.length)],
+            emphasis: .none
+        )
     }
 }
 

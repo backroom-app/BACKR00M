@@ -97,7 +97,8 @@ extension MusicNPMusicNowPlayingControlsViewController {
         if !wasFavorited {
             Haptics.success()
         }
-        LibraryState.shared.apply(.favorite(track, !wasFavorited)) // guess
+        // 0x1001b1abc
+        LibraryState.shared.apply(.favorite(track, !wasFavorited))
         favoritingUpdate = nil
     }
 }

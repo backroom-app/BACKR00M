@@ -17,6 +17,7 @@
 0000000000000200 T _UIRectCenteredYInRectScale
 0000000000000200 T _CTFontGetLanguageAwareOutsets
 0000000000000200 T _CTFontCopySystemUIFontExcessiveLineHeightCharacterSet
+0000000000000200 T _CTRunGetFont
 0000000000000200 T _UIPresentationControllerDismissalTransitionDidEndCompletedKey
 0000000000000200 T _MGGetProductType
 0000000000000200 T _$s11MediaCoreUI12MetalContextVMa

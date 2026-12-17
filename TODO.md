@@ -1,5 +1,131 @@
 # To do
 
+Next ID: T24
+
+## Rules
+
+- Port literally from the Music binary, never patch or tweak by eye.
+- Only `// 0x<addr>` and `// guess` comments in ported code.
+- Helpers run on Sonnet; Haiku for bulk lookups; Opus only coordinates.
+- Don't merge into claude/build-dec14; the manager does.
+- Never stage .claude/* or .mcp.json; never rewrite pushed history.
+- MCUI stays private, never open-sourced.
+- Build and test against iOS 27.0.1 (24A446), not 27.3; port names must exist in the 27.0.1 shared cache (private-symbols.sh).
+- A commit adding a PrivateSymbol name adds it to scripts/tests/private-symbols/exports.txt with a Test-edit trailer.
+
+## You
+
+- [ ] T1 Check Now Playing port on phone
+  files: Views/MusicNP (Music.app Now Playing port, Debug › Music.app Now Playing)
+  check: art not blank
+  check: lyrics background draws
+  check: lyric lines light up and animate
+  check: instrumental dots
+  check: queue drag works
+  note: "when actually done"
+- [ ] T14 Phone checks from Dec 17 list
+  check: lyric tap seeks
+  check: scrub glides
+  check: paused fill rests between letters
+  check: glow whole
+  check: volume bar hides with lyrics
+  check: one small glass ring
+  check: Now Playing background is Apple's blurred art
+  check: Dock rim look on album art
+  check: native Spotify sign-in: one button, Spotify login, then playlists
+  check: Spotify takes the exportify.app redirect
+  check: Use Strong Password
+  check: empty Library
+  check: playlist Rename/Delete
+  check: chat field
+  check: profile menu
+  check: Equalizer lock
+  check: title slide
+  check: one spinner
+  check: album dock slide both ways
+  check: Search left-edge close swipe smooth
+  check: page dots never under the bar when a song starts
+  check: tapping a paused album row resumes from the spot
+  check: active lyric line lights up fully
+  check: Inbox badge count while signed in
+  check: school and Top Artists names sharp (else a screen picture)
+  check: school page drop after slide (bug 60)
+- [ ] T15 Post one comment, try email code
+  check: post a comment on any song
+  check: signed out, Use Email Code Instead and type the code
+- [ ] T16 Owner calls waiting on you
+  check: keep or delete Backroom's own Spotify reader
+  check: Social re-tap share prompt
+  check: keyboard teardown look
+  check: Plans tile flash before Unlocked
+  check: UnlockSheet Lantern.allows scope
+  check: start or drop the two proposed workers (Settings Perf And Artwork, Lyrics And Social Queue)
+  check: archive local_1c4ab7ce and local_77090ddd
+  check: reword the CLAUDE.md tab-bar rule for zoom pushes
+  check: which moment the Search glass fails to grow
+  check: Equalizer lock badge or none
+  check: Inbox badge counts notifications or grouped rows
+- [ ] T17 Now Playing port owner calls
+  check: mini bar shuffle and repeat colour (blue or plain)
+  check: keep the instrumental-break dot space or not
+  check: load Apple's real MusicCoreUI views or keep porting (mostly superseded)
+- [ ] T18 Paid Apple account and server steps
+  check: paid developer account (TestFlight, push, Pro)
+  check: Associated Domains webcredentials plus AASA on joinbackroom.app
+  check: redeploy sign-upload, finish-upload, sign-play, lantern, lantern-claim at Pro setup
+  check: SubQ key for Jev
+  check: sudo xcode-select -s /Applications/Xcode.app
+- [ ] T19 Send logs if hangs recur
+  check: amr-freezes.log or amr-touch.log with the "settings redraw storm caller:" line after the next Settings storm
+  check: sandbox blocks .claude/skills writes in the dock worker's worktree (allow, or keep its separate clone)
+
+## Agent
+
+- [ ] T4 Queue screen guesses
+  note: round 1 merged and pushed (05ced9fa3) (history clear 0x1002ec82c/0x1002ed238 with Apple's alert, playlistEntry id carries MediaItem.id, repeat 0x1002dfa30); left: move target 0x1002ef80c / 0x10007a9f4 (limitedDisplayIndexPath) kept as glue
+  note: checked: setQueue only rewrites queue and position (PlaybackCoordinator+QueueEdits.swift:134), the playing item keeps playing; safe to merge
+  files: MusicNPNowPlayingQueueViewController.swift, MusicNPNowPlayingQueueCompositionalLayout.swift, MusicNPNowPlayingQueueEmptyState.swift, QueueCell.swift, QueueHeaders.swift, QueueFooter.swift, MusicNPQueueCellBackroom.swift, MusicNPSourcesQueue.swift
+  note: Sonnet helper running
+- [ ] T5 Motion artwork with real data
+  files: MusicNPArtworkSmartTransition.swift, MusicNPArtworkSmartTransition.metal, MusicNPMotionArtwork.swift, MusicNPMotionArtworkManager.swift, MusicNPPlayingItemChange.swift, MusicNPLayerPropertyAnimator.swift, Morphing* files
+  rule: feed Backroom's real moving covers in (owner wants real data)
+  note: round 1 d71779642 (MorphingMotionArtwork body 0x1006c1458, handlers 0x1006c2594/26e4/289c, state factory 0x1006b34b8, showMorphingMotionView 0x1006a4ae4, real Covers.albumMotion data) not merged yet: merge together with round 2
+  note: round 2 running in the same helper: source = defaultSource in MusicNPSourcesPlayer.swift, the five 0x1006a4ae4 call sites, motionCollection play/pause, 0x1006b4ffc and the hide-outgoing-artwork mask
+  tried: snapshotKeyframe uses layer.render instead of MediaCoreUI's async snapshot 0x10025c3f8 (may be blank); Corner/Border.artwork drawn by hand (3 guesses)
+  note: Sonnet helper running
+- [ ] T6 Menu, favorite and hold-to-scan guesses
+  note: round 1 merged and pushed (titles, Go to Artist condition 0x1001c9920, favorite 0x1001b1abc, hold-to-scan display link); left: 2 icons, scan rate 8, updateBindings glue, menu order from ActionMenuBuilder 0x100a7df30/0x100a7c124 not decoded
+  files: MusicNPAudioBadge.swift, MusicNPNowPlayingAttributionView.swift, MusicNPNowPlayingRouteSharePlayTogetherControl.swift, MusicNPNowPlayingTransitionsButton.swift, MusicNPPalettePresentation.swift, MusicNPFavoriteButton.swift, MusicNPNowPlayingMenu.swift, MusicNPSourcesControls.swift
+  note: Sonnet helper running
+- [ ] T8 Lyrics glow and builder wiring
+  files: MusicNPSyncedLyrics*.swift, LineLayer and PartialRunLayer files
+  note: round pushed: 79cddefa6 glow 0x100e8b74c, ffda8e000 per-word loop 0x100e6a100, a6cd45cd8 builder wired into layoutSublayers 0x100e6fae0 / layoutText 0x100e6fef4; guesses 46 -> 40
+  note: left: layout diff of 0x100e6fef4 (0x100e6ff4c-0x100e704bc, animator 0x100e64234/0x100e6fc4c, then 0x100e89020, 0x100e71b08, 0x100e83f90, 0x100e64968): a relayout at a new width with the same text can leave stale line layers; translation-label branches of 0x100e6f804/0x100e6f92c; transliteration and language fields passed nil
+  tried: setNeedsLayout inside layoutSublayers follows Apple; check on device it does not relayout every frame
+- [ ] T9 Lyrics text container builder
+  files: MusicNPLyricsTextKitManager.swift, MusicNPSyncedLyricsTextContainer.swift, MusicNPSyncedLyricsWordBuilder.swift
+  note: round 7 merged locally (0556744e7: CTRunGetFont, makeLine, right align, line times, layoutText, removeLayers); left: translation label 0x100e79904 (needs TextKitLabel and TextLayer translation fields), transliteration 0x100e773c4/0x100e7b6b0 with the line-break pass, layoutText second flag
+  tried: needs Word.xOffset/originalFrame/animationStatus and Input.direction from T8 (sent to the lyrics helper)
+- [ ] T10 Lyrics layout, selection, translation
+  note: starts after T8 and T9; 0x100e6fef4 (layout), 0x100e6d424 (setSelected), 0x100e72bf0 (translation)
+- [ ] T12 Rebuild vphone music machine
+  note: owner OK ("we can"); after the port, one creation at a time, check free disk first; old machine kernel-panics at boot (SEP sks)
+- [ ] T20 Check MediaCoreUI still links
+  files: none yet (read only: project.yml, Stubs/)
+  note: the gate worker removed the MediaCoreUI stub and weak link (858102e88 on claude/stubs-gen-no-mediacoreui); the lyrics background draws through MediaCoreUI, so a device build after that merge must still resolve it
+- [ ] T21 Mini bar content is empty
+  note: manager chat, Dec 17: mini bar Ghidra port still in progress
+- [ ] T22 Check MCUI Xcode 27 rewrites
+  note: xcode27 stubs worker: 14 @LazyState rewrites, two nonisolated(unsafe) self passes, ObservationPrivate stub on the iOS 26 path; built, never run
+- [ ] T23 Check and X buttons in pane
+  files: ~/claude-mods/todo-flow-marketplace/plugins/todo-flow (outside the repo)
+  note: corrections built in hooks/register.tsx (buttons only on You items, a check/X per check: line, green/red, note box with trailing Add) and isOff declared; validate passes with warnings; never click-tested; someone else is editing register.tsx at the same time (resetRequested, cooldownTurns, isExtracted, SEARCH_COMMAND not defined yet); owner runs /reload-plugins
+  rule: owner items are one check: line per sub-point so each can be ticked alone
+- [ ] T11 Merge, build, check and push helpers
+  files: none of the above, only cherry-picks
+  note: each helper's work merged, built, checked and pushed; builder round 7 pushed; menu, queue and open/close rounds pushed; waiting on the motion artwork (T5) and lyrics (T8) helpers; run the five checks as ./script (they are zsh), not bash script
+
+
 One list for every chat. When a commit finishes or finds something here, update this file in that commit.
 Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirmed or answered.
 
@@ -627,7 +753,7 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 
 ## Music.app Now Playing port (Dec 17, branch claude/musicnp-build-87f05a; Debug › Music.app Now Playing)
 - [ ] (?) Owner to check on phone (built for iOS, never run on a device or simulator): Now Playing art is not blank (it loads through MPArtworkCatalog), the lyrics background draws (MediaCoreUI's own renderer, 6d1c39cc7), lyric lines light up syllable by syllable through Apple's LineLayer, gradient, SyllableLayer and GlyphLayer (20e3249fa, cc7c79c3e), lines animate on line change and instrumental breaks show breathing dots, and the queue pan does not start on the playing and controls headers.
-- [ ] Lyrics text renderer, stage 2b (running in the lyrics helper): Word.makeLayer 0x100e8c534, the per-word loop at the top of setProgress (0x100e89e08, 0x100e8b3c4, 0x100e8b74c), and the text container builder 0x100e761fc → 0x100e75220 → 0x100e775cc, which replaces the stand-in `layoutText` (4 guesses). After it: layout 0x100e6fef4, setSelected 0x100e6d424 (animated colours), translation 0x100e72bf0.
+- [ ] Lyrics text renderer (helpers running, Dec 17): in so far: LineLayer and gradient (20e3249fa), SyllableLayer/GlyphLayer on MusicNPPartialRunLayer (cc7c79c3e), Word.makeLayer (90f4c75f8), the animator, animation status, syllable lift and word crossfade (32938a8d9), and a51e's text container builder in three new files, not called yet (8b3ce947d: MusicNPLyricsTextKitManager, MusicNPSyncedLyricsTextContainer, MusicNPSyncedLyricsWordBuilder). Lyrics helper (a7bda): emphasized-word glow 0x100e8b74c and the per-word loop at the top of setProgress, then wire the builder into the TextLayer's layoutText (replacing the stand-in and its 3 guesses) and add Word.init(correspondingLyricWord:...), run, originalFrame, xOffset. Builder helper (a51e): CTRunGetFont through PrivateSymbol, 0x100e79904, 0x100e78e10, right-align and line-break passes, line frame and times, sort, glyph range, diff write-back, removeLayers, then transliteration. After that: layout 0x100e6fef4, setSelected 0x100e6d424, translation 0x100e72bf0.
 - [ ] Guesses left that stay Backroom glue unless the owner wants otherwise: NowPlayingMenu (Music's contextual-action menu), the LyricsBackgroundView audio-route stand-in, SourcesControls hold-to-scan and bindings, QueueVC (playlistEntry id, repeat type list, history clear, move target), Favorite (MusicKit Siri action), the NPVC adapters, BottomPlayerLifecycle, the disclaimer's localization bundle and its lyrics-side translation fields, MotionArtwork's async layer snapshot, the motion source hooks and the MorphingMotionArtwork body (never created by the port).
 - Rules found: a commit adding a PrivateSymbol name adds its line to scripts/tests/private-symbols/exports.txt and carries `Test-edit: private-symbols.test.sh ...`; helpers branch from the pushed tip with `git reset --soft <tip> && git restore --source=<tip> --staged --worktree -- . ':!.claude' ':!.mcp.json'` (a hard reset fails on .claude/settings.json in the sandbox); a helper build that says ".swiftlint.yml copied twice" used a stale project: run `xcodegen generate` first (project.yml excludes `**/.swiftlint.yml`).
 - vphone "music" (iOS 27.3) kernel-panics at every boot (SEP sks); stopped. Rebuilding it is the owner's call. Re-enable SIP (`csrutil enable` in Recovery) when vphone work is done.

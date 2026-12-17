@@ -44,6 +44,7 @@ enum PrivateSymbol: String, CaseIterable {
     case uiRectCenteredYInRectScale = "UIRectCenteredYInRectScale"
     case ctFontGetLanguageAwareOutsets = "CTFontGetLanguageAwareOutsets"
     case ctFontCopySystemUIFontExcessiveLineHeightCharacterSet = "CTFontCopySystemUIFontExcessiveLineHeightCharacterSet"
+    case ctRunGetFont = "CTRunGetFont"
 
     static let deviceOnly: Set<PrivateSymbol> = [.uiEnhancedLandscapeEnabled]
 
