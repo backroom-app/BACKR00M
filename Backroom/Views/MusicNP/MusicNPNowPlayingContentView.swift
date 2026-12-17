@@ -78,15 +78,6 @@ extension MusicNPArtworkView: MusicNPNowPlayingContentArtwork {
         get { max(effectiveRadius(corner: .topLeft), imageView.effectiveRadius(corner: .topLeft)) }
         set { typedConfiguration.decoration.cornerConfiguration = .corners(radius: .fixed(Double(newValue))) }
     }
-
-    func setArtwork(_ url: URL?) {
-        var configuration = typedConfiguration
-        configuration.content = url.map { MusicNPArtwork.Content(catalog: $0, background: nil) } // 0x100047afc
-        if let contentView = superview?.superview as? MusicNPNowPlayingContentView { // guess
-            configuration.placeholder = MusicNPNowPlayingContentView.artworkPlaceholder(mode: contentView.mode, playerPath: contentView.playerPath) // 0x1000477b8
-        }
-        typedConfiguration = configuration
-    }
 }
 
 @MainActor
@@ -237,6 +228,13 @@ class MusicNPNowPlayingContentView: UIView {
             snapshot.layer.cornerRadius = radius
             snapshot.layer.cornerCurve = .continuous
         }
+    }
+
+    func setArtwork(_ url: URL?) {
+        var configuration = artworkView.typedConfiguration
+        configuration.content = url.map { MusicNPArtwork.Content(catalog: $0, background: nil) } // 0x100047afc
+        configuration.placeholder = Self.artworkPlaceholder(mode: mode, playerPath: playerPath) // 0x1000477b8
+        artworkView.typedConfiguration = configuration
     }
 
     // 0x100068ccc

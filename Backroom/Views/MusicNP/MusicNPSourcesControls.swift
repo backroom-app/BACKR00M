@@ -538,7 +538,7 @@ final class MusicNPControlsSources: NSObject,
         let metadata = (controls.glissandoDataSource as? MusicNPGlissandoDataSource)?.metadata(for: track)
             ?? MusicNPTrackMetadata(title: track.map { .text($0.title) } ?? .none, subtitle: track.map { .text($0.artistName) } ?? .none)
         controls.titlesStackView.adopt(metadata, from: controls.titlesStackView.transition)
-        (controls.artworkView?.artworkView as? MusicNPNowPlayingContentArtworkView)?.setArtwork(track?.artworkURL)
+        controls.artworkView?.setArtwork(track?.artworkURL)
         controls.view.setNeedsLayout()
     }
 

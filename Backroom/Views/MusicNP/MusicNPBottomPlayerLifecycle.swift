@@ -211,7 +211,7 @@ extension MusicNPBottomPlayerViewController {
             stack.adopt(track.map { MusicNPTrackMetadata(title: .text($0.title), subtitle: .text($0.artistName)) } ?? .notDefined, from: stack.transition)
         }
         updateTransportButtons()
-        (artworkView?.artworkView as? MusicNPNowPlayingContentArtworkView)?.setArtwork(track?.artworkURL)
+        artworkView?.setArtwork(track?.artworkURL)
         view.setNeedsLayout()
     }
 
