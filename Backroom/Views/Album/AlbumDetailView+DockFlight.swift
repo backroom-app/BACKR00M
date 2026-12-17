@@ -134,23 +134,23 @@ extension AlbumDetailView {
     func updateWheelDock(midY: CGFloat) {
         guard shownInPager, landed, topBarBottom > 0, editCart?.reordering != true else { return }
         if !wheelDocked, midY < topBarBottom {
-            dockFace = wheelFace
-            flightLive = true
             var swap = Transaction()
             swap.disablesAnimations = true
             withTransaction(swap) {
+                dockFace = wheelFace
+                flightLive = true
                 dockLanded = false
                 wheelDocked = true
+                flight = 1
             }
-            flight = 1
         } else if wheelDocked, midY > topBarBottom + 12 {
             var swap = Transaction()
             swap.disablesAnimations = true
             withTransaction(swap) {
                 dockLanded = false
                 wheelDocked = false
+                flight = 0
             }
-            flight = 0
         }
     }
 
