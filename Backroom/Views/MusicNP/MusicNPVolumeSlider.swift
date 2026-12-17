@@ -14,74 +14,11 @@ protocol MusicNPVolumeSliderSource: AnyObject {
 
 extension MusicNPVolumeSliderSource {
     var volumeAudioCategory: String? { nil }
-
-    var volumeValue: Float { volume }
-
-    func setVolume(_ volume: Float, withNotificationDelay delay: Float) {
-        setVolume(volume)
-    }
-
-    func setVolumeValue(_ volume: Float) {
-        setVolume(volume)
-    }
 }
 
 @MainActor
 protocol MusicNPVolumeSliderDisplayingDelegate: AnyObject {
     var isVolumeSliderObscured: Bool { get } // 0x1001c7120
-}
-
-@MainActor
-protocol MusicNPVolumeControllerDelegate: AnyObject {
-    func volumeController(_ volumeController: MusicNPVolumeController, volumeControlAvailableDidChange available: Bool)
-    func volumeController(_ volumeController: MusicNPVolumeController, volumeValueDidChange volume: Float)
-}
-
-@MainActor
-final class MusicNPVolumeControllerSystemDataSource {
-    var volumeAudioCategory: String? { "Audio/Video" }
-}
-
-@MainActor
-final class MusicNPVolumeController: MusicNPVolumeSliderSource {
-    let dataSource: MusicNPVolumeControllerSystemDataSource
-    weak var delegate: (any MusicNPVolumeControllerDelegate)?
-    var volumeChanged: ((Float) -> Void)?
-    private var volumeObservation: AnyCancellable?
-    private var systemVolumeObservation: NSKeyValueObservation?
-
-    init(dataSource: MusicNPVolumeControllerSystemDataSource) {
-        self.dataSource = dataSource
-        volumeObservation = MusicNPSession.shared.player?.$volume
-            .dropFirst()
-            .removeDuplicates()
-            .sink { [weak self] _ in
-                MainActor.assumeIsolated { self?.updateVolumeValue() }
-            }
-        systemVolumeObservation = AVAudioSession.sharedInstance().observe(\.outputVolume) { [weak self] _, _ in // guess
-            Task { @MainActor in self?.updateVolumeValue() }
-        }
-    }
-
-    var isVolumeControlAvailable: Bool { true }
-
-    var volume: Float {
-        if SystemVolume.current != nil {
-            return AVAudioSession.sharedInstance().outputVolume // guess
-        }
-        return MusicNPSession.shared.player?.volume ?? 1.0
-    }
-
-    var volumeAudioCategory: String? { dataSource.volumeAudioCategory }
-
-    func setVolume(_ value: Float) {
-        MusicNPSession.shared.player?.setVolume(value)
-        volumeChanged?(SystemVolume.playerVolume(for: value))
-    }
-
-    func updateVolumeValue() {
-        delegate?.volumeController(self, volumeValueDidChange: volume)
-    }
 }
 
 @MainActor
@@ -128,8 +65,8 @@ extension UIColor {
 private func musicNPVolume_os_feature_enabled_impl(_ domain: UnsafePointer<UInt8>, _ feature: UnsafePointer<UInt8>) -> Bool
 
 @MainActor
-final class MusicNPVolumeSlider: UIView, MusicNPVolumeControllerDelegate {
-    var volumeController: any MusicNPVolumeSliderSource
+final class MusicNPVolumeSlider: UIView, MPVolumeControllerDelegate {
+    var volumeController: MPVolumeController
     var isTracking: Bool
     var ignoreAnimationForVolumeEvents: Bool
     var elapsedTrackColor: UIColor { didSet { updateTrackColors() } } // 0x1001c3058
@@ -138,15 +75,14 @@ final class MusicNPVolumeSlider: UIView, MusicNPVolumeControllerDelegate {
     var slider: MusicNPSlider
     let trackLayoutGuide: UILayoutGuide
     // 0x1008e45b8
-    var route: NSObject? {
+    var route: MPAVRoute? {
         didSet {
             guard oldValue != route else { return }
-            let dataSource = MusicNPVolumeControllerSystemDataSource() // guess
+            let dataSource = MPVolumeControllerRouteDataSource(groupRoute: route, outputDeviceRoute: nil)
             ignoreAnimationForVolumeEvents = true
-            let controller = MusicNPVolumeController(dataSource: dataSource)
-            volumeController = controller
-            controller.delegate = self
-            controller.updateVolumeValue()
+            volumeController = MPVolumeController(dataSource: dataSource)
+            volumeController.delegate = self
+            volumeController.updateVolumeValue()
             updateVolume(animated: false)
         }
     }
@@ -168,7 +104,7 @@ final class MusicNPVolumeSlider: UIView, MusicNPVolumeControllerDelegate {
 
     // 0x1008e46f8
     override init(frame: CGRect) {
-        volumeController = MusicNPVolumeController(dataSource: MusicNPVolumeControllerSystemDataSource())
+        volumeController = MPVolumeController(dataSource: MPVolumeControllerSystemDataSource())
         isTracking = false
         ignoreAnimationForVolumeEvents = false
         elapsedTrackColor = UIColor.white
@@ -183,7 +119,7 @@ final class MusicNPVolumeSlider: UIView, MusicNPVolumeControllerDelegate {
         volumeDisplayingDelegate = nil
         _ = Self.objcConformances
         super.init(frame: frame)
-        (volumeController as? MusicNPVolumeController)?.delegate = self
+        volumeController.delegate = self
         updateVolume(animated: false)
         if let configuration = (NSClassFromString("_UISliderFluidConfiguration") as? NSObject.Type)?.init() {
             _ = configuration.perform(NSSelectorFromString("setDelegate:"), with: self)
@@ -234,7 +170,7 @@ final class MusicNPVolumeSlider: UIView, MusicNPVolumeControllerDelegate {
     // 0x1008e4f28
     func updateVolume(animated: Bool) {
         var animated = animated
-        let available = volumeController.isVolumeControlAvailable
+        let available = volumeController.isVolumeControlAvailable()
         let volume = volumeController.volumeValue
         let difference = abs(slider.value - volume)
         if ignoreAnimationForVolumeEvents {
@@ -263,12 +199,12 @@ final class MusicNPVolumeSlider: UIView, MusicNPVolumeControllerDelegate {
     }
 
     // 0x1008e52a0
-    func volumeController(_ volumeController: MusicNPVolumeController, volumeControlAvailableDidChange available: Bool) {
+    func volumeController(_ volumeController: MPVolumeController, volumeControlAvailableDidChange available: Bool) {
         updateVolume(animated: true)
     }
 
     // 0x1008e5d34
-    func volumeController(_ volumeController: MusicNPVolumeController, volumeValueDidChange volume: Float) {
+    func volumeController(_ volumeController: MPVolumeController, volumeValueDidChange volume: Float) {
         guard !slider.isTracking else { return }
         updateVolume(animated: true)
         volumeChangeHandler?()
@@ -281,7 +217,7 @@ final class MusicNPVolumeSlider: UIView, MusicNPVolumeControllerDelegate {
 
     // 0x1008e53d0
     @objc var volumeAudioCategory: String {
-        volumeController.volumeAudioCategory ?? ""
+        volumeController.dataSource.volumeAudioCategory
     }
 
     // 0x1008e54a0
