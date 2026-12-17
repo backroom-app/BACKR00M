@@ -19,7 +19,7 @@ enum MusicNPNowPlayingQueueSectionType: UInt8, Hashable, Sendable {
 }
 
 enum MusicNPNowPlayingQueueSnapshotIdentifier: Hashable, Sendable {
-    case playlistEntry(identifier: Int) // guess
+    case playlistEntry(identifier: String, position: Int)
     case playerResponseItem(indexPath: IndexPath)
     case repeating(count: Int)
     case remainingSongs(count: Int)
@@ -705,7 +705,9 @@ final class MusicNPNowPlayingQueueViewController: UIViewController, UICollection
         case .history:
             let header = collectionView.dequeueReusableSupplementaryView(ofKind: kind, withReuseIdentifier: MusicNPNowPlayingHistoryHeaderView.reuseIdentifier, for: indexPath)
             header.preservesSuperviewLayoutMargins = true
-            (header as? MusicNPNowPlayingHistoryHeaderView)?.clearButtonAction = nil // guess
+            (header as? MusicNPNowPlayingHistoryHeaderView)?.clearButtonAction = { [weak self] in
+                self?.presentClearHistoryAlert()
+            }
             return header
         case .playing:
             let header = collectionView.dequeueReusableSupplementaryView(ofKind: kind, withReuseIdentifier: MusicNPNowPlayingQueueViewControllerValues.playingHeaderReuseIdentifier, for: indexPath)
@@ -844,7 +846,7 @@ final class MusicNPNowPlayingQueueViewController: UIViewController, UICollection
         // 0x1002dfa30
         controls.repeatButtonAction = { [weak self] in
             guard let player = self?._playerResponse else { return }
-            let supportedRepeatTypes: [PlaybackCoordinator.RepeatMode] = [.off, .all, .one] // guess
+            let supportedRepeatTypes: [PlaybackCoordinator.RepeatMode] = [.off, .all, .one]
             let index = supportedRepeatTypes.firstIndex(of: player.repeatMode).map { ($0 + 1) % supportedRepeatTypes.count } ?? 0
             player.setRepeatMode(supportedRepeatTypes[index])
         }
@@ -871,7 +873,7 @@ final class MusicNPNowPlayingQueueViewController: UIViewController, UICollection
         let history = delegate?.historyItems ?? Array(queue.prefix(max(0, min(position, queue.count))))
         _historyResponse = history
         snapshot.appendSections([.history])
-        snapshot.appendItems(history.indices.map { .playlistEntry(identifier: $0) }, toSection: .history)
+        snapshot.appendItems(history.enumerated().map { .playlistEntry(identifier: $0.element.id, position: $0.offset) }, toSection: .history)
         if wantsPlayingItemHeader {
             snapshot.appendSections([.playing])
         }
@@ -891,7 +893,7 @@ final class MusicNPNowPlayingQueueViewController: UIViewController, UICollection
         switch identifier {
         case .repeating, .remainingSongs, .add:
             return nil
-        case let .playlistEntry(position):
+        case let .playlistEntry(_, position):
             guard let history = _historyResponse, history.indices.contains(position) else { return nil }
             return history[position]
         case let .playerResponseItem(indexPath):
