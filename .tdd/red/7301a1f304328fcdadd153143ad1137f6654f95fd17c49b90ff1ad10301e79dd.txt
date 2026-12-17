@@ -1,0 +1,18 @@
+test: scripts/tests/session-places.test.sh
+time: 2026-12-17T16:27:25Z
+tree: 8b109f730f40c85d035a594399625760f6c11950
+exit: 1
+failure:
+FAIL sessions do not take their ask and fix steps from SessionPlaceRun (Core, SessionPlaceRunTests and SessionPlaceStepsTests: the first session asks, owner Dec 12)
+FAIL SessionPlaceFinder.find hands SessionPlaceRun.find itself as the device, so Core reads the switch and whether the app is open and decides that no location ask starts with the switch off or the app off screen (review M4)
+FAIL SessionPlaceFinder does not have, once and as it is, 'var locationAccess: SessionPlaceSteps.Access { Self.access(manager.authorizationStatus) }': the steps read the phone's location permission as it is now (SessionPlaceRunTests hold what Core does with it; review N5)
+FAIL SessionPlaceFinder does not have, once and as it is, 'var placesOn: Bool { ModSettings.shared.sessionPlaces }': the steps read the Name Sessions by Place switch (SessionPlaceRunTests hold what Core does with it; review N5)
+FAIL SessionPlaceFinder does not have, once and as it is, 'var open: Bool { UIApplication.shared.applicationState == .active }': the steps read whether the app is open (SessionPlaceRunTests hold what Core does with it; review N5)
+FAIL SessionPlaceFinder does not have, once and as it is, 'func askAccess() { manager.requestWhenInUseAuthorization() }': the ask step asks for location while using the app (SessionPlaceRunTests hold what Core does with it; review N5)
+FAIL SessionPlaceFinder does not have, once and as it is, 'func requestFix() { manager.requestLocation() }': the locate step takes one location fix (SessionPlaceRunTests hold what Core does with it; review N5)
+FAIL SessionPlaceFinder does not have, once and as it is, 'func stopFixes() { manager.stopUpdatingLocation() }': the stop step cancels the location ask (review c, L5) (SessionPlaceRunTests hold what Core does with it; review N5)
+FAIL SessionPlaceFinder.turnPlacesOff does not turn the switch off, with the Settings app notice only when Core asks for it
+FAIL a passing location error asks again without the steps reading whether the switch is on and the app is open (review B3)
+FAIL a location permission answer does not reach SessionPlaceRun with the finder as the device
+FAIL SessionPlaceFinder.switched does not hand the switch's value to SessionPlaceRun.switched
+SessionPlaceFinder keeps its own steps or maps a step to a call itself; SessionPlaceRun does (Core, SessionPlaceRunTests)
