@@ -13,6 +13,7 @@ Next ID: T25
 - Owner, Dec 17: report in plain words (what changed on screen, what is being worked on, what is not started), not addresses and commit lists.
 - Build and test against iOS 27.0.1 (24A446), not 27.3; port names must exist in the 27.0.1 shared cache (private-symbols.sh).
 - A commit adding a PrivateSymbol name adds it to scripts/tests/private-symbols/exports.txt with a Test-edit trailer.
+- Before cherry-picking a helper commit, check `git show --stat <id> -- .claude .mcp.json` is empty (4e37dbe98 deleted .claude/settings.json and the manager had to restore it in 3efe45390); if not, cherry-pick with -n and unstage those paths.
 
 ## You
 
