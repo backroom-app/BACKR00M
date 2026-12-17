@@ -4,8 +4,8 @@ import Testing
 
 struct WebSignInTests {
     @Test func spotifyOpensSpotifysOwnSignInNeverExportifysPage() {
-        #expect(WebImportSite.spotify.address.host == "accounts.spotify.com", "owner, Dec 16: Import from Spotify showed Exportify's page, a copy of Use Exportify")
-        #expect(WebImportSite.spotify.readsSession, "Backroom reads the library itself after Spotify's sign-in")
+        #expect(!ImportService.spotify.steps.joined().contains("Use Exportify"), "owner, Dec 16: one Spotify option, not two")
+        #expect(WebImportSite.spotify.readsSession, "Backroom reads the library after Spotify's sign-in")
         #expect(!WebImportSite.spotify.before.contains("Get Started"), "there is no Exportify button to tap any more")
         #expect(WebImportSite.spotify.before.contains("Exportify"), "Spotify's own page asks to allow Exportify, so the line says why")
     }
@@ -39,7 +39,6 @@ struct WebSignInTests {
 
     @Test func eachProblemSaysWhatToDoInstead() {
         #expect(WebSignIn.notice(.google, site: .spotify).text.contains("email and password"))
-        #expect(WebSignIn.notice(.google, site: .spotify).text.contains("Use Exportify"))
-        #expect(!WebSignIn.notice(.didNotLoad, site: .tidal).text.contains("Exportify"), "only Spotify has Use Exportify")
+        #expect(!WebSignIn.notice(.google, site: .spotify).text.contains("Exportify"), "there is one Spotify option; Use Exportify is gone")
     }
 }

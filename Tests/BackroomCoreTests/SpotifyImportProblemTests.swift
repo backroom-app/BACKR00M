@@ -9,10 +9,10 @@ struct SpotifyImportProblemTests {
         #expect(SpotifyImportProblem.of(status: 403, retryAfter: nil) == .notReadable)
         #expect(SpotifyImportProblem.of(status: 429, retryAfter: 29.2) == .limited(seconds: 30))
         #expect(SpotifyImportProblem.of(status: 500, retryAfter: nil) == .answered(status: 500))
-        #expect(SpotifyImportProblem.notReadable.notice.text.contains("Exportify"))
+        #expect(SpotifyImportProblem.notReadable.notice.text.contains("Discover Weekly"))
         #expect(SpotifyImportProblem.limited(seconds: 30).notice.text.contains("30 s"))
         #expect(!SpotifyImportProblem.limited(seconds: nil).notice.text.contains(" s before"))
-        #expect(SpotifyImportProblem.noAppKey.notice.text.contains("Use Exportify"), "the link needs an app key; the reason names the ways that don't")
+        #expect(SpotifyImportProblem.noAppKey.notice.text.contains("Import from Spotify"), "the link needs an app key; the reason names the way that doesn't")
     }
 
     @Test func aShortWaitIsWaitedALongOneIsReported() {
@@ -24,7 +24,7 @@ struct SpotifyImportProblemTests {
     }
 
     @Test func eachSignInSiteNamesAWayItHas() {
-        #expect(WebImportSite.spotify.readFailed.text.contains("Use Exportify"))
+        #expect(WebImportSite.spotify.readFailed.text.contains("Sign In Again"))
         #expect(!WebImportSite.spotify.readFailed.text.contains("Export File"), "Spotify has no Choose Export File")
         #expect(!WebImportSite.youtubeMusic.readFailed.text.contains("Export File"), "YouTube Music has no Choose Export File")
         for site in [WebImportSite.tidal, .soundcloud, .deezer] {

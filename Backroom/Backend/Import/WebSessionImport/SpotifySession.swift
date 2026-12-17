@@ -27,18 +27,6 @@ enum SpotifySession {
         return Answer(data: data, status: http.statusCode, retryAfter: http.value(forHTTPHeaderField: "Retry-After"))
     }
 
-    static func token(code: String, attempt: SpotifySignIn.Attempt) async -> String? {
-        var request = URLRequest(url: SpotifySignIn.tokenAddress)
-        request.httpMethod = "POST"
-        request.httpBody = SpotifySignIn.tokenBody(code: code, attempt: attempt)
-        request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
-        request.timeoutInterval = 12
-        NetworkActivity.note(request.url, "Spotify sign-in")
-        guard let (data, response) = try? await URLSession.shared.data(for: request),
-              (response as? HTTPURLResponse)?.statusCode == 200 else { return nil }
-        return SpotifySignIn.token(from: data)
-    }
-
     static func isSignedIn(token: String) async -> Bool {
         guard let url = URL(string: "https://api.spotify.com/v1/me"), let answer = await get(url, token: token) else { return false }
         return answer.status == 200

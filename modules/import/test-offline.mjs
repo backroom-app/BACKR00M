@@ -7,7 +7,24 @@ const mod = new Function('AsyncStorage', fs.readFileSync(new URL('./modules/impo
 
 assert.equal(mod.id, 'backroom-import');
 assert.equal(mod.type, 'IMPORT');
-assert.deepEqual(mod.hosts, ['api.spotify.com', 'music.youtube.com']);
+assert.deepEqual(mod.hosts, ['api.spotify.com', 'accounts.spotify.com', 'music.youtube.com']);
+
+// Spotify sign-in: where Backroom opens Spotify's page and where it catches the answer
+const recipe = mod.signIn({ service: 'spotify' });
+assert.equal(recipe.catch, 'code', 'Backroom trades the code itself; the module never sees it');
+assert.equal(recipe.open, 'https://accounts.spotify.com/authorize');
+assert.equal(recipe.params.response_type, 'code');
+assert.equal(recipe.params.client_id, recipe.fields.client_id, 'the same app key signs in and trades');
+assert.equal(recipe.redirect, 'https://exportify.app/', "Exportify's registered address, caught before its page loads");
+assert.equal(recipe.token, 'https://accounts.spotify.com/api/token');
+assert.equal(recipe.fields.grant_type, 'authorization_code');
+assert.ok(recipe.shows.includes('accounts.spotify.com') && !recipe.shows.some((h) => h.endsWith('exportify.app')), "Exportify's page is never shown");
+for (const key of ['state', 'code_challenge', 'redirect_uri', 'code_verifier']) {
+  assert.ok(!(key in recipe.params) && !(key in recipe.fields), `Backroom sets ${key} itself`);
+}
+assert.equal(mod.signIn({ service: 'youtubeMusic' }), null, 'YouTube Music signs in on its own page');
+assert.equal(mod.signIn({ service: 'toString' }), null);
+assert.equal(mod.signIn(null), null);
 assert.ok(!mod.settings, 'no keys and no settings: Backroom holds every sign-in');
 
 // Spotify

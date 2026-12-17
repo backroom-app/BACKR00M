@@ -14,8 +14,11 @@ struct ExportifyImportSheet: View {
     @State private var opened = false
     @State private var problem: Notice?
     @State private var found: [ImportedList]?
-    @State private var attempt = SpotifySignIn.attempt()
+    @State private var attempt: ModuleSignIn.Attempt?
     @State private var signedIn = false
+    @State private var showsPage = false
+
+    private var signsInByModule: Bool { site == .spotify }
 
     private func finish(_ lists: [ImportedList]?, why: Notice? = nil) {
         checkingToken = false
@@ -42,35 +45,51 @@ struct ExportifyImportSheet: View {
         Toast.show(notice)
     }
 
+    private func open() {
+        opened = true
+        guard signsInByModule else { return }
+        attempt = nil
+        signedIn = false
+        showsPage = false
+        problem = nil
+        reading = "Opening \(site.title)…"
+        Task {
+            guard let recipe = await ImportModuleRead.signIn(service: "spotify") else {
+                finish(nil, why: ModuleSignIn.noModule(site.title))
+                return
+            }
+            reading = nil
+            attempt = ModuleSignIn.attempt(recipe)
+        }
+    }
+
+    private func moved(to url: URL?) {
+        guard let attempt, !signedIn else { return }
+        showsPage = ModuleSignIn.shows(url, attempt: attempt)
+    }
+
     private func answered(_ url: URL?) -> Bool {
-        guard site == .spotify, let answer = SpotifySignIn.callback(url, attempt: attempt) else { return false }
+        guard signsInByModule, let attempt, let answer = ModuleSignIn.callback(url, attempt: attempt) else { return false }
         guard !signedIn else { return true }
         signedIn = true
+        showsPage = false
         guard case .code(let code) = answer else {
-            finish(nil, why: SpotifySignIn.notice(answer))
+            finish(nil, why: ModuleSignIn.notice(answer))
             return true
         }
         reading = "Signed in. Reading your library…"
-        let attempt = attempt
         Task {
-            guard let token = await SpotifySession.token(code: code, attempt: attempt) else {
-                finish(nil, why: SpotifySignIn.notice(.failed))
+            guard let token = await ImportModuleRead.token(code: code, attempt: attempt) else {
+                finish(nil, why: ModuleSignIn.notice(.failed))
                 return
             }
             switch await SpotifySession.read(token: token, progress: { reading = $0 }) {
-            case .anonymous: finish(nil, why: SpotifySignIn.notice(.failed))
+            case .anonymous: finish(nil, why: ModuleSignIn.notice(.failed))
             case .failed(let why): finish(nil, why: why)
             case .lists(let lists): finish(lists)
             }
         }
         return true
-    }
-
-    private func signInAgain() {
-        attempt = SpotifySignIn.attempt()
-        problem = nil
-        reading = nil
-        signedIn = false
     }
 
     private func readTidal(_ token: String) {
@@ -124,16 +143,51 @@ struct ExportifyImportSheet: View {
 
     private var ready: [ImportedList] { found ?? merged }
 
+    private func status(_ text: String) -> some View {
+        Text(text)
+            .font(.body)
+            .foregroundStyle(.white)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, Design.Space.l)
+            .padding(.vertical, Design.Space.m)
+    }
+
+    private func page(_ address: URL) -> some View {
+        ExportifyWebView(address: address, site: site, handle: handle,
+                         onLoaded: { view in readSession(view) }, onPage: { moved(to: $0) }, onAnswer: { answered($0) },
+                         onStop: { report($0) }) { data, name in
+            Task {
+                let lists = await Work.background(.userInitiated) { ImportCapture.lists(data, fileName: name) }
+                guard !lists.isEmpty else {
+                    Toast.show("Couldn't find any songs in that file.")
+                    return
+                }
+                batches.append(lists)
+            }
+        }
+    }
+
+    @ViewBuilder private var moduleSignIn: some View {
+        VStack(spacing: 0) {
+            if !showsPage {
+                status(problem?.text ?? reading ?? "Opening \(site.title)…")
+            } else if let problem {
+                Text(problem.text).font(.footnote).foregroundStyle(.white).multilineTextAlignment(.center)
+                    .padding(.horizontal, Design.Space.l).padding(.bottom, Design.Space.s)
+            }
+            if let attempt, !signedIn {
+                page(attempt.address)
+                    .frame(maxHeight: showsPage ? .infinity : 0)
+                    .clipped()
+            }
+        }
+    }
+
     var body: some View {
         NavigationStack {
             SheetBottomStack {
                 if site.readsSession && !opened {
-                    Text(site.before)
-                        .font(.body)
-                        .foregroundStyle(.white)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, Design.Space.l)
-                        .padding(.vertical, Design.Space.m)
+                    status(site.before)
                 } else if let found {
                     List {
                         Section {
@@ -149,13 +203,8 @@ struct ExportifyImportSheet: View {
                         }
                     }
                     .listBoxGap()
-                } else if site == .spotify && signedIn {
-                    Text(problem?.text ?? reading ?? "Signed in.")
-                        .font(.body)
-                        .foregroundStyle(.white)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, Design.Space.l)
-                        .padding(.vertical, Design.Space.m)
+                } else if signsInByModule {
+                    moduleSignIn
                 } else {
                 VStack(spacing: 0) {
                     if let problem {
@@ -170,28 +219,12 @@ struct ExportifyImportSheet: View {
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, Design.Space.l)
                         .padding(.bottom, Design.Space.s)
-                    ExportifyWebView(address: site == .spotify ? attempt.address : site.address, site: site, handle: handle,
-                                     onLoaded: { view in readSession(view) }, onAnswer: { answered($0) },
-                                     onStop: { report($0) }) { data, name in
-                        Task {
-                            let lists = await Work.background(.userInitiated) { ImportCapture.lists(data, fileName: name) }
-                            guard !lists.isEmpty else {
-                                Toast.show("Couldn't find any songs in that file.")
-                                return
-                            }
-                            if site == .exportify {
-                                dismiss()
-                                onLists(lists)
-                            } else {
-                                batches.append(lists)
-                            }
-                        }
-                    }
+                    page(site.address)
                 }
                 }
             } footer: {
                 if site.readsSession && !opened {
-                    Button("Continue to \(site.title)") { opened = true }
+                    Button("Continue to \(site.title)") { open() }
                         .buttonStyle(.glassPill)
                 } else if found != nil || !batches.isEmpty {
                     let count = ImportBatch.songCount(ready)
@@ -202,8 +235,8 @@ struct ExportifyImportSheet: View {
                     }
                     .buttonStyle(.glassPill)
                     .disabled(count == 0)
-                } else if site == .spotify && signedIn && problem != nil {
-                    Button("Sign In Again") { signInAgain() }
+                } else if signsInByModule && problem != nil && !showsPage {
+                    Button("Sign In Again") { open() }
                         .buttonStyle(.glassPill)
                 }
             }
@@ -226,11 +259,12 @@ struct ExportifyWebView: UIViewRepresentable {
     let site: WebImportSite
     let handle: WebViewHandle
     let onLoaded: (WKWebView) -> Void
+    let onPage: (URL?) -> Void
     let onAnswer: (URL?) -> Bool
     let onStop: (WebSignIn.Stop) -> Void
     let onFile: (Data, String) -> Void
 
-    func makeCoordinator() -> Catcher { Catcher(onFile: onFile, onLoaded: onLoaded, onAnswer: onAnswer, onStop: onStop) }
+    func makeCoordinator() -> Catcher { Catcher(onFile: onFile, onLoaded: onLoaded, onPage: onPage, onAnswer: onAnswer, onStop: onStop) }
 
     func makeUIView(context: Context) -> WKWebView {
         let configuration = WKWebViewConfiguration()
@@ -250,20 +284,24 @@ struct ExportifyWebView: UIViewRepresentable {
     final class Catcher: NSObject, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
         let onFile: (Data, String) -> Void
         let onLoaded: (WKWebView) -> Void
+        let onPage: (URL?) -> Void
         let onAnswer: (URL?) -> Bool
         let onStop: (WebSignIn.Stop) -> Void
         private var folders: [ObjectIdentifier: URL] = [:]
         private var names: [ObjectIdentifier: String] = [:]
 
-        init(onFile: @escaping (Data, String) -> Void, onLoaded: @escaping (WKWebView) -> Void,
+        init(onFile: @escaping (Data, String) -> Void, onLoaded: @escaping (WKWebView) -> Void, onPage: @escaping (URL?) -> Void,
              onAnswer: @escaping (URL?) -> Bool, onStop: @escaping (WebSignIn.Stop) -> Void) {
             self.onFile = onFile
             self.onLoaded = onLoaded
+            self.onPage = onPage
             self.onAnswer = onAnswer
             self.onStop = onStop
         }
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { onLoaded(webView) }
+
+        func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) { onPage(webView.url) }
 
         func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction) async -> WKNavigationActionPolicy {
             if onAnswer(navigationAction.request.url) { return .cancel }
