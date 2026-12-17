@@ -1,6 +1,6 @@
 # To do
 
-Next ID: T14
+Next ID: T23
 
 ## Rules
 
@@ -10,6 +10,8 @@ Next ID: T14
 - Don't merge into claude/build-dec14; the manager does.
 - Never stage .claude/* or .mcp.json; never rewrite pushed history.
 - MCUI stays private, never open-sourced.
+- Build and test against iOS 27.0.1 (24A446), not 27.3; port names must exist in the 27.0.1 shared cache (private-symbols.sh).
+- A commit adding a PrivateSymbol name adds it to scripts/tests/private-symbols/exports.txt with a Test-edit trailer.
 
 ## You
 
@@ -17,6 +19,18 @@ Next ID: T14
   files: Views/MusicNP (Music.app Now Playing port, Debug › Music.app Now Playing)
   note: art not blank, lyrics background draws, lyric lines light up and animate, instrumental dots, queue drag works
   note: "when actually done"
+- [ ] T14 Phone checks from Dec 17 list
+  note: from the manager chat: lyric tap seeks, scrub glides, paused fill rests between letters, glow whole, volume bar hides with lyrics, one small glass ring, Now Playing background is Apple's blurred art, Dock rim look on album art, native Spotify sign-in (one button, Spotify login, playlists), Spotify takes the exportify.app redirect; older never-confirmed items (Use Strong Password, empty Library, playlist Rename/Delete, chat field, profile menu, Equalizer lock, title slide, one spinner)
+- [ ] T15 Post one comment, try email code
+  note: manager list items 8 and 9: post a comment on any song; signed out, Use Email Code Instead and type the code
+- [ ] T16 Owner calls waiting on you
+  note: keep or delete Backroom's own Spotify reader; Social re-tap share prompt; keyboard teardown look; Plans tile flash before Unlocked; UnlockSheet Lantern.allows scope; start or drop the two proposed workers (Settings Perf And Artwork, Lyrics And Social Queue); archive local_1c4ab7ce and local_77090ddd; reword the CLAUDE.md tab-bar rule for zoom pushes
+- [ ] T17 Now Playing port owner calls
+  note: mini bar shuffle and repeat colour (blue or plain); keep the instrumental-break dot space or not; load Apple's real MusicCoreUI views or keep porting (mostly superseded)
+- [ ] T18 Paid Apple account and server steps
+  note: paid developer account (TestFlight, push, Pro); Associated Domains webcredentials plus AASA on joinbackroom.app; redeploy sign-upload, finish-upload, sign-play, lantern, lantern-claim at Pro setup; SubQ key for Jev; sudo xcode-select -s /Applications/Xcode.app
+- [ ] T19 Send logs if hangs recur
+  note: amr-freezes.log or amr-touch.log with the "settings redraw storm caller:" line after the next Settings storm; sandbox blocks .claude/skills writes in the dock worker's worktree (allow, or keep its separate clone)
 
 ## Agent
 
@@ -28,6 +42,7 @@ Next ID: T14
   rule: feed Backroom's real moving covers in (owner wants real data)
   note: Sonnet helper running
 - [ ] T6 Menu, favorite and hold-to-scan guesses
+  note: round 1 fd6c0881b merging (titles, Go to Artist condition 0x1001c9920, favorite 0x1001b1abc, hold-to-scan display link); left: 2 icons, scan rate 8, updateBindings glue, menu order from ActionMenuBuilder 0x100a7df30/0x100a7c124 not decoded
   files: MusicNPAudioBadge.swift, MusicNPNowPlayingAttributionView.swift, MusicNPNowPlayingRouteSharePlayTogetherControl.swift, MusicNPNowPlayingTransitionsButton.swift, MusicNPPalettePresentation.swift, MusicNPFavoriteButton.swift, MusicNPNowPlayingMenu.swift, MusicNPSourcesControls.swift
   note: Sonnet helper running
 - [ ] T7 Open/close and background guesses
@@ -47,8 +62,15 @@ Next ID: T14
   note: owner OK ("we can"); after the port, one creation at a time, check free disk first; old machine kernel-panics at boot (SEP sks)
 - [ ] T13 Add other chats' open items here
   files: TODO.md only
-  note: four Haiku readers wrote scratchpad/todos-manager.md, todos-gate-dock.md, todos-rings-lyrics.md, todos-settings-spotify-xcode.md (YOU / MINE / THEIRS); add YOU to You and MINE to Agent as T-items, deduped; THEIRS stays with its chat, just tell the owner
+  note: four Haiku readers wrote scratchpad/todos-manager.md, todos-gate-dock.md, todos-rings-lyrics.md, todos-settings-spotify-xcode.md (YOU / MINE / THEIRS); manager, gate-dock and settings-spotify-xcode added as T14-T22; left: todos-rings-lyrics.md (reader may still be running); THEIRS stays with its chat, just tell the owner
   rule: owner, Dec 17: some items are for this chat, some are not
+- [ ] T20 Check MediaCoreUI still links
+  files: none yet (read only: project.yml, Stubs/)
+  note: the gate worker removed the MediaCoreUI stub and weak link (858102e88 on claude/stubs-gen-no-mediacoreui); the lyrics background draws through MediaCoreUI, so a device build after that merge must still resolve it
+- [ ] T21 Mini bar content is empty
+  note: manager chat, Dec 17: mini bar Ghidra port still in progress
+- [ ] T22 Check MCUI Xcode 27 rewrites
+  note: xcode27 stubs worker: 14 @LazyState rewrites, two nonisolated(unsafe) self passes, ObservationPrivate stub on the iOS 26 path; built, never run
 - [ ] T11 Merge, build, check and push helpers
   files: none of the above, only cherry-picks
   note: each helper's work merged, built, checked and pushed; b1a515889 (builder round 7) and 2647d20e7 are committed but not pushed until the build log ../_logs/musicnp-devbuild.log ends in BUILD SUCCEEDED and the five checks pass
