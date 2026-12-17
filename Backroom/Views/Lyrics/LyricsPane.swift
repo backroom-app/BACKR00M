@@ -649,7 +649,9 @@ private struct LyricFillRenderer: TextRenderer {
                 let reach = box.width * CGFloat(shown) + (shown >= 1 ? halo * 2 : halo)
                 lit.clip(to: Path(CGRect(x: box.minX - halo, y: box.minY - halo, width: reach, height: box.height + halo * 2)))
                 if glow > 0 {
-                    lit.addFilter(.shadow(color: .white.opacity(0.5), radius: glow))
+                    var halo = lit
+                    halo.addFilter(.shadow(color: .white.opacity(0.5), radius: glow, options: .shadowOnly))
+                    halo.draw(run)
                 }
                 lit.draw(run)
             }

@@ -507,3 +507,4 @@ scripts/tests/default-modules-later.test.sh
 scripts/tests/crash-reports.test.sh
 scripts/tests/lyrics-room.test.sh
 scripts/tests/lyrics-tap-scrub-fill.test.sh
+scripts/tests/lyric-lit-unfiltered.test.sh
