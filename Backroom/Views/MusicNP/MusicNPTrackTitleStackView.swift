@@ -1,4 +1,6 @@
 import UIKit
+import CoreText
+import ObjectiveC
 
 struct MusicNPTrackMetadata {
     enum StringKind {
@@ -32,7 +34,7 @@ final class MusicNPTrackTitleStackViewLabel {
         }
 
         struct Action {
-            var primary: (() -> Void)?
+            var primary: UIAction?
             var menu: UIMenu?
             var disabledColor: UIColor?
         }
@@ -44,87 +46,184 @@ final class MusicNPTrackTitleStackViewLabel {
         var action: Action?
     }
 
-    var attributes: Attributes
+    enum ContentViewKind {
+        case label(UILabel)
+        case button(UIButton)
+
+        var view: UIView {
+            switch self {
+            case .label(let label): return label
+            case .button(let button): return button
+            }
+        }
+    }
+
+    let view: MusicNPMarqueeView
+    var contentViewKind: ContentViewKind
+    var lineOutsets: UIEdgeInsets = .zero
+    var attributes: Attributes {
+        didSet { applyAttributes(oldValue) } // guess
+    }
+
+    // 0x100db1b64
     var text: MusicNPTrackMetadata.StringKind = .none {
         didSet {
             guard oldValue.string != text.string else { return }
             updateContent()
+            updateLineOutsets()
         }
     }
-    var lineOutsets: UIEdgeInsets = .zero
-    let view: UIView
-    var contentViewKind: Int = 0
 
-    init(attributes: Attributes) {
+    // 0x100db3bb8
+    init(text: MusicNPTrackMetadata.StringKind = .none, attributes: Attributes, animationReferenceView: UIView? = nil) {
         self.attributes = attributes
-        let label = UILabel()
-        label.font = attributes.font
-        label.textColor = attributes.color
-        if attributes.marquee.isEnabled {
-            self.view = MusicNPMarqueeView(contentView: label, contentGap: attributes.marquee.contentGap, fadeEdgeInsets: attributes.marquee.fadeInsets)
-        } else {
-            self.view = label
+        view = MusicNPMarqueeView(frame: .zero)
+        contentViewKind = Self.makeContentView(attributes: attributes)
+        self.text = text
+        view.setAnimationReferenceView(animationReferenceView)
+        applyAttributes(nil)
+        updateContent()
+        let content = contentViewKind.view
+        if content.superview !== view.contentView {
+            view.contentView.addSubview(content)
+            content.frame = view.contentView.bounds
+            content.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            view.setViewForContentSize(content)
         }
+    }
+
+    // 0x100db3840
+    static func makeContentView(attributes: Attributes) -> ContentViewKind {
+        guard attributes.action != nil else {
+            let label = UILabel()
+            label.backgroundColor = .clear
+            label.numberOfLines = 1
+            label.adjustsFontForContentSizeCategory = true
+            label.musicNP_setWantsContentAwareTypesettingLanguage(true)
+            return .label(label)
+        }
+        var configuration = UIButton.Configuration.plain()
+        configuration.contentInsets = .zero
+        configuration.titleAlignment = .leading
+        var background = UIBackgroundConfiguration.clear()
+        background.backgroundColor = .clear
+        configuration.background = background
+        let button = UIButton(configuration: configuration)
+        button.contentHorizontalAlignment = .leading
+        button.titleLabel?.musicNP_setWantsContentAwareTypesettingLanguage(true)
+        return .button(button)
+    }
+
+    // 0x100db12fc
+    func applyAttributes(_ old: Attributes?) {
+        switch contentViewKind {
+        case .button(let button):
+            if let previous = old?.action?.primary, previous !== attributes.action?.primary {
+                button.removeAction(previous, for: .primaryActionTriggered)
+            }
+            var configuration = button.configuration ?? .plain()
+            configuration.baseForegroundColor = attributes.color
+            if let action = attributes.action, let disabledColor = action.disabledColor, action.primary == nil, action.menu == nil {
+                configuration.baseForegroundColor = disabledColor
+            }
+            let font = attributes.font
+            configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
+                var outgoing = incoming
+                outgoing.font = font
+                return outgoing
+            }
+            if let primary = attributes.action?.primary {
+                button.addAction(primary, for: .primaryActionTriggered)
+            }
+            if let menu = attributes.action?.menu {
+                button.showsMenuAsPrimaryAction = attributes.action?.primary == nil
+                button.menu = menu
+                button.musicNP_setShowsMenuFromSource(false)
+            }
+            button.configuration = configuration
+        case .label(let label):
+            label.font = attributes.font
+            label.textColor = attributes.color
+        }
+        if old?.font != attributes.font {
+            updateLineOutsets()
+        }
+        view.setContentGap(attributes.marquee.contentGap)
+        view.setMarqueeEnabled(attributes.marquee.isEnabled)
+        let fade = attributes.marquee.fadeInsets
+        let rightToLeft = view.effectiveUserInterfaceLayoutDirection == .rightToLeft
+        view.setFadeEdgeInsets(UIEdgeInsets(
+            top: fade.top,
+            left: rightToLeft ? fade.trailing : fade.leading,
+            bottom: fade.bottom,
+            right: rightToLeft ? fade.leading : fade.trailing
+        ))
+        view.isHidden = attributes.isHidden
+        view.invalidateIntrinsicContentSize()
     }
 
     // 0x100db1e08
     func updateContent() {
-        if let button = view as? UIButton {
+        let string = text.string
+        switch contentViewKind {
+        case .button(let button):
             var configuration = button.configuration ?? .plain()
-            configuration.title = text.string
+            if let string {
+                configuration.title = string
+            } else {
+                configuration.title = nil
+                configuration.attributedTitle = nil
+            }
             button.configuration = configuration
-        } else if let marquee = view as? MusicNPMarqueeView {
-            marquee.contentView.text = text.string
-        } else if let label = view as? UILabel {
-            label.text = text.string
+        case .label(let label):
+            if let string {
+                label.text = string
+            } else {
+                label.text = nil
+                label.attributedText = nil
+            }
         }
+        view.setAnimationDirection(string.map { MusicNPPrivateUIKit.isNaturallyRTL($0) ? 1 : 0 } ?? 0)
         view.invalidateIntrinsicContentSize()
+    }
+
+    // 0x100db2a7c
+    func updateLineOutsets() {
+        guard let string = text.string, Self.containsExcessiveHeightCharacters(string) else {
+            lineOutsets = .zero
+            return
+        }
+        var left: CGFloat = 0
+        var top: CGFloat = 0
+        var right: CGFloat = 0
+        var bottom: CGFloat = 0
+        _ = MusicNPPrivateUIKit.fontGetLanguageAwareOutsets(attributes.font as CTFont, &left, &top, &right, &bottom)
+        lineOutsets = UIEdgeInsets(top: top, left: left, bottom: bottom, right: right)
+    }
+
+    // 0x100e0cd60
+    static func containsExcessiveHeightCharacters(_ string: String) -> Bool {
+        var set = MusicNPPrivateUIKit.fontCopySystemUIFontExcessiveLineHeightCharacterSet().takeRetainedValue() as CharacterSet
+        set.remove(charactersIn: "\u{e7}\u{c7}")
+        return string.rangeOfCharacter(from: set) != nil
     }
 }
 
-// guess
-@MainActor
-final class MusicNPMarqueeView: UIView {
-    let contentView: UILabel
-    var contentGap: CGFloat
-    var fadeEdgeInsets: NSDirectionalEdgeInsets
-
-    init(contentView: UILabel, contentGap: CGFloat, fadeEdgeInsets: NSDirectionalEdgeInsets) {
-        self.contentView = contentView
-        self.contentGap = contentGap
-        self.fadeEdgeInsets = fadeEdgeInsets
-        super.init(frame: .zero)
-        clipsToBounds = true
-        addSubview(contentView)
+extension UIView {
+    func musicNP_setWantsContentAwareTypesettingLanguage(_ value: Bool) {
+        let selector = NSSelectorFromString("_setWantsContentAwareTypesettingLanguage:")
+        guard responds(to: selector), let method = class_getInstanceMethod(type(of: self), selector) else { return }
+        let function = unsafeBitCast(method_getImplementation(method), to: (@convention(c) (AnyObject, Selector, Bool) -> Void).self)
+        function(self, selector, value)
     }
+}
 
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-
-    override var intrinsicContentSize: CGSize {
-        let size = contentView.intrinsicContentSize
-        return CGSize(width: size.width + fadeEdgeInsets.leading + fadeEdgeInsets.trailing, height: size.height)
-    }
-
-    override func sizeThatFits(_ size: CGSize) -> CGSize {
-        let fit = contentView.sizeThatFits(CGSize(width: CGFloat.greatestFiniteMagnitude, height: size.height))
-        return CGSize(width: min(size.width, fit.width + fadeEdgeInsets.leading + fadeEdgeInsets.trailing), height: fit.height)
-    }
-
-    override func invalidateIntrinsicContentSize() {
-        super.invalidateIntrinsicContentSize()
-        setNeedsLayout()
-    }
-
-    override func layoutSubviews() {
-        super.layoutSubviews()
-        let fit = contentView.sizeThatFits(CGSize(width: CGFloat.greatestFiniteMagnitude, height: bounds.height))
-        let y = (bounds.height - fit.height) / 2.0
-        let x = effectiveUserInterfaceLayoutDirection == .rightToLeft
-            ? bounds.width - fadeEdgeInsets.leading - fit.width
-            : fadeEdgeInsets.leading
-        contentView.frame = CGRect(x: x, y: y, width: fit.width, height: fit.height)
+extension UIButton {
+    func musicNP_setShowsMenuFromSource(_ value: Bool) {
+        let selector = NSSelectorFromString("setShowsMenuFromSource:")
+        guard responds(to: selector), let method = class_getInstanceMethod(type(of: self), selector) else { return }
+        let function = unsafeBitCast(method_getImplementation(method), to: (@convention(c) (AnyObject, Selector, Bool) -> Void).self)
+        function(self, selector, value)
     }
 }
 
@@ -134,8 +233,12 @@ class MusicNPTrackTitleStackView: UIView {
 
     var metadata: MusicNPTrackMetadata = .notDefined
     var debugIdentifier: String?
-    var titleAttributes: Label.Attributes = MusicNPTrackTitleStackView.titleAttributesDefault()
-    var subtitleAttributes: Label.Attributes = MusicNPTrackTitleStackView.subtitleAttributesDefault()
+    var titleAttributes: Label.Attributes = MusicNPTrackTitleStackView.titleAttributesDefault() {
+        didSet { ___lazy_storage___titleLabel?.attributes = titleAttributes } // guess
+    }
+    var subtitleAttributes: Label.Attributes = MusicNPTrackTitleStackView.subtitleAttributesDefault() {
+        didSet { ___lazy_storage___subtitleLabel?.attributes = subtitleAttributes } // guess
+    }
     var ___lazy_storage___containerView: UIView?
     var ___lazy_storage___titleLabel: Label?
     var ___lazy_storage___subtitleLabel: Label?
@@ -151,9 +254,11 @@ class MusicNPTrackTitleStackView: UIView {
     }
     var transition: MusicNPTrackTitleStackViewTransitioning?
 
+    // 0x10003edfc
     var containerView: UIView {
         if let view = ___lazy_storage___containerView { return view }
-        let view = UIView()
+        let view = UIView(frame: bounds)
+        view.backgroundColor = .clear
         addSubview(view)
         ___lazy_storage___containerView = view
         return view
@@ -161,14 +266,14 @@ class MusicNPTrackTitleStackView: UIView {
 
     var titleLabel: Label {
         if let label = ___lazy_storage___titleLabel { return label }
-        let label = Label(attributes: titleAttributes)
+        let label = Label(attributes: titleAttributes, animationReferenceView: self) // guess
         ___lazy_storage___titleLabel = label
         return label
     }
 
     var subtitleLabel: Label {
         if let label = ___lazy_storage___subtitleLabel { return label }
-        let label = Label(attributes: subtitleAttributes)
+        let label = Label(attributes: subtitleAttributes, animationReferenceView: self) // guess
         ___lazy_storage___subtitleLabel = label
         return label
     }
@@ -176,16 +281,14 @@ class MusicNPTrackTitleStackView: UIView {
     // 0x100dac6d8
     init() {
         super.init(frame: CGRect(x: 0, y: 0, width: 0, height: 0))
-        _ = titleLabel
-        _ = subtitleLabel
+        titleLabel.view.addCoordinatedMarqueeView(subtitleLabel.view)
     }
 
     init(titleAttributes: Label.Attributes, subtitleAttributes: Label.Attributes) {
         self.titleAttributes = titleAttributes
         self.subtitleAttributes = subtitleAttributes
         super.init(frame: CGRect(x: 0, y: 0, width: 0, height: 0))
-        _ = titleLabel
-        _ = subtitleLabel
+        titleLabel.view.addCoordinatedMarqueeView(subtitleLabel.view)
     }
 
     required init?(coder: NSCoder) {

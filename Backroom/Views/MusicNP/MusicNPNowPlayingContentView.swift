@@ -67,69 +67,31 @@ struct MusicNPShadow {
 protocol MusicNPNowPlayingContentArtwork: AnyObject {
     var imageDidChangeHandler: (() -> Void)? { get set }
     var cornerRadius: CGFloat { get set }
-    func fittingImageSize(in size: CGSize) -> CGSize
+    func fittingImageSize(_ size: CGSize) -> CGSize
     var shouldDisplayPlaceholder: Bool { get }
 }
 
-@MainActor
-final class MusicNPNowPlayingContentArtworkView: UIView, MusicNPNowPlayingContentArtwork {
-    var imageDidChangeHandler: (() -> Void)?
-    var cornerRadius: CGFloat = 0 {
-        didSet {
-            layer.cornerRadius = cornerRadius
-            layer.cornerCurve = .continuous
-        }
-    }
-    let imageView = UIImageView()
-    let placeholderView = UIImageView()
-    var hasArtworkCatalog = false
-    var artworkURL: URL?
-    var loadTask: Task<Void, Never>?
+typealias MusicNPNowPlayingContentArtworkView = MusicNPArtworkView
 
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-        backgroundColor = .systemGray5
-        placeholderView.contentMode = .center
-        placeholderView.tintColor = .systemGray
-        addSubview(placeholderView)
-        imageView.contentMode = .scaleAspectFill
-        addSubview(imageView)
+extension MusicNPArtworkView: MusicNPNowPlayingContentArtwork {
+    var cornerRadius: CGFloat {
+        get { max(effectiveRadius(corner: .topLeft), imageView.effectiveRadius(corner: .topLeft)) }
+        set { typedConfiguration.decoration.cornerConfiguration = .corners(radius: .fixed(Double(newValue))) }
     }
 
-    required init?(coder: NSCoder) { fatalError() }
-
-    // guess
-    override func layoutSubviews() {
-        super.layoutSubviews()
-        imageView.frame = bounds
-        placeholderView.frame = bounds
-        let configuration = UIImage.SymbolConfiguration(pointSize: bounds.height * 0.4, weight: .regular)
-        placeholderView.image = UIImage.icon(systemName: "music.note", withConfiguration: configuration)
-        placeholderView.isHidden = imageView.image != nil
-    }
-
-    // guess
     func setArtwork(_ url: URL?) {
-        hasArtworkCatalog = true
-        guard url != artworkURL || imageView.image == nil else { return }
-        artworkURL = url
-        loadTask?.cancel()
-        imageView.image = nil
-        placeholderView.isHidden = false
-        imageDidChangeHandler?()
-        guard let url else { return }
-        loadTask = Task { @MainActor [weak self] in
-            let image = await ArtworkLoader.uiImage(from: url)
-            guard let self, !Task.isCancelled, self.artworkURL == url else { return }
-            self.imageView.image = image
-            self.placeholderView.isHidden = image != nil
-            self.imageDidChangeHandler?()
-        }
+        var configuration = typedConfiguration
+        configuration.content = MusicNPArtwork.Content(catalog: url, background: nil) // guess
+        configuration.placeholder = MusicNPArtwork.Placeholder( // guess
+            background: .systemGray5, // guess
+            tint: .systemGray, // guess
+            image: UIImage.icon(systemName: "music.note"), // guess
+            symbolConfiguration: nil, // guess
+            imageScaleFactor: 0.4, // guess
+            imageAlpha: 1 // guess
+        )
+        typedConfiguration = configuration
     }
-
-    func fittingImageSize(in size: CGSize) -> CGSize { size }
-
-    var shouldDisplayPlaceholder: Bool { imageView.image == nil && hasArtworkCatalog }
 }
 
 @MainActor
@@ -142,7 +104,7 @@ class MusicNPNowPlayingContentView: UIView {
     var pauseArtworkUpdates: Bool = false
     var updateConfigurationTask: Task<Void, Never>?
     var _internalCatalog: AnyObject?
-    let artworkView: UIView & MusicNPNowPlayingContentArtwork
+    let artworkView: MusicNPArtworkView
     let containerView: UIView
     var lastSeenBounds: CGRect = .zero
     var squareMotionSnapshot: UIView?
@@ -168,7 +130,7 @@ class MusicNPNowPlayingContentView: UIView {
 
     // 0x100060bc4
     override init(frame: CGRect) {
-        artworkView = MusicNPNowPlayingContentArtworkView()
+        artworkView = MusicNPArtworkView(configuration: MusicNPArtwork())
         containerView = UIView()
         squareMotionState = MusicNPSquareMotionState()
         super.init(frame: frame)
@@ -267,15 +229,12 @@ class MusicNPNowPlayingContentView: UIView {
         default:
             radius = mode.rawValue == 0x8000 ? 10.0 : 0.0
         }
-        artworkView.cornerRadius = radius
-        if let view = videoContext?.playerView {
-            view.layer.cornerRadius = radius
-            view.layer.cornerCurve = .continuous
-        }
-        if let view = squareMotionKeyframeView {
-            view.layer.cornerRadius = radius
-            view.layer.cornerCurve = .continuous
-        }
+        let corners = UICornerConfiguration.corners(radius: .fixed(Double(radius)))
+        var configuration = artworkView.typedConfiguration
+        configuration.decoration.cornerConfiguration = corners
+        artworkView.typedConfiguration = configuration
+        videoContext?.playerView?.cornerConfiguration = corners
+        squareMotionKeyframeView?.cornerConfiguration = corners
         if mode.rawValue & 0xc100 == 0x4100 {
             containerView.clipsToBounds = false
         }
@@ -399,7 +358,7 @@ class MusicNPNowPlayingContentView: UIView {
             }
         }
 
-        let fittingSize = artworkView.fittingImageSize(in: fitSize)
+        let fittingSize = artworkView.fittingImageSize(fitSize)
         var artworkRect = Self.centered(CGRect(origin: .zero, size: fittingSize), in: bounds, scale: scale)
         artworkRect = artworkRect.integral(scale: scale)
         let pathRect = centeredRect.integral(scale: scale)
