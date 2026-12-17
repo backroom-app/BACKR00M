@@ -1,0 +1,9 @@
+test: scripts/tests/one-picture.test.sh
+time: 2026-12-17T03:27:04Z
+tree: ca04ba0c48a7fe918a5205b14c71fe33e5e9f46a
+exit: 1
+failure:
+FAIL good pictures were flagged:
+Every picture (album art, artist photos, profile pictures, initials) is a rounded square whose corner is a fixed share of its size, sharp under the stock Liquid Glass rim (GlassRim), with no glass over the whole image and no drawn line, from one piece: ArtworkView, or .picture(side) / .picture(width:height:) and PictureFit (Core/Shared/Picture.swift, ArtworkView.swift). No circles, no hand corners or clips on a picture; a ring around one uses Picture.ring(around:padding:). Existing cases are in scripts/one-picture.baseline.
+scripts/tests/one-picture/good/Views/Shared/ArtworkView.swift	picture glass	every picture is sharp with a soft white edge that never bends the art (owner, Dec 16): no glass over the image or on its rim, no shadow plate: GlassRim's ring width comes from Picture.rim, so small art gets a thin rim or none (owner, Dec 16: far too thick on a playlist's row art); GlassRim is a soft white edge inside the picture (owner, Dec 16: the white glass edge seen on gradients, with no refraction or warping of the art): a white stroke at Design.Shared.pictureGlassRimWhite, blurred by half its width and kept inside the picture's rounded square
+FAIL a picture whose rim is not the Dock's glass (DockGlass: Apple's clear glass, no fog, lit by the Dock's key/fill rim), or with a drawn stroke, tint, plate, shadow or changed edge refraction (soft), passed (owner, Dec 16: the rim comes from real glass lighting, like the macOS Dock; drawn strokes and tints look fake; edge refraction stays stock)
