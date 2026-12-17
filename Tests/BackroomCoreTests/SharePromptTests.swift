@@ -21,4 +21,12 @@ struct SharePromptTests {
         #expect(!SharePrompt.turnedOff(was: false, now: true))
         #expect(!SharePrompt.turnedOff(was: false, now: false), "a switch that was never on was not turned off")
     }
+
+    @Test func onlyAPageChangeOpensSocial() {
+        #expect(SharePrompt.opensSocial(was: .library, now: .social), "a swipe from Library opens Social")
+        #expect(SharePrompt.opensSocial(was: nil, now: .social), "launching onto Social opens it")
+        #expect(!SharePrompt.opensSocial(was: .social, now: .social), "Social showing again after a chat or profile pops is not an open")
+        #expect(!SharePrompt.opensSocial(was: .social, now: .library), "leaving Social is not an open")
+        #expect(!SharePrompt.opensSocial(was: nil, now: .library))
+    }
 }

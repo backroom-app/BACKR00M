@@ -1000,3 +1000,5 @@ Backroom/Core/Support/RedrawStorm.swift	} else if recent.count < Self.limit / 2 
 Backroom/Core/Shared/BottomStack.swift	y: min(moving.minY, resting.minY)	y: moving.minY	BarClearTests	owner via the manager, Dec 16: floating buttons overlap the music bar while it slides up
 Backroom/Core/Shared/BottomStack.swift	let moving = spans(moving, screen) ? moving : .null	let moving = moving	BarClearTests	owner via the manager, Dec 16: the bar's glass taking shape off screen dropped the accessories onto the bar
 Backroom/Core/Shared/BottomStack.swift	let minX = min(moving.minX, resting.minX)	let minX = moving.minX	BarClearTests	owner via the manager, Dec 16: the bar's glass taking shape narrowed the accessories
+Backroom/Core/Models/SharePrompt.swift	now == .social && was != .social	now == .social	SharePromptTests	owner (Dec 16): Social showing again after a chat or profile pops is not an open
+Backroom/Core/Models/SharePrompt.swift	now == .social && was != .social	was != .social	SharePromptTests	owner (Dec 16): leaving Social is not an open
