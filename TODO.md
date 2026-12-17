@@ -85,6 +85,7 @@ Next ID: T25
 ## Agent
 
 - [ ] T4 Queue screen guesses
+  note: Dec 17 pushed 888b66c4a: move target 0x1002ef80c / 0x10007a9f4 (limitedMoveTarget in +MoveTarget.swift); only guess left: limitedDisplayIndexPath (MediaPlayer reorderCommand, no Backroom equivalent) clamps to Up Next
   note: round 1 merged and pushed (05ced9fa3) (history clear 0x1002ec82c/0x1002ed238 with Apple's alert, playlistEntry id carries MediaItem.id, repeat 0x1002dfa30); left: move target 0x1002ef80c / 0x10007a9f4 (limitedDisplayIndexPath) kept as glue
   note: checked: setQueue only rewrites queue and position (PlaybackCoordinator+QueueEdits.swift:134), the playing item keeps playing; safe to merge
   files: MusicNPNowPlayingQueueViewController.swift, MusicNPNowPlayingQueueCompositionalLayout.swift, MusicNPNowPlayingQueueEmptyState.swift, QueueCell.swift, QueueHeaders.swift, QueueFooter.swift, MusicNPQueueCellBackroom.swift, MusicNPSourcesQueue.swift
@@ -95,6 +96,7 @@ Next ID: T25
   note: rounds 1 and 2 merged and pushed (MorphingMotionArtwork body 0x1006c1458, state factory 0x1006b34b8, showMorphingMotionView 0x1006a4ae4 wired at 0x1006b6a98, 0x1006b74a0, 0x1006ba78c, 0x1006bac80; keyframe step 0x1006b4ffc; hide-outgoing-artwork mask 0x1006b4c94/0x1006c55ac; source = defaultSource through Covers)
   note: call site 0x1006bbc4c wired with the controls mode change (f999a3a66); left: .mcui.motionCollection play/pause not ported (needs PrivateSymbol cases and a bridging helper); guesses: hide-mask style .fadeOut, belowSubview insertions, plain-mode mask frame from artworkLayoutGuide
   note: Dec 17 pushed: snapshotKeyframe uses MediaCoreUI's CALayer.mcui.snapshot 0x10025c3f8 through an unsafeBitCast async-closure trick (crash risk at the first moving-cover change: test first on the phone)
+  note: Dec 17 pushed 4acf7f1a3: hide-outgoing mask frame = view.bounds; mask style, insertions and plain mask frame confirmed from the binary; left: isFeatureEnabled(0xd) motion-data path in showMorphingMotionView
   note: Dec 17 pushed fe5b7cd39: border body 0x100d1e864, previous-container insert, motionCollection on the real background type (watch for crash or leak on play/pause)
   note: Dec 17: motion helper done; ac1a53d03 (play/pause via motionCollection 0x1006c1458) and 1a44787d7 (Corner/Border, mask style, insertions) cherry-picked locally, build interrupted, checks not run, NOT pushed
   note: left: async snapshot 0x10025c3f8 (snapshotKeyframe still layer.render); guesses: border inset/stroke, previousContainer guard, AnyView witness table
@@ -104,6 +106,7 @@ Next ID: T25
   note: d8ad8919f pushed: Add (not on phone), Favorite/Undo, Share, Add to Playlist, Go to Album, Go to Artist, View Credits (Track Info), Share Lyrics (only when lyrics cached); path 0x1001c4860 -> 0x1001c7fdc -> 0x1004c826c
   rule: owner, Dec 17: no Create Station and no Suggest Less in the ••• menu
   note: left out: Create Playlist… removed (queue action); guesses: medium quick row, Share Lyrics icon quote.bubble, nav order, 27.0.1 says Share not Share Song…
+  note: Dec 17 pushed f980e399a: setArtworkRegular corner update 0x1001b698c, feature key 0xd, TrackMetadata.isSystemMusic; guesses left: playing = isPlaying (no state==2), nowPlaying ?? session player, gliss coordinator vtable 0x158, haptics musicHapticsEnabled vs isActive
   note: Dec 17 pushed 3a596e262: artwork mode 0x1001b3a10, haptics reply 0x1001cfc98, haptics isActive; left: setArtworkRegular 0x1001b698c corner update, refreshArtworkMode feature key 0 vs 0xd
   note: Dec 17 pushed: updateBindings 0x1001aa694/0x10098f00c/0x1001cc608 in MusicNPSourcesControls+Bindings.swift; guesses: hasContent byte +0x24, gliss coordinator vtable 0x158, favorite availability checks, haptics reply 0x1001cfc98, route label via KVC, route block inert (no nowPlayingPath), artwork mode 0x1001b3a10 not decompiled
   note: left: scan rate 8 stays a guess (Music.app only calls beginSeekWithDirection/endSeek; the system sets the rate); guesses: inline-section mapping, Create Playlist action body
@@ -115,6 +118,7 @@ Next ID: T25
   note: left: layout diff of 0x100e6fef4 (0x100e6ff4c-0x100e704bc, animator 0x100e64234/0x100e6fc4c, then 0x100e89020, 0x100e71b08, 0x100e83f90, 0x100e64968): a relayout at a new width with the same text can leave stale line layers; translation-label branches of 0x100e6f804/0x100e6f92c; transliteration and language fields passed nil
   tried: setNeedsLayout inside layoutSublayers follows Apple; check on device it does not relayout every frame
 - [ ] T9 Lyrics text container builder
+  note: Dec 17: first 0x100e7b6b0 round was an approximation, not merged; helper redoing it literally
   note: Dec 17 pushed: transliteration wiring 2a0dabb27 (0x100e773c4 word set, transliteration block of 0x100e775cc, layoutText keepsContainer flag); line-break heuristic 0x100e7b6b0 (32 KB) stubbed .reset, Sonnet helper porting it (decompile in ~/Projects/BACKR00M-re/xtl)
   files: MusicNPLyricsTextKitManager.swift, MusicNPSyncedLyricsTextContainer.swift, MusicNPSyncedLyricsWordBuilder.swift
   note: round 7 merged locally (0556744e7: CTRunGetFont, makeLine, right align, line times, layoutText, removeLayers); left: translation label 0x100e79904 (needs TextKitLabel and TextLayer translation fields), transliteration 0x100e773c4/0x100e7b6b0 with the line-break pass, layoutText second flag
