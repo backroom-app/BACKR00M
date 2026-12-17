@@ -187,6 +187,12 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
             case secondary = 1
         }
 
+        enum TranslationLabelUpdate {
+            case update(NSAttributedString, CGRect)
+            case insert
+            case remove
+        }
+
         nonisolated(unsafe) var text: String = ""
         nonisolated(unsafe) var words: [MusicNPLyricsWord] = []
         nonisolated(unsafe) var specs: MusicNPLyricsSpecs {
@@ -205,6 +211,9 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
         nonisolated(unsafe) var lastSizedWidth: CGFloat = 0
         nonisolated(unsafe) var adjustedText: String
         nonisolated(unsafe) var kind: Kind
+        nonisolated(unsafe) var transliteratedText: String?
+        var pendingTranslationUpdate: TranslationLabelUpdate?
+        var translationLabel: CALayer? // guess
         let textBuilder = MusicNPSyncedLyricsTextContainer.Builder()
 
         var lines: [MusicNPSyncedLyricsLineLayer.Line] {
@@ -233,6 +242,7 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
             lastSizedWidth = other?.lastSizedWidth ?? 0
             adjustedText = other?.adjustedText ?? ""
             kind = other?.kind ?? .primary
+            transliteratedText = other?.transliteratedText
             super.init(layer: layer)
         }
 
@@ -319,7 +329,7 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
             _ = textBuilder.layoutText(force: force, size: size, input: MusicNPSyncedLyricsTextContainer.Input(
                 adjustedText: adjustedText,
                 words: words,
-                transliteratedText: nil,
+                transliteratedText: transliteratedText,
                 transliteratedWords: nil,
                 language: nil,
                 specs: specs,
@@ -342,15 +352,161 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
             guard bounds.width > 0, let container = textBuilder.textContainer else {
                 return
             }
-            if alignment == .center {
-                container.frame.origin.x = (bounds.maxX - container.frame.width) * 0.5
-            } else if alignment == .right {
-                container.frame.origin.x = bounds.maxX - container.frame.width
+            let metadata = textBuilder.textLayoutDiffMetadata
+            let sameTransliteration = transliteratedText == metadata?.previousTransliteratedText
+            var animations: [() -> Void] = []
+            var runsDiff = false
+            if let metadata, !sameTransliteration, UIView.areAnimationsEnabled {
+                let resolvedDirection = textBuilder.renderedDirection == 2 ? direction : textBuilder.renderedDirection
+                if resolvedDirection == 1, alignment == .right {
+                    runsDiff = true
+                    animations = moveLayers(of: container, from: metadata)
+                }
+            }
+            if !runsDiff {
+                if alignment == .center {
+                    container.frame.origin.x = (bounds.maxX - container.frame.width) * 0.5
+                } else if alignment == .right {
+                    container.frame.origin.x = bounds.maxX - container.frame.width
+                }
+            }
+            var animator: MusicNPLayerPropertyAnimator?
+            if UIView.areAnimationsEnabled {
+                var spring: MusicNPSyncedLyricsSpring?
+                if sameTransliteration {
+                    switch pendingTranslationUpdate {
+                    case .remove:
+                        spring = specs.lineSpring
+                    case .insert:
+                        spring = specs.scrollSpring
+                    default:
+                        spring = nil
+                    }
+                } else {
+                    spring = transliteratedText != nil ? specs.scrollSpring : specs.lineSpring
+                }
+                if let spring {
+                    let created = MusicNPLayerPropertyAnimator(delay: 0, layers: [], animationCurve: .spring(spring))
+                    track(created)
+                    animator = created
+                }
             }
             let color = lineBackgroundColor
             for line in container.lines {
-                addSublayer(line.makeLayer(color: color, kind: kind.rawValue, specs: specs, animator: nil))
+                addSublayer(line.makeLayer(color: color, kind: kind.rawValue, specs: specs, animator: animator))
             }
+            if let animator {
+                if !sameTransliteration, textBuilder.textLayoutDiffMetadata != nil {
+                    for animation in animations {
+                        animation() // 0x100e72bf0 guess
+                    }
+                    textBuilder.textLayoutDiffMetadata = nil
+                }
+                animator.startAnimation(afterDelay: 0)
+            }
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            removeStaleLayers(in: container)
+            CATransaction.commit()
+            pendingTranslationUpdate = nil
+            textBuilder.textLayoutDiffMetadata = nil
+        }
+
+        // 0x100e6fc4c
+        func track(_ animator: MusicNPLayerPropertyAnimator) {
+            currentAnimators.append(animator)
+            animator.completionHandlers.append { [weak animator, weak self] in // 0x100e6fe34
+                guard let animator, let self else {
+                    return
+                }
+                self.currentAnimators.removeAll { $0 === animator }
+            }
+        }
+
+        // 0x100e6ff4c
+        func moveLayers(of container: MusicNPSyncedLyricsTextContainer, from metadata: MusicNPSyncedLyricsTextContainer.TextLayoutDiffMetadata) -> [() -> Void] {
+            for line in metadata.reusedLines {
+                guard let previousFrame = metadata.previousLineFrames[ObjectIdentifier(line)] else {
+                    continue
+                }
+                let removed = (metadata.previousWords[ObjectIdentifier(line)] ?? []).filter { word in
+                    !line.words.contains { $0 === word }
+                }
+                for word in removed {
+                    guard let layer = word.layer else {
+                        continue
+                    }
+                    layer.frame.origin.x -= previousFrame.width - line.frame.width
+                }
+            }
+            let finalFrame = container.frame
+            container.frame = metadata.previousTextContainerFrame
+            var animations: [() -> Void] = [{ container.frame = finalFrame }] // 0x100e89818
+            for line in container.lines {
+                let finalLineFrame = line.frame
+                var shift: CGFloat = 0
+                if finalFrame.width < finalLineFrame.maxX {
+                    shift = finalLineFrame.maxX - finalFrame.width
+                }
+                var moved = line.frame
+                moved.origin.x = shift + (container.frame.width - line.frame.width)
+                line.frame = moved
+                if !moved.equalTo(finalLineFrame) {
+                    line.lastProgressedToSyllable = nil
+                }
+                animations.append { // 0x100e70f18
+                    line.frame = finalLineFrame
+                    if !finalLineFrame.equalTo(moved) {
+                        line.lastProgressedToSyllable = nil
+                    }
+                }
+            }
+            return animations
+        }
+
+        // 0x100e71048
+        func removeStaleLayers(in container: MusicNPSyncedLyricsTextContainer) {
+            if let metadata = textBuilder.textLayoutDiffMetadata {
+                for line in metadata.reusedLines {
+                    let removed = (metadata.previousWords[ObjectIdentifier(line)] ?? []).filter { word in
+                        !line.words.contains { $0 === word }
+                    }
+                    for word in removed {
+                        Self.removeLayers(of: word)
+                    }
+                }
+                for line in metadata.previousLines where !container.lines.contains(where: { $0 === line }) {
+                    for word in line.words {
+                        Self.removeLayers(of: word)
+                    }
+                    line.layer?.removeFromSuperlayer()
+                    line.layer = nil
+                }
+            }
+            switch pendingTranslationUpdate {
+            case .remove:
+                translationLabel?.removeFromSuperlayer()
+                translationLabel = nil
+            case .update(_, let frame):
+                translationLabel?.frame = frame
+            default:
+                break
+            }
+        }
+
+        static func removeLayers(of word: MusicNPSyncedLyricsLineLayer.Word) {
+            for syllable in word.syllables {
+                for glyph in syllable.glyphs {
+                    glyph.layer?.removeFromSuperlayer()
+                    glyph.layer = nil
+                }
+                syllable.layer?.removeFromSuperlayer()
+                syllable.layer = nil
+                syllable.animationStatus = .initialState
+            }
+            word.layer?.removeFromSuperlayer()
+            word.layer = nil
+            word.animationStatus = .initialState
         }
 
         func setSelected(_ selected: Bool, animated: Bool) { // guess
