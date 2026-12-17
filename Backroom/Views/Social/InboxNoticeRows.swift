@@ -68,7 +68,7 @@ struct InboxNoticeRows<Reactions: View>: View {
                 },
                 friends: shown.filter { $0.0.kind != .reaction }.map { (notice: $0.0, person: $0.1) })
         }
-        try? await account.inboxSeen(InboxNotices.unseen(notices))
+        SocialInboxState.shared.heard(notices)
     }
 }
 

@@ -379,6 +379,7 @@ scripts/tests/lock-screen-favorite.test.sh
 scripts/tests/inbox-arrow.test.sh
 scripts/tests/link-over-sheet.test.sh
 scripts/tests/inbox-live.test.sh
+scripts/tests/inbox-badge-live.test.sh
 scripts/tests/social-chat-live.test.sh
 scripts/tests/create-actions-one-list.test.sh
 scripts/tests/create-see-through-text.test.sh
