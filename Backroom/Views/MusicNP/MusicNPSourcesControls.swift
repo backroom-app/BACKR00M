@@ -257,11 +257,19 @@ final class MusicNPControlsSources: NSObject,
     func observePresentedViewControllers(controls: MusicNPMusicNowPlayingControlsViewController) -> AnyObject? { nil }
 
     func refreshControlStates(controls: MusicNPMusicNowPlayingControlsViewController) {
+        updatePlayPauseImage(controls: controls)
         updateShuffleAndRepeatButtons(controls: controls)
         updateLyricsButton(controls: controls)
         updateQueueModeBadge(controls: controls)
         if let favorite = controls._lazyFavoriteSystemButton as? UIButton { refreshFavorite(favorite) }
         controls.contextSystemButton.isHidden = player?.currentTrack == nil
+    }
+
+    // guess
+    func updatePlayPauseImage(controls: MusicNPMusicNowPlayingControlsViewController) {
+        let playing = player?.isPlaying ?? false
+        let configuration = UIImage.SymbolConfiguration(pointSize: 68.0, weight: .medium)
+        controls.playPauseStopButton?.setImage(UIImage.icon(systemName: playing ? "pause.fill" : "play.fill", withConfiguration: configuration), for: .normal)
     }
 
     func updateLyricsButton(controls: MusicNPMusicNowPlayingControlsViewController) {
@@ -517,7 +525,13 @@ final class MusicNPControlsSources: NSObject,
         controls.presentingVideo = false
     }
 
+    // guess
     func updateBindings(controls: MusicNPMusicNowPlayingControlsViewController) {
+        let track = player?.currentTrack
+        let metadata = (controls.glissandoDataSource as? MusicNPGlissandoDataSource)?.metadata(for: track)
+            ?? MusicNPTrackMetadata(title: track.map { .text($0.title) } ?? .none, subtitle: track.map { .text($0.artistName) } ?? .none)
+        controls.titlesStackView.adopt(metadata, from: controls.titlesStackView.transition)
+        (controls.artworkView?.artworkView as? MusicNPNowPlayingContentArtworkView)?.setArtwork(track?.artworkURL)
         controls.view.setNeedsLayout()
     }
 

@@ -783,6 +783,7 @@ extension MusicNPMusicNowPlayingControlsViewController {
             view.insertSubview(artworkView, belowSubview: mainContainerView)
         }
         deferArtworkModeUpdates = false
+        MusicNPSources.controls.updateArtwork(controls: self)
         view.setNeedsLayout()
     }
 }

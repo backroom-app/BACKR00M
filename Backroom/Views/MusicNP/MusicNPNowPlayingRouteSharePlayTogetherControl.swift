@@ -99,8 +99,7 @@ final class MusicNPNowPlayingRouteSharePlayTogetherControl: UIView {
     override func sizeThatFits(_ size: CGSize) -> CGSize {
         switch style {
         case .routeOnly:
-            let fitted = routeButton.sizeThatFits(size)
-            return CGSize(width: fitted.width, height: size.height)
+            return routeButton.sizeThatFits(size)
         }
     }
 

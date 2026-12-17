@@ -316,6 +316,7 @@ class MusicNPMusicNowPlayingControlsViewController: UIViewController {
         }
         artworkView.accessibilityIdentifier = "artworkView"
         controlsSetupSource?.artworkViewDidChange(from: oldValue, controls: self)
+        reattachArtworkView()
     }
 
     // 0x1001af068

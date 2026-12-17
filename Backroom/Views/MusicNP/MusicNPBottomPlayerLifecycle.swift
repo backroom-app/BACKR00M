@@ -53,22 +53,29 @@ extension MusicNPBottomPlayerViewController {
         view = MusicNPBottomPlayerView()
     }
 
-    // guess
+    // 0x10003a8dc
+    override func viewWillLayoutSubviews() {
+        super.viewWillLayoutSubviews()
+        updateLastKnownViewBounds(view.bounds)
+    }
+
+    // 0x10003ba18
     override func viewDidLayoutSubviews() {
-        super.viewDidLayoutSubviews()
         layoutBottomPlayerSubviews()
     }
 
     // 0x100033904
     override func viewDidLoad() {
         super.viewDidLoad()
-        let routeButton = AVRoutePickerView(frame: .zero)
-        self.routeButton = routeButton
-        routeButton.prioritizesVideoDevices = false
-        if let tint = Self.lifecycleSource?.transportTintColor {
-            routeButton.tintColor = tint
+        if Self.source?.isMediaRemoteEnabled == true {
+            let routeButton = AVRoutePickerView(frame: .zero)
+            self.routeButton = routeButton
+            routeButton.prioritizesVideoDevices = false
+            if let tint = Self.lifecycleSource?.transportTintColor {
+                routeButton.tintColor = tint
+            }
+            view.addSubview(routeButton)
         }
-        view.addSubview(routeButton)
         viewRespectsSystemMinimumLayoutMargins = false
         view.insetsLayoutMarginsFromSafeArea = false
         let playbackCancellationGesture = UILongPressGestureRecognizer()
@@ -84,13 +91,7 @@ extension MusicNPBottomPlayerViewController {
         }
         routeLabel.textColor = .label
         view.addSubview(routeLabel)
-        if nowPlayingItemStackView == nil {
-            // guess
-            nowPlayingItemStackView = MusicNPTrackTitleStackView()
-        }
-        if let nowPlayingItemStackView {
-            view.addSubview(nowPlayingItemStackView)
-        }
+        view.addSubview(makeNowPlayingItemStackView())
         updateRouteLabel()
         let capsule: (UIButton, UIPointerEffect, UIPointerShape) -> UIPointerStyle? = { button, effect, _ in
             UIPointerStyle(effect: effect, shape: .roundedRect(button.frame, radius: button.frame.height / 2))
@@ -193,6 +194,7 @@ extension MusicNPBottomPlayerViewController {
                 self.motionArtworkManager.updateSupportedNowPlayingArtworkFlavors()
             }
         }
+        applyContentMode()
         installArtworkView(MusicNPNowPlayingContentView())
         // guess
         let interaction = MusicNPPalettePresentationInteraction()
@@ -205,20 +207,14 @@ extension MusicNPBottomPlayerViewController {
     // guess
     func nowPlayingDidChange() {
         let track = nowPlaying as? MediaItem
-        nowPlayingItemStackView?.setMetadata(track.map { MusicNPTrackMetadata(title: .text($0.title), subtitle: .text($0.artistName)) } ?? .notDefined)
+        if let stack = nowPlayingItemStackView {
+            stack.adopt(track.map { MusicNPTrackMetadata(title: .text($0.title), subtitle: .text($0.artistName)) } ?? .notDefined, from: stack.transition)
+        }
         let configuration = UIImage.SymbolConfiguration(pointSize: 20.0, weight: .medium)
         reverseButton?.setImage(UIImage.icon(systemName: "backward.fill", withConfiguration: configuration), for: .normal)
         skipButton?.setImage(UIImage.icon(systemName: "forward.fill", withConfiguration: configuration), for: .normal)
         updatePlayPauseImage()
-        let imageView = (artworkView?.artworkView as? MusicNPNowPlayingContentArtworkView)?.imageView
-        imageView?.image = nil
-        let url = track?.artworkURL
-        let id = track?.id
-        Task { @MainActor [weak self, weak imageView] in
-            let image = await ArtworkLoader.uiImage(from: url)
-            guard let self, (self.nowPlaying as? MediaItem)?.id == id else { return }
-            imageView?.image = image
-        }
+        (artworkView?.artworkView as? MusicNPNowPlayingContentArtworkView)?.setArtwork(track?.artworkURL)
         view.setNeedsLayout()
     }
 
@@ -241,6 +237,23 @@ extension MusicNPBottomPlayerViewController {
         button.highlightIndicatorWidthConstraint?.constant = 32.0
         button.invalidateIntrinsicContentSize()
         return button
+    }
+
+    // 0x10003d63c
+    func makeNowPlayingItemStackView() -> MusicNPTrackTitleStackView {
+        if let nowPlayingItemStackView { return nowPlayingItemStackView }
+        let marquee = MusicNPTrackTitleStackViewLabel.Attributes.Marquee(
+            isEnabled: true, contentGap: 32.0,
+            fadeInsets: NSDirectionalEdgeInsets(top: 0, leading: 8.0, bottom: 0, trailing: 40.0))
+        let titleAttributes = MusicNPTrackTitleStackViewLabel.Attributes(
+            font: UIFont.systemFont(ofSize: UIFont.preferredFont(forTextStyle: .subheadline).pointSize, weight: .medium),
+            color: UIColor.label, isHidden: false, marquee: marquee, action: nil)
+        let subtitleAttributes = MusicNPTrackTitleStackViewLabel.Attributes(
+            font: UIFont.preferredFont(forTextStyle: .subheadline),
+            color: UIColor.label, isHidden: false, marquee: marquee, action: nil)
+        let stack = MusicNPTrackTitleStackView(titleAttributes: titleAttributes, subtitleAttributes: subtitleAttributes)
+        nowPlayingItemStackView = stack
+        return stack
     }
 
     // 0x1000741d4

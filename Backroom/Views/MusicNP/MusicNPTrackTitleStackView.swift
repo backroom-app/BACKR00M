@@ -47,7 +47,8 @@ final class MusicNPTrackTitleStackViewLabel {
     var attributes: Attributes
     var text: MusicNPTrackMetadata.StringKind = .none {
         didSet {
-            (view as? UILabel)?.text = text.string
+            guard oldValue.string != text.string else { return }
+            updateContent()
         }
     }
     var lineOutsets: UIEdgeInsets = .zero
@@ -59,7 +60,71 @@ final class MusicNPTrackTitleStackViewLabel {
         let label = UILabel()
         label.font = attributes.font
         label.textColor = attributes.color
-        self.view = label
+        if attributes.marquee.isEnabled {
+            self.view = MusicNPMarqueeView(contentView: label, contentGap: attributes.marquee.contentGap, fadeEdgeInsets: attributes.marquee.fadeInsets)
+        } else {
+            self.view = label
+        }
+    }
+
+    // 0x100db1e08
+    func updateContent() {
+        if let button = view as? UIButton {
+            var configuration = button.configuration ?? .plain()
+            configuration.title = text.string
+            button.configuration = configuration
+        } else if let marquee = view as? MusicNPMarqueeView {
+            marquee.contentView.text = text.string
+        } else if let label = view as? UILabel {
+            label.text = text.string
+        }
+        view.invalidateIntrinsicContentSize()
+    }
+}
+
+// guess
+@MainActor
+final class MusicNPMarqueeView: UIView {
+    let contentView: UILabel
+    var contentGap: CGFloat
+    var fadeEdgeInsets: NSDirectionalEdgeInsets
+
+    init(contentView: UILabel, contentGap: CGFloat, fadeEdgeInsets: NSDirectionalEdgeInsets) {
+        self.contentView = contentView
+        self.contentGap = contentGap
+        self.fadeEdgeInsets = fadeEdgeInsets
+        super.init(frame: .zero)
+        clipsToBounds = true
+        addSubview(contentView)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override var intrinsicContentSize: CGSize {
+        let size = contentView.intrinsicContentSize
+        return CGSize(width: size.width + fadeEdgeInsets.leading + fadeEdgeInsets.trailing, height: size.height)
+    }
+
+    override func sizeThatFits(_ size: CGSize) -> CGSize {
+        let fit = contentView.sizeThatFits(CGSize(width: CGFloat.greatestFiniteMagnitude, height: size.height))
+        return CGSize(width: min(size.width, fit.width + fadeEdgeInsets.leading + fadeEdgeInsets.trailing), height: fit.height)
+    }
+
+    override func invalidateIntrinsicContentSize() {
+        super.invalidateIntrinsicContentSize()
+        setNeedsLayout()
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        let fit = contentView.sizeThatFits(CGSize(width: CGFloat.greatestFiniteMagnitude, height: bounds.height))
+        let y = (bounds.height - fit.height) / 2.0
+        let x = effectiveUserInterfaceLayoutDirection == .rightToLeft
+            ? bounds.width - fadeEdgeInsets.leading - fit.width
+            : fadeEdgeInsets.leading
+        contentView.frame = CGRect(x: x, y: y, width: fit.width, height: fit.height)
     }
 }
 
@@ -342,7 +407,7 @@ extension UIView {
                    width: bounds.width, height: bounds.height)
         }
         set {
-            bounds = CGRect(origin: bounds.origin, size: newValue.size)
+            bounds = CGRect(origin: bounds.origin, size: CGSize(width: max(newValue.width, 0), height: max(newValue.height, 0)))
             center = CGPoint(x: newValue.midX, y: newValue.midY)
         }
     }
