@@ -38,7 +38,7 @@ extension MusicNPControlsSources {
 
         if let artworkView = controls.artworkView {
             artworkView.playerPath = controls.nowPlayingPath // 0x1000608c8
-            updateArtwork(controls: controls) // guess
+            updateArtwork(controls: controls) // 0x1001b3a10
         }
 
         let favorite = controls.favoriteSystemButton as? UIButton
@@ -49,13 +49,29 @@ extension MusicNPControlsSources {
         if manager.isActive, hasContent, let code = track?.isrc { // guess
             Task { @MainActor [weak controls] in // 0x1001be40c
                 let available = await manager.isHapticTrackAvailable(forMediaMatching: code)
-                controls?.hapticsState = available ? .hapticsMusic : .hapticsMusicSlash // guess
+                guard let controls else { return }
+                self.hapticsAvailabilityReply(available, controls: controls) // 0x1001be40c
             }
         }
 
         controls.titlesStackView.invalidateIntrinsicContentSize()
 
         Self.log.log("ingest title=\(metadata.title.string ?? "nil", privacy: .private) artist=\(metadata.subtitle.string ?? "nil", privacy: .private) item=\(track?.id ?? "<none>", privacy: .private) artwork=\(track?.artworkURL?.absoluteString ?? "nil", privacy: .private)") // guess
+    }
+
+    // 0x1001be40c
+    func hapticsAvailabilityReply(_ available: Bool, controls: MusicNPMusicNowPlayingControlsViewController) {
+        DispatchQueue.main.async { [weak controls] in
+            guard let controls else { return }
+            // 0x1001cfc98
+            if available {
+                controls.hapticsState = MusicNPAudioTrait(rawValue: controls.musicHapticsManager.isActive ? 1 : 2) ?? .dolbyAtmos
+            } else {
+                controls.hapticsState = MusicNPAudioTrait(rawValue: 0) ?? .dolbyAtmos
+            }
+            let trait = controls.playingItemAudioTrait(source: self) // guess
+            self.updatePlayingItemAudioTraitButton(trait, controls: controls) // 0x10102f9e0
+        }
     }
 
     // 0x1001c2f20
@@ -98,6 +114,9 @@ extension MusicNPControlsSources {
 
     // 0x1001bab50
     func favoriteIsAvailable(controls: MusicNPMusicNowPlayingControlsViewController) -> Bool {
-        nowPlaying(controls: controls)?.tracklist?.playingItem != nil // guess
+        guard let track = (nowPlaying(controls: controls)?.tracklist?.playingItem as? MusicNPControlsItem)?.track // guess: MPModelSong cast
+        else { return false }
+        _ = track
+        return true // guess: FavoriteCommand.isAvailable and library equality map onto Backroom's favorites
     }
 }

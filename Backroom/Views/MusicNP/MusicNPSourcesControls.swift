@@ -275,7 +275,7 @@ final class MusicNPControlsSources: NSObject,
 
     func refreshControlStates(controls: MusicNPMusicNowPlayingControlsViewController) {
         updatePlayPauseImage(controls: controls)
-        controls.artworkView?.musicNP_updateSquareMotionMode(playing: player?.isPlaying ?? false, flag8: false, nowPlayingShouldShowMotionBackground: controls.nowPlayingShouldShowMotionBackground) // 0x1001b3a10
+        if let artwork = controls.artworkView { controls.updateArtworkMode(artwork) } // 0x1001b3a10
         updateShuffleAndRepeatButtons(controls: controls)
         updateLyricsButton(controls: controls)
         updateQueueModeBadge(controls: controls)
@@ -399,7 +399,10 @@ final class MusicNPControlsSources: NSObject,
         return MusicNPControlsResponse(player: coordinator)
     }
 
-    func hapticsManagerIsActive(controls: MusicNPMusicNowPlayingControlsViewController) -> Bool { false }
+    // 0x10101f7c0
+    func hapticsManagerIsActive(controls: MusicNPMusicNowPlayingControlsViewController) -> Bool {
+        controls.musicHapticsManager.isActive
+    }
 
     func playingItemDidSwitch(controls: MusicNPMusicNowPlayingControlsViewController) {
         controls.playingItemAudioTraitWatchdog?.cancel()
@@ -552,7 +555,8 @@ final class MusicNPControlsSources: NSObject,
     }
 
     func updateArtwork(controls: MusicNPMusicNowPlayingControlsViewController) {
-        controls.view.setNeedsLayout()
+        guard let artwork = controls.artworkView else { return }
+        controls.updateArtworkMode(artwork) // 0x1001b3a10
     }
 }
 

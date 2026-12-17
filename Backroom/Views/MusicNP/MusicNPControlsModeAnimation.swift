@@ -468,6 +468,7 @@ extension MusicNPMusicNowPlayingControlsViewController {
         let old = artworkView.mode.rawValue
         artworkView.mode = MusicNPNowPlayingContentViewMode(rawValue: 0x8000)
         if old == 0x8000 { return }
+        artworkView.updateCornerConfiguration() // 0x10004716c
         refreshArtworkMode(artworkView)
     }
 
