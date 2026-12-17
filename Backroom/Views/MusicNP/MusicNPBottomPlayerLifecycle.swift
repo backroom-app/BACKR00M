@@ -257,17 +257,23 @@ extension MusicNPBottomPlayerViewController {
         guard let routeLabel else { return }
         guard let output = AVAudioSession.sharedInstance().currentRoute.outputs.first else {
             routeLabel.isHidden = true
+            updateNowPlayingItemStackViewAttributes()
             return
         }
         routeLabel.text = output.portName
         let isDeviceRoute = output.portType == .builtInSpeaker || output.portType == .builtInReceiver
         let isAirPlayingToDevice = output.portType == .airPlay
-        guard let text = routeLabel.text else { return }
+        guard let text = routeLabel.text else {
+            updateNowPlayingItemStackViewAttributes()
+            return
+        }
         if isDeviceRoute && !isAirPlayingToDevice {
             routeLabel.isHidden = true
+            updateNowPlayingItemStackViewAttributes()
             return
         }
         routeLabel.isHidden = text.isEmpty || traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+        updateNowPlayingItemStackViewAttributes()
     }
 
     // 0x1002a3368

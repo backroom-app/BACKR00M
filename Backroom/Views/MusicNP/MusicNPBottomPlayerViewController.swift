@@ -172,6 +172,7 @@ extension MusicNPBottomPlayerViewController {
     // 0x1002a324c
     func applyContentMode() {
         updateTransportButtons()
+        updateNowPlayingItemStackViewAttributes()
         updateTrailingButtons()
         updateShuffleRepeatAndRoute()
         let large = contentMode.rawValue > 2
@@ -180,6 +181,33 @@ extension MusicNPBottomPlayerViewController {
         let horizontal: CGFloat = large ? 16.0 : 14.0
         view.directionalLayoutMargins = NSDirectionalEdgeInsets(top: vertical, leading: horizontal,
                                                                 bottom: vertical, trailing: horizontal)
+        view.setNeedsLayout()
+    }
+
+    // 0x1002a0dc0
+    static let compactTitleFont = UIFont.preferredFont(forTextStyle: .footnote, weight: .semibold)
+
+    // 0x1002a0d90
+    static let largeTitleFont = UIFont.preferredFont(forTextStyle: .subheadline, weight: .medium)
+
+    // 0x1002a0ddc
+    static let compactSubtitleFont = UIFont.preferredFont(forTextStyle: .caption1)
+
+    // 0x1002a0dac
+    static let largeSubtitleFont = UIFont.preferredFont(forTextStyle: .subheadline)
+
+    // 0x10005866c
+    func updateNowPlayingItemStackViewAttributes() {
+        let routeVisible = routeLabel.map { !$0.isHidden } ?? false
+        let sharedVisible = sharedListeningParticipantsLabel.map { !$0.isHidden } ?? false
+        if routeVisible || sharedVisible {
+            makeNowPlayingItemStackView().subtitleAttributes.isHidden = true
+        } else {
+            makeNowPlayingItemStackView().subtitleAttributes.isHidden = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+        }
+        let stack = makeNowPlayingItemStackView()
+        stack.titleAttributes.font = contentMode.rawValue < 3 ? Self.compactTitleFont : Self.largeTitleFont
+        stack.subtitleAttributes.font = contentMode.rawValue < 3 ? Self.compactSubtitleFont : Self.largeSubtitleFont
         view.setNeedsLayout()
     }
 
