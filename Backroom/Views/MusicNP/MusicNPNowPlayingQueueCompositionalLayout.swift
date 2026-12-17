@@ -30,13 +30,13 @@ final class MusicNPNowPlayingQueueCompositionalLayout: UICollectionViewCompositi
         guard let dataSource, let upNext = dataSource.sectionIndex(forKind: 5) else { return attributes }
         var found = false
         for attribute in attributes {
-            if attribute.representedElementKind == UICollectionView.elementKindSectionHeader {
+            if attribute.representedElementKind == _UICollectionViewListLayoutElementKindSectionHeader {
                 found = attribute.indexPath.section == upNext || found
                 pinHeader(attribute)
             }
         }
         if found { return attributes }
-        if let header = layoutAttributesForSupplementaryView(ofKind: UICollectionView.elementKindSectionHeader, at: IndexPath(item: 0, section: upNext)) {
+        if let header = layoutAttributesForSupplementaryView(ofKind: _UICollectionViewListLayoutElementKindSectionHeader, at: IndexPath(item: 0, section: upNext)) {
             header.zIndex = Int.max
             attributes.append(header)
         }
@@ -68,7 +68,7 @@ final class MusicNPNowPlayingQueueCompositionalLayout: UICollectionViewCompositi
             return
         }
         if section > upNext {
-            guard let upNextHeader = layoutAttributesForSupplementaryView(ofKind: UICollectionView.elementKindSectionHeader, at: IndexPath(item: 0, section: upNext)) else { return }
+            guard let upNextHeader = layoutAttributesForSupplementaryView(ofKind: _UICollectionViewListLayoutElementKindSectionHeader, at: IndexPath(item: 0, section: upNext)) else { return }
             let sectionFrame = frame(forSection: section)
             if attributes.frame.minY - bounds.minY < upNextHeader.frame.height {
                 var frame = attributes.frame
@@ -85,7 +85,7 @@ final class MusicNPNowPlayingQueueCompositionalLayout: UICollectionViewCompositi
 
     func frame(forSection section: Int) -> CGRect {
         guard let collectionView else { return .zero }
-        var result = super.layoutAttributesForSupplementaryView(ofKind: UICollectionView.elementKindSectionHeader, at: IndexPath(item: 0, section: section))?.frame ?? .null
+        var result = super.layoutAttributesForSupplementaryView(ofKind: _UICollectionViewListLayoutElementKindSectionHeader, at: IndexPath(item: 0, section: section))?.frame ?? .null
         let count = collectionView.numberOfItems(inSection: section)
         for item in 0..<count {
             if let itemFrame = super.layoutAttributesForItem(at: IndexPath(item: item, section: section))?.frame {
