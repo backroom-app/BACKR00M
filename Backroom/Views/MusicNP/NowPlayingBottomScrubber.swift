@@ -82,7 +82,7 @@ final class MusicNPNowPlayingBottomScrubber: UIControl {
         updateTimeObserverAutomaticallyUpdates()
     }
 
-    // guess
+    // 0x100927730
     func updateTimeObserverAutomaticallyUpdates() {
         let observer = timeObserver
         var updates = false
