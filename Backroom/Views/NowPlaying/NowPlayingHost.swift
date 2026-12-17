@@ -6,16 +6,18 @@ struct LaunchSwitch {
 
     func read() -> String? {
         if let key = environmentKey, let value = ProcessInfo.processInfo.environment[key] {
-            UserDefaults.standard.set(value, forKey: defaultsKey)
+            FileDefaults.shared.set(value, forKey: defaultsKey)
             return value
         }
-        return UserDefaults.standard.string(forKey: defaultsKey)
+        return FileDefaults.shared.string(forKey: defaultsKey)
     }
 }
 
 enum NowPlayingHost: String {
     case lnPopup, native, mcui
     case musicNP = "musicnp"
+
+    static let settingKey = "AMRNowPlayingHost"
 
     static let current: NowPlayingHost = {
         #if DEBUG
@@ -25,7 +27,7 @@ enum NowPlayingHost: String {
         let hostEnvKey: String? = nil
         let legacyEnvKey: String? = nil
         #endif
-        let hostSwitch = LaunchSwitch(environmentKey: hostEnvKey, defaultsKey: "AMRNowPlayingHost")
+        let hostSwitch = LaunchSwitch(environmentKey: hostEnvKey, defaultsKey: settingKey)
         if let raw = hostSwitch.read(), let host = NowPlayingHost(rawValue: raw) {
             #if MCUI_LIVE
             return host

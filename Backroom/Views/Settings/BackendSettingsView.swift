@@ -84,6 +84,7 @@ struct BackendSettingsView: View {
                         FreezeLogSections()
                         ScreenPictureSections()
                         NoteRingSections()
+                        NowPlayingHostSections()
                     }
                 }
                 if shows("Corners") { PageLink { CornersView() } label: { settingsTile("Corners", icon: "square.on.square") } }
