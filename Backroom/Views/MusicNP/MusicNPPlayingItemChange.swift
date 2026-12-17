@@ -139,7 +139,7 @@ extension MusicNPMusicNowPlayingControlsViewController {
         let newIdentifier = playingItem?.contentItemIdentifier
         let oldIdentifier = previous?.tracklist?.playingItem?.contentItemIdentifier
         if newIdentifier != oldIdentifier, let playingItem {
-            MusicNPPlayingItemChangeValues.log.log("Switched to playing item=\(playingItem.contentItemIdentifier ?? "", privacy: .private)")
+            MusicNPPlayingItemChangeValues.log.log("Switched to playing item=\(playingItem.contentItemIdentifier ?? "", privacy: .public)")
             source.playingItemDidSwitch(controls: self)
         }
 
@@ -289,8 +289,9 @@ extension MusicNPMusicNowPlayingControlsViewController {
             source.clearVideoOutput(controls: self)
         }
 
-        source.updateBindings(controls: self)
+        updateArtworkSmartTransition(styles: [.squareToSquare])
         source.updateFavoriting(controls: self, from: previous)
+        source.updateBindings(controls: self)
         if artworkView != nil {
             source.updateArtwork(controls: self)
         }

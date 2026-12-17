@@ -51,7 +51,7 @@ final class MusicNPMotionData: ObservableObject, MusicNPNowPlayingContentMotionD
         return .absent
     }
 
-    func loadKeyframeData() {
+    func loadKeyframeData() { // guess
         guard keyframeData == nil, loadKeyframeDataTask == nil else { return }
         let source = videoArtwork.url
         let flavor = videoFlavor
@@ -115,7 +115,7 @@ enum MusicNPMotionArtworkHooks {
 }
 
 @MainActor
-final class MusicNPDefaultMotionArtworkSource: MusicNPMotionArtworkSource {
+final class MusicNPDefaultMotionArtworkSource: MusicNPMotionArtworkSource { // guess
     weak var manager: MusicNPMotionArtworkManager?
     private(set) var currentResponse: [MusicNPMotionData] = []
     private var trackObserver: AnyCancellable?
@@ -198,7 +198,7 @@ final class MusicNPMorphingMotionArtworkState {
     var shrinkFactor: Double = 0.73
 }
 
-struct MusicNPMorphingMotionArtwork: View {
+struct MusicNPMorphingMotionArtwork: View { // guess
     var videoURL: URL?
     var state: MusicNPMorphingMotionArtworkState
     var largeCornerRadius: Double
@@ -434,7 +434,7 @@ extension MusicNPNowPlayingViewController {
     func updateMotionBackground(_ first: Bool, _ second: Bool, returnIfAnimated: Bool) -> Bool {
         guard let controls = controlsViewController else { return false }
         let source = MusicNPMotionArtworkHooks.source
-        _ = controls.motionArtworkAllowsSquareMotion()
+        if controls.motionArtworkAllowsSquareMotion() { return false }
         let animated = animateMotionBackground(duration: 0)
         if returnIfAnimated && animated { return animated }
         guard let motionData = currentMotionData, let keyframe = motionData.keyframeData else {
@@ -511,7 +511,7 @@ extension MusicNPNowPlayingViewController {
     func animateMotionBackground(duration t: Double, _ a: Bool = false, _ b: Bool = false, _ c: Bool = true) -> Bool {
         guard let controls = controlsViewController else { return false }
         let source = MusicNPMotionArtworkHooks.source
-        _ = controls.motionArtworkAllowsSquareMotion()
+        if controls.motionArtworkAllowsSquareMotion() { return false }
         let oldShouldShow = shouldShowMotionBackground
         let size = source?.motionTargetSize(for: self, a, b, c) ?? view.bounds.size
         viewSupportsMotionBackground = source?.viewSupportsMotionBackground(size: size) ?? false
@@ -536,7 +536,7 @@ extension MusicNPNowPlayingViewController {
                 controls.artworkView?.artworkView.alpha = 1.0
             }
         }
-        if oldShouldShow == shouldShowMotionBackground {}
+        if oldShouldShow == shouldShowMotionBackground { return false }
         if let artwork = morphingMotionArtwork {
             let nextURL = currentMotionData?.videoArtwork.url
             if artwork.videoURL != nextURL, let container = morphingMotionArtworkContainer, let state = container.state {

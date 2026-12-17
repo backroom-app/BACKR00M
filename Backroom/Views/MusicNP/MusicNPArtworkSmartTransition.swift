@@ -12,8 +12,18 @@ struct MusicNPAlchemyUniforms {
     var intensity: Float = 0.0
 }
 
+enum MusicNPArtworkSmartTransitionStyle: UInt8, Hashable {
+    case squareToSquare
+    case squareToFullscreen
+    case fullscreenToSquare
+    case fullscreenToFullscreen
+}
+
 enum MusicNPArtworkSmartTransitionValues {
     static let logger = Logger(subsystem: "com.apple.Music", category: "ArtworkSmartTransition")
+
+    // 0x10034dc50
+    static let smartTransitionLogger = Logger(subsystem: "com.apple.Music", category: "SmartTransition")
 
     // 0x1009856fc
     nonisolated(unsafe) static let timingFunction = CAMediaTimingFunction(controlPoints: 0.62, 0.0, 0.8, 1.0)
@@ -53,7 +63,7 @@ final class MusicNPArtworkSmartTransitionMask {
         metalView.layer.isOpaque = false
         metalView.preferredFramesPerSecond = 30
         self.metalView = metalView
-        guard let renderer = MusicNPArtworkSmartTransitionRenderer(device: device, style: style, metalView: metalView) else {
+        guard let renderer = MusicNPArtworkSmartTransitionRenderer(device: device, style: style, view: view) else {
             return nil
         }
         metalView.delegate = renderer
@@ -103,7 +113,7 @@ final class MusicNPArtworkSmartTransitionRenderer: NSObject {
     var uniforms: MusicNPAlchemyUniforms
 
     // 0x10014b554
-    init?(device: MTLDevice, style: MusicNPArtworkSmartTransitionMask.Style, metalView: MTKView) {
+    init?(device: MTLDevice, style: MusicNPArtworkSmartTransitionMask.Style, view: UIView) {
         completionHandler = nil
         transitionSharpness = 0.6
         uniforms = MusicNPAlchemyUniforms()
@@ -143,10 +153,10 @@ final class MusicNPArtworkSmartTransitionRenderer: NSObject {
         startTime = CACurrentMediaTime()
         self.style = style
         let width: CGFloat
-        if let window = metalView.window {
+        if let window = view.window {
             width = window.screen.bounds.width
         } else {
-            width = metalView.bounds.width
+            width = view.bounds.width
         }
         uniforms.size = SIMD2<Float>(repeating: Float(width))
         super.init()
@@ -214,6 +224,84 @@ extension MusicNPArtworkSmartTransitionRenderer: @preconcurrency MTKViewDelegate
             try encodeFrame(in: view)
         } catch {
             MusicNPArtworkSmartTransitionValues.logger.error("| ❌ [Renderer] Error: \(SafeLog.error(error), privacy: .public)")
+        }
+    }
+}
+
+@MainActor
+enum MusicNPControlsSmartTransitionStorage {
+    static var masks: [ObjectIdentifier: MusicNPArtworkSmartTransitionMask] = [:] // guess
+}
+
+extension MusicNPMusicNowPlayingControlsViewController {
+    var smartTransitionMask: MusicNPArtworkSmartTransitionMask? {
+        get { MusicNPControlsSmartTransitionStorage.masks[ObjectIdentifier(self)] } // guess
+        // 0x1001ad4e4
+        set {
+            let oldValue = MusicNPControlsSmartTransitionStorage.masks[ObjectIdentifier(self)] // guess
+            MusicNPControlsSmartTransitionStorage.masks[ObjectIdentifier(self)] = newValue // guess
+            if let oldValue, oldValue !== newValue {
+                oldValue.finish()
+            }
+        }
+    }
+
+    // 0x1001ad5a4
+    func outgoingArtworkDidChange(_ oldValue: UIView?) {
+        if let oldValue {
+            if oldValue === outgoingArtwork {
+                return
+            }
+            frozenViews.remove(oldValue)
+            oldValue.removeFromSuperview()
+        }
+        if let outgoingArtwork {
+            frozenViews.insert(outgoingArtwork)
+        }
+    }
+
+    // 0x1001c2808
+    func squareArtworkSmartTransitionDidComplete() {
+        let oldOutgoingArtwork = outgoingArtwork
+        outgoingArtwork = nil
+        outgoingArtworkDidChange(oldOutgoingArtwork)
+        smartTransitionMask = nil
+    }
+
+    // 0x1001c14c8
+    func updateArtworkSmartTransition(styles: [MusicNPArtworkSmartTransitionStyle]) {
+        guard shouldShowSmartTransition else { return }
+        let data = artworkTransitionData
+        guard data & 0xff00 != 0x200 else { return }
+        guard let style = MusicNPArtworkSmartTransitionStyle(rawValue: UInt8(data & 0xff)), styles.contains(style) else { return }
+        switch style {
+        case .squareToSquare:
+            guard shouldShowSmartTransition else { return }
+            if artworkTransitionData & 0xff00 != 0x200, artworkTransitionData & 0x10100 != 0 {
+                guard MusicNPMotionArtworkHooks.source?.isFeatureEnabled(0xd) == true else { return }
+            }
+            guard let previousArtworkView = artworkView else { return }
+            MusicNPArtworkSmartTransitionValues.smartTransitionLogger.log("| 🫥😐 – Animating square artwork change")
+            let incomingArtworkView = MusicNPNowPlayingContentView(frame: .zero)
+            if let superview = previousArtworkView.superview {
+                superview.insertSubview(incomingArtworkView, aboveSubview: previousArtworkView)
+            }
+            if let mask = MusicNPArtworkSmartTransitionMask(style: .fadeIn, view: incomingArtworkView) {
+                mask.metalView.frame = CGRect(origin: .zero, size: previousArtworkView.frame.size)
+                mask.completionHandler = { [weak self] in
+                    self?.squareArtworkSmartTransitionDidComplete()
+                }
+                smartTransitionMask = mask
+                mask.metalView.isPaused = true
+                mask.metalView.draw()
+                mask.metalView.isPaused = false
+            }
+            let oldOutgoingArtwork = outgoingArtwork
+            outgoingArtwork = previousArtworkView
+            outgoingArtworkDidChange(oldOutgoingArtwork)
+            artworkView = incomingArtworkView
+        case .squareToFullscreen, .fullscreenToSquare, .fullscreenToFullscreen:
+            break // guess
         }
     }
 }
