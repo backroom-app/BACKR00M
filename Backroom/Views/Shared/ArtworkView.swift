@@ -134,12 +134,8 @@ struct GlassRim: View {
     var side: CGFloat = .infinity
 
     var body: some View {
-        let width = Picture.rim(side, base: Design.Shared.pictureGlassRim)
-        if width > 0 {
-            RoundedRectangle(cornerRadius: corner, style: .continuous)
-                .strokeBorder(.white.opacity(Design.Shared.pictureGlassRimWhite), lineWidth: width)
-                .blur(radius: width / 2)
-                .clipShape(RoundedRectangle(cornerRadius: corner, style: .continuous))
+        if Picture.rim(side, base: Design.Shared.pictureGlassRim) > 0 {
+            DockGlass(corner: corner)
                 .allowsHitTesting(false)
         }
     }
