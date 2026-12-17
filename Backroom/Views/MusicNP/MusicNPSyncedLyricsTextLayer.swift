@@ -29,7 +29,12 @@ extension MusicNPSyncedLyricsSpring {
         let mass = Double(1)
         let factor = Double(2) * .pi / response
         let stiffness = mass * (factor * factor)
-        self.init(mass: mass, stiffness: stiffness, damping: dampingRatio * (2 * (mass * stiffness).squareRoot()), initialVelocity: 0, isEnabled: true)
+        let damping = dampingRatio * (2 * (mass * stiffness).squareRoot())
+        let animation = CASpringAnimation()
+        animation.mass = mass
+        animation.stiffness = stiffness
+        animation.damping = damping
+        self.init(mass: mass, stiffness: stiffness, damping: damping, initialVelocity: 0, isEnabled: true, duration: animation.settlingDuration)
     }
 }
 
