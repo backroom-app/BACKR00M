@@ -993,3 +993,7 @@ Backroom/Core/Playback/PlaybackRules.swift	guard current == id, !showsPlaying el
 Backroom/Core/Playback/PlaybackRules.swift	guard current == id, !showsPlaying else { return .start }	guard !showsPlaying else { return .start }	PlaybackRulesTests	tapping another song while one is paused starts the tapped song
 Backroom/Core/Playback/PlaybackRules.swift	guard list.count > 1, list != listOrder else { return .resume }	guard list != listOrder else { return .resume }	PlaybackRulesTests	a paused lone song resumes in place
 Backroom/Core/Playback/PlaybackRules.swift	guard list.count > 1, list != listOrder else { return .resume }	guard list.count > 1 else { return .resume }	PlaybackRulesTests	the paused song resumes in place when the list is the queue
+Backroom/Core/Support/RedrawStorm.swift	nextReport *= 2	nextReport += Self.limit	RedrawStormTests	a long storm is told at each doubling
+Backroom/Core/Support/RedrawStorm.swift	time - $0.time >= Self.window	time - $0.time >= Self.window * 10	RedrawStormTests	passes spread over time say nothing
+Backroom/Core/Support/RedrawStorm.swift	changed = recent.dropLast().reduce(into: []) { $0.formUnion($1.changed) }	changed = []	RedrawStormTests	it names the values that changed during the storm
+Backroom/Core/Support/RedrawStorm.swift	} else if recent.count < Self.limit / 2 {	} else if recent.isEmpty {	RedrawStormTests	a new storm after a quiet spell starts counting again
