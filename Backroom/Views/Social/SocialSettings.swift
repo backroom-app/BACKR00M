@@ -66,7 +66,12 @@ enum SharePromptMemory {
     static let askedKey = "socialSharePromptAsked"
     static let turnedOffKey = "socialSharingTurnedOff"
 
-    static func socialOpened() -> Bool {
+    private static var lastPage: HomePage?
+
+    static func socialOpened(_ page: HomePage) -> Bool {
+        let was = lastPage
+        lastPage = page
+        guard SharePrompt.opensSocial(was: was, now: page) else { return false }
         let saved = FileDefaults.shared
         guard !saved.bool(forKey: askedKey) else { return false }
         let opens = saved.integer(forKey: opensKey) + 1
