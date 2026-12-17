@@ -327,15 +327,7 @@ struct LyricsPane: View {
                     .padding(.leading, Design.Lyrics.lyricsSideInset)
                     .padding(.trailing, Design.Lyrics.lyricsSideInset)
                 }
-                // FIX(lyrics-cutoff): the pane fills the overlay's remaining
-                // height, so its scroll ran UNDER the playback bar (bar glass
-                // over lyric text, no fade — a clipped line rendered as a
-                // translucent ghost over the bar). Give the lyrics the queue
-                // list's EXACT bottom cutoff: 530 (just above the bar at ~541)
-                // with the same ListFadeMask fade the queue uses. The lyrics
-                // slot has NO pills row (pane sits straight under the header),
-                // so its own top is 79+72+41.3 ≈ 192 → 338pt reaches 530.
-                .frame(maxHeight: Design.Lyrics.lyricsSlotHeight, alignment: .top)
+                .frame(maxHeight: .infinity, alignment: .top)
                 .onScrollPhaseChange { old, phase in
                     TouchLog.log("lyrics scroll phase \(old) -> \(phase)")
                     userScrolling = phase == .tracking || phase == .interacting || phase == .decelerating
@@ -603,6 +595,13 @@ private struct LyricFillRenderer: TextRenderer {
     let dim: Double
     let glow: CGFloat
 
+    private var halo: CGFloat { glow * 2 }
+
+    var displayPadding: EdgeInsets {
+        let lift = CGFloat(LyricLook.wordLift)
+        return EdgeInsets(top: halo + lift, leading: halo, bottom: halo, trailing: halo)
+    }
+
     func draw(layout: Text.Layout, in context: inout GraphicsContext) {
         for line in layout {
             for run in line {
@@ -620,8 +619,8 @@ private struct LyricFillRenderer: TextRenderer {
                 guard fill > 0 else { continue }
                 var lit = lifted
                 let box = run.typographicBounds.rect
-                let reach = box.width * CGFloat(fill) + (fill >= 1 ? glow * 2 : glow)
-                lit.clip(to: Path(CGRect(x: box.minX - glow, y: box.minY - glow, width: reach, height: box.height + glow * 2)))
+                let reach = box.width * CGFloat(fill) + (fill >= 1 ? halo * 2 : halo)
+                lit.clip(to: Path(CGRect(x: box.minX - halo, y: box.minY - halo, width: reach, height: box.height + halo * 2)))
                 if glow > 0 {
                     lit.addFilter(.shadow(color: .white.opacity(0.5), radius: glow))
                 }
