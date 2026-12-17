@@ -1,6 +1,6 @@
 # To do
 
-Next ID: T13
+Next ID: T14
 
 ## Rules
 
@@ -45,9 +45,13 @@ Next ID: T13
   note: starts after T8 and T9; 0x100e6fef4 (layout), 0x100e6d424 (setSelected), 0x100e72bf0 (translation)
 - [ ] T12 Rebuild vphone music machine
   note: owner OK ("we can"); after the port, one creation at a time, check free disk first; old machine kernel-panics at boot (SEP sks)
+- [ ] T13 Add other chats' open items here
+  files: TODO.md only
+  note: four Haiku readers wrote scratchpad/todos-manager.md, todos-gate-dock.md, todos-rings-lyrics.md, todos-settings-spotify-xcode.md (YOU / MINE / THEIRS); add YOU to You and MINE to Agent as T-items, deduped; THEIRS stays with its chat, just tell the owner
+  rule: owner, Dec 17: some items are for this chat, some are not
 - [ ] T11 Merge, build, check and push helpers
   files: none of the above, only cherry-picks
-  note: each helper's work merged, built, checked and pushed
+  note: each helper's work merged, built, checked and pushed; b1a515889 (builder round 7) and 2647d20e7 are committed but not pushed until the build log ../_logs/musicnp-devbuild.log ends in BUILD SUCCEEDED and the five checks pass
 
 
 One list for every chat. When a commit finishes or finds something here, update this file in that commit.
