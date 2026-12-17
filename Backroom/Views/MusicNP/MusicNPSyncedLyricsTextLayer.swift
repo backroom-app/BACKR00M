@@ -47,6 +47,29 @@ extension MusicNPSyncedLyricsLineLayer {
             self.index = index
         }
 
+        // 0x100e8d1b4
+        func cancelAnimations() {
+            layer?.removeAllAnimations()
+            if let animator = deglowAnimator {
+                for layer in animator.layers {
+                    for key in animator.layerAnimationMap[layer] ?? [] where layer.animation(forKey: key) is CABasicAnimation {
+                        layer.removeAnimation(forKey: key)
+                    }
+                }
+                for completion in animator.completionHandlers {
+                    completion()
+                }
+                animator.reset()
+            }
+            deglowAnimator = nil
+            for syllable in syllables {
+                if syllable.layer != nil {
+                    syllable.layer?.frame = syllable.frame
+                }
+            }
+            animationStatus = .initialState
+        }
+
         // 0x100e8c534
         func makeLayer(specs: MusicNPLyricsSpecs, crossfadeAnimationParameters parameters: CrossfadeAnimationParameters?, animator: MusicNPLayerPropertyAnimator?) -> CALayer {
             if let layer {
@@ -509,14 +532,51 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
             word.animationStatus = .initialState
         }
 
-        func setSelected(_ selected: Bool, animated: Bool) { // guess
+        // 0x100e6d424
+        func setSelected(_ selected: Bool, animated: Bool) {
             if selected == isSelected {
                 return
             }
             isSelected = selected
             let color = lineBackgroundColor
+            let opacity: Float = selected ? 1 : 0
+            var words: [MusicNPSyncedLyricsLineLayer.Word] = []
             for line in lines {
-                line.layer?.backgroundColorLayer?.backgroundColor = color
+                guard let lineLayer = line.layer else {
+                    continue
+                }
+                let lineWords = line.words
+                if animated {
+                    let animator = MusicNPLayerPropertyAnimator(delay: 0, layers: [], animationCurve: .spring(specs.lineSpring)) // guess
+                    animator.addAnimations {
+                        // 0x100e89a3c
+                        lineLayer.backgroundColorLayer?.backgroundColor = color
+                    }
+                    animator.addAnimations {
+                        // 0x100e899d8
+                        lineLayer.gradientLayer?.opacity = opacity
+                    }
+                    for word in lineWords {
+                        if let overlay = word.overlayLayer {
+                            animator.addAnimations {
+                                // 0x100e89998
+                                overlay.backgroundColor = color
+                            }
+                        }
+                    }
+                    animator.startAnimation(afterDelay: 0)
+                } else {
+                    lineLayer.gradientLayer?.opacity = opacity
+                    lineLayer.backgroundColorLayer?.backgroundColor = color
+                    for word in lineWords {
+                        word.crossfadeAnimationParameters?.defaultColor = color // guess
+                        word.overlayLayer?.backgroundColor = color
+                    }
+                }
+                words.append(contentsOf: lineWords)
+            }
+            for word in words {
+                word.cancelAnimations()
             }
         }
 
