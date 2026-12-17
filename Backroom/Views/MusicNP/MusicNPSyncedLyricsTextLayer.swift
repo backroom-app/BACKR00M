@@ -11,7 +11,6 @@ extension MusicNPSyncedLyricsLineLayer {
         var frame: CGRect = .zero
         var layer: MusicNPNoAnimationLayer?
         var overlayLayer: CALayer?
-        var segments: [CALayer] = []
         var syllables: [Syllable] = []
 
         init(text: String, range: NSRange, index: Int, startTime: Double, endTime: Double) {
@@ -199,10 +198,6 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
                 line.layer?.removeFromSuperlayer()
             }
             lines = []
-            for word in words {
-                word.segments = []
-                word.syllables = []
-            }
             let nsText = text as NSString
             let fullRange = manager.glyphRange(for: container)
             manager.enumerateLineFragments(forGlyphRange: fullRange) { _, usedRect, _, lineGlyphRange, _ in
@@ -224,6 +219,7 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
                     }
                     let start = local.location - lineCharacters.location
                     let end = start + local.length
+                    let lineWord = MusicNPSyncedLyricsLineLayer.Word(text: nsText.substring(with: local), range: local, index: word.index, startTime: word.startTime, endTime: word.endTime) // guess
                     for run in runs {
                         let runRange = CTRunGetStringRange(run)
                         let count = CTRunGetGlyphCount(run)
@@ -236,23 +232,28 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
                         let characters = NSRange(location: indices[first], length: (last < count - 1 ? indices[last + 1] : runRange.location + runRange.length) - indices[first])
                         let minX = CTLineGetOffsetForStringIndex(ctLine, characters.location, nil)
                         let maxX = CTLineGetOffsetForStringIndex(ctLine, characters.location + characters.length, nil)
+                        if lineWord.syllables.isEmpty {
+                            lineWord.frame = CGRect(x: minX, y: 0, width: maxX - minX, height: usedRect.height) // guess
+                        } else {
+                            lineWord.frame.size.width = maxX - lineWord.frame.origin.x // guess
+                        }
+                        let syllableText = (line.text as NSString).substring(with: characters)
                         let syllable = MusicNPSyncedLyricsLineLayer.Syllable(
-                            text: (line.text as NSString).substring(with: characters),
+                            correspondingLyricSyllable: MusicNPLyricsSyllable(startTime: word.startTime, endTime: word.endTime, text: syllableText, range: characters, wordLength: local.length),
+                            text: syllableText,
                             glyphs: [],
                             range: NSRange(location: first, length: last - first + 1),
                             run: run,
                             textPosition: CGPoint(x: -minX, y: ascent - usedRect.height),
                             startTime: word.startTime,
                             endTime: word.endTime,
-                            frame: CGRect(x: minX, y: 0, width: maxX - minX, height: usedRect.height)
+                            frame: CGRect(x: minX - lineWord.frame.origin.x, y: 0, width: maxX - minX, height: usedRect.height)
                         ) // guess
-                        word.syllables.append(syllable)
-                        let piece = syllable.makeLayer(specs: self.specs, frame: nil)
-                        pieces.append(piece)
-                        word.segments.append(piece)
-                        if word.segments.count == 1 {
-                            word.frame = CGRect(x: usedRect.minX + minX, y: usedRect.minY, width: maxX - minX, height: usedRect.height)
-                        }
+                        lineWord.syllables.append(syllable)
+                        pieces.append(syllable.makeLayer(specs: self.specs, frame: syllable.frame.offsetBy(dx: lineWord.frame.origin.x, dy: 0))) // guess
+                    }
+                    if !lineWord.syllables.isEmpty {
+                        line.words.append(lineWord)
                     }
                     times.append(word.startTime)
                     times.append(word.endTime)
@@ -264,22 +265,6 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
                 self.lines.append(line)
             }
             setProgress(progress, animated: false) // guess
-        }
-
-        func progressX(of line: MusicNPSyncedLyricsLineLayer.Line, at time: Double) -> CGFloat { // guess
-            var x: CGFloat = 0
-            for word in words {
-                for segment in word.segments where segment.superlayer === line.layer?.mask {
-                    let piece = segment.frame
-                    if time >= word.endTime {
-                        x = max(x, piece.maxX)
-                    } else if time > word.startTime {
-                        let fraction = (time - word.startTime) / max(word.endTime - word.startTime, 0.001)
-                        x = max(x, piece.minX + piece.width * CGFloat(fraction))
-                    }
-                }
-            }
-            return x
         }
 
         func setSelected(_ selected: Bool, animated: Bool) { // guess
@@ -303,13 +288,13 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
                     CATransaction.begin()
                     CATransaction.setDisableActions(true)
                     for line in lines {
-                        line.setProgress(time, specs: specs, progressX: progressX(of: line, at: time))
+                        line.setProgress(time, specs: specs)
                     }
                     CATransaction.commit()
                     return
                 }
                 for line in lines {
-                    line.setProgress(time, specs: specs, progressX: progressX(of: line, at: time))
+                    line.setProgress(time, specs: specs)
                 }
                 return
             }

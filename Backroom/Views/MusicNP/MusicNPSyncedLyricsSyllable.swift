@@ -1,11 +1,20 @@
 import CoreText
 import QuartzCore
 
+struct MusicNPLyricsSyllable: Equatable {
+    let startTime: Double
+    let endTime: Double
+    let text: String
+    let range: NSRange
+    let wordLength: Int
+}
+
 extension MusicNPSyncedLyricsLineLayer {
     @MainActor
     final class Syllable {
         final class SyllableLayer: MusicNPPartialRunLayer {}
 
+        let correspondingLyricSyllable: MusicNPLyricsSyllable
         let text: String
         let glyphs: [Glyph]
         let range: NSRange
@@ -18,7 +27,8 @@ extension MusicNPSyncedLyricsLineLayer {
         var xOffset: CGFloat = 0
         var originalFrame: CGRect
 
-        init(text: String, glyphs: [Glyph], range: NSRange, run: CTRun, textPosition: CGPoint, startTime: Double, endTime: Double, frame: CGRect) {
+        init(correspondingLyricSyllable: MusicNPLyricsSyllable, text: String, glyphs: [Glyph], range: NSRange, run: CTRun, textPosition: CGPoint, startTime: Double, endTime: Double, frame: CGRect) {
+            self.correspondingLyricSyllable = correspondingLyricSyllable
             self.text = text
             self.glyphs = glyphs
             self.range = range
