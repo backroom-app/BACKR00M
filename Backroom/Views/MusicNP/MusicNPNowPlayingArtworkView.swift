@@ -39,7 +39,7 @@ struct MusicNPNowPlayingArtworkViewContent {
 
 @MainActor
 final class MusicNPNowPlayingArtworkViewAccessibilityBinding {
-    private var tokens: [NSObjectProtocol] = []
+    nonisolated(unsafe) private var tokens: [NSObjectProtocol] = []
 
     init(notifications: [Notification.Name], configuration: @escaping @MainActor () -> Void) {
         for name in notifications {
