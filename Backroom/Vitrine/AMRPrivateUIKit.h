@@ -86,9 +86,31 @@ extern float UIAnimationDragCoefficient(void);
 @property (nonatomic, readonly, nullable) NSObject *endpointObject;
 @end
 
+@protocol MPVolumeControllerDataSource <NSObject>
+@property (nonatomic, readonly) NSString *volumeAudioCategory;
+@end
+
+@class MPVolumeController;
+
+NS_SWIFT_UI_ACTOR
+@protocol MPVolumeControllerDelegate <NSObject>
+@optional
+- (void)volumeController:(MPVolumeController *)volumeController volumeControlAvailableDidChange:(BOOL)available;
+- (void)volumeController:(MPVolumeController *)volumeController volumeValueDidChange:(float)volume;
+@end
+
 @interface MPVolumeController : NSObject
+- (instancetype)initWithDataSource:(id<MPVolumeControllerDataSource>)dataSource;
 - (BOOL)isVolumeControlAvailable;
-@property (nonatomic, strong, nullable) id dataSource;
+@property (nonatomic, strong) id<MPVolumeControllerDataSource> dataSource;
+@property (nonatomic, weak, nullable) id<MPVolumeControllerDelegate> delegate;
+@property (nonatomic, readonly) float volumeValue;
+- (void)setVolume:(float)volume withNotificationDelay:(float)delay;
+- (void)setVolumeValue:(float)volumeValue;
+- (void)updateVolumeValue;
+@end
+
+@interface MPVolumeControllerSystemDataSource : NSObject <MPVolumeControllerDataSource>
 @end
 
 @interface MPVolumeSlider : UISlider
@@ -160,7 +182,7 @@ NS_SWIFT_SENDABLE
 - (void)setActiveDataSource:(id)dataSource;
 @end
 
-@interface MPVolumeControllerRouteDataSource : NSObject
+@interface MPVolumeControllerRouteDataSource : NSObject <MPVolumeControllerDataSource>
 - (instancetype)initWithGroupRoute:(nullable MPAVRoute *)groupRoute outputDeviceRoute:(nullable MPAVRoute *)outputDeviceRoute;
 @end
 

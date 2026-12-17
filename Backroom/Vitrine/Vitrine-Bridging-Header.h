@@ -5,5 +5,6 @@
 #import "VitrineMotionClip.h"
 #import "VitrineMotionCatalog.h"
 #import "AMRPrivateUIKit.h"
+#import "MusicNPMediaPlayerPrivate.h"
 #import "QuartzCorePrivate.h"
 #include "../Debug/HangSignal.h"

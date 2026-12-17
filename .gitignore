@@ -1,4 +1,4 @@
-reverse/
+/reverse/
 *.ipsw
 re/fw-disasm.txt
 re/music-disasm.txt
@@ -66,6 +66,9 @@ scripts/search-snapshots/results/
 .build/
 .swiftpm/
 /Package.resolved
+
+# Captured network traffic: never commit
+/*__*.[0-9]*
 
 # Made by xcodegen from project.yml at every build (CI, sign-install.sh, app-typecheck.sh); never a source.
 /Backroom.xcodeproj/

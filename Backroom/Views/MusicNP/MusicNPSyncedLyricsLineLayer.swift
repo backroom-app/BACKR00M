@@ -1,0 +1,380 @@
+import UIKit
+
+class MusicNPNoAnimationLayer: CALayer {
+    override func action(forKey event: String) -> (any CAAction)? {
+        nil
+    }
+}
+
+final class MusicNPLineProgressGradientLayer: CALayer {
+    enum Direction: UInt8 {
+        case leadingToTrailing = 0
+        case trailingToLeading = 1
+    }
+
+    var color: CGColor = CGColor(gray: 1, alpha: 1)
+    var featherWidth: CGFloat = 0
+    var direction: Direction = .leadingToTrailing
+    var outerPadding: CGSize? {
+        didSet {
+            if oldValue != outerPadding {
+                setNeedsLayout()
+            }
+        }
+    }
+    var horizontalPaddingLayer: CALayer?
+    var gradientLayer = CAGradientLayer()
+    var fillLayer = MusicNPNoAnimationLayer()
+}
+
+class MusicNPSyncedLyricsLineLayer: MusicNPNoAnimationLayer {
+    static let blurKeyPath = "filters.gaussianBlur.inputRadius"
+    static let brightnessKeyPath = "filters.colorBrightness.inputAmount"
+
+    var specs: MusicNPLyricsSpecs
+    var line: (any MusicNPSyncedLyricsLine)? {
+        didSet {
+            nonisolated(unsafe) let layer = self
+            MainActor.assumeIsolated { layer.installContentLayer() }
+        }
+    }
+    var transliteratedLine: (any MusicNPSyncedLyricsLine)?
+    var translatedLine: (any MusicNPSyncedLyricsLine)?
+    var alignment: NSTextAlignment = .natural
+    var isScrolling: Bool = true
+    var isSelected: Bool = false
+    var containerLayer = MusicNPNoAnimationLayer()
+    var contentLayer: CALayer?
+    var backgroundLayer: CALayer?
+    var blurFilter: NSObject
+    var blurRadius: CGFloat = 0
+    var isLineFocused: Bool = false
+    var brightnessFilter: NSObject?
+    var previousBlurRadius: CGFloat?
+    var isHighlighted: Bool = false
+
+    @MainActor
+    init(specs: MusicNPLyricsSpecs, line: (any MusicNPSyncedLyricsLine)?) {
+        self.specs = specs
+        self.line = line
+        self.blurFilter = MusicNPLayerPropertyAnimator.source?.filter(ofType: "gaussianBlur") ?? NSObject()
+        super.init()
+        addSublayer(containerLayer)
+    }
+
+    override init(layer: Any) {
+        let other = layer as? MusicNPSyncedLyricsLineLayer
+        specs = other?.specs ?? MusicNPLyricsSpecs.defaultSpecs()
+        line = other?.line
+        transliteratedLine = other?.transliteratedLine
+        translatedLine = other?.translatedLine
+        alignment = other?.alignment ?? .natural
+        isScrolling = other?.isScrolling ?? true
+        isSelected = other?.isSelected ?? false
+        blurFilter = other?.blurFilter ?? NSObject()
+        blurRadius = other?.blurRadius ?? 0
+        isLineFocused = other?.isLineFocused ?? false
+        brightnessFilter = other?.brightnessFilter
+        previousBlurRadius = other?.previousBlurRadius
+        isHighlighted = other?.isHighlighted ?? false
+        super.init(layer: layer)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    // 0x100e037b4
+    var untransformedFrame: CGRect {
+        CGRect(
+            x: position.x - bounds.width * anchorPoint.x,
+            y: position.y - bounds.height * anchorPoint.y,
+            width: bounds.width,
+            height: bounds.height
+        )
+    }
+
+    // 0x100e9cdac
+    @MainActor
+    func updateHighlight(from previous: Bool) {
+        if previous == isHighlighted {
+            return
+        }
+        let background: CALayer
+        if let existing = backgroundLayer {
+            background = existing
+        } else {
+            let created = CALayer()
+            created.backgroundColor = specs.color290
+            created.opacity = 0
+            created.cornerCurve = .continuous
+            created.cornerRadius = specs.metric2A0
+            insertSublayer(created, at: 0)
+            backgroundLayer = created
+            background = created
+        }
+        if isHighlighted {
+            previousBlurRadius = blurRadius
+            setBlurRadius(0, animated: true)
+        } else if let saved = previousBlurRadius {
+            setBlurRadius(saved, animated: true)
+        }
+        let highlighted = isHighlighted
+        let delay = highlighted ? 0 : 0.1
+        let fadeCurve: MusicNPLayerPropertyAnimator.AnimationCurve = highlighted
+            ? .timingFunction(c1x: 0, c1y: 0, c2x: 0.55, c2y: 1.0, duration: 0.2)
+            : .timingFunction(c1x: 0.25, c1y: 0.1, c2x: 0.25, c2y: 0.1, duration: 0.3)
+        let fade = MusicNPLayerPropertyAnimator(delay: 0, layers: [background, containerLayer], animationCurve: fadeCurve)
+        fade.addAnimations {
+            background.opacity = highlighted ? 1 : 0
+        }
+        fade.startAnimation(afterDelay: delay)
+        let spring = MusicNPSyncedLyricsSpring(
+            mass: highlighted ? 1.0 : 2.0,
+            stiffness: highlighted ? 322.0 : 300.0,
+            damping: highlighted ? 24.0 : 50.0,
+            initialVelocity: 0,
+            isEnabled: true
+        )
+        let springAnimation = spring.animation()
+        _ = springAnimation.settlingDuration
+        let press = MusicNPLayerPropertyAnimator(delay: 0, layers: [background, containerLayer], animationCurve: .spring(spring))
+        let container = containerLayer
+        let pressed = specs.pressedTransform
+        press.addAnimations {
+            container.setAffineTransform(highlighted ? pressed : .identity)
+        }
+        press.startAnimation(afterDelay: delay)
+    }
+
+    // 0x100e9e274
+    @MainActor
+    func setBlurRadius(_ radius: CGFloat, animated: Bool) {
+        if radius == blurRadius {
+            return
+        }
+        if !animated {
+            setValue(NSNumber(value: Double(radius)), forKeyPath: Self.blurKeyPath)
+        } else {
+            shouldRasterize = false
+            let animator = MusicNPLayerPropertyAnimator(
+                delay: 0,
+                layers: [],
+                animationCurve: .timingFunction(c1x: 0.33, c1y: 0, c2x: 0.2, c2y: 0.1, duration: 0.12)
+            )
+            animator.addAnimations(to: self, keyPath: Self.blurKeyPath) { [weak self] in
+                self?.setValue(NSNumber(value: Double(radius)), forKeyPath: Self.blurKeyPath)
+            }
+            animator.startAnimation(afterDelay: nil)
+        }
+        blurRadius = radius
+    }
+
+    // 0x100e9e5a0
+    @MainActor
+    func setFocused(_ focused: Bool, animated: Bool) {
+        if isSelected {
+            return
+        }
+        if brightnessFilter == nil {
+            let filter = MusicNPLayerPropertyAnimator.source?.filter(ofType: "colorBrightness") ?? NSObject()
+            filter.setValue(NSNumber(value: 0), forKey: "inputAmount")
+            filters = [blurFilter, filter]
+            brightnessFilter = filter
+        }
+        let amount = specs.flag2F4 ? -1 : 1
+        if !animated {
+            setValue(NSNumber(value: focused ? amount : 0), forKeyPath: Self.brightnessKeyPath)
+            let blur: NSNumber = focused ? NSNumber(value: 0) : NSNumber(value: Double(blurRadius))
+            setValue(blur, forKeyPath: Self.blurKeyPath)
+        } else {
+            shouldRasterize = false
+            let animator = MusicNPLayerPropertyAnimator(
+                delay: 0,
+                layers: [],
+                animationCurve: .timingFunction(c1x: 0.33, c1y: 0, c2x: 0.2, c2y: 0.1, duration: 0.12)
+            )
+            animator.addAnimations(to: self, keyPath: Self.brightnessKeyPath) { [weak self] in
+                self?.setValue(NSNumber(value: focused ? amount : 0), forKeyPath: Self.brightnessKeyPath)
+            }
+            let radius = blurRadius
+            animator.addAnimations(to: self, keyPath: Self.blurKeyPath) { [weak self] in
+                let blur: NSNumber = focused ? NSNumber(value: 0) : NSNumber(value: Double(radius))
+                self?.setValue(blur, forKeyPath: Self.blurKeyPath)
+            }
+            animator.startAnimation(afterDelay: nil)
+        }
+        isLineFocused = focused
+    }
+}
+
+extension MusicNPSyncedLyricsLineLayer {
+    final class Line {
+        var words: [AnyObject] = []
+        var text: String = ""
+        var characterRange = NSRange(location: 0, length: 0)
+        var isTransliteration: Bool = false
+        var animationKind: UInt8 = 0
+        var direction: UInt8 = 0
+        var startTime: Double = 0
+        var endTime: Double = 0
+        var frame: CGRect = .zero
+        var layer: LineLayer?
+        var ignoreProgress: Bool = false
+        var lastProgressedToSyllable: Int?
+        var maxSublayerHeight: CGFloat = 0
+
+        final class LineLayer: CALayer {
+            var backgroundColorLayer: CALayer?
+            var gradientLayer: MusicNPLineProgressGradientLayer?
+            var kind: UInt8 = 0
+            var specs: MusicNPLyricsSpecs
+            var direction: UInt8 = 0
+            var animationKind: UInt8 = 0
+
+            init(specs: MusicNPLyricsSpecs) {
+                self.specs = specs
+                super.init()
+            }
+
+            override init(layer: Any) {
+                let other = layer as? LineLayer
+                specs = other?.specs ?? MusicNPLyricsSpecs.defaultSpecs()
+                kind = other?.kind ?? 0
+                direction = other?.direction ?? 0
+                animationKind = other?.animationKind ?? 0
+                super.init(layer: layer)
+            }
+
+            required init?(coder: NSCoder) {
+                fatalError("init(coder:) has not been implemented")
+            }
+
+            // 0x100e6c6c8
+            override func layoutSublayers() {
+                super.layoutSublayers()
+                if let background = backgroundColorLayer {
+                    background.frame = CGRect(
+                        x: -frame.width,
+                        y: -frame.height,
+                        width: frame.width * 3.0,
+                        height: frame.height * 3.0
+                    )
+                }
+                if let gradient = gradientLayer {
+                    gradient.outerPadding = frame.size
+                }
+            }
+        }
+    }
+}
+
+final class MusicNPSyncedLyricsLineView: UIView {
+    var lineLayer: MusicNPSyncedLyricsLineLayer
+    var layoutAnimator: MusicNPLayerPropertyAnimator?
+
+    init(lineLayer: MusicNPSyncedLyricsLineLayer) {
+        self.lineLayer = lineLayer
+        super.init(frame: .zero)
+        layer.addSublayer(lineLayer)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    // 0x100ee2014
+    var isHighlighted: Bool {
+        get { lineLayer.isHighlighted }
+        set {
+            let previous = lineLayer.isHighlighted
+            lineLayer.isHighlighted = newValue
+            lineLayer.updateHighlight(from: previous)
+        }
+    }
+}
+
+extension MusicNPSyncedLyricsVisualExperienceManager {
+    // 0x100ed1f9c
+    func updateBlur(for visible: [MusicNPSyncedLyricsLineView]?) {
+        guard let controller = controller else {
+            return
+        }
+        guard specs.blursUnfocusedLines, controller.traitCollection.accessibilityContrast != .high else {
+            for lineView in blurredLineViews {
+                let layer = lineView.lineLayer
+                if layer.blurRadius != 0 {
+                    layer.setValue(NSNumber(value: 0.0), forKeyPath: MusicNPSyncedLyricsLineLayer.blurKeyPath)
+                    layer.blurRadius = 0
+                }
+                blurredLineViews.remove(lineView)
+            }
+            return
+        }
+        if mode == .userScrolling {
+            return
+        }
+        var lines: [MusicNPSyncedLyricsLineView]
+        if let visible {
+            lines = visible
+        } else {
+            let scrollView = controller.scrollView
+            let height = controller.containerHeight > 0 ? controller.containerHeight : controller.view.frame.height
+            let frame = controller.view.frame
+            let rect = CGRect(x: scrollView.contentOffset.x, y: scrollView.contentOffset.y, width: frame.width, height: height)
+            if let selected = manager?.selectedLines, !selected.isEmpty {
+                lines = lineViews.filter { $0.frame.intersects(rect) }
+            } else if !lineViews.isEmpty {
+                lines = lineViews.filter { $0.frame.intersects(rect) }
+            } else {
+                return
+            }
+        }
+        var previouslyBlurred = blurredLineViews
+        for (index, lineView) in lines.enumerated() {
+            let selected = manager?.selectedLines ?? []
+            if let first = selected.first, let last = selected.last, let line = lineView.lineLayer.line {
+                if line is any MusicNPSyncedLyricsSongwritersLine, last.index == line.index - 1 {
+                    lineView.lineLayer.setBlurRadius(0, animated: true)
+                    blurredLineViews.remove(lineView)
+                } else {
+                    let level: Double
+                    if last.index < line.index {
+                        level = Double(line.index - last.index) + 1.0
+                    } else if line.index < first.index {
+                        level = 3.0
+                    } else {
+                        level = 0.0
+                    }
+                    lineView.lineLayer.setBlurRadius(min(level, 4.0), animated: true)
+                }
+            } else {
+                let radius = min(Double(index + 3), 4.0)
+                let layer = lineView.lineLayer
+                if radius != layer.blurRadius {
+                    layer.shouldRasterize = false
+                    let animator = MusicNPLayerPropertyAnimator(
+                        delay: 0,
+                        layers: [],
+                        animationCurve: .timingFunction(c1x: 0.33, c1y: 0, c2x: 0.2, c2y: 0.1, duration: 0.12)
+                    )
+                    animator.addAnimations(to: layer, keyPath: MusicNPSyncedLyricsLineLayer.blurKeyPath) { [weak layer] in
+                        layer?.setValue(NSNumber(value: radius), forKeyPath: MusicNPSyncedLyricsLineLayer.blurKeyPath)
+                    }
+                    animator.startAnimation(afterDelay: nil)
+                    layer.blurRadius = radius
+                }
+                blurredLineViews.insert(lineView)
+            }
+            previouslyBlurred.remove(lineView)
+        }
+        for lineView in previouslyBlurred {
+            let layer = lineView.lineLayer
+            if layer.blurRadius != 0 {
+                layer.setValue(NSNumber(value: 0.0), forKeyPath: MusicNPSyncedLyricsLineLayer.blurKeyPath)
+                layer.blurRadius = 0
+            }
+            blurredLineViews.remove(lineView)
+        }
+    }
+}

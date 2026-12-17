@@ -38,12 +38,16 @@ packages:
   # all. Source lives in Packages/TrackerKit with its own README.
   TrackerKit:
     path: Packages/TrackerKit
+  AsyncAlgorithms:
+    url: https://github.com/apple/swift-async-algorithms
+    exactVersion: 1.1.7
 targets:
   Backroom:
     type: application
     platform: iOS
     sources:
       - path: Backroom
+        excludes: ["**/.swiftlint.yml"]
       # The legal docs ship as-is so the app and the hosted pages never drift.
       - path: docs/legal
         buildPhase: resources
@@ -64,6 +68,8 @@ targets:
         # product file for an embed phase to copy — `embed: true` failed the
         # build with "lstat(...TrackerKit): No such file or directory".
         # Static linking is the default and what we want.
+      - package: AsyncAlgorithms
+        product: AsyncAlgorithms
     settings:
       base:
         # Deliberately NOT app.snow3181.lion5881: the sideloaded Spotify on the

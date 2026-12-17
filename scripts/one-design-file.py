@@ -3,7 +3,7 @@ import re
 import sys
 from collections import Counter
 
-EXEMPT = ("Views/MCUI/", "Views/MCUIHost/", "Views/Settings/Chroma/")
+EXEMPT = ("Views/MCUI/", "Views/MCUIHost/", "Views/MusicNP/", "Views/Settings/Chroma/")
 NUM = re.compile(r"(?<![\w.])\d+(?:\.\d+)?(?![\w.])")
 CALLS = (".padding(", ".safeAreaPadding(", ".contentMargins(", ".listRowSpacing(", ".listSectionSpacing(",
          ".frame(", "EdgeInsets(", ".cornerRadius(", ".lineSpacing(")

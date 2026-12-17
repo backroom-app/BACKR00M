@@ -226,6 +226,7 @@ struct ContentView: View {
             await LaunchHooks.runPlayerProbes(
                 player: player,
                 setPopupOpen: { open in
+                    if NowPlayingHost.current == .musicNP { MusicNPSession.shared.setOpen(open); return }
                     #if MCUI_LIVE
                     if NowPlayingHost.current == .mcui { MCUISession.shared.setOpen(open); return }
                     #endif

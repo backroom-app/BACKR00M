@@ -46,7 +46,9 @@ else
   # simulator runtime of the same version.
   target=${PRIVATE_SYMBOL_IOS:-27.0.1}
   wanted=(PrivateFrameworks/UIKitCore.framework/UIKitCore PrivateFrameworks/MediaCoreUI.framework/MediaCoreUI
-      Frameworks/SwiftUI.framework/SwiftUI Frameworks/SwiftUICore.framework/SwiftUICore)
+      Frameworks/SwiftUI.framework/SwiftUI Frameworks/SwiftUICore.framework/SwiftUICore
+      Frameworks/QuartzCore.framework/QuartzCore Frameworks/CoreText.framework/CoreText ../../usr/lib/libMobileGestalt.dylib)
+  extra=(Frameworks/QuartzCore.framework/QuartzCore Frameworks/CoreText.framework/CoreText ../../usr/lib/libMobileGestalt.dylib)
   # iOS 27 keeps its frameworks only inside the dyld shared cache: pull the four out with Apple's
   # dsc_extractor.bundle, which ships with macOS.
   pull() {
@@ -142,7 +144,7 @@ if same:
     file=$bins/System/Library/$binary
     [[ ! -f $file ]] && from_cache && file=$bins/System/Library/$binary
     if [[ ! -f $file ]]; then
-      [[ $binary == Frameworks/SwiftUICore* ]] && continue
+      [[ $binary == Frameworks/SwiftUICore* || -n ${extra[(r)$binary]} ]] && continue
       print -r -- "private-symbols: $source has no ${binary:t} as a file; what its folder holds:"
       ls -la ${file:h} 2>&1 | head -10
       fail=1; continue

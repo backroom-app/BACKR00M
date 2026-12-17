@@ -1,7 +1,7 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
 fail=0
-sites=(${(f)"$(grep -rlE '\.(data|download|bytes)\((for|from):|dataTask\(with|downloadTask\(with|upload\(for' Backroom --include='*.swift' | grep -vE '/Views/MCUI/|/Views/Settings/Chroma/|/Debug/' | sort)"})
+sites=(${(f)"$(grep -rlE '\.(data|download|bytes)\((for|from):|dataTask\(with|downloadTask\(with|upload\(for' Backroom --include='*.swift' | grep -vE '/Views/MCUI/|/Views/MusicNP/|/Views/Settings/Chroma/|/Debug/' | sort)"})
 (( ${#sites} > 10 )) || { print -r -- "FAIL fewer request sites than expected (${#sites}): the search pattern broke"; exit 1 }
 for f in $sites; do
   own=$(grep -nE '\.(data|download|bytes)\((for|from):|dataTask\(with|downloadTask\(with|upload\(for' $f | grep -vE 'ArtworkDownload\.|BoundedFetch\.')
