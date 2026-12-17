@@ -263,7 +263,6 @@ enum Design {
         static let lyricsLinesTop: CGFloat = 18.7
         static let lyricsOffsetButtonHeight: CGFloat = 21
         static let lyricsSideInset: CGFloat = 33
-        static let lyricsSlotHeight: CGFloat = 338
         static let lyricsSubheadHeight: CGFloat = 21
         static let lyricsSubheadTop: CGFloat = 20.3
         static let meaningLineSpacing: CGFloat = 3

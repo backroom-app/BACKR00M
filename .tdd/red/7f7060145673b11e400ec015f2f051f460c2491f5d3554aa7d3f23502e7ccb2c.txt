@@ -1,0 +1,10 @@
+test: scripts/tests/lyrics-room.test.sh
+time: 2026-12-17T01:12:53Z
+tree: 3274ee4881b07bf793a60f32e49ca2b8125e134d
+exit: 1
+failure:
+FAIL the sung line's glow is cut off: LyricFillRenderer draws its shadow outside the text's bounds without a displayPadding, so SwiftUI clips it to the line
+FAIL the lit words' clip ends one glow radius past the text, which cuts the shadow's soft edge: clip at the halo (glow * 2)
+FAIL the lyrics stop at a fixed 338 pt (lyricsSlotHeight), so the bottom fade sits above the room the overlay gives them; fill down to the scrubber
+FAIL the volume row stays while lyrics are open: hide it with the comments' fade (opacity, hit testing, easeOut 0.2)
+FAIL hiding the volume row gives the lyrics no room: move the scrubber and transport down by the volume row (lyricsDrop) with the comments' spring

@@ -43,7 +43,9 @@ extension NowPlayingView {
             .overlay { incomingBar }
             .offset(x: barSlide)
             .padding(.top, commentsOpen ? Self.commentsOpenDrop : 0)
+            .padding(.top, lyricsOpen ? lyricsDrop : 0)
             .animation(.spring(response: 0.3, dampingFraction: 0.85), value: commentsOpen)
+            .animation(.spring(response: 0.3, dampingFraction: 0.85), value: lyricsOpen)
 
             // gap times line-box bottom(585.86) -> play box top(630) = 44.14
             // transport boxes: backward 205,1908 119x68 | play 543,1890 95x107 | forward 846,1908 119x68
@@ -57,9 +59,12 @@ extension NowPlayingView {
             // centered -> visual top 729 = trace 2187/3) | speaker2 box 1009,2178 55x41
             // frame gaps: speaker1->bar 8, bar->speaker2 6.33 (capsule margins included)
             volumeRow()
-                .opacity(commentsOpen ? 0 : 1)
-                .allowsHitTesting(!commentsOpen)
-                .animation(.easeOut(duration: 0.2), value: commentsOpen)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { volumeRowHeight = $0 }
+                .opacity(commentsOpen || lyricsOpen ? 0 : 1)
+                .allowsHitTesting(!(commentsOpen || lyricsOpen))
+                .animation(.easeOut(duration: 0.2), value: commentsOpen || lyricsOpen)
+                .padding(.bottom, lyricsOpen ? -lyricsDrop : 0)
+                .animation(.spring(response: 0.3, dampingFraction: 0.85), value: lyricsOpen)
 
             // gap volume row bottom(741.17) -> bottom row glyph top(766.33) = 25.17
             // Lyrics 209,2299 67x63 | share 555,2301 61x60 | list 896,2308 62x45
