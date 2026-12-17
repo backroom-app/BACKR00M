@@ -36,7 +36,9 @@ enum ScreenPictures {
         takeSoon()
     }
 
-    static func screenChanged() {
+    static func screenChanged(_ screen: UIViewController) {
+        guard ScreenPictureBook.isPage(String(describing: type(of: screen)), shownIn: screen.viewIfLoaded?.window,
+                                      appWindow: UIApplication.shared.appKeyWindow) else { return }
         takeSoon()
     }
 
@@ -110,7 +112,7 @@ extension UIWindow {
 extension UIViewController {
     @objc func screenPicturesViewDidAppear(_ animated: Bool) {
         screenPicturesViewDidAppear(animated)
-        ScreenPictures.screenChanged()
+        ScreenPictures.screenChanged(self)
     }
 }
 #endif
