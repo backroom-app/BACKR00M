@@ -17,15 +17,22 @@ final class MusicNPPlayerBottomSources: NSObject, MusicNPBottomPlayerSource, Mus
 
     var isMediaRemoteEnabled: Bool { false }
 
+    // 0x10005ea00
     func sizeClassValue() -> Int {
-        UIDevice.current.userInterfaceIdiom == .pad ? 2 : 1 // guess
+        guard let controller = MusicNPSession.shared.bottomPlayerViewController else { return 0 }
+        let environment = controller.view.traitCollection.tabAccessoryEnvironment
+        if environment.rawValue < 2 {
+            return (controller.lastSpecifiedTabAccessoryEnvironment as? UITabAccessory.Environment)?.rawValue ?? 0
+        }
+        return environment.rawValue
     }
 
     func sizeClassMargin(forWidth width: CGFloat) -> CGFloat {
         UIDevice.current.userInterfaceIdiom == .pad ? 16 : 0 // guess
     }
 
-    var sharedListeningLabelGap: CGFloat { 4 } // guess
+    // 0x1002a0f3c
+    var sharedListeningLabelGap: CGFloat { 2 }
 
     func shuffleType(for response: Any) -> UInt { player.isShuffled ? 1 : 0 }
 
@@ -79,7 +86,15 @@ extension MusicNPBottomPlayerViewController: MusicNPBottomPlayerGesturesSource {
         return children.isEmpty ? nil : UIMenu(children: children)
     }
 
-    var interactionBackgroundColor: UIColor { UIColor.tertiarySystemFill } // guess
+    // 0x1002a0f60
+    var interactionBackgroundColor: UIColor {
+        // 0x1002a1020
+        UIColor { traits in
+            traits.userInterfaceStyle == .dark
+                ? UIColor(red: 25.0 / 255.0, green: 25.0 / 255.0, blue: 28.0 / 255.0, alpha: 0.2) // guess
+                : UIColor(white: 0.75, alpha: 0.2)
+        }
+    }
 
     var compositingFilterImageViews: [UIImageView?] {
         [shuffleButton.imageView, repeatButton.imageView, contextMenuButton?.imageView,
@@ -116,8 +131,7 @@ final class MusicNPPlayerBackgroundSource: NSObject, MusicNPBackgroundSource {
     }
 
     func refreshBackgroundView() {
-        guard let controller else { return }
-        controller.updateBackground(height: Double(controller.view.bounds.height), animated: false)
+        controller?.animatedBackgroundView.setNeedsLayout() // guess
     }
 
     var sceneIsForegroundActive: Bool {
@@ -259,7 +273,8 @@ final class MusicNPPlayerControllerSource: NSObject, MusicNPNowPlayingViewContro
 
     var nowPlayingPublisher: AnyPublisher<PlaybackCoordinator?, Never> {
         let player = MusicNPPlayerAccess.player
-        return player.$currentTrack
+        return player.$currentTrack.map { _ in () }
+            .merge(with: player.$isPlaying.map { _ in () })
             .map { [weak player] _ in player }
             .eraseToAnyPublisher()
     }
@@ -281,8 +296,9 @@ final class MusicNPPlayerControllerSource: NSObject, MusicNPNowPlayingViewContro
     func isQueueDestinationRequested(_ nowPlaying: PlaybackCoordinator?) -> Bool { false }
     var mobileiPodQueueFlag: Bool { false }
 
+    // 0x1006aeec0
     func presentedControllerSkipsMotionUpdate(_ presented: UIViewController) -> Bool {
-        presented is UIAlertController || presented is UIActivityViewController // guess
+        MusicNPPlayerAccess.nowPlayingController?.transitioningDelegate is MusicNPPalettePresentation
     }
 
     func keyframeDataTag(_ data: MusicNPMotionData) -> Int? {
@@ -307,12 +323,14 @@ extension MusicNPNowPlayingViewController: MusicNPNowPlayingLayoutSource {
         switch mode {
         case .queue(let data):
             let queueViewController = data.viewController as? MusicNPNowPlayingQueueViewController
+            let container = data.containerView as? MusicNPCustomMarginView
+            // 0x1006b19a8
             let target = MusicNPQueueLayoutTarget(
                 setBottomContentInset: { queueViewController?.bottomContentInset = $0 },
-                setOverrideLeadingMargin: { _ in },
+                setOverrideLeadingMargin: { container?.overrideLeadingMargin = $0 },
                 itemConstraints: data.containerConstraints,
-                backdropConstraints: [],
-                bottomConstraint: data.topBackdropHeightConstraint) // guess
+                backdropConstraints: data.viewConstraints,
+                bottomConstraint: data.topBackdropHeightConstraint)
             return .queue(target)
         case .lyrics(let data):
             let lyricsViewController = data.viewController as? MusicNPMusicNowPlayingLyricsViewController
@@ -328,8 +346,19 @@ extension MusicNPNowPlayingViewController: MusicNPNowPlayingLayoutSource {
         }
     }
 
-    var queueLayoutUsesAlternatePath: Bool { true } // guess
-    var lyricsLayoutUsesAlternatePath: Bool { true } // guess
+    // 0x1006aafc8
+    private var nowPlayingSelectedMode: UInt8 {
+        switch FileDefaults.shared.object(forKey: MusicNPLyricsPanelHooks.panelKey) as? Int {
+        case 2: return 2
+        case 1: return 1
+        default: return 0
+        }
+    }
+
+    // 0x1006b2948
+    var queueLayoutUsesAlternatePath: Bool { nowPlayingSelectedMode != 0 }
+    // 0x1006b2948
+    var lyricsLayoutUsesAlternatePath: Bool { nowPlayingSelectedMode != 0 }
 
     var controlsGrabberFrame: CGRect {
         guard let controls = controlsViewController else { return .zero }
@@ -354,8 +383,7 @@ extension MusicNPNowPlayingViewController: MusicNPNowPlayingLayoutSource {
 
     func cancelArtworkTransition() {
         isInTransition = false
-        outgoingArtwork?.removeFromSuperview()
-        outgoingArtwork = nil
+        cancelArtworkTransitionAnimations()
     }
 
     func prepareLayoutTypeChange() {

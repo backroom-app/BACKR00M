@@ -48,6 +48,17 @@ extension MusicNPBottomPlayerViewController {
         view.layer.allowsGroupBlending = false
     }
 
+    // guess
+    override func loadView() {
+        view = MusicNPBottomPlayerView()
+    }
+
+    // guess
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        layoutBottomPlayerSubviews()
+    }
+
     // 0x100033904
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -73,6 +84,10 @@ extension MusicNPBottomPlayerViewController {
         }
         routeLabel.textColor = .label
         view.addSubview(routeLabel)
+        if nowPlayingItemStackView == nil {
+            // guess
+            nowPlayingItemStackView = MusicNPTrackTitleStackView()
+        }
         if let nowPlayingItemStackView {
             view.addSubview(nowPlayingItemStackView)
         }
@@ -131,7 +146,16 @@ extension MusicNPBottomPlayerViewController {
             player.$currentTrack
                 .receive(on: DispatchQueue.main)
                 .sink { [weak self] track in
-                    MainActor.assumeIsolated { self?.nowPlaying = track }
+                    MainActor.assumeIsolated {
+                        self?.nowPlaying = track
+                        self?.nowPlayingDidChange()
+                    }
+                }
+                .store(in: &playerSubscriptions)
+            player.$isPlaying
+                .receive(on: DispatchQueue.main)
+                .sink { [weak self] _ in
+                    MainActor.assumeIsolated { self?.updatePlayPauseImage() }
                 }
                 .store(in: &playerSubscriptions)
             NotificationCenter.default.publisher(for: AVAudioSession.routeChangeNotification)
@@ -170,6 +194,39 @@ extension MusicNPBottomPlayerViewController {
             }
         }
         installArtworkView(MusicNPNowPlayingContentView())
+        // guess
+        let interaction = MusicNPPalettePresentationInteraction()
+        interaction.willMove(to: view)
+        interaction.didMove(to: view)
+        palettePresentationInteraction = interaction
+        nowPlayingDidChange()
+    }
+
+    // guess
+    func nowPlayingDidChange() {
+        let track = nowPlaying as? MediaItem
+        nowPlayingItemStackView?.setMetadata(track.map { MusicNPTrackMetadata(title: .text($0.title), subtitle: .text($0.artistName)) } ?? .notDefined)
+        let configuration = UIImage.SymbolConfiguration(pointSize: 20.0, weight: .medium)
+        reverseButton?.setImage(UIImage.icon(systemName: "backward.fill", withConfiguration: configuration), for: .normal)
+        skipButton?.setImage(UIImage.icon(systemName: "forward.fill", withConfiguration: configuration), for: .normal)
+        updatePlayPauseImage()
+        let imageView = (artworkView?.artworkView as? MusicNPNowPlayingContentArtworkView)?.imageView
+        imageView?.image = nil
+        let url = track?.artworkURL
+        let id = track?.id
+        Task { @MainActor [weak self, weak imageView] in
+            let image = await ArtworkLoader.uiImage(from: url)
+            guard let self, (self.nowPlaying as? MediaItem)?.id == id else { return }
+            imageView?.image = image
+        }
+        view.setNeedsLayout()
+    }
+
+    // guess
+    func updatePlayPauseImage() {
+        let playing = Self.lifecycleSource?.player.isPlaying ?? false
+        let configuration = UIImage.SymbolConfiguration(pointSize: 20.0, weight: .medium)
+        playPauseButton?.setImage(UIImage.icon(systemName: playing ? "pause.fill" : "play.fill", withConfiguration: configuration), for: .normal)
     }
 
     private func makeTransportButton() -> MusicNPNowPlayingTransportButton {

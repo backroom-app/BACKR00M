@@ -70,7 +70,7 @@ extension MusicNPNowPlayingViewController {
         let previous = layoutType
         let newType = MusicNPBackgroundLayout.classify(width: width, height: height)
         layoutType = MusicNPLayoutType(rawValue: newType) ?? previous
-        layoutTypeDidChange(from: previous)
+        applyLayoutTypeChange(from: previous)
         let animator = UIViewPropertyAnimator(
             duration: 0.3,
             controlPoint1: CGPoint(x: 0.42, y: 0),
@@ -149,13 +149,5 @@ extension MusicNPNowPlayingViewController {
                 MainActor.assumeIsolated { weakSource?.lyricsFullScreenTimerFired() }
             }
         }
-    }
-}
-
-extension MusicNPNowPlayingViewController {
-    // guess
-    func layoutTypeDidChange(from previous: MusicNPLayoutType) {
-        guard layoutType != previous else { return }
-        view.setNeedsLayout()
     }
 }

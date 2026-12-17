@@ -347,11 +347,6 @@ extension MusicNPNowPlayingViewController {
         if value == 0 { return 0 }
         return value == 1 ? 1 : 2
     }
-
-    // 0x1006b21cc
-    func animateAlongsideSizeTransition(_ animations: @escaping () -> Void) {
-        UIView.animate(withDuration: 0.33, delay: 0.33, options: [], animations: animations, completion: nil)
-    }
 }
 
 extension MusicNPNowPlayingViewController: MusicNPMusicNowPlayingLyricsViewControllerDelegate {}

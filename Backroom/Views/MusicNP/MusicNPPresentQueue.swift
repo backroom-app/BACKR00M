@@ -210,7 +210,7 @@ extension MusicNPNowPlayingViewController {
         }
         controls.backdropView.isHidden = false
         source?.prepareForQueue(controller: self)
-        let containerView = UIView()
+        let containerView = MusicNPCustomMarginView()
         containerView.translatesAutoresizingMaskIntoConstraints = false
         containerView.clipsToBounds = true
         containerView.layer.allowsGroupOpacity = false

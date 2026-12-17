@@ -84,7 +84,7 @@ final class MusicNPControlsResponse: MusicNPPlayingItemChangeResponse {
     }
 
     var tracklist: (any MusicNPPlayingItemChangeTracklist)? { list }
-    var state: Int { player.isPlaying ? 1 : 2 }
+    var state: Int { player.isPlaying ? 2 : 1 } // guess
     var musicNPVideoOutputHasPlayerViewController: Bool? { false }
     func musicNPSetShowsPlaybackControls(_ shows: Bool) {}
 }

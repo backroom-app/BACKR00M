@@ -2,11 +2,6 @@ import SwiftUI
 import UIKit
 import os
 
-struct MusicNPQueueLayoutFlagTrait: UITraitDefinition {
-    static let defaultValue = false
-    static let affectsColorAppearance = false
-}
-
 @MainActor
 final class MusicNPQueueSongArtwork: MusicNPQueueArtworkSource {
     private static let imageTag = 0x4D4E5051
@@ -61,9 +56,11 @@ final class MusicNPQueueEmptyState: MusicNPQueueEmptyStateSource {
     }
 
     var emptyStateAccessibilityText: String { "Nothing is queued. Add songs to play next." }
-    var emptyStateHeaderSpacing: CGFloat { 16 } // guess
+    // 0x1002d364c
+    var emptyStateHeaderSpacing: CGFloat { 10 }
     var upNextSectionMinY: CGFloat { controller?.upNextSectionMinY ?? 0 }
-    var traitBoolIsSet: Bool { controller?.traitCollection[MusicNPQueueLayoutFlagTrait.self] ?? false }
+    // 0x1002dadf0
+    var traitBoolIsSet: Bool { (controller?.traitCollection[MusicNPLayoutTypeTrait.self] ?? 0) != 0 }
     var queueView: UIView { controller?.view ?? UIView() }
     var queueCollectionView: UICollectionView { controller?.collectionView ?? UICollectionView(frame: .zero, collectionViewLayout: UICollectionViewFlowLayout()) }
     var layoutSectionSource: (any MusicNPQueueLayoutSectionSource)? { controller }
@@ -196,27 +193,39 @@ final class MusicNPQueueSources: NSObject, MusicNPNowPlayingQueueSource, MusicNP
         return MusicNPNowPlayingViewControllerAnimationData(positionAnimationDescriptor: position, opacityAnimationDescriptor: opacity)
     }
 
-    var DAT_1014d3030: CGFloat { 48 } // guess
-    var DAT_1014d3038: CGFloat { 0 } // guess
-    var DAT_1014d3040: CGFloat { 12 } // guess
-    var DAT_1014d3048: CGFloat { 6 } // guess
+    // 0x1005e98cc
+    var DAT_1014d3030: CGFloat { 48 }
+    // 0x1005e9958
+    var DAT_1014d3038: CGFloat { DAT_1014d3030 + DAT_1014d3040 }
+    // 0x1005e9914
+    var DAT_1014d3040: CGFloat { 12 }
+    // 0x1005e9938
+    var DAT_1014d3048: CGFloat { 5 }
     var DAT_1014d3050: Bundle { .main }
-    var DAT_1014d2da0: UIColor { .white } // guess
-    var DAT_1014d2da8: UIColor { UIColor.white.withAlphaComponent(0.6) } // guess
-    var DAT_1014d2db0: UIColor { UIColor.white.withAlphaComponent(0.15) } // guess
+    // 0x1005c444c
+    var DAT_1014d2da0: UIColor { UIColor.white.withAlphaComponent(0.94) }
+    // 0x1005c45b8
+    var DAT_1014d2da8: UIColor { UIColor.white.withAlphaComponent(0.45) }
+    // 0x1005c46fc
+    var DAT_1014d2db0: UIColor {
+        // 0x1005c4724
+        UIColor { traits in
+            UIColor.label.withAlphaComponent(traits[MusicNPMotionBackgroundTrait.self] ? 0.08 : 0.7)
+        }
+    }
     var explicitSymbol: String { "E" } // guess
     var explicitAccessibilityLabel: String { "Explicit" }
 
     func trait_10131a360(_ traits: UITraitCollection) -> Bool {
-        traits.accessibilityContrast == .high // guess
+        traits[MusicNPMotionBackgroundTrait.self]
     }
 
     func trait_10131a380(_ traits: UITraitCollection) -> Bool {
-        traits[MusicNPQueueLayoutFlagTrait.self]
+        traits[MusicNPLayoutTypeTrait.self] != 0
     }
 
-    var traitDefinition_10131a360: any UITraitDefinition.Type { UITraitAccessibilityContrast.self }
-    var traitDefinition_10131a380: any UITraitDefinition.Type { MusicNPQueueLayoutFlagTrait.self }
+    var traitDefinition_10131a360: any UITraitDefinition.Type { MusicNPMotionBackgroundTrait.self }
+    var traitDefinition_10131a380: any UITraitDefinition.Type { MusicNPLayoutTypeTrait.self }
 }
 
 extension MusicNPQueueSources {

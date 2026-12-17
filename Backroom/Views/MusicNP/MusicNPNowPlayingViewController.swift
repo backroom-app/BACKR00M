@@ -167,9 +167,9 @@ final class MusicNPNowPlayingViewController: UIViewController {
         nowPlayingSubscription = source?.nowPlayingPublisher
             .receive(on: DispatchQueue.main)
             .sink { [weak self] value in
-                MainActor.assumeIsolated { self?.unread_1006c804c(value) }
+                MainActor.assumeIsolated { self?.nowPlayingDidUpdate(value) }
             }
-        if source == nil { unread_1006c804c(MusicNPSession.shared.player) }
+        if source == nil { nowPlayingDidUpdate(MusicNPSession.shared.player) }
         view.clipsToBounds = true
         backgroundView.frame = view.bounds
         backgroundView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -187,15 +187,15 @@ final class MusicNPNowPlayingViewController: UIViewController {
             controls.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         }
         controls.delegate = self
-        controls.volumeSlider?.volumeChangeHandler = { [weak self] in self?.unread_1006c8054() }
+        controls.volumeSlider?.volumeChangeHandler = { [weak self] in self?.volumeDidChange() }
         controls.nowPlaying = nowPlaying
         controls.willMove(toParent: self)
         addChild(controls)
         controls.didMove(toParent: self)
         controls.view.insertSubview(animatedBackgroundViewContainer, at: 0)
         animatedBackgroundViewContainer.addSubview(animatedBackgroundView)
-        controls.timeControl?.scrubbingDidChangeHandler = { [weak self] _ in self?.unread_1006c805c() }
-        controls.timeControl?.timeDidChangeHandler = { [weak self] _, _ in self?.unread_1006c8064() }
+        controls.timeControl?.scrubbingDidChangeHandler = { [weak self] isScrubbing in self?.scrubbingDidChange(isScrubbing) }
+        controls.timeControl?.timeDidChangeHandler = { [weak self] time, tracking in self?.timeDidChange(time, tracking: tracking) }
 
         if (source?.preference(forKey: 2) as? Bool) != true {
             if source?.lyricsOnByDefaultDisabled == true {
@@ -220,21 +220,21 @@ final class MusicNPNowPlayingViewController: UIViewController {
         view.addLayoutGuide(morphingMotionLayoutGuide)
 
         if source?.isFeatureEnabled(13) == true {
-            controls.splaweArtworkView.onActiveStateChanged = { [weak self] in self?.unread_1006c8094() }
+            controls.splaweArtworkView.onActiveStateChanged = { [weak self] in self?.splaweArtworkActiveStateDidChange() }
         }
 
         backgroundObserver = MusicNPNotificationObserver(name: UIScene.didEnterBackgroundNotification, object: nil, dispatchOnMainThread: true, usesLocalNotificationCenter: true) { [weak self] notification in
-            self?.unread_1006aa3f8(notification)
+            self?.sceneDidEnterBackground(notification)
         }
-        didActivateObserver = MusicNPNotificationObserver(name: UIScene.didActivateNotification, object: nil, dispatchOnMainThread: true, usesLocalNotificationCenter: true) { [weak self] _ in
-            self?.unread_1006c8074()
+        didActivateObserver = MusicNPNotificationObserver(name: UIScene.didActivateNotification, object: nil, dispatchOnMainThread: true, usesLocalNotificationCenter: true) { [weak self] notification in
+            self?.sceneDidActivate(notification)
         }
         if let source {
-            dismissalObserver = MusicNPNotificationObserver(name: source.dismissalNotificationName, object: nil, dispatchOnMainThread: true, usesLocalNotificationCenter: true) { [weak self] _ in
-                self?.unread_1006c807c()
+            dismissalObserver = MusicNPNotificationObserver(name: source.dismissalNotificationName, object: nil, dispatchOnMainThread: true, usesLocalNotificationCenter: true) { [weak self] notification in
+                self?.presentationDidDismiss(notification)
             }
             screenTraitCollectionObserver = MusicNPNotificationObserver(name: source.screenTraitCollectionNotificationName, object: nil, dispatchOnMainThread: true, usesLocalNotificationCenter: true) { [weak self] _ in
-                self?.unread_1006c8084()
+                self?.screenTraitCollectionDidChange()
             }
         }
 
@@ -306,7 +306,7 @@ final class MusicNPNowPlayingViewController: UIViewController {
         }
 
         invertColorsStatusDidChangeObserver = MusicNPNotificationObserver(name: UIAccessibility.invertColorsStatusDidChangeNotification, object: nil, dispatchOnMainThread: true, usesLocalNotificationCenter: true) { [weak self] _ in
-            self?.unread_1006c808c()
+            self?.invertColorsStatusDidChange()
         }
     }
 
@@ -365,7 +365,7 @@ final class MusicNPNowPlayingViewController: UIViewController {
         }
         startLyricsFullScreenTimer(interval: 4.0)
         guard let controls = controlsViewController else { return }
-        controls.artworkDidChangeHandler = { [weak self] in self?.unread_1006c803c() }
+        controls.artworkDidChangeHandler = { [weak self] in self?.artworkDidChange() }
         if let artworkView = controls.artworkView {
             artworkView.artworkCachingReference = artworkCachingReference
             artworkView.updateCornerConfiguration()
@@ -373,7 +373,7 @@ final class MusicNPNowPlayingViewController: UIViewController {
         controls.artworkView?.setNeedsLayout()
         if let source = Self.source {
             windowEventNotificationObserver = MusicNPNotificationObserver(name: source.windowEventNotificationName, object: view.window, dispatchOnMainThread: true, usesLocalNotificationCenter: true) { [weak self] _ in
-                self?.unread_1006c8044()
+                self?.windowEventDidOccur()
             }
             if source.supportsHighFrameRateLyricsBackground {
                 Self.logger.log("Backdrop: Setting audioAnalyzer")
@@ -389,8 +389,8 @@ final class MusicNPNowPlayingViewController: UIViewController {
         super.viewWillDisappear(animated)
         Self.logger.log("View will disappear")
         Self.source?.setBackdropAudioAnalyzer(false, in: animatedBackgroundView)
-        transitionCoordinator?.animate(alongsideTransition: nil) { _ in
-            self.unread_1006c8034()
+        transitionCoordinator?.animate(alongsideTransition: nil) { context in
+            self.disappearanceTransitionDidEnd(context)
         }
     }
 
@@ -405,20 +405,19 @@ final class MusicNPNowPlayingViewController: UIViewController {
     // 0x1006b1e54
     override func viewWillTransition(to size: CGSize, with coordinator: any UIViewControllerTransitionCoordinator) {
         super.viewWillTransition(to: size, with: coordinator)
-        guard let controls = controlsViewController, controls.artworkView != nil else { return }
+        guard let controls = controlsViewController, let artworkView = controls.artworkView else { return }
         if let currentMotionData, motionDataFits(currentMotionData, size: view.bounds.size), !shouldShowMotionBackground,
            (1...2).contains(controls.mode) {
-            unread_1007714c8()
+            artworkView.squareMotionSizeTransitionWillBegin(mode: controls.mode)
         }
-        let animator = UIViewPropertyAnimator(duration: coordinator.transitionDuration, curve: .linear) { [self] in
-            self.unread_1006b21cc()
+        let animator = UIViewPropertyAnimator(duration: coordinator.transitionDuration, curve: .linear) {
+            Self.addSquareMotionSnapshotKeyframe(artworkView)
         }
         isViewTransitioning = true
         coordinator.animate(alongsideTransition: { _ in
-            self.unread_1006c8008(animator)
+            animator.startAnimation()
         }, completion: { [weak self] _ in
-            self?.unread_1006c8010(animator)
-            self?.isViewTransitioning = false
+            self?.sizeTransitionDidEnd(artworkView)
         })
     }
 
@@ -432,24 +431,369 @@ final class MusicNPNowPlayingViewController: UIViewController {
         updateBackground(height: Double(view.bounds.height), animated: didAppearOnce)
     }
 
-    func unread_1006c804c(_ value: PlaybackCoordinator?) {
-        nowPlaying = value
-        controlsViewController?.nowPlaying = value
+    // 0x1006a955c
+    func nowPlayingDidUpdate(_ value: PlaybackCoordinator?) {
+        if isAnimatingDismissal { return }
+        if case .queue(let data) = mode, let queue = data.viewController as? MusicNPNowPlayingQueueViewController {
+            let collectionView = queue.collectionView
+            if collectionView.hasInteractiveMovement {
+                collectionView.interactiveMovementCompletionHandlers.append { [weak self] in
+                    self?.setNowPlaying(value)
+                }
+                return
+            }
+        }
+        setNowPlaying(value)
     }
-    func unread_1006c8054() {}
-    func unread_1006c8034() {}
-    func unread_1007714c8() {}
-    func unread_1006c805c() {}
-    func unread_1006c8064() {}
-    func unread_1006c8094() {}
-    func unread_1006c8074() {}
-    func unread_1006c807c() {}
-    func unread_1006c8084() {}
-    func unread_1006c808c() {}
-    func unread_1006c803c() {}
-    func unread_1006c8044() {}
-    func unread_1006b21cc() {}
-    func unread_1006c8008(_ animator: UIViewPropertyAnimator) {}
-    func unread_1006c8010(_ animator: UIViewPropertyAnimator) {}
-    func unread_1006aa3f8(_ notification: Notification) {}
+
+    // 0x1006a97f0
+    func setNowPlaying(_ value: PlaybackCoordinator?) {
+        let previousPlayingItem = playingItem
+        let previousNextItem = nowPlaying.flatMap { Self.item(after: previousPlayingItem, in: $0) }
+        nowPlaying = value
+        nowPlayingDidChange(previousPlayingItem: previousPlayingItem, previousNextItem: previousNextItem)
+    }
+
+    // guess
+    static func item(after item: MediaItem?, in player: PlaybackCoordinator) -> MediaItem? {
+        guard let item, let index = player.queue.firstIndex(where: { $0.id == item.id }), index + 1 < player.queue.count else { return nil }
+        return player.queue[index + 1]
+    }
+
+    // guess
+    var nowPlayingState: Int {
+        guard let nowPlaying, nowPlaying.currentTrack != nil else { return 1 }
+        return nowPlaying.isPlaying ? 2 : 3
+    }
+
+    // 0x10069caa4
+    func nowPlayingDidChange(previousPlayingItem: MediaItem?, previousNextItem: MediaItem?) {
+        Self.logger.info("New playing response \(String(describing: self.nowPlaying?.currentTrack?.id), privacy: .private) with videoOutput \("nil", privacy: .public)")
+        playingItem = nowPlaying?.currentTrack
+        let wasInTransition = isInTransition
+        isInTransition = false
+        isInTransitionDidChange(from: wasInTransition)
+        if !UIAccessibility.isReduceMotionEnabled {
+            var itemChanged = false
+            if let playingItem, previousPlayingItem != nil {
+                itemChanged = playingItem.id != previousPlayingItem?.id
+            }
+            var matchesNextItem = itemChanged
+            var reachesSmartTransition = true
+            if UserDefaults.standard.bool(forKey: "ForceNowPlayingArtworkTransitionAnimation") {
+                if let controls = controlsViewController {
+                    if itemChanged { controls.removeSmartTransitionAnimation() }
+                    if previousNextItem?.id == playingItem?.id {
+                        matchesNextItem = true
+                    } else {
+                        updateArtworkTransitionData()
+                        matchesNextItem = false
+                    }
+                }
+            } else if !isInTransition {
+                reachesSmartTransition = false
+            }
+            var showsSmartTransition = false
+            if reachesSmartTransition, let controls = controlsViewController, controls.allowsMotion, matchesNextItem,
+               let scene = view.window?.windowScene {
+                showsSmartTransition = scene.activationState == .foregroundActive || scene.activationState == .foregroundInactive
+            }
+            let wasShowingSmartTransition = shouldShowSmartTransition
+            shouldShowSmartTransition = showsSmartTransition
+            shouldShowSmartTransitionDidChange(from: wasShowingSmartTransition)
+            if !isInTransition, matchesNextItem || nowPlayingState == 4 {
+                cancelArtworkTransitionAnimations()
+            }
+        }
+        if let controls = controlsViewController {
+            controls.nowPlaying = nowPlaying
+            let previous: (any MusicNPPlayingItemChangeResponse)? = nowPlaying.flatMap { player in
+                previousPlayingItem.map { MusicNPPreviousPlayingResponse(item: MusicNPControlsItem(track: $0, player: player)) }
+            }
+            controls.nowPlayingDidChange(from: previous, source: MusicNPSources.controls)
+        }
+        if case .lyrics(let data) = mode, let lyrics = data.viewController as? MusicNPMusicNowPlayingLyricsViewController {
+            lyrics.nowPlaying = nowPlaying?.currentTrack
+            MusicNPLyricsPanelHooks.source?.lyricsNowPlayingDidChange(lyrics)
+            if nowPlayingState == 1 { setLyricsFullScreen(false) }
+        }
+        morphingMotionArtworkContainer?.state?.isMusicPlaying = nowPlayingState == 2
+        if nowPlayingState != 2 {
+            lyricsFullScreenTimer?.invalidate()
+            lyricsFullScreenTimer = nil
+        } else {
+            startLyricsFullScreenTimer(interval: 4.0)
+        }
+        updateIdleTimer()
+        updateBackground(height: Double(view.bounds.height), animated: didAppearOnce)
+        updateBackdropPause(animated: false)
+    }
+
+    // 0x1006a0620
+    func isInTransitionDidChange(from oldValue: Bool) {
+        if isInTransition == oldValue { return }
+        Self.logger.log("\(self.isInTransition ? "AutoMix transition is starting" : "Done", privacy: .public)")
+        updateArtworkTransitionData()
+    }
+
+    // 0x1006a022c
+    func shouldShowSmartTransitionDidChange(from oldValue: Bool) {
+        if let controls = controlsViewController {
+            controls.shouldShowSmartTransition = shouldShowSmartTransition
+            if let artworkView = controls.artworkView {
+                var pauses = false
+                if shouldShowSmartTransition {
+                    let data = artworkTransitionData.rawValue
+                    pauses = (data & 0xff00) == 0x200 || (data & 0x100) == 0
+                    if Self.source?.isFeatureEnabled(13) == true {
+                        pauses = (data & 0xff00) == 0x200 || (data & 0xfe) != 2
+                    }
+                }
+                artworkView.pauseArtworkUpdates = pauses
+            }
+        }
+        if !oldValue, shouldShowSmartTransition {
+            Self.logger.log("Starting smart transition artwork \(String(describing: self.artworkTransitionData.rawValue), privacy: .public)")
+        }
+    }
+
+    // 0x10069da24
+    func cancelArtworkTransitionAnimations() {
+        guard artworkViewMask != nil || controlsViewController?.artworkViewMask != nil else { return }
+        Self.logger.log("Cancelling artwork transition")
+        outgoingArtwork?.removeFromSuperview()
+        outgoingArtwork = nil
+        artworkViewMask?.finish()
+        controlsViewController?.removeSmartTransitionAnimation()
+        controlsViewController?.reattachArtworkView()
+        morphingMotionArtworkContainer?.layer.removeAnimation(forKey: "smartTransitionTransformAnimation")
+    }
+
+    // 0x10069e0b0
+    func setLyricsFullScreen(_ fullScreen: Bool) {
+        if case .lyrics(let data) = mode {
+            guard let synced = (data.viewController as? MusicNPMusicNowPlayingLyricsViewController)?.syncedLyricsViewController else { return }
+            if synced.isFullScreen == fullScreen { return }
+            if layoutType.rawValue == 3 { return }
+            if fullScreen, UIAccessibility.isVoiceOverRunning { return }
+            synced.isFullScreen = fullScreen
+        } else {
+            return
+        }
+        controlsViewController?.setControlsHidden(fullScreen, animated: true)
+        if fullScreen {
+            lyricsFullScreenTimer?.invalidate()
+            lyricsFullScreenTimer = nil
+        } else {
+            startLyricsFullScreenTimer(interval: 4.0)
+        }
+        updateIdleTimer()
+    }
+
+    // 0x10069e350
+    func updateIdleTimer() {
+        var disabled = false
+        if nowPlayingState == 2, case .lyrics = mode { disabled = true }
+        Self.logger.log("[NowPlayingViewController] idleTimerDisabled = \(disabled ? "yes" : "nay", privacy: .public)")
+        UIApplication.shared.isIdleTimerDisabled = disabled
+    }
+
+    // 0x1006a98b8
+    func volumeDidChange() {
+        lyricsFullScreenTimer?.invalidate()
+        lyricsFullScreenTimer = nil
+        startLyricsFullScreenTimer(interval: 4.0)
+    }
+
+    // 0x1006b0034
+    func windowEventDidOccur() {
+        lyricsFullScreenTimer?.invalidate()
+        lyricsFullScreenTimer = nil
+        startLyricsFullScreenTimer(interval: 4.0)
+    }
+
+    // 0x1006a9968
+    func scrubbingDidChange(_ isScrubbing: Bool) {
+        guard let controls = controlsViewController else { return }
+        controls.playingItemAudioTraitButton?.transform = isScrubbing ? MusicNPSliderView.Specs.expandedTransform : .identity
+        controls.view.layoutIfNeeded()
+    }
+
+    // 0x1006a9b9c
+    func timeDidChange(_ time: Double, tracking: Bool) {
+        if !tracking {
+            Task { @MainActor in await Self.jump(to: time) }
+            if case .lyrics(let data) = mode, let lyrics = data.viewController as? MusicNPMusicNowPlayingLyricsViewController {
+                // guess
+                MusicNPLyricsPanelHooks.source?.lyricsNowPlayingDidChange(lyrics)
+            }
+            return
+        }
+        guard case .lyrics(let data) = mode, playingItem != nil,
+              let synced = (data.viewController as? MusicNPMusicNowPlayingLyricsViewController)?.syncedLyricsViewController else { return }
+        synced.timingProvider = MusicNPScrubbingLyricsTiming(elapsedTime: time)
+    }
+
+    // 0x1006aa05c
+    static func jump(to time: Double) async {
+        MusicNPSession.shared.player?.seek(to: time)
+    }
+
+    // 0x1006aa3f8
+    func sceneDidEnterBackground(_ notification: Notification) {
+        guard let scene = notification.object as? UIWindowScene, scene == view.window?.windowScene else { return }
+        Self.logger.log("Did Enter Background scene state: \(String(describing: scene.activationState), privacy: .public)")
+        Self.source?.setBackdropAudioAnalyzer(false, in: animatedBackgroundView)
+        lyricsFullScreenTimer?.invalidate()
+        lyricsFullScreenTimer = nil
+        updateBackdropPause(animated: false)
+    }
+
+    // 0x1006aa7e8
+    func sceneDidActivate(_ notification: Notification) {
+        guard let scene = notification.object as? UIWindowScene, scene == view.window?.windowScene else { return }
+        Self.logger.log("Did Activate scene state: \(String(describing: scene.activationState), privacy: .public)")
+        if let source = Self.source, source.supportsHighFrameRateLyricsBackground, scene.activationState != .background {
+            Self.logger.log("Backdrop: Setting audioAnalyzer")
+            source.setBackdropAudioAnalyzer(true, in: animatedBackgroundView)
+        }
+        startLyricsFullScreenTimer(interval: 4.0)
+        updateBackdropPause(animated: false)
+    }
+
+    // 0x1006aad38
+    func presentationDidDismiss(_ notification: Notification) {
+        // guess
+        guard notification.object is UIActivityViewController else { return }
+        // guess
+        guard (notification.userInfo?["UIPresentationControllerDismissalTransitionDidEndCompletedKey"] as? Bool) == true,
+              case .lyrics = mode else { return }
+        controlsViewController?.backdropView.isHidden = true
+    }
+
+    // 0x1006aaf70
+    func screenTraitCollectionDidChange() {
+        updateBackground(height: Double(view.bounds.height), animated: true)
+    }
+
+    // 0x1006aedb8
+    func invertColorsStatusDidChange() {
+        if Self.source?.isFeatureEnabled(13) == true {
+            _ = updateMotionBackground(true, false, returnIfAnimated: false)
+        } else {
+            _ = animateMotionBackground(duration: 0, false, false, true)
+        }
+    }
+
+    // 0x1006a21f4
+    func splaweArtworkActiveStateDidChange() {
+        guard Self.source?.isFeatureEnabled(13) == true else { return }
+        var allowsSquareMotion = false
+        if let controls = controlsViewController {
+            allowsSquareMotion = controls.motionArtworkAllowsSquareMotion()
+        }
+        if case .queue(let data) = mode {
+            data.bottomBackdropView.isEnabled = !allowsSquareMotion
+        }
+        if allowsSquareMotion {
+            updateBackdropPause(animated: false)
+        }
+    }
+
+    // 0x1006aff30
+    func artworkDidChange() {
+        _ = animatedBackgroundView
+    }
+
+    // 0x1006b0494
+    func disappearanceTransitionDidEnd(_ context: any UIViewControllerTransitionCoordinatorContext) {
+        guard didReceiveDonatedArtwork, !context.isCancelled else { return }
+        if context.isAnimated, traitCollection.horizontalSizeClass != .regular { return }
+    }
+
+    // 0x1006b21cc
+    static func addSquareMotionSnapshotKeyframe(_ artworkView: MusicNPNowPlayingContentView) {
+        UIView.addKeyframe(withRelativeStartTime: 0.33, relativeDuration: 0.33) {
+            artworkView.squareMotionSnapshot?.alpha = 0
+        }
+    }
+
+    // 0x1006b22b4
+    func sizeTransitionDidEnd(_ artworkView: MusicNPNowPlayingContentView) {
+        isViewTransitioning = false
+        let completions = viewTransitionCompletions
+        for completion in completions { completion() }
+        viewTransitionCompletions = []
+        artworkView.squareMotionSizeTransitionDidEnd()
+    }
+}
+
+@MainActor
+final class MusicNPPreviousPlayingTracklist: MusicNPPlayingItemChangeTracklist {
+    let playingItem: (any MusicNPPlayingItemChangeItem)?
+
+    init(item: (any MusicNPPlayingItemChangeItem)?) {
+        self.playingItem = item
+    }
+
+    var musicNPSingActive: Bool? { false }
+    var musicNPTracklistStatus: Int { playingItem == nil ? 0 : 1 }
+    var playingItemIndexPath: IndexPath? { nil }
+    func musicNPRadioStationNavigationStyle(section: Int) -> MusicNPPlayingItemNavigationStyle? { nil }
+    func musicNPNavigationStyle(indexPath: IndexPath) -> MusicNPPlayingItemNavigationStyle? { nil }
+}
+
+@MainActor
+final class MusicNPPreviousPlayingResponse: MusicNPPlayingItemChangeResponse {
+    private let list: MusicNPPreviousPlayingTracklist
+
+    init(item: (any MusicNPPlayingItemChangeItem)?) {
+        list = MusicNPPreviousPlayingTracklist(item: item)
+    }
+
+    var tracklist: (any MusicNPPlayingItemChangeTracklist)? { list }
+    var state: Int { 0 }
+    var musicNPVideoOutputHasPlayerViewController: Bool? { false }
+    func musicNPSetShowsPlaybackControls(_ shows: Bool) {}
+}
+
+final class MusicNPScrubbingLyricsTiming: MusicNPSyncedLyricsTimingProvider, Sendable {
+    let elapsedTime: Double
+    let isPaused: Bool
+
+    init(elapsedTime: Double) {
+        self.elapsedTime = elapsedTime
+        self.isPaused = true
+    }
+}
+
+extension MusicNPMusicNowPlayingControlsViewController {
+    // 0x1001c28a4
+    func removeSmartTransitionAnimation() {
+        artworkView?.layer.removeAnimation(forKey: "smartTransitionTransformAnimation")
+        splaweArtworkView.resetArtworkScale()
+    }
+
+    // 0x100198e4c
+    func reattachArtworkView() {
+        guard let artworkView else { return }
+        if MusicNPMotionArtworkHooks.source?.isFeatureEnabled(0xd) == true {
+            artworkContainer.addSubview(artworkView)
+        } else {
+            view.insertSubview(artworkView, belowSubview: mainContainerView)
+        }
+        deferArtworkModeUpdates = false
+        view.setNeedsLayout()
+    }
+}
+
+extension MusicNPNowPlayingArtworkView {
+    // 0x1006f2d1c
+    func resetArtworkScale() {
+        let previous = artworkScale
+        artworkScale = 1
+        if previous != 1 { setNeedsLayout() }
+        nextLayoutAnimation = nil
+        layoutIfNeeded()
+    }
 }

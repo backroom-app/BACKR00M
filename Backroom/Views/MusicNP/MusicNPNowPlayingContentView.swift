@@ -90,6 +90,12 @@ final class MusicNPNowPlayingContentArtworkView: UIView, MusicNPNowPlayingConten
 
     required init?(coder: NSCoder) { fatalError() }
 
+    // guess
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        imageView.frame = bounds
+    }
+
     func fittingImageSize(in size: CGSize) -> CGSize { size }
 
     var shouldDisplayPlaceholder: Bool { imageView.image == nil && hasArtworkCatalog }
@@ -428,5 +434,25 @@ private extension CGRect {
         let maxX = ((origin.x + width) * scale).rounded(.up) / scale
         let maxY = ((origin.y + height) * scale).rounded(.up) / scale
         return CGRect(x: minX, y: minY, width: maxX - minX, height: maxY - minY)
+    }
+}
+
+extension MusicNPNowPlayingContentView {
+    // 0x1007714c8
+    func squareMotionSizeTransitionWillBegin(mode: UInt8) {
+        isSquareMotionSizeTransitioning = true
+        // guess
+        squareMotionState.modeFlag = false
+        squareMotionContainerView?.alpha = 0
+        squareMotionKeyframeView?.alpha = 1
+    }
+
+    // 0x100771664
+    func squareMotionSizeTransitionDidEnd() {
+        isSquareMotionSizeTransitioning = false
+        squareMotionContainerView?.alpha = 1
+        if traitCollection.userInterfaceIdiom == .pad, !source.isFeatureEnabled(0) {
+            artworkView.isHidden = false
+        }
     }
 }

@@ -1,5 +1,4 @@
 import UIKit
-import ObjectiveC
 
 extension MusicNPSyncedLyricsLineLayer {
     @MainActor
@@ -29,17 +28,16 @@ extension MusicNPSyncedLyricsLineLayer {
     }
 }
 
-@MainActor
-final class MusicNPSyncedLyricsLineAnimator {
-    var specs: MusicNPLyricsSpecs
-
-    init(specs: MusicNPLyricsSpecs) {
-        self.specs = specs
-    }
-
-    // 0x100e6cbb8 // guess
-    func specsDidChange(_ specs: MusicNPLyricsSpecs) {
-        self.specs = specs
+extension MusicNPLayerPropertyAnimator {
+    // 0x100e666e4
+    func reset() {
+        animations = []
+        completionHandlers = []
+        layerAnimationMap = [:]
+        layers = []
+        totalAnimations = 0
+        completionCount = 0
+        state = .inactive
     }
 }
 
@@ -50,7 +48,19 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
     nonisolated(unsafe) var progress: Double = 0
     var textLayer: TextLayer?
     var backgroundTextLayer: TextLayer?
-    nonisolated(unsafe) var specs: MusicNPLyricsSpecs
+    nonisolated(unsafe) var specs: MusicNPLyricsSpecs {
+        didSet {
+            nonisolated(unsafe) let layer = self
+            MainActor.assumeIsolated { layer.specsDidChange() }
+        }
+    }
+    nonisolated(unsafe) var isScrolling: Bool = true {
+        didSet {
+            nonisolated(unsafe) let layer = self
+            let changed = oldValue != isScrolling
+            MainActor.assumeIsolated { layer.isScrollingDidChange(changed) }
+        }
+    }
     nonisolated(unsafe) var isSelected: Bool = false
     var lastSizedWidth: CGFloat = 0
 
@@ -58,8 +68,16 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
     final class TextLayer: MusicNPNoAnimationLayer {
         nonisolated(unsafe) var text: String = ""
         nonisolated(unsafe) var words: [MusicNPSyncedLyricsLineLayer.Word] = []
-        nonisolated(unsafe) var specs: MusicNPLyricsSpecs
+        nonisolated(unsafe) var specs: MusicNPLyricsSpecs {
+            didSet {
+                nonisolated(unsafe) let layer = self
+                let previous = oldValue
+                MainActor.assumeIsolated { layer.specsDidChange(from: previous) }
+            }
+        }
+        nonisolated(unsafe) var isScrolling: Bool = true
         nonisolated(unsafe) var isSelected: Bool = false
+        var currentAnimators: [MusicNPLayerPropertyAnimator] = []
         nonisolated(unsafe) var progress: Double = 0
         nonisolated(unsafe) var alignment: NSTextAlignment = .natural
         nonisolated(unsafe) var textColor: UIColor
@@ -83,6 +101,7 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
             specs = other?.specs ?? MusicNPLyricsSpecs.defaultSpecs()
             text = other?.text ?? ""
             words = other?.words ?? []
+            isScrolling = other?.isScrolling ?? true
             isSelected = other?.isSelected ?? false
             progress = other?.progress ?? 0
             alignment = other?.alignment ?? .natural
@@ -94,6 +113,32 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
 
         required init?(coder: NSCoder) {
             fatalError("init(coder:) has not been implemented")
+        }
+
+        // 0x100e6d2e8
+        func specsDidChange(from previous: MusicNPLyricsSpecs) {
+            if specs.affectsLayout(comparedTo: previous) {
+                textContainer = nil
+                setNeedsLayout()
+            } else {
+                layoutText(width: lastSizedWidth)
+            }
+        }
+
+        // 0x100e6ec10
+        func cancelAnimations() {
+            for animator in currentAnimators where animator.state == .active {
+                for layer in animator.layers {
+                    for key in animator.layerAnimationMap[layer] ?? [] where layer.animation(forKey: key) is CABasicAnimation {
+                        layer.removeAnimation(forKey: key)
+                    }
+                }
+                for completion in animator.completionHandlers {
+                    completion()
+                }
+                animator.reset()
+            }
+            currentAnimators = []
         }
 
         // 0x100e6fc04
@@ -216,12 +261,49 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
         let other = layer as? MusicNPSBSTextContentLayer
         specs = other?.specs ?? MusicNPLyricsSpecs.defaultSpecs()
         progress = other?.progress ?? 0
+        isScrolling = other?.isScrolling ?? true
         isSelected = other?.isSelected ?? false
         super.init(layer: layer)
     }
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    // 0x100e8ecb4
+    func specsDidChange() {
+        textLayer?.specs = specs
+        backgroundTextLayer?.specs = specs
+    }
+
+    // 0x100e8ee9c
+    func isScrollingDidChange(_ changed: Bool) {
+        if !changed {
+            return
+        }
+        textLayer?.isScrolling = isScrolling
+        backgroundTextLayer?.isScrolling = isScrolling
+    }
+
+    // 0x100e8efec
+    func setSelected(_ selected: Bool) {
+        if selected == isSelected {
+            return
+        }
+        isSelected = selected
+        textLayer?.isSelected = selected // guess
+        guard let background = backgroundTextLayer else {
+            return
+        }
+        background.isSelected = selected // guess
+        background.setAffineTransform(selected ? .identity : specs.unfocusedTransform)
+        background.opacity = selected ? 1 : 0
+    }
+
+    // 0x100e8f5e4
+    func cancelAnimations() {
+        textLayer?.cancelAnimations()
+        backgroundTextLayer?.cancelAnimations()
     }
 
     static func copy(of word: MusicNPSyncedLyricsLineLayer.Word) -> MusicNPSyncedLyricsLineLayer.Word {
@@ -278,14 +360,7 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
     }
 }
 
-nonisolated(unsafe) private var lineAnimatorKey: UInt8 = 0
-
 extension MusicNPSyncedLyricsLineLayer {
-    var animator: MusicNPSyncedLyricsLineAnimator? {
-        get { objc_getAssociatedObject(self, &lineAnimatorKey) as? MusicNPSyncedLyricsLineAnimator }
-        set { objc_setAssociatedObject(self, &lineAnimatorKey, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC) }
-    }
-
     @MainActor
     func installContentLayer() {
         guard let line, let (text, words) = MusicNPSBSTextContentLayer.words(for: line) else {
@@ -295,7 +370,6 @@ extension MusicNPSyncedLyricsLineLayer {
         let content = MusicNPSBSTextContentLayer(specs: specs, text: text, words: words)
         contentLayer = content
         containerLayer.addSublayer(content)
-        animator = MusicNPSyncedLyricsLineAnimator(specs: specs)
     }
 
     @MainActor
@@ -305,7 +379,7 @@ extension MusicNPSyncedLyricsLineLayer {
         return layer
     }
 
-    // 0x100e6ca58 // guess
+    // 0x100ed7808 // guess
     @MainActor
     func targetFrame(forScrollState state: ScrollState) -> CGRect {
         let origin = superlayer?.frame.origin ?? .zero
@@ -316,17 +390,25 @@ extension MusicNPSyncedLyricsLineLayer {
         return CGRect(x: origin.x, y: origin.y, width: frame.width, height: height)
     }
 
-    // 0x100edaab4 // guess
+    // 0x100e9dc90
     @MainActor
-    func startScrolling(with updates: [MusicNPSyncedLyricsLineUpdate]) {
-        for update in updates {
-            let target = update.frame
-            let view = update.lineView
-            let move = MusicNPLayerPropertyAnimator(delay: 0, layers: [view.layer], animationCurve: .spring(specs.lineSpring))
-            move.addAnimations {
-                view.frame = target
-            }
-            move.startAnimation(afterDelay: update.delay)
+    func startScrolling() {
+        isScrolling = true
+        (contentLayer as? MusicNPSBSTextContentLayer)?.isScrolling = isScrolling
+        setSelected(false)
+    }
+
+    // 0x100e9ddd0
+    @MainActor
+    func setSelected(_ selected: Bool) {
+        if selected == isSelected {
+            return
         }
+        if selected && isLineFocused {
+            setFocused(false, animated: false)
+        }
+        isSelected = selected
+        setAffineTransform(selected ? .identity : specs.focusedTransform)
+        (contentLayer as? MusicNPSBSTextContentLayer)?.setSelected(selected)
     }
 }

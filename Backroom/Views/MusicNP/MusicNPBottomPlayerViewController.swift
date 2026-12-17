@@ -84,6 +84,7 @@ final class MusicNPBottomPlayerViewController: UIViewController {
     var lastSpecifiedTabAccessoryEnvironment: Any?
     var contentMode: MusicNPBottomPlayerContentMode = .one
     var springLoadedInteraction: UISpringLoadedInteraction?
+    var palettePresentationInteraction: MusicNPPalettePresentationInteraction?
 
     static var source: (any MusicNPBottomPlayerSource)?
 

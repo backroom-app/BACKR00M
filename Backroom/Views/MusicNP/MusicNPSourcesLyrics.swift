@@ -83,10 +83,14 @@ final class MusicNPBackroomLyricsTiming: MusicNPSyncedLyricsTimingProvider {
 
 @MainActor
 final class MusicNPLyricsSources: NSObject, MusicNPLyricsSource {
-    var translationButtonSide: CGFloat { 44 }
-    var vocalSliderTop: CGFloat { 16 } // guess
-    var storeLyricsSpacing: CGFloat { 8 } // guess
-    var controlsBottomSpacing: CGFloat { 16 } // guess
+    // 0x100281cb8
+    var translationButtonSide: CGFloat { 38 }
+    // 0x100281cdc
+    var vocalSliderTop: CGFloat { 18 }
+    // 0x100281d24
+    var storeLyricsSpacing: CGFloat { 12 }
+    // 0x100281d00
+    var controlsBottomSpacing: CGFloat { 32 }
 
     var isNetworkReachable: Bool { NetworkPath.isOnline ?? true }
 
@@ -319,9 +323,14 @@ final class MusicNPLyricsPanelSources: NSObject, MusicNPLyricsPanelSource, Music
         bounds.isEmpty
     }
 
+    // 0x1006b65b0
     func motionDataState() -> Int8? {
         guard let data = nowPlayingController?.currentMotionData else { return nil }
-        return data.keyframeData == nil ? 1 : 0 // guess
+        switch data.keyframeData {
+        case .square: return 0
+        case .tall: return 1
+        case nil: return nil
+        }
     }
 
     func motionArtworkPrepare(_ content: MusicNPNowPlayingContentView) {
@@ -347,8 +356,9 @@ final class MusicNPLyricsPanelSources: NSObject, MusicNPLyricsPanelSource, Music
         content.layoutIfNeeded()
     }
 
+    // 0x1006b65b0
     func contentTraitValue(_ traits: UITraitCollection) -> UInt8 {
-        traits.userInterfaceIdiom == .pad ? 2 : 0 // guess
+        traits[MusicNPLayoutTypeTrait.self]
     }
 
     func placeBelowBackdrop(_ view: UIView, constraints: [NSLayoutConstraint]) {
@@ -378,11 +388,15 @@ final class MusicNPLyricsPanelSources: NSObject, MusicNPLyricsPanelSource, Music
 
 @MainActor
 final class MusicNPLayerAnimatorSources: NSObject, MusicNPLayerPropertyAnimatorSource {
+    // 0x100e64968
     var animatableKeyPaths: [String] {
-        ["position", "bounds", "opacity", "transform", "backgroundColor", "cornerRadius", "shadowOpacity"] // guess
+        ["position", "bounds.origin", "bounds.size", "transform", "anchorPoint", "opacity", "shadowOpacity", "backgroundColor"]
     }
 
-    var additiveKeyPaths: Set<String> { ["position"] } // guess
+    // 0x100e63418
+    var additiveKeyPaths: Set<String> {
+        ["position", "bounds.origin", "bounds.size", "transform", "anchorPoint", "opacity", "shadowOpacity"]
+    }
 
     func add(_ value: NSObject, to base: NSObject, multipliedBy factor: Int32) -> NSObject? {
         let selector = NSSelectorFromString("CA_addValue:multipliedBy:")
