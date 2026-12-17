@@ -48,6 +48,7 @@ Next ID: T23
   files: MusicNPAudioBadge.swift, MusicNPNowPlayingAttributionView.swift, MusicNPNowPlayingRouteSharePlayTogetherControl.swift, MusicNPNowPlayingTransitionsButton.swift, MusicNPPalettePresentation.swift, MusicNPFavoriteButton.swift, MusicNPNowPlayingMenu.swift, MusicNPSourcesControls.swift
   note: Sonnet helper running
 - [ ] T7 Open/close and background guesses
+  note: round 1 5b5c2dfef waits to merge (item(after:) 0x10098f2a0, LyricsSharingActivityViewController cast 0x1006aad38, lyrics background route stream 0x10043e8b0/0x10043f5f0); open/close files had no guesses left; glue kept: AirPlay-only high-latency route rule, palette interaction on the bottom player, nowPlayingState never 4; PalettePresentationInteraction tap/pan 0x1009a3b40/0x1009a3bbc not checked
   files: MusicNPBottomPlayerGestures.swift, MusicNPBottomPlayerLifecycle.swift, MusicNPBottomPlayerViewController.swift, MusicNPSession.swift, MusicNPMount.swift, MusicNPNowPlayingBackground.swift, MusicNPBackdropView.swift, MusicNPLyricsBackgroundView.swift, MusicNPGradientView.swift, MusicNPNowPlayingViewController.swift, MusicNPPresentQueue.swift
   rule: open/close must have zero guesses
   note: Sonnet helper running
