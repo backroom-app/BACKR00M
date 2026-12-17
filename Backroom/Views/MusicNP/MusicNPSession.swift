@@ -5,6 +5,17 @@ import UIKit
     var isLayoutFrozen = false
     var useGlass = true
 
+    // 0x1005ed8f8
+    init(contentView: UIView) {
+        self.contentView = contentView
+        super.init(frame: .zero)
+        addSubview(contentView)
+        contentView.preservesSuperviewLayoutMargins = false
+        contentView.insetsLayoutMarginsFromSafeArea = false
+    }
+
+    required init?(coder: NSCoder) { nil }
+
     // 0x10004aee0
     override func layoutSubviews() {
         super.layoutSubviews()
@@ -45,12 +56,11 @@ import UIKit
             bottomPlayer.removeFromParent()
             tabBarController.addChild(bottomPlayer)
         }
-        // guess
-        let container = bottomAccessoryContainerView ?? MusicNPBottomAccessoryContainerView()
+        // 0x100073c48
+        let container = MusicNPBottomAccessoryContainerView(contentView: bottomPlayer.view)
         bottomAccessoryContainerView = container
-        container.contentView = bottomPlayer.view
-        container.addSubview(bottomPlayer.view)
-        tabBarController.setBottomAccessory(UITabAccessory(contentView: container), animated: false)
+        tabBarController.bottomAccessory = UITabAccessory(contentView: container)
+        bottomPlayer.view.translatesAutoresizingMaskIntoConstraints = true
         bottomPlayer.didMove(toParent: tabBarController)
         MiniBarFrame.shared.bar = bottomPlayer.view
         #if DEBUG

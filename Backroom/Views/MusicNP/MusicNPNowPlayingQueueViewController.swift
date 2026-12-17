@@ -1,5 +1,6 @@
 import UIKit
 import Combine
+import os
 
 @MainActor
 protocol MusicNPNowPlayingQueueSource: AnyObject {
@@ -49,7 +50,7 @@ final class MusicNPNowPlayingQueueDataSource: UICollectionViewDiffableDataSource
 final class MusicNPNowPlayingQueueCollectionView: UICollectionView {
     var interactiveMovementDidBeginBlock: (() -> Void)?
     var interactiveMovementDidEndBlock: (() -> Void)?
-    var shouldRecognizePanGestureBlock: ((UIPanGestureRecognizer) -> Bool)?
+    var shouldRecognizePanGestureBlock: ((CGPoint) -> Bool)?
     var interactiveMovementCompletionHandlers: [() -> Void] = []
     var hasInteractiveMovement = false
 
@@ -97,11 +98,12 @@ final class MusicNPNowPlayingQueueCollectionView: UICollectionView {
         interactiveMovementDidEndBlock?()
     }
 
+    // 0x100452e04
     override func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
-        if let pan = gestureRecognizer as? UIPanGestureRecognizer, let block = shouldRecognizePanGestureBlock {
-            return block(pan)
+        if gestureRecognizer == panGestureRecognizer, let block = shouldRecognizePanGestureBlock {
+            return block(gestureRecognizer.location(in: self))
         }
-        return super.gestureRecognizerShouldBegin(gestureRecognizer)
+        return true
     }
 }
 
@@ -237,7 +239,8 @@ enum MusicNPNowPlayingQueueViewControllerValues {
     static let DAT_10142ef10: CGFloat = 200.0
     static let playingHeaderReuseIdentifier = "PlayingHeaderView"
     static let footerReuseIdentifier = "SpacingFooterView"
-    static let queueFAIsEnabled = true // guess
+    // 0x1000d65a8
+    static var queueFAIsEnabled: Bool { _os_feature_enabled_impl("MediaPlayer", "QueueFA") }
 
     // 0x10069c590
     static func FUN_10069c590(_ layoutType: UInt8) -> Bool {
@@ -283,6 +286,8 @@ enum MusicNPPrivateListSection {
 @MainActor
 final class MusicNPNowPlayingQueueViewController: UIViewController, UICollectionViewDelegate, MusicNPQueueLayoutSectionSource {
     static let hasSeenSharedListeningQueueItemRemoveAlertKey = "AMRMusicNPHasSeenSharedListeningQueueItemRemoveAlert"
+    // 0x100049c28
+    static let nowPlayingViewLogger = Logger(subsystem: "com.apple.amp.Music", category: "NowPlaying.View")
 
     var updateContext = MusicNPNowPlayingQueueUpdateContext()
     var prefetchingController: AnyObject?
@@ -375,15 +380,10 @@ final class MusicNPNowPlayingQueueViewController: UIViewController, UICollection
         let layoutType = traits[MusicNPLayoutTypeTrait.self]
         let configuration = MusicNPPrivateListSection.allocInit("_UICollectionViewListLayoutSectionConfiguration", "initWithAppearanceStyle:layoutEnvironment:") { implementation, selector, allocated in
             unsafeBitCast(implementation, to: MusicNPPrivateListSection.InitIntObject.self)(allocated, selector, 0, environment)
-        }
+        }!
         let separatorConfiguration = MusicNPPrivateListSection.allocInit("_UIListSeparatorConfiguration", "initWithListAppearance:") { implementation, selector, allocated in
             unsafeBitCast(implementation, to: MusicNPPrivateListSection.InitInt.self)(allocated, selector, 0)
-        }
-        guard let configuration, let separatorConfiguration else {
-            var fallback = UICollectionLayoutListConfiguration(appearance: .plain) // guess
-            fallback.backgroundColor = .clear
-            return NSCollectionLayoutSection.list(using: fallback, layoutEnvironment: environment)
-        }
+        }!
         // 0x1002e21f4
         let swipeProvider: @convention(block) (IndexPath) -> UISwipeActionsConfiguration? = { [weak self] indexPath in
             self?.trailingSwipeActionsConfiguration(for: indexPath)
@@ -550,8 +550,18 @@ final class MusicNPNowPlayingQueueViewController: UIViewController, UICollection
         collectionView.frame = view.frame
         collectionView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         // 0x1002d7998
-        collectionView.shouldRecognizePanGestureBlock = { [weak self] _ in
-            self?.updateContext.isUpdating != true // guess
+        collectionView.shouldRecognizePanGestureBlock = { [weak self] location in
+            guard let self else { return true }
+            if traitCollection[MusicNPLayoutTypeTrait.self] == 3 { return true }
+            let kind = UICollectionView.elementKindSectionHeader // guess
+            for section in [MusicNPNowPlayingQueueSectionType.playing, .controls] {
+                guard let index = dataSource!.snapshot().sectionIdentifiers.firstIndex(of: section),
+                      let attributes = self.collectionView.layoutAttributesForSupplementaryElement(ofKind: kind, at: IndexPath(item: 0, section: index)),
+                      attributes.frame.contains(location) else { continue }
+                MusicNPNowPlayingQueueViewController.nowPlayingViewLogger.log("[NowPlayingQueueViewController] Blocking pan gesture recognizer at \(String(describing: location), privacy: .public) because it intersects with frame of section `\(String(describing: section), privacy: .public)`.")
+                return false
+            }
+            return true
         }
         view.addSubview(collectionView)
         collectionView.register(MusicNPNowPlayingQueueHeaderView.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: MusicNPNowPlayingQueueHeaderView.reuseIdentifier)
@@ -834,11 +844,9 @@ final class MusicNPNowPlayingQueueViewController: UIViewController, UICollection
         // 0x1002dfa30
         controls.repeatButtonAction = { [weak self] in
             guard let player = self?._playerResponse else { return }
-            switch player.repeatMode {
-            case .off: player.setRepeatMode(.all) // guess
-            case .all: player.setRepeatMode(.one) // guess
-            case .one: player.setRepeatMode(.off) // guess
-            }
+            let supportedRepeatTypes: [PlaybackCoordinator.RepeatMode] = [.off, .all, .one] // guess
+            let index = supportedRepeatTypes.firstIndex(of: player.repeatMode).map { ($0 + 1) % supportedRepeatTypes.count } ?? 0
+            player.setRepeatMode(supportedRepeatTypes[index])
         }
         controls.autoPlayButtonAction = nil
         controls.transitionsButtonAction = nil

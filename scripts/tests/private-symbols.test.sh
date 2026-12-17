@@ -62,9 +62,18 @@ out=$(ios=26.2 mac_run missing) && { print -r -- "FAIL: a target iOS with no run
 [[ $out == *"no iOS 26.2 here"* ]] || { print -r -- "FAIL: a missing target iOS is not named: $out"; fail=1 }
 print x > $fakes/images/iPhone1,1_26.1_DEV1_Restore.ipsw
 mkdir -p $fakes/dylibs && cp -R $fakes/root $fakes/dylibs/DEV1
+mkdir -p $fakes/dylibs/DEV1/exports
+print -r -- "--- !tapi-tbd
+exports:
+  - targets:          [ arm64e-ios ]
+    symbols:          [ _MadeUpTrieOnlyName,
+                        '_\$s11MediaCoreUI15MadeUpTrieOnlyVMa' ]
+reexports: [ _MadeUpReexport ]" > $fakes/dylibs/DEV1/exports/MediaCoreUI.tbd
 rm -f $fakes/nm.calls
 out=$(mac_run device) && { print -r -- "FAIL: on the device's own frameworks a missing device-only name passed: $out"; fail=1 }
 [[ -s $fakes/nm.calls ]] || { print -r -- "FAIL: the restore image's frameworks were not read: $out"; fail=1 }
+grep -qx $'MediaCoreUI\texported\t_MadeUpTrieOnlyName\t' $fakes/device.tsv && grep -qx $'MediaCoreUI\texported\t_$s11MediaCoreUI15MadeUpTrieOnlyVMa\t' $fakes/device.tsv || { print -r -- "FAIL: names in the export trie (the extracted binaries' own trie is empty) were not read from the cache's tbd"; fail=1 }
+grep -q '_MadeUpReexport' $fakes/device.tsv && { print -r -- "FAIL: a name outside the tbd's symbols lists was read as exported"; fail=1 }
 [[ $out == *"iOS 26.1 (DEV1, iPhone1,1) device shared cache"* && $out == *'No hidden symbol named "_UIEnhancedLandscapeEnabled"'* ]] || { print -r -- "FAIL: the restore image of the target iOS was not preferred, or a device-only name was excused on the device: $out"; fail=1 }
 rm -rf $fakes/images/* $fakes/dylibs
 rm -f $fakes/nm.calls

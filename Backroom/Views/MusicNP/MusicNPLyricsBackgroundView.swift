@@ -3,14 +3,164 @@ import Combine
 import MetalKit
 import UIKit
 
+final class MusicNPMetalContext {
+    let type: UnsafeRawPointer
+    let value: UnsafeMutableRawPointer
+
+    private init(type: UnsafeRawPointer) {
+        self.type = type
+        value = .allocate(byteCount: max(MusicNPValueSize(type), 1), alignment: 16)
+    }
+
+    deinit {
+        MusicNPValueDestroy(value, type)
+        value.deallocate()
+    }
+
+    static func type() -> UnsafeRawPointer? {
+        PrivateSymbol.metalContextMetadata.resolved({ MusicNPTypeMetadata($0) }, absent: nil)
+    }
+
+    static var shared: MusicNPMetalContext? {
+        guard MusicNPBackdrop.isPresent, let type = type(),
+              let shared = PrivateSymbol.metalContextShared.resolved({ UnsafeRawPointer($0) }, absent: nil) else { return nil }
+        let optional = UnsafeMutableRawPointer.allocate(byteCount: MusicNPValueSize(type) + 16, alignment: 16)
+        defer { optional.deallocate() }
+        MusicNPCallStaticIndirect(shared, optional)
+        guard MusicNPValueEnumTagSinglePayload(optional, 1, type) != 1 else { return nil }
+        let context = MusicNPMetalContext(type: type)
+        MusicNPValueInitializeWithTake(context.value, optional, type)
+        return context
+    }
+
+    static func taking(_ fill: (UnsafeMutableRawPointer) -> Void) -> MusicNPMetalContext? {
+        guard let type = type() else { return nil }
+        let context = MusicNPMetalContext(type: type)
+        fill(context.value)
+        return context
+    }
+
+    func copiedValue() -> UnsafeMutableRawPointer {
+        let copy = UnsafeMutableRawPointer.allocate(byteCount: max(MusicNPValueSize(type), 1), alignment: 16)
+        MusicNPValueInitializeWithCopy(copy, value, type)
+        return copy
+    }
+
+    var device: (any MTLDevice)? {
+        PrivateSymbol.metalContextDevice.resolved({ getter in
+            MusicNPCallObjectGetter(getter, value).map { Unmanaged<AnyObject>.fromOpaque($0).takeRetainedValue() as? any MTLDevice } ?? nil
+        }, absent: nil)
+    }
+
+    var supportsBGRA10: Bool {
+        PrivateSymbol.metalContextSupportsBGRA10.resolved({ MusicNPCallBoolGetter($0, value) }, absent: false)
+    }
+}
+
+enum MusicNPBackdrop {
+    static let symbols: [PrivateSymbol] = [
+        .metalContextMetadata, .metalContextShared, .metalContextDevice, .metalContextSupportsBGRA10,
+        .backdropViewConfigurationMetadata, .backdropPerformanceConcessions, .compositeRendererMetadata,
+        .compositeRendererInit, .compositeRendererSetObserver, .compositeRendererSetPlaceholderColor,
+        .compositeRendererSetFramebufferPixelFormat, .compositeRendererCrossfadeDuration,
+        .compositeRendererSetCrossfadeDuration, .compositeRendererIsBehindLyrics,
+        .compositeRendererSpectrumAnalysis, .compositeRendererPreferredFramesPerSecond,
+        .compositeRendererContext, .compositeRendererSetImage, .spectrumAnalysisSetDelayCount,
+    ]
+
+    static var isPresent: Bool { symbols.allSatisfy(\.isPresent) }
+
+    static var performanceConcessions: (preferredFramesPerSecond: Int, transitionPreferredFramesPerSecond: Int, blurDownsample: Int) {
+        let concessions = PrivateSymbol.backdropPerformanceConcessions.resolved({ MusicNPCallStaticTriple($0) },
+                                                                               absent: MusicNPPerformanceConcessions(preferredFramesPerSecond: 60, transitionPreferredFramesPerSecond: 60, blurDownsample: 1))
+        return (concessions.preferredFramesPerSecond, concessions.transitionPreferredFramesPerSecond, concessions.blurDownsample)
+    }
+}
+
 @MainActor
-protocol MusicNPBackdropRenderer: AnyObject, MTKViewDelegate { // guess
-    var device: any MTLDevice { get }
-    var isBehindLyrics: Bool { get }
-    var crossfadeDuration: Float { get set }
-    var spectrumDelayCount: Int { get set }
-    func preferredFramesPerSecond(for device: any MTLDevice) -> Int
-    func setImage(_ image: UIImage?, animated: Bool)
+struct MusicNPCompositeRenderer {
+    let object: NSObject
+
+    init(object: NSObject) {
+        self.object = object
+    }
+
+    init?(context: MusicNPMetalContext, configuration: Void?) {
+        guard let configurationType = PrivateSymbol.backdropViewConfigurationMetadata.resolved({ MusicNPTypeMetadata($0) }, absent: nil),
+              let rendererClass = PrivateSymbol.compositeRendererMetadata.resolved({ MusicNPTypeMetadata($0) }, absent: nil),
+              let initializer = PrivateSymbol.compositeRendererInit.resolved({ UnsafeRawPointer($0) }, absent: nil) else { return nil }
+        let contextValue = context.copiedValue()
+        defer { contextValue.deallocate() }
+        let configurationValue = UnsafeMutableRawPointer.allocate(byteCount: MusicNPValueSize(configurationType) + 16, alignment: 16)
+        defer { configurationValue.deallocate() }
+        MusicNPValueStoreEnumTagSinglePayload(configurationValue, 1, 1, configurationType)
+        guard let allocated = MusicNPAllocWithZone(rendererClass),
+              let created = MusicNPCallInitializer(initializer, contextValue, configurationValue, allocated) else { return nil }
+        object = Unmanaged<NSObject>.fromOpaque(created).takeRetainedValue()
+    }
+
+    private func call<Result>(_ symbol: PrivateSymbol, absent: Result, _ body: (UnsafeRawPointer, UnsafeMutableRawPointer) -> Result) -> Result {
+        withExtendedLifetime(object) {
+            symbol.resolved({ body(UnsafeRawPointer($0), Unmanaged.passUnretained(object).toOpaque()) }, absent: absent)
+        }
+    }
+
+    var delegate: (any MTKViewDelegate)? { object as? any MTKViewDelegate }
+
+    func setObserver(_ observer: MusicNPLyricsBackgroundView) {
+        call(.compositeRendererSetObserver, absent: ()) {
+            MusicNPCallExistentialSetter($0, Unmanaged.passRetained(observer).toOpaque(), MusicNPBackdropObserverWitnessTable(), $1)
+        }
+    }
+
+    func setPlaceholderColor(_ color: UIColor, animated: Bool) {
+        withExtendedLifetime(color) {
+            call(.compositeRendererSetPlaceholderColor, absent: ()) {
+                MusicNPCallObjectBool($0, Unmanaged.passUnretained(color).toOpaque(), animated, $1)
+            }
+        }
+    }
+
+    func setImage(_ image: UIImage?, animated: Bool) {
+        withExtendedLifetime(image) {
+            call(.compositeRendererSetImage, absent: ()) {
+                MusicNPCallObjectBool($0, image.map { Unmanaged.passUnretained($0).toOpaque() }, animated, $1)
+            }
+        }
+    }
+
+    func setFramebufferPixelFormat(_ format: MTLPixelFormat) {
+        call(.compositeRendererSetFramebufferPixelFormat, absent: ()) { MusicNPCallIntSetter($0, Int(bitPattern: format.rawValue), $1) }
+    }
+
+    var crossfadeDuration: Float {
+        get { call(.compositeRendererCrossfadeDuration, absent: 0) { MusicNPCallFloatGetter($0, $1) } }
+        nonmutating set { call(.compositeRendererSetCrossfadeDuration, absent: ()) { MusicNPCallFloatSetter($0, newValue, $1) } }
+    }
+
+    var isBehindLyrics: Bool {
+        call(.compositeRendererIsBehindLyrics, absent: false) { MusicNPCallBoolGetter($0, $1) }
+    }
+
+    var context: MusicNPMetalContext? {
+        call(.compositeRendererContext, absent: nil) { getter, receiver in
+            MusicNPMetalContext.taking { MusicNPCallIndirectGetter(getter, $0, receiver) }
+        }
+    }
+
+    func preferredFramesPerSecond(for device: any MTLDevice) -> Int {
+        withExtendedLifetime(device) {
+            call(.compositeRendererPreferredFramesPerSecond, absent: 60) {
+                MusicNPCallObjectToInt($0, Unmanaged.passUnretained(device as AnyObject).toOpaque(), $1)
+            }
+        }
+    }
+
+    func setSpectrumDelayCount(_ delayCount: Int) {
+        guard let analysis = call(.compositeRendererSpectrumAnalysis, absent: nil, { MusicNPCallObjectGetter($0, $1) }) else { return }
+        PrivateSymbol.spectrumAnalysisSetDelayCount.resolved({ MusicNPCallIntSetter($0, delayCount, analysis) }, absent: ())
+        Unmanaged<AnyObject>.fromOpaque(analysis).release()
+    }
 }
 
 @MainActor
@@ -29,7 +179,7 @@ final class MusicNPLyricsBackgroundView: UIView {
                 endPoint: CGPoint(x: 0.5, y: 1)))
     }()
 
-    var renderer: (any MusicNPBackdropRenderer)?
+    var renderer: MusicNPCompositeRenderer?
 
     var playerPathSubscription: AnyCancellable?
 
@@ -89,6 +239,13 @@ final class MusicNPLyricsBackgroundView: UIView {
         fatalError("init(coder:) has not been implemented")
     }
 
+    // 0x100ccf824
+    static let supportsHighFrameRateLyricsBackground: Bool = {
+        typealias ProductType = @convention(c) () -> UInt32
+        guard let productType = PrivateSymbol.mobileGestaltProductType.resolved({ unsafeBitCast($0, to: ProductType.self) }, absent: nil) else { return false }
+        return ![0x30eb0f9f, 0x553ac326, 0x669eebc5, 0x89cccc92, 0xd9472b31, 0xc1468187, 0x0d9dc786, 0x1df0f251, 0x80ac7ae0, 0x875c4129].contains(productType())
+    }()
+
     static var currentRouteIsLowLatency: Bool? { // guess
         let outputs = AVAudioSession.sharedInstance().currentRoute.outputs // guess
         if outputs.isEmpty { return nil } // guess
@@ -129,7 +286,7 @@ final class MusicNPLyricsBackgroundView: UIView {
         super.didMoveToWindow()
         guard let metalView else { return }
         var framesPerSecond: Int
-        if MusicNPNowPlayingViewController.source?.supportsHighFrameRateLyricsBackground ?? false {
+        if Self.supportsHighFrameRateLyricsBackground {
             framesPerSecond = window?.screen.maximumFramesPerSecond ?? 60
             if renderer?.isBehindLyrics == true {
                 framesPerSecond = min(framesPerSecond, 120)
@@ -137,7 +294,7 @@ final class MusicNPLyricsBackgroundView: UIView {
                 framesPerSecond = min(framesPerSecond, 60)
             }
         } else {
-            framesPerSecond = 60 // guess
+            framesPerSecond = MusicNPBackdrop.performanceConcessions.preferredFramesPerSecond
         }
         metalView.preferredFramesPerSecond = framesPerSecond
     }
@@ -145,37 +302,40 @@ final class MusicNPLyricsBackgroundView: UIView {
     // 0x10043f1b0
     func setupMetal() {
         guard metalView == nil else { return }
-        guard let renderer = Self.makeRenderer() else { return } // guess
-        let metalView = MTKView(frame: bounds, device: renderer.device)
+        guard let context = MusicNPMetalContext.shared else { return }
+        let metalView = MTKView(frame: bounds, device: context.device)
         metalView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         if metalView.layer.responds(to: NSSelectorFromString("setAllowsDisplayCompositing:")) {
             metalView.layer.setValue(false, forKey: "allowsDisplayCompositing")
         }
         metalView.enableSetNeedsDisplay = isPaused
-        if Self.hasExtendedColorDisplay {
+        if context.supportsBGRA10 && Self.hasExtendedColorDisplay {
             metalView.colorPixelFormat = .bgra10_xr
         }
-        metalView.delegate = renderer
+        guard let renderer = MusicNPCompositeRenderer(context: context, configuration: nil) else { return }
+        renderer.setObserver(self)
+        renderer.setPlaceholderColor(.systemGray, animated: false)
+        renderer.setFramebufferPixelFormat(metalView.colorPixelFormat)
+        metalView.delegate = renderer.delegate
         defaultDuration = renderer.crossfadeDuration
         self.metalView = metalView
         self.renderer = renderer
         addSubview(metalView)
     }
 
-    static func makeRenderer() -> (any MusicNPBackdropRenderer)? { // guess
-        nil // guess
-    }
-
     // 0x10043f5f0
     func updateDelay(isLowLatencyRoute: Bool?) {
         let delayCount = isLowLatencyRoute == true ? 7 : 10
-        renderer?.spectrumDelayCount = delayCount
+        renderer?.setSpectrumDelayCount(delayCount)
     }
 
     // 0x10043f690
-    func didChangeState(renderer: any MusicNPBackdropRenderer) {
+    @objc(didChangeStateWithRenderer:)
+    func didChangeState(renderer: NSObject) {
         guard let metalView else { return }
-        var framesPerSecond = renderer.preferredFramesPerSecond(for: renderer.device)
+        let renderer = MusicNPCompositeRenderer(object: renderer)
+        guard let device = renderer.context?.device else { return }
+        var framesPerSecond = renderer.preferredFramesPerSecond(for: device)
         if self.renderer?.isBehindLyrics == true {
             framesPerSecond = min(framesPerSecond, 120)
         } else {

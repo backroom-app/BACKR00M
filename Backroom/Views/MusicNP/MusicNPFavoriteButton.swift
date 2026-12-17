@@ -94,10 +94,10 @@ extension MusicNPMusicNowPlayingControlsViewController {
         if !wasFavorited {
             (favoriteSystemButton as? UIButton)?.imageView?.addSymbolEffect(.bounce.up, options: .default)
         }
-        LibraryState.shared.apply(.favorite(track, !wasFavorited)) // guess
         if !wasFavorited {
             Haptics.success()
         }
+        LibraryState.shared.apply(.favorite(track, !wasFavorited)) // guess
         favoritingUpdate = nil
     }
 }

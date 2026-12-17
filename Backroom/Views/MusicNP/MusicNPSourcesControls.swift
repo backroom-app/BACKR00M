@@ -84,7 +84,7 @@ final class MusicNPControlsResponse: MusicNPPlayingItemChangeResponse {
     }
 
     var tracklist: (any MusicNPPlayingItemChangeTracklist)? { list }
-    var state: Int { player.isPlaying ? 2 : 1 } // guess
+    var state: Int { player.isPlaying ? 2 : (player.currentTrack == nil ? 1 : 4) }
     var musicNPVideoOutputHasPlayerViewController: Bool? { false }
     func musicNPSetShowsPlaybackControls(_ shows: Bool) {}
 }
@@ -106,7 +106,8 @@ final class MusicNPControlsSources: NSObject,
 
     private var player: PlaybackCoordinator? { MusicNPSession.shared.player }
 
-    var easyTouchDefaultHitRectInsets: UIEdgeInsets { UIEdgeInsets(top: -10, left: -10, bottom: -10, right: -10) } // guess
+    // 0x10019b900
+    var easyTouchDefaultHitRectInsets: UIEdgeInsets { MPButton.easyTouchDefaultHitRectInsets() }
     var transportTintColor: UIColor { .white }
     var secondaryTintColor: UIColor { UIColor.white.withAlphaComponent(0.55) }
     var queueModeBadgeBackgroundColor: UIColor { UIColor.white.withAlphaComponent(0.3) }

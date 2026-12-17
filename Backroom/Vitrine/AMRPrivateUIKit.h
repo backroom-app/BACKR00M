@@ -201,7 +201,7 @@ NS_SWIFT_SENDABLE
 @end
 
 @interface MPMediaControls : NSObject
-@property (nonatomic, weak, nullable) UIView *sourceView;
+@property (nonatomic, strong, nullable) UIView *sourceView;
 - (void)startPrewarming;
 - (void)stopPrewarming;
 - (void)present;
