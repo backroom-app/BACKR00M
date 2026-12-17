@@ -3,22 +3,20 @@ import CoreText
 import ObjectiveC
 
 enum MusicNPPrivateUIKit {
-    nonisolated(unsafe) static let rtldDefault = UnsafeMutableRawPointer(bitPattern: -2)
-
     static let roundToScale: @convention(c) (CGFloat, CGFloat) -> CGFloat = {
-        unsafeBitCast(dlsym(rtldDefault, "UIRoundToScale"), to: (@convention(c) (CGFloat, CGFloat) -> CGFloat).self)
+        PrivateSymbol.uiRoundToScale.resolved({ unsafeBitCast($0, to: (@convention(c) (CGFloat, CGFloat) -> CGFloat).self) }, absent: nil)!
     }()
 
     static let rectCenteredYInRectScale: @convention(c) (CGRect, CGRect, CGFloat) -> CGRect = {
-        unsafeBitCast(dlsym(rtldDefault, "UIRectCenteredYInRectScale"), to: (@convention(c) (CGRect, CGRect, CGFloat) -> CGRect).self)
+        PrivateSymbol.uiRectCenteredYInRectScale.resolved({ unsafeBitCast($0, to: (@convention(c) (CGRect, CGRect, CGFloat) -> CGRect).self) }, absent: nil)!
     }()
 
     static let fontGetLanguageAwareOutsets: @convention(c) (CTFont, UnsafeMutablePointer<CGFloat>, UnsafeMutablePointer<CGFloat>, UnsafeMutablePointer<CGFloat>, UnsafeMutablePointer<CGFloat>) -> Bool = {
-        unsafeBitCast(dlsym(rtldDefault, "CTFontGetLanguageAwareOutsets"), to: (@convention(c) (CTFont, UnsafeMutablePointer<CGFloat>, UnsafeMutablePointer<CGFloat>, UnsafeMutablePointer<CGFloat>, UnsafeMutablePointer<CGFloat>) -> Bool).self)
+        PrivateSymbol.ctFontGetLanguageAwareOutsets.resolved({ unsafeBitCast($0, to: (@convention(c) (CTFont, UnsafeMutablePointer<CGFloat>, UnsafeMutablePointer<CGFloat>, UnsafeMutablePointer<CGFloat>, UnsafeMutablePointer<CGFloat>) -> Bool).self) }, absent: nil)!
     }()
 
     static let fontCopySystemUIFontExcessiveLineHeightCharacterSet: @convention(c) () -> Unmanaged<CFCharacterSet> = {
-        unsafeBitCast(dlsym(rtldDefault, "CTFontCopySystemUIFontExcessiveLineHeightCharacterSet"), to: (@convention(c) () -> Unmanaged<CFCharacterSet>).self)
+        PrivateSymbol.ctFontCopySystemUIFontExcessiveLineHeightCharacterSet.resolved({ unsafeBitCast($0, to: (@convention(c) () -> Unmanaged<CFCharacterSet>).self) }, absent: nil)!
     }()
 
     static func isNaturallyRTL(_ string: String) -> Bool {

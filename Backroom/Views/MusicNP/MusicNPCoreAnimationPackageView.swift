@@ -98,8 +98,7 @@ enum MusicNPCAPackageArchive {
     typealias PackageWithData = @convention(c) (AnyObject, Selector, NSData, NSString, NSDictionary?, UnsafeMutablePointer<NSError?>?) -> CAPackage?
 
     static let type: String = {
-        guard let symbol = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "kCAPackageTypeArchive") else { return "com.apple.coreanimation-archive" }
-        return symbol.assumingMemoryBound(to: NSString.self).pointee as String
+        PrivateSymbol.caPackageTypeArchive.resolved({ $0.assumingMemoryBound(to: NSString.self).pointee as String }, absent: "com.apple.coreanimation-archive")
     }()
 
     static func package(data: Data) throws -> CAPackage {

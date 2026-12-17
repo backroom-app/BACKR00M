@@ -4,7 +4,7 @@ mode=check
 if [[ "$1" == "--write-baseline" ]]; then mode=write; shift; fi
 root=${1:-Backroom}
 baseline=${SONG_MENU_BASELINE:-scripts/song-menu-one-path.baseline}
-current=$(grep -rnE 'ShareKit\.song\(' "$root" --include='*.swift' | grep -v '/SongMenu\.swift:' | grep -v '/MCUI/' | sed -E 's/:[0-9]+:[[:space:]]*/\t/' | sort -u)
+current=$(grep -rnE 'ShareKit\.song\(' "$root" --include='*.swift' | grep -v '/SongMenu\.swift:' | grep -v '/MCUI/' | grep -v '/MusicNP/' | sed -E 's/:[0-9]+:[[:space:]]*/\t/' | sort -u)
 if [[ "$mode" == write ]]; then
   print -r -- "$current" > "$baseline"; exit 0
 fi

@@ -1,25 +1,47 @@
 Backroom/Views/MCUI/MCUIArtwork.swift	(HandIcons.asset(name).map { Image($0) } ?? Image(_internalSystemName: name))
+Backroom/Views/MusicNP/MusicNPAudioBadge.swift	return UIImage(systemName: "apple.haptics.and.exclamationmark.triangle")
 Backroom/Views/MusicNP/MusicNPAudioBadge.swift	return UIImage(systemName: "apple.haptics.and.music.note")
 Backroom/Views/MusicNP/MusicNPAudioBadge.swift	return UIImage(systemName: "apple.haptics.and.music.note.slash")
-Backroom/Views/MusicNP/MusicNPAudioBadge.swift	return UIImage(systemName: "exclamationmark.triangle")
+Backroom/Views/MusicNP/MusicNPAudioBadge.swift	return UIImage(systemName: "person.spatialaudio.stereo.fill")
 Backroom/Views/MusicNP/MusicNPBottomPlayerViewController.swift	configuration.image = UIImage(systemName: "ellipsis")
 Backroom/Views/MusicNP/MusicNPBottomPlayerViewController.swift	configuration.image = UIImage(systemName: "list.bullet")
 Backroom/Views/MusicNP/MusicNPBottomPlayerViewController.swift	configuration.image = UIImage(systemName: "quote.bubble")
+Backroom/Views/MusicNP/MusicNPBottomPlayerViewController.swift	disableTransportButton(playPauseButton, systemImageName: disabledPlayPauseIntent.systemImageName, intent: disabledPlayPauseIntent)
+Backroom/Views/MusicNP/MusicNPBottomPlayerViewController.swift	disableTransportButton(reverseButton, systemImageName: "backward.fill", intent: .skip(-1))
+Backroom/Views/MusicNP/MusicNPBottomPlayerViewController.swift	disableTransportButton(reverseButton, systemImageName: "backward.fill", intent: .skip(-1))
+Backroom/Views/MusicNP/MusicNPBottomPlayerViewController.swift	disableTransportButton(reverseButton, systemImageName: "backward.fill", intent: .skip(-1))
+Backroom/Views/MusicNP/MusicNPBottomPlayerViewController.swift	disableTransportButton(skipButton, systemImageName: "forward.fill", intent: .skip(1))
+Backroom/Views/MusicNP/MusicNPBottomPlayerViewController.swift	disableTransportButton(skipButton, systemImageName: "forward.fill", intent: .skip(1))
+Backroom/Views/MusicNP/MusicNPBottomPlayerViewController.swift	private func disableTransportButton(_ button: MusicNPNowPlayingTransportButton, systemImageName: String?, intent: MusicNPTransportControlsIntent) {
 Backroom/Views/MusicNP/MusicNPControlsSetupBottom.swift	configuring.accessoryImage = UIImage(systemName: "airplayaudio")
 Backroom/Views/MusicNP/MusicNPControlsSetupBottom.swift	let image = UIImage(systemName: "list.bullet")?.applyingSymbolConfiguration(bottomButtonsConfiguration)
 Backroom/Views/MusicNP/MusicNPControlsSetupTransport.swift	left.setImage(UIImage(systemName: "backward.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 68.0, weight: .medium)), for: .normal)
+Backroom/Views/MusicNP/MusicNPControlsSetupTransport.swift	return UIImage(systemName: name, withConfiguration: configuration)
 Backroom/Views/MusicNP/MusicNPControlsSetupTransport.swift	right.setImage(UIImage(systemName: "forward.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 68.0, weight: .medium)), for: .normal)
+Backroom/Views/MusicNP/MusicNPControlsSetupTransport.swift	var systemImageName: String? {
+Backroom/Views/MusicNP/MusicNPFavoriteButton.swift	configuration.image = UIImage(systemName: favorited ? "star.fill" : "star")
 Backroom/Views/MusicNP/MusicNPMusicNowPlayingControlsViewController.swift	(state: .normal, image: UIImage(systemName: "quote.bubble")?.applyingSymbolConfiguration(configuration)),
 Backroom/Views/MusicNP/MusicNPMusicNowPlayingControlsViewController.swift	(state: .selected, image: UIImage(systemName: "quote.bubble.fill")?.applyingSymbolConfiguration(configuration)),
+Backroom/Views/MusicNP/MusicNPNowPlayingMenu.swift	UIAction(title: "Go to Artist", image: UIImage(systemName: "music.mic")) { _ in // guess
+Backroom/Views/MusicNP/MusicNPNowPlayingMenu.swift	children.append(UIAction(title: "Add to Playlist", image: UIImage(systemName: "text.badge.plus")) { _ in // guess
+Backroom/Views/MusicNP/MusicNPNowPlayingMenu.swift	children.append(UIAction(title: "Go to Album", image: UIImage(systemName: "square.stack")) { _ in // guess
+Backroom/Views/MusicNP/MusicNPNowPlayingMenu.swift	children.append(UIAction(title: "Share", image: UIImage(systemName: "square.and.arrow.up")) { _ in // guess
+Backroom/Views/MusicNP/MusicNPNowPlayingMenu.swift	configuration.image = UIImage(systemName: "ellipsis")
+Backroom/Views/MusicNP/MusicNPNowPlayingQueueControlsView.swift	button.configuration = baseConfiguration(button, systemImageName: "infinity", symbolConfiguration: symbolConfiguration, isOn: isOn, isUnavailable: autoPlayState == 2)
+Backroom/Views/MusicNP/MusicNPNowPlayingQueueControlsView.swift	button.configuration = baseConfiguration(button, systemImageName: "shuffle", symbolConfiguration: symbolConfiguration, isOn: isOn, isUnavailable: shuffleType == nil)
+Backroom/Views/MusicNP/MusicNPNowPlayingQueueControlsView.swift	button.configuration = baseConfiguration(button, systemImageName: repeatType == 1 ? "repeat.1" : "repeat", symbolConfiguration: symbolConfiguration, isOn: isOn, isUnavailable: repeatType == nil)
+Backroom/Views/MusicNP/MusicNPNowPlayingQueueControlsView.swift	configuration.image = UIImage(systemName: systemImageName)
+Backroom/Views/MusicNP/MusicNPNowPlayingQueueControlsView.swift	private func baseConfiguration(_ button: UIButton, systemImageName: String?, symbolConfiguration: UIImage.SymbolConfiguration, isOn: Bool, isUnavailable: Bool) -> UIButton.Configuration {
+Backroom/Views/MusicNP/MusicNPNowPlayingQueueControlsView.swift	var configuration = baseConfiguration(button, systemImageName: nil, symbolConfiguration: symbolConfiguration, isOn: isOn, isUnavailable: transitionsActive == 2)
+Backroom/Views/MusicNP/MusicNPNowPlayingRouteSharePlayTogetherControl.swift	configuration.image = UIImage(systemName: "shareplay")
 Backroom/Views/MusicNP/MusicNPShuffleRepeatButtons.swift	case 0, 2: return UIImage(systemName: "repeat")
 Backroom/Views/MusicNP/MusicNPShuffleRepeatButtons.swift	case 1: return UIImage(systemName: "repeat.1")
 Backroom/Views/MusicNP/MusicNPShuffleRepeatButtons.swift	setImage(UIImage(systemName: "shuffle"), for: .normal)
 Backroom/Views/MusicNP/MusicNPSourcesControls.swift	badge.image = name.flatMap { UIImage(systemName: $0) }
 Backroom/Views/MusicNP/MusicNPSourcesControls.swift	button.setImage(UIImage(systemName: "ellipsis"), for: .normal)
-Backroom/Views/MusicNP/MusicNPSourcesControls.swift	button.setImage(UIImage(systemName: on ? "star.fill" : "star"), for: .normal)
 Backroom/Views/MusicNP/MusicNPSourcesControls.swift	items.append(UIAction(title: "Go to Album", image: UIImage(systemName: "square.stack")) { _ in
 Backroom/Views/MusicNP/MusicNPSourcesControls.swift	items.append(UIAction(title: "Go to Artist", image: UIImage(systemName: "music.mic")) { _ in
+Backroom/Views/MusicNP/MusicNPVolumeSlider.swift	slider.maximumValueImage = UIImage(systemName: "speaker.3.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 14.0))
+Backroom/Views/MusicNP/MusicNPVolumeSlider.swift	slider.minimumValueImage = UIImage(systemName: "speaker.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 14.0))
 Backroom/Views/MusicNP/QueueHeaders.swift	let symbol = UIImage(systemName: "infinity", withConfiguration: UIImage.SymbolConfiguration(pointSize: 15.0, weight: .bold))
 Backroom/Views/MusicNP/QueueHeaders.swift	setImage(UIImage(systemName: "infinity", withConfiguration: UIImage.SymbolConfiguration(pointSize: 15.0, weight: .bold)), for: .normal)
-Backroom/Views/MusicNP/MusicNPVolumeSlider.swift	slider.minimumValueImage = UIImage(systemName: "speaker.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 14.0))
-Backroom/Views/MusicNP/MusicNPVolumeSlider.swift	slider.maximumValueImage = UIImage(systemName: "speaker.3.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 14.0))

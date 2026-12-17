@@ -90,11 +90,10 @@ final class MusicNPLyricsBackgroundView: UIView, BackdropObserver {
     static let hasExtendedColorDisplay: Bool = {
         typealias CurrentDevice = @convention(c) () -> Unmanaged<AnyObject>?
         typealias HasExtendedColorDisplay = @convention(c) (AnyObject) -> Bool
-        let handle = UnsafeMutableRawPointer(bitPattern: -2)
-        guard let currentDeviceSymbol = dlsym(handle, "MobileGestalt_get_current_device"),
-              let hasExtendedColorDisplaySymbol = dlsym(handle, "MobileGestalt_get_hasExtendedColorDisplay"),
-              let device = unsafeBitCast(currentDeviceSymbol, to: CurrentDevice.self)()?.takeUnretainedValue() else { return false }
-        return unsafeBitCast(hasExtendedColorDisplaySymbol, to: HasExtendedColorDisplay.self)(device)
+        guard let currentDevice = PrivateSymbol.mobileGestaltCurrentDevice.resolved({ unsafeBitCast($0, to: CurrentDevice.self) }, absent: nil),
+              let hasExtendedColorDisplay = PrivateSymbol.mobileGestaltHasExtendedColorDisplay.resolved({ unsafeBitCast($0, to: HasExtendedColorDisplay.self) }, absent: nil),
+              let device = currentDevice()?.takeUnretainedValue() else { return false }
+        return hasExtendedColorDisplay(device)
     }()
 
     // 0x10043e978
