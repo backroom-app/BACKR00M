@@ -127,6 +127,8 @@ Next ID: T25
   files: MusicNPNowPlayingViewController*.swift, MusicNPControls*.swift
   note: Sonnet helper running (branch worktree-agent-a0c1e3272114051da, base c12432b01): port the switch between normal, lyrics, queue and full-screen artwork, and wire the last showMorphingMotionView call site 0x1006bbc4c
 - [ ] T11 Merge, build, check and push helpers
+  note: after compaction: two Sonnet helpers still running, agent ids a0c1e3272114051da (T24, controls mode change) and a50eafddec593124a (T10, lyrics layout diff and setSelected); their reports arrive as messages; cherry-pick each commit onto claude/musicnp-build-87f05a, build (command in the shared notes folder's musicnp-handoff.md), run the five checks as ./script, push, then tell the owner in plain words
+  note: full state and open guesses: ~/Library/Application Support/Claude/side-session-notes/local_0d64dabb-9d9c-4e4d-a91d-afbbefc36729/musicnp-handoff.md
   files: none of the above, only cherry-picks
   note: each helper's work merged, built, checked and pushed; builder round 7 pushed; menu, queue and open/close rounds pushed; waiting on the motion artwork (T5) and lyrics (T8) helpers; run the five checks as ./script (they are zsh), not bash script
 
