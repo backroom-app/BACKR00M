@@ -99,7 +99,8 @@ Next ID: T25
 - [ ] T6 Menu, favorite and hold-to-scan guesses
   note: round 2 pushed: ••• menu is Apple's (ActionMenuBuilder 0x100a7df30/0x100a7c124 via 0x1001c4860, 0x1001c7fdc, 0x1001c9920, 0x1001c5284): Create Playlist… (list.bullet) then Go to Artist (music.mic), each its own untitled section; Report a Concern (lyrics mode only) left out; Go to Album icon is music.square
   rule: owner, Dec 17: Apple's real ••• menu has Add, Favorite, Share Song, Add to Playlist, Create Station, Go to Album, Go to Artist, View Credits, Share Lyrics, Suggest Less; round 2 (only Create Playlist… and Go to Artist) was wrong
-  note: Sonnet helper porting the full song menu from e04da06a8 (Dec 17)
+  note: d8ad8919f pushed: Add (not on phone), Favorite/Undo, Share, Add to Playlist, Go to Album, Go to Artist, View Credits (Track Info), Share Lyrics (only when lyrics cached); path 0x1001c4860 -> 0x1001c7fdc -> 0x1004c826c
+  note: left out: Create Station, Suggest Less (no Backroom feature); Create Playlist… removed (queue action); guesses: medium quick row, Share Lyrics icon quote.bubble, nav order, 27.0.1 says Share not Share Song…
   note: left: scan rate 8 stays a guess (Music.app only calls beginSeekWithDirection/endSeek; the system sets the rate); updateBindings body still glue (Apple's 0x1001aa694 -> 0x10098f00c -> 0x1001cc608, ~3 KB, titles, route, artwork, favorite visibility, haptics); guesses: inline-section mapping, Create Playlist action body
   files: MusicNPAudioBadge.swift, MusicNPNowPlayingAttributionView.swift, MusicNPNowPlayingRouteSharePlayTogetherControl.swift, MusicNPNowPlayingTransitionsButton.swift, MusicNPPalettePresentation.swift, MusicNPFavoriteButton.swift, MusicNPNowPlayingMenu.swift, MusicNPSourcesControls.swift
   note: Sonnet helper running
