@@ -1,3 +1,4 @@
+import AsyncAlgorithms
 import Observation
 import QuartzCore
 import UIKit
@@ -116,67 +117,9 @@ extension MusicNPPlayerTimeControl {
 
     // 0x100306e54
     static func fun_100306e54(_ stream: AsyncStream<String>) async {
-        for await announcement in fun_100e0193c(stream, for: .milliseconds(500)) {
+        for await announcement in stream.fun_100e0193c(for: .milliseconds(500), clock: .continuous) {
             UIAccessibility.post(notification: .announcement, argument: announcement)
         }
-    }
-
-    // 0x100e0193c
-    static func fun_100e0193c(_ base: AsyncStream<String>, for interval: Duration) -> AsyncStream<String> {
-        // guess
-        AsyncStream(String.self, bufferingPolicy: .unbounded) { continuation in
-            // guess
-            let state = ThrottleState()
-            // guess
-            let task = Task { @MainActor in
-                // guess
-                for await element in base {
-                    // guess
-                    let now = ContinuousClock.now
-                    // guess
-                    if let last = state.lastEmit, now - last < interval {
-                        // guess
-                        state.pending = element
-                        // guess
-                        if state.flush == nil {
-                            // guess
-                            state.flush = Task { @MainActor in
-                                // guess
-                                try? await Task.sleep(until: last + interval, clock: .continuous)
-                                // guess
-                                if let pending = state.pending {
-                                    // guess
-                                    state.pending = nil
-                                    // guess
-                                    state.lastEmit = ContinuousClock.now
-                                    // guess
-                                    continuation.yield(pending)
-                                }
-                                // guess
-                                state.flush = nil
-                            }
-                        }
-                    } else {
-                        // guess
-                        state.lastEmit = now
-                        // guess
-                        continuation.yield(element)
-                    }
-                }
-                // guess
-                continuation.finish()
-            }
-            // guess
-            continuation.onTermination = { _ in task.cancel() }
-        }
-    }
-
-    // guess
-    @MainActor
-    final class ThrottleState {
-        var lastEmit: ContinuousClock.Instant? = nil
-        var pending: String? = nil
-        var flush: Task<Void, Never>? = nil
     }
 
     // 0x100308df8
@@ -210,5 +153,15 @@ extension MusicNPPlayerTimeControl {
     // 0x10030908c
     @objc func accessibilityIsLiveContent() -> Bool {
         timeObserver.isLiveContent
+    }
+}
+
+extension AsyncSequence where Self: Sendable, Element: Sendable {
+    // 0x100e0193c
+    func fun_100e0193c<C: Clock>(for interval: C.Duration, clock: C) -> AsyncCompactedSequence<_AsyncThrottleSequence<AsyncMerge2Sequence<AsyncMapSequence<Self, Element?>, AsyncMapSequence<AsyncTimerSequence<C>, Element?>>, C, Element?>, Element> {
+        let ticks = AsyncTimerSequence(interval: interval, tolerance: nil, clock: clock).map { _ -> Element? in nil }
+        return merge(map { element -> Element? in element }, ticks)
+            ._throttle(for: interval, clock: clock) { previous, element in element ?? previous ?? nil }
+            .compacted()
     }
 }
