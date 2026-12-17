@@ -36,6 +36,7 @@ final class MusicNPBackroomSyncedLyrics: MusicNPSyncedLyricsSource {
     let lines: [any MusicNPSyncedLyricsLine]
     let spatialOffset: Double = 0
     let vocalistsType: MusicNPLyricsVocalistsType = .single
+    let type: MusicNPLyricsType
     var originalLines: [any MusicNPSyncedLyricsTextLine] {
         lines.compactMap { $0 as? any MusicNPSyncedLyricsTextLine }
     }
@@ -43,6 +44,9 @@ final class MusicNPBackroomSyncedLyrics: MusicNPSyncedLyricsSource {
 
     init(_ lyrics: Lyrics) {
         backroomLyrics = lyrics
+        // 0x100eabe84
+        let timing = lyrics.isWordSynced ? 2 : (lyrics.isSynced ? 1 : 0) // guess
+        type = timing == 2 ? .timedWords : (timing == 1 ? .timedLines : .static)
         var timed: [(time: Double, line: LyricLine)] = []
         var previous: Double = 0
         for line in lyrics.lines {
