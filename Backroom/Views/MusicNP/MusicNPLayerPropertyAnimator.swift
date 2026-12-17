@@ -9,6 +9,13 @@ protocol MusicNPLayerPropertyAnimatorSource: AnyObject {
     func filter(ofType type: String) -> NSObject
 }
 
+enum MusicNPLyricsAnimationStatus {
+    case animating(MusicNPLayerPropertyAnimator?)
+    case reverseAnimating(MusicNPLayerPropertyAnimator?)
+    case initialState
+    case finalState
+}
+
 @MainActor
 final class MusicNPLayerPropertyAnimator {
     enum State: UInt8 {
@@ -60,6 +67,19 @@ final class MusicNPLayerPropertyAnimator {
     }
 
     func addAnimations(_ animation: @escaping () -> Void) {
+        animations.append(animation)
+    }
+
+    // 0x100e643b0
+    func addAnimations(to layers: [CALayer], _ animation: @escaping () -> Void) {
+        // 0x100e6364c
+        var unique: [CALayer] = []
+        for layer in layers where !unique.contains(where: { $0 === layer }) {
+            unique.append(layer)
+        }
+        for layer in unique where !self.layers.contains(where: { $0 === layer }) {
+            self.layers.append(layer)
+        }
         animations.append(animation)
     }
 
