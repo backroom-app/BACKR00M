@@ -97,13 +97,11 @@ extension MusicNPNowPlayingViewController {
     // 0x1006b18c0
     func stableLayoutSize(fallback: CGSize) -> CGSize {
         guard let source = layoutSource else { return fallback }
-        if source.finalSizeIsSet || source.didAppearOnce {
-            if let window = view.window, isBeingDismissed || isMovingFromParent {
-                return window.frame.size
-            }
-            return view.frame.size
+        if let finalSize, !source.didAppearOnce { return finalSize }
+        if let window = view.window, isBeingDismissed || isBeingPresented {
+            return window.frame.size
         }
-        return fallback
+        return view.frame.size
     }
 
     // 0x1006b19a8
