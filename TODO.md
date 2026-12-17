@@ -14,6 +14,7 @@ Next ID: T25
 - Build and test against iOS 27.0.1 (24A446), not 27.3; port names must exist in the 27.0.1 shared cache (private-symbols.sh).
 - A commit adding a PrivateSymbol name adds it to scripts/tests/private-symbols/exports.txt with a Test-edit trailer.
 - Before cherry-picking a helper commit, check `git show --stat <id> -- .claude .mcp.json` is empty (4e37dbe98 deleted .claude/settings.json and the manager had to restore it in 3efe45390); if not, cherry-pick with -n and unstage those paths.
+- Helper briefs: stage only named paths (`git add <files>`, never -A, . or commit -a) and check `git diff --cached --name-only` lists nothing under .claude/ or .mcp.json (the sandbox leaves .claude/settings.json unchecked-out in helper worktrees; e528a6fed carried its deletion, fixed before push). Cherry-pick helper commits with -n and check the staged list before committing.
 
 ## You
 
