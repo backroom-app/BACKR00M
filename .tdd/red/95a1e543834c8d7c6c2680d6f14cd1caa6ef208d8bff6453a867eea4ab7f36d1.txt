@@ -1,0 +1,6 @@
+test: scripts/tests/freeze-log.test.sh
+time: 2026-12-17T17:16:43Z
+tree: 6a87ebb9ca07f29cbb4470d6358992af20b89d92
+exit: 1
+failure:
+FAIL the hang signal is not handled in plain C (HangSignal.c): Swift or Objective-C runtime work inside a signal handler aborts the app when the signal lands while the main thread holds a runtime lock

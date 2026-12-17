@@ -400,26 +400,16 @@ enum LaunchProbe {
 #if DEBUG
 enum HangStack {
     nonisolated(unsafe) private static var main: pthread_t?
-    nonisolated(unsafe) private static let frames = UnsafeMutablePointer<UnsafeMutableRawPointer?>.allocate(capacity: 128)
-    nonisolated(unsafe) private static var taken: Int32 = 0
-    private static let landed = Work.Latch()
 
     static func install() {
+        guard amr_hang_signal_install() == 0 else { return }
         main = pthread_self()
-        _ = frames
-        _ = landed
-        signal(SIGUSR1) { _ in
-            HangStack.taken = backtrace(HangStack.frames, 128)
-            HangStack.landed.signal()
-        }
     }
 
     static func capture() -> [String] {
         guard let main else { return [] }
-        while landed.take() {}
-        pthread_kill(main, SIGUSR1)
-        guard landed.wait(seconds: 1) else { return [] }
-        let count = taken
+        var frames = [UnsafeMutableRawPointer?](repeating: nil, count: 128)
+        let count = amr_hang_signal_capture(main, &frames, Int32(frames.count), 1000)
         guard count > 0, let symbols = backtrace_symbols(frames, count) else { return [] }
         defer { free(symbols) }
         return (0..<Int(count)).compactMap { symbols[$0].map { String(cString: $0) } }
