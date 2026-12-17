@@ -1,0 +1,8 @@
+test: scripts/tests/library-write-probes.test.sh
+time: 2026-12-17T15:21:28Z
+tree: ddac021ed026baeb4b250856447485776795087b
+exit: 1
+failure:
+FAIL: a run with two probe files did not print one ok line per row of both tables:
+ok: firstProbe is refused: missing argument
+ok: secondProbe is refused: cannot find token

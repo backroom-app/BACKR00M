@@ -1,0 +1,4 @@
+toastShowText	no exact matches in call to static method 'show'
+toastSharedShowText	cannot convert value of type 'String' to expected argument type 'Notice'
+toastShowErrorText	no exact matches in call to static method 'show'
+toastBindingText	cannot convert value of type 'Binding<String?>' to expected argument type 'Binding<Notice?>'
