@@ -266,14 +266,14 @@ class MusicNPTrackTitleStackView: UIView {
 
     var titleLabel: Label {
         if let label = ___lazy_storage___titleLabel { return label }
-        let label = Label(text: metadata.title, attributes: titleAttributes, animationReferenceView: self) // guess
+        let label = Label(text: metadata.title, attributes: titleAttributes, animationReferenceView: self) // 0x10003d834
         ___lazy_storage___titleLabel = label
         return label
     }
 
     var subtitleLabel: Label {
         if let label = ___lazy_storage___subtitleLabel { return label }
-        let label = Label(text: metadata.subtitle, attributes: subtitleAttributes, animationReferenceView: self) // guess
+        let label = Label(text: metadata.subtitle, attributes: subtitleAttributes, animationReferenceView: self) // 0x10003ec20
         ___lazy_storage___subtitleLabel = label
         return label
     }
