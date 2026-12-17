@@ -256,6 +256,7 @@ enum Design {
         static let lyricsAttachLabelSize: CGFloat = 14
         static let lyricsAttachPadY: CGFloat = 9
         static let lyricsBreakDot: CGFloat = 9
+        static let lyricsTipAnchorHeight: CGFloat = 1
         static let lyricsEmptyGap: CGFloat = 14
         static let lyricsEmptyTop: CGFloat = 106
         static let lyricsLineFontSize: CGFloat = 30
@@ -263,7 +264,6 @@ enum Design {
         static let lyricsLinesTop: CGFloat = 18.7
         static let lyricsOffsetButtonHeight: CGFloat = 21
         static let lyricsSideInset: CGFloat = 33
-        static let lyricsSlotHeight: CGFloat = 338
         static let lyricsSubheadHeight: CGFloat = 21
         static let lyricsSubheadTop: CGFloat = 20.3
         static let meaningLineSpacing: CGFloat = 3
@@ -532,7 +532,6 @@ enum Design {
         static let barAccessoryUnplacedRoom: CGFloat = 72
         static let pictureGlassRim: CGFloat = 2
         static let pictureGlassRimWide: CGFloat = 3
-        static let pictureGlassRimWhite: CGFloat = 0.4
         static let pictureGlassFadeBand: CGFloat = 6
         static let pictureGlassRimHairline: CGFloat = 0.5
         static let pictureGlassRimFrom: CGFloat = 24

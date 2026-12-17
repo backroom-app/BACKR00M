@@ -13,9 +13,9 @@ check() {
   grep -q '\.opacity(look.alpha)' $pane || { print -r -- "other lines are dimmed by Chroma's dim"; f=1 }
   grep -q '\.offset(y: -CGFloat(look.lift))' $pane || { print -r -- "the current line rises by Chroma's lift"; f=1 }
   grep -q 'dampingFraction: LyricLook.springDamping).delay(look.delay), value: look)' $pane || { print -r -- "a line change is Chroma's spring, each line waiting its cascade delay"; f=1 }
-  grep -q '\.textRenderer(LyricFillRenderer(dim: LyricLook.dim, glow: CGFloat(look.glow)))' $pane || { print -r -- "the big line is drawn by the fill renderer (word sweep and glow)"; f=1 }
+  grep -q '\.textRenderer(LyricFillRenderer(dim: LyricLook.dim, glow: CGFloat(look.glow), resting: !playing))' $pane || { print -r -- "the big line is drawn by the fill renderer (word sweep and glow)"; f=1 }
   grep -q 'SungWord(fill: LyricLook.fill(start: word.start, end: word.end, now: now))' $pane || { print -r -- "each word's fill comes from LyricLook.fill across its own time"; f=1 }
-  grep -q 'now: LyricLook.now(clock: lyricNow, stampedAt: lyricStamp, at: timeline.date))' $pane || { print -r -- "the word sweep runs between clock ticks through LyricLook.now"; f=1 }
+  grep -q 'now: LyricLook.now(clock: lyricNow, stampedAt: lyricStamp, at: timeline.date, playing: playing))' $pane || { print -r -- "the word sweep runs between clock ticks through LyricLook.now"; f=1 }
   grep -q 'let progress = LyricLook.progress(of: gap, now: lyricNow)' $pane || { print -r -- "a long gap between verses shows Chroma's break dots"; f=1 }
   grep -q 'LyricLook.secondSize(forLine: Double(Design.Lyrics.lyricsLineFontSize))' $pane || { print -r -- "the translation and romanized lines are 24/30 of the line size"; f=1 }
   grep -q 'foregroundColor(.white.opacity(' $pane && { print -r -- "lyric lines are dimmed as a whole by LyricLook, not by a hand opacity on the text"; f=1 }

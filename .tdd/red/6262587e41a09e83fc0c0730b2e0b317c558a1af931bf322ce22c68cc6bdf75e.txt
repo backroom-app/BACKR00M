@@ -1,0 +1,8 @@
+test: scripts/tests/lyric-lit-unfiltered.test.sh
+time: 2026-12-17T02:22:17Z
+tree: 310a3e6522b78a712c769c96cde69f5a4569f32c
+exit: 1
+failure:
+FAIL the lit words are drawn through the glow's shadow filter, so a frame where that filtered layer is late shows the sung line with its lit words missing (owner: the active line draws half done for a frame mid line-change)
+FAIL the glow is drawn alone, as a shadow-only layer under the lit words
+FAIL the glow layer draws the run's shadow

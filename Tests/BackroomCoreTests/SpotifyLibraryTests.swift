@@ -69,7 +69,6 @@ struct SpotifyLibraryTests {
 
     @Test func spotifyStepsLeadWithTheSignIn() {
         #expect(ImportService.spotify.webSite == .spotify)
-        #expect(ImportService.spotify.fallbackSite == .exportify)
         #expect(ImportService.spotify.steps.first?.contains("sign in") == true)
     }
 }

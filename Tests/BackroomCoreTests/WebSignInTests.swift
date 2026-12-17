@@ -3,10 +3,11 @@ import Testing
 @testable import BackroomCore
 
 struct WebSignInTests {
-    @Test func spotifyOpensThroughExportifyWhoseSignInWorksInTheApp() {
-        #expect(WebImportSite.spotify.address.host == "exportify.app", "owner, Dec 16: open.spotify.com sat on its sign-in page and nothing happened")
-        #expect(WebImportSite.spotify.readsSession, "the token Exportify gets is read by Backroom itself")
-        #expect(WebImportSite.spotify.before.contains("Get Started"), "the sheet says what to tap before the page opens")
+    @Test func spotifyOpensSpotifysOwnSignInNeverExportifysPage() {
+        #expect(!ImportService.spotify.steps.joined().contains("Use Exportify"), "owner, Dec 16: one Spotify option, not two")
+        #expect(WebImportSite.spotify.readsSession, "Backroom reads the library after Spotify's sign-in")
+        #expect(!WebImportSite.spotify.before.contains("Get Started"), "there is no Exportify button to tap any more")
+        #expect(WebImportSite.spotify.before.contains("Exportify"), "Spotify's own page asks to allow Exportify, so the line says why")
     }
 
     @Test func everySignInSiteSaysWhatHappensFirst() {
@@ -38,7 +39,6 @@ struct WebSignInTests {
 
     @Test func eachProblemSaysWhatToDoInstead() {
         #expect(WebSignIn.notice(.google, site: .spotify).text.contains("email and password"))
-        #expect(WebSignIn.notice(.google, site: .spotify).text.contains("Use Exportify"))
-        #expect(!WebSignIn.notice(.didNotLoad, site: .tidal).text.contains("Exportify"), "only Spotify has Use Exportify")
+        #expect(!WebSignIn.notice(.google, site: .spotify).text.contains("Exportify"), "there is one Spotify option; Use Exportify is gone")
     }
 }

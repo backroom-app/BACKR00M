@@ -7,7 +7,7 @@ need Backroom/Backend/Search/ArtistPhotos.swift 'let flat = await isFlat(apple)'
 need Backroom/Backend/Search/ArtistPhotos.swift 'let commons = await commonsPhoto(name)' "a missing, blank or flat Apple photo falls back to a free Wikimedia Commons photo"
 need Backroom/Backend/Search/ArtistPhotos.swift 'BoundedFetch.data(for: request' "Wikidata and Commons answers come through BoundedFetch"
 need Backroom/Backend/Search/ArtistPhotos.swift 'version: 2' "the photo store moved to version 2, so saved black squares are checked again"
-need Backroom/Backend/Search/ArtistPhotos.swift 'if let tracker = await TrackerArtistPhotos.photo(name)' "the tracker's photo comes after Commons and before album art"
+need Backroom/Backend/Search/ArtistPhotos.swift 'let tracker = await TrackerArtistPhotos.photo(name)' "the tracker's photo comes after Commons and before album art"
 need Backroom/Backend/Artwork/ImageStore.swift 'static func colors(of data: Data, side: Int)' "the flat check decodes through ImageStore"
 need Backroom/Views/Artist/ArtistPhotoView.swift 'ArtistPhotoRules.albumCover(' "the album-art stand-in is the first of the artist's songs that has a cover"
 need Backroom/Views/Artist/OnlineArtistView+About.swift 'factRow(label: "Photo", value: photoCredit)' "the artist page About credits the Commons photo"

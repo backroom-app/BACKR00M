@@ -31,7 +31,27 @@ struct BackendSettingsView: View {
     @State private var showFileImporter = false
     @State private var showLibraryImport = false
 
+    #if DEBUG
+    private var redrawValues: [String: String] {
+        [
+            "query": query,
+            "lastfm": "\(settings.apiKey.count) \(settings.apiSecret.count)",
+            "scrobbles": "\(scrobbles.pendingCount) \(scrobbles.lastError ?? "")",
+            "spotify": "\(spotify.clientID.count) \(spotify.clientSecret.count) \(spotify.isEnabled)",
+            "spotifyClient": String(describing: spotifyClient.lastError),
+            "mod": "\(mod.animatedCovers) \(mod.fetchOfflineLyrics) \(mod.translateLyrics) \(mod.romanizeLyrics) \(mod.romanizedMain) \(mod.cleanAhead) \(mod.playClean) \(mod.sessionPlaces) \(mod.mapTrail) \(mod.mapTilesAllowed) \(mod.mapColorBy) \(mod.shareCrashReports)",
+            "plan": String(describing: plan.state),
+            "equalizer": "\(equalizer.state) \(String(describing: equalizer.output)) \(equalizer.comparing)",
+            "shop": "\(shop.offers.count) \(shop.group) \(shop.failed) \(shop.changes)",
+            "form": "\(username.count) \(password.count) \(message ?? "") \(busy) \(spotifyBusy) \(spotifyTried) \(spotifySetup) \(showFileImporter) \(showLibraryImport)",
+        ]
+    }
+    #endif
+
     var body: some View {
+        #if DEBUG
+        let _ = SettingsRedraw.note(redrawValues)
+        #endif
         Form {
             if query.isEmpty {
                 Section {

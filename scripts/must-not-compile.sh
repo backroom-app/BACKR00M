@@ -27,10 +27,14 @@ for f in "$cases"/*.swift; do
 done
 cd "$tmpdir/pkg" || exit 1
 sed -i.bak '/testTarget/d' Package.swift && rm -f Package.swift.bak
-swift build --scratch-path "$tmpdir/build" > "$tmpdir/build.log" 2>&1 && {
+# One compile job for the whole module (-wmo): SwiftPM's default engine on macOS compiles each file
+# as its own job and cancels the rest after the first failure, so most snippets' errors went unreported.
+swift build --scratch-path "$tmpdir/build" -Xswiftc -wmo > "$tmpdir/build.log" 2>&1 && {
   echo "must-not-compile: Core built with every snippet in Tests/MustNotCompile; each must fail with its named error"
   exit 1
 }
+# SwiftPM on macOS colours diagnostics even into a file; drop the colour codes so 'error: ' matches.
+perl -pi -e 's/\e\[[0-9;]*m//g' "$tmpdir/build.log"
 bad=0
 grep -E '^/.*: error: ' "$tmpdir/build.log" | grep -v '/MustNotCompile/' | sort -u > "$tmpdir/other"
 if [ -s "$tmpdir/other" ]; then

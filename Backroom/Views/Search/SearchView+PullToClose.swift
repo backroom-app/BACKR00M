@@ -51,7 +51,7 @@ extension SearchView {
         switch kind {
         case .edge:
             let closes = SearchSwipeModel.edgeCloses(pulled: value.translation.width, predicted: value.predictedEndTranslation.width)
-            TouchLog.log("search edge swipe ended closes=\(closes) pulled \(Int(value.translation.width))")
+            TouchLog.log("search edge swipe ended closes=\(closes) pulled \(Int(value.translation.width)) predicted \(Int(value.predictedEndTranslation.width)) velocity \(Int(value.velocity.width))")
             #if DEBUG
             FrameHitchMeter.shared.finish()
             #endif

@@ -66,8 +66,6 @@ private struct GlassOutline: View {
     var body: some View {
         let band = OutlineBand(outline: outline)
         ZStack {
-            Color.clear
-                .glassEffect(.clear, in: band)
             band.fill(light)
             OutlineEdge(points: outline.outer)
                 .stroke(.white.opacity(LoadingRing.outerRim), lineWidth: Design.Shared.loadingRingRim)
@@ -114,8 +112,6 @@ private struct GlassRing: View {
 
     var body: some View {
         ZStack {
-            Color.clear
-                .glassEffect(.clear, in: GlassBand(band: band))
             Circle()
                 .inset(by: band / 2)
                 .stroke(light, lineWidth: band)
@@ -125,21 +121,6 @@ private struct GlassRing: View {
                 .inset(by: band)
                 .stroke(.white.opacity(LoadingRing.innerRim), lineWidth: Design.Shared.loadingRingRim)
         }
-    }
-}
-
-private struct GlassBand: Shape {
-    let band: CGFloat
-
-    func path(in rect: CGRect) -> Path {
-        let center = CGPoint(x: rect.midX, y: rect.midY)
-        let outer = min(rect.width, rect.height) / 2
-        var path = Path()
-        path.addArc(center: center, radius: outer, startAngle: .zero, endAngle: .degrees(360), clockwise: false)
-        path.closeSubpath()
-        path.addArc(center: center, radius: max(0, outer - band), startAngle: .zero, endAngle: .degrees(360), clockwise: true)
-        path.closeSubpath()
-        return path
     }
 }
 
@@ -156,17 +137,25 @@ private struct SongLoadingMark: ViewModifier {
         content
             .overlay {
                 if shows {
-                    GeometryReader { box in
-                        let side = min(min(box.size.width, box.size.height) * Design.Shared.loadingRingShare, Design.Shared.loadingRingLargest)
-                        LoadingRingView(side: side)
-                            .countsAsLoadingRing(match == .anySong ? .bar : .row)
-                            .frame(width: box.size.width, height: box.size.height)
-                    }
-                    .allowsHitTesting(false)
-                    .transition(.opacity)
+                    FittedLoadingRing(place: match == .anySong ? .bar : .row)
+                        .transition(.opacity)
                 }
             }
             .animation(.easeInOut(duration: 0.2), value: shows)
+    }
+}
+
+struct FittedLoadingRing: View {
+    var place: RingClaims.Place = .row
+
+    var body: some View {
+        GeometryReader { box in
+            let side = min(min(box.size.width, box.size.height) * Design.Shared.loadingRingShare, Design.Shared.loadingRingLargest)
+            LoadingRingView(side: side)
+                .countsAsLoadingRing(place)
+                .frame(width: box.size.width, height: box.size.height)
+        }
+        .allowsHitTesting(false)
     }
 }
 

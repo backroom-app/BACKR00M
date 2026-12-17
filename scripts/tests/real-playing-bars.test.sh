@@ -4,7 +4,10 @@ app=Backroom
 fail=0
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 if command -v swiftc >/dev/null 2>&1; then
-  if swiftc -o "$tmpdir/real-playing-bars" Backroom/Backend/Playback/SongLoudness.swift scripts/tests/real-playing-bars/main.swift 2>&1; then
+  # The app-only SongLoudness class sits in #if canImport(AVFoundation), which Linux drops; drop it on macOS too,
+  # so both build the same pure band math on its own.
+  awk '/^#if canImport\(AVFoundation\)$/ { skip = 1 } !skip { print } skip && /^#endif$/ { skip = 0 }' Backroom/Backend/Playback/SongLoudness.swift > "$tmpdir/SongLoudness.swift"
+  if swiftc -o "$tmpdir/real-playing-bars" "$tmpdir/SongLoudness.swift" scripts/tests/real-playing-bars/main.swift 2>&1; then
     "$tmpdir/real-playing-bars" || fail=1
   else
     print -r -- "FAIL: the playing bars' loudness (Backroom/Backend/Playback/SongLoudness.swift) does not build on its own"; fail=1

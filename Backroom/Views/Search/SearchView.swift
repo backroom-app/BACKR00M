@@ -129,7 +129,7 @@ struct SearchView: View {
                 .blur(radius: dissolving ? 24 : 0)
                 }
         }
-        .simultaneousGesture(DragGesture(minimumDistance: 12).onChanged(pullChanged).onEnded(pullEnded))
+        .simultaneousGesture(DragGesture(minimumDistance: 12, coordinateSpace: .global).onChanged(pullChanged).onEnded(pullEnded))
         .toast($playbackError)
         .onChange(of: scope) { _, _ in editingRecents = false }
         .containerBackground(.clear, for: .navigation)

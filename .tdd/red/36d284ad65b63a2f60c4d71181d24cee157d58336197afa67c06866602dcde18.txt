@@ -1,0 +1,7 @@
+test: scripts/tests/share-prompt.test.sh
+time: 2026-12-17T05:32:11Z
+tree: 4c41d97daacbe5ef01173ba8a5c5008f16c69f37
+exit: 1
+failure:
+FAIL opening Social counts toward the Share What I'm Playing prompt (owner, Dec 16: ask the second time Social opens)
+FAIL Social coming back after a pushed page closes (a chat, a profile) is not a Social open, so the prompt never comes up mid-pop over a hidden tab bar

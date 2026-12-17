@@ -46,7 +46,7 @@ clean 'struct Foo { private var gap = 1 }' 'struct Bar { var a: Int { gap } }' "
 app=$PWD/Backroom
 rm -rf $tmpdir/root && mkdir -p $tmpdir/root
 cp -R $app/Views/Search $tmpdir/root/
-sed -i 's/^    static let rowInsets = /    private static let rowInsets = /' $tmpdir/root/Search/SearchView.swift
+sed -i.bak 's/^    static let rowInsets = /    private static let rowInsets = /' $tmpdir/root/Search/SearchView.swift && rm -f $tmpdir/root/Search/SearchView.swift.bak
 out=$(python3 -I $check $tmpdir/root)
 [[ $? -ne 0 && $out == *"rowInsets is private"* ]] || { print "FAIL split-private-access: missed SearchView.rowInsets made private again"; exit 1 }
 print "split-private-access: ok"

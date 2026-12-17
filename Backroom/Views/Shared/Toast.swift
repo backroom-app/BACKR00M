@@ -19,14 +19,13 @@ final class Toast: ObservableObject {
         let text: String
         let icon: String
         let action: Action?
-        let shown: Date
-        let ends: Date
     }
 
     @Published private(set) var item: Item?
     @Published private(set) var top: CGFloat = 0
     private(set) var statusBarHidden = false
     private var window: ToastWindow?
+    private var expiry: Task<Void, Never>?
 
     static func show(_ notice: Notice, icon: String = warning, action: Action? = nil) {
         shared.show(notice, icon: icon, action: action)
@@ -41,10 +40,17 @@ final class Toast: ObservableObject {
             window.rootViewController?.setNeedsStatusBarAppearanceUpdate()
             window.isHidden = false
         }
-        let now = Date()
         let length = action == nil ? Self.shownFor : Self.withActionShownFor
+        let next = Item(text: text, icon: icon, action: action)
         withAnimation(Self.motion) {
-            item = Item(text: text, icon: icon, action: action, shown: now, ends: now.addingTimeInterval(length))
+            item = next
+        }
+        let id = next.id
+        expiry?.cancel()
+        expiry = Task { [weak self] in
+            await Work.pause(length)
+            guard !Task.isCancelled else { return }
+            self?.dismiss(id)
         }
         UIAccessibility.post(notification: .announcement, argument: text)
     }
@@ -107,12 +113,7 @@ struct ToastLayer: View {
         ZStack(alignment: .top) {
             Color.clear
             if let item = toast.item {
-                TimelineView(.explicit([item.shown, item.ends])) { context in
-                    ToastCard(item: item)
-                        .onChange(of: context.date >= item.ends) { _, over in
-                            if over { toast.dismiss(item.id) }
-                        }
-                }
+                ToastCard(item: item)
                 .padding(.top, toast.top + Design.Shared.toastGap)
                 .padding(.horizontal, Design.Page.side)
                 .transition(.move(edge: .top).combined(with: .opacity))

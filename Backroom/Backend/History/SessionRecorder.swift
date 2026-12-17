@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 
 @MainActor
@@ -15,6 +16,7 @@ final class SessionRecorder {
         isFresh: { _, _ in true },
         persistence: .memory
     ))
+    private var playlistWatch: AnyCancellable?
     private var wasPlaying = false
     private var lastClosed: ListeningSession?
 
@@ -33,6 +35,9 @@ final class SessionRecorder {
 
     init(store: HistoryStore) {
         self.store = store
+        playlistWatch = PlaylistStore.shared.shelf.watchChanges { [weak self] _ in
+            Work.onMain { [weak self] in self?.origins.invalidateAll() }
+        }
         Task { [weak self] in
             await store.loaded()
             self?.start()

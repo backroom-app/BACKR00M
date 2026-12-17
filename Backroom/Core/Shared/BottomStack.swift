@@ -1,3 +1,6 @@
+#if canImport(CoreGraphics)
+import CoreGraphics
+#endif
 import Foundation
 
 enum BottomStack {
@@ -55,6 +58,16 @@ enum BottomStack {
     static func barGlass(view: CGRect, capsule: CGRect?) -> CGRect {
         guard let capsule, shown(capsule) else { return view }
         return capsule
+    }
+
+    static func clearOfBar(moving: CGRect, resting: CGRect, screen: CGRect) -> CGRect {
+        let moving = spans(moving, screen) ? moving : .null
+        let resting = spans(resting, screen) ? resting : .null
+        guard !moving.isNull else { return resting }
+        guard !resting.isNull else { return moving }
+        let minX = min(moving.minX, resting.minX)
+        let maxX = max(moving.maxX, resting.maxX)
+        return CGRect(x: minX, y: min(moving.minY, resting.minY), width: maxX - minX, height: resting.height)
     }
 
     static func measuredGap(bar: CGRect, tabBar: CGRect) -> CGFloat? {

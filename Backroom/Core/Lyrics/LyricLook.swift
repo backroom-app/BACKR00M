@@ -33,6 +33,8 @@ enum LyricLook {
     static let breakLeast: TimeInterval = 5
     static let breakDots = 3
     static let tickReach: TimeInterval = 0.2
+    static let jumpLeast: TimeInterval = 0.75
+    static let scrubGlide: TimeInterval = 0.2
 
     static func line(at index: Int, active: Int?, synced: Bool, scrolling: Bool, reduceMotion: Bool) -> Line {
         guard synced else {
@@ -47,8 +49,19 @@ enum LyricLook {
         return Line(scale: reduceMotion ? 1 : otherScale, blur: blur, alpha: dim, lift: 0, glow: 0, delay: delay)
     }
 
-    static func now(clock: TimeInterval, stampedAt: Date, at date: Date) -> TimeInterval {
-        clock + min(max(date.timeIntervalSince(stampedAt), 0), tickReach)
+    static func now(clock: TimeInterval, stampedAt: Date, at date: Date, playing: Bool = true) -> TimeInterval {
+        guard playing else { return clock }
+        return clock + min(max(date.timeIntervalSince(stampedAt), 0), tickReach)
+    }
+
+    static func jumped(from old: TimeInterval, to new: TimeInterval, after elapsed: TimeInterval, playing: Bool) -> Bool {
+        let expected = old + (playing ? max(elapsed, 0) : 0)
+        return abs(new - expected) > jumpLeast
+    }
+
+    static func restingFill(_ fill: Double, edges: [Double]) -> Double {
+        guard fill > 0, fill < 1 else { return fill }
+        return ([0, 1] + edges).min { abs($0 - fill) < abs($1 - fill) } ?? fill
     }
 
     static func secondSize(forLine size: Double) -> Double {

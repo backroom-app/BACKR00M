@@ -8,6 +8,8 @@ extension NowPlayingView {
     var songComments: SongComments { SongComments.shared }
     var commentsKey: String { "\(incomingKey)|\(duration.isFinite ? Int(duration) : 0)" }
     var commentsOpen: Bool { showQueue && queueTab == .comments }
+    var lyricsOpen: Bool { showQueue && queueTab == .lyrics }
+    var lyricsDrop: CGFloat { max(volumeRowHeight - Design.NowPlaying.volumeRowTop + Design.NowPlaying.controlRowTop, 0) }
 
     // MARK: - Bottom row pane buttons (queue ⇄ lyrics)
 

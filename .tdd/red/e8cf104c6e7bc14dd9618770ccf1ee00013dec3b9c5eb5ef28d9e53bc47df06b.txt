@@ -1,0 +1,6 @@
+test: scripts/tests/search-close-drag-space.test.sh
+time: 2026-12-17T13:23:10Z
+tree: ce5cea1251b74d466e501dc2047cdc0b833f24d7
+exit: 1
+failure:
+FAIL the Search close drag is measured on the page that close.follow moves and shrinks under the finger, so its translation and speed come out wrong and the swipe never closes: give that DragGesture coordinateSpace: .global

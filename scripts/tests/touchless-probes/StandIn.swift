@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(CoreGraphics)
+import CoreGraphics // CGRect.zero lives here on macOS; Linux Foundation has it
+#endif
 
 open class UIEvent {}
 

@@ -65,6 +65,22 @@ enum ImportModuleRead {
         return lists.isEmpty ? nil : lists
     }
 
+    static func signIn(service id: String) async -> ModuleSignIn.Recipe? {
+        await ModuleRegistry.shared.importSignIn(id)
+    }
+
+    static func token(code: String, attempt: ModuleSignIn.Attempt) async -> String? {
+        var request = URLRequest(url: attempt.recipe.token)
+        request.httpMethod = "POST"
+        request.httpBody = ModuleSignIn.tokenBody(code: code, attempt: attempt)
+        request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
+        request.timeoutInterval = 15
+        NetworkActivity.note(request.url, "Import sign-in")
+        guard let (data, response) = try? await URLSession.shared.data(for: request),
+              (response as? HTTPURLResponse)?.statusCode == 200, data.count <= ImportSteps.mostBody else { return nil }
+        return ModuleSignIn.token(from: data)
+    }
+
     static func readFile(name: String, text: String) async -> [ImportedList]? {
         await ModuleRegistry.shared.importFile(name: name, text: text)
     }

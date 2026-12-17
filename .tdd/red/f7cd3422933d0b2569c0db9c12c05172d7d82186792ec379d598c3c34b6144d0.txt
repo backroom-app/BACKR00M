@@ -1,0 +1,13 @@
+test: scripts/tests/spotify-sign-in.test.sh
+time: 2026-12-17T01:08:00Z
+tree: 3274ee4881b07bf793a60f32e49ca2b8125e134d
+exit: 1
+failure:
+FAIL there is no SpotifySignIn in Core/Import/WebSession: Import from Spotify opens Exportify's own page, a duplicate of Use Exportify (owner, Dec 16: the user never deals with the Exportify website); Backroom opens Spotify's own sign-in and takes the code itself
+FAIL Import from Spotify still opens exportify.app, so the user sees Exportify's page
+FAIL the sheet does not catch Spotify's answer before it reaches Exportify's page, so Exportify's page loads after sign-in
+FAIL the sheet does not open Spotify's own sign-in page (SpotifySignIn.Attempt.address)
+FAIL the sheet does not trade Spotify's code for a token itself
+FAIL after sign-in the web page stays on screen instead of Backroom's own screen
+FAIL SpotifySession does not trade the code at Spotify's token address
+FAIL the token catcher still runs on Spotify's pages; Spotify's token now comes from Backroom's own sign-in

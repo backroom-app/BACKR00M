@@ -46,7 +46,7 @@ grep -qF 'Loose ends: ' $tmpdir/docs/map/network.html || { print -r -- "network.
 grep -q 'hidden' $tmpdir/docs/map/Backend-Playback.md && { print -r -- "a private function was listed"; fail=1 }
 grep -qE '<(script|link)[^>]+(src|href)=' $tmpdir/docs/map/network.html && { print -r -- "network.html loads an outside file"; fail=1 }
 print -r -- "    func stop() {}" >> $tmpdir/Backroom/Backend/Store/Cache.swift
-sed -i 's/^}$//' $tmpdir/Backroom/Backend/Store/Cache.swift
+sed -i.bak 's/^}$//' $tmpdir/Backroom/Backend/Store/Cache.swift && rm -f $tmpdir/Backroom/Backend/Store/Cache.swift.bak
 print -r -- "}" >> $tmpdir/Backroom/Backend/Store/Cache.swift
 out=$(CODE_MAP_ROOT=$tmpdir python3 scripts/code-map.py --check) && { print -r -- "a map out of date with an edited file passed"; fail=1 }
 print -r -- "$out" | grep -qF 'Run: python3 scripts/code-map.py --write' || { print -r -- "the check does not say how to rewrite the map"; fail=1 }

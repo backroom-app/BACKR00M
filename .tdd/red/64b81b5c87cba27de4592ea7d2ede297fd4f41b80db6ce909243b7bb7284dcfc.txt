@@ -1,0 +1,7 @@
+test: scripts/tests/session-origin-rename.test.sh
+time: 2026-12-17T12:33:25Z
+tree: ce5cea1251b74d466e501dc2047cdc0b833f24d7
+exit: 1
+failure:
+FAIL a playlist renamed or edited while it plays is named as it is now: the origin memo is dropped whenever the playlists change (TODO: Session origin keeps a renamed playlist's old name)
+FAIL the recorder hears every playlist change

@@ -104,9 +104,12 @@ else
   print -r -- "FAIL: the Mirror probe does not build:"; grep -m5 'error:' $tmpdir/build.log; fail=1
 fi
 mkdir -p $tmpdir/graph $tmpdir/located
+# Linux has swift-symbolgraph-extract on PATH; macOS keeps it in the Xcode toolchain and needs the SDK named.
+if command -v swift-symbolgraph-extract >/dev/null 2>&1; then extract=(swift-symbolgraph-extract)
+else extract=(xcrun swift-symbolgraph-extract -sdk "$(xcrun --show-sdk-path)"); fi
 if swiftc -swift-version 6 -parse-as-library -emit-module -module-name Harness -emit-module-path $tmpdir/located/Harness.swiftmodule \
     -emit-symbol-graph -emit-symbol-graph-dir $tmpdir/located -symbol-graph-minimum-access-level private $harness_flags $harness_sources >$tmpdir/build.log 2>&1 \
-  && swift-symbolgraph-extract -module-name Harness -I $tmpdir/located -I $tmpdir/combine -target $(swiftc -print-target-info | python3 -c 'import json,sys; print(json.load(sys.stdin)["target"]["triple"])') \
+  && $extract -module-name Harness -I $tmpdir/located -I $tmpdir/combine -target $(swiftc -print-target-info | python3 -c 'import json,sys; print(json.load(sys.stdin)["target"]["triple"])') \
     -minimum-access-level private -output-dir $tmpdir/graph >$tmpdir/graph.log 2>&1; then
   python3 - $tmpdir/graph/Harness.symbols.json $tmpdir/located/Harness.symbols.json <<'PY'
 import json, re, sys

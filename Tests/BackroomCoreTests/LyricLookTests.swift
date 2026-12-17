@@ -103,4 +103,35 @@ struct LyricLookTests {
         #expect(abs(LyricLook.dot(1, progress: half) - (LyricLook.dim + (1 - LyricLook.dim) * 0.5)) < 1e-9)
         #expect(LyricLook.dot(2, progress: half) == LyricLook.dim)
     }
+
+    @Test func aPausedSongsFillStaysAtThePausedTime() {
+        let stamp = Date(timeIntervalSince1970: 1000)
+        #expect(LyricLook.now(clock: 10, stampedAt: stamp, at: stamp.addingTimeInterval(5), playing: false) == 10)
+        #expect(LyricLook.now(clock: 10, stampedAt: stamp, at: stamp.addingTimeInterval(5), playing: true) == 10 + LyricLook.tickReach)
+    }
+
+    @Test func playingOnIsNoJumpButAScrubOrSeekIs() {
+        #expect(!LyricLook.jumped(from: 10, to: 10.2, after: 0.2, playing: true))
+        #expect(!LyricLook.jumped(from: 10, to: 40.5, after: 30.5, playing: true), "a long wait between ticks while playing is no jump")
+        #expect(LyricLook.jumped(from: 10, to: 30, after: 0.2, playing: true), "a scrub forward")
+        #expect(LyricLook.jumped(from: 30, to: 10, after: 0.2, playing: true), "a scrub back")
+        #expect(LyricLook.jumped(from: 10, to: 12, after: 3, playing: false), "a paused clock only moves by a seek")
+        #expect(!LyricLook.jumped(from: 10, to: 10.5, after: 3, playing: false), "half a second is close enough to follow smoothly")
+    }
+
+    @Test func aScrubGlideEndsBeforeTheNextClockTick() {
+        #expect(LyricLook.scrubGlide > 0, "a scrub moves the lines, it does not snap them")
+        #expect(LyricLook.scrubGlide <= LyricLook.tickReach, "each glide ends before the scrub's next step, so the lines keep up")
+        #expect(LyricLook.scrubGlide < LyricLook.lineChange)
+    }
+
+    @Test func aPausedFillRestsAtTheNearestGapBetweenLetters() {
+        let edges = [0.2, 0.45, 0.7, 1.0]
+        #expect(LyricLook.restingFill(0.5, edges: edges) == 0.45)
+        #expect(LyricLook.restingFill(0.6, edges: edges) == 0.7)
+        #expect(LyricLook.restingFill(0.08, edges: edges) == 0, "nearer the word's start than its first letter's end")
+        #expect(LyricLook.restingFill(0.9, edges: edges) == 1)
+        #expect(LyricLook.restingFill(0, edges: edges) == 0 && LyricLook.restingFill(1, edges: edges) == 1)
+        #expect(LyricLook.restingFill(0.37, edges: []) == 0, "a word with no letters known rests at an end")
+    }
 }

@@ -61,4 +61,30 @@ struct PlaybackRulesTests {
     @Test func sleepTimerFadesOutWhenTheSongLengthIsUnknown() {
         #expect(PlaybackRules.sleepEnding(songRemaining: nil) == .fadeNow, "the sleep timer fades out when the song's length is unknown")
     }
+
+    @Test func tappingThePausedSongResumesItWhereItPaused() {
+        let album = ["s1", "s2", "s3"]
+        #expect(PlaybackRules.rowTap(tapped: "s2", current: "s2", showsPlaying: false, at: 42,
+                                     playingFrom: album, tappedIn: album) == .resume,
+                "tapping the paused song in the list it plays from restarts it instead of resuming it")
+        #expect(PlaybackRules.rowTap(tapped: "s2", current: "s2", showsPlaying: false, at: 42,
+                                     playingFrom: ["x", "s2"], tappedIn: album) == .resumeInList(at: 42),
+                "tapping the paused song in another list does not start that list where the song paused")
+        #expect(PlaybackRules.rowTap(tapped: "s2", current: "s2", showsPlaying: false, at: 42,
+                                     playingFrom: ["x", "s2"], tappedIn: ["s2"]) == .resume,
+                "tapping a paused lone song does not resume it")
+    }
+
+    @Test func tappingAnotherOrAPlayingSongStartsIt() {
+        let album = ["s1", "s2", "s3"]
+        #expect(PlaybackRules.rowTap(tapped: "s3", current: "s2", showsPlaying: false, at: 42,
+                                     playingFrom: album, tappedIn: album) == .start,
+                "tapping another song while one is paused resumes the paused one")
+        #expect(PlaybackRules.rowTap(tapped: "s2", current: "s2", showsPlaying: true, at: 42,
+                                     playingFrom: album, tappedIn: album) == .start,
+                "tapping the playing song does not start it as before")
+        #expect(PlaybackRules.rowTap(tapped: "s2", current: nil, showsPlaying: false, at: 0,
+                                     playingFrom: [], tappedIn: album) == .start,
+                "tapping a song with nothing playing does not start it")
+    }
 }

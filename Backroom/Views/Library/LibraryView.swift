@@ -270,7 +270,7 @@ struct LibraryView: View {
                 #endif
                 showChrome()
                 #if DEBUG
-                if HomePage.shown[libraryPage] == .social, SharePromptMemory.socialOpened() { askingToShare = true }
+                if SharePromptMemory.socialOpened(HomePage.shown[libraryPage]) { askingToShare = true }
                 #endif
             }
             #if DEBUG

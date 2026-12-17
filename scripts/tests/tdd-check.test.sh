@@ -361,7 +361,7 @@ print fixed-a fixed-b fixed-r > $t/src/code.txt
 g add -A && g commit -qm "r fixed right on its proof's tree"
 out=$(check); expect pass "a proof made against the fix's parent counts" $? "$out"
 proof=$(grep -l 'scripts/tests/r.test.sh' $t/.tdd/red/*.txt(N) | head -1)
-sed -i '/^tree: /d' $proof
+sed -i.bak '/^tree: /d' $proof && rm -f $proof.bak
 print -r -- "head: 1111111111111111111111111111111111111111" >> $proof
 out=$(check); expect fail "a proof that names neither a tree nor a parent in this clone does not count" $? "$out" "not made against"
 green=

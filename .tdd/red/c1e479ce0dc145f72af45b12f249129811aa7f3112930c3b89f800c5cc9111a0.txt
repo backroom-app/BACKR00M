@@ -1,0 +1,19 @@
+test: scripts/tests/lyrics-tap-scrub-fill.test.sh
+time: 2026-12-17T01:56:02Z
+tree: e6bd3e5f44446457caaeb24f2126e5ebaa5286f2
+exit: 1
+failure:
+FAIL every lyric line carries a popover tip anchor, whose UIKit source view takes the line's taps (phone log: taps hit PopoverSourceView, no lyrics tap)
+FAIL only the first line with a meaning holds the meaning tip's anchor
+FAIL the meaning tip's anchor is a thin strip under the line, not the whole line
+FAIL the meaning tip's anchor never takes a touch
+FAIL Core tells a jump of the clock (scrub, seek) from playback running on
+FAIL the lyrics follow the clock knowing when it jumped
+FAIL after a jump the lines take their new look at once, with no spring or cascade
+FAIL after a jump the lyrics move to the new line at once, no scroll animation
+FAIL the break dots keep their place while not shown, so the lines never move when the time crosses a break
+FAIL the break dots row is put in and taken out as the time moves, shifting every line
+FAIL Core moves a paused fill to the nearest gap between letters
+FAIL the fill renderer rests a paused fill between letters
+FAIL the lyrics know when the song is paused
+FAIL a paused song's fill stays at the paused time, not a tick ahead

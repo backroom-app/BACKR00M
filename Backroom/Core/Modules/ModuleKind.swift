@@ -50,8 +50,8 @@ enum ModuleKind: String, CaseIterable, Sendable {
                  cannot: "Covers come only from its own servers, within Backroom's size limits.")
         case .importLists:
             Help(title: "Import", icon: "square.and.arrow.down",
-                 does: "Reads playlists from other services and their export files for Import Library.",
-                 cannot: "Never sees your password or sign-in: Backroom makes every request to the service.")
+                 does: "Says where to sign in to a service, then reads your playlists from it and from export files for Import Library.",
+                 cannot: "Never sees your password, sign-in or token: Backroom opens the sign-in page and makes every request to the service.")
         case .scrobble:
             Help(title: "Scrobbling", icon: "radio",
                  does: "Sends the songs you play to Last.fm, ListenBrainz or Backroom.",

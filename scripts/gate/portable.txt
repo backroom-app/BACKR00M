@@ -343,6 +343,7 @@ scripts/tests/video-row-number.test.sh
 scripts/tests/album-dock-morph.test.sh
 scripts/tip-anchor-one-path.sh
 scripts/tests/tip-anchor-one-path.test.sh
+scripts/tests/tip-anchor-touchless.test.sh
 scripts/tests/tip-rule.test.sh
 scripts/tests/search-open-light.test.sh
 scripts/tests/freeze-log.test.sh
@@ -427,6 +428,7 @@ scripts/tests/play-failure-toast.test.sh
 scripts/tests/listener-facing-error.test.sh
 scripts/toast-top-bar.sh
 scripts/tests/toast-top-bar.test.sh
+scripts/tests/toast-ends.test.sh
 scripts/tests/history-sessions.test.sh
 scripts/tests/stats-graph-hold.test.sh
 scripts/swift-parse.sh
@@ -499,8 +501,15 @@ scripts/tests/reaction-picker-no-scroll.test.sh
 scripts/tests/bar-accessory-keyboard.test.sh
 scripts/tests/social-zoom-steady.test.sh
 scripts/tests/share-prompt.test.sh
+scripts/tests/session-origin-rename.test.sh
 scripts/tests/ci-concurrency.test.sh
 scripts/tests/create-service-init-no-shared.test.sh
 scripts/tests/sheet-steady.test.sh
 scripts/tests/default-modules-later.test.sh
 scripts/tests/crash-reports.test.sh
+scripts/tests/lyrics-room.test.sh
+scripts/tests/lyrics-tap-scrub-fill.test.sh
+scripts/tests/lyric-lit-unfiltered.test.sh
+scripts/tests/row-tap-resumes.test.sh
+scripts/tests/song-mark.test.sh
+scripts/tests/search-close-drag-space.test.sh

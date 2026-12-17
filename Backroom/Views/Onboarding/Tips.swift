@@ -173,7 +173,11 @@ private struct AnchoredTip: ViewModifier {
                 let clear = TipRule.clearArea(screen: screen, top: top, bottomBars: bars, within: scrolled)
                 return TipRule.mayShow(target: frame, clear: clear, works: true)
             } action: { fits = $0 }
-            .parkedTip(tip, showing: fits && works && active, arrowEdge: arrowEdge)
+            .overlay {
+                Color.clear
+                    .parkedTip(tip, showing: fits && works && active, arrowEdge: arrowEdge)
+                    .allowsHitTesting(false)
+            }
     }
 }
 
@@ -321,8 +325,20 @@ final class MiniBarFrame: ObservableObject {
     }
 
     private var shownBar: CGRect {
-        guard let bar, bar.window != nil, BottomStack.shows(Self.layers(of: bar)) else { return .null }
+        guard let bar, let window = bar.window, BottomStack.shows(Self.layers(of: bar)) else { return .null }
+        return BottomStack.clearOfBar(moving: Self.moving(bar), resting: Self.resting(bar), screen: window.bounds)
+    }
+
+    private static func moving(_ bar: UIView) -> CGRect {
         return BottomStack.barGlass(view: Self.onScreen(bar), capsule: bar.musicBarCapsule.map(Self.onScreen))
+    }
+
+    private static func resting(_ bar: UIView) -> CGRect {
+        BottomStack.barGlass(view: atRest(bar), capsule: bar.musicBarCapsule.map(atRest))
+    }
+
+    private static func atRest(_ view: UIView) -> CGRect {
+        view.window == nil ? .null : view.convert(view.bounds, to: nil)
     }
 
     private static func onScreen(_ view: UIView) -> CGRect {

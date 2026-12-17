@@ -27,12 +27,12 @@ enum WebSignIn {
 
     private static func trustedHosts(_ site: WebImportSite) -> [String] {
         switch site {
-        case .spotify: ["exportify.app", "spotify.com"]
+        case .spotify: []
         case .tidal: ["tidal.com"]
         case .soundcloud: ["soundcloud.com"]
         case .deezer: ["deezer.com"]
         case .youtubeMusic: ["youtube.com"]
-        case .exportify, .tuneMyMusic: []
+        case .tuneMyMusic: []
         }
     }
 
@@ -43,7 +43,7 @@ enum WebSignIn {
     }
 
     static func notice(_ stop: Stop, site: WebImportSite) -> Notice {
-        let instead: Notice = site == .spotify ? "or close this and tap Use Exportify." : "or close this and try again."
+        let instead: Notice = "or close this and try again."
         switch stop {
         case .google:
             return "Google doesn't allow signing in inside other apps. Sign in with your email and password (or a code by email) instead, \(instead)"
@@ -60,12 +60,11 @@ enum WebSignIn {
 extension WebImportSite {
     var before: String {
         switch self {
-        case .spotify: "Spotify's sign-in opens through Exportify, a free tool. Tap Get Started and sign in; Backroom then reads your playlists and Liked Songs and shows them here."
+        case .spotify: "Spotify's own sign-in page opens. Sign in; if Spotify asks, agree to let Exportify (the free tool Backroom signs in through) read your playlists. Backroom then reads your playlists and Liked Songs and shows them here."
         case .youtubeMusic: "YouTube Music's page opens. Sign in; Backroom then reads your playlists and Liked Music and shows them here."
         case .soundcloud: "SoundCloud's page opens. Sign in; Backroom then reads your likes and playlists and shows them here."
         case .tidal: "Tidal's page opens. Sign in; Backroom then reads your favorite tracks and playlists and shows them here."
         case .deezer: "Deezer's page opens. Sign in; Backroom then reads your favorite tracks and playlists and shows them here."
-        case .exportify: "Exportify opens. Sign in and tap Export on a playlist; Backroom catches the file and starts the import."
         case .tuneMyMusic: "TuneMyMusic opens. Make an export; Backroom catches the file and adds it to this import."
         }
     }

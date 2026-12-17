@@ -59,6 +59,9 @@ struct LyricsPane: View {
     @State private var timingOffset: TimeInterval = 0
     @State private var lyricNow: TimeInterval = 0
     @State private var lyricStamp = Date()
+    @State private var playing = false
+    @State private var jumped = false
+    @State private var glide = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ObservedObject private var lyricsAvailability = LyricsService.availability
     @ObservedObject private var mod = ModSettings.shared
@@ -130,6 +133,8 @@ struct LyricsPane: View {
         }
         .task(id: track?.id) { await load() }
         .onReceive(clock.$time) { followClock(at: $0) }
+        .onReceive(MusicBackend.shared.player.$isPlaying) { playing = $0 }
+        .onChange(of: playing) { lyricStamp = Date() }
         .onChange(of: timingOffset) { followClock(at: clock.time) }
         .onChange(of: lyrics?.isSynced, initial: true) { followClock(at: clock.time) }
     }
@@ -137,8 +142,15 @@ struct LyricsPane: View {
     private func followClock(at time: TimeInterval) {
         guard lyrics?.isSynced == true else { return }
         let now = time + timingOffset
+        let jump = LyricLook.jumped(from: lyricNow, to: now, after: clock.stampedAt.timeIntervalSince(lyricStamp), playing: playing)
         lyricStamp = clock.stampedAt
-        if lyricNow != now { lyricNow = now }
+        jumped = jump && !glide
+        glide = false
+        guard lyricNow != now else { return }
+        guard jumped else { lyricNow = now; return }
+        var scrub = Transaction(animation: reduceMotion ? nil : .easeOut(duration: LyricLook.scrubGlide))
+        scrub.disablesAnimations = true
+        withTransaction(scrub) { lyricNow = now }
     }
 
     /// Refresh: re-resolve every provider and show the next genuinely
@@ -311,14 +323,14 @@ struct LyricsPane: View {
                     VStack(alignment: .leading, spacing: 0) {
                         let firstMeaning = lyrics.lines.firstIndex { $0.meaning != nil }
                         ForEach(Array(lyrics.lines.enumerated()), id: \.element.id) { index, line in
-                            if let gap = breaks.first(where: { $0.before == index }),
-                               let progress = LyricLook.progress(of: gap, now: lyricNow) {
+                            if let gap = breaks.first(where: { $0.before == index }) {
+                                let progress = LyricLook.progress(of: gap, now: lyricNow)
                                 breakDots(progress)
                             }
                             lyricLine(line, index: index, isActive: index == active,
                                       look: LyricLook.line(at: index, active: active, synced: lyrics.isSynced,
                                                            scrolling: userScrolling, reduceMotion: reduceMotion))
-                                .anchoredTip(index == firstMeaning ? LyricMeaningTip() : nil)
+                                .overlay(alignment: .bottom) { meaningTipAnchor(index == firstMeaning) }
                                 .id(index)
                         }
                     }
@@ -327,15 +339,7 @@ struct LyricsPane: View {
                     .padding(.leading, Design.Lyrics.lyricsSideInset)
                     .padding(.trailing, Design.Lyrics.lyricsSideInset)
                 }
-                // FIX(lyrics-cutoff): the pane fills the overlay's remaining
-                // height, so its scroll ran UNDER the playback bar (bar glass
-                // over lyric text, no fade — a clipped line rendered as a
-                // translucent ghost over the bar). Give the lyrics the queue
-                // list's EXACT bottom cutoff: 530 (just above the bar at ~541)
-                // with the same ListFadeMask fade the queue uses. The lyrics
-                // slot has NO pills row (pane sits straight under the header),
-                // so its own top is 79+72+41.3 ≈ 192 → 338pt reaches 530.
-                .frame(maxHeight: Design.Lyrics.lyricsSlotHeight, alignment: .top)
+                .frame(maxHeight: .infinity, alignment: .top)
                 .onScrollPhaseChange { old, phase in
                     TouchLog.log("lyrics scroll phase \(old) -> \(phase)")
                     userScrolling = phase == .tracking || phase == .interacting || phase == .decelerating
@@ -381,6 +385,10 @@ struct LyricsPane: View {
                 .onChange(of: active, initial: true) { _, index in
                     TouchLog.log("lyrics active line=\(index ?? -1) userScrolling=\(userScrolling)")
                     guard let index, !userScrolling else { return }
+                    guard !jumped else {
+                        withAnimation(reduceMotion ? nil : .easeOut(duration: LyricLook.scrubGlide)) { proxy.scrollTo(index, anchor: .center) }
+                        return
+                    }
                     withAnimation(.easeInOut(duration: 0.35)) {
                         proxy.scrollTo(index, anchor: .center)
                     }
@@ -413,11 +421,11 @@ struct LyricsPane: View {
         let shown = LyricShown.lines(text: line.text, romanized: line.romanized, hasWords: !line.words.isEmpty, romanizedMain: mod.romanizedMain)
         let sweeps = isActive && shown.wordSynced
         return VStack(alignment: isBackdrop ? .trailing : .leading, spacing: Design.Space.xxs) {
-            TimelineView(.animation(paused: !sweeps)) { timeline in
+            TimelineView(.animation(paused: !sweeps || !playing)) { timeline in
                 lineText(Self.bigLine(line, shown), isActive: isActive,
-                         now: LyricLook.now(clock: lyricNow, stampedAt: lyricStamp, at: timeline.date))
+                         now: LyricLook.now(clock: lyricNow, stampedAt: lyricStamp, at: timeline.date, playing: playing))
                     .foregroundColor(.white)
-                    .textRenderer(LyricFillRenderer(dim: LyricLook.dim, glow: CGFloat(look.glow)))
+                    .textRenderer(LyricFillRenderer(dim: LyricLook.dim, glow: CGFloat(look.glow), resting: !playing))
                     .font(.system(size: Design.Lyrics.lyricsLineFontSize, weight: .bold))
                     .multilineTextAlignment(isBackdrop ? .trailing : .leading)
             }
@@ -433,7 +441,10 @@ struct LyricsPane: View {
         .contentShape(Rectangle())
         .onTapGesture {
             TouchLog.log("lyrics tap line=\(index) time=\(line.time ?? -1) now=\(lyricNow)")
-            if let time = line.time { onSeek(max(0, time - timingOffset)) }
+            if let time = line.time {
+                glide = true
+                onSeek(max(0, time - timingOffset))
+            }
         }
         .onLongPressGesture(minimumDuration: 0.35) {
             TouchLog.log("lyrics hold line=\(index)")
@@ -460,19 +471,28 @@ struct LyricsPane: View {
             .multilineTextAlignment(isBackdrop ? .trailing : .leading)
     }
 
-    private func breakDots(_ progress: Double) -> some View {
+    private func breakDots(_ progress: Double?) -> some View {
         HStack(spacing: Design.Space.s) {
             ForEach(0..<LyricLook.breakDots, id: \.self) { place in
                 Circle()
-                    .fill(.white.opacity(LyricLook.dot(place, progress: progress)))
+                    .fill(.white.opacity(LyricLook.dot(place, progress: progress ?? 0)))
                     .frame(width: Design.Lyrics.lyricsBreakDot, height: Design.Lyrics.lyricsBreakDot)
             }
         }
+        .opacity(progress == nil ? 0 : 1)
         .animation(.linear(duration: LyricLook.tickReach), value: progress)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, Design.Space.m)
-        .transition(.opacity)
         .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private func meaningTipAnchor(_ shows: Bool) -> some View {
+        if shows {
+            Color.clear
+                .frame(height: Design.Lyrics.lyricsTipAnchorHeight)
+                .anchoredTip(LyricMeaningTip()).allowsHitTesting(false)
+        }
     }
 
     /// The line as styled text: word-synced fill-in plus the Genius dotted
@@ -602,6 +622,14 @@ private struct SungWord: TextAttribute {
 private struct LyricFillRenderer: TextRenderer {
     let dim: Double
     let glow: CGFloat
+    let resting: Bool
+
+    private var halo: CGFloat { glow * 2 }
+
+    var displayPadding: EdgeInsets {
+        let lift = CGFloat(LyricLook.wordLift)
+        return EdgeInsets(top: halo + lift, leading: halo, bottom: halo, trailing: halo)
+    }
 
     func draw(layout: Text.Layout, in context: inout GraphicsContext) {
         for line in layout {
@@ -610,23 +638,31 @@ private struct LyricFillRenderer: TextRenderer {
                     context.draw(run)
                     continue
                 }
+                let box = run.typographicBounds.rect
+                let shown = resting ? LyricLook.restingFill(fill, edges: Self.edges(of: run, in: box)) : fill
                 var lifted = context
-                lifted.translateBy(x: 0, y: -CGFloat(LyricLook.wordLift * fill))
-                if fill < 1 {
+                lifted.translateBy(x: 0, y: -CGFloat(LyricLook.wordLift * shown))
+                if shown < 1 {
                     var under = lifted
                     under.opacity = dim
                     under.draw(run)
                 }
-                guard fill > 0 else { continue }
+                guard shown > 0 else { continue }
                 var lit = lifted
-                let box = run.typographicBounds.rect
-                let reach = box.width * CGFloat(fill) + (fill >= 1 ? glow * 2 : glow)
-                lit.clip(to: Path(CGRect(x: box.minX - glow, y: box.minY - glow, width: reach, height: box.height + glow * 2)))
+                let reach = box.width * CGFloat(shown) + (shown >= 1 ? halo * 2 : halo)
+                lit.clip(to: Path(CGRect(x: box.minX - halo, y: box.minY - halo, width: reach, height: box.height + halo * 2)))
                 if glow > 0 {
-                    lit.addFilter(.shadow(color: .white.opacity(0.5), radius: glow))
+                    var halo = lit
+                    halo.addFilter(.shadow(color: .white.opacity(0.5), radius: glow, options: .shadowOnly))
+                    halo.draw(run)
                 }
                 lit.draw(run)
             }
         }
+    }
+
+    private static func edges(of run: Text.Layout.Run, in box: CGRect) -> [Double] {
+        guard box.width > 0 else { return [] }
+        return run.indices.map { Double((run[$0].typographicBounds.rect.maxX - box.minX) / box.width) }
     }
 }

@@ -84,9 +84,9 @@ targets:
         PRODUCT_MODULE_NAME: Backroom
         INFOPLIST_KEY_CFBundleDisplayName: BACKROOM
         SWIFT_OBJC_BRIDGING_HEADER: Backroom/Vitrine/Vitrine-Bridging-Header.h
-        # Apple's own Now Playing backdrop (private MediaCoreUI.BackdropView), declared by
-        # the interface-only stub in Stubs/ and WEAK-linked: if the OS lacks it the app
-        # still launches and AnimatedArtworkBackground falls back to the Metal replica.
+        # Interface-only stubs for private modules (Stubs/), WEAK-linked: if the OS lacks one
+        # the app still launches. NativeBackdrop finds MediaCoreUI.BackdropView at run time
+        # (PrivateType); the MediaCoreUI stub is for the Music.app port's lyrics background.
         FRAMEWORK_SEARCH_PATHS: $(SRCROOT)/Stubs
         # The stubs are arm64 only, so simulator builds skip Intel (generic simulator destination).
         EXCLUDED_ARCHS[sdk=iphonesimulator*]: x86_64
@@ -145,7 +145,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.thirdparty.musicreplica.tests
         # `@testable import Backroom` re-resolves the app's imports,
-        # including the stub-only MediaCoreUI module (see the app target).
+        # including the stub-only private modules (see the app target).
         FRAMEWORK_SEARCH_PATHS: $(SRCROOT)/Stubs
         EXCLUDED_ARCHS[sdk=iphonesimulator*]: x86_64
         GENERATE_INFOPLIST_FILE: YES

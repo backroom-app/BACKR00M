@@ -125,6 +125,7 @@ struct NowPlayingView: View {
     static let commentsOpenDrop: CGFloat = Design.NowPlaying.commentsOpenDrop
     static let space = "NowPlaying"
     @State var paneBottom: CGFloat = .infinity
+    @State var volumeRowHeight: CGFloat = 0
     @State var artRest: CGRect = .zero
     @State var queueArtSlot: CGRect?
     /// Which pane the queue overlay shows. Opening the overlay from the lyrics

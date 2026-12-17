@@ -3,7 +3,7 @@ import WebKit
 @MainActor
 final class WebViewHandle: NSObject, WKScriptMessageHandler {
     weak var view: WKWebView?
-    var site: WebImportSite = .exportify
+    var site: WebImportSite = .tuneMyMusic
     var onToken: ((String) -> Void)?
     var onSoundCloud: ((String, String) -> Void)?
     private var soundCloud: (auth: String, client: String)?
@@ -75,7 +75,7 @@ enum WebSessionImport {
 
     private static let spotifyHook = """
     (function () {
-      if (window.__backroomHook || !/(^|\\.)(spotify|tidal)\\.com$|^exportify\\.app$/.test(location.hostname)) return;
+      if (window.__backroomHook || !/(^|\\.)tidal\\.com$/.test(location.hostname)) return;
       window.__backroomHook = true;
       const send = value => { try { window.webkit.messageHandlers.backroomToken.postMessage(value); } catch (e) {} };
       const grab = headers => {
@@ -102,13 +102,13 @@ enum WebSessionImport {
     static func configure(_ configuration: WKWebViewConfiguration, site: WebImportSite, handle: WebViewHandle) {
         handle.site = site
         switch site {
-        case .spotify, .tidal:
+        case .tidal:
             configuration.userContentController.add(handle, name: tokenMessage)
             configuration.userContentController.addUserScript(WKUserScript(source: spotifyHook, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         case .soundcloud:
             configuration.userContentController.add(handle, name: soundCloudMessage)
             configuration.userContentController.addUserScript(WKUserScript(source: soundCloudHook, injectionTime: .atDocumentStart, forMainFrameOnly: true))
-        case .exportify, .tuneMyMusic, .youtubeMusic, .deezer:
+        case .tuneMyMusic, .spotify, .youtubeMusic, .deezer:
             break
         }
     }
@@ -122,7 +122,7 @@ enum WebSessionImport {
         switch site {
         case .youtubeMusic: await YouTubeMusicSession.isLoggedIn(view)
         case .deezer: await DeezerSession.isLoggedIn(view)
-        case .exportify, .tuneMyMusic, .spotify, .soundcloud, .tidal: false
+        case .tuneMyMusic, .spotify, .soundcloud, .tidal: false
         }
     }
 
@@ -130,7 +130,7 @@ enum WebSessionImport {
         switch site {
         case .youtubeMusic: await YouTubeMusicSession.read(view, progress: progress)
         case .deezer: await DeezerSession.read(view, progress: progress)
-        case .exportify, .tuneMyMusic, .spotify, .soundcloud, .tidal: nil
+        case .tuneMyMusic, .spotify, .soundcloud, .tidal: nil
         }
     }
 }

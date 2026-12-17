@@ -14,7 +14,12 @@ let package = Package(
     platforms: [.iOS(.v26), .macOS(.v26)],
     dependencies: crypto,
     targets: [
-        .target(name: "BackroomCore", dependencies: coreDependencies, path: "Backroom/Core"),
+        .target(
+            name: "BackroomCore",
+            dependencies: coreDependencies,
+            path: "Backroom/Core",
+            swiftSettings: [.enableUpcomingFeature("MemberImportVisibility")]
+        ),
         .testTarget(name: "BackroomCoreTests", dependencies: ["BackroomCore"], path: "Tests/BackroomCoreTests"),
     ]
 )

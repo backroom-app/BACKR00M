@@ -15,6 +15,7 @@ else
   print -r -- "$ring" | grep -qF '.transformEffect(CGAffineTransform(a: shape.a, b: shape.b, c: shape.c, d: shape.d, tx: shape.tx, ty: shape.ty))' || { print -r -- "FAIL: LoadingRingView does not apply LoadingRing.transform whole (transformEffect with all six values)"; fail=1 }
   print -r -- "$ring" | grep -nE 'rotationEffect|rotation3DEffect|scaleEffect|offset\(|projectionEffect' && { print -r -- "FAIL: LoadingRingView moves the ring by its own effects: its spin, lean and turn come only from LoadingRing.transform"; fail=1 }
   print -r -- "$ring" | grep -qF 'LoadingRing.glass' || grep -qF 'LoadingRing.glass' $view || { print -r -- "FAIL: the ring's glass light does not come from LoadingRing.glass"; fail=1 }
+  grep -n 'glassEffect' $view && { print -r -- "FAIL: a glassEffect under the ring's transformEffect does not follow the ring: iOS draws it as a second, bigger ring around the turning one (owner, Dec 16: 'there's two glass rings ... a small one, which I'm really liking, and there's this big one'); the ring's glass look is drawn (LoadingRing.glass light and rims)"; fail=1 }
 fi
 old=$(grep -rln 'DotRingLoader\|DotRing\.' $app --include='*.swift')
 [[ -n $old ]] && { print -r -- "FAIL: the old dot ring is still drawn:"; print -r -- "$old"; fail=1 }
@@ -26,7 +27,7 @@ print -r -- "$mini" | grep -qF 'bar.imageView' || { print -r -- "FAIL: the music
 print -r -- "$mini" | grep -qF '.songLoadingOfTappedSong()' || { print -r -- "FAIL: the music bar's loading ring does not come from the shared songLoading piece"; fail=1 }
 if grep -n 'ProgressView' $app/Views/NowPlaying/PopupBar.swift; then print -r -- "FAIL: no other spinner in the music bar: LoadingRingView only"; fail=1; fi
 if [[ -f $view ]]; then
-  mark=$(awk '/^private struct SongLoadingMark/ { inside = 1 } inside { print } inside && /^}$/ { exit }' $view)
+  mark=$(awk '/^(private )?struct (SongLoadingMark|FittedLoadingRing)[^A-Za-z]/ { inside = 1 } inside { print } inside && /^}$/ { inside = 0 }' $view)
   [[ -n $mark ]] || { print -r -- "FAIL: the songLoading piece (SongLoadingMark) is not next to the ring in $view"; fail=1 }
   print -r -- "$mark" | grep -qE 'Circle\(\)\.fill|\.background\(' && { print -r -- "FAIL: the loading ring has a shaded circle behind it: the ring shows on its own"; fail=1 }
   print -r -- "$mark" | grep -qF 'Design.Shared.loadingRingShare' || { print -r -- "FAIL: the ring's size on a picture is not one share of the picture (Design.Shared.loadingRingShare)"; fail=1 }
