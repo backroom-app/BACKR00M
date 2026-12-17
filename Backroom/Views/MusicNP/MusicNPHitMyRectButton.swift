@@ -22,8 +22,15 @@ class MusicNPHitMyRectButton: UIButton {
     }
 
     // 0x100d9c7a8
-    func hitRect() -> CGRect {
-        let rect = bounds // guess
+    @objc func hitRect() -> CGRect {
+        var rect = CGRect.zero
+        let selector = NSSelectorFromString("hitRect")
+        if let superclass = class_getSuperclass(MusicNPHitMyRectButton.self),
+           let method = class_getInstanceMethod(superclass, selector) {
+            typealias Function = @convention(c) (AnyObject, Selector) -> CGRect
+            let function = unsafeBitCast(method_getImplementation(method), to: Function.self)
+            rect = function(self, selector)
+        }
         switch hitRectAdjustment {
         case nil:
             return rect
@@ -40,7 +47,7 @@ class MusicNPHitMyRectButton: UIButton {
 
     // 0x100d9c9f0
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
-        if !isUserInteractionEnabled || isHidden || alpha < 0.01 { // guess
+        if UIViewIgnoresTouchEvents(self) {
             return nil
         }
         return self.point(inside: point, with: event) ? self : nil
