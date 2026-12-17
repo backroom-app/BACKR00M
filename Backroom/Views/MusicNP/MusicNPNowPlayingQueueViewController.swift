@@ -424,11 +424,11 @@ final class MusicNPNowPlayingQueueViewController: UIViewController, UICollection
                 return section
             }
             let height = 1.0 / displayScale + (layoutType != 3 ? 2.0 : 1.0) * MusicNPNowPlayingQueueViewControllerValues.DAT_10142ef00
-            let footer = NSCollectionLayoutBoundarySupplementaryItem(layoutSize: NSCollectionLayoutSize(widthDimension: .fractionalWidth(1.0), heightDimension: .absolute(height)), elementKind: UICollectionView.elementKindSectionFooter, alignment: .bottom)
+            let footer = NSCollectionLayoutBoundarySupplementaryItem(layoutSize: NSCollectionLayoutSize(widthDimension: .fractionalWidth(1.0), heightDimension: .absolute(height)), elementKind: _UICollectionViewListLayoutElementKindSectionFooter, alignment: .bottom)
             section.boundarySupplementaryItems = section.boundarySupplementaryItems + [footer]
         case .queue, .upNext:
             let height = 1.0 / displayScale + MusicNPNowPlayingQueueViewControllerValues.DAT_10142ef00
-            let footer = NSCollectionLayoutBoundarySupplementaryItem(layoutSize: NSCollectionLayoutSize(widthDimension: .fractionalWidth(1.0), heightDimension: .absolute(height)), elementKind: UICollectionView.elementKindSectionFooter, alignment: .bottom)
+            let footer = NSCollectionLayoutBoundarySupplementaryItem(layoutSize: NSCollectionLayoutSize(widthDimension: .fractionalWidth(1.0), heightDimension: .absolute(height)), elementKind: _UICollectionViewListLayoutElementKindSectionFooter, alignment: .bottom)
             section.boundarySupplementaryItems = section.boundarySupplementaryItems + [footer]
         case .autoPlay:
             if !MusicNPNowPlayingQueueViewControllerValues.queueFAIsEnabled {
@@ -443,7 +443,7 @@ final class MusicNPNowPlayingQueueViewController: UIViewController, UICollection
         case .playing:
             break
         }
-        let header = NSCollectionLayoutBoundarySupplementaryItem(layoutSize: NSCollectionLayoutSize(widthDimension: .fractionalWidth(1.0), heightDimension: .absolute(headerHeight(for: sectionType))), elementKind: UICollectionView.elementKindSectionHeader, alignment: .top)
+        let header = NSCollectionLayoutBoundarySupplementaryItem(layoutSize: NSCollectionLayoutSize(widthDimension: .fractionalWidth(1.0), heightDimension: .absolute(headerHeight(for: sectionType))), elementKind: _UICollectionViewListLayoutElementKindSectionHeader, alignment: .top)
         header.pinToVisibleBounds = MusicNPNowPlayingQueueViewControllerValues.queueFAIsEnabled || sectionType != .autoPlay
         if traits.userInterfaceIdiom.rawValue == 6 {
             header.zIndex = 1000
@@ -553,7 +553,7 @@ final class MusicNPNowPlayingQueueViewController: UIViewController, UICollection
         collectionView.shouldRecognizePanGestureBlock = { [weak self] location in
             guard let self else { return true }
             if traitCollection[MusicNPLayoutTypeTrait.self] == 3 { return true }
-            let kind = UICollectionView.elementKindSectionHeader // guess
+            let kind = _UICollectionViewListLayoutElementKindSectionHeader
             for section in [MusicNPNowPlayingQueueSectionType.playing, .controls] {
                 guard let index = dataSource!.snapshot().sectionIdentifiers.firstIndex(of: section),
                       let attributes = self.collectionView.layoutAttributesForSupplementaryElement(ofKind: kind, at: IndexPath(item: 0, section: index)),
@@ -564,12 +564,12 @@ final class MusicNPNowPlayingQueueViewController: UIViewController, UICollection
             return true
         }
         view.addSubview(collectionView)
-        collectionView.register(MusicNPNowPlayingQueueHeaderView.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: MusicNPNowPlayingQueueHeaderView.reuseIdentifier)
-        collectionView.register(MusicNPNowPlayingAutoPlayHeaderView.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: MusicNPNowPlayingAutoPlayHeaderView.reuseIdentifier)
-        collectionView.register(MusicNPNowPlayingHistoryHeaderView.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: MusicNPNowPlayingHistoryHeaderView.reuseIdentifier)
-        collectionView.register(MusicNPNowPlayingQueuePlayingHeaderView.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: MusicNPNowPlayingQueueViewControllerValues.playingHeaderReuseIdentifier)
-        collectionView.register(MusicNPNowPlayingQueueControlsView.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: MusicNPNowPlayingQueueControlsView.reuseIdentifier)
-        collectionView.register(MusicNPNowPlayingQueueFooterView.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionFooter, withReuseIdentifier: MusicNPNowPlayingQueueViewControllerValues.footerReuseIdentifier)
+        collectionView.register(MusicNPNowPlayingQueueHeaderView.self, forSupplementaryViewOfKind: _UICollectionViewListLayoutElementKindSectionHeader, withReuseIdentifier: MusicNPNowPlayingQueueHeaderView.reuseIdentifier)
+        collectionView.register(MusicNPNowPlayingAutoPlayHeaderView.self, forSupplementaryViewOfKind: _UICollectionViewListLayoutElementKindSectionHeader, withReuseIdentifier: MusicNPNowPlayingAutoPlayHeaderView.reuseIdentifier)
+        collectionView.register(MusicNPNowPlayingHistoryHeaderView.self, forSupplementaryViewOfKind: _UICollectionViewListLayoutElementKindSectionHeader, withReuseIdentifier: MusicNPNowPlayingHistoryHeaderView.reuseIdentifier)
+        collectionView.register(MusicNPNowPlayingQueuePlayingHeaderView.self, forSupplementaryViewOfKind: _UICollectionViewListLayoutElementKindSectionHeader, withReuseIdentifier: MusicNPNowPlayingQueueViewControllerValues.playingHeaderReuseIdentifier)
+        collectionView.register(MusicNPNowPlayingQueueControlsView.self, forSupplementaryViewOfKind: _UICollectionViewListLayoutElementKindSectionHeader, withReuseIdentifier: MusicNPNowPlayingQueueControlsView.reuseIdentifier)
+        collectionView.register(MusicNPNowPlayingQueueFooterView.self, forSupplementaryViewOfKind: _UICollectionViewListLayoutElementKindSectionFooter, withReuseIdentifier: MusicNPNowPlayingQueueViewControllerValues.footerReuseIdentifier)
         collectionView.register(MusicNPNowPlayingQueueCell.self, forCellWithReuseIdentifier: MusicNPNowPlayingQueueCell.reuseIdentifier)
         let longPress = UILongPressGestureRecognizer(target: self, action: #selector(handleLongPress(_:)))
         collectionView.addGestureRecognizer(longPress)
@@ -680,7 +680,7 @@ final class MusicNPNowPlayingQueueViewController: UIViewController, UICollection
         let sections = dataSource.snapshot().sectionIdentifiers
         guard sections.indices.contains(indexPath.section) else { return nil }
         let sectionType = sections[indexPath.section]
-        if kind == UICollectionView.elementKindSectionFooter {
+        if kind == _UICollectionViewListLayoutElementKindSectionFooter {
             let footer = collectionView.dequeueReusableSupplementaryView(ofKind: kind, withReuseIdentifier: MusicNPNowPlayingQueueViewControllerValues.footerReuseIdentifier, for: indexPath)
             footer.preservesSuperviewLayoutMargins = true
             guard let footer = footer as? MusicNPNowPlayingQueueFooterView else { return footer }
@@ -854,7 +854,7 @@ final class MusicNPNowPlayingQueueViewController: UIViewController, UICollection
 
     // 0x1002fcea8
     func updateVisibleSupplementaryViews() {
-        for view in collectionView.visibleSupplementaryViews(ofKind: UICollectionView.elementKindSectionHeader) {
+        for view in collectionView.visibleSupplementaryViews(ofKind: _UICollectionViewListLayoutElementKindSectionHeader) {
             if let controls = view as? MusicNPNowPlayingQueueControlsView {
                 configureControls(controls)
             }

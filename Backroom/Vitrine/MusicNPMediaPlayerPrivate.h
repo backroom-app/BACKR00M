@@ -4,6 +4,8 @@
 NS_ASSUME_NONNULL_BEGIN
 
 extern bool _os_feature_enabled_impl(const char *domain, const char *feature);
+UIKIT_EXTERN NSString *const _UICollectionViewListLayoutElementKindSectionHeader;
+UIKIT_EXTERN NSString *const _UICollectionViewListLayoutElementKindSectionFooter;
 
 @interface MPButton : UIButton
 + (UIEdgeInsets)easyTouchDefaultHitRectInsets;

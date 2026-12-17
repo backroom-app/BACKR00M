@@ -48,7 +48,7 @@ final class MusicNPNowPlayingQueueEmptyStateLabel: UILabel {
         let collectionView = source.queueCollectionView
         if let layoutSource = source.layoutSectionSource,
            let section = layoutSource.sectionIndex(forKind: source.traitBoolIsSet ? 3 : 5),
-           let header = collectionView.collectionViewLayout.layoutAttributesForSupplementaryView(ofKind: UICollectionView.elementKindSectionHeader, at: IndexPath(item: 0, section: section)) {
+           let header = collectionView.collectionViewLayout.layoutAttributesForSupplementaryView(ofKind: _UICollectionViewListLayoutElementKindSectionHeader, at: IndexPath(item: 0, section: section)) {
             let delta = source.upNextSectionMinY - collectionView.contentOffset.y
             let proposedY = delta >= 0 ? centered.origin.y : centered.origin.y + delta
             let headerFrame = view.convert(header.frame, from: collectionView)
