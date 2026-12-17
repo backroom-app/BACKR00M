@@ -35,7 +35,7 @@ Next ID: T24
 ## Agent
 
 - [ ] T4 Queue screen guesses
-  note: round 1 b49739525 waits to merge after the menu build (history clear 0x1002ec82c/0x1002ed238 with Apple's alert, playlistEntry id carries MediaItem.id, repeat 0x1002dfa30); left: move target 0x1002ef80c / 0x10007a9f4 (limitedDisplayIndexPath) kept as glue
+  note: round 1 merged and pushed (05ced9fa3) (history clear 0x1002ec82c/0x1002ed238 with Apple's alert, playlistEntry id carries MediaItem.id, repeat 0x1002dfa30); left: move target 0x1002ef80c / 0x10007a9f4 (limitedDisplayIndexPath) kept as glue
   note: checked: setQueue only rewrites queue and position (PlaybackCoordinator+QueueEdits.swift:134), the playing item keeps playing; safe to merge
   files: MusicNPNowPlayingQueueViewController.swift, MusicNPNowPlayingQueueCompositionalLayout.swift, MusicNPNowPlayingQueueEmptyState.swift, QueueCell.swift, QueueHeaders.swift, QueueFooter.swift, MusicNPQueueCellBackroom.swift, MusicNPSourcesQueue.swift
   note: Sonnet helper running
@@ -44,13 +44,8 @@ Next ID: T24
   rule: feed Backroom's real moving covers in (owner wants real data)
   note: Sonnet helper running
 - [ ] T6 Menu, favorite and hold-to-scan guesses
-  note: round 1 fd6c0881b merging (titles, Go to Artist condition 0x1001c9920, favorite 0x1001b1abc, hold-to-scan display link); left: 2 icons, scan rate 8, updateBindings glue, menu order from ActionMenuBuilder 0x100a7df30/0x100a7c124 not decoded
+  note: round 1 merged and pushed (titles, Go to Artist condition 0x1001c9920, favorite 0x1001b1abc, hold-to-scan display link); left: 2 icons, scan rate 8, updateBindings glue, menu order from ActionMenuBuilder 0x100a7df30/0x100a7c124 not decoded
   files: MusicNPAudioBadge.swift, MusicNPNowPlayingAttributionView.swift, MusicNPNowPlayingRouteSharePlayTogetherControl.swift, MusicNPNowPlayingTransitionsButton.swift, MusicNPPalettePresentation.swift, MusicNPFavoriteButton.swift, MusicNPNowPlayingMenu.swift, MusicNPSourcesControls.swift
-  note: Sonnet helper running
-- [ ] T7 Open/close and background guesses
-  note: round 1 5b5c2dfef waits to merge (item(after:) 0x10098f2a0, LyricsSharingActivityViewController cast 0x1006aad38, lyrics background route stream 0x10043e8b0/0x10043f5f0); open/close files had no guesses left; glue kept: AirPlay-only high-latency route rule, palette interaction on the bottom player, nowPlayingState never 4; PalettePresentationInteraction tap/pan 0x1009a3b40/0x1009a3bbc not checked
-  files: MusicNPBottomPlayerGestures.swift, MusicNPBottomPlayerLifecycle.swift, MusicNPBottomPlayerViewController.swift, MusicNPSession.swift, MusicNPMount.swift, MusicNPNowPlayingBackground.swift, MusicNPBackdropView.swift, MusicNPLyricsBackgroundView.swift, MusicNPGradientView.swift, MusicNPNowPlayingViewController.swift, MusicNPPresentQueue.swift
-  rule: open/close must have zero guesses
   note: Sonnet helper running
 - [ ] T8 Lyrics glow and builder wiring
   files: MusicNPSyncedLyrics*.swift, LineLayer and PartialRunLayer files
@@ -76,7 +71,7 @@ Next ID: T24
   rule: only add the buttons, do not restructure the TODO
 - [ ] T11 Merge, build, check and push helpers
   files: none of the above, only cherry-picks
-  note: each helper's work merged, built, checked and pushed; builder round 7 pushed; menu round pushed; queue b49739525 and open/close 5b5c2dfef cherry-picked and building (background b4mz24nvn), push when it ends in BUILD SUCCEEDED and the checks pass; run the five checks as ./script (they are zsh), not bash script
+  note: each helper's work merged, built, checked and pushed; builder round 7 pushed; menu, queue and open/close rounds pushed; waiting on the motion artwork (T5) and lyrics (T8) helpers; run the five checks as ./script (they are zsh), not bash script
 
 
 One list for every chat. When a commit finishes or finds something here, update this file in that commit.
