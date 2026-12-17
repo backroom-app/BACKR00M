@@ -27,7 +27,7 @@ print -r -- "$mini" | grep -qF 'bar.imageView' || { print -r -- "FAIL: the music
 print -r -- "$mini" | grep -qF '.songLoadingOfTappedSong()' || { print -r -- "FAIL: the music bar's loading ring does not come from the shared songLoading piece"; fail=1 }
 if grep -n 'ProgressView' $app/Views/NowPlaying/PopupBar.swift; then print -r -- "FAIL: no other spinner in the music bar: LoadingRingView only"; fail=1; fi
 if [[ -f $view ]]; then
-  mark=$(awk '/^private struct SongLoadingMark/ { inside = 1 } inside { print } inside && /^}$/ { exit }' $view)
+  mark=$(awk '/^(private )?struct (SongLoadingMark|FittedLoadingRing)[^A-Za-z]/ { inside = 1 } inside { print } inside && /^}$/ { inside = 0 }' $view)
   [[ -n $mark ]] || { print -r -- "FAIL: the songLoading piece (SongLoadingMark) is not next to the ring in $view"; fail=1 }
   print -r -- "$mark" | grep -qE 'Circle\(\)\.fill|\.background\(' && { print -r -- "FAIL: the loading ring has a shaded circle behind it: the ring shows on its own"; fail=1 }
   print -r -- "$mark" | grep -qF 'Design.Shared.loadingRingShare' || { print -r -- "FAIL: the ring's size on a picture is not one share of the picture (Design.Shared.loadingRingShare)"; fail=1 }

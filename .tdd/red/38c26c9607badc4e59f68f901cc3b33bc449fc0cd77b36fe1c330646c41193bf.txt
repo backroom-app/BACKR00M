@@ -1,0 +1,12 @@
+test: scripts/tests/song-mark.test.sh
+time: 2026-12-17T04:02:56Z
+tree: 8439d92b5e1e89ee09c5712d1cc2b7a8bd687bfc
+exit: 1
+failure:
+FAIL the row does not ask SongMark whether it shows the ring or the playing bars (Backroom/Views/Album/AlbumSongRow.swift)
+FAIL the playing bars or the loading ring are drawn outside their SongMark case, so both can show at once:
+Backroom/Views/Album/AlbumSongRow.swift:95
+Backroom/Views/Album/AlbumSongRow.swift:101
+Backroom/Views/Album/AlbumSongRow.swift:104
+FAIL the row lays the loading ring over its cover apart from the playing bars (Backroom/Views/Album/AlbumSongRow.swift)
+FAIL the swap between the ring and the playing bars can fade, so both show for a moment (Backroom/Views/Album/AlbumSongRow.swift)

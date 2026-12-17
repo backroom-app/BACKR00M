@@ -1002,3 +1002,5 @@ Backroom/Core/Shared/BottomStack.swift	let moving = spans(moving, screen) ? movi
 Backroom/Core/Shared/BottomStack.swift	let minX = min(moving.minX, resting.minX)	let minX = moving.minX	BarClearTests	owner via the manager, Dec 16: the bar's glass taking shape narrowed the accessories
 Backroom/Core/Models/SharePrompt.swift	now == .social && was != .social	now == .social	SharePromptTests	owner (Dec 16): Social showing again after a chat or profile pops is not an open
 Backroom/Core/Models/SharePrompt.swift	now == .social && was != .social	was != .social	SharePromptTests	owner (Dec 16): leaving Social is not an open
+Backroom/Core/Playback/SongMark.swift	if loading { return .ring }	if loading && !active { return .ring }	SongMarkTests	a song still loading shows only the ring, never the playing bars (owner via the manager, Dec 16: the waveform overlapped the download ring)
+Backroom/Core/Playback/SongMark.swift	return active ? .bars : .number	return .number	SongMarkTests	a playable active song shows the playing bars

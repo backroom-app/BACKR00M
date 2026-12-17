@@ -84,33 +84,42 @@ struct SongRow: View {
                 // Three overrides on the blank/number rule: the ACTIVE song's
                 // number is replaced by the red/blue wavetable, and unnumbered
                 // rows stay blank.
+                let mark = SongMark.of(loading: loading.shows(.id(song.sourceID)), active: isActive)
                 Group {
                     if song.coverInRow {
                         ArtworkView(url: song.artworkURL, size: 40)
                             .overlay {
-                                if isActive {
+                                switch mark {
+                                case .ring:
+                                    FittedLoadingRing()
+                                case .bars:
                                     ZStack {
                                         RoundedRectangle(cornerRadius: Picture.corner(40), style: .continuous)
                                             .fill(.black.opacity(0.45))
                                         EqualizerBars(playing: isPlaying)
                                     }
+                                case .number:
+                                    EmptyView()
                                 }
                             }
-                            .songLoading(song.sourceID)
-                    } else if loading.shows(.id(song.sourceID)) {
-                        LoadingRingView()
-                            .countsAsLoadingRing()
-                    } else if isActive {
-                        EqualizerBars(playing: isPlaying)
                     } else {
-                        // 15.33: the digits inked 6.67 x 10.67 against the
-                        // reference's 7.00 x 11.33 — a third narrow on both
-                        // axes, i.e. the same glyph at a slightly larger size.
-                        Text(song.unnumbered ? "" : "\(song.number)")
-                            .font(.system(size: Design.Album.dividerNumberFontSize))
-                            .seeThrough(Palette.trackNumber)
+                        switch mark {
+                        case .ring:
+                            LoadingRingView()
+                                .countsAsLoadingRing()
+                        case .bars:
+                            EqualizerBars(playing: isPlaying)
+                        case .number:
+                            // 15.33: the digits inked 6.67 x 10.67 against the
+                            // reference's 7.00 x 11.33 — a third narrow on both
+                            // axes, i.e. the same glyph at a slightly larger size.
+                            Text(song.unnumbered ? "" : "\(song.number)")
+                                .font(.system(size: Design.Album.dividerNumberFontSize))
+                                .seeThrough(Palette.trackNumber)
+                        }
                     }
                 }
+                .animation(nil, value: mark)
                 // 0.1, not 0.6: the digits measured +1.00 against the reference's
                 // 668.00/731.00 on rows 2 and 3 (x was exact), i.e. 0.33 low
                 // inside the row on top of the block's own +0.5.
