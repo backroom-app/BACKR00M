@@ -7,7 +7,7 @@ protocol MusicNPShuffleRepeatSource {
 }
 
 @MainActor
-final class MusicNPNowPlayingShuffleButton: UIButton {
+final class MusicNPNowPlayingShuffleButton: MusicNPHitMyRectButton {
     var shuffleType: UInt = 0
     var defaultColor: UIColor?
     var selectedColor: UIColor?
@@ -51,7 +51,7 @@ final class MusicNPNowPlayingShuffleButton: UIButton {
 }
 
 @MainActor
-final class MusicNPNowPlayingRepeatButton: UIButton {
+final class MusicNPNowPlayingRepeatButton: MusicNPHitMyRectButton {
     var repeatType: UInt = 0
     var defaultColor: UIColor?
     var selectedColor: UIColor?
@@ -101,5 +101,34 @@ final class MusicNPNowPlayingRepeatButton: UIButton {
         layer.shadowOpacity = glow ? Float(bitPattern: 0x3ecccccd) : 0
         layer.shadowOffset = .zero
         layer.shadowRadius = 6
+    }
+}
+
+@MainActor
+extension MusicNPMusicNowPlayingControlsViewController {
+    // 0x1001bec88
+    func updateShuffleAndRepeatButtonsVisibility() {
+        guard MusicNPNowPlayingContentView.layoutFlag(currentLayoutType.rawValue) else {
+            shuffleButton.isHidden = true
+            repeatButton.isHidden = true
+            return
+        }
+        guard let nowPlaying else { return }
+        let shuffleType: UInt = nowPlaying.isShuffled ? 1 : 0 // guess
+        if shuffleButton.shuffleType != shuffleType {
+            shuffleButton.shuffleType = shuffleType
+            shuffleButton.updateAppearance()
+        }
+        let repeatType: UInt = switch nowPlaying.repeatMode { // guess
+        case .off: 0
+        case .one: 1
+        case .all: 2
+        }
+        if repeatButton.repeatType != repeatType {
+            repeatButton.repeatType = repeatType
+            repeatButton.updateAppearance()
+        }
+        shuffleButton.isHidden = false // guess
+        repeatButton.isHidden = false // guess
     }
 }

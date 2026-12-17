@@ -1,5 +1,48 @@
 import UIKit
 
+enum MusicNPTransportControlsIntent: Equatable {
+    case jump(Double)
+    case skip(Int)
+    case play
+    case pause
+    case stop
+
+    var tag: UInt8 {
+        switch self {
+        case .jump: 0
+        case .skip: 1
+        case .play, .pause, .stop: 2
+        }
+    }
+
+    // 0x1003edf38
+    var systemImageName: String? {
+        switch self {
+        case .jump(let seconds):
+            if seconds > 0 { return "goforward." + String(Int(seconds)) }
+            if seconds < 0 { return "gobackward." + String(Int(abs(seconds))) }
+            return nil
+        case .skip(let direction):
+            if direction == 1 { return "forward.fill" }
+            if direction == -1 { return "backward.fill" }
+            return nil
+        case .play: return "play.fill"
+        case .pause: return "pause.fill"
+        case .stop: return "square.fill"
+        }
+    }
+}
+
+struct MusicNPTransportButtonConfiguration {
+    var intent: MusicNPTransportControlsIntent
+    var handlers: [UInt: @MainActor () -> Void]
+}
+
+enum MusicNPTransportFontMetrics {
+    // 0x10068f604
+    static let body = UIFontMetrics(forTextStyle: .body)
+}
+
 @MainActor
 extension MusicNPMusicNowPlayingControlsViewController {
     // 0x10019a094
@@ -26,6 +69,7 @@ extension MusicNPMusicNowPlayingControlsViewController {
         repeatButton.addAction(UIAction { [weak self] _ in
             self?.repeatButtonTapped()
         }, for: .touchUpInside)
+        updateShuffleAndRepeatButtonsVisibility() // guess
     }
 
     // 0x10019e82c
@@ -102,4 +146,56 @@ extension MusicNPMusicNowPlayingControlsViewController {
         mainContainerView.addSubview(playPause)
         mainContainerView.addSubview(right)
     }
+
+    // 0x1001a0458
+    func updateTransportButtons(left leftConfiguration: MusicNPTransportButtonConfiguration?, middle middleConfiguration: MusicNPTransportButtonConfiguration?, right rightConfiguration: MusicNPTransportButtonConfiguration?) {
+        let entries: [(MusicNPTransportButtonConfiguration?, MusicNPNowPlayingTransportButton?, MusicNPTransportControlsIntent)] = [
+            (leftConfiguration, leftButton, .skip(-1)),
+            (middleConfiguration, playPauseStopButton, .play),
+            (rightConfiguration, rightButton, .skip(1)),
+        ]
+        for (configuration, button, defaultIntent) in entries {
+            guard let button else { continue }
+            if let configuration {
+                let intent = configuration.intent
+                switch intent {
+                case .skip(-1):
+                    button.packageDefinition = .skipBackward
+                case .skip(1):
+                    button.packageDefinition = .skipForward
+                case .play:
+                    button.packageDefinition = MusicNPCAPackageDefinition.play.scaled(byX: 0.92, y: 0.92)
+                case .pause:
+                    button.packageDefinition = MusicNPCAPackageDefinition.pause.scaled(byX: 0.92, y: 0.92)
+                case .stop:
+                    button.packageDefinition = MusicNPCAPackageDefinition.stop.scaled(byX: 0.92, y: 0.92)
+                default:
+                    button.packageDefinition = nil
+                    button.setImage(transportImage(for: intent), for: .normal)
+                }
+                button.isEnabled = !configuration.handlers.isEmpty
+            } else {
+                button.packageDefinition = nil
+                button.setImage(transportImage(for: defaultIntent), for: .normal)
+                button.isEnabled = false
+            }
+            if button.isEnabled {
+                button.isHidden = false
+            } else {
+                button.isHidden = false // guess
+            }
+        }
+    }
+
+    private func transportImage(for intent: MusicNPTransportControlsIntent) -> UIImage? {
+        guard let name = intent.systemImageName else { return nil }
+        let isSkip = intent.tag < 2
+        let configuration = UIImage.SymbolConfiguration(
+            pointSize: MusicNPTransportFontMetrics.body.scaledValue(for: isSkip ? 28 : 44),
+            weight: isSkip ? .medium : .bold,
+            scale: .large
+        )
+        return UIImage(systemName: name, withConfiguration: configuration)
+    }
 }
+

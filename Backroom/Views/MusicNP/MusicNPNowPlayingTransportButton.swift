@@ -6,22 +6,54 @@ protocol MusicNPNowPlayingTransportButtonSource: AnyObject {
 }
 
 @MainActor
-protocol MusicNPCoreAnimationPackageView: UIView {
-    func setTintColor(_ color: UIColor?)
-}
-
-struct MusicNPCAPackageDefinition {
-}
-
-@MainActor
 final class MusicNPNowPlayingTransportButtonSources {
     static weak var shared: MusicNPNowPlayingTransportButtonSource?
 }
 
 @MainActor
-class MusicNPNowPlayingTransportButton: UIButton {
-    var packageView: MusicNPCoreAnimationPackageView?
-    var packageDefinition: MusicNPCAPackageDefinition?
+class MusicNPNowPlayingTransportButton: MusicNPMPButton {
+    var packageView: MusicNPCoreAnimationPackageView? {
+        // 0x10003952c
+        didSet {
+            if let packageView, let oldValue, packageView == oldValue { return }
+            if packageView == nil, oldValue == nil { return }
+            if let oldValue, oldValue.superview == self {
+                oldValue.removeFromSuperview()
+            }
+            if let packageView, packageView.superview != self {
+                packageView.isUserInteractionEnabled = false
+                addSubview(packageView)
+                NSLayoutConstraint.activate([
+                    packageView.leadingAnchor.constraint(equalTo: leadingAnchor),
+                    packageView.trailingAnchor.constraint(equalTo: trailingAnchor),
+                    packageView.topAnchor.constraint(equalTo: topAnchor),
+                    packageView.bottomAnchor.constraint(equalTo: bottomAnchor),
+                ])
+            }
+            updateTint()
+        }
+    }
+
+    var packageDefinition: MusicNPCAPackageDefinition? {
+        // 0x100033258
+        didSet {
+            guard let packageDefinition else {
+                packageView = nil
+                return
+            }
+            setImage(nil, for: .normal)
+            let view = packageView ?? {
+                let view = MusicNPCoreAnimationPackageView(definition: packageDefinition)
+                view.translatesAutoresizingMaskIntoConstraints = false
+                return view
+            }()
+            view.definition = packageDefinition
+            view.transform = isHighlighted ? CGAffineTransform(scaleX: 0.8, y: 0.8) : .identity
+            packageView = view
+            updateTint()
+        }
+    }
+
     var highlightIndicatorView: UIView?
     var highlightIndicatorWidthConstraint: NSLayoutConstraint?
     var wantsHihglightIndicator: Bool = true
@@ -29,14 +61,16 @@ class MusicNPNowPlayingTransportButton: UIButton {
 
     // 0x10041c310
     override init(frame: CGRect) {
+        packageView = nil
+        packageDefinition = nil
         super.init(frame: frame)
         let indicator = UIView()
         highlightIndicatorView = indicator
         indicator.translatesAutoresizingMaskIntoConstraints = false
-        indicator.backgroundColor = MusicNPNowPlayingTransportButtonSources.shared?.transportIndicatorColor ?? .white
+        indicator.backgroundColor = UIColor.label
         indicator.alpha = 0
         indicator.transform = CGAffineTransform(scaleX: 1.4, y: 1.4)
-        addSubview(indicator)
+        insertSubview(indicator, at: 0)
         let width = indicator.widthAnchor.constraint(equalToConstant: 44.0)
         highlightIndicatorWidthConstraint = width
         NSLayoutConstraint.activate([
@@ -45,6 +79,7 @@ class MusicNPNowPlayingTransportButton: UIButton {
             indicator.centerXAnchor.constraint(equalTo: centerXAnchor),
             indicator.centerYAnchor.constraint(equalTo: centerYAnchor),
         ])
+        imageView?.contentMode = .scaleAspectFit
     }
 
     required init?(coder: NSCoder) {
@@ -58,18 +93,41 @@ class MusicNPNowPlayingTransportButton: UIButton {
 
     // 0x10041c814
     private func updateHighlightIndicator() {
-        guard let indicator = highlightIndicatorView else { return }
         if isHighlighted {
             UIView.animate(withDuration: 0.2, delay: 0, options: .allowUserInteraction, animations: {
-                indicator.alpha = 1
-                indicator.transform = .identity
+                self.applyHighlightedAppearance()
             }, completion: nil)
         } else {
             UIView.animate(withDuration: 0.47, delay: 0, options: .allowUserInteraction, animations: {
-                indicator.alpha = 0
-                indicator.transform = CGAffineTransform(scaleX: 1.4, y: 1.4)
+                self.applyUnhighlightedAppearance()
+            }, completion: nil)
+            UIView.animate(withDuration: 0.2, delay: 0, options: .allowUserInteraction, animations: {
+                self.applyUnhighlightedIndicatorScale()
             }, completion: nil)
         }
+    }
+
+    // 0x10041ca40
+    private func applyHighlightedAppearance() {
+        imageView?.transform = CGAffineTransform(scaleX: 0.8, y: 0.8)
+        packageView?.transform = CGAffineTransform(scaleX: 0.8, y: 0.8)
+        guard let indicator = highlightIndicatorView else { fatalError() }
+        indicator.alpha = isHovered ? 0 : 0.1
+        indicator.transform = CGAffineTransform(scaleX: 1.2, y: 1.2)
+    }
+
+    // 0x10041cb78
+    private func applyUnhighlightedAppearance() {
+        imageView?.transform = .identity
+        packageView?.transform = .identity
+        guard let indicator = highlightIndicatorView else { fatalError() }
+        indicator.alpha = 0
+    }
+
+    // 0x10041cc14
+    private func applyUnhighlightedIndicatorScale() {
+        guard let indicator = highlightIndicatorView else { fatalError() }
+        indicator.transform = CGAffineTransform(scaleX: 1.4, y: 1.4)
     }
 
     // 0x1000331c8
@@ -94,9 +152,8 @@ class MusicNPNowPlayingTransportButton: UIButton {
             imageView.bounds = CGRect(origin: imageView.bounds.origin, size: rect.size)
             imageView.center = CGPoint(x: rect.midX, y: rect.midY)
         }
-        if let indicator = highlightIndicatorView {
-            indicator.layer.cornerRadius = indicator.bounds.width * 0.5
-        }
+        guard let indicator = highlightIndicatorView else { fatalError() }
+        indicator.layer.cornerRadius = indicator.bounds.width * 0.5
     }
 
     // 0x10003a2e4
@@ -117,7 +174,8 @@ class MusicNPNowPlayingTransportButton: UIButton {
         if !isEnabled {
             color = color.withAlphaComponent(0.5)
         }
+        tintAdjustmentMode = isEnabled ? .automatic : .normal
         imageView?.tintColor = color
-        packageView?.setTintColor(color)
+        packageView?.foregroundColor = color
     }
 }
