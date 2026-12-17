@@ -10,8 +10,11 @@ cp Package.swift "$tmpdir/pkg/" && cp -R Backroom/Core "$tmpdir/pkg/Backroom/Cor
 root=$PWD
 cd "$tmpdir/pkg" || exit 1
 sed -i.bak '/testTarget/d' Package.swift && rm -f Package.swift.bak
+# SwiftPM on macOS colours diagnostics even into a file; drop the colour codes so 'error: ' matches.
+nocolour() { perl -pi -e 's/\e\[[0-9;]*m//g' "$1"; }
 swift build -c release --scratch-path "$tmpdir/build" -Xswiftc -warnings-as-errors > "$tmpdir/clean.log" 2>&1 || {
   echo "core-release: Backroom/Core does not build the way Release builds it (-c release, no DEBUG):"
+  nocolour "$tmpdir/clean.log"
   grep -E 'error:' "$tmpdir/clean.log" | sort -u | head -20; exit 1
 }
 rows=$(awk -F'\t' '$3 == "release" { print $1 }' "$root/$cases/expected.tsv" 2>/dev/null)
@@ -22,6 +25,7 @@ for name in $rows; do
   cp "$root/$cases/$name" Backroom/Core/MustNotCompile/
 done
 swift build -c release --scratch-path "$tmpdir/build" > "$tmpdir/snippets.log" 2>&1 && { echo "core-release: Core built in Release with the release snippets; each must fail"; exit 1; }
+nocolour "$tmpdir/snippets.log"
 bad=0
 for name in $rows; do
   want=$(awk -F'\t' -v n="$name" '$1 == n { print $2 }' "$root/$cases/expected.tsv")

@@ -5,8 +5,8 @@ fail=0
 store=$app/Backend/Library/PlayHistoryStore.swift
 rules=$app/Core/Library/PlayHistoryList.swift
 body() {
-  awk -v name="$1" '
-    $0 ~ "^    (private )?(func )?" name { copying = 1 }
+  name=$1 awk '
+    $0 ~ "^    (private )?(func )?" ENVIRON["name"] { copying = 1 }
     copying { print }
     copying && /^    }$/ { exit }
   ' $2

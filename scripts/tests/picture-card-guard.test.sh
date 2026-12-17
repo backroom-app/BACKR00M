@@ -1,6 +1,7 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
+# :A resolves symlinks (macOS temp dirs sit under /var -> /private/var, and BSD cpio won't extract through a symlink).
+tmpdir=$(mktemp -d) || exit 1; tmpdir=${tmpdir:A}; trap 'rm -rf "$tmpdir"' EXIT
 python3 scripts/picture-card-guard.py . || exit 1
 python3 scripts/continuous-corners.py . || exit 1
 git ls-files Backroom scripts docs | cpio -pdm --quiet "$tmpdir" 2>/dev/null || { git ls-files Backroom scripts docs | while read f; do mkdir -p "$tmpdir/${f:h}"; cp "$f" "$tmpdir/$f"; done }
