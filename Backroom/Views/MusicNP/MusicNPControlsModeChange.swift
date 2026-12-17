@@ -26,6 +26,15 @@ extension MusicNPNowPlayingContentView {
         morphingMotionSnapshot?.removeFromSuperview()
     }
 
+    // 0x100773214
+    func updateSquareMotionContainer() {
+        guard case .square? = motionData?.keyframeData else {
+            squareMotionContainer = nil
+            return
+        }
+        squareMotionContainer = nil // guess
+    }
+
     // 0x1007717a8
     func installSquareMotionContainerView() {
         if traitCollection.userInterfaceIdiom == .pad, !source.isFeatureEnabled(0xd) { return }

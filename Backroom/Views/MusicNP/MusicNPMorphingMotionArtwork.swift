@@ -277,7 +277,13 @@ extension MusicNPNowPlayingViewController {
     // 0x1006a4ae4
     func showMorphingMotionView(animated: Bool, _ animatesIn: Bool) {
         let source = MusicNPMotionArtworkHooks.source
-        if source?.isFeatureEnabled(0xd) ?? false { return }
+        if source?.isFeatureEnabled(0xd) ?? false {
+            if let artworkView = controlsViewController!.artworkView, case .square? = artworkView.motionData?.keyframeData {
+                artworkView.updateSquareMotionContainer()
+                artworkView.installSquareMotionContainerView()
+            }
+            return
+        }
         let nextURL = currentMotionData?.videoArtwork.url
         if let existing = morphingMotionArtwork, existing.videoURL == nextURL, morphingMotionArtworkContainerIsVisible { return }
         guard let controls = controlsViewController, let state = makeMorphingMotionArtwork(),
