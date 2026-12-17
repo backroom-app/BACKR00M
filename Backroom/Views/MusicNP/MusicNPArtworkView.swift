@@ -1,3 +1,4 @@
+import os
 import UIKit
 
 enum MusicNPDisplayUnit<Value: Equatable>: Equatable {
@@ -42,7 +43,7 @@ protocol MusicNPArtworkPlaceholderProvider: AnyObject {
 
 struct MusicNPArtwork: Equatable {
     struct Content: Equatable {
-        var catalog: URL
+        var catalog: NSObject
         var background: UIColor?
     }
 
@@ -200,8 +201,6 @@ final class MusicNPArtworkView: UIView {
     var placeholderKind: PlaceholderKind? {
         didSet { placeholderKindDidChange(oldValue) }
     }
-    var artworkCatalog: URL? // guess
-    var loadTask: Task<Void, Never>? // guess
 
     // 0x100062358
     init(configuration: MusicNPArtwork) {
@@ -341,37 +340,41 @@ final class MusicNPArtworkView: UIView {
         }
     }
 
-    func clearArtworkCatalogs() {
-        artworkCatalog = nil // guess
-        loadTask?.cancel() // guess
-        loadTask = nil // guess
+    var artworkCatalog: NSObject? {
+        perform(NSSelectorFromString("artworkCatalog"))?.takeUnretainedValue() as? NSObject
     }
 
-    func originalSize(of catalog: URL) -> CGSize? {
-        nil // guess
+    func clearArtworkCatalogs() {
+        _ = perform(NSSelectorFromString("clearArtworkCatalogs"))
+    }
+
+    // 0x100b590fc
+    func originalSize(of catalog: NSObject) -> CGSize? {
+        guard let tokenClass = NSClassFromString("MPStoreArtworkRequestToken"),
+              let token = MusicNPArtworkCatalogs.messaging(catalog).token as? NSObject,
+              token.isKind(of: tokenClass),
+              let info = token.value(forKey: "imageArtworkInfo") as? NSObject,
+              let size = info.value(forKey: "originalSize") as? NSValue else { return nil }
+        return size.cgSizeValue
     }
 
     // 0x100b591d8
-    func originalAspectRatio(of catalog: URL) -> CGFloat? {
+    func originalAspectRatio(of catalog: NSObject) -> CGFloat? {
         guard let size = originalSize(of: catalog), size.height > 0 else { return nil }
         return size.width / size.height
     }
 
-    func setDestination(_ catalog: URL) {
-        artworkCatalog = catalog // guess
-        loadTask = Task { @MainActor [weak self] in // guess
-            let image = await ArtworkLoader.uiImage(from: catalog) // guess
-            guard let self, !Task.isCancelled, self.artworkCatalog == catalog else { return } // guess
-            self.loadTask = nil // guess
-            self.setImage(image) // 0x100ce9304
-            self.setNeedsLayout() // 0x100ce9304
-        }
+    // 0x100049a90
+    static func catalog(_ catalog: NSObject?, matches current: NSObject?) -> Bool {
+        guard let current else { return catalog == nil }
+        guard let catalog else { return false }
+        return MusicNPArtworkCatalogs.messaging(current).isArtworkVisuallyIdentical(to: catalog)
     }
 
     // 0x100049620
     func updateArtworkCatalog() {
         let catalog = typedConfiguration.content?.catalog
-        if artworkCatalog != catalog {
+        if !Self.catalog(catalog, matches: artworkCatalog) {
             clearArtworkCatalogs()
             if typedConfiguration.automaticallyClearsArtwork {
                 setImage(nil)
@@ -384,12 +387,53 @@ final class MusicNPArtworkView: UIView {
             }
             return
         }
-        if artworkCatalog != nil { return } // guess
-        if originalAspectRatio(of: catalog) == nil {
+        let messaging = MusicNPArtworkCatalogs.messaging(catalog)
+        messaging.setCacheIdentifier(typedConfiguration.caching?.identifier, forCacheReference: typedConfiguration.caching?.reference)
+        messaging.destinationScale = traitCollection.displayScale
+        if let size = typedConfiguration.size {
+            messaging.fittingSize = CGSize(width: size.width.value(in: bounds.size), height: size.height.value(in: bounds.size))
+        } else {
+            messaging.fittingSize = bounds.size
+        }
+        messaging.renderHint |= 1
+        if let current = artworkCatalog,
+           MusicNPArtworkCatalogs.messaging(current).scaledFittingSize == messaging.scaledFittingSize,
+           artworkCatalog != nil {
+            return
+        }
+        if originalAspectRatio(of: catalog) != nil {
             setNeedsLayout()
         }
-        setDestination(catalog)
+        messaging.setDestination(self, forRepresentationKinds: 1) { [weak catalog] destination, collection in // 0x100ce9304
+            guard let view = destination as? MusicNPArtworkView else { return }
+            guard let representation = (collection as? NSObject)?.value(forKey: "imageRepresentation") as? NSObject,
+                  let image = representation.value(forKey: "image") as? UIImage else {
+                view.setImage(nil)
+                view.setNeedsLayout()
+                return
+            }
+            if (representation.value(forKey: "imagePrepared") as? Bool) == true {
+                view.setImage(image)
+                view.setNeedsLayout()
+                return
+            }
+            image.prepareForDisplay { [weak catalog] prepared in // 0x100ce94d8
+                nonisolated(unsafe) weak var catalog = catalog
+                nonisolated(unsafe) let view = view, image = image, prepared = prepared
+                DispatchQueue.main.async { // 0x100ce97b8
+                    guard catalog == view.artworkCatalog else { return }
+                    if prepared == nil {
+                        Self.artworkLogger.error("Failed to prepare image: \(image)")
+                    }
+                    view.setImage(prepared)
+                    view.setNeedsLayout()
+                }
+            }
+        }
     }
+
+    // 0x100d43694
+    static let artworkLogger = Logger(subsystem: "com.apple.amp.Music", category: "Artwork")
 
     // 0x100041ac4
     override func layoutSubviews() {
@@ -480,5 +524,39 @@ extension CGRect {
         if axes.contains(.horizontal) { origin.x = rounded(bounds.midX - width * 0.5) }
         if axes.contains(.vertical) { origin.y = rounded(bounds.midY - height * 0.5) }
         return CGRect(origin: origin, size: size)
+    }
+}
+
+@objc protocol MusicNPArtworkCatalogMessaging {
+    var destinationScale: CGFloat { get set }
+    var fittingSize: CGSize { get set }
+    var renderHint: UInt { get set }
+    var scaledFittingSize: CGSize { get }
+    var token: AnyObject? { get }
+    @objc(isArtworkVisuallyIdenticalToCatalog:) func isArtworkVisuallyIdentical(to catalog: NSObject) -> Bool
+    @objc(setCacheIdentifier:forCacheReference:) func setCacheIdentifier(_ identifier: String?, forCacheReference reference: AnyObject?)
+    @objc(setDestination:forRepresentationKinds:configurationBlock:) func setDestination(_ destination: AnyObject, forRepresentationKinds kinds: UInt, configurationBlock: @escaping @convention(block) (AnyObject?, AnyObject?) -> Void)
+}
+
+@MainActor
+enum MusicNPArtworkCatalogs {
+    typealias InitObject = @convention(c) (UnsafeMutableRawPointer, Selector, AnyObject) -> UnsafeMutableRawPointer?
+    typealias InitObjectObject = @convention(c) (UnsafeMutableRawPointer, Selector, AnyObject, AnyObject) -> UnsafeMutableRawPointer?
+
+    static func messaging(_ catalog: NSObject) -> any MusicNPArtworkCatalogMessaging {
+        unsafeBitCast(catalog, to: (any MusicNPArtworkCatalogMessaging).self)
+    }
+
+    static func catalog(for url: URL) -> NSObject {
+        let info = MusicNPPrivateListSection.allocInit("ICStoreArtworkInfo", "initWithArtworkURL:") { unsafeBitCast($0, to: InitObject.self)($2, $1, url as NSURL) } // guess
+        let token = (NSClassFromString("MPStoreArtworkRequestToken")! as AnyObject).perform(NSSelectorFromString("tokenWithImageArtworkInfo:"), with: info)!.takeUnretainedValue()
+        let dataSource = (NSClassFromString("MPStoreArtworkDataSource")! as AnyObject).perform(NSSelectorFromString("sharedStoreArtworkDataSource"))!.takeUnretainedValue()
+        return MusicNPPrivateListSection.allocInit("MPArtworkCatalog", "initWithToken:dataSource:") { unsafeBitCast($0, to: InitObjectObject.self)($2, $1, token, dataSource) }!
+    }
+}
+
+extension MusicNPArtwork.Content {
+    @MainActor init(catalog url: URL, background: UIColor?) {
+        self.init(catalog: MusicNPArtworkCatalogs.catalog(for: url), background: background) // guess
     }
 }
