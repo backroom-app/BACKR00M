@@ -46,6 +46,7 @@ enum MusicNPLyricsPanelHooks {
     static let log = Logger(subsystem: "com.apple.Music", category: "NowPlaying")
     static let panelKey = "MusicNPNowPlayingPanel"
     static let lastPanelKey = "MusicNPNowPlayingLastPanel"
+    static let hasSeenTimeSyncedLyricsKey = "MusicNPHasSeenTimeSyncedLyrics"
 }
 
 extension MusicNPNowPlayingViewController {

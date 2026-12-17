@@ -334,18 +334,38 @@ extension MusicNPSyncedLyricsLineLayer {
         @discardableResult
         func makeLayer(color: CGColor, kind: UInt8, specs: MusicNPLyricsSpecs, animator: MusicNPLayerPropertyAnimator? = nil) -> LineLayer {
             maxSublayerHeight = frame.height
-            let lineLayer = LineLayer(kind: kind, specs: specs, direction: direction, animationKind: animationKind, frame: frame)
-            if animationKind == 0 {
-                let background = MusicNPNoAnimationLayer()
-                background.backgroundColor = color
-                lineLayer.addSublayer(background)
-                lineLayer.backgroundColorLayer = background
-                lineLayer.gradientLayer = MusicNPLineProgressGradientLayer(kind: kind, specs: specs, direction: direction, on: lineLayer)
+            let lineLayer: LineLayer
+            let container: CALayer
+            if let existing = layer {
+                lineLayer = existing
+                updateLineLayer(existing, color: color, kind: kind, specs: specs)
+                container = existing.mask ?? existing.sublayers?.first ?? MusicNPNoAnimationLayer() // 0x100e69a50
+                let lineFrame = frame
+                let animations = {
+                    lineLayer.frame = lineFrame
+                    container.frame = CGRect(x: 0, y: 0, width: lineFrame.width, height: lineFrame.height)
+                }
+                if let animator {
+                    animator.addAnimations(to: [lineLayer, container]) { // 0x100e6cb60
+                        animations()
+                    }
+                } else {
+                    animations()
+                }
+            } else {
+                lineLayer = LineLayer(kind: kind, specs: specs, direction: direction, animationKind: animationKind, frame: frame)
+                if animationKind == 0 {
+                    let background = MusicNPNoAnimationLayer()
+                    background.backgroundColor = color
+                    lineLayer.addSublayer(background)
+                    lineLayer.backgroundColorLayer = background
+                    lineLayer.gradientLayer = MusicNPLineProgressGradientLayer(kind: kind, specs: specs, direction: direction, on: lineLayer)
+                }
+                lineLayer.name = "LineLayer " + text
+                container = MusicNPNoAnimationLayer()
+                container.frame = CGRect(x: 0, y: 0, width: frame.width, height: frame.height)
+                layer = lineLayer
             }
-            lineLayer.name = "LineLayer " + text
-            let container = MusicNPNoAnimationLayer()
-            container.frame = CGRect(x: 0, y: 0, width: frame.width, height: frame.height)
-            layer = lineLayer
             let parameters = animationKind == 1 ? Word.CrossfadeAnimationParameters(defaultColor: color, selectedColor: kind == 1 ? specs.color1E0 : specs.color1D0) : nil
             for word in words {
                 if word.layer == nil {
@@ -372,6 +392,21 @@ extension MusicNPSyncedLyricsLineLayer {
                 lineLayer.mask = container
             }
             return lineLayer
+        }
+
+        // 0x100e6bb08
+        func updateLineLayer(_ lineLayer: LineLayer, color: CGColor, kind: UInt8, specs: MusicNPLyricsSpecs) {
+            lineLayer.backgroundColorLayer?.backgroundColor = color
+            lineLayer.kind = kind
+            lineLayer.specs = specs
+            guard let gradient = lineLayer.gradientLayer else {
+                return
+            }
+            let previous = gradient.color
+            gradient.color = kind == 1 ? specs.color1E0 : specs.color1D0
+            if previous != gradient.color {
+                gradient.updateColors() // 0x100ef6778
+            }
         }
 
         // 0x100e6ad48

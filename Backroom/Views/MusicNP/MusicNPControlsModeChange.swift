@@ -1,12 +1,21 @@
 import UIKit
 
 extension MusicNPMusicNowPlayingLyricsViewController {
+    // 0x10069dcec
     var stateTag: UInt8 {
         switch state {
         case .none: 0
         case .loaded: 1
         }
-    } // guess
+    }
+
+    // 0x10069dcec
+    var statePayload: UInt8 {
+        switch state {
+        case .none: 0
+        case .loaded(let isTimeSynced): isTimeSynced ? 0 : 2
+        }
+    }
 }
 
 extension MusicNPNowPlayingContentView {
@@ -174,5 +183,30 @@ extension MusicNPNowPlayingViewController {
             return
         }
         applyControlsMode(hasPendingTimer: hasPendingTimer, expands: state != 0, modeData: modeData)
+    }
+
+    // 0x1006bbea0
+    func cancelLyricsFullScreenTimer() {
+        lyricsFullScreenTimer?.invalidate()
+        lyricsFullScreenTimer = nil
+        guard case .lyrics = mode, let source = MusicNPBackgroundHooks.source else { return }
+        if source.syncedLyricsWantsFullScreen { setLyricsFullScreen(false) }
+    }
+
+    // 0x1006c5180
+    func lyricsViewControllerStateDidChange(payload: UInt8, tag: UInt8) {
+        let isTimeSynced = tag == 1 && payload != 2
+        if isTimeSynced {
+            startLyricsFullScreenTimer(interval: 4.0)
+            FileDefaults.shared.set(true, forKey: MusicNPLyricsPanelHooks.hasSeenTimeSyncedLyricsKey) // guess
+        } else {
+            cancelLyricsFullScreenTimer()
+        }
+        animatedBackgroundView.renderer?.isBehindLyrics = isTimeSynced
+        guard case .lyrics(let data) = mode else { return }
+        let hadTimer = presentLyricsTimer != nil
+        presentLyricsTimer?.invalidate()
+        presentLyricsTimer = nil
+        scheduleControlsMode(hasPendingTimer: hadTimer, state: tag, modeData: data)
     }
 }

@@ -75,6 +75,10 @@ static inline bool MusicNPCallBoolGetter(const void *fn, void *receiver) {
     return (((MUSICNP_SWIFTCALL uint32_t (*)(MUSICNP_SWIFT_SELF void *))fn)(receiver) & 1) != 0;
 }
 
+static inline void MusicNPCallBoolSetter(const void *fn, bool value, void *receiver) {
+    ((MUSICNP_SWIFTCALL void (*)(bool, MUSICNP_SWIFT_SELF void *))fn)(value, receiver);
+}
+
 static inline float MusicNPCallFloatGetter(const void *fn, void *receiver) {
     return ((MUSICNP_SWIFTCALL float (*)(MUSICNP_SWIFT_SELF void *))fn)(receiver);
 }
