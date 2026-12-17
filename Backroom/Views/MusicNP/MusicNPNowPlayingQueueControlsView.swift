@@ -16,7 +16,7 @@ enum MusicNPNowPlayingQueueControlsValues {
         UIColor.label.withAlphaComponent(traits.accessibilityContrast == .high ? 0.15 : 0.08)
     }
     // 0x1002787a0
-    static let DAT_1014d26e8 = UIButton.Configuration.CornerStyle.capsule // guess
+    static let DAT_1014d26e8 = UIButton.Configuration.CornerStyle.capsule
     // 0x100278820
     static let DAT_1014d26e0: CGFloat = 5.0
 }
@@ -48,16 +48,18 @@ final class MusicNPNowPlayingQueueControlsView: UICollectionReusableView {
     override init(frame: CGRect) {
         super.init(frame: frame)
         maximumContentSizeCategory = .extraExtraExtraLarge
+        let symbolConfiguration = UIImage.SymbolConfiguration(font: UIFont.preferredFont(forTextStyle: .callout, weight: .semibold))
+            .applying(UIImage.SymbolConfiguration(scale: .medium))
         autoPlayButton.configurationUpdateHandler = { [weak self] button in
-            self?.updateAutoPlayButtonConfiguration(button)
+            self?.updateAutoPlayButtonConfiguration(button, symbolConfiguration: symbolConfiguration)
         }
         autoPlayButton.setNeedsUpdateConfiguration()
         shuffleButton.configurationUpdateHandler = { [weak self] button in
-            self?.updateShuffleButtonConfiguration(button)
+            self?.updateShuffleButtonConfiguration(button, symbolConfiguration: symbolConfiguration)
         }
         shuffleButton.setNeedsUpdateConfiguration()
         repeatButton.configurationUpdateHandler = { [weak self] button in
-            self?.updateRepeatButtonConfiguration(button)
+            self?.updateRepeatButtonConfiguration(button, symbolConfiguration: symbolConfiguration)
         }
         repeatButton.setNeedsUpdateConfiguration()
         transitionsButton.configurationUpdateHandler = { [weak self] button in
@@ -90,18 +92,18 @@ final class MusicNPNowPlayingQueueControlsView: UICollectionReusableView {
         backdropView.frame = bounds
         contentView.frame = CGRect(
             x: layoutMargins.left,
-            y: 0, // guess
-            width: bounds.width - (layoutMargins.left + layoutMargins.right),
-            height: bounds.height - MusicNPNowPlayingQueueControlsValues.DAT_1014d26e0
+            y: 0,
+            width: frame.width - (layoutMargins.left + layoutMargins.right),
+            height: frame.height - MusicNPNowPlayingQueueControlsValues.DAT_1014d26e0
         )
     }
 
-    private func baseConfiguration(_ button: UIButton, systemImageName: String?, isOn: Bool, isUnavailable: Bool) -> UIButton.Configuration {
+    private func baseConfiguration(_ button: UIButton, systemImageName: String?, symbolConfiguration: UIImage.SymbolConfiguration, isOn: Bool, isUnavailable: Bool) -> UIButton.Configuration {
         var configuration = UIButton.Configuration.plain()
         if let systemImageName {
             configuration.image = UIImage(systemName: systemImageName)
         }
-        configuration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(font: .preferredFont(forTextStyle: .body), scale: .medium) // guess
+        configuration.preferredSymbolConfigurationForImage = symbolConfiguration
         configuration.cornerStyle = MusicNPNowPlayingQueueControlsValues.DAT_1014d26e8
         configuration.background.backgroundColor = isOn ? MusicNPNowPlayingQueueControlsValues.DAT_1014d26c0 : MusicNPNowPlayingQueueControlsValues.DAT_1014d26d8
         if isOn {
@@ -118,45 +120,46 @@ final class MusicNPNowPlayingQueueControlsView: UICollectionReusableView {
     }
 
     // 0x100279218
-    func updateAutoPlayButtonConfiguration(_ button: UIButton) {
+    func updateAutoPlayButtonConfiguration(_ button: UIButton, symbolConfiguration: UIImage.SymbolConfiguration) {
         let isOn = autoPlayState & 1 != 0
-        button.configuration = baseConfiguration(button, systemImageName: "infinity", isOn: isOn, isUnavailable: autoPlayState == 2) // guess
+        button.configuration = baseConfiguration(button, systemImageName: "infinity", symbolConfiguration: symbolConfiguration, isOn: isOn, isUnavailable: autoPlayState == 2)
         button.accessibilityValue = isOn ? "On" : "Off"
         button.accessibilityLabel = "Auto Play"
-        button.accessibilityIdentifier = "nowPlayingAutoPlayButton" // guess
+        button.accessibilityIdentifier = "Music.NowPlaying.AutoPlayButton"
     }
 
     // 0x100279944
-    func updateShuffleButtonConfiguration(_ button: UIButton) {
+    func updateShuffleButtonConfiguration(_ button: UIButton, symbolConfiguration: UIImage.SymbolConfiguration) {
         let isOn = shuffleType == 1 || shuffleType == 2
-        button.configuration = baseConfiguration(button, systemImageName: "shuffle", isOn: isOn, isUnavailable: shuffleType == nil) // guess
+        button.configuration = baseConfiguration(button, systemImageName: "shuffle", symbolConfiguration: symbolConfiguration, isOn: isOn, isUnavailable: shuffleType == nil)
         button.accessibilityValue = isOn ? "On" : "Off"
         button.accessibilityLabel = "Shuffle"
-        button.accessibilityIdentifier = "nowPlayingShuffleButton" // guess
+        button.accessibilityIdentifier = "Music.NowPlaying.ShuffleButton"
     }
 
     // 0x10027a0e0
-    func updateRepeatButtonConfiguration(_ button: UIButton) {
+    func updateRepeatButtonConfiguration(_ button: UIButton, symbolConfiguration: UIImage.SymbolConfiguration) {
         let isOn = repeatType == 1 || repeatType == 2
-        button.configuration = baseConfiguration(button, systemImageName: repeatType == 1 ? "repeat.1" : "repeat", isOn: isOn, isUnavailable: repeatType == nil) // guess
+        button.configuration = baseConfiguration(button, systemImageName: repeatType == 1 ? "repeat.1" : "repeat", symbolConfiguration: symbolConfiguration, isOn: isOn, isUnavailable: repeatType == nil)
         switch repeatType {
         case 1: button.accessibilityValue = "One"
         case 2: button.accessibilityValue = "All"
         default: button.accessibilityValue = "Off"
         }
         button.accessibilityLabel = "Repeat"
-        button.accessibilityIdentifier = "nowPlayingRepeatButton" // guess
+        button.accessibilityIdentifier = "Music.NowPlaying.RepeatButton"
     }
 
     // 0x10027ae30
     func updateTransitionsButtonConfiguration(_ button: UIButton) {
         let isOn = transitionsActive & 1 != 0
-        var configuration = baseConfiguration(button, systemImageName: nil, isOn: isOn, isUnavailable: transitionsActive == 2)
+        let symbolConfiguration = UIImage.SymbolConfiguration(font: UIFont.preferredFont(forTextStyle: .callout, weight: .regular))
+            .applying(UIImage.SymbolConfiguration(scale: .medium))
+        var configuration = baseConfiguration(button, systemImageName: nil, symbolConfiguration: symbolConfiguration, isOn: isOn, isUnavailable: transitionsActive == 2)
         configuration.image = MusicNPNowPlayingTransitionsButton.image(transitionStyle: transitionStyle, flag: transitionsActive == 2, traitCollection: traitCollection)
-        configuration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(font: .preferredFont(forTextStyle: .body), scale: .medium) // guess
         button.configuration = configuration
         button.accessibilityValue = isOn ? "On" : "Off"
         button.accessibilityLabel = transitionStyle == 0 ? "Crossfade" : "AutoMix"
-        button.accessibilityIdentifier = transitionStyle == 0 ? "nowPlayingCrossfadeButton" : "nowPlayingAutoMixButton"
+        button.accessibilityIdentifier = transitionStyle == 0 ? "Music.nowPlaying.CrossFadeButton" : "Music.nowPlaying.AutoMixButton"
     }
 }
