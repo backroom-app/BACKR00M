@@ -99,7 +99,6 @@ final class MusicNPLyricsBackgroundView: UIView, BackdropObserver {
             resetDurationTask?.cancel()
             resetDurationTask = task
         }
-        TouchLog.log("np lyrics bg setImage \(image != nil) renderer \(renderer != nil) paused \(isPaused) metal \(metalView != nil)")
         renderer?.setImage(image, animated: animated)
         if isPaused {
             metalView?.setNeedsDisplay()
@@ -136,7 +135,7 @@ final class MusicNPLyricsBackgroundView: UIView, BackdropObserver {
         }
         metalView.enableSetNeedsDisplay = isPaused
         if context.supportsBGRA10 && traitCollection.displayGamut == .P3 { // guess
-            metalView.colorPixelFormat = .bgr10_xr
+            metalView.colorPixelFormat = .bgra10_xr
         }
         let renderer = Backdrop.CompositeRenderer(context: context, configuration: nil)
         renderer.observer = self
