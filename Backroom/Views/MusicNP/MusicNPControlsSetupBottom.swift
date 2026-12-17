@@ -19,7 +19,7 @@ extension MusicNPMusicNowPlayingControlsViewController: MusicNPVolumeSliderDispl
 
     // 0x10019a094
     func setUpRouteControls() {
-        let label = UILabel()
+        let label = MPRouteLabel()
         routeLabel = label
         label.textAlignment = .center
         let font = musicNPPreferredFont(forTextStyle: .caption1, weight: .semibold)
@@ -45,7 +45,7 @@ extension MusicNPMusicNowPlayingControlsViewController: MusicNPVolumeSliderDispl
             guard let self else { return }
             self.controlsSetupSource?.routeButtonTapped(controls: self)
         }, for: .touchUpInside)
-        let dismissHandler: @convention(block) () -> Void = { [weak self] in
+        mediaControls.dismissHandler = { [weak self] in
             guard let self else { return }
             self.isPresentingRoutePicker = false
             if self.needsSharePlayTogetherTooltipPresentation {
@@ -53,17 +53,6 @@ extension MusicNPMusicNowPlayingControlsViewController: MusicNPVolumeSliderDispl
             }
             self.delegate?.startLyricsFullScreenTimer(interval: 4.0)
         }
-        routeMediaControls().setValue(dismissHandler, forKey: "dismissHandler")
-    }
-
-    // 0x1001bb7bc
-    func routeMediaControls() -> MPMediaControls {
-        if let mediaControls = _lazyMediaControls as? MPMediaControls {
-            return mediaControls
-        }
-        let mediaControls = MPMediaControls()
-        _lazyMediaControls = mediaControls
-        return mediaControls
     }
 
     // 0x10019a094

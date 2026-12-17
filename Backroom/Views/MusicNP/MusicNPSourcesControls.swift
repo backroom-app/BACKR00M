@@ -183,12 +183,23 @@ final class MusicNPControlsSources: NSObject,
 
     func transportHoldEnded(forward: Bool, controls: MusicNPMusicNowPlayingControlsViewController) {}
 
-    func routeButtonTouchDown(controls: MusicNPMusicNowPlayingControlsViewController) {}
-    func routeButtonTouchUpOutside(controls: MusicNPMusicNowPlayingControlsViewController) {}
+    // 0x10019f5cc
+    func routeButtonTouchDown(controls: MusicNPMusicNowPlayingControlsViewController) {
+        let routeButton = controls.routeSharePlayTogetherControl.routeButton
+        controls.mediaControls.sourceView = routeButton.accessoryImageView
+        controls.mediaControls.configuration.sourceRect = controls.routeSharePlayTogetherControl.sourceRect(of: routeButton.accessoryImageView, inScreen: true)
+        controls.mediaControls.preferredWidth = max(controls.artworkLayoutGuidePlaceholderView.frame.width, controls.timeControl.frame.width)
+        controls.mediaControls.startPrewarming()
+    }
+
+    // 0x10019f754
+    func routeButtonTouchUpOutside(controls: MusicNPMusicNowPlayingControlsViewController) {
+        controls.mediaControls.stopPrewarming()
+    }
 
     // 0x10019f7b8
     func routeButtonTapped(controls: MusicNPMusicNowPlayingControlsViewController) {
-        controls.routeMediaControls().present()
+        controls.mediaControls.present()
         controls.isPresentingRoutePicker = true
         if let delegate = controls.delegate {
             delegate.lyricsFullScreenTimer?.invalidate()

@@ -161,7 +161,7 @@ class MusicNPMusicNowPlayingControlsViewController: UIViewController {
     var rightButtonConfiguration: AnyObject?
     var volumeSlider: MusicNPVolumeSlider?
     var routeSharePlayTogetherControl: MusicNPNowPlayingRouteSharePlayTogetherControl = MusicNPNowPlayingRouteSharePlayTogetherControl()
-    var routeLabel: UILabel?
+    var routeLabel: MPRouteLabel?
     var lyricsButton: MusicNPMPButton?
     var queueButton: MusicNPMPButton?
     var _lazyBottomButtonsConfiguration: UIImage.SymbolConfiguration?
@@ -197,7 +197,7 @@ class MusicNPMusicNowPlayingControlsViewController: UIViewController {
     var videoPinchGestureRecognizer: UIPinchGestureRecognizer?
     var playingItemNavigationStyle: MusicNPPlayingItemNavigationStyle?
     var transportControlsController: MusicNPTransportControlsController = MusicNPTransportControlsController()
-    var _lazyMediaControls: AnyObject?
+    var _lazyMediaControls: MPMediaControls?
     var _lazyLeaveSessionButton: UIButton?
     var didAnimateReactionOnce: Bool = false
     var reactionEffectInteraction: (any UIInteraction)?
@@ -365,7 +365,12 @@ class MusicNPMusicNowPlayingControlsViewController: UIViewController {
     }
 
     // 0x1001bb7bc
-    var mediaControls: AnyObject? {
-        _lazyMediaControls
+    var mediaControls: MPMediaControls {
+        if let mediaControls = _lazyMediaControls {
+            return mediaControls
+        }
+        let mediaControls = MPMediaControls()
+        _lazyMediaControls = mediaControls
+        return mediaControls
     }
 }

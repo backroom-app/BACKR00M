@@ -19,6 +19,9 @@ final class MusicNPNowPlayingRouteSharePlayTogetherControl: UIView {
     // 0x10048ce5c
     static let DAT_1014d2ba0: CGFloat = 10
 
+    // 0x10048d050
+    static let DAT_101436db0: CGFloat = 2
+
     // 0x10048ce80
     static let DAT_1014d2bb0 = UIColor { traits in
         traits.accessibilityContrast == .high ? UIColor.MusicNPMusicTint.normal : UIColor.secondaryLabel
@@ -236,6 +239,24 @@ final class MusicNPNowPlayingRouteSharePlayTogetherControl: UIView {
         case .active:
             return CGSize(width: UIView.noIntrinsicMetric, height: UIView.noIntrinsicMetric)
         }
+    }
+
+    // 0x10048d57c
+    func sourceRect(of view: UIView, inScreen: Bool) -> CGRect {
+        var rect: CGRect
+        if inScreen {
+            guard let window else { return .null }
+            let coordinateSpace = window.screen.coordinateSpace
+            rect = convert(view.frame, to: coordinateSpace)
+            if let superview {
+                rect.origin.y = superview.convert(frame.origin, to: coordinateSpace).y
+            }
+        } else {
+            rect = view.bounds
+            rect.origin.y = view.convert(frame.origin, from: superview).y
+        }
+        rect.origin.y -= Self.DAT_101436db0
+        return rect
     }
 
     // 0x10048e734
