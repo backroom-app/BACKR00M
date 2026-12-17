@@ -35,7 +35,7 @@ final class MusicNPSyncedLyricsVisualExperienceManager {
                 continue
             }
             let now = provider()
-            let offset = manager.isPlayingSpatial ? (lyrics?.spatialOffset ?? 0) : 0
+            let offset = manager.isPlayingSpatial ? (manager.lyrics?.spatialOffset ?? 0) : 0
             let progress = now - offset
             if progress == content.progress {
                 continue
@@ -194,11 +194,11 @@ extension MusicNPSyncedLyricsVisualExperienceManager {
         }
         var elapsed: Double = 0
         if let provider = manager.elapsedTimeProvider {
-            elapsed = provider() - (manager.isPlayingSpatial ? (lyrics?.spatialOffset ?? 0) : 0)
+            elapsed = provider() - (manager.isPlayingSpatial ? (manager.lyrics?.spatialOffset ?? 0) : 0)
         }
         scroll(to: line, at: elapsed, animated: true)
-        if mode == .scroll {
-            mode = .regular
+        if controller.manager.mode == .scroll {
+            controller.manager.mode = .regular
             controller.delegate?.syncedLyricsViewControllerDidScrollUp(controller)
         }
     }
