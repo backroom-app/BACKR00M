@@ -91,7 +91,7 @@ for r in rows:
     build=${${image:t}#*_${target}_}; build=${build%%_*}
     newest="iOS $target ($build, ${${image:t}%%_*})"
     root=${PRIVATE_SYMBOL_DYLIBS:-$HOME/Library/Caches/backroom-gate/private-symbols}/$build
-    if [[ ! -f $root/System/Library/$wanted[1] || ! -f $root/System/Library/$wanted[2] || ! -f $root/System/Library/$wanted[7] ]]; then
+    if [[ ! -f $root/System/Library/$wanted[1] || ! -f $root/System/Library/$wanted[2] ]]; then
       command -v ipsw >/dev/null 2>&1 || { print -r -- "private-symbols: reading $image:t needs ipsw (brew install blacktop/tap/ipsw)"; exit 1 }
       print -r -- "private-symbols: extracting the device shared cache from $image:t (once per build, kept in $root)"
       ipsw extract --dyld --dyld-arch arm64e -o $work/ipsw $image > $work/ipsw.log 2>&1 || { cat $work/ipsw.log; exit 1 }
