@@ -2,10 +2,10 @@ import CoreLocation
 import UIKit
 
 @MainActor
-final class SessionPlaceFinder: NSObject, CLLocationManagerDelegate {
+final class SessionPlaceFinder: NSObject, CLLocationManagerDelegate, SessionPlaceDevice {
     static let shared = SessionPlaceFinder()
     private let manager = CLLocationManager()
-    private var steps = SessionPlaceSteps()
+    private let run = SessionPlaceRun()
 
     override private init() {
         super.init()
@@ -21,36 +21,29 @@ final class SessionPlaceFinder: NSObject, CLLocationManagerDelegate {
         }
     }
 
+    var locationAccess: SessionPlaceSteps.Access { Self.access(manager.authorizationStatus) }
+    var placesOn: Bool { ModSettings.shared.sessionPlaces }
+    var open: Bool { UIApplication.shared.applicationState == .active }
+
+    func askAccess() { manager.requestWhenInUseAuthorization() }
+    func requestFix() { manager.requestLocation() }
+    func stopFixes() { manager.stopUpdatingLocation() }
+
+    func turnPlacesOff(notice: Bool) {
+        ModSettings.shared.sessionPlaces = false
+        if notice { Toast.show("Allow Location for Backroom in the Settings app to name sessions by place.") }
+    }
+
     func switched(_ on: Bool) {
-        perform(steps.switched(on: on, access: Self.access(manager.authorizationStatus)))
+        run.switched(on, device: self)
     }
 
     func find(end: Bool, for id: UUID) {
-        perform(steps.find(end: end, for: id, at: Date(), access: Self.access(manager.authorizationStatus),
-                           on: ModSettings.shared.sessionPlaces, open: UIApplication.shared.applicationState == .active))
-    }
-
-    private func perform(_ wanted: [SessionPlaceSteps.Step]) {
-        for step in wanted {
-            switch step {
-            case .ask:
-                manager.requestWhenInUseAuthorization()
-            case .locate:
-                manager.requestLocation()
-            case .stop:
-                manager.stopUpdatingLocation()
-            case .refuseLoudly:
-                guard ModSettings.shared.sessionPlaces else { continue }
-                ModSettings.shared.sessionPlaces = false
-                Toast.show("Allow Location for Backroom in the Settings app to name sessions by place.")
-            case .turnOffQuietly:
-                ModSettings.shared.sessionPlaces = false
-            }
-        }
+        run.find(end: end, for: id, at: Date(), device: self)
     }
 
     private func located(latitude: Double, longitude: Double, at date: Date) {
-        let asked = steps.located(at: date, on: ModSettings.shared.sessionPlaces)
+        let asked = run.located(at: date, device: self)
         guard !asked.isEmpty else { return }
         Task {
             let bundled = await Work.background(.utility) { PlaceNames.nearest(latitude: latitude, longitude: longitude) }
@@ -76,15 +69,14 @@ final class SessionPlaceFinder: NSObject, CLLocationManagerDelegate {
         let domain = raw.domain
         let code = raw.code
         Work.onMain {
-            self.perform(self.steps.failed(domain: domain, code: code, on: ModSettings.shared.sessionPlaces, open: UIApplication.shared.applicationState == .active))
+            self.run.failed(domain: domain, code: code, device: self)
         }
     }
 
     nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         let status = manager.authorizationStatus
         Work.onMain {
-            self.perform(self.steps.answered(Self.access(status), on: ModSettings.shared.sessionPlaces,
-                                             open: UIApplication.shared.applicationState == .active))
+            self.run.answered(Self.access(status), device: self)
         }
     }
 }

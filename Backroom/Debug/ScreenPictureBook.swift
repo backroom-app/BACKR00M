@@ -38,6 +38,11 @@ enum ScreenPictureBook {
         }
     }
 
+    static func isPage(_ screen: String, shownIn window: AnyObject?, appWindow: AnyObject?) -> Bool {
+        guard let window, let appWindow, !screen.hasPrefix("_") else { return false }
+        return window === appWindow
+    }
+
     static func allLifted(_ fingers: [Finger]) -> Bool {
         !fingers.isEmpty && !fingers.contains(.down)
     }

@@ -7,12 +7,26 @@ finder=$h/SessionPlaceFinder.swift
 mod=$app/Backend/Settings/ModSettings.swift
 grep -qF 'static let byPlace = "AMRModNameByPlace"' $mod || { print -r -- "FAIL there is no Name Sessions by Place setting"; fail=1 }
 grep -qF 'sessionPlaces = defaults.object(forKey: Key.byPlace) as? Bool ?? true' $mod || { print -r -- "FAIL Name Sessions by Place is on until it is turned off (owner, Dec 12)"; fail=1 }
-grep -qF 'perform(steps.find(end: end, for: id' $finder || { print -r -- "FAIL sessions do not take their ask and fix steps from SessionPlaceSteps (Core, SessionPlaceStepsTests: the first session asks, owner Dec 12)"; fail=1 }
+grep -qF 'run.find(end: end, for: id, at: Date(), device: self)' $finder || { print -r -- "FAIL sessions do not take their ask and fix steps from SessionPlaceRun (Core, SessionPlaceRunTests and SessionPlaceStepsTests: the first session asks, owner Dec 12)"; fail=1 }
 find_call=$(awk 'index($0, "    func find(end: Bool, for id: UUID) {") == 1 { on = 1 } on { print } on && /^    }$/ { exit }' $finder)
 [[ $find_call == '    func find(end: Bool, for id: UUID) {
-        perform(steps.find(end: end, for: id, at: Date(), access: Self.access(manager.authorizationStatus),
-                           on: ModSettings.shared.sessionPlaces, open: UIApplication.shared.applicationState == .active))
-    }' ]] || { print -r -- "FAIL SessionPlaceFinder.find hands SessionPlaceSteps.find the switch and whether the app is open, and does what the steps say: Core decides that no location ask starts with the switch off or the app off screen (review M4)"; fail=1 }
+        run.find(end: end, for: id, at: Date(), device: self)
+    }' ]] || { print -r -- "FAIL SessionPlaceFinder.find hands SessionPlaceRun.find itself as the device, so Core reads the switch and whether the app is open and decides that no location ask starts with the switch off or the app off screen (review M4)"; fail=1 }
+while IFS='|' read -r line why; do
+  (( $(grep -cxF -- "$line" $finder) == 1 )) || { print -r -- "FAIL SessionPlaceFinder does not have, once and as it is, '${line#"${line%%[! ]*}"}': $why (SessionPlaceRunTests hold what Core does with it; review N5)"; fail=1 }
+done <<'LINES'
+    var locationAccess: SessionPlaceSteps.Access { Self.access(manager.authorizationStatus) }|the steps read the phone's location permission as it is now
+    var placesOn: Bool { ModSettings.shared.sessionPlaces }|the steps read the Name Sessions by Place switch
+    var open: Bool { UIApplication.shared.applicationState == .active }|the steps read whether the app is open
+    func askAccess() { manager.requestWhenInUseAuthorization() }|the ask step asks for location while using the app
+    func requestFix() { manager.requestLocation() }|the locate step takes one location fix
+    func stopFixes() { manager.stopUpdatingLocation() }|the stop step cancels the location ask (review c, L5)
+LINES
+off_call=$(awk 'index($0, "    func turnPlacesOff(notice: Bool) {") == 1 { on = 1 } on { print } on && /^    }$/ { exit }' $finder)
+[[ $off_call == '    func turnPlacesOff(notice: Bool) {
+        ModSettings.shared.sessionPlaces = false
+        if notice { Toast.show("Allow Location for Backroom in the Settings app to name sessions by place.") }
+    }' ]] || { print -r -- "FAIL SessionPlaceFinder.turnPlacesOff does not turn the switch off, with the Settings app notice only when Core asks for it"; fail=1 }
 grep -A1 -F 'Toggle("Name Sessions by Place", isOn: $mod.sessionPlaces)' $app/Views/Settings/BackendSettingsView.swift | grep -qF 'settingDescription(' \
   || { print -r -- "FAIL Settings has no Name Sessions by Place switch with its description"; fail=1 }
 grep -qF '<key>NSLocationWhenInUseUsageDescription</key>' $PWD/Info.plist || { print -r -- "FAIL the app does not say why it asks for location"; fail=1 }
@@ -22,7 +36,8 @@ grep -qE 'startUpdatingLocation|startMonitoringSignificantLocationChanges|reques
 grep -qF 'requestWhenInUseAuthorization()' $finder || { print -r -- "FAIL turning the switch on does not ask for location while using the app"; fail=1 }
 grep -qF 'applicationState == .active' $finder || { print -r -- "FAIL a place fix is taken while the app is closed"; fail=1 }
 grep -qF 'ModSettings.shared.sessionPlaces' $finder || { print -r -- "FAIL place fixes are taken with the switch off"; fail=1 }
-grep -qF 'steps.failed(domain: domain, code: code, on: ModSettings.shared.sessionPlaces, open: UIApplication.shared.applicationState == .active)' $finder || { print -r -- "FAIL a passing location error asks again without telling the steps whether the switch is on and the app is open (review B3)"; fail=1 }
+grep -qF 'self.run.failed(domain: domain, code: code, device: self)' $finder || { print -r -- "FAIL a passing location error asks again without the steps reading whether the switch is on and the app is open (review B3)"; fail=1 }
+grep -qF 'self.run.answered(Self.access(status), device: self)' $finder || { print -r -- "FAIL a location permission answer does not reach SessionPlaceRun with the finder as the device"; fail=1 }
 awk '/didFailWithError/ {on=1} on {print} on && /^    }/ {exit}' $finder | tr -d ' \n' | grep -qF 'letraw=errorasNSErrorletdomain=raw.domainletcode=raw.code' || { print -r -- "FAIL the location error reaches the steps as something other than its own domain and code (SessionPlaceSteps decides which errors pass)"; fail=1 }
 grep -qE 'CLError|locationUnknown' $finder && { print -r -- "FAIL SessionPlaceFinder decides which location errors pass; SessionPlaceSteps.Failure.of(domain:code:) does (review c, guards-6)"; fail=1 }
 wiring=$(python3 - $app/Views/Settings/BackendSettingsView.swift $finder $app <<'EOF'
@@ -38,13 +53,10 @@ if callers != 1:
     print("SessionPlaceFinder.switched is called %d times; only the switch hands it its value" % callers)
 f = finder.read_text()
 body = re.search(r"func switched\(_ on: Bool\) \{\n(.*?)\n    \}", f, re.S)
-if not body or body.group(1).strip() != "perform(steps.switched(on: on, access: Self.access(manager.authorizationStatus)))":
-    print("SessionPlaceFinder.switched does not do exactly the steps SessionPlaceSteps.switched gives for the switch's value")
-if re.search(r"steps\.turned(On|Off)\(", f):
-    print("SessionPlaceFinder turns the steps on or off itself instead of through SessionPlaceSteps.switched")
-stop = re.search(r"case \.stop:\n\s*(.*)\n", f)
-if not stop or stop.group(1).strip() != "manager.stopUpdatingLocation()":
-    print("the stop step does not cancel the location ask (stopUpdatingLocation; review c, L5)")
+if not body or body.group(1).strip() != "run.switched(on, device: self)":
+    print("SessionPlaceFinder.switched does not hand the switch's value to SessionPlaceRun.switched")
+if re.search(r"SessionPlaceSteps\(\)|\bsteps\.|switch step|case \.(ask|locate|stop|refuseLoudly|turnOffQuietly)\b", f):
+    print("SessionPlaceFinder keeps its own steps or maps a step to a call itself; SessionPlaceRun does (Core, SessionPlaceRunTests)")
 EOF
 )
 [[ -z $wiring ]] || { print -r -- "FAIL $wiring"; fail=1 }

@@ -1,0 +1,6 @@
+test: scripts/tests/screen-pictures.test.sh
+time: 2026-12-17T17:05:59Z
+tree: 4a45f69052383dd17032776d87bdbfce1269f342
+exit: 1
+failure:
+FAIL ScreenPictureBook has no isPage(_:shownIn:appWindow:), so the keyboard's own screens appearing take a picture each (Search close swipe freeze)
