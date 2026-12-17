@@ -1,5 +1,55 @@
 # To do
 
+Next ID: T12
+
+## Rules
+
+- Port literally from the Music binary, never patch or tweak by eye.
+- Only `// 0x<addr>` and `// guess` comments in ported code.
+- Helpers run on Sonnet; Haiku for bulk lookups; Opus only coordinates.
+- Don't merge into claude/build-dec14; the manager does.
+- Never stage .claude/* or .mcp.json; never rewrite pushed history.
+- MCUI stays private, never open-sourced.
+
+## You
+
+- [ ] T1 Check Now Playing port on phone
+  files: Views/MusicNP (Music.app Now Playing port, Debug › Music.app Now Playing)
+  note: art not blank, lyrics background draws, lyric lines light up and animate, instrumental dots, queue drag works
+- [ ] T2 Decide whether to rebuild vphone music
+  note: vphone "music" (iOS 27.3) kernel-panics at every boot (SEP sks); rebuilding is the owner's call
+- [ ] T3 Re-enable SIP after vphone work
+  note: run `csrutil enable` in Recovery when vphone work is done
+
+## Agent
+
+- [ ] T4 Queue screen guesses
+  files: MusicNPNowPlayingQueueViewController.swift, MusicNPNowPlayingQueueCompositionalLayout.swift, MusicNPNowPlayingQueueEmptyState.swift, QueueCell.swift, QueueHeaders.swift, QueueFooter.swift, MusicNPQueueCellBackroom.swift, MusicNPSourcesQueue.swift
+  note: Sonnet helper running
+- [ ] T5 Motion artwork with real data
+  files: MusicNPArtworkSmartTransition.swift, MusicNPArtworkSmartTransition.metal, MusicNPMotionArtwork.swift, MusicNPMotionArtworkManager.swift, MusicNPPlayingItemChange.swift, MusicNPLayerPropertyAnimator.swift, Morphing* files
+  rule: feed Backroom's real moving covers in (owner wants real data)
+  note: Sonnet helper running
+- [ ] T6 Menu, favorite and hold-to-scan guesses
+  files: MusicNPAudioBadge.swift, MusicNPNowPlayingAttributionView.swift, MusicNPNowPlayingRouteSharePlayTogetherControl.swift, MusicNPNowPlayingTransitionsButton.swift, MusicNPPalettePresentation.swift, MusicNPFavoriteButton.swift, MusicNPNowPlayingMenu.swift, MusicNPSourcesControls.swift
+  note: Sonnet helper running
+- [ ] T7 Open/close and background guesses
+  files: MusicNPBottomPlayerGestures.swift, MusicNPBottomPlayerLifecycle.swift, MusicNPBottomPlayerViewController.swift, MusicNPSession.swift, MusicNPMount.swift, MusicNPNowPlayingBackground.swift, MusicNPBackdropView.swift, MusicNPLyricsBackgroundView.swift, MusicNPGradientView.swift, MusicNPNowPlayingViewController.swift, MusicNPPresentQueue.swift
+  rule: open/close must have zero guesses
+  note: Sonnet helper running
+- [ ] T8 Lyrics glow and builder wiring
+  files: MusicNPSyncedLyrics*.swift, LineLayer and PartialRunLayer files
+  note: helper running; emphasized-word glow 0x100e8b74c, per-word loop in setProgress, wire builder into TextLayer layoutText, Word.init(correspondingLyricWord:...)
+- [ ] T9 Lyrics text container builder
+  files: MusicNPLyricsTextKitManager.swift, MusicNPSyncedLyricsTextContainer.swift, MusicNPSyncedLyricsWordBuilder.swift
+  note: helper running; CTRunGetFont via PrivateSymbol, 0x100e79904, 0x100e78e10, align and line-break passes, removeLayers, transliteration
+- [ ] T10 Lyrics layout, selection, translation
+  note: starts after T8 and T9; 0x100e6fef4 (layout), 0x100e6d424 (setSelected), 0x100e72bf0 (translation)
+- [ ] T11 Merge, build, check and push helpers
+  files: none of the above, only cherry-picks
+  note: each helper's work merged, built, checked and pushed
+
+
 One list for every chat. When a commit finishes or finds something here, update this file in that commit.
 Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirmed or answered.
 
