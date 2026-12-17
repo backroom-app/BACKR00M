@@ -530,11 +530,11 @@ final class MusicNPControlsSources: NSObject,
         }
         var items: [UIMenuElement] = []
         if track.albumTitle != nil {
-            items.append(UIAction(title: "Go to Album", image: UIImage(systemName: "square.stack")) { _ in
+            items.append(UIAction(title: "Go to Album", image: UIImage.icon(systemName: "music.square")) { _ in
                 LibraryJump.shared.open(TrackDestination.album(for: track))
             })
         }
-        items.append(UIAction(title: "Go to Artist", image: UIImage(systemName: "music.mic")) { _ in
+        items.append(UIAction(title: "Go to Artist", image: UIImage.icon(systemName: "music.mic")) { _ in
             LibraryJump.shared.open(TrackDestination.artist(for: track))
         })
         controls.goToMenu = UIMenu(children: items)
@@ -547,7 +547,7 @@ final class MusicNPControlsSources: NSObject,
         controls.presentingVideo = false
     }
 
-    // guess
+    // 0x1001aa694 0x10098f00c 0x1001cc608
     func updateBindings(controls: MusicNPMusicNowPlayingControlsViewController) {
         let track = player?.currentTrack
         let metadata = (controls.glissandoDataSource as? MusicNPGlissandoDataSource)?.metadata(for: track)
