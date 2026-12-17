@@ -144,8 +144,9 @@ extension MusicNPNowPlayingViewController {
         guard case .lyrics = mode else { return }
         if source.lyricsFullScreenBlocked { return }
         if !source.lyricsFullScreenTimerFlag && !shouldIgnoreFullscreenTimer {
-            lyricsFullScreenTimer = Timer.scheduledTimer(withTimeInterval: interval, repeats: false) { [weak source] _ in
-                MainActor.assumeIsolated { source?.lyricsFullScreenTimerFired() }
+            nonisolated(unsafe) weak let weakSource = source
+            lyricsFullScreenTimer = Timer.scheduledTimer(withTimeInterval: interval, repeats: false) { _ in
+                MainActor.assumeIsolated { weakSource?.lyricsFullScreenTimerFired() }
             }
         }
     }

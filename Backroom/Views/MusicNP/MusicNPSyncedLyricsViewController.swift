@@ -532,8 +532,9 @@ final class MusicNPSyncedLyricsViewController: UIViewController, UIScrollViewDel
     func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
         let visual = manager
         if !visual.specs.isStatic {
-            visual.allowAnimateToNextLineAfterScrollTimer = Timer.scheduledTimer(withTimeInterval: 3.0, repeats: false) { [weak visual] _ in
-                MainActor.assumeIsolated { visual?.allowAnimateToNextLineAfterScrollTimerFired() }
+            nonisolated(unsafe) weak let weakVisual = visual
+            visual.allowAnimateToNextLineAfterScrollTimer = Timer.scheduledTimer(withTimeInterval: 3.0, repeats: false) { _ in
+                MainActor.assumeIsolated { weakVisual?.allowAnimateToNextLineAfterScrollTimerFired() }
             }
         }
     }
