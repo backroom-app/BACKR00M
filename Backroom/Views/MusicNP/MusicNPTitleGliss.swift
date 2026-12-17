@@ -125,14 +125,12 @@ extension MusicNPTrackTitleStackView {
         if MusicNPGlissTransition.musicNP_same(newValue, base) {
             return nil
         }
-        let title = Label(attributes: titleAttributes)
-        title.text = newValue.title
+        let title = Label(text: newValue.title, attributes: titleAttributes, animationReferenceView: self) // guess
         let subtitle: Label?
         if newValue.subtitle.string == base.subtitle.string {
             subtitle = existing.subtitle ?? subtitleLabel
         } else {
-            let created = Label(attributes: subtitleAttributes)
-            created.text = newValue.subtitle
+            let created = Label(text: newValue.subtitle, attributes: subtitleAttributes, animationReferenceView: self) // guess
             subtitle = created
         }
         return (title, subtitle)

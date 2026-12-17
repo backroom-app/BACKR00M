@@ -254,7 +254,7 @@ class MusicNPNowPlayingContentView: UIView {
         switch mode.kind {
         case 0:
             if !mode.flag0 { return .none }
-            let opacity: CGFloat = traitCollection.userInterfaceStyle == .dark ? 0.18 : 0.18
+            let opacity: CGFloat = traitCollection.userInterfaceStyle == .dark ? 0.4 : 0.18
             return MusicNPShadow(color: .black, opacity: opacity, radius: 15.0, offset: CGPoint(x: 0, y: 15.0), spread: 0)
         case 1:
             if mode.flag0 {
@@ -341,7 +341,7 @@ class MusicNPNowPlayingContentView: UIView {
         case 1:
             squareMotionState.modeFlag = mode.flag0
             if !mode.flag0 {
-                let factor: CGFloat = source.boolTrait(traitCollection) == 0 ? 1 : 1
+                let factor = squareMotionPausedScale()
                 fitSize = CGSize(width: fitSize.width * factor, height: fitSize.height * factor)
                 fitted = CGRect(origin: fitted.origin, size: fitSize)
                 centeredRect = Self.centered(fitted, in: bounds, scale: scale)
@@ -444,5 +444,126 @@ extension MusicNPNowPlayingContentView {
         if traitCollection.userInterfaceIdiom == .pad, !source.isFeatureEnabled(0) {
             artworkView.isHidden = false
         }
+    }
+}
+
+enum MusicNPCubicSpring {
+    static func timingParameters(mass: Double, stiffness: Double, damping: Double) -> UITimingCurveProvider? {
+        guard let cls: AnyClass = NSClassFromString("MPCubicSpringTimingParameters") else { return nil }
+        let initSelector = NSSelectorFromString("initWithMass:stiffness:damping:initialVelocity:")
+        guard let object = allocate(cls), let method = class_getInstanceMethod(cls, initSelector) else { return nil }
+        let function = unsafeBitCast(method_getImplementation(method), to: (@convention(c) (Unmanaged<AnyObject>, Selector, Double, Double, Double, CGVector) -> Unmanaged<AnyObject>?).self)
+        return function(object, initSelector, mass, stiffness, damping, .zero)?.takeRetainedValue() as? UITimingCurveProvider
+    }
+
+    static func setSpringCubicTimingParameters(_ cubic: UICubicTimingParameters, on parameters: UITimingCurveProvider) {
+        let selector = NSSelectorFromString("setSpringCubicTimingParameters:")
+        guard let object = parameters as AnyObject?, object.responds(to: selector) else { return }
+        _ = object.perform(selector, with: cubic)
+    }
+
+    static func animator(duration: Double, timingParameters: UITimingCurveProvider) -> UIViewPropertyAnimator? {
+        guard let cls: AnyClass = NSClassFromString("MPCubicSpringAnimator") else { return nil }
+        let initSelector = NSSelectorFromString("initWithDuration:timingParameters:")
+        guard let object = allocate(cls), let method = class_getInstanceMethod(cls, initSelector) else { return nil }
+        let function = unsafeBitCast(method_getImplementation(method), to: (@convention(c) (Unmanaged<AnyObject>, Selector, Double, AnyObject) -> Unmanaged<AnyObject>?).self)
+        return function(object, initSelector, duration, timingParameters as AnyObject)?.takeRetainedValue() as? UIViewPropertyAnimator
+    }
+
+    private static func allocate(_ cls: AnyClass) -> Unmanaged<AnyObject>? {
+        let selector = NSSelectorFromString("alloc")
+        guard let method = class_getClassMethod(cls, selector) else { return nil }
+        let function = unsafeBitCast(method_getImplementation(method), to: (@convention(c) (AnyClass, Selector) -> Unmanaged<AnyObject>?).self)
+        return function(cls, selector)
+    }
+}
+
+extension MusicNPNowPlayingContentView {
+    // 0x10006c420
+    func squareMotionPausedScale() -> CGFloat {
+        source.boolTrait(traitCollection) == 1 ? 0.95 : 0.73
+    }
+
+    // 0x1001b40ac
+    func musicNP_showArtworkIfNeeded() {
+        let kind = mode.rawValue >> 14
+        guard kind == 0 || (kind == 2 && mode.rawValue == 0x8000) else { return }
+        if traitCollection.userInterfaceIdiom == .pad && !source.isFeatureEnabled(0xd) { return }
+        squareMotionContainerView?.removeFromSuperview()
+        artworkView.isHidden = false
+    }
+
+    // 0x1001b40ac
+    func musicNP_applyMode(_ newMode: MusicNPNowPlayingContentViewMode) {
+        let old = mode.rawValue
+        let new = newMode.rawValue
+        mode = newMode
+        let same: Bool
+        switch (new >> 14) & 3 {
+        case 0:
+            same = old < 0x4000 && (old ^ new) & 0x0101 == 0
+        case 1:
+            same = old & 0xc000 == 0x4000 && (old ^ new) & 0x0101 == 0
+        default:
+            same = new == 0x8000 ? old == 0x8000 : old == 0x8001
+        }
+        if !same {
+            updateCornerConfiguration()
+            musicNP_showArtworkIfNeeded()
+            setNeedsLayout()
+        }
+        layoutIfNeeded()
+    }
+
+    // 0x1001b3a10
+    func musicNP_updateSquareMotionMode(playing: Bool, flag8: Bool, nowPlayingShouldShowMotionBackground: Bool) {
+        let newMode = MusicNPNowPlayingContentViewMode(rawValue: (flag8 ? 0x100 : 0) | (playing ? 1 : 0) | 0x4000)
+        let old = mode.rawValue
+        guard old & 0xc000 == 0x4000 else {
+            mode = newMode
+            updateCornerConfiguration()
+            musicNP_showArtworkIfNeeded()
+            setNeedsLayout()
+            return
+        }
+        let playingChanged = playing != (old & 1 != 0)
+        let flagChanged = flag8 != (old & 0x100 != 0)
+        if !playingChanged && !flagChanged { return }
+        if !playingChanged {
+            mode = newMode
+            updateCornerConfiguration()
+            musicNP_showArtworkIfNeeded()
+            setNeedsLayout()
+            setNeedsLayout()
+            return
+        }
+        containerView.clipsToBounds = nowPlayingShouldShowMotionBackground
+        var spring = MusicNPCubicSpring.timingParameters(mass: 2.0, stiffness: 500.0, damping: 1000.0)
+        let cubic = UICubicTimingParameters(controlPoint1: CGPoint(x: 0.1878, y: 0.0023), controlPoint2: CGPoint(x: 0.5399, y: 0.9629))
+        if old & 1 == 0 {
+            if playing {
+                spring = MusicNPCubicSpring.timingParameters(mass: 2.0, stiffness: 300.0, damping: 28.0)
+            }
+        } else if !playing {
+            spring = MusicNPCubicSpring.timingParameters(mass: 5.0, stiffness: 500.0, damping: 1000.0)
+            if let spring {
+                MusicNPCubicSpring.setSpringCubicTimingParameters(cubic, on: spring)
+            }
+        }
+        if let spring, let animator = MusicNPCubicSpring.animator(duration: 0, timingParameters: spring) {
+            animator.addAnimations { [weak self] in
+                self?.musicNP_applyMode(newMode)
+            }
+            animator.isInterruptible = false
+            animator.startAnimation()
+        }
+        let current = mode.rawValue
+        mode = newMode
+        if current & 0xc000 == 0x4000 && (current ^ newMode.rawValue) & 0x0101 == 0 {
+            return
+        }
+        updateCornerConfiguration()
+        musicNP_showArtworkIfNeeded()
+        setNeedsLayout()
     }
 }
