@@ -25,8 +25,9 @@ protocol MusicNPSyncedLyricsTimingProvider: AnyObject {
 }
 
 enum MusicNPSyncedLyricsMode: UInt8 {
-    case automatic = 0
-    case userScrolling = 1
+    case regular = 0
+    case scroll = 1
+    case tracking = 2
 }
 
 @MainActor
@@ -188,7 +189,7 @@ final class MusicNPSyncedLyricsVisualExperienceManager {
     var specs: MusicNPLyricsSpecs
     var lyrics: (any MusicNPSyncedLyricsSource)?
     var timingProvider: (any MusicNPSyncedLyricsTimingProvider)?
-    var mode: MusicNPSyncedLyricsMode = .automatic
+    var mode: MusicNPSyncedLyricsMode = .regular
     var allowAnimateToNextLineAfterScroll: Bool = true
     var lineViews: [MusicNPSyncedLyricsLineView] = []
     var selectedLineViews: [MusicNPSyncedLyricsLineView] = []
@@ -261,12 +262,11 @@ final class MusicNPSyncedLyricsVisualExperienceManager {
             return []
         }
         let scrollView = controller.scrollView
-        let containerHeight = controller.containerHeight > 0 ? controller.containerHeight : controller.view.frame.height
         let previousLine = previous.lineLayer.line
         let currentLine = current.lineLayer.line
         let startIndex = previousLine?.index ?? 0
         let currentIndex = currentLine?.index ?? 0
-        let visible = visibleLineViews(contentOffset: scrollView.contentOffset, frame: controller.view.frame, height: containerHeight)
+        let visible = controller.visibleLineViews()
         var updates: [MusicNPSyncedLyricsLineUpdate] = []
         if startIndex != lineViews.count {
             var count = 0
@@ -291,11 +291,6 @@ final class MusicNPSyncedLyricsVisualExperienceManager {
             scrollView.contentOffset = CGPoint(x: scrollView.contentOffset.x, y: scrollView.contentOffset.y - (specs.scrollInset + specs.lineInset))
         }
         return updates
-    }
-
-    func visibleLineViews(contentOffset: CGPoint, frame: CGRect, height: Double) -> [MusicNPSyncedLyricsLineView] {
-        let visibleRect = CGRect(x: contentOffset.x, y: contentOffset.y, width: frame.width, height: height)
-        return lineViews.filter { $0.frame.intersects(visibleRect) }
     }
 }
 
@@ -390,11 +385,12 @@ final class MusicNPSyncedLyricsViewController: UIViewController, UIScrollViewDel
     var lastSeenLayoutMargins: UIEdgeInsets = .zero
     var isSettingLyrics: Bool = false
 
+    // 0x100ee6c10
     var manager: MusicNPSyncedLyricsVisualExperienceManager {
         if let existing = _manager {
             return existing
         }
-        let created = MusicNPSyncedLyricsVisualExperienceManager(specs: _specs)
+        let created = MusicNPSyncedLyricsVisualExperienceManager(specs: MusicNPLyricsSpecs.defaultSpecs())
         created.controller = self
         _manager = created
         return created
@@ -514,9 +510,9 @@ final class MusicNPSyncedLyricsViewController: UIViewController, UIScrollViewDel
             return
         }
         let visual = manager
-        if visual.mode != .userScrolling {
+        if visual.mode != .scroll {
             if traitCollection.userInterfaceIdiom == .tv {
-                visual.mode = .userScrolling
+                visual.mode = .scroll
                 delegate?.syncedLyricsViewControllerWillBeginUserScrolling(self)
             }
         }
@@ -548,13 +544,13 @@ final class MusicNPSyncedLyricsViewController: UIViewController, UIScrollViewDel
         let visual = manager
         if traitCollection.userInterfaceIdiom != .tv {
             if velocity.y > 0 {
-                if visual.mode != .userScrolling {
-                    visual.mode = .userScrolling
+                if visual.mode != .scroll {
+                    visual.mode = .scroll
                     delegate?.syncedLyricsViewControllerDidScrollDown(self)
                 }
             } else if velocity.y < 0 {
-                if visual.mode == .userScrolling {
-                    visual.mode = .automatic
+                if visual.mode == .scroll {
+                    visual.mode = .regular
                     delegate?.syncedLyricsViewControllerDidScrollUp(self)
                 }
                 delegate?.syncedLyricsViewControllerDidScrollUp(self)
@@ -678,8 +674,7 @@ extension MusicNPSyncedLyricsViewController {
                 update.lineView.cancelLayoutAnimations()
             }
         } else {
-            let height = containerHeight > 0 ? containerHeight : view.frame.height
-            for lineView in visual.visibleLineViews(contentOffset: scrollView.contentOffset, frame: view.frame, height: height) {
+            for lineView in visibleLineViews() {
                 lineView.cancelLayoutAnimations()
             }
         }
@@ -687,6 +682,44 @@ extension MusicNPSyncedLyricsViewController {
             animator.stopAnimation(false)
             animator.finishAnimation(at: .end)
         }
+    }
+}
+
+extension MusicNPSyncedLyricsViewController {
+    // 0x100eee3fc
+    func visibleLineViews() -> [MusicNPSyncedLyricsLineView] {
+        let offset = scrollView.contentOffset
+        let width = view.frame.width
+        let height = containerHeight > 0 ? containerHeight : view.frame.height
+        let visibleRect = CGRect(x: offset.x, y: offset.y, width: width, height: height)
+        return manager.lineViews.filter { $0.frame.intersects(visibleRect) }
+    }
+
+    // 0x100ee82bc
+    func contentOffset(forLineFrame frame: CGRect) -> CGPoint {
+        let tag = _specs.anchorMode
+        guard tag >> 6 >= 2 else {
+            return CGPoint(x: 0, y: frame.minY - scrollView.contentInset.top)
+        }
+        let hasRect = (tag & 0x3f) != 1
+        let rect = hasRect ? CGRect(x: _specs.anchorValue, y: _specs.metric20, width: _specs.metric28, height: _specs.metric30) : scrollView.frame
+        let centering = (rect.height - frame.height) * 0.5
+        let rectTop = hasRect ? rect.minY : 0
+        let y = frame.minY - centering - rectTop
+        return CGPoint(x: 0, y: frame.minY < y ? frame.minY : y)
+    }
+}
+
+extension UIView {
+    // 0x100e30c54
+    var musicNP_anchoredFrame: CGRect {
+        let anchor = layer.anchorPoint
+        return CGRect(
+            x: center.x - bounds.width * anchor.x,
+            y: center.y - bounds.height * anchor.y,
+            width: bounds.width,
+            height: bounds.height
+        )
     }
 }
 
@@ -766,8 +799,8 @@ extension MusicNPSyncedLyricsVisualExperienceManager {
             elapsed = provider() - (manager.isPlayingSpatial ? (lyrics?.spatialOffset ?? 0) : 0)
         }
         scroll(to: line, at: elapsed, animated: true)
-        if mode == .userScrolling {
-            mode = .automatic
+        if mode == .scroll {
+            mode = .regular
             controller.delegate?.syncedLyricsViewControllerDidScrollUp(controller)
         }
     }
