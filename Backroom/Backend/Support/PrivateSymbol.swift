@@ -39,6 +39,7 @@ enum PrivateSymbol: String, CaseIterable {
     case sizeDescription = "$sSo6CGSizeV11MediaCoreUIE11descriptionSSvg"
     case uiPresentationControllerDismissalTransitionDidEndCompletedKey = "UIPresentationControllerDismissalTransitionDidEndCompletedKey"
     case caPackageTypeArchive = "kCAPackageTypeArchive"
+    case caContentsFormatA8 = "kCAContentsFormatA8"
     case uiRoundToScale = "UIRoundToScale"
     case uiRectCenteredYInRectScale = "UIRectCenteredYInRectScale"
     case ctFontGetLanguageAwareOutsets = "CTFontGetLanguageAwareOutsets"
