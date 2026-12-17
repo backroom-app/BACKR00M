@@ -1,6 +1,6 @@
 # To do
 
-Next ID: T24
+Next ID: T25
 
 ## Rules
 
@@ -10,6 +10,7 @@ Next ID: T24
 - Don't merge into claude/build-dec14; the manager does.
 - Never stage .claude/* or .mcp.json; never rewrite pushed history.
 - MCUI stays private, never open-sourced.
+- Owner, Dec 17: report in plain words (what changed on screen, what is being worked on, what is not started), not addresses and commit lists.
 - Build and test against iOS 27.0.1 (24A446), not 27.3; port names must exist in the 27.0.1 shared cache (private-symbols.sh).
 - A commit adding a PrivateSymbol name adds it to scripts/tests/private-symbols/exports.txt with a Test-edit trailer.
 
@@ -90,7 +91,7 @@ Next ID: T24
   files: MusicNPArtworkSmartTransition.swift, MusicNPArtworkSmartTransition.metal, MusicNPMotionArtwork.swift, MusicNPMotionArtworkManager.swift, MusicNPPlayingItemChange.swift, MusicNPLayerPropertyAnimator.swift, Morphing* files
   rule: feed Backroom's real moving covers in (owner wants real data)
   note: rounds 1 and 2 merged and pushed (MorphingMotionArtwork body 0x1006c1458, state factory 0x1006b34b8, showMorphingMotionView 0x1006a4ae4 wired at 0x1006b6a98, 0x1006b74a0, 0x1006ba78c, 0x1006bac80; keyframe step 0x1006b4ffc; hide-outgoing-artwork mask 0x1006b4c94/0x1006c55ac; source = defaultSource through Covers)
-  note: left: call site 0x1006bbc4c lives in the unported controls-mode change 0x1006bb4e4; .mcui.motionCollection play/pause not ported (needs PrivateSymbol cases and a bridging helper); guesses: hide-mask style .fadeOut, belowSubview insertions, plain-mode mask frame from artworkLayoutGuide
+  note: call site 0x1006bbc4c wired with the controls mode change (f999a3a66); left: .mcui.motionCollection play/pause not ported (needs PrivateSymbol cases and a bridging helper); guesses: hide-mask style .fadeOut, belowSubview insertions, plain-mode mask frame from artworkLayoutGuide
   tried: snapshotKeyframe uses layer.render instead of MediaCoreUI's async snapshot 0x10025c3f8 (may be blank); Corner/Border.artwork drawn by hand (3 guesses)
   note: Sonnet helper running
 - [ ] T6 Menu, favorite and hold-to-scan guesses
@@ -107,6 +108,7 @@ Next ID: T24
   note: round 7 merged locally (0556744e7: CTRunGetFont, makeLine, right align, line times, layoutText, removeLayers); left: translation label 0x100e79904 (needs TextKitLabel and TextLayer translation fields), transliteration 0x100e773c4/0x100e7b6b0 with the line-break pass, layoutText second flag
   tried: needs Word.xOffset/originalFrame/animationStatus and Input.direction from T8 (sent to the lyrics helper)
 - [ ] T10 Lyrics layout, selection, translation
+  note: Sonnet helper running (branch worktree-agent-a50eafddec593124a, base c12432b01): layout diff of 0x100e6fef4, setSelected 0x100e6d424, then translation 0x100e72bf0 / label 0x100e79904 if time allows
   note: starts after T8 and T9; 0x100e6fef4 (layout), 0x100e6d424 (setSelected), 0x100e72bf0 (translation)
 - [ ] T12 Rebuild vphone music machine
   note: owner OK ("we can"); after the port, one creation at a time, check free disk first; old machine kernel-panics at boot (SEP sks)
@@ -121,7 +123,14 @@ Next ID: T24
   files: ~/claude-mods/todo-flow-marketplace/plugins/todo-flow (outside the repo)
   note: corrections built in hooks/register.tsx (buttons only on You items, a check/X per check: line, green/red, note box with trailing Add) and isOff declared; validate passes with warnings; never click-tested; someone else is editing register.tsx at the same time (resetRequested, cooldownTurns, isExtracted, SEARCH_COMMAND not defined yet); owner runs /reload-plugins
   rule: owner items are one check: line per sub-point so each can be ticked alone
+- [ ] T24 Lyrics state change handler 0x1006c5180
+  files: MusicNPNowPlayingViewController*.swift, MusicNPControls*.swift, MusicNPControlsModeChange.swift
+  note: Sonnet helper running (branch worktree-agent-ac79e978437cb93cb, base b65bf6157): port 0x1006c5180, hook it to the lyrics VC state change, read stateTag from the binary
+  note: controls mode change pushed (f999a3a66: 0x1006bb4e4, 0x1006bb2a8, 0x1006c4a3c, 0x1006b9ed8, 0x1006b3d28, 0x1006bbc4c, 0x100771464, 0x1007717a8), but nothing calls scheduleControlsMode yet: its only caller is 0x1006c5180, which writes an unknown NSUserDefaults key
+  note: guesses: stateTag none=0 loaded=1; installSquareMotionContainerView only re-places the view (Apple builds a hosting view from squareMotionContainer); left out: vocals command Task (0x1006bbd80, no vocal attenuation in Backroom)
 - [ ] T11 Merge, build, check and push helpers
+  note: after compaction: two Sonnet helpers still running, agent ids ac79e978437cb93cb (T24, lyrics state handler 0x1006c5180, base b65bf6157) and a50eafddec593124a (T10, lyrics layout diff and setSelected, base c12432b01); controls mode change already merged (f999a3a66); their reports arrive as messages; cherry-pick each commit onto claude/musicnp-build-87f05a, build (command in the shared notes folder's musicnp-handoff.md), run the five checks as ./script, push, then tell the owner in plain words
+  note: full state and open guesses: ~/Library/Application Support/Claude/side-session-notes/local_0d64dabb-9d9c-4e4d-a91d-afbbefc36729/musicnp-handoff.md
   files: none of the above, only cherry-picks
   note: each helper's work merged, built, checked and pushed; builder round 7 pushed; menu, queue and open/close rounds pushed; waiting on the motion artwork (T5) and lyrics (T8) helpers; run the five checks as ./script (they are zsh), not bash script
 
