@@ -11,9 +11,9 @@ enum MusicNPSyncedLyricsWordBuilder {
         CTLineGetGlyphRuns(line) as? [CTRun] ?? []
     }
 
-    static func font(of run: CTRun) -> CTFont {
-        (CTRunGetAttributes(run) as NSDictionary)[kCTFontAttributeName] as! CTFont // guess
-    }
+    static let runGetFont: @convention(c) (CTRun) -> Unmanaged<CTFont> = {
+        PrivateSymbol.ctRunGetFont.resolved({ unsafeBitCast($0, to: (@convention(c) (CTRun) -> Unmanaged<CTFont>).self) }, absent: nil)!
+    }()
 
     // 0x100e060e0
     static func positions(of run: CTRun) -> [CGPoint] {
@@ -36,7 +36,7 @@ enum MusicNPSyncedLyricsWordBuilder {
         for (glyph, index) in indices.enumerated() where characters.contains(index) {
             glyphs.insert(glyph)
         }
-        guard let first = glyphs.rangeView.first else { // guess
+        guard let first = glyphs.rangeView.first else {
             return nil
         }
         return NSRange(location: first.lowerBound, length: first.count)
@@ -45,9 +45,7 @@ enum MusicNPSyncedLyricsWordBuilder {
     // 0x100e05f5c
     static func imageBounds(of run: CTRun, glyphRange: NSRange, positions: [CGPoint]?, scale: CGFloat) -> CGRect {
         let bounds = CTRunGetImageBounds(run, nil, CFRange(location: glyphRange.location, length: glyphRange.length))
-        guard let positions else {
-            return bounds // guess
-        }
+        let positions = positions ?? Self.positions(of: run)
         let width = bounds.width + abs(positions[glyphRange.location].x - bounds.origin.x)
         let x = (scale * bounds.origin.x).rounded(.down) / scale
         let y = (scale * bounds.origin.y).rounded(.down) / scale
@@ -109,7 +107,7 @@ enum MusicNPSyncedLyricsWordBuilder {
                 var top: CGFloat = 0
                 var right: CGFloat = 0
                 var bottom: CGFloat = 0
-                _ = MusicNPPrivateUIKit.fontGetLanguageAwareOutsets(Self.font(of: run), &left, &top, &right, &bottom)
+                _ = MusicNPPrivateUIKit.fontGetLanguageAwareOutsets(runGetFont(run).takeUnretainedValue(), &left, &top, &right, &bottom)
                 textY = baseline - (top + bottom)
                 height += top + bottom
             }
@@ -147,7 +145,14 @@ enum MusicNPSyncedLyricsWordBuilder {
                 let wordWidth = wordBounds.width + 2 * padding
                 if let index = previous.firstIndex(where: { reusable($0, text: String(substring), range: wordRange, lyricWord: lyricWord, textY: textY, height: height) }) {
                     let word = previous[index]
-                    word.frame = CGRect(x: wordX, y: 0, width: wordWidth, height: height) // guess
+                    let shift = wordX - word.frame.origin.x
+                    word.frame = CGRect(x: wordX, y: 0, width: wordWidth, height: height)
+                    for syllable in word.syllables {
+                        syllable.xOffset += shift // guess
+                        for glyph in syllable.glyphs {
+                            glyph.xOffset = syllable.xOffset
+                        }
+                    }
                     word.index = result.count
                     result.append(word)
                     previous.remove(at: index) // 0x100ec5da4
@@ -173,7 +178,7 @@ enum MusicNPSyncedLyricsWordBuilder {
                 result.append(word)
             }
         }
-        result.sort { $0.range.location < $1.range.location } // 0x100e844c0 guess
+        result.sort { $0.frame.origin.x < $1.frame.origin.x } // 0x100e84c78
         return (result, offset)
     }
 
@@ -232,33 +237,32 @@ enum MusicNPSyncedLyricsWordBuilder {
             }
             let syllableText = String(text[range])
             let bounds = imageBounds(of: run, glyphRange: glyphRange, positions: positions, scale: scale)
-            let syllableX = bounds.minX - padding
-            let syllableWidth = bounds.width + 2 * padding
             var glyphs: [Glyph] = []
             for glyphIndex in glyphRange.location..<(glyphRange.location + glyphRange.length) {
                 let glyphBounds = imageBounds(of: run, glyphIndex: glyphIndex, positions: positions, scale: scale)
-                let glyphX = glyphBounds.minX - padding
                 let character = text[String.Index(utf16Offset: indices[glyphIndex], in: text)]
                 let glyph = Glyph(
                     glyphIndex: glyphIndex,
-                    textPosition: CGPoint(x: -glyphX, y: textY), // guess
+                    textPosition: CGPoint(x: -(glyphBounds.minX - padding), y: textY),
                     run: run,
                     text: String(character),
-                    frame: CGRect(x: glyphX - syllableX, y: 0, width: glyphBounds.width + 2 * padding, height: height) // guess
+                    frame: CGRect(x: padding + glyphBounds.minX - wordX, y: 0, width: 2 * padding + glyphBounds.width, height: height)
                 )
                 glyphs.append(glyph)
             }
-            let duration = lyricSyllable.endTime - lyricSyllable.startTime
-            let length = Double(lyricSyllable.range.length)
             var startTime = lyricSyllable.startTime
-            if let previousSyllable, previousSyllable.correspondingLyricSyllable == lyricSyllable {
-                startTime = previousSyllable.endTime
-            } else if local.location > start {
-                startTime = lyricSyllable.startTime + duration * (Double(local.location - start) / length)
-            }
             var endTime = lyricSyllable.endTime
-            if local.location + local.length != end {
-                endTime = startTime + duration * (Double(local.length) / length)
+            if lyricSyllable.range.length != local.length {
+                let duration = lyricSyllable.endTime - lyricSyllable.startTime
+                let length = Double(lyricSyllable.range.length)
+                if let previousSyllable, previousSyllable.correspondingLyricSyllable == lyricSyllable {
+                    startTime = previousSyllable.endTime
+                } else {
+                    startTime = lyricSyllable.startTime + duration * (Double(local.location - start) / length)
+                }
+                if local.location + local.length != end {
+                    endTime = startTime + duration * (Double(local.length) / length)
+                }
             }
             let syllable = Syllable(
                 correspondingLyricSyllable: lyricSyllable,
@@ -266,10 +270,10 @@ enum MusicNPSyncedLyricsWordBuilder {
                 glyphs: glyphs,
                 range: glyphRange,
                 run: run,
-                textPosition: CGPoint(x: -syllableX, y: textY), // guess
+                textPosition: CGPoint(x: -(bounds.minX - padding), y: textY),
                 startTime: startTime,
                 endTime: endTime,
-                frame: CGRect(x: syllableX - wordX, y: 0, width: syllableWidth, height: height) // guess
+                frame: CGRect(x: padding + bounds.minX - wordX, y: 0, width: 2 * padding + bounds.width, height: height)
             )
             syllables.append(syllable)
         }
