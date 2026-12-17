@@ -26,6 +26,8 @@ extension MusicNPSyncedLyricsLineLayer {
         var layer: SyllableLayer?
         var xOffset: CGFloat = 0
         var originalFrame: CGRect
+        // guess
+        var animationStatus: MusicNPLyricsAnimationStatus = .initialState
 
         init(correspondingLyricSyllable: MusicNPLyricsSyllable, text: String, glyphs: [Glyph], range: NSRange, run: CTRun, textPosition: CGPoint, startTime: Double, endTime: Double, frame: CGRect) {
             self.correspondingLyricSyllable = correspondingLyricSyllable
@@ -60,6 +62,47 @@ extension MusicNPSyncedLyricsLineLayer {
             created.frame = newFrame ?? frame
             layer = created
             return created
+        }
+
+        // 0x100e89e08
+        func setAnimationState(isBefore: Bool, specs: MusicNPLyricsSpecs) {
+            guard let layer else {
+                return
+            }
+            switch animationStatus {
+            case .initialState where isBefore, .finalState where !isBefore:
+                return
+            default:
+                break
+            }
+            let animator: MusicNPLayerPropertyAnimator
+            switch animationStatus {
+            case .animating(let running?) where isBefore, .reverseAnimating(let running?) where !isBefore:
+                running.stopAnimation(keepingPresentation: true)
+                animator = running
+            default:
+                let settling = CASpringAnimation()
+                settling.mass = 1
+                settling.stiffness = 14
+                settling.damping = 7
+                let spring = MusicNPSyncedLyricsSpring(mass: 1, stiffness: 14, damping: 7, initialVelocity: 0, isEnabled: true, duration: settling.settlingDuration)
+                animator = MusicNPLayerPropertyAnimator(delay: 0, layers: [layer], animationCurve: .spring(spring))
+            }
+            animator.addAnimations {
+                // 0x100e8ac88
+                Self.applyAnimationState(to: layer, isBefore: isBefore, specs: specs)
+            }
+            animator.addCompletion { [weak self] in
+                // 0x100e8ad08
+                self?.animationStatus = isBefore ? .initialState : .finalState
+            }
+            animationStatus = isBefore ? .reverseAnimating(animator) : .animating(animator)
+            animator.startAnimation(afterDelay: nil)
+        }
+
+        // 0x100e8a25c
+        static func applyAnimationState(to layer: CALayer, isBefore: Bool, specs: MusicNPLyricsSpecs) {
+            layer.setAffineTransform(isBefore ? .identity : CGAffineTransform(translationX: 0, y: -specs.metric2D0))
         }
     }
 
