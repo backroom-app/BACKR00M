@@ -48,8 +48,21 @@ final class MusicNPPlayerBottomSources: NSObject, MusicNPBottomPlayerSource, Mus
     func hasRepeatCommand(_ response: Any) -> Bool { true }
     func hasTracklist(_ response: Any) -> Bool { player.currentTrack != nil }
 
-    func updateTransportControlsForContentMode(_ controller: MusicNPBottomPlayerViewController) {
-        controller.view.setNeedsLayout()
+    func isSharedListeningSession(_ response: Any) -> Bool { false }
+
+    var leftButtonConfiguration: MusicNPTransportButtonConfiguration? {
+        guard player.currentTrack != nil else { return nil }
+        return MusicNPTransportButtonConfiguration(intent: .skip(-1), handlers: [0: { [player] in player.skipToPrevious() }])
+    }
+
+    var middleButtonConfiguration: MusicNPTransportButtonConfiguration? {
+        guard player.currentTrack != nil else { return nil }
+        return MusicNPTransportButtonConfiguration(intent: player.isPlaying ? .pause : .play, handlers: [0: { [player] in player.togglePlayPause() }])
+    }
+
+    var rightButtonConfiguration: MusicNPTransportButtonConfiguration? {
+        guard player.currentTrack != nil else { return nil }
+        return MusicNPTransportButtonConfiguration(intent: .skip(1), handlers: [0: { [player] in player.skipToNext() }])
     }
 
     func contextMenuChildren(_ controller: MusicNPBottomPlayerViewController) -> [UIMenuElement] {

@@ -12,7 +12,10 @@ protocol MusicNPBottomPlayerSource: AnyObject {
     func hasShuffleCommand(_ response: Any) -> Bool
     func hasRepeatCommand(_ response: Any) -> Bool
     func hasTracklist(_ response: Any) -> Bool
-    func updateTransportControlsForContentMode(_ controller: MusicNPBottomPlayerViewController)
+    func isSharedListeningSession(_ response: Any) -> Bool
+    var leftButtonConfiguration: MusicNPTransportButtonConfiguration? { get }
+    var middleButtonConfiguration: MusicNPTransportButtonConfiguration? { get }
+    var rightButtonConfiguration: MusicNPTransportButtonConfiguration? { get }
     func contextMenuChildren(_ controller: MusicNPBottomPlayerViewController) -> [UIMenuElement]
     func didTapLyricsButton(_ controller: MusicNPBottomPlayerViewController)
     func didTapQueueButton(_ controller: MusicNPBottomPlayerViewController)
@@ -69,9 +72,9 @@ final class MusicNPBottomPlayerViewController: UIViewController {
     var repeatButton = MusicNPNowPlayingRepeatButton(frame: .zero)
     var playbackCancellationGesture: UILongPressGestureRecognizer?
     var transportControlsController: Any?
-    var reverseButtonConfiguration: Any?
-    var playPauseButtonConfiguration: Any?
-    var skipButtonConfiguration: Any?
+    var reverseButtonConfiguration: MusicNPTransportButtonConfiguration?
+    var playPauseButtonConfiguration: MusicNPTransportButtonConfiguration?
+    var skipButtonConfiguration: MusicNPTransportButtonConfiguration?
     var contextMenuButton: UIButton?
     var lyricsButton: UIButton?
     var queueButton: UIButton?
@@ -168,7 +171,7 @@ extension MusicNPBottomPlayerViewController {
 
     // 0x1002a324c
     func applyContentMode() {
-        Self.source?.updateTransportControlsForContentMode(self)
+        updateTransportButtons()
         updateTrailingButtons()
         updateShuffleRepeatAndRoute()
         let large = contentMode.rawValue > 2
@@ -178,6 +181,149 @@ extension MusicNPBottomPlayerViewController {
         view.directionalLayoutMargins = NSDirectionalEdgeInsets(top: vertical, leading: horizontal,
                                                                 bottom: vertical, trailing: horizontal)
         view.setNeedsLayout()
+    }
+
+    // 0x10003c808
+    func updateTransportButtons() {
+        reverseButtonConfiguration = nil
+        playPauseButtonConfiguration = nil
+        skipButtonConfiguration = nil
+        guard let reverseButton else { return }
+        reverseButton.alpha = contentMode.rawValue > 1 ? 1.0 : 0.0
+        let isMediaRemoteEnabled = Self.source?.isMediaRemoteEnabled ?? false
+        let showsRouteButton = isMediaRemoteEnabled && contentMode.rawValue < 2
+        let hidesSkipButton = contentMode.rawValue == 0 ? true : showsRouteButton
+        if let routeButton {
+            routeButton.alpha = showsRouteButton ? 1.0 : 0.0
+        }
+        guard let skipButton else { return }
+        skipButton.alpha = hidesSkipButton ? 0.0 : 1.0
+        updateShuffleRepeatAndRoute()
+        let disablesTransport: Bool
+        var disabledPlayPauseIntent: MusicNPTransportControlsIntent = .play
+        if isPreviewing, let response = nowPlaying, Self.source?.isSharedListeningSession(response) == true {
+            disablesTransport = true
+            disabledPlayPauseIntent = .pause
+            disableTransportButton(reverseButton, systemImageName: "backward.fill", intent: .skip(-1))
+        } else if isSharedListeningLoading {
+            disablesTransport = true
+            disableTransportButton(reverseButton, systemImageName: "backward.fill", intent: .skip(-1))
+        } else if let configuration = Self.source?.leftButtonConfiguration {
+            disablesTransport = false
+            configureTransportButton(reverseButton, intent: configuration.intent)
+            reverseButtonConfiguration = configuration
+        } else {
+            disablesTransport = false
+            disableTransportButton(reverseButton, systemImageName: "backward.fill", intent: .skip(-1))
+        }
+        guard let playPauseButton else { return }
+        if !disablesTransport, let configuration = Self.source?.middleButtonConfiguration {
+            configureTransportButton(playPauseButton, intent: configuration.intent)
+            playPauseButtonConfiguration = configuration
+        } else {
+            disableTransportButton(playPauseButton, systemImageName: disabledPlayPauseIntent.systemImageName, intent: disabledPlayPauseIntent)
+            if disablesTransport {
+                disableTransportButton(skipButton, systemImageName: "forward.fill", intent: .skip(1))
+                return
+            }
+        }
+        if let configuration = Self.source?.rightButtonConfiguration {
+            configureTransportButton(skipButton, intent: configuration.intent)
+            skipButtonConfiguration = configuration
+        } else {
+            disableTransportButton(skipButton, systemImageName: "forward.fill", intent: .skip(1))
+        }
+    }
+
+    private func disableTransportButton(_ button: MusicNPNowPlayingTransportButton, systemImageName: String?, intent: MusicNPTransportControlsIntent) {
+        button.isEnabled = false
+        button.packageDefinition = nil
+        let image = systemImageName.flatMap {
+            UIImage.icon(systemName: $0, withConfiguration: transportSymbolConfiguration(for: intent))
+        }
+        button.setImage(image, for: .normal)
+    }
+
+    private func configureTransportButton(_ button: MusicNPNowPlayingTransportButton, intent: MusicNPTransportControlsIntent) {
+        if let definition = transportPackageDefinition(for: intent) {
+            button.packageDefinition = definition
+        } else {
+            button.packageDefinition = nil
+            let image = intent.systemImageName.flatMap {
+                UIImage.icon(systemName: $0, withConfiguration: transportSymbolConfiguration(for: intent))
+            }
+            button.setImage(image, for: .normal)
+        }
+        button.isEnabled = true
+    }
+
+    // 0x10068f150
+    func transportPackageDefinition(for intent: MusicNPTransportControlsIntent) -> MusicNPCAPackageDefinition? {
+        let mode = contentMode.rawValue
+        switch intent {
+        case .jump:
+            return nil
+        case .skip(let direction):
+            let definition: MusicNPCAPackageDefinition
+            if direction == -1 {
+                definition = .skipBackward
+            } else if direction == 1 {
+                definition = .skipForward
+            } else {
+                return nil
+            }
+            if mode <= 2 {
+                return definition.with(size: CGSize(width: 25.0, height: 14.0))
+            }
+            return definition.with(size: CGSize(width: 30.0, height: 17.0))
+        case .play:
+            if mode < 2 { return MusicNPCAPackageDefinition.play.with(size: CGSize(width: 16.0, height: 16.0)) }
+            if mode == 2 { return MusicNPCAPackageDefinition.play.with(size: CGSize(width: 24.0, height: 24.0)) }
+            return MusicNPCAPackageDefinition.play.with(size: CGSize(width: 30.0, height: 30.0))
+        case .pause:
+            if mode < 2 { return MusicNPCAPackageDefinition.pause.with(size: CGSize(width: 18.0, height: 18.0)) }
+            if mode == 2 { return MusicNPCAPackageDefinition.pause.with(size: CGSize(width: 20.0, height: 20.0)) }
+            return MusicNPCAPackageDefinition.pause.with(size: CGSize(width: 27.0, height: 27.0))
+        case .stop:
+            if mode < 2 { return MusicNPCAPackageDefinition.stop.with(size: CGSize(width: 16.0, height: 16.0)) }
+            if mode == 2 { return MusicNPCAPackageDefinition.stop.with(size: CGSize(width: 20.0, height: 20.0)) }
+            return MusicNPCAPackageDefinition.stop.with(size: CGSize(width: 27.0, height: 27.0))
+        }
+    }
+
+    // 0x10068f3dc
+    func transportSymbolConfiguration(for intent: MusicNPTransportControlsIntent) -> UIImage.SymbolConfiguration {
+        let mode = contentMode.rawValue
+        let style: UIFont.TextStyle
+        let weight: UIImage.SymbolWeight
+        let scale: UIImage.SymbolScale
+        switch intent {
+        case .jump, .skip:
+            style = mode < 3 ? .body : .title3
+            weight = .bold
+            scale = .medium
+        case .pause:
+            if mode < 2 {
+                style = .body
+                weight = .bold
+            } else {
+                style = mode == 2 ? .title3 : .title2
+                weight = .heavy
+            }
+            scale = .large
+        case .play, .stop:
+            if mode < 2 {
+                style = .body
+                weight = .bold
+                scale = .medium
+            } else {
+                style = mode == 2 ? .title3 : .title2
+                weight = .heavy
+                scale = .large
+            }
+        }
+        let pointSize = UIFontDescriptor.preferredFontDescriptor(withTextStyle: style, compatibleWith: traitCollection).pointSize
+        return UIImage.SymbolConfiguration(pointSize: pointSize, weight: weight, scale: scale)
     }
 
     // 0x100033484

@@ -156,7 +156,7 @@ extension MusicNPBottomPlayerViewController {
             player.$isPlaying
                 .receive(on: DispatchQueue.main)
                 .sink { [weak self] _ in
-                    MainActor.assumeIsolated { self?.updatePlayPauseImage() }
+                    MainActor.assumeIsolated { self?.updateTransportButtons() }
                 }
                 .store(in: &playerSubscriptions)
             NotificationCenter.default.publisher(for: AVAudioSession.routeChangeNotification)
@@ -210,19 +210,9 @@ extension MusicNPBottomPlayerViewController {
         if let stack = nowPlayingItemStackView {
             stack.adopt(track.map { MusicNPTrackMetadata(title: .text($0.title), subtitle: .text($0.artistName)) } ?? .notDefined, from: stack.transition)
         }
-        let configuration = UIImage.SymbolConfiguration(pointSize: 20.0, weight: .medium)
-        reverseButton?.setImage(UIImage.icon(systemName: "backward.fill", withConfiguration: configuration), for: .normal)
-        skipButton?.setImage(UIImage.icon(systemName: "forward.fill", withConfiguration: configuration), for: .normal)
-        updatePlayPauseImage()
+        updateTransportButtons()
         (artworkView?.artworkView as? MusicNPNowPlayingContentArtworkView)?.setArtwork(track?.artworkURL)
         view.setNeedsLayout()
-    }
-
-    // guess
-    func updatePlayPauseImage() {
-        let playing = Self.lifecycleSource?.player.isPlaying ?? false
-        let configuration = UIImage.SymbolConfiguration(pointSize: 20.0, weight: .medium)
-        playPauseButton?.setImage(UIImage.icon(systemName: playing ? "pause.fill" : "play.fill", withConfiguration: configuration), for: .normal)
     }
 
     private func makeTransportButton() -> MusicNPNowPlayingTransportButton {
