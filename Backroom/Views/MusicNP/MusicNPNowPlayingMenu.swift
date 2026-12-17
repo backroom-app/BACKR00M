@@ -43,12 +43,12 @@ extension MusicNPMusicNowPlayingControlsViewController {
         children.append(UIAction(title: "Add to Playlist", image: UIImage(systemName: "text.badge.plus")) { _ in // guess
             AddToPlaylist.present([track])
         })
-        if track.albumTitle != nil { // guess
+        if track.albumTitle != nil {
             children.append(UIAction(title: "Go to Album", image: UIImage(systemName: "square.stack")) { _ in // guess
                 LibraryJump.shared.open(TrackDestination.album(for: track))
             })
         }
-        children.append(UIAction(title: "Share", image: UIImage(systemName: "square.and.arrow.up")) { _ in // guess
+        children.append(UIAction(title: "Share", image: UIImage(systemName: "square.and.arrow.up")) { _ in
             ShareKit.song(track)
         })
         children.append(contentsOf: goToArtistActions(for: track))
@@ -59,7 +59,7 @@ extension MusicNPMusicNowPlayingControlsViewController {
     func goToArtistActions(for track: MediaItem) -> [UIMenuElement] {
         guard !track.artistName.isEmpty, view.window?.windowScene != nil else { return [] }
         return [
-            UIAction(title: "Go to Artist", image: UIImage(systemName: "music.mic")) { _ in // guess
+            UIAction(title: "Go to Artist", image: UIImage(systemName: "music.mic")) { _ in
                 LibraryJump.shared.open(TrackDestination.artist(for: track))
             },
         ]
