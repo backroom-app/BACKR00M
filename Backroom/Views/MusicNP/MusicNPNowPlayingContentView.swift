@@ -81,15 +81,10 @@ extension MusicNPArtworkView: MusicNPNowPlayingContentArtwork {
 
     func setArtwork(_ url: URL?) {
         var configuration = typedConfiguration
-        configuration.content = url.map { MusicNPArtwork.Content(catalog: $0, background: nil) } // guess
-        configuration.placeholder = MusicNPArtwork.Placeholder( // guess
-            background: .systemGray5, // guess
-            tint: .systemGray, // guess
-            image: UIImage.icon(systemName: "music.note"), // guess
-            symbolConfiguration: nil, // guess
-            imageScaleFactor: 0.4, // guess
-            imageAlpha: 1 // guess
-        )
+        configuration.content = url.map { MusicNPArtwork.Content(catalog: $0, background: nil) } // 0x100047afc
+        if let contentView = superview?.superview as? MusicNPNowPlayingContentView { // guess
+            configuration.placeholder = MusicNPNowPlayingContentView.artworkPlaceholder(mode: contentView.mode, playerPath: contentView.playerPath) // 0x1000477b8
+        }
         typedConfiguration = configuration
     }
 }
@@ -242,6 +237,82 @@ class MusicNPNowPlayingContentView: UIView {
             snapshot.layer.cornerRadius = radius
             snapshot.layer.cornerCurve = .continuous
         }
+    }
+
+    // 0x100068ccc
+    static let miniPlayerArtworkPlaceholder = MusicNPArtwork.Placeholder(
+        background: .secondarySystemFill,
+        tint: .secondaryLabel,
+        image: systemImage(named: "music"),
+        symbolConfiguration: UIImage.SymbolConfiguration(weight: .light),
+        imageScaleFactor: 0.46,
+        imageAlpha: 1.0
+    )
+
+    // 0x100ced0f8
+    static let nowPlayingArtworkPlaceholder = MusicNPArtwork.Placeholder(
+        background: UIColor.black.withAlphaComponent(0.1),
+        tint: UIColor.white.withAlphaComponent(0.12),
+        image: systemImage(named: "music"),
+        symbolConfiguration: UIImage.SymbolConfiguration(weight: .light),
+        imageScaleFactor: 0.46,
+        imageAlpha: 1.0
+    )
+
+    static func systemImage(named name: String) -> UIImage? {
+        let image: AnyObject = UIImage.self
+        return image.perform(NSSelectorFromString("_systemImageNamed:"), with: name)?.takeUnretainedValue() as? UIImage
+    }
+
+    // 0x100047cc8
+    static func artworkPlaceholder(mode: MusicNPNowPlayingContentViewMode, playerPath: AnyObject?) -> MusicNPArtwork.Placeholder {
+        var placeholder: MusicNPArtwork.Placeholder
+        switch mode.kind {
+        case 0:
+            placeholder = mode.flag8 ? nowPlayingArtworkPlaceholder : miniPlayerArtworkPlaceholder
+        case 1:
+            placeholder = nowPlayingArtworkPlaceholder
+        default:
+            placeholder = nowPlayingArtworkPlaceholder
+            if mode.rawValue != 0x8000 {
+                placeholder.background = .black
+            }
+        }
+        guard let playerPath = playerPath as? NSObject,
+              let route = playerPath.value(forKey: "route") as? NSObject,
+              !((route.value(forKey: "isDeviceRoute") as? Bool) ?? false) else {
+            return placeholder
+        }
+        return routeArtworkPlaceholder(route: route, placeholder: placeholder)
+    }
+
+    // 0x100ced38c
+    static func routeArtworkPlaceholder(route: NSObject, placeholder: MusicNPArtwork.Placeholder) -> MusicNPArtwork.Placeholder {
+        let routingController: AnyObject? = NSClassFromString("MPAVRoutingController")
+        let image = routingController?.perform(NSSelectorFromString("_symbolImageForRoute:"), with: route)?.takeUnretainedValue() as? UIImage
+        let color: UIColor
+        if let tint = placeholder.tint {
+            if UIColor.secondaryLabel == tint {
+                color = .label
+            } else if UIColor.tertiaryLabel == tint {
+                color = .secondaryLabel
+            } else if UIColor.quaternaryLabel == tint {
+                color = .tertiaryLabel
+            } else {
+                color = tint
+            }
+        } else {
+            color = .tertiaryLabel
+        }
+        let symbolConfiguration = placeholder.symbolConfiguration?.applying(UIImage.SymbolConfiguration(hierarchicalColor: color))
+        return MusicNPArtwork.Placeholder(
+            background: placeholder.background,
+            tint: placeholder.tint,
+            image: image,
+            symbolConfiguration: symbolConfiguration,
+            imageScaleFactor: 0.5,
+            imageAlpha: placeholder.imageAlpha
+        )
     }
 
     // 0x10069c590
