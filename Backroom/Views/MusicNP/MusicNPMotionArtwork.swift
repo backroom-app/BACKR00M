@@ -584,7 +584,7 @@ extension MusicNPNowPlayingViewController {
                 contentView.artworkView.alpha = 1.0
             }
         }
-        Self.motionLogger.log("Showing square artwork")
+        Self.motionLogger.log("| 🫥😐 – Showing square artwork")
         contentView.alpha = 1.0
         contentView.artworkView.alpha = 1.0
         let controlsView = controls.view!
@@ -616,5 +616,188 @@ extension MusicNPNowPlayingViewController {
         contentView.frame = controls.artworkLayoutGuide.layoutFrame
         MusicNPMotionArtworkHooks.source?.didLayoutSquareArtwork(contentView, for: self)
         return true
+    }
+}
+
+extension MusicNPNowPlayingViewController {
+    // 0x1006b9c90
+    func snapshotMorphingMotionArtwork(animated: Bool) {
+        let controls = controlsViewController!
+        if controls.motionArtworkAllowsSquareMotion() { return }
+        guard let container = morphingMotionArtworkContainer else { return }
+        let rect: CGRect
+        if shouldShowMotionBackground || container.state?.isMusicPlaying == true {
+            rect = container.bounds
+        } else if let artworkView = controls.artworkView {
+            let bounds = container.bounds
+            let scale = artworkView.squareMotionPausedScale()
+            let inset = bounds.width * ((1 - scale) * 0.5)
+            rect = CGRect(x: inset, y: inset, width: bounds.width * scale, height: bounds.height * scale)
+        } else {
+            rect = .zero
+        }
+        guard let snapshot = container.resizableSnapshotView(from: rect, afterScreenUpdates: false, withCapInsets: .zero) else { return }
+        controlsViewController!.artworkView?.setMorphingMotionSnapshot(snapshot, animated: animated)
+    }
+
+    // 0x1006a4944
+    func hideMorphingMotionArtwork(animated: Bool, removesContainer: Bool) {
+        updateBackdropPause(animated: true)
+        if MusicNPMotionArtworkHooks.source?.isFeatureEnabled(0xd) ?? false {
+            controlsViewController!.artworkView?.hideSquareMotion(animated: animated, clearsContainer: removesContainer)
+            return
+        }
+        hideMorphingMotionView(animated: animated)
+        showSquareArtwork(animated: animated)
+        guard removesContainer else { return }
+        morphingMotionArtwork = nil
+        morphingMotionArtworkContainer = nil
+    }
+
+    // 0x1006b3ec4
+    func hideMorphingMotionView(animated: Bool) {
+        guard let container = morphingMotionArtworkContainer else { return }
+        guard animated else {
+            container.removeFromSuperview()
+            return
+        }
+        let frame = container.frame
+        NSLayoutConstraint.deactivate(morphingMotionContainerViewConstraints)
+        container.translatesAutoresizingMaskIntoConstraints = true
+        container.frame = frame
+        guard shouldShowSmartTransition else {
+            // 0x1001d10c0, 0x1006c55ac
+            UIView.animate(withDuration: shouldShowSmartTransition ? 3.0 : 0.15) {
+                container.alpha = 0
+            } completion: { _ in
+                container.removeFromSuperview()
+            }
+            return
+        }
+        if let state = container.state, !state.showsPlainMotion {
+            container.frame = view!.bounds
+            container.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            Self.motionLogger.log("| 🫥😐 – Hiding morphingMotionView: full-screen mode")
+            let oldOutgoingArtwork = outgoingArtwork // guess
+            outgoingArtwork = container
+            if oldOutgoingArtwork !== container { oldOutgoingArtwork?.removeFromSuperview() }
+        } else {
+            Self.motionLogger.log("| 🫥😐 – Hiding morphingMotionView: plain motion mode")
+            let oldOutgoingArtwork = outgoingArtwork
+            outgoingArtwork = container
+            if oldOutgoingArtwork !== container { oldOutgoingArtwork?.removeFromSuperview() }
+        }
+        morphingMotionArtworkContainer?.state = nil
+        morphingMotionContainerViewConstraints = []
+    }
+}
+
+extension MusicNPNowPlayingContentView {
+    // 0x100771cc0
+    func setMorphingMotionSnapshot(_ snapshot: UIView, animated: Bool) {
+        let oldSnapshot = morphingMotionSnapshot
+        morphingMotionSnapshot = snapshot
+        if let oldSnapshot, oldSnapshot != snapshot { oldSnapshot.removeFromSuperview() }
+        installMorphingMotionSnapshot(animated: animated)
+        if let window {
+            let bounds = window.bounds
+            if nowPlayingShouldShowMotionBackground { frame = bounds }
+        }
+        if nowPlayingShouldShowMotionBackground { artworkView.alpha = 0 }
+        if animated { return }
+        if nowPlayingShouldShowMotionBackground {
+            let displayCornerRadius = traitCollection.displayCornerRadius
+            let radius: CGFloat
+            switch mode.kind {
+            case 0:
+                radius = traitCollection.horizontalSizeClass == .regular ? 7.0 : 5.5
+            case 1:
+                if mode.flag0 && mode.flag8 {
+                    radius = Self.layoutFlag(source.boolTrait(traitCollection)) ? 10.0 : 0.0
+                } else {
+                    radius = 10.0
+                }
+            default:
+                radius = mode.rawValue == 0x8000 ? 10.0 : 0.0
+            }
+            containerView.clipsToBounds = true
+            // 0x1006c7a0c
+            UIView.animate(withDuration: 0.35, delay: 0, options: .beginFromCurrentState) {
+                self.setContainerCornerRadius(continuous: false, displayCornerRadius, radius)
+            }
+        }
+        guard let snapshot = morphingMotionSnapshot else { return }
+        // 0x100776c9c, 0x10077800c
+        UIView.animate(withDuration: 0.2, delay: 0.1, options: []) {
+            self.artworkView.alpha = 1
+            snapshot.alpha = 0
+        } completion: { _ in
+            snapshot.removeFromSuperview()
+        }
+    }
+
+    // 0x10077419c
+    func installMorphingMotionSnapshot(animated: Bool) {
+        guard let snapshot = morphingMotionSnapshot else { return }
+        snapshot.contentMode = .scaleAspectFill
+        if nowPlayingShouldShowMotionBackground {
+            snapshot.translatesAutoresizingMaskIntoConstraints = false
+            containerView.addSubview(snapshot)
+            if let windowSize {
+                NSLayoutConstraint.activate([
+                    snapshot.topAnchor.constraint(equalTo: containerView.topAnchor),
+                    snapshot.leftAnchor.constraint(equalTo: containerView.leftAnchor),
+                    snapshot.rightAnchor.constraint(equalTo: containerView.rightAnchor),
+                    snapshot.heightAnchor.constraint(equalTo: snapshot.widthAnchor, multiplier: windowSize.height / windowSize.width),
+                ])
+            }
+        } else {
+            snapshot.translatesAutoresizingMaskIntoConstraints = false
+            artworkView.addSubview(snapshot)
+            NSLayoutConstraint.activate([
+                snapshot.topAnchor.constraint(equalTo: artworkView.topAnchor),
+                snapshot.bottomAnchor.constraint(equalTo: artworkView.bottomAnchor),
+                snapshot.leftAnchor.constraint(equalTo: artworkView.leftAnchor),
+                snapshot.rightAnchor.constraint(equalTo: artworkView.rightAnchor),
+            ])
+            snapshot.layer.masksToBounds = true
+            if artworkView.alpha < 1 { artworkView.alpha = 1 }
+            if !animated {
+                var radius = artworkView.effectiveRadius(corner: .allCorners)
+                if radius > 0 {
+                    if !squareMotionState.modeFlag { radius *= squareMotionPausedScale() }
+                    snapshot.layer.cornerRadius = radius
+                    snapshot.layer.cornerCurve = .continuous
+                }
+            }
+        }
+        layoutIfNeeded()
+    }
+
+    // 0x100773f38
+    func setContainerCornerRadius(continuous: Bool, _ continuousRadius: CGFloat, _ radius: CGFloat) {
+        containerView.layer.cornerRadius = continuous ? continuousRadius : radius
+        containerView.layer.cornerCurve = continuous ? .continuous : .circular
+    }
+
+    // 0x100770b58
+    func hideSquareMotion(animated: Bool, clearsContainer: Bool) {
+        if traitCollection.userInterfaceIdiom == .pad, !source.isFeatureEnabled(0xd) { return }
+        if let squareMotionContainerView {
+            if animated {
+                if squareMotionContainerView.alpha != 0 {
+                    // 0x1001d10c0, 0x1006c55ac
+                    UIView.animate(withDuration: motionAnimationDuration) {
+                        squareMotionContainerView.alpha = 0
+                    } completion: { _ in
+                        squareMotionContainerView.removeFromSuperview()
+                    }
+                }
+            } else {
+                squareMotionContainerView.removeFromSuperview()
+            }
+        }
+        artworkView.isHidden = false
+        if clearsContainer { squareMotionContainer = nil }
     }
 }

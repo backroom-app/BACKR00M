@@ -773,6 +773,8 @@ extension MusicNPNowPlayingViewController: MusicNPPalettePresentationTransitioni
         if morphingMotionArtworkContainerIsVisible, controlsViewController!.allowsMotion, isReversed, let contentView = controlsViewController!.artworkView {
             let displayCornerRadius = traitCollection.displayCornerRadius
             let radius = contentView.artworkView.effectiveRadius(corner: .allCorners)
+            snapshotMorphingMotionArtwork(animated: true)
+            hideMorphingMotionArtwork(animated: false, removesContainer: true)
             contentView.containerView.layer.cornerCurve = .continuous
             contentView.containerView.layer.cornerRadius = displayCornerRadius
             basicAnimator.addAnimations {
