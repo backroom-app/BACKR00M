@@ -95,7 +95,7 @@ Next ID: T25
   note: rounds 1 and 2 merged and pushed (MorphingMotionArtwork body 0x1006c1458, state factory 0x1006b34b8, showMorphingMotionView 0x1006a4ae4 wired at 0x1006b6a98, 0x1006b74a0, 0x1006ba78c, 0x1006bac80; keyframe step 0x1006b4ffc; hide-outgoing-artwork mask 0x1006b4c94/0x1006c55ac; source = defaultSource through Covers)
   note: call site 0x1006bbc4c wired with the controls mode change (f999a3a66); left: .mcui.motionCollection play/pause not ported (needs PrivateSymbol cases and a bridging helper); guesses: hide-mask style .fadeOut, belowSubview insertions, plain-mode mask frame from artworkLayoutGuide
   note: Dec 17 pushed: snapshotKeyframe uses MediaCoreUI's CALayer.mcui.snapshot 0x10025c3f8 through an unsafeBitCast async-closure trick (crash risk at the first moving-cover change: test first on the phone)
-  note: left: previousContainer guard, border inset/stroke (needs Ghidra export of FUN_100d20934), AnyView witness table in MusicNPNowPlayingArtworkBackground.swift
+  note: Dec 17 pushed fe5b7cd39: border body 0x100d1e864, previous-container insert, motionCollection on the real background type (watch for crash or leak on play/pause)
   note: Dec 17: motion helper done; ac1a53d03 (play/pause via motionCollection 0x1006c1458) and 1a44787d7 (Corner/Border, mask style, insertions) cherry-picked locally, build interrupted, checks not run, NOT pushed
   note: left: async snapshot 0x10025c3f8 (snapshotKeyframe still layer.render); guesses: border inset/stroke, previousContainer guard, AnyView witness table
 - [ ] T6 Menu, favorite and hold-to-scan guesses
@@ -104,6 +104,7 @@ Next ID: T25
   note: d8ad8919f pushed: Add (not on phone), Favorite/Undo, Share, Add to Playlist, Go to Album, Go to Artist, View Credits (Track Info), Share Lyrics (only when lyrics cached); path 0x1001c4860 -> 0x1001c7fdc -> 0x1004c826c
   rule: owner, Dec 17: no Create Station and no Suggest Less in the ••• menu
   note: left out: Create Playlist… removed (queue action); guesses: medium quick row, Share Lyrics icon quote.bubble, nav order, 27.0.1 says Share not Share Song…
+  note: Dec 17 pushed 3a596e262: artwork mode 0x1001b3a10, haptics reply 0x1001cfc98, haptics isActive; left: setArtworkRegular 0x1001b698c corner update, refreshArtworkMode feature key 0 vs 0xd
   note: Dec 17 pushed: updateBindings 0x1001aa694/0x10098f00c/0x1001cc608 in MusicNPSourcesControls+Bindings.swift; guesses: hasContent byte +0x24, gliss coordinator vtable 0x158, favorite availability checks, haptics reply 0x1001cfc98, route label via KVC, route block inert (no nowPlayingPath), artwork mode 0x1001b3a10 not decompiled
   note: left: scan rate 8 stays a guess (Music.app only calls beginSeekWithDirection/endSeek; the system sets the rate); guesses: inline-section mapping, Create Playlist action body
   files: MusicNPAudioBadge.swift, MusicNPNowPlayingAttributionView.swift, MusicNPNowPlayingRouteSharePlayTogetherControl.swift, MusicNPNowPlayingTransitionsButton.swift, MusicNPPalettePresentation.swift, MusicNPFavoriteButton.swift, MusicNPNowPlayingMenu.swift, MusicNPSourcesControls.swift
@@ -114,6 +115,7 @@ Next ID: T25
   note: left: layout diff of 0x100e6fef4 (0x100e6ff4c-0x100e704bc, animator 0x100e64234/0x100e6fc4c, then 0x100e89020, 0x100e71b08, 0x100e83f90, 0x100e64968): a relayout at a new width with the same text can leave stale line layers; translation-label branches of 0x100e6f804/0x100e6f92c; transliteration and language fields passed nil
   tried: setNeedsLayout inside layoutSublayers follows Apple; check on device it does not relayout every frame
 - [ ] T9 Lyrics text container builder
+  note: Dec 17 pushed: transliteration wiring 2a0dabb27 (0x100e773c4 word set, transliteration block of 0x100e775cc, layoutText keepsContainer flag); line-break heuristic 0x100e7b6b0 (32 KB) stubbed .reset, Sonnet helper porting it (decompile in ~/Projects/BACKR00M-re/xtl)
   files: MusicNPLyricsTextKitManager.swift, MusicNPSyncedLyricsTextContainer.swift, MusicNPSyncedLyricsWordBuilder.swift
   note: round 7 merged locally (0556744e7: CTRunGetFont, makeLine, right align, line times, layoutText, removeLayers); left: translation label 0x100e79904 (needs TextKitLabel and TextLayer translation fields), transliteration 0x100e773c4/0x100e7b6b0 with the line-break pass, layoutText second flag
   tried: needs Word.xOffset/originalFrame/animationStatus and Input.direction from T8 (sent to the lyrics helper)
