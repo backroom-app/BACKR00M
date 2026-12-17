@@ -46,12 +46,12 @@ struct MusicNPMorphingMotionArtwork: View {
     @ViewBuilder
     var body: some View {
         if let state, let maximumMotionSize {
-            let background = MusicNPNowPlayingArtworkBackground.view(
+            let playing = MusicNPNowPlayingArtworkBackground.motionCollection(
                 videoURL: videoURL, showsPlainMotion: state.showsPlainMotion, maximumMotionSize: maximumMotionSize,
-                artworkAspectRatio: aspectRatio, staticArt: staticArt)
-            let playing = background.flatMap {
-                MusicNPNowPlayingArtworkBackground.motionCollection($0, isMotionPlaying: state.isMotionPlaying)
-            } ?? background
+                artworkAspectRatio: aspectRatio, staticArt: staticArt, isMotionPlaying: state.isMotionPlaying)
+                ?? MusicNPNowPlayingArtworkBackground.view(
+                    videoURL: videoURL, showsPlainMotion: state.showsPlainMotion, maximumMotionSize: maximumMotionSize,
+                    artworkAspectRatio: aspectRatio, staticArt: staticArt)
             let corner = state.corner ?? .radius(0, -1)
             (playing ?? AnyView(EmptyView()))
                 .corner(corner)
@@ -326,7 +326,7 @@ extension MusicNPNowPlayingViewController {
             } else {
                 Self.morphingLogger.log("| 🫥😐 – Showing morphingMotionView: plain motion mode")
                 if let mask = MusicNPArtworkSmartTransitionMask(style: .fadeIn, view: container) {
-                    if let previousContainer, previousContainer.superview === controlsView { // guess
+                    if let previousContainer {
                         controlsView.insertSubview(container, aboveSubview: previousContainer)
                     }
                     mask.metalView.frame = controls.artworkLayoutGuide.layoutFrame

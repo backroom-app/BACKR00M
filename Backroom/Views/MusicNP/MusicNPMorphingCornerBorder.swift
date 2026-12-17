@@ -87,21 +87,22 @@ struct MusicNPCornerBorderViewModifier: ViewModifier {
     let border: MusicNPCornerBorder
     let corner: MusicNPCorner
 
-    private var inset: CGFloat { // guess
+    private var inset: CGFloat {
         switch border.placement {
-        case .inner: return border.width / 2
-        case .outer: return -border.width / 2
+        case .inner: return border.width * 0.5
+        case .outer: return border.width * -0.5
         case .centered: return 0
         }
     }
 
-    private var style: StrokeStyle { // guess
+    private var style: StrokeStyle {
         switch border.strokeStyle {
         case .solid: return StrokeStyle(lineWidth: border.width)
         case .dashed(let pattern): return StrokeStyle(lineWidth: border.width, dash: pattern)
         }
     }
 
+    // 0x100d1e864
     func body(content: Content) -> some View {
         content
             .overlay(
