@@ -30,7 +30,26 @@ enum MusicNPControlsColors {
     static let DAT_1014d2ba8: UIColor = UIColor { traits in
         traits.accessibilityContrast == .high ? musicTintNormal : .label
     }
-    static let musicTintNormal: UIColor = .label // guess
+    // 0x100cfd67c
+    static let musicTintNormal: UIColor = UIColor { traits in
+        // 0x100cfd6a4
+        let style = traits.userInterfaceStyle
+        let contrast = traits.accessibilityContrast
+        switch style {
+        case .unspecified, .light:
+            if contrast == .high {
+                return UIColor(red: 204.0 / 255.0, green: 0.0 / 255.0, blue: 20.0 / 255.0, alpha: 1.0)
+            }
+            return UIColor(red: 250.0 / 255.0, green: 35.0 / 255.0, blue: 59.0 / 255.0, alpha: 1.0)
+        case .dark:
+            if contrast == .high {
+                return UIColor(red: 250.0 / 255.0, green: 88.0 / 255.0, blue: 106.0 / 255.0, alpha: 1.0)
+            }
+            return UIColor(red: 250.0 / 255.0, green: 45.0 / 255.0, blue: 72.0 / 255.0, alpha: 1.0)
+        @unknown default:
+            fatalError("Dyanmic Color Trait: Unhandled combination of `UIUserInterfaceStyle` and `UIAccessibilityContrast`")
+        }
+    }
 }
 
 @MainActor
@@ -117,10 +136,18 @@ extension MusicNPMusicNowPlayingControlsViewController {
 
     // 0x1001bf054
     func updateLyricsButton() {
+        let tracklist = (controlsSetupSource as? MusicNPPlayingItemChangeSource)?.nowPlaying(controls: self)?.tracklist
         let motionBackgroundOff = !traitCollection[MusicNPMotionBackgroundTrait.self]
         guard let lyricsButton else { return }
         let isSelected = lyricsButton.isSelected
-        let supportsLyrics = (nowPlaying ?? MusicNPSession.shared.player)?.currentTrack != nil // guess
+        var supportsLyrics = false
+        if let tracklist {
+            if let item = tracklist.playingItem as? MusicNPControlsItem, MusicNPLyricsPanelHooks.source?.playingItemSupportsShowLyrics(item.track) == true {
+                supportsLyrics = true
+            } else {
+                supportsLyrics = tracklist.musicNPSingActive ?? false
+            }
+        }
         lyricsButton.transform = CGAffineTransform(translationX: 0, y: isSelected ? 1.0 : 0.0)
         if !(isSelected || supportsLyrics) {
             lyricsButton.tintColor = motionBackgroundOff ? .quaternaryLabel : MusicNPControlsColors.DAT_1014d2dd0
