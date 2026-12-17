@@ -765,7 +765,7 @@ extension MusicNPNowPlayingContentView {
             if !animated {
                 var radius = artworkView.effectiveRadius(corner: .allCorners)
                 if radius > 0 {
-                    if !squareMotionState.modeFlag { radius *= squareMotionPausedScale() }
+                    if !squareMotionState.isPlaying { radius *= squareMotionPausedScale() }
                     snapshot.layer.cornerRadius = radius
                     snapshot.layer.cornerCurve = .continuous
                 }

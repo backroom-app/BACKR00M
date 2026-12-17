@@ -661,7 +661,7 @@ final class MusicNPNowPlayingViewController: UIViewController {
     func presentationDidDismiss(_ notification: Notification) {
         // guess
         guard notification.object is UIActivityViewController else { return }
-        let completedKey = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "UIPresentationControllerDismissalTransitionDidEndCompletedKey")!.assumingMemoryBound(to: NSString.self).pointee as String
+        let completedKey = PrivateSymbol.uiPresentationControllerDismissalTransitionDidEndCompletedKey.resolved({ $0.assumingMemoryBound(to: NSString.self).pointee as String }, absent: "UIPresentationControllerDismissalTransitionDidEndCompletedKey")
         guard (notification.userInfo?[completedKey] as? Bool) == true,
               case .lyrics = mode else { return }
         controlsViewController?.backdropView.isHidden = true

@@ -4,7 +4,6 @@ import MetalKit
 import UIKit
 
 @MainActor
-@MainActor
 protocol MusicNPBackdropRenderer: AnyObject, MTKViewDelegate { // guess
     var device: any MTLDevice { get }
     var isBehindLyrics: Bool { get }

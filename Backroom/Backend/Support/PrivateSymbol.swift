@@ -8,6 +8,7 @@ enum PrivateSymbol: String, CaseIterable {
     case uiEnhancedLandscapeEnabled = "_UIEnhancedLandscapeEnabled"
     case mobileGestaltCurrentDevice = "MobileGestalt_get_current_device"
     case mobileGestaltHasExtendedColorDisplay = "MobileGestalt_get_hasExtendedColorDisplay"
+    case uiPresentationControllerDismissalTransitionDidEndCompletedKey = "UIPresentationControllerDismissalTransitionDidEndCompletedKey"
     case caPackageTypeArchive = "kCAPackageTypeArchive"
     case uiRoundToScale = "UIRoundToScale"
     case uiRectCenteredYInRectScale = "UIRectCenteredYInRectScale"
