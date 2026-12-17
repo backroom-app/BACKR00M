@@ -48,6 +48,55 @@ enum MusicNPNowPlayingArtworkBackground {
         return erased.move()
     }
 
+    private static var anyViewWitnessTable: UnsafeRawPointer? { // guess
+        let erased: any View = AnyView(EmptyView())
+        return withUnsafeBytes(of: erased) { bytes in
+            guard bytes.count == 5 * MemoryLayout<UnsafeRawPointer>.size else { return nil }
+            return bytes.load(fromByteOffset: 4 * MemoryLayout<UnsafeRawPointer>.size, as: UnsafeRawPointer?.self)
+        }
+    }
+
+    // 0x1006c1458
+    static func motionCollection(_ background: AnyView, isMotionPlaying: Bool) -> AnyView? {
+        guard MemoryLayout<AnyView>.size == MemoryLayout<UnsafeRawPointer>.size,
+              let base = UnsafeRawPointer(bitPattern: Int(bitPattern: ObjectIdentifier(AnyView.self))),
+              let policyType = PrivateSymbol.motionPlaybackPolicyMetadata.resolved({ MusicNPTypeMetadata($0) }, absent: nil),
+              let policyCase = PrivateSymbol.motionPlaybackPolicyCustomCase.resolved({ UnsafeRawPointer($0) }, absent: nil),
+              let baseWitness = anyViewWitnessTable,
+              let namespaceType = PrivateSymbol.mcuiNamespaceMetadata.resolved({ MusicNPGenericTypeMetadata($0, base, baseWitness) }, absent: nil),
+              let mcui = PrivateSymbol.viewMCUI.resolved({ UnsafeRawPointer($0) }, absent: nil),
+              let motionCollection = PrivateSymbol.mcuiMotionCollection.resolved({ UnsafeRawPointer($0) }, absent: nil),
+              let descriptor = PrivateSymbol.mcuiMotionCollectionDescriptor.resolved({ UnsafeRawPointer($0) }, absent: nil),
+              let anyViewInit = PrivateSymbol.anyViewInit.resolved({ UnsafeRawPointer($0) }, absent: nil) else { return nil }
+        let arguments: [UnsafeRawPointer?] = [base, baseWitness]
+        return arguments.withUnsafeBufferPointer { arguments -> AnyView? in
+            guard let argumentBase = arguments.baseAddress,
+                  let resultType = swift_getOpaqueTypeMetadata(0, argumentBase, descriptor, 0).metadata,
+                  let resultWitness = swift_getOpaqueTypeConformance2(argumentBase, descriptor, 1) else { return nil }
+            var view = background
+            let namespaceValue = UnsafeMutableRawPointer.allocate(byteCount: max(MusicNPValueSize(namespaceType), 1), alignment: 16)
+            withUnsafeMutablePointer(to: &view) {
+                MusicNPCallViewMCUI(mcui, namespaceValue, base, baseWitness, UnsafeMutableRawPointer($0))
+            }
+            let policy = UnsafeMutableRawPointer.allocate(byteCount: max(MusicNPValueSize(policyType), 1), alignment: 16)
+            MusicNPStoreCustomMotionPolicy(policy, isMotionPlaying, policyCase, policyType)
+            let result = UnsafeMutableRawPointer.allocate(byteCount: max(MusicNPValueSize(resultType), 1), alignment: 16)
+            MusicNPCallMotionCollection(motionCollection, result, policy, base, baseWitness, namespaceValue)
+            MusicNPValueDestroy(policy, policyType)
+            MusicNPValueDestroy(namespaceValue, namespaceType)
+            let erased = UnsafeMutablePointer<AnyView>.allocate(capacity: 1)
+            erased.withMemoryRebound(to: UnsafeMutableRawPointer?.self, capacity: 1) {
+                MusicNPCallAnyViewInit(anyViewInit, $0, result, resultType, resultWitness)
+            }
+            MusicNPValueDestroy(result, resultType)
+            policy.deallocate()
+            namespaceValue.deallocate()
+            result.deallocate()
+            defer { erased.deallocate() }
+            return erased.move()
+        }
+    }
+
     static func description(of size: CGSize) -> String {
         PrivateSymbol.sizeDescription.resolved({
             unsafeBitCast(MusicNPCallSizeDescription($0, size.width, size.height), to: String.self)

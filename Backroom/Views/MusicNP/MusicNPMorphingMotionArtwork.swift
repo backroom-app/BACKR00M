@@ -58,7 +58,10 @@ struct MusicNPMorphingMotionArtwork: View {
             let background = MusicNPNowPlayingArtworkBackground.view(
                 videoURL: videoURL, showsPlainMotion: state.showsPlainMotion, maximumMotionSize: maximumMotionSize,
                 artworkAspectRatio: aspectRatio, staticArt: staticArt)
-            (background ?? AnyView(EmptyView()))
+            let playing = background.flatMap {
+                MusicNPNowPlayingArtworkBackground.motionCollection($0, isMotionPlaying: state.isMotionPlaying)
+            } ?? background
+            (playing ?? AnyView(EmptyView()))
                 .clipShape(RoundedRectangle(cornerRadius: cornerRadius(state.corner), style: .continuous)) // guess
                 .overlay(
                     RoundedRectangle(cornerRadius: cornerRadius(state.corner), style: .continuous)

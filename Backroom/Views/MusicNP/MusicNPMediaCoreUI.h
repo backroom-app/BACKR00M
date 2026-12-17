@@ -154,6 +154,25 @@ static inline void MusicNPCallArtworkBackgroundInit(const void *fn, void *out, v
     ((MUSICNP_SWIFTCALL void (*)(MUSICNP_SWIFT_OUT void *, void *, bool, int64_t, int64_t, bool, void *, const void *, void *, const void *, const void *))fn)(out, videoURL, showsPlainMotion, widthBits, heightBits, sizeIsNil, aspectRatio, (const void *)&MusicNPStaticArtThunk, staticArt, content, contentView);
 }
 
+extern MusicNPMetadataResponse swift_getOpaqueTypeMetadata(size_t request, const void *const *arguments, const void *descriptor, intptr_t index);
+extern const void *swift_getOpaqueTypeConformance2(const void *const *arguments, const void *descriptor, intptr_t index);
+
+// 0x1006c1458
+static inline void MusicNPCallViewMCUI(const void *fn, void *out, const void *metadata, const void *witnessTable, void *receiver) {
+    ((MUSICNP_SWIFTCALL void (*)(MUSICNP_SWIFT_OUT void *, const void *, const void *, MUSICNP_SWIFT_SELF void *))fn)(out, metadata, witnessTable, receiver);
+}
+
+// 0x1006c1458
+static inline void MusicNPStoreCustomMotionPolicy(void *buffer, bool isMotionPlaying, const void *caseTag, const void *type) {
+    *(uint8_t *)buffer = isMotionPlaying ? 1 : 0;
+    ((MUSICNP_SWIFTCALL void (*)(void *, unsigned, const void *))MusicNPValueWitnesses(type)[13])(buffer, *(const uint32_t *)caseTag, type);
+}
+
+// 0x1006c1458
+static inline void MusicNPCallMotionCollection(const void *fn, void *out, void *policy, const void *baseMetadata, const void *baseWitnessTable, void *namespaceValue) {
+    ((MUSICNP_SWIFTCALL void (*)(MUSICNP_SWIFT_OUT void *, void *, const void *, const void *, MUSICNP_SWIFT_SELF void *))fn)(out, policy, baseMetadata, baseWitnessTable, namespaceValue);
+}
+
 static inline void MusicNPCallAnyViewInit(const void *fn, void **out, void *value, const void *type, const void *witnessTable) {
     *out = ((MUSICNP_SWIFTCALL void *(*)(void *, const void *, const void *))fn)(value, type, witnessTable);
 }
