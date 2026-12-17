@@ -294,6 +294,8 @@ final class MusicNPGlissCoordinator: NSObject, UIGestureRecognizerDelegate {
     private(set) var views: [MusicNPTrackTitleStackView] = []
     private var transitions: [ObjectIdentifier: MusicNPGlissTransition] = [:]
     private var activeDirection: MusicNPGlissDirection?
+    private(set) var item: MusicNPTrackMetadata = .notDefined // 0x1001c62d0
+    private var queuedItem: (item: MusicNPTrackMetadata, direction: MusicNPGlissDirection?, animated: Bool?)?
     private(set) lazy var panGestureRecognizer: UIPanGestureRecognizer = {
         let recognizer = UIPanGestureRecognizer(target: self, action: #selector(handlePan(_:)))
         recognizer.delegate = self
@@ -349,6 +351,64 @@ final class MusicNPGlissCoordinator: NSObject, UIGestureRecognizerDelegate {
         }
     }
 
+    // 0x100056680
+    func setItem(_ newItem: MusicNPTrackMetadata, animationDirection: MusicNPGlissDirection?, animated: Bool?) {
+        if MusicNPGlissTransition.musicNP_same(newItem, item) {
+            return
+        }
+        if activeDirection != nil {
+            queuedItem = (newItem, animationDirection, animated)
+            return
+        }
+        let id = UUID()
+        let origin = item
+        var started: [(MusicNPTrackTitleStackView, MusicNPGlissTransition)] = []
+        for view in views {
+            let glissTransition = MusicNPGlissTransition(id: id, origin: origin, destination: newItem, direction: animationDirection, zoomsDestination: false)
+            let destinationContext = view.transitionContext(to: newItem, direction: animationDirection)
+            glissTransition.coordinated = ((view.titleLabel, view.subtitleLabel), destinationContext)
+            glissTransition.state = .began
+            started.append((view, glissTransition))
+        }
+        for (view, glissTransition) in started {
+            view.transitionWillBegin(glissTransition)
+        }
+        for (view, _) in started {
+            view.layoutIfNeeded() // 0x100b7fda8
+        }
+        item = newItem // 0x100b7f18c
+        for (view, glissTransition) in started {
+            view.adopt(newItem, from: glissTransition) // 0x100b7e350
+        }
+        for (view, _) in started {
+            view.setNeedsLayout() // 0x100b7fcf0
+        }
+        let apply = {
+            for (view, glissTransition) in started {
+                glissTransition.progress = 1.0 // 0x100b83694
+                view.layoutIfNeeded() // 0x100b7fda8
+            }
+        }
+        let complete = { [weak self] in
+            for (view, glissTransition) in started {
+                glissTransition.state = .ended // 0x100b83848
+                view.transitionDidEnd(glissTransition)
+            }
+            if let queued = self?.queuedItem {
+                self?.queuedItem = nil
+                self?.setItem(queued.item, animationDirection: queued.direction, animated: queued.animated)
+            }
+        }
+        if animated != nil {
+            UIView.animate(withDuration: 0.35, delay: 0.0, usingSpringWithDamping: 1.0, initialSpringVelocity: 0.0, options: [.allowUserInteraction, .beginFromCurrentState], animations: apply) { _ in // guess: Gliss.Animation.automatic
+                complete()
+            }
+        } else {
+            apply()
+            complete()
+        }
+    }
+
     func begin(direction: MusicNPGlissDirection) {
         activeDirection = direction
         let id = UUID()
@@ -396,6 +456,9 @@ final class MusicNPGlissCoordinator: NSObject, UIGestureRecognizerDelegate {
         let complete = { [weak self, views] in
             if committed {
                 self?.dataSource.commit(direction)
+                if let destination = ending.values.first?.destination {
+                    self?.item = destination // guess
+                }
             }
             for view in views {
                 guard let glissTransition = ending[ObjectIdentifier(view)] else { continue }
@@ -404,6 +467,10 @@ final class MusicNPGlissCoordinator: NSObject, UIGestureRecognizerDelegate {
                     view.adopt(destination, from: glissTransition)
                 }
                 view.transitionDidEnd(glissTransition)
+            }
+            if let queued = self?.queuedItem {
+                self?.queuedItem = nil
+                self?.setItem(queued.item, animationDirection: queued.direction, animated: queued.animated)
             }
         }
         if animated {
