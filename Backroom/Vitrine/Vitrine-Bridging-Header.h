@@ -6,3 +6,4 @@
 #import "VitrineMotionCatalog.h"
 #import "AMRPrivateUIKit.h"
 #import "QuartzCorePrivate.h"
+#include "../Debug/HangSignal.h"
