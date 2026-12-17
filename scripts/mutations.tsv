@@ -984,3 +984,8 @@ Backroom/Core/Support/CrashScrub.swift	if status == 429 || status >= 500	if stat
 Backroom/Core/Shared/Redactor.swift	guard trimmed.count >= 4, !words.allSatisfy(commonWords.contains) else { return false }	guard trimmed.count >= 4 else { return false }	RedactorTests	redactor: a title made of crash words wipes the crash reason
 Backroom/Core/Shared/Redactor.swift	[(names.people, "<name>"), (names.titles, "<title>")]	[(names.titles, "<title>")]	RedactorTests	redactor: the account's own names kept
 Backroom/Core/Shared/Redactor.swift	sorted(by: { $0.count > $1.count })	sorted(by: { $0.count < $1.count })	RedactorTests	redactor: a shorter title leaves the rest of a longer one
+Backroom/Core/Lyrics/LyricLook.swift	guard playing else { return clock }	guard playing else { return clock + tickReach }	LyricLookTests	lyrics: a paused song's fill runs a tick past the paused time
+Backroom/Core/Lyrics/LyricLook.swift	let expected = old + (playing ? max(elapsed, 0) : 0)	let expected = old + max(elapsed, 0)	LyricLookTests	lyrics: a paused clock counts time as playback, so a seek while paused is missed
+Backroom/Core/Lyrics/LyricLook.swift	return abs(new - expected) > jumpLeast	return new - expected > jumpLeast	LyricLookTests	lyrics: a scrub back is followed with the springs and scroll animation
+Backroom/Core/Lyrics/LyricLook.swift	return ([0, 1] + edges).min	return edges.min	LyricLookTests	lyrics: a paused fill near a word's start lights its first letter
+Backroom/Core/Lyrics/LyricLook.swift	.min { abs($0 - fill) < abs($1 - fill) } ?? fill	.first { $0 >= fill } ?? fill	LyricLookTests	lyrics: a paused fill rests at the next gap, not the nearest
