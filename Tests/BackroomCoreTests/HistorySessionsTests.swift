@@ -122,6 +122,22 @@ struct HistorySessionsTests {
         return (closed, tracker)
     }
 
+    private func playing(from origin: SessionOrigin) -> PlayerSnapshot {
+        PlayerSnapshot(queue: ["a", "b"], listOrder: [], position: 0, elapsed: 0, shuffled: false,
+                       repeatMode: .off, isPlaying: true, origin: origin)
+    }
+
+    @Test func aPlaylistRenamedWhileItPlaysKeepsItsNewName() {
+        var tracker = SessionTracker()
+        _ = tracker.observe(playing(from: SessionOrigin(kind: .playlist, id: "p1", name: "Road")), at: start)
+        _ = tracker.observe(playing(from: SessionOrigin(kind: .playlist, id: "p1", name: "Night")), at: start.addingTimeInterval(30))
+        #expect(tracker.active?.origin?.name == "Night", "a playlist renamed while it plays names the session as it is now")
+        _ = tracker.observe(playing(from: SessionOrigin(kind: .playlist, id: "p2", name: "Gym")), at: start.addingTimeInterval(60))
+        #expect(tracker.active?.origin?.name == "Night", "another playlist never takes over the session's origin")
+        _ = tracker.observe(playing(from: SessionOrigin(kind: .album, id: nil, name: "Other")), at: start.addingTimeInterval(90))
+        #expect(tracker.active?.origin?.name == "Night", "an album never takes over a playlist's session")
+    }
+
     @Test func pauseOfExactlyTheIdleGapKeepsTheSession() {
         let result = resume(afterPause: SessionTracker.idleGap)
         #expect(result.closed == nil, "a pause of exactly the idle gap does not close the session")

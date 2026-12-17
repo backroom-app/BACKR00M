@@ -1,0 +1,45 @@
+test: Tests/BackroomCoreTests/HistorySessionsTests.swift
+time: 2026-12-17T13:22:34Z
+tree: ce5cea1251b74d466e501dc2047cdc0b833f24d7
+exit: 1
+failure:
+◇ Test run started.
+↳ Testing Library Version: 2503
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite HistorySessionsTests started.
+◇ Test sessions() started.
+◇ Test exactGapStaysOneSession() started.
+◇ Test pauseJustUnderTheIdleGapKeepsTheSession() started.
+◇ Test pauseJustPastTheIdleGapStartsANewSession() started.
+◇ Test pauseOfExactlyTheIdleGapKeepsTheSession() started.
+◇ Test aPlaylistRenamedWhileItPlaysKeepsItsNewName() started.
+◇ Test periodBoundaries() started.
+✔ Test pauseOfExactlyTheIdleGapKeepsTheSession() passed after 0.001 seconds.
+✔ Test pauseJustPastTheIdleGapStartsANewSession() passed after 0.001 seconds.
+✔ Test pauseJustUnderTheIdleGapKeepsTheSession() passed after 0.001 seconds.
+✔ Test exactGapStaysOneSession() passed after 0.001 seconds.
+✘ Test aPlaylistRenamedWhileItPlaysKeepsItsNewName() recorded an issue at HistorySessionsTests.swift:134:9: Expectation failed: tracker.active?.origin?.name == "Night"
+↳ a playlist renamed while it plays names the session as it is now
+↳ tracker.active?.origin?.name == "Night" → false
+↳   tracker.active?.origin?.name → "Road"
+↳     some → "Road"
+↳     some → "Night"
+✘ Test aPlaylistRenamedWhileItPlaysKeepsItsNewName() recorded an issue at HistorySessionsTests.swift:136:9: Expectation failed: tracker.active?.origin?.name == "Night"
+↳ another playlist never takes over the session's origin
+↳ tracker.active?.origin?.name == "Night" → false
+↳   tracker.active?.origin?.name → "Road"
+↳     some → "Road"
+↳     some → "Night"
+✘ Test aPlaylistRenamedWhileItPlaysKeepsItsNewName() recorded an issue at HistorySessionsTests.swift:138:9: Expectation failed: tracker.active?.origin?.name == "Night"
+↳ an album never takes over a playlist's session
+↳ tracker.active?.origin?.name == "Night" → false
+↳   tracker.active?.origin?.name → "Road"
+↳     some → "Road"
+↳     some → "Night"
+✘ Test aPlaylistRenamedWhileItPlaysKeepsItsNewName() failed after 0.001 seconds with 3 issues.
+✔ Test periodBoundaries() passed after 0.001 seconds.
+✔ Test sessions() passed after 0.010 seconds.
+✘ Suite HistorySessionsTests failed after 0.010 seconds with 3 issues.
+✘ Test run with 7 tests in 1 suite failed after 0.010 seconds with 3 issues.
+Note: Some test targets reported failures:
+  - BackroomCoreTests (Swift Testing)
