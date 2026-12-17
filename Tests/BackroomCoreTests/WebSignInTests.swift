@@ -3,10 +3,11 @@ import Testing
 @testable import BackroomCore
 
 struct WebSignInTests {
-    @Test func spotifyOpensThroughExportifyWhoseSignInWorksInTheApp() {
-        #expect(WebImportSite.spotify.address.host == "exportify.app", "owner, Dec 16: open.spotify.com sat on its sign-in page and nothing happened")
-        #expect(WebImportSite.spotify.readsSession, "the token Exportify gets is read by Backroom itself")
-        #expect(WebImportSite.spotify.before.contains("Get Started"), "the sheet says what to tap before the page opens")
+    @Test func spotifyOpensSpotifysOwnSignInNeverExportifysPage() {
+        #expect(WebImportSite.spotify.address.host == "accounts.spotify.com", "owner, Dec 16: Import from Spotify showed Exportify's page, a copy of Use Exportify")
+        #expect(WebImportSite.spotify.readsSession, "Backroom reads the library itself after Spotify's sign-in")
+        #expect(!WebImportSite.spotify.before.contains("Get Started"), "there is no Exportify button to tap any more")
+        #expect(WebImportSite.spotify.before.contains("Exportify"), "Spotify's own page asks to allow Exportify, so the line says why")
     }
 
     @Test func everySignInSiteSaysWhatHappensFirst() {

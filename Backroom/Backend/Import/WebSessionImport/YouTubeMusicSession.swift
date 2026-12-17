@@ -75,7 +75,7 @@ enum WebSessionImport {
 
     private static let spotifyHook = """
     (function () {
-      if (window.__backroomHook || !/(^|\\.)(spotify|tidal)\\.com$|^exportify\\.app$/.test(location.hostname)) return;
+      if (window.__backroomHook || !/(^|\\.)tidal\\.com$/.test(location.hostname)) return;
       window.__backroomHook = true;
       const send = value => { try { window.webkit.messageHandlers.backroomToken.postMessage(value); } catch (e) {} };
       const grab = headers => {
@@ -102,13 +102,13 @@ enum WebSessionImport {
     static func configure(_ configuration: WKWebViewConfiguration, site: WebImportSite, handle: WebViewHandle) {
         handle.site = site
         switch site {
-        case .spotify, .tidal:
+        case .tidal:
             configuration.userContentController.add(handle, name: tokenMessage)
             configuration.userContentController.addUserScript(WKUserScript(source: spotifyHook, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         case .soundcloud:
             configuration.userContentController.add(handle, name: soundCloudMessage)
             configuration.userContentController.addUserScript(WKUserScript(source: soundCloudHook, injectionTime: .atDocumentStart, forMainFrameOnly: true))
-        case .exportify, .tuneMyMusic, .youtubeMusic, .deezer:
+        case .exportify, .tuneMyMusic, .spotify, .youtubeMusic, .deezer:
             break
         }
     }

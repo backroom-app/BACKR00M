@@ -14,6 +14,8 @@ struct ExportifyImportSheet: View {
     @State private var opened = false
     @State private var problem: Notice?
     @State private var found: [ImportedList]?
+    @State private var attempt = SpotifySignIn.attempt()
+    @State private var signedIn = false
 
     private func finish(_ lists: [ImportedList]?, why: Notice? = nil) {
         checkingToken = false
@@ -34,14 +36,45 @@ struct ExportifyImportSheet: View {
     }
 
     private func report(_ stop: WebSignIn.Stop) {
-        guard found == nil else { return }
+        guard found == nil, !signedIn else { return }
         let notice = WebSignIn.notice(stop, site: site)
         problem = notice
         Toast.show(notice)
     }
 
-    private func readSpotify(_ token: String) {
-        guard site == .spotify || site == .tidal, reading == nil, token != lastToken else { return }
+    private func answered(_ url: URL?) -> Bool {
+        guard site == .spotify, let answer = SpotifySignIn.callback(url, attempt: attempt) else { return false }
+        guard !signedIn else { return true }
+        signedIn = true
+        guard case .code(let code) = answer else {
+            finish(nil, why: SpotifySignIn.notice(answer))
+            return true
+        }
+        reading = "Signed in. Reading your library…"
+        let attempt = attempt
+        Task {
+            guard let token = await SpotifySession.token(code: code, attempt: attempt) else {
+                finish(nil, why: SpotifySignIn.notice(.failed))
+                return
+            }
+            switch await SpotifySession.read(token: token, progress: { reading = $0 }) {
+            case .anonymous: finish(nil, why: SpotifySignIn.notice(.failed))
+            case .failed(let why): finish(nil, why: why)
+            case .lists(let lists): finish(lists)
+            }
+        }
+        return true
+    }
+
+    private func signInAgain() {
+        attempt = SpotifySignIn.attempt()
+        problem = nil
+        reading = nil
+        signedIn = false
+    }
+
+    private func readTidal(_ token: String) {
+        guard site == .tidal, reading == nil, token != lastToken else { return }
         guard !checkingToken else {
             nextToken = token
             return
@@ -49,17 +82,9 @@ struct ExportifyImportSheet: View {
         lastToken = token
         checkingToken = true
         Task {
-            if site == .tidal {
-                switch await TidalSession.read(token: token, progress: { reading = $0 }) {
-                case .anonymous: checkNext()
-                case .failed: finish(nil)
-                case .lists(let lists): finish(lists)
-                }
-                return
-            }
-            switch await SpotifySession.read(token: token, progress: { reading = $0 }) {
+            switch await TidalSession.read(token: token, progress: { reading = $0 }) {
             case .anonymous: checkNext()
-            case .failed(let why): finish(nil, why: why)
+            case .failed: finish(nil)
             case .lists(let lists): finish(lists)
             }
         }
@@ -70,7 +95,7 @@ struct ExportifyImportSheet: View {
         checkingToken = false
         guard let token = nextToken else { return }
         nextToken = nil
-        readSpotify(token)
+        readTidal(token)
     }
 
     private func readSoundCloud(_ auth: String, _ client: String) {
@@ -124,6 +149,13 @@ struct ExportifyImportSheet: View {
                         }
                     }
                     .listBoxGap()
+                } else if site == .spotify && signedIn {
+                    Text(problem?.text ?? reading ?? "Signed in.")
+                        .font(.body)
+                        .foregroundStyle(.white)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, Design.Space.l)
+                        .padding(.vertical, Design.Space.m)
                 } else {
                 VStack(spacing: 0) {
                     if let problem {
@@ -138,7 +170,8 @@ struct ExportifyImportSheet: View {
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, Design.Space.l)
                         .padding(.bottom, Design.Space.s)
-                    ExportifyWebView(address: site.address, site: site, handle: handle, onLoaded: { view in readSession(view) },
+                    ExportifyWebView(address: site == .spotify ? attempt.address : site.address, site: site, handle: handle,
+                                     onLoaded: { view in readSession(view) }, onAnswer: { answered($0) },
                                      onStop: { report($0) }) { data, name in
                         Task {
                             let lists = await Work.background(.userInitiated) { ImportCapture.lists(data, fileName: name) }
@@ -169,6 +202,9 @@ struct ExportifyImportSheet: View {
                     }
                     .buttonStyle(.glassPill)
                     .disabled(count == 0)
+                } else if site == .spotify && signedIn && problem != nil {
+                    Button("Sign In Again") { signInAgain() }
+                        .buttonStyle(.glassPill)
                 }
             }
             .navigationTitle(site.title)
@@ -177,7 +213,7 @@ struct ExportifyImportSheet: View {
         }
         .tint(nil)
         .onAppear {
-            handle.onToken = { readSpotify($0) }
+            handle.onToken = { readTidal($0) }
             handle.onSoundCloud = { readSoundCloud($0, $1) }
         }
         .fittedSheetHeights(content: .greatestFiniteMagnitude)
@@ -190,10 +226,11 @@ struct ExportifyWebView: UIViewRepresentable {
     let site: WebImportSite
     let handle: WebViewHandle
     let onLoaded: (WKWebView) -> Void
+    let onAnswer: (URL?) -> Bool
     let onStop: (WebSignIn.Stop) -> Void
     let onFile: (Data, String) -> Void
 
-    func makeCoordinator() -> Catcher { Catcher(onFile: onFile, onLoaded: onLoaded, onStop: onStop) }
+    func makeCoordinator() -> Catcher { Catcher(onFile: onFile, onLoaded: onLoaded, onAnswer: onAnswer, onStop: onStop) }
 
     func makeUIView(context: Context) -> WKWebView {
         let configuration = WKWebViewConfiguration()
@@ -213,20 +250,23 @@ struct ExportifyWebView: UIViewRepresentable {
     final class Catcher: NSObject, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
         let onFile: (Data, String) -> Void
         let onLoaded: (WKWebView) -> Void
+        let onAnswer: (URL?) -> Bool
         let onStop: (WebSignIn.Stop) -> Void
         private var folders: [ObjectIdentifier: URL] = [:]
         private var names: [ObjectIdentifier: String] = [:]
 
         init(onFile: @escaping (Data, String) -> Void, onLoaded: @escaping (WKWebView) -> Void,
-             onStop: @escaping (WebSignIn.Stop) -> Void) {
+             onAnswer: @escaping (URL?) -> Bool, onStop: @escaping (WebSignIn.Stop) -> Void) {
             self.onFile = onFile
             self.onLoaded = onLoaded
+            self.onAnswer = onAnswer
             self.onStop = onStop
         }
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { onLoaded(webView) }
 
         func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction) async -> WKNavigationActionPolicy {
+            if onAnswer(navigationAction.request.url) { return .cancel }
             if let stop = WebSignIn.stop(at: navigationAction.request.url) {
                 onStop(stop)
                 return .cancel
@@ -236,6 +276,7 @@ struct ExportifyWebView: UIViewRepresentable {
 
         func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
                      for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
+            if onAnswer(navigationAction.request.url) { return nil }
             if let stop = WebSignIn.stop(at: navigationAction.request.url) {
                 onStop(stop)
             } else {
@@ -260,6 +301,7 @@ struct ExportifyWebView: UIViewRepresentable {
 
         func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse) async -> WKNavigationResponsePolicy {
             let response = navigationResponse.response
+            if onAnswer(response.url) { return .cancel }
             let carried = ["blob", "data"].contains(response.url?.scheme ?? "")
             let wanted = ImportCapture.accepts(mimeType: response.mimeType, fileName: response.suggestedFilename)
             return wanted && (carried || !navigationResponse.canShowMIMEType) ? .download : .allow

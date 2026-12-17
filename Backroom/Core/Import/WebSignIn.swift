@@ -60,7 +60,7 @@ enum WebSignIn {
 extension WebImportSite {
     var before: String {
         switch self {
-        case .spotify: "Spotify's sign-in opens through Exportify, a free tool. Tap Get Started and sign in; Backroom then reads your playlists and Liked Songs and shows them here."
+        case .spotify: "Spotify's own sign-in page opens. Sign in; if Spotify asks, agree to let Exportify (the free tool Backroom signs in through) read your playlists. Backroom then reads your playlists and Liked Songs and shows them here."
         case .youtubeMusic: "YouTube Music's page opens. Sign in; Backroom then reads your playlists and Liked Music and shows them here."
         case .soundcloud: "SoundCloud's page opens. Sign in; Backroom then reads your likes and playlists and shows them here."
         case .tidal: "Tidal's page opens. Sign in; Backroom then reads your favorite tracks and playlists and shows them here."
