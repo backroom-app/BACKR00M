@@ -32,6 +32,7 @@ protocol MusicNPNowPlayingContentVideoContext: AnyObject {
 @MainActor
 protocol MusicNPNowPlayingContentMotionData: AnyObject {
     var squareMotionPresence: MusicNPSquareMotionPresence { get }
+    var keyframeData: MusicNPMotionKeyframeData? { get }
 }
 
 @MainActor
@@ -50,7 +51,8 @@ final class MusicNPNowPlayingContentDefaultSource: MusicNPNowPlayingContentSourc
 @MainActor
 final class MusicNPSquareMotionState {
     var traitValue: UInt8 = 0
-    var modeFlag: Bool = false
+    var isExpanded: Bool = false
+    var isPlaying: Bool = false
 }
 
 struct MusicNPShadow {
@@ -93,8 +95,16 @@ class MusicNPNowPlayingContentView: UIView {
     let artworkView: MusicNPArtworkView
     let containerView: UIView
     var lastSeenBounds: CGRect = .zero
-    var squareMotionSnapshot: UIView?
-    var squareMotionKeyframeView: UIView?
+    var squareMotionSnapshot: UIView? {
+        didSet {
+            if oldValue != squareMotionSnapshot { oldValue?.removeFromSuperview() } // 0x100773bfc
+        }
+    }
+    var squareMotionKeyframeView: UIView? {
+        didSet {
+            if oldValue != squareMotionKeyframeView { oldValue?.removeFromSuperview() } // 0x100773bfc
+        }
+    }
     var motionAnimationDuration: Double = 0.15
     var isBeingDonated: Bool = false
     var windowSize: CGSize?
@@ -408,7 +418,7 @@ class MusicNPNowPlayingContentView: UIView {
         case 0:
             break
         case 1:
-            squareMotionState.modeFlag = mode.flag0
+            squareMotionState.isPlaying = mode.flag0
             if !mode.flag0 {
                 let factor = squareMotionPausedScale()
                 fitSize = CGSize(width: fitSize.width * factor, height: fitSize.height * factor)
@@ -500,10 +510,78 @@ extension MusicNPNowPlayingContentView {
     // 0x1007714c8
     func squareMotionSizeTransitionWillBegin(mode: UInt8) {
         isSquareMotionSizeTransitioning = true
-        // guess
-        squareMotionState.modeFlag = false
+        squareMotionState.isExpanded = false
+        let makesSnapshot: Bool
+        switch mode {
+        case 1...3:
+            updateSquareMotionKeyframeView()
+            installSquareMotionKeyframeView()
+            makesSnapshot = false
+        case 0:
+            updateSquareMotionKeyframeView()
+            installSquareMotionKeyframeView()
+            makesSnapshot = true
+        default:
+            makesSnapshot = true
+        }
+        if makesSnapshot, traitCollection.userInterfaceIdiom != .pad || source.isFeatureEnabled(13) {
+            updateSquareMotionSnapshot()
+            installSquareMotionSnapshot()
+        }
         squareMotionContainerView?.alpha = 0
         squareMotionKeyframeView?.alpha = 1
+    }
+
+    // 0x100772bd4
+    func updateSquareMotionKeyframeView() {
+        guard let motionData, let keyframeData = motionData.keyframeData else { return }
+        guard case .square(let image) = keyframeData else { return }
+        squareMotionKeyframeView = nil
+        squareMotionKeyframeView = UIImageView(image: image)
+        squareMotionKeyframeView?.clipsToBounds = true
+        squareMotionKeyframeView?.frame = artworkView.bounds
+    }
+
+    // 0x100772d98
+    func installSquareMotionKeyframeView() {
+        guard let keyframe = squareMotionKeyframeView else { return }
+        keyframe.alpha = 0
+        let decoration = artworkView.typedConfiguration.decoration
+        keyframe.cornerConfiguration = decoration.cornerConfiguration ?? .musicNP_none
+        keyframe.musicNP_setBorder(decoration.border)
+        keyframe.translatesAutoresizingMaskIntoConstraints = false
+        artworkView.addSubview(keyframe)
+        NSLayoutConstraint.activate([
+            keyframe.topAnchor.constraint(equalTo: artworkView.topAnchor),
+            keyframe.bottomAnchor.constraint(equalTo: artworkView.bottomAnchor),
+            keyframe.leftAnchor.constraint(equalTo: artworkView.leftAnchor),
+            keyframe.rightAnchor.constraint(equalTo: artworkView.rightAnchor),
+        ])
+    }
+
+    // 0x100772808
+    func updateSquareMotionSnapshot() {
+        guard let container = squareMotionContainerView else { return }
+        var rect = container.bounds
+        if !squareMotionState.isPlaying {
+            let scale = squareMotionPausedScale()
+            let inset = rect.width * ((1 - scale) * 0.5)
+            rect = CGRect(x: inset, y: inset, width: rect.width * scale, height: rect.height * scale)
+        }
+        squareMotionSnapshot = container.resizableSnapshotView(from: rect, afterScreenUpdates: false, withCapInsets: .zero)
+    }
+
+    // 0x100772938
+    func installSquareMotionSnapshot() {
+        guard let snapshot = squareMotionSnapshot, snapshot.superview == nil else { return }
+        snapshot.translatesAutoresizingMaskIntoConstraints = false
+        artworkView.addSubview(snapshot)
+        NSLayoutConstraint.activate([
+            snapshot.topAnchor.constraint(equalTo: artworkView.topAnchor),
+            snapshot.bottomAnchor.constraint(equalTo: artworkView.bottomAnchor),
+            snapshot.leftAnchor.constraint(equalTo: artworkView.leftAnchor),
+            snapshot.rightAnchor.constraint(equalTo: artworkView.rightAnchor),
+        ])
     }
 
     // 0x100771664
