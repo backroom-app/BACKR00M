@@ -63,7 +63,7 @@ enum MusicNPBackdrop {
         .backdropViewConfigurationMetadata, .backdropPerformanceConcessions, .compositeRendererMetadata,
         .compositeRendererInit, .compositeRendererSetObserver, .compositeRendererSetPlaceholderColor,
         .compositeRendererSetFramebufferPixelFormat, .compositeRendererCrossfadeDuration,
-        .compositeRendererSetCrossfadeDuration, .compositeRendererIsBehindLyrics,
+        .compositeRendererSetCrossfadeDuration, .compositeRendererIsBehindLyrics, .compositeRendererSetIsBehindLyrics,
         .compositeRendererSpectrumAnalysis, .compositeRendererPreferredFramesPerSecond,
         .compositeRendererContext, .compositeRendererSetImage, .spectrumAnalysisSetDelayCount,
     ]
@@ -139,7 +139,8 @@ struct MusicNPCompositeRenderer {
     }
 
     var isBehindLyrics: Bool {
-        call(.compositeRendererIsBehindLyrics, absent: false) { MusicNPCallBoolGetter($0, $1) }
+        get { call(.compositeRendererIsBehindLyrics, absent: false) { MusicNPCallBoolGetter($0, $1) } }
+        nonmutating set { call(.compositeRendererSetIsBehindLyrics, absent: ()) { MusicNPCallBoolSetter($0, newValue, $1) } }
     }
 
     var context: MusicNPMetalContext? {

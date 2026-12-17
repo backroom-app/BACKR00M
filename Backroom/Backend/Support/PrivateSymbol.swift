@@ -23,6 +23,7 @@ enum PrivateSymbol: String, CaseIterable {
     case compositeRendererCrossfadeDuration = "$s11MediaCoreUI8BackdropO17CompositeRendererC17crossfadeDurationSfvgTj"
     case compositeRendererSetCrossfadeDuration = "$s11MediaCoreUI8BackdropO17CompositeRendererC17crossfadeDurationSfvsTj"
     case compositeRendererIsBehindLyrics = "$s11MediaCoreUI8BackdropO17CompositeRendererC14isBehindLyricsSbvgTj"
+    case compositeRendererSetIsBehindLyrics = "$s11MediaCoreUI8BackdropO17CompositeRendererC14isBehindLyricsSbvsTj"
     case compositeRendererSpectrumAnalysis = "$s11MediaCoreUI8BackdropO17CompositeRendererC16spectrumAnalysisAA08SpectrumH0CvgTj"
     case compositeRendererPreferredFramesPerSecond = "$s11MediaCoreUI8BackdropO17CompositeRendererC24preferredFramesPerSecond3forSiSo9MTLDevice_p_tFTj"
     case compositeRendererContext = "$s11MediaCoreUI8BackdropO17CompositeRendererC7contextAA12MetalContextVvg"

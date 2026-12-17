@@ -36,7 +36,9 @@ final class MusicNPBackroomLyricsSource: MusicNPLyricsSource {
 }
 
 @MainActor
-protocol MusicNPMusicNowPlayingLyricsViewControllerDelegate: AnyObject {}
+protocol MusicNPMusicNowPlayingLyricsViewControllerDelegate: AnyObject {
+    func lyricsViewControllerStateDidChange(payload: UInt8, tag: UInt8)
+}
 
 struct MusicNPLyricsPaneHost: View {
     @ObservedObject var player: PlaybackCoordinator
@@ -66,7 +68,9 @@ final class MusicNPMusicNowPlayingLyricsViewController: UIViewController, UIView
     weak var delegate: (any MusicNPMusicNowPlayingLyricsViewControllerDelegate)?
     var layout = false
     var lyricsCompositingFilter: String?
-    var state: State = .none
+    var state: State = .none {
+        didSet { delegate?.lyricsViewControllerStateDidChange(payload: statePayload, tag: stateTag) }
+    }
     var containerSize: CGSize = .zero
     var artworkFrame: CGRect = .zero
     var container: UIView?
