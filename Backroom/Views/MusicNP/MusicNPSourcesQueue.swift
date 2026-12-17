@@ -60,7 +60,7 @@ final class MusicNPQueueEmptyState: MusicNPQueueEmptyStateSource {
     var emptyStateHeaderSpacing: CGFloat { 10 }
     var upNextSectionMinY: CGFloat { controller?.upNextSectionMinY ?? 0 }
     // 0x1002dadf0
-    var traitBoolIsSet: Bool { (controller?.traitCollection[MusicNPLayoutTypeTrait.self] ?? 0) != 0 }
+    var traitBoolIsSet: Bool { MusicNPNowPlayingQueueViewControllerValues.FUN_10069c590(controller?.traitCollection[MusicNPLayoutTypeTrait.self] ?? 0) }
     var queueView: UIView { controller?.view ?? UIView() }
     var queueCollectionView: UICollectionView { controller?.collectionView ?? UICollectionView(frame: .zero, collectionViewLayout: UICollectionViewFlowLayout()) }
     var layoutSectionSource: (any MusicNPQueueLayoutSectionSource)? { controller }
@@ -221,7 +221,7 @@ final class MusicNPQueueSources: NSObject, MusicNPNowPlayingQueueSource, MusicNP
     }
 
     func trait_10131a380(_ traits: UITraitCollection) -> Bool {
-        traits[MusicNPLayoutTypeTrait.self] != 0
+        (traits[MusicNPLayoutTypeTrait.self] & 0xfe) == 2
     }
 
     var traitDefinition_10131a360: any UITraitDefinition.Type { MusicNPMotionBackgroundTrait.self }

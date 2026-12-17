@@ -209,8 +209,8 @@ final class MusicNPNowPlayingQueueCell: UICollectionViewCell {
         artworkContainerViewTopConstraint = artworkContainerView.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 10.0)
         artworkContainerViewCenterYConstraint = artworkContainerView.centerYAnchor.constraint(equalTo: contentView.centerYAnchor)
         subtitleLabel.setContentCompressionResistancePriority(UILayoutPriority(1000.0), for: .vertical)
-        titleLabel.setContentCompressionResistancePriority(UILayoutPriority(1000.0), for: .vertical)
-        titlesStackView.setContentCompressionResistancePriority(UILayoutPriority(1000.0), for: .vertical)
+        titleLabel.setContentHuggingPriority(UILayoutPriority(1000.0), for: .vertical)
+        titlesStackView.setContentHuggingPriority(UILayoutPriority(1000.0), for: .vertical)
         titlesStackViewTopConstraint = titlesStackView.firstBaselineAnchor.constraint(equalTo: artworkContainerView.bottomAnchor, constant: -3.0)
         titlesStackViewCenterYConstraint = titlesStackView.centerYAnchor.constraint(equalTo: contentView.centerYAnchor)
         let trailing = titlesStackView.trailingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.trailingAnchor)
@@ -259,8 +259,8 @@ final class MusicNPNowPlayingQueueCell: UICollectionViewCell {
         }
         let values = MusicNPQueueValues.source!
         let style = NSMutableParagraphStyle()
-        style.lineSpacing = values.DAT_1014d3038
-        style.allowsDefaultTighteningForTruncation = traitCollection.layoutDirection == .rightToLeft
+        style.firstLineHeadIndent = values.DAT_1014d3038
+        style.baseWritingDirection = traitCollection.layoutDirection == .rightToLeft ? .rightToLeft : .leftToRight
         let font = UIFont(descriptor: UIFontDescriptor.preferredFontDescriptor(withTextStyle: .body).withSymbolicTraits(UIFontDescriptor.SymbolicTraits(rawValue: 0x100)) ?? UIFontDescriptor.preferredFontDescriptor(withTextStyle: .body), size: 0)
         titleLabel.attributedText = NSAttributedString(string: title, attributes: [
             .paragraphStyle: style,
@@ -281,9 +281,9 @@ final class MusicNPNowPlayingQueueCell: UICollectionViewCell {
         let usesHighlight = values.trait_10131a360(traitCollection)
         let color: UIColor = usesHighlight ? UIColor(white: 0.45, alpha: 1.0) : .secondaryLabel
         let style = NSMutableParagraphStyle()
-        style.lineSpacing = isAccessibilityCategory ? 0 : values.DAT_1014d3038
+        style.firstLineHeadIndent = isAccessibilityCategory ? 0 : values.DAT_1014d3038
         style.lineBreakMode = .byTruncatingTail
-        style.allowsDefaultTighteningForTruncation = traitCollection.layoutDirection == .rightToLeft
+        style.baseWritingDirection = traitCollection.layoutDirection == .rightToLeft ? .rightToLeft : .leftToRight
         let text = NSMutableAttributedString(attributedString: NSAttributedString(subtitle))
         text.addAttributes([
             .paragraphStyle: style,

@@ -58,7 +58,9 @@ final class MusicNPNowPlayingQueueFooterView: UICollectionReusableView {
 }
 
 @MainActor
-final class MusicNPNowPlayingQueueAutoPlayBackgroundView: UIView {
+final class MusicNPNowPlayingQueueAutoPlayBackgroundView: UICollectionReusableView {
+    static let reuseIdentifier = "AutoPlayBackgroundView"
+
     let backgroundView: MusicNPQueueGradientView
 
     // 0x100453dfc

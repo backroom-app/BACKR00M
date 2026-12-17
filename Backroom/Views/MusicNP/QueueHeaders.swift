@@ -18,6 +18,8 @@ final class MusicNPQueueGradientView: UIView {
 
 @MainActor
 final class MusicNPNowPlayingQueueHeaderView: UICollectionReusableView {
+    static let reuseIdentifier = "NowPlayingQueueHeaderView"
+
     enum QueueButtonState: UInt8 {
         case off = 0
         case on = 1
@@ -38,7 +40,9 @@ final class MusicNPNowPlayingQueueHeaderView: UICollectionReusableView {
     var transitionsButtonState: UInt8 = 0
     var transitionStyle: Int
     let transitionButton: UIButton
-    var title: String?
+    var title: String? {
+        didSet { titleDidSet() }
+    }
     var playSource: (any MusicNPQueuePlaySource)?
     var autoPlayButtonAction: (() -> Void)?
     var clearButtonAction: (() -> Void)?
@@ -76,7 +80,7 @@ final class MusicNPNowPlayingQueueHeaderView: UICollectionReusableView {
         titleLabel.accessibilityIdentifier = "NowPlayingQueueHeaderView.titleLabel"
         titleLabel.font = UIFont.preferredFont(forTextStyle: .headline)
         titleLabel.adjustsFontForContentSizeCategory = true
-        titleLabel.maximumContentSizeCategory = .accessibilityExtraExtraExtraLarge
+        titleLabel.maximumContentSizeCategory = .extraExtraExtraLarge
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
         titleLabel.numberOfLines = 0
         titleLabel.setContentCompressionResistancePriority(UILayoutPriority(250.0), for: .horizontal)
@@ -97,7 +101,7 @@ final class MusicNPNowPlayingQueueHeaderView: UICollectionReusableView {
         subtitleButton.titleLabel?.font = UIFont.preferredFont(forTextStyle: .footnote)
         subtitleButton.titleLabel?.allowsDefaultTighteningForTruncation = true
         subtitleButton.titleLabel?.adjustsFontSizeToFitWidth = true
-        subtitleButton.maximumContentSizeCategory = .accessibilityExtraExtraExtraLarge
+        subtitleButton.maximumContentSizeCategory = .extraExtraExtraLarge
         subtitleButton.setContentCompressionResistancePriority(UILayoutPriority(250.0), for: .horizontal)
 
         super.init(frame: frame)
@@ -109,7 +113,7 @@ final class MusicNPNowPlayingQueueHeaderView: UICollectionReusableView {
         }
         clearButton.translatesAutoresizingMaskIntoConstraints = false
         clearButton.setContentCompressionResistancePriority(UILayoutPriority(1000.0), for: .horizontal)
-        clearButton.maximumContentSizeCategory = .accessibilityExtraExtraExtraLarge
+        clearButton.maximumContentSizeCategory = .extraExtraExtraLarge
         clearButton.isHidden = true
 
         autoplayButton.isHidden = true
@@ -185,6 +189,12 @@ final class MusicNPNowPlayingQueueHeaderView: UICollectionReusableView {
         return button
     }
 
+    // 0x100612dc4
+    func titleDidSet() {
+        titleLabel.text = title
+        titleLabel.isHidden = title == nil
+    }
+
     func subtitleButtonTapped() {
     }
 
@@ -227,6 +237,8 @@ final class MusicNPNowPlayingQueueHeaderView: UICollectionReusableView {
 
 @MainActor
 final class MusicNPNowPlayingHistoryHeaderView: UICollectionReusableView {
+    static let reuseIdentifier = "NowPlayingHistoryHeaderView"
+
     var clearButton: UIButton?
     var sizeCategoryObserver: NSObjectProtocol?
     let gradientView: MusicNPBackdropView
@@ -244,7 +256,7 @@ final class MusicNPNowPlayingHistoryHeaderView: UICollectionReusableView {
         label.text = "History"
         label.font = UIFont.preferredFont(forTextStyle: .headline)
         label.adjustsFontForContentSizeCategory = true
-        label.maximumContentSizeCategory = .accessibilityExtraExtraExtraLarge
+        label.maximumContentSizeCategory = .extraExtraExtraLarge
         label.translatesAutoresizingMaskIntoConstraints = false
         label.numberOfLines = 1
         titleLabel = label
@@ -256,7 +268,7 @@ final class MusicNPNowPlayingHistoryHeaderView: UICollectionReusableView {
         button.accessibilityIdentifier = "NowPlayingHistoryHeaderView.clearButton"
         clearButton = button
         button.titleLabel?.font = UIFont.systemFont(ofSize: label.font.pointSize, weight: .regular)
-        button.maximumContentSizeCategory = .accessibilityExtraExtraExtraLarge
+        button.maximumContentSizeCategory = .extraExtraExtraLarge
         button.translatesAutoresizingMaskIntoConstraints = false
         button.setContentCompressionResistancePriority(UILayoutPriority(1000.0), for: .horizontal)
         let backdrop = MusicNPBackdropView(frame: .zero)
@@ -291,6 +303,8 @@ final class MusicNPNowPlayingHistoryHeaderView: UICollectionReusableView {
 
 @MainActor
 final class MusicNPNowPlayingAutoPlayHeaderView: UICollectionReusableView {
+    static let reuseIdentifier = "NowPlayingAutoPlayHeaderView"
+
     let backdropView: MusicNPBackdropView
     let bottomGradientView: MusicNPBackdropView
     let autoplayImageView: UIImageView
@@ -305,7 +319,7 @@ final class MusicNPNowPlayingAutoPlayHeaderView: UICollectionReusableView {
         title.accessibilityIdentifier = "NowPlayingAutoPlayHeaderView.titleLabel"
         title.font = UIFont.preferredFont(forTextStyle: .headline)
         title.adjustsFontForContentSizeCategory = true
-        title.maximumContentSizeCategory = .accessibilityExtraExtraExtraLarge
+        title.maximumContentSizeCategory = .extraExtraExtraLarge
         title.translatesAutoresizingMaskIntoConstraints = false
         title.numberOfLines = 1
         title.text = "AutoPlay"
@@ -314,7 +328,7 @@ final class MusicNPNowPlayingAutoPlayHeaderView: UICollectionReusableView {
         subtitle.accessibilityIdentifier = "NowPlayingAutoPlayHeaderView.subtitleLabel"
         subtitle.font = UIFont.preferredFont(forTextStyle: .footnote)
         subtitle.adjustsFontForContentSizeCategory = true
-        subtitle.maximumContentSizeCategory = .accessibilityExtraExtraExtraLarge
+        subtitle.maximumContentSizeCategory = .extraExtraExtraLarge
         subtitle.translatesAutoresizingMaskIntoConstraints = false
         subtitle.numberOfLines = 0
         subtitle.textColor = .secondaryLabel
