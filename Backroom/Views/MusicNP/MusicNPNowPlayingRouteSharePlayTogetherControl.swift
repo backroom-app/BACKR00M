@@ -1,5 +1,4 @@
 import UIKit
-import AVKit
 
 @MainActor
 final class MusicNPNowPlayingRouteSharePlayTogetherControl: UIView {
@@ -30,7 +29,7 @@ final class MusicNPNowPlayingRouteSharePlayTogetherControl: UIView {
         traits.accessibilityContrast == .high ? UIColor.MusicNPMusicTint.normal : UIColor.label
     }
 
-    let routeButton: AVRoutePickerView // guess
+    let routeButton: MPRouteButton
     let sharePlayTogetherButton: UIButton
     var style: Style = .routeOnly
     var isBadgeVisible: Bool = false
@@ -45,13 +44,9 @@ final class MusicNPNowPlayingRouteSharePlayTogetherControl: UIView {
 
     // 0x10048d71c
     override init(frame: CGRect) {
-        let picker = AVRoutePickerView(frame: .zero) // guess
-        picker.activeTintColor = .white // guess
-        picker.tintColor = .white // guess
-        picker.backgroundColor = .clear // guess
-        picker.prioritizesVideoDevices = false // guess
-        picker.translatesAutoresizingMaskIntoConstraints = false
-        routeButton = picker
+        let route = MPRouteButton()
+        route.translatesAutoresizingMaskIntoConstraints = false
+        routeButton = route
 
         let sharePlay = UIButton()
         sharePlay.translatesAutoresizingMaskIntoConstraints = false
@@ -121,10 +116,14 @@ final class MusicNPNowPlayingRouteSharePlayTogetherControl: UIView {
         let toDeactivate: [NSLayoutConstraint]
         let alsoDeactivate: [NSLayoutConstraint]
         let toActivate: [NSLayoutConstraint]
+        let symbolConfiguration = UIImage.SymbolConfiguration(textStyle: .subheadline)
+            .applying(UIImage.SymbolConfiguration(weight: .bold))
         switch style {
         case .routeOnly:
             sharePlayTogetherButtonContainerView.isHidden = true
             routeButtonContainerView.backgroundColor = .clear
+            routeButton.preferredSymbolConfiguration = UIImage.SymbolConfiguration(textStyle: .title3)
+                .applying(UIImage.SymbolConfiguration(weight: .semibold))
             containerView.cornerConfiguration = .corners(radius: .fixed(0))
             toDeactivate = activeStyleConstraints
             alsoDeactivate = inactiveStyleConstraints
@@ -133,6 +132,7 @@ final class MusicNPNowPlayingRouteSharePlayTogetherControl: UIView {
             sharePlayTogetherButtonContainerView.isHidden = false
             sharePlayTogetherButtonContainerView.backgroundColor = .quaternarySystemFill
             routeButtonContainerView.backgroundColor = sharePlayTogetherButtonContainerView.backgroundColor
+            routeButton.preferredSymbolConfiguration = symbolConfiguration
             containerView.cornerConfiguration = .capsule()
             toDeactivate = activeStyleConstraints
             alsoDeactivate = routeOnlyStyleConstraints
@@ -141,6 +141,7 @@ final class MusicNPNowPlayingRouteSharePlayTogetherControl: UIView {
             sharePlayTogetherButtonContainerView.isHidden = false
             sharePlayTogetherButtonContainerView.backgroundColor = .tertiarySystemFill
             routeButtonContainerView.backgroundColor = sharePlayTogetherButtonContainerView.backgroundColor
+            routeButton.preferredSymbolConfiguration = symbolConfiguration
             containerView.cornerConfiguration = .capsule()
             toDeactivate = inactiveStyleConstraints
             alsoDeactivate = routeOnlyStyleConstraints
@@ -265,8 +266,7 @@ final class MusicNPNowPlayingRouteSharePlayTogetherControl: UIView {
 
     // 0x10048e808
     func hitRect() -> CGRect {
-        let insets = (routeButton as AnyObject as? MusicNPHitRectInsetting)?.hitRectInsets ?? .zero // guess
-        return bounds.inset(by: insets)
+        bounds.inset(by: routeButton.hitRectInsets)
     }
 
     // 0x10048e8b4

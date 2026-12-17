@@ -186,9 +186,14 @@ final class MusicNPControlsSources: NSObject,
     func routeButtonTouchDown(controls: MusicNPMusicNowPlayingControlsViewController) {}
     func routeButtonTouchUpOutside(controls: MusicNPMusicNowPlayingControlsViewController) {}
 
+    // 0x10019f7b8
     func routeButtonTapped(controls: MusicNPMusicNowPlayingControlsViewController) {
-        guard let picker = controls.routeSharePlayTogetherControl.routeButton.subviews.compactMap({ $0 as? UIControl }).first else { return }
-        picker.sendActions(for: .touchUpInside)
+        controls.routeMediaControls().present()
+        controls.isPresentingRoutePicker = true
+        if let delegate = controls.delegate {
+            delegate.lyricsFullScreenTimer?.invalidate()
+            delegate.lyricsFullScreenTimer = nil
+        }
     }
 
     func lyricsButtonTapped(controls: MusicNPMusicNowPlayingControlsViewController) {

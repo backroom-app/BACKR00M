@@ -1,13 +1,6 @@
 import UIKit
 
 @MainActor
-protocol MusicNPRouteButtonConfiguring: MusicNPHitRectInsetting {
-    var accessoryImage: UIImage? { get set }
-    var isRouteLabelHidden: Bool { get set }
-    var font: UIFont? { get set }
-}
-
-@MainActor
 extension MusicNPMusicNowPlayingControlsViewController: MusicNPVolumeSliderDisplayingDelegate {
     // 0x1001c7120
     var isVolumeSliderObscured: Bool {
@@ -21,7 +14,7 @@ extension MusicNPMusicNowPlayingControlsViewController: MusicNPVolumeSliderDispl
         let slider = MusicNPVolumeSlider()
         volumeSlider = slider
         slider.volumeDisplayingDelegate = self
-        slider.accessibilityIdentifier = "volumeSlider"
+        musicNPSetLayoutDebuggingIdentifier(slider, "volumeSlider")
     }
 
     // 0x10019a094
@@ -34,26 +27,43 @@ extension MusicNPMusicNowPlayingControlsViewController: MusicNPVolumeSliderDispl
         mainContainerView.addSubview(label)
 
         let routeButton = routeSharePlayTogetherControl.routeButton
-        if let configuring = routeButton as? MusicNPRouteButtonConfiguring {
-            configuring.accessoryImage = UIImage(systemName: "airplayaudio")
-            configuring.isRouteLabelHidden = true
-            configuring.font = font
-            configuring.hitRectInsets = UIEdgeInsets(top: -10.0, left: -28.0, bottom: -20.0, right: -28.0)
-        }
+        routeButton.accessoryImage = UIImage(systemName: "airplayaudio")!
+        routeButton.isRouteLabelHidden = true
+        routeButton.font = musicNPPreferredFont(forTextStyle: .caption1, weight: .semibold)
         routeButton.isExclusiveTouch = true
-        routeButton.accessibilityIdentifier = "routeLabel"
-        (routeButton as? UIControl)?.addAction(UIAction { [weak self] _ in
+        routeButton.hitRectInsets = UIEdgeInsets(top: -10.0, left: -28.0, bottom: -20.0, right: -28.0)
+        musicNPSetLayoutDebuggingIdentifier(routeButton, "routeLabel")
+        routeButton.addAction(UIAction { [weak self] _ in
             guard let self else { return }
             self.controlsSetupSource?.routeButtonTouchDown(controls: self)
         }, for: .touchDown)
-        (routeButton as? UIControl)?.addAction(UIAction { [weak self] _ in
+        routeButton.addAction(UIAction { [weak self] _ in
             guard let self else { return }
             self.controlsSetupSource?.routeButtonTouchUpOutside(controls: self)
         }, for: .touchUpOutside)
-        (routeButton as? UIControl)?.addAction(UIAction { [weak self] _ in
+        routeButton.addAction(UIAction { [weak self] _ in
             guard let self else { return }
             self.controlsSetupSource?.routeButtonTapped(controls: self)
         }, for: .touchUpInside)
+        let dismissHandler: @convention(block) () -> Void = { [weak self] in
+            guard let self else { return }
+            self.isPresentingRoutePicker = false
+            if self.needsSharePlayTogetherTooltipPresentation {
+                self.needsSharePlayTogetherTooltipPresentation = false
+            }
+            self.delegate?.startLyricsFullScreenTimer(interval: 4.0)
+        }
+        routeMediaControls().setValue(dismissHandler, forKey: "dismissHandler")
+    }
+
+    // 0x1001bb7bc
+    func routeMediaControls() -> MPMediaControls {
+        if let mediaControls = _lazyMediaControls as? MPMediaControls {
+            return mediaControls
+        }
+        let mediaControls = MPMediaControls()
+        _lazyMediaControls = mediaControls
+        return mediaControls
     }
 
     // 0x10019a094
