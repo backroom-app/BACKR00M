@@ -343,6 +343,7 @@ scripts/tests/video-row-number.test.sh
 scripts/tests/album-dock-morph.test.sh
 scripts/tip-anchor-one-path.sh
 scripts/tests/tip-anchor-one-path.test.sh
+scripts/tests/tip-anchor-touchless.test.sh
 scripts/tests/tip-rule.test.sh
 scripts/tests/search-open-light.test.sh
 scripts/tests/freeze-log.test.sh

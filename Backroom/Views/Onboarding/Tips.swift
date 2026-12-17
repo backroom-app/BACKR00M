@@ -173,7 +173,11 @@ private struct AnchoredTip: ViewModifier {
                 let clear = TipRule.clearArea(screen: screen, top: top, bottomBars: bars, within: scrolled)
                 return TipRule.mayShow(target: frame, clear: clear, works: true)
             } action: { fits = $0 }
-            .parkedTip(tip, showing: fits && works && active, arrowEdge: arrowEdge)
+            .overlay {
+                Color.clear
+                    .parkedTip(tip, showing: fits && works && active, arrowEdge: arrowEdge)
+                    .allowsHitTesting(false)
+            }
     }
 }
 

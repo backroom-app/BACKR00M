@@ -1,0 +1,7 @@
+test: scripts/tests/tip-anchor-touchless.test.sh
+time: 2026-12-17T02:02:59Z
+tree: e44ed7e0645f3f862d87bbd66caf27ea81565a45
+exit: 1
+failure:
+FAIL the tip's popover anchor sits on the view itself, so its UIKit source view can take the view's taps (phone log: lyric taps hit PopoverSourceView)
+FAIL every tip hangs on a clear overlay that takes no touch, so a tip anchor never stops a tap, whether a tip shows or not
