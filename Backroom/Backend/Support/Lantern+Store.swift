@@ -2,7 +2,13 @@ import Foundation
 import StoreKit
 
 extension Lantern {
-    static let productIDs: Set<String> = ["backroom.lantern.month", "backroom.lantern.year", "backroom.lantern.keep"]
+    static let plans: [String: LanternPlan] = [
+        "backroom.lantern.month": .month,
+        "backroom.lantern.year": .year,
+        "backroom.lantern.keep": .keep,
+    ]
+
+    static var productIDs: Set<String> { Set(plans.keys) }
 
     private static let nextLaunchOnly = Set(400..<500).subtracting([401, 403, 408, 409, 429])
 
@@ -23,15 +29,31 @@ extension Lantern {
     @MainActor
     @discardableResult
     static func buy(_ product: Product) async throws -> Bool {
+        switch await buying(product) {
+        case .bought: return true
+        case .failed(let error): throw error
+        case .boughtAwaitingPass, .waiting, .cancelled, .unconfirmed: return false
+        }
+    }
+
+    @MainActor
+    static func buying(_ product: Product) async -> LanternBuy {
         guard productIDs.contains(product.id), let user = CreateService.shared.socialUserID,
-              let account = UUID(uuidString: user) else { throw CreateService.APIError.signInFirst }
-        switch try await product.purchase(options: [.appAccountToken(account)]) {
-        case .success(let result):
-            return await claim(result, asked: true)
-        case .pending, .userCancelled:
-            return false
-        @unknown default:
-            return false
+              let account = UUID(uuidString: user) else { return .failed(CreateService.APIError.signInFirst) }
+        do {
+            switch try await product.purchase(options: [.appAccountToken(account)]) {
+            case .success(let result):
+                guard case .verified = result else { return .unconfirmed }
+                return await claim(result, asked: true) ? .bought : .boughtAwaitingPass
+            case .pending:
+                return .waiting
+            case .userCancelled:
+                return .cancelled
+            @unknown default:
+                return .cancelled
+            }
+        } catch {
+            return .failed(error)
         }
     }
 
@@ -91,6 +113,7 @@ extension Lantern {
             let reply = try await CreateService.shared.lanternClaim(jws: result.jwsRepresentation, device: device, nonce: ask.nonce)
             keep(reply, for: user, asked: ask)
             await transaction.finish()
+            await Plan.shared.refresh()
             return reply != nil
         } catch let refusal as CreateService.APIError where refusal.status == 409 {
             await transaction.finish()

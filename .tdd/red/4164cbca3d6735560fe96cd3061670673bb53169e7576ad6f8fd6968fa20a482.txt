@@ -1,0 +1,7 @@
+test: scripts/tests/hand-icons-big.test.sh
+time: 2026-12-15T16:36:27Z
+tree: 38f3e3dacdf75147ba58c13926da22931be0d52e
+exit: 1
+failure:
+FAIL big icons stay plain SF Symbols, so there are no calm copies (HandDrawnBig) in the app (owner, Dec 15)
+FAIL nothing looks up or writes calm copies (HandDrawnBig): a big icon is the plain SF Symbol

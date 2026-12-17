@@ -27,6 +27,52 @@ enum AlbumVersions {
         }
     }
 
+    private struct Kept: Codable, Sendable {
+        let ids: Set<String>
+        let settled: Bool
+    }
+
+    private static let keptMemo = Store<String, Kept>(StorePolicy(
+        name: "AlbumVersionExtras",
+        version: 1,
+        memoryLimit: 200,
+        isFresh: { kept, _ in kept.settled },
+        persistence: .memory
+    ))
+
+    private static func memoKey(_ version: LocalAlbum, _ regular: LocalAlbum) -> String {
+        let songs = { (album: LocalAlbum) in
+            album.tracks.map { track in
+                "\(SameRecording.fileStamp(track.id))~\(track.title)~\(track.duration.map { "\($0)" } ?? "-")~\(track.source.localFileURL?.path ?? "-")"
+            }.joined(separator: "/")
+        }
+        return "\(version.id)|\(regular.id)|\(songs(version))|\(songs(regular))"
+    }
+
+    static func shownExtras(of version: LocalAlbum, beside regular: LocalAlbum) -> Set<String>? {
+        keptMemo.peek(memoKey(version, regular)).value?.ids
+    }
+
+    static func extrasSettled(of version: LocalAlbum, beside regular: LocalAlbum) -> Bool {
+        if case .fresh = keptMemo.peek(memoKey(version, regular)) { return true }
+        return false
+    }
+
+    static func rememberKnownExtras(of version: LocalAlbum, beside regular: LocalAlbum) {
+        guard !extrasSettled(of: version, beside: regular),
+              let kept = cachedExtras(of: version, beside: regular) else { return }
+        keptMemo.put(Kept(ids: Set(kept.map(\.id)), settled: true), for: memoKey(version, regular))
+    }
+
+    static func loadExtras(of version: LocalAlbum, beside regular: LocalAlbum) async -> Bool {
+        let kept = await extras(of: version, beside: regular)
+        guard !Task.isCancelled else { return false }
+        let ids = Set(kept.map(\.id))
+        let settled = cachedExtras(of: version, beside: regular).map { Set($0.map(\.id)) == ids } ?? false
+        keptMemo.put(Kept(ids: ids, settled: settled), for: memoKey(version, regular))
+        return true
+    }
+
     static func cachedExtras(of version: LocalAlbum, beside regular: LocalAlbum) -> [MediaItem]? {
         guard version.id != regular.id else { return version.tracks }
         let regularTitles = Set(regular.tracks.map { songKey($0.title) })
@@ -72,6 +118,64 @@ enum AlbumVersions {
         return kept
     }
 
+    static func fold(_ deluxe: LocalAlbum, into regular: LocalAlbum) -> DeluxeFold.Plan {
+        guard deluxe.id != regular.id else { return .swipe }
+        if DeluxeFold.onlyExtras(standard: regular.tracks.map { songKey($0.title) },
+                                 deluxe: deluxe.tracks.map { songKey($0.title) }) {
+            return .oneAlbum(extras: deluxe.tracks.map(\.id))
+        }
+        let pairs = foldPairs(deluxe, regular)
+        return DeluxeFold.plan(standard: regular.tracks.map(\.id), deluxe: deluxe.tracks.map(\.id)) { standard, song in
+            guard let pair = pairs[song], pair.candidates.contains(standard) else { return false }
+            return SameRecording.known(song, standard, titleIsNew: pair.titleIsNew)
+        }
+    }
+
+    static func loadFold(_ deluxe: LocalAlbum, into regular: LocalAlbum) async -> DeluxeFold.Plan {
+        let first = fold(deluxe, into: regular)
+        guard first == .waiting else { return first }
+        let ready = await Work.background(.utility) { complete(deluxe) && complete(regular) }
+        guard ready else { return fold(deluxe, into: regular) }
+        let pairs = foldPairs(deluxe, regular)
+        for song in deluxe.tracks {
+            guard let url = song.source.localFileURL, let pair = pairs[song.id] else { continue }
+            for other in regular.tracks where pair.candidates.contains(other.id) {
+                guard !Task.isCancelled else { return .waiting }
+                guard SameRecording.known(song.id, other.id, titleIsNew: pair.titleIsNew) == nil,
+                      let otherURL = other.source.localFileURL else { continue }
+                _ = await SameRecording.check(song.id, url, other.id, otherURL, titleIsNew: pair.titleIsNew)
+            }
+            if case .swipe = fold(deluxe, into: regular) { return .swipe }
+        }
+        return fold(deluxe, into: regular)
+    }
+
+    private struct FoldPair {
+        let candidates: Set<String>
+        let titleIsNew: Bool
+    }
+
+    private static func foldPairs(_ deluxe: LocalAlbum, _ regular: LocalAlbum) -> [String: FoldPair] {
+        let regularTitles = Set(regular.tracks.map { songKey($0.title) })
+        var pairs: [String: FoldPair] = [:]
+        for song in deluxe.tracks where song.source.localFileURL != nil && pairs[song.id] == nil {
+            pairs[song.id] = FoldPair(candidates: Set(candidates(for: song, in: regular).map(\.id)),
+                                      titleIsNew: !regularTitles.contains(songKey(song.title)))
+        }
+        return pairs
+    }
+
+    nonisolated static func catalogFold(standard: [MediaItem], deluxe: [MediaItem]) -> DeluxeFold.Plan {
+        let byID = Dictionary(standard.map { ($0.id, $0) } + deluxe.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return DeluxeFold.plan(standard: standard.map(\.id), deluxe: deluxe.map(\.id)) { a, b in
+            guard let left = byID[a], let right = byID[b] else { return false }
+            if let one = left.isrc, let two = right.isrc, !one.isEmpty, !two.isEmpty { return one == two }
+            guard CatalogMerge.folded(left.title) == CatalogMerge.folded(right.title) else { return false }
+            return !RecordingPick.otherVersion(
+                RecordingPick.Song(title: left.title, artist: left.artistName, album: left.albumTitle, duration: left.duration),
+                RecordingPick.Song(title: right.title, artist: right.artistName, album: right.albumTitle, duration: right.duration))
+        }
+    }
 }
 
 @MainActor
@@ -91,6 +195,7 @@ enum SameRecording {
         isFresh: { _, _ in true }
     ))
 
+    private(set) static var heard = 0
     private static let replacedKey = "amr.soundMatch.replacedFiles.v1"
     private static var replaced = FileDefaults.shared.dictionary(forKey: replacedKey) as? [String: Int] ?? [:]
 
@@ -101,6 +206,7 @@ enum SameRecording {
     static func filesReplaced(_ ids: [String]) {
         guard !ids.isEmpty else { return }
         for id in ids { replaced[id, default: 0] += 1 }
+        heard += 1
         FileDefaults.shared.set(replaced, forKey: replacedKey)
     }
 
@@ -110,6 +216,10 @@ enum SameRecording {
 
     private static func stamped(_ id: String) -> String {
         replaced[id].map { "\(id)#\($0)" } ?? id
+    }
+
+    static func fileStamp(_ id: String) -> String {
+        stamped(id)
     }
 
     static func known(_ a: String, _ b: String, titleIsNew: Bool = false) -> Bool? {
@@ -128,6 +238,7 @@ enum SameRecording {
     static func check(_ a: String, _ aFile: URL, _ b: String, _ bFile: URL, titleIsNew: Bool = false) async -> Bool {
         if let known = known(a, b, titleIsNew: titleIsNew) { return known }
         let pair = key(a, b, titleIsNew: titleIsNew)
+        defer { heard += 1 }
         return (try? await verdicts.value(pair) { _ in
             let tried = await tries.restore(pair) ?? 0
             guard SoundMatchLimits.shouldTry(after: tried) else { throw CancellationError() }
@@ -147,79 +258,5 @@ enum SameRecording {
             guard let first = await SoundMatch.load(a), let second = await SoundMatch.load(b) else { return nil }
             return SoundMatch.compare(first, second, titleIsNew: titleIsNew).isSame
         }
-    }
-}
-
-enum VersionDuplicates {
-    struct Entry {
-        let albumID: String
-        let albumTitle: String
-        let trackID: String
-        let key: String
-        var path: String? = nil
-    }
-
-    struct Copy: Equatable {
-        let sourceID: String
-        let albumTitle: String
-    }
-
-    static func copies(_ entries: [Entry], release: [String: Int],
-                       titleBefore: (String, String) -> Bool,
-                       same: (String, String) -> Bool) -> [String: [Copy]] {
-        var copies: [String: [Copy]] = [:]
-        for group in candidates(entries) {
-            let sorted = group.sorted { titleBefore($0.albumTitle, $1.albumTitle) }
-            for entry in group {
-                let others = sorted
-                    .filter { $0.albumID != entry.albumID && !sameRelease($0.albumID, entry.albumID, release) }
-                    .filter { same(entry.trackID, $0.trackID) }
-                    .map { Copy(sourceID: $0.trackID, albumTitle: $0.albumTitle) }
-                let twin = group.contains {
-                    $0.albumID == entry.albumID && $0.trackID != entry.trackID && same(entry.trackID, $0.trackID)
-                }
-                if !others.isEmpty || twin { copies[entry.trackID] = others }
-            }
-        }
-        return copies
-    }
-
-    static func recordings(_ entries: [Entry], release: [String: Int],
-                           same: (String, String) -> Bool) -> [[String]] {
-        var result: [[String]] = []
-        for group in candidates(entries) {
-            var root = Dictionary(uniqueKeysWithValues: group.map { ($0.trackID, $0.trackID) })
-            func top(_ id: String) -> String {
-                var id = id
-                while let up = root[id], up != id { id = up }
-                return id
-            }
-            var linked = Set<String>()
-            for (i, a) in group.enumerated() {
-                for b in group[(i + 1)...] where a.trackID != b.trackID {
-                    let otherRelease = a.albumID != b.albumID && !sameRelease(a.albumID, b.albumID, release)
-                    guard a.albumID == b.albumID || otherRelease, same(a.trackID, b.trackID) else { continue }
-                    root[top(b.trackID)] = top(a.trackID)
-                    linked.formUnion([a.trackID, b.trackID])
-                }
-            }
-            var clusters: [String: [String]] = [:]
-            for entry in group where linked.contains(entry.trackID) {
-                clusters[top(entry.trackID), default: []].append(entry.trackID)
-            }
-            result += clusters.values.filter { $0.count > 1 }
-        }
-        return result
-    }
-
-    static func candidates(_ entries: [Entry]) -> [[Entry]] {
-        var byKey: [String: [Entry]] = [:]
-        for entry in entries { byKey[entry.key, default: []].append(entry) }
-        return byKey.values.filter { $0.count > 1 }
-    }
-
-    private static func sameRelease(_ a: String, _ b: String, _ release: [String: Int]) -> Bool {
-        guard let left = release[a] else { return false }
-        return left == release[b]
     }
 }

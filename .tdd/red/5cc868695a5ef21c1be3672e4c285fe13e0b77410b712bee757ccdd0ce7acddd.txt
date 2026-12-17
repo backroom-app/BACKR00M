@@ -1,0 +1,23 @@
+test: scripts/tests/play-history.test.sh
+time: 2026-12-11T01:37:24Z
+head: 074ca9944bcbb732a4bdb71845cb7141d5885987
+exit: 1
+failure:
+FAIL a play is kept only past the old listen threshold, so short plays never reach History
+FAIL plays are not saved with whether they counted (PlayCount.counts)
+FAIL ListenClock still decides what counts by the Last.fm threshold
+FAIL Stats totals, charts and Now Playing's history take plays that did not count
+FAIL History has no list of every play
+FAIL the totals can count plays under 10 seconds
+FAIL the History page does not list every play
+FAIL plays under 10 seconds are not marked as not counted in History
+FAIL the not-counted mark has no spoken label
+FAIL the tab is not called History
+FAIL the History page's title is not History
+FAIL the History page is still called Stats somewhere
+FAIL the tour still names the page Stats
+FAIL the top-bar button still opens History inside History
+FAIL the screen with sessions and library changes is not called Sessions
+FAIL the play history test does not build:
+/home/user/BACKR00M/.claude/worktrees/agent-a7db4c1ba1caf881b/Backroom/Backend/Playback/ListenClock.swift:23:32: error: cannot find 'PlaybackRules' in scope
+   |                                `- error: cannot find 'PlaybackRules' in scope

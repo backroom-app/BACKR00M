@@ -1,99 +1,185 @@
 import SwiftUI
 
-// MARK: - Square cover artwork (file URL or remote catalog art)
+enum BoxRowPlace: Sendable {
+    case first, middle, last, only
+
+    static func of(_ index: Int, count: Int, more: Bool = false) -> BoxRowPlace {
+        let first = index == 0
+        let last = index == count - 1 && !more
+        switch (first, last) {
+        case (true, true): return .only
+        case (true, false): return .first
+        case (false, true): return .last
+        case (false, false): return .middle
+        }
+    }
+}
+
+struct PictureBoxRow: ViewModifier {
+    let look: PictureCardLook
+    let place: BoxRowPlace
+    let trailing: CGFloat
+
+    func body(content: Content) -> some View {
+        let card = look.nest
+        let top = place == .first || place == .only ? card.container : 0
+        let bottom = place == .last || place == .only ? card.container : 0
+        content
+            .listRowInsets(EdgeInsets(top: card.padding, leading: card.padding, bottom: card.padding, trailing: trailing))
+            .listRowBackground(UnevenRoundedRectangle(topLeadingRadius: top, bottomLeadingRadius: bottom,
+                                                      bottomTrailingRadius: bottom, topTrailingRadius: top, style: .continuous)
+                .fill(Palette.controlBackground))
+    }
+}
+
+struct PictureCardShape: Shape {
+    var side: CGFloat?
+
+    func path(in rect: CGRect) -> Path {
+        let art = side ?? rect.width - 2 * Picture.columnPadding(rect.width)
+        return RoundedRectangle(cornerRadius: Picture.card(art).container, style: .continuous).path(in: rect)
+    }
+}
+
+enum PictureCardFill {
+    case glass
+    case tintedGlass(Color)
+    case color(Color)
+    case material
+    case plain(Color)
+}
+
+struct PictureCardBackground: ViewModifier {
+    let fill: PictureCardFill
+    let shape: PictureCardShape
+
+    func body(content: Content) -> some View {
+        switch fill {
+        case .glass: content.glassEffect(.regular.interactive(), in: shape)
+        case .tintedGlass(let tint): content.glassEffect(.regular.tint(tint).interactive(), in: shape)
+        case .color(let color): content.background(shape.fill(color)).clipShape(shape)
+        case .material: content.background(.regularMaterial, in: shape)
+        case .plain(let color): content.background(color, in: shape)
+        }
+    }
+}
+
+struct PictureCard<Art: View, Content: View>: View {
+    let look: PictureCardLook
+    var trailing: CGFloat?
+    var fill: PictureCardFill = .glass
+    @ViewBuilder let art: () -> Art
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        let pad = look.nest.padding
+        HStack(spacing: look.spacing) {
+            art()
+                .frame(width: look.side, height: look.side)
+            content()
+        }
+        .padding(EdgeInsets(top: pad, leading: pad, bottom: pad, trailing: trailing ?? pad))
+        .modifier(PictureCardBackground(fill: fill, shape: PictureCardShape(side: look.side)))
+    }
+}
+
+struct PictureColumnCard<Content: View>: View {
+    let look: PictureCardLook
+    var fill: PictureCardFill = .material
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        PictureColumnInset { content() }
+            .modifier(PictureCardBackground(fill: fill, shape: PictureCardShape()))
+    }
+}
+
+struct PictureColumnInset: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let child = subviews.first else { return .zero }
+        let width = proposal.replacingUnspecifiedDimensions().width
+        let pad = Picture.columnPadding(width)
+        let inner = child.sizeThatFits(ProposedViewSize(width: width - 2 * pad, height: nil))
+        return CGSize(width: width, height: inner.height + 2 * pad)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let pad = Picture.columnPadding(bounds.width)
+        subviews.first?.place(at: CGPoint(x: bounds.minX + pad, y: bounds.minY + pad),
+                              proposal: ProposedViewSize(width: bounds.width - 2 * pad, height: bounds.height - 2 * pad))
+    }
+}
+
+extension View {
+    func pictureBoxRow(_ look: PictureCardLook, _ place: BoxRowPlace, trailing: CGFloat = Design.List.side) -> some View {
+        modifier(PictureBoxRow(look: look, place: place, trailing: trailing))
+    }
+}
+
+extension View {
+    func picture(_ side: CGFloat, _ fit: PictureFit = .alone) -> some View {
+        picture(width: side, height: side, fit)
+    }
+
+    func picture(width: CGFloat, height: CGFloat, _ fit: PictureFit = .alone) -> some View {
+        let side = max(width, height)
+        return frame(width: width, height: height)
+            .clipShape(RoundedRectangle(cornerRadius: Picture.corner(side, fit), style: .continuous))
+            .overlay { GlassRim(corner: Picture.corner(side, fit), side: min(width, height)) }
+    }
+}
+
+struct GlassRim: View {
+    let corner: CGFloat
+    var side: CGFloat = .infinity
+
+    var body: some View {
+        let width = Picture.rim(side, base: Design.Shared.pictureGlassRim)
+        if width > 0 {
+            RoundedRectangle(cornerRadius: corner, style: .continuous)
+                .strokeBorder(.white.opacity(Design.Shared.pictureGlassRimWhite), lineWidth: width)
+                .blur(radius: width / 2)
+                .clipShape(RoundedRectangle(cornerRadius: corner, style: .continuous))
+                .allowsHitTesting(false)
+        }
+    }
+}
+
+extension ArtworkView {
+    init(cover: Covers.Shown, size: CGFloat, fit: PictureFit = .alone, keepsOnDisk: Bool = false) {
+        self.init(url: cover.url, size: size, fit: fit, keepsOnDisk: keepsOnDisk, dimmed: cover.dimmed)
+    }
+}
+
+enum ArtworkBlank {
+    case note, question
+}
 
 struct ArtworkView: View {
     let url: URL?
     let size: CGFloat
-    /// Corner-radius override. Defaults to the proportional `size * 0.04`
-    /// (the reference app's continuous-corner ratio); library grid tiles pass an explicit
-    /// value because the trace measures ~1pt rounder than the ratio at 169pt.
-    var cornerRadius: CGFloat? = nil
-    /// Circle crop (artist rows) instead of the rounded rect.
-    var circular: Bool = false
-    var showsAnyCachedSizeFirst: Bool = false
+    var fit: PictureFit = .alone
     var keepsOnDisk: Bool = false
-
-    private var radius: CGFloat { cornerRadius ?? size * 0.04 }
+    var dimmed: Bool = false
+    var blank: ArtworkBlank = .note
+    var drawnSide: CGFloat? = nil
 
     @State private var loadedImage: UIImage?
     @State private var remoteImage: UIImage?
 
-    private static var loggedArtFailures: Set<String> = []
-
-    nonisolated private static func fileKey(_ url: URL, bucket: Int) -> ImageKey {
-        ImageKey(source: .file(url.path), pixels: bucket, variant: .plain)
-    }
-
-    nonisolated private static func liveFile(_ url: URL) -> URL? {
-        let live = ArtworkStore.rebasedArtworkURL(url) ?? url
-        return FileManager.default.fileExists(atPath: live.path) ? live : nil
-    }
-
-    private static func fileStillThere(_ url: URL) async -> Bool {
-        await Work.background(.userInitiated) { liveFile(url) != nil }
-    }
-
-    private static func forgetFile(_ url: URL) {
-        ImageStore.shared.remove(.file(url.path))
-    }
-
-    static func resolvedFileImage(_ url: URL, maxPixel: CGFloat = 1400) async -> UIImage? {
-        let bucket = ArtworkLimits.decodeBucket(Int(maxPixel.rounded(.up)))
-        guard await fileStillThere(url) else {
-            forgetFile(url)
-            if loggedArtFailures.insert(url.path).inserted {
-                ArtworkDiary.note("ArtworkView file gone: \(url.lastPathComponent)")
-            }
-            return nil
-        }
-        guard !Task.isCancelled else { return nil }
-        if let kept = ImageStore.shared.reusable(.file(url.path), .plain, atLeast: bucket)?.image { return kept }
-        if let running = ImageStore.shared.running(.file(url.path), .plain, atLeast: bucket),
-           let image = await running.value?.image {
-            return image
-        }
-        let found = await ImageStore.shared.load(fileKey(url, bucket: bucket)) {
-            guard let live = liveFile(url),
-                  let image = ImageStore.decodeFile(atPath: live.path, maxPixel: bucket) else { return nil }
-            return ImageResult(ImagePayload(image), from: .decode)
-        }
-        if let image = found?.image { return image }
-        if loggedArtFailures.insert(url.path).inserted {
-            let live = ArtworkStore.rebasedArtworkURL(url) ?? url
-            ArtworkDiary.note("ArtworkView file miss: \(live.lastPathComponent) stored=\(url.path)")
-        }
-        return nil
-    }
+    private var decodeSide: CGFloat { max(size, drawnSide ?? size) }
 
     private var image: UIImage? {
         guard let url, url.isFileURL else { return nil }
-        let maxPixel = CGFloat(ArtworkCache.pixels(for: size))
-        return Self.cachedFileImage(url, maxPixel: maxPixel)
-            ?? (showsAnyCachedSizeFirst ? Self.largestCachedFileImage(url) : nil)
+        return Covers.image(url, pixels: Covers.pixels(points: decodeSide))?.uiImage
     }
 
-    static let albumHeaderSide: CGFloat = 254
-
-    static func warmFile(_ url: URL, size: CGFloat) {
-        guard url.isFileURL else { return }
-        let maxPixel = CGFloat(max(64, ArtworkCache.pixels(for: size)))
-        guard cachedFileImage(url, maxPixel: maxPixel) == nil else { return }
-        Task { _ = await resolvedFileImage(url, maxPixel: maxPixel) }
-    }
-
-    static func cachedFileImage(_ url: URL, maxPixel: CGFloat) -> UIImage? {
-        ImageStore.shared.reusable(.file(url.path), .plain, atLeast: ArtworkLimits.decodeBucket(Int(maxPixel.rounded(.up))))?.image
-    }
-
-    static func largestCachedFileImage(_ url: URL) -> UIImage? {
-        ImageStore.shared.largest(.file(url.path), .plain)?.payload.image
-    }
+    static let albumHeaderSide: CGFloat = Design.Shared.albumHeaderArtSide
 
     private var shownImage: UIImage? {
         guard let url else { return nil }
         if url.isFileURL { return loadedImage ?? image }
-        if let cached = ArtworkCache.shared.image(for: url) { return cached }
+        if let cached = Covers.image(url, pixels: Covers.pixels(points: decodeSide))?.uiImage { return cached }
         return remoteImage
     }
 
@@ -103,6 +189,7 @@ struct ArtworkView: View {
                 Image(uiImage: shown)
                     .resizable()
                     .aspectRatio(contentMode: .fill)
+                    .opacity(dimmed ? Design.Shared.goneCoverOpacity : 1)
             } else {
                 // Remote misses load through the retry task below (shared,
                 // de-duplicated cache). An AsyncImage here fetched every cover
@@ -110,27 +197,24 @@ struct ArtworkView: View {
                 placeholder
             }
         }
-        .frame(width: size, height: size)
-        .clipShape(circular ? AnyShape(Circle()) : AnyShape(RoundedRectangle(cornerRadius: radius)))
-        .overlay(artworkHairline)
+        .picture(size, fit)
         // First-scan case: the cover file may be written a moment after this
         // row first renders (a growing scan). Re-check so the art appears as
         // soon as it exists rather than leaving the placeholder.
         // Keyed on the size bucket too: a tile that grows (grid 4 -> 2 columns,
         // rotation) re-decodes sharp instead of upscaling the small bitmap
         // (review PR #8).
-        .task(id: "\(url?.absoluteString ?? "")|\(ArtworkCache.pixels(for: size))") {
+        .task(id: "\(url?.absoluteString ?? "")|\(Covers.pixels(points: decodeSide))") {
             guard let url, url.isFileURL else { return }
             remoteImage = nil
-            let maxPixel = max(64, ArtworkCache.pixels(for: size))
-            if let hit = Self.cachedFileImage(url, maxPixel: CGFloat(maxPixel)) {
+            let maxPixel = max(64, Covers.pixels(points: decodeSide))
+            if Covers.has(url, pixels: maxPixel), let hit = Covers.image(url, pixels: maxPixel)?.uiImage {
                 loadedImage = hit
-                guard !(await Self.fileStillThere(url)), !Task.isCancelled else { return }
-                Self.forgetFile(url)
+                guard await Covers.load(url, pixels: maxPixel) == nil, !Task.isCancelled else { return }
                 loadedImage = nil
                 return
             }
-            let decoded = await Self.resolvedFileImage(url, maxPixel: CGFloat(maxPixel))
+            let decoded = await Covers.load(url, pixels: maxPixel)?.uiImage
             guard !Task.isCancelled else { return }
             if let decoded {
                 loadedImage = decoded
@@ -141,7 +225,7 @@ struct ArtworkView: View {
             for _ in 0..<30 {
                 try? await Task.sleep(nanoseconds: 200_000_000)
                 if Task.isCancelled { return }
-                let img = await Self.resolvedFileImage(url, maxPixel: CGFloat(maxPixel))
+                let img = await Covers.load(url, pixels: maxPixel)?.uiImage
                 if Task.isCancelled { return }
                 if let img {
                     loadedImage = img
@@ -157,57 +241,37 @@ struct ArtworkView: View {
         // down — a 48 pt row's 144 px bitmap must not pin the 254 pt
         // header to an upscale (the "blurry until you move" bug: the move
         // only upgraded it via a later prefetch overwrite).
-        .task(id: "\(url?.absoluteString ?? "")|\(ArtworkCache.pixels(for: size))") {
+        .task(id: "\(url?.absoluteString ?? "")|\(Covers.pixels(points: decodeSide))") {
             guard let url, !url.isFileURL else { return }
             loadedImage = nil
-            let need = ArtworkCache.pixels(for: size)
-            if ArtworkCache.shared.isCached(url, minPixels: need) {
-                if remoteImage != nil { remoteImage = ArtworkCache.shared.image(for: url) }
+            let need = Covers.pixels(points: decodeSide)
+            if Covers.has(url, pixels: need) {
+                if remoteImage != nil { remoteImage = Covers.image(url, pixels: need)?.uiImage }
                 return
             }
-            for attempt in 0..<4 {
-                if attempt > 0 {
-                    try? await Task.sleep(nanoseconds: UInt64(500_000_000 * attempt))
-                }
-                await ArtworkCache.shared.remember(url, pixels: need, keepsOnDisk: keepsOnDisk)
-                guard !Task.isCancelled else { return }
-                if let img = ArtworkCache.shared.image(for: url) {
-                    remoteImage = img
-                    return
-                }
-                remoteImage = nil
+            _ = await Work.retry(waits: [.milliseconds(500), .milliseconds(1000), .milliseconds(1500)]) {
+                let img = await Covers.load(url, pixels: need, keepsOnDisk: keepsOnDisk)?.uiImage
+                guard !Task.isCancelled else { return true }
+                remoteImage = img
+                return img != nil
             }
         }
-        .id(url)
+        .id(PictureAddress.identity(url))
     }
 
-    /// Inside 1 px hairline matching the Search genre grid: rounded-rect or
-    /// circular to follow the clip.
-    @ViewBuilder
-    private var artworkHairline: some View {
-        if circular {
-            Circle()
-                .stroke(.white.opacity(0.1), lineWidth: 1.0 / 3.0)
-                .padding(1.0 / 6.0)
-        } else {
-            RoundedRectangle(cornerRadius: max(0, radius - 1.0 / 6.0))
-                .stroke(.white.opacity(0.1), lineWidth: 1.0 / 3.0)
-                .padding(1.0 / 6.0)
+    @ViewBuilder private var placeholder: some View {
+        switch blank {
+        case .note:
+            Palette.controlBackground
+                .overlay(Image(icon: "music.note")
+                    .font(.system(size: size * Design.Shared.placeholderNoteShare))
+                    .foregroundStyle(.white.opacity(0.4)))
+        case .question:
+            Palette.controlBackground
+                .overlay(Text("?")
+                    .font(.system(size: size * Design.Shared.placeholderNoteShare, weight: .bold))
+                    .foregroundStyle(.white.opacity(0.4)))
         }
-    }
-
-    private var placeholder: some View {
-        Group {
-            if circular {
-                Circle().fill(Palette.controlBackground)
-            } else {
-                RoundedRectangle(cornerRadius: radius)
-                    .fill(Palette.controlBackground)
-            }
-        }
-        .overlay(Image(icon: "music.note")
-            .font(.system(size: size * 0.3))
-            .foregroundStyle(.white.opacity(0.4)))
     }
 }
 
@@ -218,19 +282,13 @@ struct ArtworkView: View {
 enum ArtworkLoader {
     static func uiImage(from url: URL?) async -> UIImage? {
         guard let url else { return nil }
-        if url.isFileURL { return await ArtworkView.resolvedFileImage(url) }
-        let key = ImageKey(source: .remote(url), pixels: 1400, variant: .plain)
-        for attempt in 0..<3 {
-            if attempt > 0 {
-                try? await Task.sleep(nanoseconds: 400_000_000)
-            }
-            let found = await ImageStore.shared.load(key) {
-                guard let fetched = await ImageStore.fetchRemote(url, maxPixel: 1400, keepOnDisk: true) else { return nil }
-                return ImageResult(ImagePayload(fetched.image), from: fetched.origin)
-            }
-            if let image = found?.image { return image }
+        if url.isFileURL { return await Covers.load(url, pixels: 1400)?.uiImage }
+        var loaded: UIImage?
+        _ = await Work.retry(waits: [.milliseconds(400), .milliseconds(400)]) {
+            loaded = await Covers.load(url, pixels: 1400, keepsOnDisk: true)?.uiImage
+            return loaded != nil
         }
-        return nil
+        return loaded
     }
 
     /// Popup-bar art: the raw cover baked to a 90px square with the traced
@@ -239,18 +297,24 @@ enum ArtworkLoader {
     /// trace's 88-unit art (rx16, 1-unit centered white-5% stroke), scaled to
     /// px. If LNPopup's own clip radius eats the baked corners, shrink the
     /// baked radius — device check, one number.
-    static func barImage(from url: URL?) async -> UIImage? {
+    static func barImage(from url: URL?, dimmed: Bool = false) async -> UIImage? {
         guard let src = await uiImage(from: url) else { return nil }
-        return bakedBar(src: src, key: (url?.absoluteString ?? "") + ".bar90")
+        return await bakedBar(src: src, key: (url?.absoluteString ?? "") + ".bar90", dimmed: dimmed)
     }
 
-    /// Sync bake of an already-decoded image (the fullscreen/grid cache's
+    /// Bake of an already-decoded image (the fullscreen/grid cache's
     /// copy) into the 90px bar treatment. Lets the bar reuse whatever the
     /// other pipelines decoded when its own load failed.
-    static func bakedBar(src: UIImage, key: String) -> UIImage {
-        let stored = ImageKey(source: .id(key), pixels: 90, variant: .bar)
-        if let cached = ImageStore.shared.image(stored) { return cached }
-        let px: CGFloat = 90
+    static func bakedBar(src: UIImage, key: String, dimmed: Bool = false) async -> UIImage? {
+        let px: CGFloat = Design.Shared.artworkBarPixels
+        let alpha = dimmed ? Design.Shared.goneCoverOpacity : 1
+        let held = CoverPicture(drawn: src)
+        return await Covers.made(dimmed ? key + ".dim" : key, pixels: Int(px)) {
+            CoverPicture(drawn: held?.uiImage.map { bake($0, px: px, alpha: alpha) })
+        }?.uiImage
+    }
+
+    nonisolated private static func bake(_ src: UIImage, px: CGFloat, alpha: CGFloat) -> UIImage {
         let radius = 16.0 / 88.0 * px
         let line = 1.0 / 88.0 * px
         var format = UIGraphicsImageRendererFormat()
@@ -269,22 +333,17 @@ enum ArtworkLoader {
             guard s.width > 0, s.height > 0 else { return }
             let m = max(px / s.width, px / s.height)
             let w = s.width * m, h = s.height * m
-            src.draw(in: CGRect(x: (px - w) / 2, y: (px - h) / 2, width: w, height: h))
-            path.lineWidth = line
-            UIColor.white.withAlphaComponent(0.05).setStroke()
-            path.stroke()
+            src.draw(in: CGRect(x: (px - w) / 2, y: (px - h) / 2, width: w, height: h),
+                     blendMode: .normal, alpha: alpha)
         }
-        ImageStore.shared.put(ImagePayload(baked), for: stored)
         return baked
     }
 
     /// No-art tile for the popup bar: the same placeholder every other
     /// surface shows (controlBackground tile + 40%-white note), baked to
     /// the bar's 90px treatment — not the bare SF glyph.
-    static var barPlaceholder: UIImage {
-        let stored = ImageKey(source: .id(".barPlaceholder90"), pixels: 90, variant: .bar)
-        if let cached = ImageStore.shared.image(stored) { return cached }
-        let px: CGFloat = 90
+    static let barPlaceholder: UIImage = {
+        let px: CGFloat = Design.Shared.artworkBarPixels
         let radius = 16.0 / 88.0 * px
         let line = 1.0 / 88.0 * px
         var format = UIGraphicsImageRendererFormat()
@@ -305,11 +364,16 @@ enum ArtworkLoader {
                 let s = px * 0.3
                 glyph.draw(in: CGRect(x: (px - s) / 2, y: (px - s) / 2, width: s, height: s))
             }
-            path.lineWidth = line
-            UIColor.white.withAlphaComponent(0.05).setStroke()
-            path.stroke()
         }
-        ImageStore.shared.put(ImagePayload(baked), for: stored)
         return baked
+    }()
+}
+
+extension CoverPicture {
+    var uiImage: UIImage? { payload.image }
+
+    init?(drawn image: UIImage?) {
+        guard let image else { return nil }
+        self.init(ImagePayload(image))
     }
 }

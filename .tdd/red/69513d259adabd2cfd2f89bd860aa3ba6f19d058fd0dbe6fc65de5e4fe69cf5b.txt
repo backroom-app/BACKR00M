@@ -1,0 +1,6 @@
+test: scripts/tests/legal-text.test.sh
+time: 2026-12-11T02:08:52Z
+head: 039749b5fa4dde9b6ee2a00507bee74dd58fe898
+exit: 1
+failure:
+LegalLine (which legal lines are gray) is missing from LegalView.swift

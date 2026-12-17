@@ -49,7 +49,8 @@ extension MCUI {
         var isActive: Bool
         let configuration: MarqueeConfiguration
         #if MCUI_APPLE_INTERNAL
-        @LazyState var animationDuration: Double = 0   // 0x1ce1418e4, 0x1cdee21d0
+        var _animationDuration: LazyState<Double> = LazyState(wrappedValue: 0)   // 0x1ce1418e4, 0x1cdee21d0
+        var animationDuration: Double { get { _animationDuration.wrappedValue } nonmutating set { _animationDuration.wrappedValue = newValue } }
         #endif
         @Environment(\.marqueeBoundsRestrictedEdges) var boundsRestrictedEdges: Set<HorizontalEdge>
         @Environment(\.badge) var badge: MCUI.BadgeConfiguration?

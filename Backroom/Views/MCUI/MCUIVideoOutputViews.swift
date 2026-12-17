@@ -18,7 +18,8 @@ extension MCUI.NowPlayingView {
     struct MPCVideoOutputView: View {
         @EnvironmentObject var viewControllerProxy: MCUI.NowPlayingViewControllerProxy<A>   // 0x1cded8670, 0x1d0148f80
         let videoOutput: (any MPCVideoOutput)?
-        @LazyState var aspectRatioObserver = MCUI.AspectRatioObserver()   // 0x1ce19d490, 0x1ce19d718
+        var _aspectRatioObserver: LazyState<MCUI.AspectRatioObserver> = LazyState(wrappedValue: MCUI.AspectRatioObserver())   // 0x1ce19d490, 0x1ce19d718
+        var aspectRatioObserver: MCUI.AspectRatioObserver { get { _aspectRatioObserver.wrappedValue } nonmutating set { _aspectRatioObserver.wrappedValue = newValue } }
 
         // 0x1ce19d268
         init(videoOutput: any MPCVideoOutput) {
@@ -56,8 +57,10 @@ extension MCUI.NowPlayingView {
     // 0x1ce24bcc4
     struct MediaItemView: View {
         let item: MCUI.NowPlayingVideoMediaItem
-        @LazyState var viewingExperience: ViewingExperience = .embedded   // 0x1ce19fa54, 0x1ce19fe30
-        @LazyState var isVideoObscuringContent = false   // 0x1ce19ffac, 0x1cdeef2a8
+        var _viewingExperience: LazyState<ViewingExperience> = LazyState(wrappedValue: .embedded)   // 0x1ce19fa54, 0x1ce19fe30
+        var viewingExperience: ViewingExperience { get { _viewingExperience.wrappedValue } nonmutating set { _viewingExperience.wrappedValue = newValue } }
+        var _isVideoObscuringContent: LazyState<Bool> = LazyState(wrappedValue: false)   // 0x1ce19ffac, 0x1cdeef2a8
+        var isVideoObscuringContent: Bool { get { _isVideoObscuringContent.wrappedValue } nonmutating set { _isVideoObscuringContent.wrappedValue = newValue } }
         @EnvironmentObject var viewControllerProxy: MCUI.NowPlayingViewControllerProxy<A>   // 0x1cded8670, 0x1d0148f80
 
         // 0x1ce19d30c

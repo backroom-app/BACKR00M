@@ -6,7 +6,8 @@ import UIKit
 /// is lost while something is closing. No-ops in Release.
 enum TouchLog {
     #if DEBUG
-    private static let lock = Locked<Void>(())
+    private static let lock = Locked<[String]>([])
+    private static let keptLines = 40
     private static let start = CFAbsoluteTimeGetCurrent()
     private static let maxLogBytes: UInt64 = 8 * 1024 * 1024
     private static let keptTailBytes: UInt64 = 4 * 1024 * 1024
@@ -37,10 +38,20 @@ enum TouchLog {
         #endif
     }
 
+    static func recentLines() -> [String] {
+        #if DEBUG
+        return lock.current
+        #else
+        return []
+        #endif
+    }
+
     static func log(_ line: String) {
         #if DEBUG
-        lock.withLock { _ in
+        lock.withLock { recent in
             let text = String(format: "%8.3f ", CFAbsoluteTimeGetCurrent() - start) + line + "\n"
+            recent.append(text)
+            if recent.count > keptLines { recent.removeFirst(recent.count - keptLines) }
             print("[touch] " + line)
             guard let handle else { return print("[touch] log file unavailable") }
             do {
@@ -58,11 +69,11 @@ enum TouchLog {
 #if DEBUG
 /// Logs every finger-down the window receives, without consuming anything.
 /// Attach once (`.background(TouchLogProbe())`).
-struct TouchLogProbe: UIViewRepresentable {
-    func makeUIView(context: Context) -> UIView { ProbeView() }
-    func updateUIView(_ uiView: UIView, context: Context) {}
+struct TouchLogProbe: TouchlessRepresentable {
+    func makeUIView(context: Context) -> ProbeView { ProbeView() }
+    func updateUIView(_ uiView: ProbeView, context: Context) {}
 
-    private final class ProbeView: UIView {
+    final class ProbeView: TouchlessView {
         private let watcher = Watcher()
         override func didMoveToWindow() {
             super.didMoveToWindow()
@@ -143,19 +154,17 @@ struct TouchLogProbe: UIViewRepresentable {
 enum LastTouch {
     static var global: CGPoint = .zero
 
-    struct Probe: UIViewRepresentable {
-        func makeUIView(context: Context) -> UIView { ProbeView() }
-        func updateUIView(_ uiView: UIView, context: Context) {}
+    struct Probe: TouchlessRepresentable {
+        func makeUIView(context: Context) -> ProbeView { ProbeView() }
+        func updateUIView(_ uiView: ProbeView, context: Context) {}
     }
 
-    private final class ProbeView: UIView {
+    final class ProbeView: TouchlessView {
         override func didMoveToWindow() {
             super.didMoveToWindow()
             guard let window, window.gestureRecognizers?.contains(where: { $0 is Watcher }) != true else { return }
             window.addGestureRecognizer(Watcher())
         }
-
-        override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? { nil }
     }
 
     private final class Watcher: UIGestureRecognizer {

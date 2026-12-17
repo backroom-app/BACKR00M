@@ -1,5 +1,6 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
+. scripts/tests/lib/needs-swiftc.sh
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 out=$tmpdir/album-notes-text-test
 notes=$tmpdir/album-notes.swift
@@ -14,5 +15,5 @@ notes=$tmpdir/album-notes.swift
   ' Backroom/Backend/Search/AppleSearchSuggestions.swift
   print -r -- '}'
 } > $notes
-swiftc -o "$out" Backroom/Backend/Search/HTMLText.swift $notes scripts/tests/album-notes-text/main.swift 2>&1 || exit 1
+swiftc -o "$out" Backroom/Core/Search/HTMLText.swift Backroom/Core/Search/DescriptionText.swift $notes scripts/tests/album-notes-text/main.swift 2>&1 || exit 1
 "$out"

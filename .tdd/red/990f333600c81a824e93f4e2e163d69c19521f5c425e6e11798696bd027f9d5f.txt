@@ -1,0 +1,8 @@
+test: scripts/tests/create-service-init-no-shared.test.sh
+time: 2026-12-16T15:36:33Z
+tree: dddd7bc71edd65f75570a306ec5da033dde13e67
+exit: 1
+failure:
+FAIL CreateService.init sets session through its setter, which runs didSet while CreateService.shared is still being made (launch crash: recursive dispatch_once): set _session = Published(initialValue:)
+FAIL session's didSet calls PushDevices.start(), which reads CreateService.shared: pass the signed-in state in
+FAIL PushDevices.start's body reads CreateService.shared; take whether the user is signed in as a parameter

@@ -1,0 +1,8 @@
+test: scripts/tests/lantern-one-path.test.sh
+time: 2026-12-15T15:31:42Z
+tree: 481397a80120e86f01c4a01cb203315c86a1d255
+exit: 1
+failure:
+FAIL not caught by its own check (never assigned to an existing name): an allowed answer kept inside a Task closure in an if Lantern.allows block
+FAIL not caught by its own check (never assigned to an existing name): an allowed answer kept inside a closure on the next lines of an if Lantern.allows block
+FAIL not caught by its own check (never assigned to an existing name): an allowed answer kept by toggle() inside withAnimation in an if Lantern.allows block

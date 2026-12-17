@@ -1,0 +1,6 @@
+test: scripts/tests/sheet-steady.test.sh
+time: 2026-12-16T15:32:26Z
+tree: dddd7bc71edd65f75570a306ec5da033dde13e67
+exit: 1
+failure:
+FAIL ToastTop.y does not know a sheet is on top, so a toast over a sheet drops to the sheet's own top bar (owner, Dec 16: toasts fall down to the new toolbar)

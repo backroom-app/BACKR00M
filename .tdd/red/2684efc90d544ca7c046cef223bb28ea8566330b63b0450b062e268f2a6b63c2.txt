@@ -1,0 +1,40 @@
+test: Tests/BackroomCoreTests/BarSlideTests.swift
+time: 2026-12-16T07:09:23Z
+tree: 3fc007b72496bac7e68abcbd32921e07795c42b9
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-16 07:09:22.196
+Test Suite 'Selected tests' passed at 2026-12-16 07:09:22.198
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite BarSlideTests started.
+◇ Test shuffleGoesByTheQueueOrder() started.
+◇ Test anotherListSwitchesAtOnce() started.
+◇ Test anEarlierSongSlidesBack() started.
+◇ Test theSameSongDoesNotSlide() started.
+◇ Test aLaterSongSlidesForward() started.
+✘ Test aLaterSongSlidesForward() recorded an issue at BarSlideTests.swift:14:9: Expectation failed: (Self.slide(at: 1, tapped: "f") → nil) == .forward
+↳ playing B, tapping F in the same album does not slide the bar forward like a skip
+✘ Test anEarlierSongSlidesBack() recorded an issue at BarSlideTests.swift:19:9: Expectation failed: (Self.slide(at: 5, tapped: "b") → nil) == .back
+↳ playing F, tapping B in the same album does not slide the bar back
+✘ Test aLaterSongSlidesForward() recorded an issue at BarSlideTests.swift:15:9: Expectation failed: (Self.slide(at: 1, tapped: "c") → nil) == .forward
+↳ the next song in the same album does not slide the bar forward
+✘ Test anEarlierSongSlidesBack() recorded an issue at BarSlideTests.swift:20:9: Expectation failed: (Self.slide(at: 1, tapped: "a") → nil) == .back
+↳ the song before in the same album does not slide the bar back
+✔ Test anotherListSwitchesAtOnce() passed after 0.001 seconds.
+✔ Test theSameSongDoesNotSlide() passed after 0.001 seconds.
+✘ Test anEarlierSongSlidesBack() failed after 0.001 seconds with 2 issues.
+✘ Test aLaterSongSlidesForward() failed after 0.001 seconds with 2 issues.
+✘ Test shuffleGoesByTheQueueOrder() recorded an issue at BarSlideTests.swift:37:9: Expectation failed: (Self.slide(queue: shuffled, at: 2, tapped: "a") → nil) == .forward
+↳ shuffled, a song later in the queue but earlier in the album does not slide forward
+◇ Test aSongOutOfTheQueueSwitchesAtOnce() started.
+✘ Test shuffleGoesByTheQueueOrder() recorded an issue at BarSlideTests.swift:38:9: Expectation failed: (Self.slide(queue: shuffled, at: 2, tapped: "f") → nil) == .forward
+↳ shuffled, a song later in the queue does not slide forward
+✔ Test aSongOutOfTheQueueSwitchesAtOnce() passed after 0.001 seconds.
+✘ Test shuffleGoesByTheQueueOrder() recorded an issue at BarSlideTests.swift:39:9: Expectation failed: (Self.slide(queue: shuffled, at: 2, tapped: "g") → nil) == .back
+↳ shuffled, a song earlier in the queue but later in the album does not slide back
+✘ Test shuffleGoesByTheQueueOrder() failed after 0.002 seconds with 3 issues.
+✘ Suite BarSlideTests failed after 0.002 seconds with 7 issues.
+✘ Test run with 6 tests in 1 suite failed after 0.002 seconds with 7 issues.

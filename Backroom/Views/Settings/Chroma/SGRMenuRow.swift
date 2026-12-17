@@ -67,7 +67,7 @@ final class SGRMenuRow: UIControl {
             self.accessibilityLabel = word as String
         }
         if _glyph.image == nil {
-            _glyph.image = UIImage(systemName: symbol as String)
+            _glyph.image = UIImage.icon(systemName: symbol as String)
         }
     }
 }

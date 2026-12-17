@@ -1,0 +1,45 @@
+test: scripts/tests/one-picture.test.sh
+time: 2026-12-11T04:27:35Z
+head: 
+exit: 1
+failure:
+Backroom/Views/Album/AlbumDetailView.swift	old round or hand-edged picture	.artworkOutline(size: ArtworkView.albumHeaderSide, cornerRadius: Design.Album.headerArtCorner)
+Backroom/Views/Artist/AppleSeeAllViews.swift	hand shape on a picture	.clipShape(RoundedRectangle(cornerRadius: Design.Artist.videoCorner))
+Backroom/Views/Artist/ArtistPhotoView.swift	round picture flag	size: size, circular: true, keepsOnDisk: known == nil && photo != nil)
+Backroom/Views/Artist/OnlineArtistView.swift	hand shape on a picture	.clipShape(RoundedRectangle(cornerRadius: Design.Artist.videoCorner))
+Backroom/Views/Library/LibraryHome.swift	round picture flag	ArtworkGridTile(url: nil, title: name, subtitle: nil, side: side, round: true, nowPlaying: nowPlaying)
+Backroom/Views/Library/LocalArtistCatalogView.swift	hand shape on a picture	.clipShape(RoundedRectangle(cornerRadius: Design.Corner.large))
+Backroom/Views/Library/LocalArtistCatalogView.swift	old round or hand-edged picture	.artworkOutline(size: 320, cornerRadius: Design.Corner.large)
+Backroom/Views/Library/PinHistoryView.swift	hand shape on a picture	.clipShape(RoundedRectangle(cornerRadius: ArtworkView.corner(44)))
+Backroom/Views/Library/PlaylistsView.swift	hand shape on a picture	.clipShape(RoundedRectangle(cornerRadius: Design.Library.addPlaylistArtCorner, style: .continuous))
+Backroom/Views/NowPlaying/NowPlayingView.swift	old round or hand-edged picture	.artworkOutline(size: 249.33, cornerRadius: showQueue ? queueHeaderCornerRadius : 10)
+Backroom/Views/NowPlaying/SongCommentsViews.swift	old round or hand-edged picture	InitialCircle(name: comment.isMine ? "You" : comment.user,
+Backroom/Views/NowPlaying/UpNextList.swift	old round or hand-edged picture	.artworkOutline(size: 48, cornerRadius: Design.NowPlaying.upNextArtCorner)
+Backroom/Views/Settings/ArtworkManagerView.swift	hand shape on a picture	.clipShape(RoundedRectangle(cornerRadius: Design.Corner.medium))
+Backroom/Views/Settings/BackendSettingsView.swift	old round or hand-edged picture	.circleArtworkOutline()
+Backroom/Views/Settings/BackendSettingsView.swift	old round or hand-edged picture	InitialCircle(name: initialName, fill: .quaternary, side: Design.Settings.accountAvatarSize)
+Backroom/Views/Shared/AvatarImage.swift	old round or hand-edged picture	.circleArtworkOutline()
+Backroom/Views/Shared/AvatarImage.swift	old round or hand-edged picture	struct InitialCircle<Fill: ShapeStyle>: View {
+Backroom/Views/Shared/AvatarImage.swift	raw image clipped by hand	.clipShape(Circle())
+Backroom/Views/Shared/AvatarImage.swift	round clip	.clipShape(Circle())
+Backroom/Views/Shared/StatsLook.swift	round picture flag	GridTile(title: title, subtitle: subtitle, side: side, round: round, nowPlaying: nowPlaying) {
+Backroom/Views/Shared/StatsLook.swift	round picture flag	init(title: String, subtitle: String?, side: CGFloat, round: Bool = false, nowPlaying: Bool? = nil, @ViewBuilder art: @escaping () -> Art) {
+Backroom/Views/Shared/StatsLook.swift	round picture flag	self.init(title: title, subtitle: subtitle, side: side, round: round, nowPlaying: nowPlaying, art: art) { EmptyView() }
+Backroom/Views/Shared/Theme.swift	old round or hand-edged picture	func artworkOutline(size: CGFloat, cornerRadius: CGFloat) -> some View {
+Backroom/Views/Shared/Theme.swift	old round or hand-edged picture	func circleArtworkOutline() -> some View {
+Backroom/Views/Social/SocialProfileCode.swift	old round or hand-edged picture	InitialCircle(name: person.name, fill: person.color.gradient, side: Self.faceSide)
+Backroom/Views/Social/SocialProfileCode.swift	raw image clipped by hand	.clipShape(Circle())
+Backroom/Views/Social/SocialProfileCode.swift	round clip	.clipShape(Circle())
+Backroom/Views/Social/SocialRecapReveal.swift	hand shape on a picture	.background(Circle().fill(medal))
+Backroom/Views/Social/SocialSample.swift	old round or hand-edged picture	.artworkOutline(size: side, cornerRadius: radius)
+Backroom/Views/Social/SocialSample.swift	old round or hand-edged picture	.circleArtworkOutline()
+Backroom/Views/Social/SocialSample.swift	old round or hand-edged picture	InitialCircle(name: person.name, fill: person.color.gradient, side: side)
+Backroom/Views/Social/SocialView.swift	hand shape on a picture	.background(Circle().fill(.black))
+Backroom/Views/Stats/RadioView.swift	round picture flag	subtitle: "\(artist.playCount) scrobbles", side: cell, round: true)
+Backroom/Views/Stats/StatsGraph.swift	round picture flag	CardRow(id: index, name: $0.name, note: pick.1, artworkURL: $0.artworkURL, round: index == 0)
+Backroom/Views/Stats/StatsGraph.swift	round picture flag	artworkURL: item.artworkURL, round: kind == .artists)
+Backroom/Views/Stats/StatsGraph.swift	round picture flag	let round: Bool
+Backroom/Views/Trackers/ArtistCatalogView.swift	hand shape on a picture	.clipShape(RoundedRectangle(cornerRadius: Design.Corner.large))
+Backroom/Views/Trackers/ArtistCatalogView.swift	old round or hand-edged picture	.artworkOutline(size: 254, cornerRadius: Design.Corner.large)
+Backroom/Views/Trackers/ArtistCatalogView.swift	old round or hand-edged picture	.artworkOutline(size: 320, cornerRadius: Design.Corner.large)
+Backroom/Views/Trackers/HomeExploreView.swift	old round or hand-edged picture	.artworkOutline(size: 169, cornerRadius: 169 * 0.04 + 1)

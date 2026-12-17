@@ -1,0 +1,12 @@
+test: scripts/tests/picture-nest.test.sh
+time: 2026-12-11T18:33:10Z
+head: e18ac9696ad0c2fdf97173617f3648aac266204d
+exit: 1
+failure:
+scripts/tests/picture-nest/main.swift:14:36: error: type 'PictureFit' has no member 'card'
+12 |         failures += 1
+13 |     }
+14 |     if !near(Picture.corner(side, .card), nest.picture) { print("\(name) art drawn in the card does not take the card's corner"); failures += 1 }
+   |                                    `- error: type 'PictureFit' has no member 'card'
+15 |     if !near(Picture.card(side * 4).padding, nest.padding * 2) { print("\(name) padding does not grow at half speed"); failures += 1 }
+16 | }

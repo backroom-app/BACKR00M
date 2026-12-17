@@ -1,0 +1,7 @@
+test: scripts/tests/queue-now-downloads.test.sh
+time: 2026-12-16T06:55:49Z
+tree: c23f16469883404ba514a3ecb1dbf70f55ce63ed
+exit: 1
+failure:
+FAIL a song download never shows under Now in the Queue tab (OfflineDownloadManager.download begins no Activity)
+FAIL a finished song download never lands in Recent in the Queue tab (OfflineDownloadManager.download ends no Activity)

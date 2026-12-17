@@ -1,0 +1,10 @@
+test: scripts/tests/ci-concurrency.test.sh
+time: 2026-12-16T13:47:21Z
+tree: 957a07cdebf72c2c7a2f6b4fb4ff9a038e613f50
+exit: 1
+failure:
+FAIL: .github/workflows/gate.yml does not group writer-branch runs by branch (build-dec14 keeps one group per commit), so every push on every branch runs in full and fills the job slots the IPA job needs
+FAIL: .github/workflows/gate.yml does not let a newer push on a writer branch supersede the older run (build-dec14 runs are never cancelled)
+FAIL: .github/workflows/mutations.yml does not group writer-branch runs by branch (build-dec14 keeps one group per commit), so every push on every branch runs in full and fills the job slots the IPA job needs
+FAIL: .github/workflows/mutations.yml does not let a newer push on a writer branch supersede the older run (build-dec14 runs are never cancelled)
+FAIL: the Mutations shards have no max-parallel of 1 or 2, so one push takes 3 job slots

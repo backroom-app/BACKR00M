@@ -191,7 +191,7 @@ Deno.test("the published public key is part of the code, so every deploy carries
   const pair = await keyPair();
   const result = await passKey(pair.secret, LANTERN_PUBLIC_KEY);
   equal("key" in result, false, "a secret that is not the published pair is refused");
-  if (!("key" in result) && LANTERN_PUBLIC_KEY === PLACEHOLDER_PUBLIC_KEY) {
+  if (!("key" in result) && (LANTERN_PUBLIC_KEY as string) === PLACEHOLDER_PUBLIC_KEY) {
     equal(result.problem.includes("placeholder"), true, "the placeholder is named, not a missing file");
   }
 });

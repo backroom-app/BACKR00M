@@ -1,0 +1,30 @@
+test: Tests/BackroomCoreTests/TrackerPlayArtTests.swift
+time: 2026-12-16T06:10:01Z
+tree: 71dcc0a749d19f64e23437b20f37ff512d9946c4
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-16 06:10:00.859
+Test Suite 'Selected tests' passed at 2026-12-16 06:10:00.861
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite TrackerPlayArtTests started.
+◇ Test theRecapKeepsTheTrackerArtOnItsOwnRow() started.
+◇ Test theRecapAlbumShowsTheReleasedCoverWhenTheReleaseWasPlayed() started.
+◇ Test aTrackerPlayReadsBackWithItsOwnArt() started.
+◇ Test theRecapAlbumOfOnlyTrackerPlaysShowsTheTrackerArt() started.
+◇ Test theMapPinOfATrackerDayShowsTheTrackerArt() started.
+✔ Test aTrackerPlayReadsBackWithItsOwnArt() passed after 0.002 seconds.
+✔ Test theRecapAlbumOfOnlyTrackerPlaysShowsTheTrackerArt() passed after 0.003 seconds.
+✘ Test theRecapKeepsTheTrackerArtOnItsOwnRow() recorded an issue at TrackerPlayArtTests.swift:39:9: Expectation failed: (trackerRow?.item.artworkURL → nil) == (Self.trackerArt → https://i.imgur.com/era-cover.jpg)
+↳ a tracker play is its own top-track row with its own art
+✘ Test theRecapAlbumShowsTheReleasedCoverWhenTheReleaseWasPlayed() recorded an issue at TrackerPlayArtTests.swift:46:9: Expectation failed: (recap.album.artworkURL → https://i.imgur.com/era-cover.jpg) == (Self.catalogArt → https://is1-ssl.mzstatic.com/image/released/600x600bb.jpg)
+↳ an album that has a released play shows the released cover
+✘ Test theMapPinOfATrackerDayShowsTheTrackerArt() recorded an issue at TrackerPlayArtTests.swift:57:9: Expectation failed: (top.item.artworkURL → https://is1-ssl.mzstatic.com/image/released/600x600bb.jpg) == (Self.trackerArt → https://i.imgur.com/era-cover.jpg)
+↳ the pin shows the art of the plays that won the day
+✘ Test theRecapKeepsTheTrackerArtOnItsOwnRow() failed after 0.005 seconds with 1 issue.
+✘ Test theRecapAlbumShowsTheReleasedCoverWhenTheReleaseWasPlayed() failed after 0.005 seconds with 1 issue.
+✘ Test theMapPinOfATrackerDayShowsTheTrackerArt() failed after 0.005 seconds with 1 issue.
+✘ Suite TrackerPlayArtTests failed after 0.005 seconds with 3 issues.
+✘ Test run with 5 tests in 1 suite failed after 0.006 seconds with 3 issues.

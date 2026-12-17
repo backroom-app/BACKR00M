@@ -1,0 +1,45 @@
+test: Tests/BackroomCoreTests/DefaultModulesTests.swift
+time: 2026-12-15T15:45:21Z
+tree: c3ae760943d4dc62f5d575a6fc07bd07b9f48594
+exit: 1
+failure:
+✘ Test freshInstallGetsBoth() recorded an issue at DefaultModulesTests.swift:17:9: Expectation failed: (plan.install.map(\.url) → ["https://raw.githubusercontent.com/backroom-app/streaming/main/modules/youtubeMusicDirect.js", "https://raw.githubusercontent.com/backroom-app/web-catalog/main/modules/web.js"]) == ([ModuleMoves.youtubeMusicDirect, ModuleMoves.webCatalog, ModuleMoves.lyrics, ModuleMoves.trackers] → ["https://raw.githubusercontent.com/backroom-app/streaming/main/modules/youtubeMusicDirect.js", "https://raw.githubusercontent.com/backroom-app/web-catalog/main/modules/web.js", "https://raw.githubusercontent.com/backroom-app/lyrics/main/modules/lyrics.js", "https://raw.githubusercontent.com/backroom-app/trackers/main/modules/trackers.js"])
+± removed ["https://raw.githubusercontent.com/backroom-app/lyrics/main/modules/lyrics.js", "https://raw.githubusercontent.com/backroom-app/trackers/main/modules/trackers.js"]
+✘ Test phonesOfferedTheOldPairGetLyricsAndTrackersOnce() recorded an issue at DefaultModulesTests.swift:109:9: Expectation failed: (ids(removedWeb) → []) == ([lyrics, trackers] → ["backroom-lyrics", "trackers"])
+± removed ["backroom-lyrics", "trackers"]
+↳ the new modules come even when the user had removed Web Catalog, which is not added back
+✘ Test existingInstallWithOtherModulesGetsNone() recorded an issue at DefaultModulesTests.swift:47:9: Expectation failed: (second.offered → ["youtube-music-direct", "web-catalog"]) == (all → ["youtube-music-direct", "web-catalog", "backroom-lyrics", "trackers"])
+± removed ["backroom-lyrics", "trackers"]
+✘ Test phonesOfferedTheOldPairGetLyricsAndTrackersOnce() recorded an issue at DefaultModulesTests.swift:113:9: Expectation failed: (ids(hasTrackers) → []) == ([lyrics] → ["backroom-lyrics"])
+± removed ["backroom-lyrics"]
+↳ a trackers module already on the phone is not installed again
+✘ Test offlineFirstLaunchThenOwnModuleStillGetsBoth() recorded an issue at DefaultModulesTests.swift:35:9: Expectation failed: (ids(later) → ["youtube-music-direct", "web-catalog"]) == (all → ["youtube-music-direct", "web-catalog", "backroom-lyrics", "trackers"])
+± removed ["backroom-lyrics", "trackers"]
+↳ a fresh install that was offline at first and then got a module of the user's own still gets both defaults (review2-3)
+✘ Test freshInstallSecondLaunch() recorded an issue at DefaultModulesTests.swift:26:9: Expectation failed: (ids(failed) → ["youtube-music-direct", "web-catalog"]) == (all → ["youtube-music-direct", "web-catalog", "backroom-lyrics", "trackers"])
+± removed ["backroom-lyrics", "trackers"]
+↳ when every install failed, nothing was saved and the next launch tries again
+✘ Test freshInstallSecondLaunch() recorded an issue at DefaultModulesTests.swift:28:9: Expectation failed: (ids(half) → ["web-catalog"]) == ([web, lyrics, trackers] → ["web-catalog", "backroom-lyrics", "trackers"])
+± removed ["backroom-lyrics", "trackers"]
+↳ when only YouTube Music installed, the next launch adds the others
+✘ Test existingInstallWithNoModulesGetsNone() recorded an issue at DefaultModulesTests.swift:53:9: Expectation failed: (first.offered → ["youtube-music-direct", "web-catalog"]) == (all → ["youtube-music-direct", "web-catalog", "backroom-lyrics", "trackers"])
+± removed ["backroom-lyrics", "trackers"]
+✘ Test offlineFirstLaunchThenOwnModuleStillGetsBoth() recorded an issue at DefaultModulesTests.swift:38:9: Expectation failed: (ids(empty) → ["youtube-music-direct", "web-catalog"]) == (all → ["youtube-music-direct", "web-catalog", "backroom-lyrics", "trackers"])
+± removed ["backroom-lyrics", "trackers"]
+↳ an offered list this build wrote is never an old install, whatever the module list holds
+✔ Test offeringRecordsOnce() passed after 0.003 seconds.
+✔ Test installedByIDFromAnyAddressIsOfferedAndUntouched() passed after 0.003 seconds.
+✘ Test existingInstallKeepsWhatItHas() failed after 0.003 seconds with 1 issue.
+✘ Test addressesSavedByOlderBuildsCount() failed after 0.003 seconds with 1 issue.
+✔ Test removedAfterOfferedNeverComesBack() passed after 0.003 seconds.
+✔ Test oneInstallAtATime() passed after 0.003 seconds.
+✘ Test freshInstallGetsBoth() failed after 0.003 seconds with 2 issues.
+✘ Test existingInstallWithOtherModulesGetsNone() failed after 0.003 seconds with 2 issues.
+✔ Test offeringAddsToTheStoredRecord() passed after 0.003 seconds.
+✘ Test freshInstallSecondLaunch() failed after 0.003 seconds with 2 issues.
+✘ Test phonesOfferedTheOldPairGetLyricsAndTrackersOnce() failed after 0.003 seconds with 4 issues.
+✘ Test existingInstallWithNoModulesGetsNone() failed after 0.003 seconds with 1 issue.
+✘ Test offlineFirstLaunchThenOwnModuleStillGetsBoth() failed after 0.003 seconds with 2 issues.
+✘ Test neverRecordedIsReadAsNeverRecorded() failed after 0.003 seconds with 2 issues.
+✘ Suite DefaultModulesTests failed after 0.004 seconds with 17 issues.
+✘ Test run with 14 tests in 1 suite failed after 0.004 seconds with 17 issues.

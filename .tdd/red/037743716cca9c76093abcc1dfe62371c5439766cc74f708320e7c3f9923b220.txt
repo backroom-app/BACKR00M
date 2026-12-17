@@ -1,0 +1,6 @@
+test: scripts/tests/album-dock-morph.test.sh
+time: 2026-12-11T04:28:35Z
+head: 220fcdc5fa6811b6f0cfed0ddf3c4122d4a4c8c5
+exit: 1
+failure:
+the flying glass keeps one shape instead of resizing from the pill to the top-bar circle

@@ -7,14 +7,14 @@ enum TrackNavMenuRows {
         var rows: [UIMenuElement] = []
         if let album = track.albumTitle, !album.isEmpty {
             rows.append(UIAction(title: "Go to Album", subtitle: album,
-                                 image: UIImage(systemName: albumSymbol) ?? UIImage(systemName: "square.stack")) { _ in
-                Task { LibraryJump.shared.open(await TrackDestination.album(for: track)) }
+                                 image: UIImage.icon(systemName: albumSymbol) ?? UIImage.icon(systemName: "square.stack")) { _ in
+                LibraryJump.shared.open(TrackDestination.album(for: track))
             })
         }
         rows.append(UIAction(title: "Go to Artist", subtitle: track.artistName,
-                             image: UIImage(systemName: "microphone.dynamic.on.stand")
-                                ?? UIImage(systemName: "music.mic")) { _ in
-            Task { LibraryJump.shared.open(await TrackDestination.artist(for: track)) }
+                             image: UIImage.icon(systemName: "microphone.dynamic.on.stand")
+                                ?? UIImage.icon(systemName: "music.mic")) { _ in
+            LibraryJump.shared.open(TrackDestination.artist(for: track))
         })
         return rows
     }
@@ -34,10 +34,10 @@ typealias BackroomToggle = MCUI.NowPlayingHostedContentToggleButton<MCUI._NowPla
 
 @MainActor enum BackroomToggles {
     static let lyrics = BackroomToggle(.lookup(BackroomItem.lyricsButton), presenting: BackroomItem.lyrics, title: "Lyrics") {
-        Image(systemName: "quote.bubble")
+        Image(icon: "quote.bubble")
     }
     static let queue = BackroomToggle(.lookup(BackroomItem.queueButton), presenting: BackroomItem.queue, title: "Queue") {
-        Image(systemName: "list.bullet")
+        Image(icon: "list.bullet")
     }
 }
 
@@ -103,18 +103,19 @@ struct BackroomSelectLog: ViewModifier {
 
 struct BackroomFavoriteButton: View {
     @ObservedObject var player: PlaybackCoordinator
-    @ObservedObject private var favorites = FavoritesStore.shared
 
     private var favorited: Bool {
         guard let track = player.currentTrack else { return false }
-        return favorites.isFavorite(songID: track.id)
+        return LibraryState.shared.shown(track).isFavorite
     }
 
     var body: some View {
         Button {
-            if let track = player.currentTrack { favorites.toggle(track) }
+            if let track = player.currentTrack {
+                LibraryState.shared.apply(.favoriteToggled(track))
+            }
         } label: {
-            Label(FavoriteSymbol.actionTitle(favorited), systemImage: FavoriteSymbol.state(favorited))
+            Label(FavoriteSymbol.actionTitle(favorited), icon: FavoriteSymbol.state(favorited))
                 .labelStyle(.iconOnly)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
@@ -124,22 +125,23 @@ struct BackroomFavoriteButton: View {
 
 struct BackroomContextMenuButton: View {
     @ObservedObject var player: PlaybackCoordinator
-    @ObservedObject private var favorites = FavoritesStore.shared
     @State private var anchor = BackroomAnchor()
 
     var body: some View {
         let track = player.currentTrack
         DotMenuButton(
-            favorited: track.map { favorites.isFavorite(songID: $0.id) } ?? false,
+            favorited: track.map { LibraryState.shared.shown($0).isFavorite } ?? false,
             enabled: track != nil,
             onToggleFavorite: {
-                if let track { favorites.toggle(track) }
+                if let track {
+                    LibraryState.shared.apply(.favoriteToggled(track))
+                }
             },
             onAddToPlaylist: {
-                if let track { BackroomPresenter.addToPlaylist(track, from: anchor.view) }
+                if let track { AddToPlaylist.present([track]) }
             },
             onTrackInfo: {
-                if let track { BackroomPresenter.trackInfo(track, from: anchor.view) }
+                if let track { TrackInfoPresenter.trackInfo(track, from: anchor.view) }
             },
             plain: true,
             track: track,
@@ -154,90 +156,17 @@ struct BackroomContextMenuButton: View {
     weak var view: UIView?
 }
 
-struct BackroomAnchorView: UIViewRepresentable {
+struct BackroomAnchorView: TouchlessRepresentable {
     let anchor: BackroomAnchor
 
-    func makeUIView(context: Context) -> UIView {
-        let view = UIView()
-        view.isUserInteractionEnabled = false
+    func makeUIView(context: Context) -> TouchlessView {
+        let view = TouchlessView()
         anchor.view = view
         return view
     }
 
-    func updateUIView(_ view: UIView, context: Context) {
+    func updateUIView(_ view: TouchlessView, context: Context) {
         anchor.view = view
-    }
-}
-
-struct BackroomSheetHost<Content: View>: View {
-    let content: Content
-    let close: () -> Void
-    @State private var presented = true
-
-    var body: some View {
-        Color.clear
-            .sheet(isPresented: $presented, onDismiss: close) { content }
-    }
-}
-
-@MainActor enum BackroomPresenter {
-    @MainActor private final class KeepPopover: NSObject, UIPopoverPresentationControllerDelegate {
-        func adaptivePresentationStyle(for controller: UIPresentationController, traitCollection: UITraitCollection) -> UIModalPresentationStyle { .none }
-    }
-    private static let keepPopover = KeepPopover()
-
-    static func addToPlaylist(_ track: MediaItem, from view: UIView?) {
-        presentSheet(AddToPlaylistSheet(items: [track]), from: view)
-    }
-
-    static func presentSheet<Content: View>(_ content: Content, from view: UIView?) {
-        guard var top = view?.window?.rootViewController else { return }
-        while let presented = top.presentedViewController { top = presented }
-        let presenter = top
-        let host = UIHostingController(rootView: BackroomSheetHost(content: content, close: { [weak presenter] in presenter?.dismiss(animated: false) }))
-        host.view.backgroundColor = .clear
-        host.modalPresentationStyle = .overFullScreen
-        presenter.present(host, animated: false)
-    }
-
-    static func trackInfo(_ track: MediaItem, from view: UIView?) {
-        let info = UIHostingController(rootView: TrackInfoPopoverView(track: track, in: LibraryState.shared.queueSongs))
-        info.sizingOptions = .preferredContentSize
-        info.modalPresentationStyle = .popover
-        info.popoverPresentationController?.sourceView = view
-        info.popoverPresentationController?.delegate = keepPopover
-        present(info, from: view)
-    }
-
-    static func present(_ controller: UIViewController, from view: UIView?) {
-        guard var top = view?.window?.rootViewController else { return }
-        while let presented = top.presentedViewController { top = presented }
-        top.present(controller, animated: true)
-    }
-}
-
-@MainActor final class BackroomMiniPlayerMenu: NSObject, UIContextMenuInteractionDelegate {
-    private let player: PlaybackCoordinator
-
-    init(player: PlaybackCoordinator) {
-        self.player = player
-    }
-
-    func contextMenuInteraction(_ interaction: UIContextMenuInteraction, configurationForMenuAtLocation location: CGPoint) -> UIContextMenuConfiguration? {
-        guard let track = player.currentTrack else { return nil }
-        let anchor = interaction.view
-        return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ in
-            let favorites = FavoritesStore.shared
-            let menu = DotMenuButton.Coordinator(
-                favorited: favorites.isFavorite(songID: track.id),
-                onToggleFavorite: { favorites.toggle(track) },
-                onAddToPlaylist: { BackroomPresenter.addToPlaylist(track, from: anchor) },
-                onTrackInfo: { BackroomPresenter.trackInfo(track, from: anchor) }
-            )
-            menu.track = track
-            menu.navRows = { TrackNavMenuRows.rows(for: track, albumSymbol: "music.note.square") }
-            return UIMenu(children: menu.children())
-        }
     }
 }
 

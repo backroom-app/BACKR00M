@@ -1,0 +1,30 @@
+test: Tests/BackroomCoreTests/AlbumHeaderLayoutTests.swift
+time: 2026-12-15T12:18:18Z
+tree: 329f3cdf3afcf72fc4fe69b6fa94994ac1a1513f
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-15 12:17:59.727
+Test Suite 'Selected tests' passed at 2026-12-15 12:17:59.729
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite AlbumHeaderLayoutTests started.
+◇ Test noTallCoverStaysSquare() started.
+◇ Test fadeStartsBelowTitleBlock() started.
+◇ Test settingOffStaysSquare() started.
+◇ Test tallHeaderIsAboutSquare() started.
+◇ Test tallCoverWithSettingOnIsFullBleed() started.
+◇ Test playlistStaysSquare() started.
+✔ Test fadeStartsBelowTitleBlock() passed after 0.001 seconds.
+✔ Test noTallCoverStaysSquare() passed after 0.001 seconds.
+✔ Test settingOffStaysSquare() passed after 0.001 seconds.
+✔ Test tallCoverWithSettingOnIsFullBleed() passed after 0.001 seconds.
+✔ Test playlistStaysSquare() passed after 0.001 seconds.
+✘ Test tallHeaderIsAboutSquare() recorded an issue at AlbumHeaderLayoutTests.swift:24:9: Expectation failed: (AlbumHeaderLayout.coverHeight(width: 393, titleBlockHeight: 120) → 611.25) == (393 → 393.0)
+↳ owner #38: the tall cover header is about square, not taller
+✘ Test tallHeaderIsAboutSquare() recorded an issue at AlbumHeaderLayoutTests.swift:25:9: Expectation failed: (AlbumHeaderLayout.coverHeight(width: 100, titleBlockHeight: 120) → 245.0) == (120 → 120.0)
+↳ the title block always fits
+✘ Test tallHeaderIsAboutSquare() failed after 0.001 seconds with 2 issues.
+✘ Suite AlbumHeaderLayoutTests failed after 0.002 seconds with 2 issues.
+✘ Test run with 6 tests in 1 suite failed after 0.002 seconds with 2 issues.

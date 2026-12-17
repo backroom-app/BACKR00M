@@ -1,0 +1,45 @@
+test: scripts/tests/library-apply.test.sh
+time: 2026-12-13T00:09:29Z
+tree: b1e59de5435551a667010bd5e7e4d6815e160c47
+exit: 1
+failure:
+ok: an empty edit and a merge of no album reload nothing: 1
+ok: a merge reloads the library itself: 2
+ok: an unmerged record leaves the merge list at once
+ok: an unmerge reloads the library, then the merge list is read again from disk: 3 ["m2", "m3"]
+ok: an undo calls the writer once with every playlist (a named state and a removed one) and the operation, and returns its answer
+ok: a restore passes its version and label and returns what the writer answered
+ok: undo and restore add no note, as they add none today
+ok: the disk writer makes the store calls the views made, with the same arguments, in order: ["create EBF7DA61-254B-4B85-92AF-4EDE7312627D Night", "add [\"m.d1\"] to EBF7DA61-254B-4B85-92AF-4EDE7312627D", "move [\"m.d1\"] from EBF7DA61-254B-4B85-92AF-4EDE7312627D to 3467C3FB-E594-429C-8B86-55AE6BA9E5C9", "rename AA2C8FF9-7C96-4A0A-BDE3-B4046A4E9447 Road", "reorder AA2C8FF9-7C96-4A0A-BDE3-B4046A4E9447 [\"b\", \"a\"]", "remove a from AA2C8FF9-7C96-4A0A-BDE3-B4046A4E9447", "delete AA2C8FF9-7C96-4A0A-BDE3-B4046A4E9447", "artwork cover.jpg [\"keep\", \"other\"]"]
+ok: undo and restore return the store's answer
+ok: the disk writer passes every target of undo and restore to the store as History sent them, names and removals kept: ["history undo [\"AA2C8FF9-7C96-4A0A-BDE3-B4046A4E9447=Road[\\\"a\\\"]\", \"3467C3FB-E594-429C-8B86-55AE6BA9E5C9=nil\"] undoes 302B5984-2B78-4688-9014-56203F7DFB3D from - label -", "history restore [\"3467C3FB-E594-429C-8B86-55AE6BA9E5C9=[]\", \"EBF7DA61-254B-4B85-92AF-4EDE7312627D=Night[\\\"b\\\", \\\"a\\\"]\"] undoes - from 302B5984-2B78-4688-9014-56203F7DFB3D label Monday"]
+ok: the disk writer toggles only when the stored answer differs
+ok: two star taps toggle the store twice and leave the song as it was
+ok: star taps on two spellings of one file favorite it in the store, then unfavorite it: ["local./var/mobile/Containers/Data/Application/A/Documents/Q/01.mp3", "local./private/var/mobile/Containers/Data/Application/B/Documents/Q/01.mp3"] []
+ok: the disk writer hands the store the caller's match, which still refuses songs: ["artwork new.jpg [\"keep\"]"]
+ok: the disk writer remembers the shown songs in the favorites store
+ok: the disk writer moves a downloaded favorite in the favorites store once: [(streamIDs: ["m.d1"], copy: "local./var/mobile/Containers/Data/Application/A/Documents/Q/01.mp3")]
+ok: a tag edit writes the overrides on the caller and leaves the entry rebuild to the io lane: ["tags gone=X,key.t1=New,key.t2=nil"]
+ok: a tag edit writes every song under its override key, a cleared one as nil and one the state does not hold under the key its id names, then rebuilds the entries: ["tags gone=X,key.t1=New,key.t2=nil", "persist"]
+ok: a reported tag edit adds its note
+ok: an unreported tag edit still writes and adds no note: ["tags key.t2=Quiet", "persist"]
+ok: a downloaded file's tags are written at once under its canonical path, with no note and nothing new shown: ["tags Documents/Q/02.mp3=Fetched"]
+ok: merges and unmerges run on the io lane, not on the caller: []
+ok: a merge writes the known albums (an old id follows the regroup the tag edit made) with the title and artist, an empty title writes nothing, an unmerge passes its record: ["merge [\"album.album\"] Joined Duo", "unmerge r1"]
+ok: a reported removal names the playlist
+ok: isLoaded and isScanning read the disk's own flags and wake a reader when the library says its index or load changed: 1
+ok: songs once loaded waits for the load, then lists every song in list order: ["a", "stays", "b"]
+ok: same recordings come from the one disk answer
+ok: archive returns the songs whose files moved
+ok: archived songs leave the shown albums at once and an emptied album goes: ["album.one"]
+ok: an archived song is still found by id while it plays
+ok: an archive starts one rescan: 1
+ok: an archive that moves nothing changes nothing and does not rescan
+ok: a song that is no phone file moves nothing
+ok: a replaced file rescans once so its new length shows: 2
+ok: a failed swap throws
+ok: a failed swap does not rescan
+ok: a catalog cover is written to the saved songs and to playlists: ["apple.jpg", "playlists apple.jpg"]
+ok: a catalog cover shows on its songs and their album at once
+ok: a song the match refuses keeps its cover
+ok: a catalog cover no song takes changes nothing shown

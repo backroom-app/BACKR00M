@@ -24,45 +24,64 @@ final class LocalAlbumPageModel: ObservableObject {
     private struct Parts: Equatable {
         let currentAlbum: LocalAlbum
         let tracks: [MediaItem]
+        let extraCount: Int
         let duplicateMap: [String: [MediaLibrary.DuplicateCopy]]
         let moreBy: [AlbumDetailView.RelatedAlbum]
         let otherVersions: [AlbumDetailView.RelatedAlbum]
     }
 
     @Published private(set) var snapshot: Snapshot
-    @Published private(set) var deletable: [MediaItem]?
+    @Published private(set) var deletable: AlbumRemoval?
     private(set) var tracksRevision = 0
-    private var album: LocalAlbum
+    private(set) var album: LocalAlbum
+    private var seenVersion: Int
     private var onlyTracks: Set<String>?
+    private let deluxe: DeluxeExtras?
     private var parts: Parts
     private var facts: AppleSearchSuggestions.AlbumFacts?
     private var quality: AlbumQuality?
     private var loggedFirstBody = false
     private weak var activity: AlbumPageActivity?
     private var heldWhileClosed = false
-    private var heldDeletable: (items: [MediaItem], revision: Int)?
+    private var heldDeletable: (items: AlbumRemoval, revision: Int)?
     #if DEBUG
     let drawGeneration = AlbumDrawClock.generation
     #else
     let drawGeneration = 0
     #endif
 
-    init(album: LocalAlbum, onlyTracks: Set<String>? = nil) {
+    init(album: LocalAlbum, onlyTracks: Set<String>? = nil, deluxe: DeluxeExtras? = nil) {
         let started = CFAbsoluteTimeGetCurrent()
         let library = MediaLibrary.shared
-        let parts = Self.parts(album: album, only: onlyTracks, library: library)
+        let state = LibraryState.shared
+        let (found, parts) = Self.parts(album: album, only: onlyTracks, deluxe: deluxe, library: library, state: state)
         let quality = Self.timed("quality") { AlbumQualityScanner.cached(parts.tracks) }
-        self.album = album
+        self.album = found
+        self.seenVersion = state.version(of: found.id)
         self.onlyTracks = onlyTracks
+        self.deluxe = deluxe
         self.parts = parts
         self.quality = quality
         self.snapshot = Self.compose(parts, facts: nil, quality: quality)
         Self.logBuild("init", since: started)
-        LibraryState.shared.watch(.albumIndexChanged) { [weak self] in
+        state.watch(.album(found.id)) { [weak self] in
+            guard let self else { return false }
+            self.albumChanged()
+            return true
+        }
+        state.watch(.albumIndexChanged) { [weak self] in
             guard let self else { return false }
             self.refresh()
             return true
         }
+    }
+
+    private func albumChanged() {
+        let state = LibraryState.shared
+        let id = state.resolve(album.id)
+        let version = state.version(of: id)
+        guard id != album.id || version != seenVersion else { return }
+        refresh()
     }
 
     func follow(_ pageActivity: AlbumPageActivity?) {
@@ -81,7 +100,7 @@ final class LocalAlbumPageModel: ObservableObject {
         guard heldWhileClosed else { return }
         heldWhileClosed = false
         let started = CFAbsoluteTimeGetCurrent()
-        let next = Self.parts(album: album, only: onlyTracks, library: .shared)
+        let next = rebuild()
         parts = next
         apply(Self.compose(next, facts: facts, quality: quality))
         Self.logBuild("caught up on reopen", since: started)
@@ -96,11 +115,20 @@ final class LocalAlbumPageModel: ObservableObject {
         return true
     }
 
+    private func rebuild() -> Parts {
+        let state = LibraryState.shared
+        let (found, next) = Self.parts(album: album, only: onlyTracks, deluxe: deluxe, library: .shared, state: state)
+        if found.id != album.id { facts = nil }
+        album = found
+        seenVersion = state.version(of: found.id)
+        return next
+    }
+
     func refresh(album newAlbum: LocalAlbum? = nil) {
         if let newAlbum { album = newAlbum }
         guard !holdWhileClosed() else { return }
         let started = CFAbsoluteTimeGetCurrent()
-        let next = Self.parts(album: album, only: onlyTracks, library: .shared)
+        let next = rebuild()
         guard next != parts else {
             #if DEBUG
             TouchLog.log("album build skipped unchanged \(Self.ms(since: started))")
@@ -143,21 +171,13 @@ final class LocalAlbumPageModel: ObservableObject {
         replaceDisplay(display)
     }
 
-    func setDeletable(_ items: [MediaItem], revision: Int) {
+    func setDeletable(_ items: AlbumRemoval, revision: Int) {
         guard revision == tracksRevision else { return }
         guard !isClosed else {
             heldDeletable = (items, revision)
             return
         }
         deletable = items
-    }
-
-    nonisolated static func existingFiles(in tracks: [MediaItem]) -> [MediaItem] {
-        tracks.filter {
-            if case .localFile(let url) = $0.source,
-               FileManager.default.fileExists(atPath: url.path) { return true }
-            return false
-        }
     }
 
     private func replaceDisplay(_ display: Album) {
@@ -174,20 +194,26 @@ final class LocalAlbumPageModel: ObservableObject {
         snapshot = next
     }
 
-    private static func parts(album: LocalAlbum, only: Set<String>?, library: MediaLibrary) -> Parts {
-        let index = library.albumIndex
+    private static func parts(album: LocalAlbum, only: Set<String>?, deluxe: DeluxeExtras?, library: MediaLibrary,
+                              state: LibraryState) -> (LocalAlbum, Parts) {
         let found = timed("lookup") {
-            (library.albumIndexIsCurrent ? index.album(id: album.id) : nil)
-                ?? library.albums.first(where: { $0.id == album.id })
-                ?? album
+            state.album(album.id) ?? album
         }
         let currentAlbum = only.map { keep in found.replacing(tracks: found.tracks.filter { keep.contains($0.id) }) } ?? found
-        let tracks = timed("order") { AlbumPresentation.canonicalOrder(currentAlbum.tracks) }
+        var extras: [MediaItem] = []
+        if let deluxe {
+            let keep = Set(deluxe.ids)
+            let shown = state.album(deluxe.album.id) ?? deluxe.album
+            extras = AlbumPresentation.canonicalOrder(shown.tracks.filter { keep.contains($0.id) })
+        }
+        let ordered: [MediaItem] = timed("order") { AlbumPresentation.canonicalOrder(currentAlbum.tracks) }
+        let tracks = ordered + extras
         let duplicateMap = timed("dups") { library.duplicateCopies(of: tracks) }
-        let moreBy = timed("rails") { index.sameArtist(as: album).map(RelatedAlbums.mini) }
-        let otherVersions = index.sameTitle(as: album).map(RelatedAlbums.mini)
-        return Parts(currentAlbum: currentAlbum, tracks: tracks, duplicateMap: duplicateMap,
-                     moreBy: moreBy, otherVersions: otherVersions)
+        let related = timed("rails") { state.relatedAlbums(of: found) }
+        let moreBy = related.sameArtist.map(RelatedAlbums.mini)
+        let otherVersions = related.sameTitle.map(RelatedAlbums.mini)
+        return (found, Parts(currentAlbum: currentAlbum, tracks: tracks, extraCount: extras.count, duplicateMap: duplicateMap,
+                             moreBy: moreBy, otherVersions: otherVersions))
     }
 
     private static func compose(_ parts: Parts,
@@ -202,7 +228,8 @@ final class LocalAlbumPageModel: ObservableObject {
                 .makeAlbum(title: currentAlbum.title,
                            artists: currentAlbum.artistName,
                            artworkURL: currentAlbum.artworkURL,
-                           tracks: parts.tracks,
+                           tracks: Array(parts.tracks.dropLast(parts.extraCount)),
+                           deluxeExtras: Array(parts.tracks.suffix(parts.extraCount)),
                            fallbackGenreYear: shownFacts?.headerLine)
                 .markingDuplicates(Set(parts.duplicateMap.keys))
         }
@@ -239,18 +266,23 @@ final class LocalAlbumPageModel: ObservableObject {
     }
 }
 
+struct DeluxeExtras: Equatable {
+    let album: LocalAlbum
+    let ids: [String]
+}
+
 struct LocalAlbumView: View {
     let album: LocalAlbum
     var onlyTracks: Set<String>?
+    var deluxe: DeluxeExtras?
     @ObservedObject private var player = MusicBackend.shared.player
-    @State private var pendingAdd: PendingPlaylistAdd?
     @State private var editDraft: AlbumEditDraft?
     @State private var panelCollapsed = false
     @State private var returnsToEditSide = false
     @State private var editingCover = false
     @State private var pickingCover = false
+    @State private var findingCovers = false
     @State private var coverItem: PhotosPickerItem?
-    @State private var showMergeAlbumSheet = false
     @State private var editingTrack: MediaItem?
     @State private var infoTrack: MediaItem?
     /// Surfaced instead of the old silent `try?`: a saved stream album
@@ -266,17 +298,17 @@ struct LocalAlbumView: View {
     @AlbumPageDismiss private var dismiss
     @Environment(\.albumPageActivity) private var pageActivity
 
-    private let library = MediaLibrary.shared
     @StateObject private var page: LocalAlbumPageModel
 
-    init(album: LocalAlbum, onlyTracks: Set<String>? = nil) {
+    init(album: LocalAlbum, onlyTracks: Set<String>? = nil, deluxe: DeluxeExtras? = nil) {
         self.album = album
         self.onlyTracks = onlyTracks
-        _page = StateObject(wrappedValue: LocalAlbumPageModel(album: album, onlyTracks: onlyTracks))
+        self.deluxe = deluxe
+        _page = StateObject(wrappedValue: LocalAlbumPageModel(album: album, onlyTracks: onlyTracks, deluxe: deluxe))
     }
 
-    private func resolvedDeletable() -> [MediaItem] {
-        page.deletable ?? LocalAlbumPageModel.existingFiles(in: page.snapshot.tracks)
+    private func resolvedDeletable() -> AlbumRemoval {
+        page.deletable ?? LibraryState.removal(of: page.snapshot.currentAlbum)
     }
 
     var body: some View {
@@ -302,19 +334,19 @@ struct LocalAlbumView: View {
                 // share strip. Play and Shuffle stay on the header buttons
                 // (onPlay/onShuffle). No Play Last — the owner removed it.
                 AlbumMenuAction(title: "Play Next",
-                                systemImage: "text.line.first.and.arrowtriangle.forward") {
+                                icon: "text.line.first.and.arrowtriangle.forward") {
                     player.playNext(SongVideoChoice.shared.queue(tracks).items)
                 },
                 AlbumMenuAction(title: "Add to Playlist…",
-                                systemImage: "text.badge.plus") {
-                    pendingAdd = PendingPlaylistAdd(items: tracks)
+                                icon: "text.badge.plus") {
+                    AddToPlaylist.present(tracks)
                 },
                 AlbumMenuAction(title: "Edit",
-                                systemImage: "pencil") {
+                                icon: "pencil") {
                     openEditPanel(currentAlbum)
                 },
                 AlbumMenuAction(title: "Share Album",
-                                systemImage: "square.and.arrow.up") {
+                                icon: "square.and.arrow.up") {
                     // No vendor link exists for a local album — share a text
                     // card: title/artist plus the FULL tracklist in the
                     // album's canonical play order (owner request).
@@ -323,7 +355,7 @@ struct LocalAlbumView: View {
             ],
             onAddSongToPlaylist: { song in
                 guard let track = tracks.first(where: { $0.id == song.sourceID }) else { return }
-                pendingAdd = PendingPlaylistAdd(items: [track])
+                AddToPlaylist.present([track])
             },
             onEditSongTags: { song in
                 guard let track = tracks.first(where: { $0.id == song.sourceID }) else { return }
@@ -348,11 +380,11 @@ struct LocalAlbumView: View {
             // albums get no entry.
             deleteAlbumAction: AlbumMenuAction(
                 title: "Delete from Library",
-                systemImage: "trash",
+                icon: "trash",
                 role: .destructive
             ) {
                 // Saved-from-search albums have no files to archive.
-                if resolvedDeletable().isEmpty { removeSaved = currentAlbum } else { confirmDeleteAlbum = true }
+                if !resolvedDeletable().archivesFiles { removeSaved = currentAlbum } else { confirmDeleteAlbum = true }
             },
             // The second choice behind the checkmark: the same Archive move
             // as Delete Album, plus the download bookkeeping, with no second
@@ -364,12 +396,12 @@ struct LocalAlbumView: View {
             // button). Fully-local files no-op inside download() while
             // stream tracks in the album actually fetch.
             onDownloadAlbum: {
-                let items = library.versions(of: currentAlbum).flatMap(\.tracks)
+                let items = deluxe == nil ? LibraryState.shared.albumVersions(of: currentAlbum).flatMap(\.tracks) : tracks
                 let title = currentAlbum.title
-                Task { await OfflineDownloadManager.shared.downloadBatch(items, label: title) }
+                Task { await AlbumDownloads.download(items, label: title) }
             },
             onCancelAlbumDownload: {
-                AlbumDownloads.cancel(library.versions(of: currentAlbum).flatMap(\.tracks))
+                AlbumDownloads.cancel(deluxe == nil ? LibraryState.shared.albumVersions(of: currentAlbum).flatMap(\.tracks) : tracks)
             },
             onShareAlbum: {
                 ShareKit.present([shareText(for: display)])
@@ -377,10 +409,10 @@ struct LocalAlbumView: View {
             editCart: AlbumEditCart(
                 onEdit: { openEditPanel(currentAlbum) },
                 onArtwork: { editingCover.toggle() },
-                onMerge: { showMergeAlbumSheet = true },
                 editingCover: editingCover,
                 onChoosePhoto: { pickingCover = true },
                 onPasteCover: { pasteCover(into: currentAlbum) },
+                onOtherCovers: ModuleRegistry.shared.findsCovers ? { findingCovers = true } : nil,
                 reordering: editDraft != nil,
                 onSave: {
                     editDraft?.save()
@@ -395,11 +427,11 @@ struct LocalAlbumView: View {
                 }
             ),
             libraryPin: LibraryPin(kind: .album, key: currentAlbum.id),
-            moreByTitle: "More by \(album.artistName)",
+            moreByTitle: "More by \(page.album.artistName)",
             moreByAlbums: snapshot.moreBy,
             otherVersions: snapshot.otherVersions,
             relatedDestination: { related in
-                AnyView(LocalAlbumView(album: library.albums.first(where: { $0.id == related.id }) ?? album))
+                AnyView(LocalAlbumView(album: LibraryState.shared.album(related.id) ?? album))
             }
         )
         #if DEBUG
@@ -418,16 +450,15 @@ struct LocalAlbumView: View {
         .albumDeleteAlerts($removeSaved) { dismiss() }
         .alert("Are you sure?", isPresented: $confirmDeleteAlbum) {
             Button("Delete from Library", role: .destructive) {
-                guard AlbumOfflineCopies.deleteAlbum(currentAlbum, files: resolvedDeletable()) else {
+                guard LibraryState.shared.remove(currentAlbum, as: resolvedDeletable()) else {
                     deleteNothingFound = true
                     return
                 }
-                Task { await library.refresh(forceScan: true) }
                 dismiss()
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Moves all \(page.deletable?.count ?? tracks.count) downloaded audio file(s) from “\(currentAlbum.title)” to Archive. They stay there until the archive is cleared.")
+            Text("Moves all \(page.deletable?.files.count ?? tracks.count) downloaded audio file(s) from “\(currentAlbum.title)” to Archive. They stay there until the archive is cleared.")
         }
         .alert("Nothing to delete", isPresented: $deleteNothingFound) {
             Button("OK", role: .cancel) {}
@@ -444,7 +475,7 @@ struct LocalAlbumView: View {
                         // Shared directly, not observed: progress ticks must
                         // not re-render this whole album view (each tick
                         // rebuilds open row Menus and dismisses them).
-                        await OfflineDownloadManager.shared.downloadBatch(tracks, label: currentAlbum.title)
+                        await AlbumDownloads.download(tracks, label: currentAlbum.title)
                     }
                 }
             }
@@ -460,72 +491,62 @@ struct LocalAlbumView: View {
         .onAppear { page.follow(pageActivity) }
         .onChange(of: album) { _, newAlbum in page.refresh(album: newAlbum) }
         .onChange(of: onlyTracks) { _, tracks in page.show(only: tracks) }
-        .task(id: album) {
-            page.setQuality(await AlbumQualityScanner.scan(AlbumPresentation.canonicalOrder(album.tracks), albumID: album.id))
+        .task(id: "\(page.album.id)#\(page.tracksRevision)") {
+            page.setQuality(await AlbumQualityScanner.scan(page.snapshot.tracks, albumID: page.album.id))
         }
         .task(id: page.tracksRevision) {
-            if await MediaLibrary.shared.checkDuplicateSounds(of: page.snapshot.tracks) { page.refresh() }
+            await LibraryState.shared.listenForSameRecordings(of: page.snapshot.tracks)
         }
         .task(id: page.tracksRevision) {
             let revision = page.tracksRevision
-            let current = page.snapshot.tracks
+            let current = page.snapshot.currentAlbum
             let found = await Work.background(.utility) {
-                LocalAlbumPageModel.existingFiles(in: current)
+                LibraryState.removal(of: current)
             }
             page.setDeletable(found, revision: revision)
         }
         .task(id: album.id) {
-            // Saved from search: the rows still carry the iTunes track id.
-            let id = album.tracks.lazy.compactMap { track -> String? in
-                if case .catalogTrack("itunes", let id, _) = track.source { return id }
-                return nil
-            }.first
             let t0 = CFAbsoluteTimeGetCurrent()
-            let needsFetch = AlbumFactsStore.needsFetch(title: album.title, artist: album.artistName)
-            if !needsFetch {
-                amrTimingLog("album facts \"\(album.title)\": cached")
-            }
-            guard let id, needsFetch,
-                  let fetched = await AppleSearchSuggestions.shared.albumFacts(forTrackID: id),
-                  !Task.isCancelled else { return }
+            guard let fetched = await AlbumFactsStore.fetch(for: album) else { return }
             amrTimingLog("album facts \"\(album.title)\": fetched in \(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))ms")
             page.setFacts(fetched)
-            AlbumFactsStore.save(fetched, title: album.title, artist: album.artistName)
-            await AlbumFactsStore.applyArtwork(fetched, title: album.title, artist: album.artistName)
         }
     }
 
     @ViewBuilder
     private func withPresentations<V: View>(_ v: V, currentAlbum: LocalAlbum) -> some View {
         v
-        .sheet(item: $pendingAdd) { add in
-            AddToPlaylistSheet(items: add.items)
+        .task(id: currentAlbum.id) {
+            if AlbumEditOpen.take(currentAlbum.id) { openEditPanel(currentAlbum) }
         }
         .sheet(isPresented: editPanelShown) {
             if let editDraft {
                 AlbumEditPanel(draft: editDraft, onReset: { endEditing() })
-                    .sheetHeights([.medium, .large])
-                    .presentationBackgroundInteraction(.enabled(upThrough: .medium))
+                    .panelSheetHeights()
             }
         }
         .overlay {
             AlbumEditDotLayer(shown: editDraft != nil && panelCollapsed) { panelCollapsed = false }
         }
         .photosPicker(isPresented: $pickingCover, selection: $coverItem, matching: .images)
+        .sheet(isPresented: $findingCovers) {
+            OtherCoversSheet(album: currentAlbum.title, artist: currentAlbum.artistName, year: currentAlbum.year) { choice in
+                findingCovers = false
+                saveCover(into: currentAlbum) { await OtherCovers.download(choice.url) }
+            }
+        }
         .onChange(of: coverItem) { _, item in
             guard let item else { return }
             coverItem = nil
             saveCover(into: currentAlbum) { try? await item.loadTransferable(type: Data.self) }
         }
-        .sheet(isPresented: $showMergeAlbumSheet) {
-            AlbumMergerSheet(sourceAlbum: currentAlbum)
-        }
         .popover(item: $editingTrack) { track in
             TagEditorPopoverView(mode: .track(track))
+                .fittedSheetHeights()
         }
         .sheet(item: $infoTrack) { track in
             TrackInfoPopoverView(track: track, in: AlbumPresentation.canonicalOrder(currentAlbum.tracks))
-                .sheetHeights([.height(380), .large])
+                .fittedSheetHeights()
         }
     }
 
@@ -571,13 +592,12 @@ struct LocalAlbumView: View {
     /// pairings are dropped and the retired stream rows are DISCARDED instead
     /// of restored, so the album leaves the Library instead of falling back
     /// to streaming the moment its files go.
-    private func deleteFromLibrary(_ deletable: [MediaItem]) {
-        let currentAlbum = library.albums.first(where: { $0.id == album.id }) ?? album
-        guard AlbumOfflineCopies.deleteAlbum(currentAlbum, files: deletable) else {
+    private func deleteFromLibrary(_ deletable: AlbumRemoval) {
+        let currentAlbum = page.album
+        guard LibraryState.shared.remove(currentAlbum, as: deletable) else {
             deleteNothingFound = true
             return
         }
-        Task { await library.refresh(forceScan: true) }
         dismiss()
     }
 
@@ -596,17 +616,12 @@ struct LocalAlbumView: View {
     private func archiveCopy(withID sourceID: String?,
                              fallbackTracks tracks: [MediaItem]? = nil) -> Bool {
         guard let sourceID else { return false }
-        let track = MediaLibrary.shared.albums
-            .flatMap(\.tracks)
-            .first { $0.id == sourceID }
+        let track = LibraryState.shared.songs[sourceID]
             ?? tracks?.first { $0.id == sourceID }
-        guard let track,
-              case .localFile(let fileURL) = track.source,
-              let archived = try? LibraryScanner.archiveFile(at: fileURL) else { return false }
-        EmptiedFolderPrompt.shared.offer(archived.emptiedFolder)
-        // Forced: a plain refresh republishes the stale snapshot and returns
-        // without scanning, leaving the row's album visible (and streamable).
-        Task { await MediaLibrary.shared.refresh(forceScan: true) }
+        guard let track, case .localFile = track.source else { return false }
+        let archived = LibraryState.shared.archive([track])
+        guard !archived.moved.isEmpty else { return false }
+        EmptiedFolderPrompt.shared.offer(archived.emptiedFolders)
         return true
     }
 
@@ -627,21 +642,16 @@ struct LocalAlbumView: View {
         let plan = SongVideoChoice.shared.queue(given, tapped: index)
         let tracks = plan.items
         guard let start = plan.tapped, tracks.indices.contains(start) else { return }
-        Task {
-            do {
-                try await player.play(tracks[start], queue: tracks)
-            } catch {
-                playbackError = playFailureMessage(error, tracks: tracks)
-            }
+        StartPlayback.song(tracks[start], in: tracks) { error in
+            playbackError = playFailureMessage(error, tracks: tracks)
         }
     }
 
     /// Failure text that says what to do: stream rows without an offline
     /// copy need network or a download, not a retry.
-    private func playFailureMessage(_ error: Error, tracks: [MediaItem]) -> String {
-        let reason = (error as? PlaybackCoordinator.PlaybackError)?.reason
-            ?? error.localizedDescription
-        if hasStreamTracks(tracks) {
+    private func playFailureMessage(_ error: Error, tracks: [MediaItem]) -> String? {
+        guard let reason = ErrorNotice.text(error) else { return nil }
+        if OfflineCopyHint.shows(error, hasStreams: hasStreamTracks(tracks)) {
             return "\(reason)\n\nSome tracks here are saved streams with no offline copy — reconnect or download the album."
         }
         return reason
@@ -653,18 +663,6 @@ struct LocalAlbumView: View {
 
 }
 
-/// Mean download progress over the tracks with a live job (nil = nothing
-/// downloading). Shared by the cell icon and the grid labels, so the ring
-/// and the progress slider always read the same number. Main-actor: job
-/// state lives there, and all callers are view bodies.
-@MainActor
-func meanDownloadProgress(for tracks: [MediaItem]) -> Double? {
-    let fracs = tracks.compactMap { OfflineDownloadManager.shared.state(for: $0.id) }
-        .filter { !$0.isCompleted && $0.error == nil }
-        .map { $0.progress }
-    guard !fracs.isEmpty else { return nil }
-    return fracs.reduce(0, +) / Double(fracs.count)
-}
 
 /// Album download state icon for LIBRARY album cells (the Recently Added
 /// grid + the Albums grid): a trailing ring while downloading, an orange mark
@@ -675,10 +673,9 @@ func meanDownloadProgress(for tracks: [MediaItem]) -> Double? {
 /// on completion lives in ContentView, gated on the Library tab being
 /// frontmost with Now Playing closed.
 struct AlbumDownloadIcon: View {
-    static let side: CGFloat = 32
+    static let side: CGFloat = Design.Control.small
     let tracks: [MediaItem]
     let label: String
-    @ObservedObject private var downloader = OfflineDownloadManager.shared
     /// Surfaces the hidden failure reason: previously a tap retried
     /// immediately, destroying the only copy of the error string.
     @State private var showDownloadError = false
@@ -687,11 +684,11 @@ struct AlbumDownloadIcon: View {
         Group {
             // Determinate progress ring (circle outline that fills) while
             // any track is mid-download — never an indeterminate spinner.
-            if let progress = meanDownloadProgress(for: tracks) {
+            if AlbumDownloads.phase(tracks) == .downloading {
                 // Ring matches the 18pt download glyph it replaces (the
                 // outer 32pt cell stays so the row never shifts mid-download).
-                DownloadRing(progress: progress, diameter: 20)
-                    .frame(width: 32, height: 32)
+                DownloadRing(progress: AlbumDownloads.fraction(tracks), diameter: 20)
+                    .frame(width: Design.Control.small, height: Design.Control.small)
                 .accessibilityLabel("Downloading for offline")
             } else if hasDownloadError {
                 // Failed: orange mark keeps the reason one tap away (the
@@ -700,16 +697,16 @@ struct AlbumDownloadIcon: View {
                     showDownloadError = true
                 } label: {
                     Image(icon: "arrow.down.circle")
-                        .font(.system(size: 18))
+                        .font(.system(size: Design.Album.downloadGlyphSize))
                         .foregroundStyle(.orange)
-                        .frame(width: 32, height: 32)
+                        .frame(width: Design.Control.small, height: Design.Control.small)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Download failed — tap for details")
                 .alert("Download failed", isPresented: $showDownloadError) {
                     Button("Retry") {
                         Task {
-                            await downloader.downloadBatch(tracks, label: label)
+                            await AlbumDownloads.download(tracks, label: label)
                         }
                     }
                     Button("Cancel", role: .cancel) {}
@@ -725,12 +722,12 @@ struct AlbumDownloadIcon: View {
     /// orange so a dead resolver/expired link reads as failed, not idle.
     /// Tap shows the reason with a retry.
     private var hasDownloadError: Bool {
-        tracks.contains { downloader.state(for: $0.id)?.error != nil }
+        AlbumDownloads.failure(tracks) != nil
     }
 
     /// The first failure reason, so the alert names the cause.
     private var firstDownloadError: String? {
-        tracks.compactMap { downloader.state(for: $0.id)?.error }.first
+        AlbumDownloads.failure(tracks)
     }
 }
 
@@ -738,47 +735,57 @@ struct AlbumVersionsPage: View {
     let album: LocalAlbum
     @State private var versions: [LocalAlbum]
     @State private var page: Int
-    @State private var extras: [String: Set<String>] = [:]
+    @State private var extrasArrived = 0
     @State private var neighborsReady = false
+    @State private var fold: DeluxeFold.Plan
 
     init(album: LocalAlbum) {
         self.album = album
-        let found = MediaLibrary.shared.versions(of: album)
+        let found = LibraryState.shared.albumVersions(of: album)
         _versions = State(initialValue: found)
         _page = State(initialValue: found.firstIndex { $0.id == album.id } ?? 0)
-        var known: [String: Set<String>] = [:]
+        _fold = State(initialValue: found.count == 2 ? AlbumVersions.fold(found[1], into: found[0]) : .swipe)
         if let regular = found.first {
             for version in found.dropFirst() {
-                if let kept = AlbumVersions.cachedExtras(of: version, beside: regular) {
-                    known[version.id] = Set(kept.map(\.id))
-                }
+                AlbumVersions.rememberKnownExtras(of: version, beside: regular)
             }
         }
-        _extras = State(initialValue: known)
     }
 
     var body: some View {
         if versions.count < 2 {
             LocalAlbumView(album: album)
+        } else if case .oneAlbum(let extras) = fold {
+            LocalAlbumView(album: versions[0], deluxe: DeluxeExtras(album: versions[1], ids: extras))
         } else {
             SwipePager(count: versions.count, page: $page, cards: true,
                        background: { AnyView(AlbumBackdrop(url: versions[$0].artworkURL)) },
                        onProgress: { if $0.neighbor != nil, !neighborsReady { neighborsReady = true } }) { index in
                 if index == page || neighborsReady {
-                    LocalAlbumView(album: versions[index], onlyTracks: index == 0 ? nil : extras[versions[index].id])
+                    LocalAlbumView(album: versions[index], onlyTracks: onlyTracks(at: index, after: extrasArrived))
                 } else {
                     Color.clear
                 }
             }
             .background(TransitionEndProbe { neighborsReady = true })
             .task(id: versions.map(\.id)) {
-                guard let regular = versions.first else { return }
-                for version in versions.dropFirst() where extras[version.id] == nil {
-                    let kept = await AlbumVersions.extras(of: version, beside: regular)
+                if versions.count == 2, fold == .waiting {
+                    let found = await AlbumVersions.loadFold(versions[1], into: versions[0])
                     guard !Task.isCancelled else { return }
-                    extras[version.id] = Set(kept.map(\.id))
+                    fold = found
+                    if case .oneAlbum = found { return }
+                }
+                guard let regular = versions.first else { return }
+                for version in versions.dropFirst() where !AlbumVersions.extrasSettled(of: version, beside: regular) {
+                    guard await AlbumVersions.loadExtras(of: version, beside: regular) else { return }
+                    extrasArrived += 1
                 }
             }
         }
+    }
+
+    private func onlyTracks(at index: Int, after arrivals: Int) -> Set<String>? {
+        guard index > 0, let regular = versions.first else { return nil }
+        return AlbumVersions.shownExtras(of: versions[index], beside: regular)
     }
 }

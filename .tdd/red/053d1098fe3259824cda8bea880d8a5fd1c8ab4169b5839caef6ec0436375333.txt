@@ -1,0 +1,16 @@
+test: scripts/tests/import-through-modules.test.sh
+time: 2026-12-15T19:03:53Z
+tree: 2cd40e7eca0e7fd6ad6769531dbbe8afb4a1eb3c
+exit: 1
+failure:
+FAIL there is no ImportModuleTurn in Core/Import: which module an imported song is matched through (the user's module order, top first, the next only when one has no match) is decided in Core
+FAIL LibraryImporter still asks Apple's catalog (owner, Dec 15: "It's not even supposed to be using Apple catalog. Audio files are from whatever module is at the top of the user list.")
+FAIL LibraryImporter does not take the user's streaming modules in their saved order (ModuleRegistry.searchSources, as playback and Search do)
+FAIL LibraryImporter does not search through the module registry
+FAIL LibraryImporter does not pick the module to ask through ImportModuleTurn
+31:                Text("Your playlists and saved songs come over as Backroom playlists. Each song is matched with Apple's catalog; songs already on your phone use your copy.")
+210:                     : "Apple's catalog answers about 20 searches a minute. The import goes on by itself when the wait ends.")
+232:                if !summary.missed.isEmpty { Text("Not found in Apple's catalog:") }
+FAIL ImportLibraryView.swift still tells the user about Apple's catalog: the import goes through their modules
+71:        return "Waiting for Apple, \(secondsLeft(until: waitingUntil, now: now)) s · \(count)"
+FAIL ImportPace.swift still tells the user about Apple's catalog: the import goes through their modules

@@ -1,51 +1,38 @@
 // swift-interface-format-version: 1.0
-// swift-compiler-version: Apple Swift version 6.2.4 effective-5.10 (swiftlang-6.2.4.1.4 clang-1700.6.4.2)
-// swift-module-flags: -target arm64-apple-ios26.0 -enable-objc-interop -enable-library-evolution -module-name SwiftUIPrivate
-// swift-module-flags-ignorable:  -formal-cxx-interoperability-mode=off -interface-compiler-version 6.2.4
+// swift-compiler-version: Apple Swift version 6.4.4 effective-5.10 (swiftlang-6.4.4.3.6 clang-2100.5.3.3)
+// swift-module-flags: -target arm64-apple-ios26.0 -enable-objc-interop -enable-library-evolution -language-mode 5 -module-name SwiftUIPrivate
+// swift-module-flags-ignorable:  -formal-cxx-interoperability-mode=off -interface-compiler-version 6.4.4
 import Swift
 import SwiftUI
 import _Concurrency
 import _StringProcessing
 import _SwiftConcurrencyShims
-@available(iOS 13.0, macOS 10.15, *)
-@_originallyDefinedIn(module: "SwiftUI", iOS 13.0)
-@_originallyDefinedIn(module: "SwiftUI", macOS 10.15)
-@propertyWrapper public struct LazyState<Value> : SwiftUICore.DynamicProperty {
-  public init(wrappedValue: @autoclosure @escaping () -> Value)
-  public var wrappedValue: Value {
-    get
-    nonmutating set
-  }
-  public var projectedValue: SwiftUICore.Binding<Value> {
-    get
-  }
-  public enum Storage {
-    case thunk(() -> Value)
-    case value(Value)
-  }
+@available(iOS 17.0, macOS 14.0, *)
+extension SwiftUICore::LazyState {
+  @_alwaysEmitIntoClient public init(wrappedValue: @autoclosure @escaping () -> Value) { self.init(initialValue: wrappedValue) }
 }
 @available(iOS 13.0, macOS 10.15, *)
 @_originallyDefinedIn(module: "SwiftUI", iOS 13.0)
 @_originallyDefinedIn(module: "SwiftUI", macOS 10.15)
-@propertyWrapper public struct LazyState2<Value> : SwiftUICore.DynamicProperty {
+@propertyWrapper public struct LazyState2<Value> : SwiftUICore::DynamicProperty {
   public init(wrappedValue: @autoclosure @escaping () -> Value)
   public var wrappedValue: Value {
     get
   }
 }
 @available(iOS 13.0, macOS 10.15, *)
-extension SwiftUICore.ModifiedContent where Modifier == SwiftUI.AccessibilityAttachmentModifier {
+extension SwiftUICore::ModifiedContent where Modifier == SwiftUI::AccessibilityAttachmentModifier {
   @_silgen_name("$s7SwiftUI15ModifiedContentVA2A31AccessibilityAttachmentModifierVRs_rlE27accessibilityAutomationTypeyACyxAEGs6UInt64VF")
-  public func accessibilityAutomationType(_ type: Swift.UInt64) -> SwiftUICore.ModifiedContent<Content, SwiftUI.AccessibilityAttachmentModifier>
+  public func accessibilityAutomationType(_ type: Swift::UInt64) -> SwiftUICore::ModifiedContent<Content, SwiftUI::AccessibilityAttachmentModifier>
   @_silgen_name("$s7SwiftUI15ModifiedContentVA2A31AccessibilityAttachmentModifierVRs_rlE28accessibilityCustomAttribute_5valueACyxAEGSS_SbtF")
-  public func accessibilityCustomAttribute(_ name: Swift.String, value: Swift.Bool) -> SwiftUICore.ModifiedContent<Content, SwiftUI.AccessibilityAttachmentModifier>
+  public func accessibilityCustomAttribute(_ name: Swift::String, value: Swift::Bool) -> SwiftUICore::ModifiedContent<Content, SwiftUI::AccessibilityAttachmentModifier>
 }
 @available(iOS 13.0, macOS 10.15, *)
 @_originallyDefinedIn(module: "SwiftUI", iOS 13.0)
 @_originallyDefinedIn(module: "SwiftUI", macOS 10.15)
 public struct PPTTestCase {
   public struct Name {
-    public init(_ name: Swift.String)
+    public init(_ name: Swift::String)
   }
   public func startTest()
   public func finishTest()
@@ -53,56 +40,56 @@ public struct PPTTestCase {
 @available(iOS 13.0, macOS 10.15, *)
 @_originallyDefinedIn(module: "SwiftUI", iOS 13.0)
 @_originallyDefinedIn(module: "SwiftUI", macOS 10.15)
-extension SwiftUICore.View {
-  public func onTest(_ name: SwiftUIPrivate.PPTTestCase.Name, handler: @escaping (SwiftUIPrivate.PPTTestCase) -> Swift.Void) -> some SwiftUICore.View
-
+extension SwiftUICore::View {
+  @_Concurrency::MainActor @preconcurrency public func onTest(_ name: SwiftUIPrivate::PPTTestCase.SwiftUIPrivate::Name, handler: @escaping (SwiftUIPrivate::PPTTestCase) -> Swift::Void) -> some SwiftUICore::View
+  
 }
 @available(iOS 15.0, macOS 12.0, *)
 @_originallyDefinedIn(module: "SwiftUI", iOS 15.0)
 @_originallyDefinedIn(module: "SwiftUI", macOS 12.0)
 public struct _Glass {
-  public static var regular: SwiftUIPrivate._Glass {
+  public static var regular: SwiftUIPrivate::_Glass {
     get
   }
-  public static func explicit(_ material: SwiftUICore.Material) -> SwiftUIPrivate._Glass
+  public static func explicit(_ material: SwiftUICore::Material) -> SwiftUIPrivate::_Glass
 }
 @available(iOS 15.0, macOS 12.0, *)
 @_originallyDefinedIn(module: "SwiftUI", iOS 15.0)
 @_originallyDefinedIn(module: "SwiftUI", macOS 12.0)
-extension SwiftUICore.Material {
+extension SwiftUICore::Material {
   public struct _GlassVariant {
-    public static var regular: SwiftUICore.Material._GlassVariant {
+    public static var regular: SwiftUICore::Material.SwiftUIPrivate::_GlassVariant {
       get
     }
-    public func adaptive(colorScheme: SwiftUICore.ColorScheme) -> SwiftUICore.Material._GlassVariant
+    public func adaptive(colorScheme: SwiftUICore::ColorScheme) -> SwiftUICore::Material.SwiftUIPrivate::_GlassVariant
   }
-  public static func _glass(_ variant: SwiftUICore.Material._GlassVariant) -> SwiftUICore.Material
+  public static func _glass(_ variant: SwiftUICore::Material.SwiftUIPrivate::_GlassVariant) -> SwiftUICore::Material
 }
 @available(iOS 15.0, macOS 12.0, *)
 @_originallyDefinedIn(module: "SwiftUI", iOS 15.0)
 @_originallyDefinedIn(module: "SwiftUI", macOS 12.0)
-extension SwiftUICore.View {
-  public func _glassEffect<S>(_ glass: SwiftUIPrivate._Glass, in shape: S) -> some SwiftUICore.View where S : SwiftUICore.Shape
-
+extension SwiftUICore::View {
+  @_Concurrency::MainActor @preconcurrency public func _glassEffect<S>(_ glass: SwiftUIPrivate::_Glass, in shape: S) -> some SwiftUICore::View where S : SwiftUICore::Shape
+  
 }
 @available(iOS 14.0, macOS 11.0, *)
 @_originallyDefinedIn(module: "SwiftUI", iOS 14.0)
 @_originallyDefinedIn(module: "SwiftUI", macOS 11.0)
-extension SwiftUICore.View {
-  public func lineHeightMultiple(_ multiple: CoreGraphics.CGFloat) -> some SwiftUICore.View
-
+extension SwiftUICore::View {
+  @_Concurrency::MainActor @preconcurrency public func lineHeightMultiple(_ multiple: CoreFoundation::CGFloat) -> some SwiftUICore::View
+  
 }
 @available(iOS 13.0, macOS 10.15, *)
 @_originallyDefinedIn(module: "SwiftUI", iOS 13.0)
 @_originallyDefinedIn(module: "SwiftUI", macOS 10.15)
 public protocol PPTTestHost {
-  func runTest(_ name: Swift.String, options: [Swift.AnyHashable : Any])
+  func runTest(_ name: Swift::String, options: [Swift::AnyHashable : Any])
 }
 @available(iOS 15.0, macOS 12.0, *)
 @_originallyDefinedIn(module: "SwiftUI", iOS 15.0)
 @_originallyDefinedIn(module: "SwiftUI", macOS 12.0)
-extension SwiftUICore.EnvironmentValues {
-  public var tintColor: SwiftUICore.Color? {
+extension SwiftUICore::EnvironmentValues {
+  public var tintColor: SwiftUICore::Color? {
     get
     set
   }
@@ -110,8 +97,8 @@ extension SwiftUICore.EnvironmentValues {
 @available(iOS 13.0, macOS 10.15, *)
 @_originallyDefinedIn(module: "SwiftUI", iOS 13.0)
 @_originallyDefinedIn(module: "SwiftUI", macOS 10.15)
-extension SwiftUICore.EnvironmentValues {
-  public var foregroundColor: SwiftUICore.Color? {
+extension SwiftUICore::EnvironmentValues {
+  public var foregroundColor: SwiftUICore::Color? {
     get
     set
   }
@@ -119,13 +106,13 @@ extension SwiftUICore.EnvironmentValues {
 @available(iOS 26.0, macOS 26.0, *)
 @_originallyDefinedIn(module: "SwiftUI", iOS 26.0)
 @_originallyDefinedIn(module: "SwiftUI", macOS 26.0)
-extension SwiftUICore.Text {
+extension SwiftUICore::Text {
   public struct Measurements {
     public init()
     public struct Context {
-      public init(writingMode: SwiftUICore.Text.WritingMode?, textSuffix: SwiftUICore.Text.Suffix?)
+      public init(writingMode: SwiftUICore::Text.SwiftUIPrivate::WritingMode?, textSuffix: SwiftUICore::Text.SwiftUIPrivate::Suffix?)
     }
-    public func size(of text: SwiftUICore.Text, in size: CoreFoundation.CGSize, context: SwiftUICore.Text.Measurements.Context) -> CoreFoundation.CGSize
+    public func size(of text: SwiftUICore::Text, in size: CoreFoundation::CGSize, context: SwiftUICore::Text.SwiftUIPrivate::Measurements.SwiftUIPrivate::Context) -> CoreFoundation::CGSize
   }
   public struct WritingMode {
   }
@@ -135,33 +122,33 @@ extension SwiftUICore.Text {
 @available(iOS 26.0, macOS 26.0, *)
 @_originallyDefinedIn(module: "SwiftUI", iOS 26.0)
 @_originallyDefinedIn(module: "SwiftUI", macOS 26.0)
-public struct ListAccessoryVisibility : Swift.Equatable {
-  public static var automatic: SwiftUIPrivate.ListAccessoryVisibility {
+public struct ListAccessoryVisibility : Swift::Equatable {
+  public static var automatic: SwiftUIPrivate::ListAccessoryVisibility {
     get
   }
-  public static var always: SwiftUIPrivate.ListAccessoryVisibility {
+  public static var always: SwiftUIPrivate::ListAccessoryVisibility {
     get
   }
-  public static var never: SwiftUIPrivate.ListAccessoryVisibility {
+  public static var never: SwiftUIPrivate::ListAccessoryVisibility {
     get
   }
-  public static var editing: SwiftUIPrivate.ListAccessoryVisibility {
+  public static var editing: SwiftUIPrivate::ListAccessoryVisibility {
     get
   }
-  public static func == (lhs: SwiftUIPrivate.ListAccessoryVisibility, rhs: SwiftUIPrivate.ListAccessoryVisibility) -> Swift.Bool
+  public static func == (lhs: SwiftUIPrivate::ListAccessoryVisibility, rhs: SwiftUIPrivate::ListAccessoryVisibility) -> Swift::Bool
 }
 @available(iOS 26.0, macOS 26.0, *)
 @_originallyDefinedIn(module: "SwiftUI", iOS 26.0)
 @_originallyDefinedIn(module: "SwiftUI", macOS 26.0)
-extension SwiftUICore.View {
-  public func listReorderControlVisibility(_ visibility: SwiftUIPrivate.ListAccessoryVisibility) -> some SwiftUICore.View
-
-  public func listPadding(_ edges: SwiftUICore.Edge.Set, _ length: CoreFoundation.CGFloat) -> some SwiftUICore.View
-
+extension SwiftUICore::View {
+  @_Concurrency::MainActor @preconcurrency public func listReorderControlVisibility(_ visibility: SwiftUIPrivate::ListAccessoryVisibility) -> some SwiftUICore::View
+  
+  @_Concurrency::MainActor @preconcurrency public func listPadding(_ edges: SwiftUICore::Edge.SwiftUICore::Set, _ length: CoreFoundation::CGFloat) -> some SwiftUICore::View
+  
 }
 @available(iOS 26.0, macOS 26.0, *)
 @_originallyDefinedIn(module: "SwiftUI", iOS 26.0)
 @_originallyDefinedIn(module: "SwiftUI", macOS 26.0)
-extension SwiftUI.ScrollViewProxy {
-  public func scrollTo(rect: CoreFoundation.CGRect, anchor: SwiftUICore.UnitPoint?)
+extension SwiftUI::ScrollViewProxy {
+  public func scrollTo(rect: CoreFoundation::CGRect, anchor: SwiftUICore::UnitPoint?)
 }

@@ -88,14 +88,37 @@ enum ArtworkStore {
 
     @discardableResult
     static func storeSlotArtwork(data: Data, key: String,
-                                 disc: Int, ext: String? = nil) -> URL? {
+                                 disc: Int, ext: String? = nil, holding: Bool = false) -> URL? {
         ensureFolderExists()
         let file = slotArtworkFile(key: key, disc: max(1, disc),
                                    contentID: stableHash(data),
                                    ext: ext ?? artworkFileExtension(for: data))
+        if holding { hold(file) }
         if FileManager.default.fileExists(atPath: file.path) { return file }
-        guard (try? data.write(to: file, options: .atomic)) != nil else { return nil }
+        guard (try? data.write(to: file, options: .atomic)) != nil else {
+            if holding { letGo([file]) }
+            return nil
+        }
         return file
+    }
+
+    private static let held = Locked<[String: Int]>([:])
+
+    static func hold(_ file: URL) {
+        held.withLock { $0[file.lastPathComponent, default: 0] += 1 }
+    }
+
+    static func letGo(_ files: [URL]) {
+        held.withLock { counts in
+            for name in files.map(\.lastPathComponent) {
+                guard let count = counts[name] else { continue }
+                counts[name] = count > 1 ? count - 1 : nil
+            }
+        }
+    }
+
+    static var heldNames: Set<String> {
+        Set(held.current.keys)
     }
 
     @discardableResult
@@ -108,38 +131,24 @@ enum ArtworkStore {
         return file
     }
 
-    private static let liveArtworkFolderPath = DatabaseStore.canonicalLocalPath(artworkFolder.path)
-
-    static func isDirectlyInArtworkFolder(_ path: String) -> Bool {
-        guard let slash = path.lastIndex(of: "/") else { return false }
-        return DatabaseStore.canonicalLocalPath(String(path[..<slash])) == liveArtworkFolderPath
-    }
-
     static func rebasedArtworkURL(_ url: URL?) -> URL? {
-        guard let url else { return nil }
-        guard url.isFileURL else { return url }
-        if isDirectlyInArtworkFolder(url.path) { return url }
-        if FileManager.default.fileExists(atPath: url.path) { return url }
-        let name = url.lastPathComponent
-        guard !name.isEmpty else { return nil }
-        let live = artworkFolder.appendingPathComponent(name)
-        if FileManager.default.fileExists(atPath: live.path) { return live }
-        return url
+        SongCover.rebased(url, folder: artworkFolder) { FileManager.default.fileExists(atPath: $0.path) }
     }
 
-    static func fetchRemoteArtwork(from url: URL) async -> Data? {
+    static func fetchRemoteArtwork(from url: URL, request asked: URLRequest? = nil) async -> Data? {
         guard let scheme = url.scheme?.lowercased(), scheme == "https" || scheme == "http" else { return nil }
-        var request = URLRequest(url: url)
-        request.timeoutInterval = ArtworkLimits.coverTimeout
-        for attempt in 0..<3 {
-            if attempt > 0 {
-                try? await Task.sleep(nanoseconds: 400_000_000)
-            }
+        var request = asked ?? URLRequest(url: url)
+        if asked == nil { request.timeoutInterval = ArtworkLimits.coverTimeout }
+        var fetched: Data?
+        _ = await Work.retry(waits: [.milliseconds(400), .milliseconds(400)]) {
             let outcome = await ArtworkDownload.outcome(for: request, limit: ArtworkLimits.stillBytes)
-            if let data = outcome.data { return data.isEmpty ? nil : ImageStore.savableCover(data) }
-            guard outcome.isWorthRetrying else { return nil }
+            if let data = outcome.data {
+                fetched = data.isEmpty ? nil : ImageStore.savableCover(data)
+                return true
+            }
+            return !outcome.isWorthRetrying
         }
-        return nil
+        return fetched
     }
 
     private static func artworkFileExtension(for data: Data) -> String {
@@ -354,16 +363,7 @@ enum ArtworkStore {
         title.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
     }
 
-    @discardableResult
-    static func applyArtworkPass() -> Bool {
-        guard !DatabaseStore.loadEntries().isEmpty else { return false }
-        let changed = DatabaseStore.mutate { _ = reconcileArtwork(&$0) }
-        removeUnreferencedArtwork()
-        return changed
-    }
-
-    @discardableResult
-    static func chooseDiscArtwork(albumKey: String, disc: Int, contentID: String?) -> Bool {
+    static func saveDiscChoice(albumKey: String, disc: Int, contentID: String?) {
         var choices = loadChoices()
         if let contentID {
             choices.discAssignments[albumKey, default: [:]][disc] = contentID
@@ -374,7 +374,6 @@ enum ArtworkStore {
             }
         }
         saveChoices(choices)
-        return applyArtworkPass()
     }
 
     static func albumViewDiscs() -> [String: Int] {
@@ -475,6 +474,7 @@ enum ArtworkStore {
         var registry: [String: ArtworkAlbumRecord] = [:]
         var userFiles: [URL?] = []
         var assigned: Set<String> = []
+        var held: Set<String> = []
     }
 
     private static func fileNames(_ urls: [URL?]) -> Set<String> {
@@ -485,7 +485,7 @@ enum ArtworkStore {
     }
 
     static func removable(_ files: [URL], holders: CoverHolders, regenerating: Bool) -> [URL] {
-        var keep = fileNames(holders.userFiles)
+        var keep = fileNames(holders.userFiles).union(holders.held)
         if !regenerating {
             keep.formUnion(fileNames(holders.rows))
             for album in holders.registry.values {
@@ -527,6 +527,7 @@ enum ArtworkStore {
         holders.rows = entries.map(\.item.artworkURL)
         holders.registry = loadRegistry()
         holders.assigned = Set(loadChoices().discAssignments.values.flatMap(\.values))
+        holders.held = heldNames
         var user: [URL?] = DatabaseStore.loadTagOverrides().values.map { $0.customArtworkPath.map { URL(fileURLWithPath: $0) } }
         user += entries.filter { $0.item.localFileURL == nil }.map(\.item.artworkURL)
         user += outside.covers

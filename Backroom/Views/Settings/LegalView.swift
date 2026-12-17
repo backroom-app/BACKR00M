@@ -22,10 +22,28 @@ enum LegalDoc: String, CaseIterable, Identifiable {
     }
 }
 
+enum LegalLine: Equatable {
+    case title, heading, dated, body
+
+    init(_ block: String) {
+        if block.hasPrefix("# ") {
+            self = .title
+        } else if block.hasPrefix("#") {
+            self = .heading
+        } else if block.hasPrefix("Effective ") {
+            self = .dated
+        } else {
+            self = .body
+        }
+    }
+
+    var secondary: Bool { self == .dated }
+}
+
 struct LegalListView: View {
     var body: some View {
         List(LegalDoc.allCases) { doc in
-            NavigationLink(doc.title) { LegalDocView(doc: doc) }
+            PageLink(doc.title) { LegalDocView(doc: doc) }
         }
         .listBoxGap()
         .navigationTitle("Legal")
@@ -57,28 +75,45 @@ struct LegalDocView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: Design.Space.l) {
                 ForEach(Array(lines.enumerated()), id: \.offset) { _, block in
                     // Headings bold; everything else as inline markdown (bold, links, lists stay readable).
-                    if block.hasPrefix("#") {
+                    switch LegalLine(block) {
+                    case .title, .heading:
                         Text(block.drop { $0 == "#" }.trimmingCharacters(in: .whitespaces))
                             .font(block.hasPrefix("# ") ? .title2.bold() : .headline)
-                            .padding(.top, 6)
-                    } else {
+                            .padding(.top, Design.Space.s)
+                    case .dated:
+                        Text(LocalizedStringKey(block))
+                            .foregroundStyle(.secondary)
+                    case .body:
                         Text(LocalizedStringKey(block))
                     }
                 }
             }
+            .font(.body)
+            .foregroundStyle(.primary)
             .padding()
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .navigationTitle(doc.title)
         .navigationBarTitleDisplayMode(.inline)
-        .navigationDestination(item: $linked) { LegalDocView(doc: $0) }
+        .pageDestination(item: $linked) { LegalDocView(doc: $0) }
         .environment(\.openURL, OpenURLAction { url in
             guard let doc = LegalDoc(link: url) else { return .systemAction }
             linked = doc
             return .handled
         })
+    }
+}
+
+struct TakedownRequestView: View {
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        LegalDocView(doc: .copyright)
+            .floatingUniversalButton("Email a Takedown Notice") {
+                if let url = TakedownMail.url { openURL(url) }
+            }
     }
 }

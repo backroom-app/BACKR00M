@@ -1769,7 +1769,8 @@ extension MCUI {
     struct ScrubberTooltipModifier: ViewModifier {
         var viewModel: ScrubberInteractionViewModel
         var scrubberX: CGFloat
-        @LazyState var tooltipWidth: Double = 0   // 0x1cdee21d4
+        var _tooltipWidth: LazyState<Double> = LazyState(wrappedValue: 0)   // 0x1cdee21d4
+        var tooltipWidth: Double { get { _tooltipWidth.wrappedValue } nonmutating set { _tooltipWidth.wrappedValue = newValue } }
         @Environment(\.colorScheme) var colorScheme   // 0x1ce203050
         @Environment(\.colorSchemeContrast) var contrast   // 0x1ce2011b0
         @Environment(\.scrubberTooltipPinsToWindow) var pinToWindow   // 0x1ce203080

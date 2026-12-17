@@ -6,6 +6,25 @@ enum SocialReference {
     static let decisions = "docs/social-decisions.md"
 }
 
+extension ProfileColor {
+    var color: Color {
+        switch self {
+        case .red: .red
+        case .orange: .orange
+        case .yellow: .yellow
+        case .green: .green
+        case .mint: .mint
+        case .teal: .teal
+        case .cyan: .cyan
+        case .blue: .blue
+        case .indigo: .indigo
+        case .purple: .purple
+        case .pink: .pink
+        case .gray: .gray
+        }
+    }
+}
+
 struct SocialPerson: Identifiable, Hashable {
     let name: String
     let color: Color
@@ -36,17 +55,14 @@ struct SocialChatSummary: Identifiable, Hashable {
     var id: String { person.id }
 }
 
-enum SocialStamp: Hashable {
-    case no
-    case emoji(String)
-
-    static let picks: [SocialStamp] = [.no, .emoji("🧠⚡"), .emoji("🍔"), .emoji("🔥"), .emoji("😭"), .emoji("🫡"), .emoji("💀"), .emoji("🤝")]
+enum SocialStamp {
+    static let picks: [String] = ["🚫", "🤯", "🍔", "🔥", "😭", "🫡", "💀", "🤝"]
 }
 
 struct SocialReaction: Identifiable, Hashable {
     let person: SocialPerson
     let song: SocialSong
-    let stamp: SocialStamp
+    let stamp: String
     let time: String
     var id: String { person.id + song.id }
 }
@@ -81,27 +97,37 @@ struct SocialRecap {
     var tracks: [SocialRecapTrack] = []
     var artists: [SocialRecapArtist] = []
     var sign = SocialSign(emoji: "🦉", title: "Night Owl", detail: "62% of your listening was after 11 PM")
+    var weekStarted = Calendar.current.date(byAdding: .day, value: -7,
+                                            to: Calendar.current.dateInterval(of: .weekOfYear, for: Date())?.start ?? Date()) ?? Date()
+
+    var card: WeeklyRecapCard { WeeklyRecapCard.of(started: weekStarted, now: Date()) }
 }
 
 @MainActor
 enum SocialPlay {
     static func play(_ song: SocialSong) {
-        Task {
-            let key = CatalogMerge.matchKey(title: song.title, artist: song.artist)
-            let item: MediaItem?
-            if let local = LocalSearchIndex.shared.songs.first(where: { CatalogMerge.matchKey(title: $0.title, artist: $0.artistName) == key }) {
-                item = local
-            } else {
-                item = try? await ITunesProvider().search("\(song.artist) \(song.title)", limit: 1).first
-            }
-            guard let item else { return }
-            try? await MusicBackend.shared.player.play(item, queue: [item])
+        if let item = SocialSongFinder.ready(song.asked) {
+            StartPlayback.song(item)
+            return
         }
+        StartPlayback.found(title: song.title, artist: song.artist) { await SocialSongFinder.item(for: song.asked) }
+    }
+
+    static func warm(_ songs: [SocialSong]) async {
+        await SocialSongFinder.warm(songs.map(\.asked))
+    }
+
+    static func item(for song: SocialSong) async -> MediaItem? {
+        await SocialSongFinder.item(for: song.asked)
     }
 
     static func play(_ item: MediaItem) {
-        Task { try? await MusicBackend.shared.player.play(item, queue: [item]) }
+        StartPlayback.song(item)
     }
+}
+
+extension SocialSong {
+    var asked: ImportedSong { ImportedSong(title: title, artist: artist) }
 }
 
 struct SocialProfile {
@@ -109,7 +135,6 @@ struct SocialProfile {
     let knownFor: String
     let shared: [SocialPerson]
     let sharedMore: Int
-    let song: SocialSong?
     let favorites: [SocialSong]
     let isFriend: Bool
     var liveID: String? = nil
@@ -128,10 +153,9 @@ extension SocialSong {
 
 extension SocialProfile {
     init(live person: SocialFriends.Person) {
-        self.init(person: SocialPerson(name: person.name, color: SocialSample.me.color, avatarPath: person.avatarPath),
+        self.init(person: SocialPerson(name: person.name, color: ProfileColor.of(person.id).color, avatarPath: person.avatarPath),
                   knownFor: person.displayName != nil ? person.handle.map { "@\($0)" } ?? "" : "",
                   shared: [], sharedMore: 0,
-                  song: person.profileSong.map(SocialSong.init),
                   favorites: (person.favorites ?? []).map(SocialSong.init),
                   isFriend: false, liveID: person.id, opensSchool: false)
     }
@@ -160,10 +184,10 @@ struct SocialSchoolArtist: Identifiable {
 }
 
 enum SocialSample {
-    static let me = SocialPerson(name: "Alex Rivera", color: Color(hex: 0x636366))
+    static let me = SocialPerson(name: "Alex Rivera", color: ProfileColor.of("Alex Rivera").color)
     static let myFriends = 48
-    static let nora = SocialPerson(name: "Nora Diaz", color: Color(hex: 0xB5683A))
-    static let eli = SocialPerson(name: "Eli Brooks", color: Color(hex: 0x4B6EAF))
+    static let nora = SocialPerson(name: "Nora Diaz", color: ProfileColor.of("Nora Diaz").color)
+    static let eli = SocialPerson(name: "Eli Brooks", color: ProfileColor.of("Eli Brooks").color)
     static let friends: Set<SocialPerson> = [maya, jordan, priya, sam, leo, ava]
     static let school = "Westview High"
     static let schools = ["Westview High", "Lincoln High", "Oak Park High"]
@@ -176,11 +200,11 @@ enum SocialSample {
     static let femininomenon = SocialSong(title: "Femininomenon", artist: "Chappell Roan", colors: [Color(hex: 0x6B2A7A), Color(hex: 0xE8B6E0)])
 
     static func profile(_ person: SocialPerson) -> SocialProfile {
-        let song = notes.first { $0.person == person }?.song ?? espresso
-        let artist = artists.first { $0.listeners.first?.person == person }?.name ?? song.artist
+        let listened = notes.first { $0.person == person }?.song ?? espresso
+        let artist = artists.first { $0.listeners.first?.person == person }?.name ?? listened.artist
         return SocialProfile(person: person, knownFor: "\(school) · #1 \(artist) listener",
                              shared: [maya, priya].filter { $0 != person }, sharedMore: 2,
-                             song: song, favorites: defaultFavorites,
+                             favorites: defaultFavorites,
                              isFriend: friends.contains(person))
     }
 
@@ -212,12 +236,12 @@ enum SocialSample {
         ]),
     ]
 
-    static let maya = SocialPerson(name: "Maya Chen", color: Color(hex: 0x5E7CE2))
-    static let jordan = SocialPerson(name: "Jordan Reyes", color: Color(hex: 0xD9822B))
-    static let priya = SocialPerson(name: "Priya Patel", color: Color(hex: 0x2E9E6B))
-    static let sam = SocialPerson(name: "Sam Okafor", color: Color(hex: 0x8E5BD6))
-    static let leo = SocialPerson(name: "Leo Martins", color: Color(hex: 0xC94F6D))
-    static let ava = SocialPerson(name: "Ava Kim", color: Color(hex: 0x3A9BB5))
+    static let maya = SocialPerson(name: "Maya Chen", color: ProfileColor.of("Maya Chen").color)
+    static let jordan = SocialPerson(name: "Jordan Reyes", color: ProfileColor.of("Jordan Reyes").color)
+    static let priya = SocialPerson(name: "Priya Patel", color: ProfileColor.of("Priya Patel").color)
+    static let sam = SocialPerson(name: "Sam Okafor", color: ProfileColor.of("Sam Okafor").color)
+    static let leo = SocialPerson(name: "Leo Martins", color: ProfileColor.of("Leo Martins").color)
+    static let ava = SocialPerson(name: "Ava Kim", color: ProfileColor.of("Ava Kim").color)
 
     static let birds = SocialSong(title: "Birds of a Feather", artist: "Billie Eilish", colors: [Color(hex: 0x1D4E89), Color(hex: 0x9CC3E6)])
     static let notLikeUs = SocialSong(title: "Not Like Us", artist: "Kendrick Lamar", colors: [Color(hex: 0xECECEC), Color(hex: 0x111111)])
@@ -256,13 +280,13 @@ enum SocialSample {
 
     static let reactionDays = [
         SocialReactionDay(title: "Today", reactions: [
-            SocialReaction(person: jordan, song: notLikeUs, stamp: .no, time: "now"),
-            SocialReaction(person: maya, song: birds, stamp: .emoji("🧠⚡"), time: "1h"),
-            SocialReaction(person: sam, song: saturn, stamp: .emoji("🔥"), time: "3h"),
+            SocialReaction(person: jordan, song: notLikeUs, stamp: "🚫", time: "now"),
+            SocialReaction(person: maya, song: birds, stamp: "🤯", time: "1h"),
+            SocialReaction(person: sam, song: saturn, stamp: "🔥", time: "3h"),
         ]),
         SocialReactionDay(title: "This week", reactions: [
-            SocialReaction(person: priya, song: goodLuck, stamp: .emoji("😭"), time: "Sun"),
-            SocialReaction(person: leo, song: espresso, stamp: .emoji("💀"), time: "Sat"),
+            SocialReaction(person: priya, song: goodLuck, stamp: "😭", time: "Sun"),
+            SocialReaction(person: leo, song: espresso, stamp: "💀", time: "Sat"),
         ]),
     ]
 }
@@ -270,54 +294,36 @@ enum SocialSample {
 struct SocialAvatar: View {
     let person: SocialPerson
     let side: CGFloat
+    var fit: PictureFit = .person
 
     var body: some View {
-        AvatarImage(path: person.avatarPath, side: side) { initialCircle }
-    }
-
-    private var initialCircle: some View {
-        Circle()
-            .fill(person.color.gradient)
-            .frame(width: side, height: side)
-            .overlay(
-                Text(String(person.name.prefix(1)))
-                    .font((side > 40 ? Font.title2 : Font.footnote).weight(.semibold))
-                    .foregroundStyle(.white)
-            )
-            .circleArtworkOutline()
+        AvatarImage(path: person.avatarPath, side: side, fit: fit) {
+            InitialPicture(name: person.name, fill: person.color.gradient, side: side, fit: fit)
+        }
     }
 }
 
 struct SocialCover: View {
     let song: SocialSong
     let side: CGFloat
+    var fit: PictureFit = .alone
 
     var body: some View {
-        let corner = TileGrid.corner(side)
-        RoundedRectangle(cornerRadius: corner)
+        Rectangle()
             .fill(LinearGradient(colors: song.colors, startPoint: .topLeading, endPoint: .bottomTrailing))
-            .frame(width: side, height: side)
-            .artworkOutline(size: side, cornerRadius: corner)
+            .picture(side, fit)
+            .songLoading(title: song.title, artist: song.artist)
     }
 }
 
 struct SocialStampView: View {
-    let stamp: SocialStamp
+    let stamp: String
     let font: Font
 
     var body: some View {
-        switch stamp {
-        case .no:
-            Text("NO")
-                .font(font.weight(.black))
-                .foregroundStyle(.white)
-                .shadow(color: .red, radius: 0, y: 2)
-                .rotationEffect(.degrees(-8))
-        case .emoji(let text):
-            Text(text)
-                .font(font)
-                .shadow(color: .black.opacity(0.5), radius: 3, y: 2)
-        }
+        Text(stamp)
+            .font(font)
+            .shadow(color: .black.opacity(0.5), radius: 3, y: 2)
     }
 }
 #endif

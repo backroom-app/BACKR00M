@@ -1,0 +1,26 @@
+test: Tests/BackroomCoreTests/WeeklyRecapNoticeTests.swift
+time: 2026-12-14T19:22:01Z
+tree: e19e100a9fd3d9f4abf106944029e3fc3c353e0b
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-14 19:22:00.483
+Test Suite 'Selected tests' passed at 2026-12-14 19:22:00.485
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite WeeklyRecapNoticeTests started.
+◇ Test plan() started.
+◇ Test pastRecaps() started.
+✘ Test pastRecaps() recorded an issue at WeeklyRecapNoticeTests.swift:29:9: Expectation failed: (list.map(\.id) → []) == ["b", "a"]
+± removed ["b", "a"]
+↳ past recaps are kept newest first
+✘ Test pastRecaps() recorded an issue at WeeklyRecapNoticeTests.swift:30:9: Expectation failed: (list.first?.album == "GNX" → false) && (list.first?.artist == "Kendrick Lamar" → <not evaluated>)
+↳ past recaps keep the album and artist uncensored
+✘ Test pastRecaps() recorded an issue at WeeklyRecapNoticeTests.swift:31:9: Expectation failed: (PastRecaps.adding(second, to: list).count → 0) == 2
+↳ opening the same week's recap again adds nothing
+✘ Test pastRecaps() failed after 0.004 seconds with 3 issues.
+✘ Test plan() recorded an issue at WeeklyRecapNoticeTests.swift:16:26: Expectation failed: WeeklyRecapNotice.plan(started: (at(7, 15) → 2026-12-07 20:00:00 +0000), now: (at(9, 12) → 2026-12-09 17:00:00 +0000), calendar: (Self.calendar → gregorian (gregorian) locale:  time zone: America/New_York firstWeekday: 1 minDaysInFirstWeek: 1)) → nil
+✘ Test plan() failed after 0.009 seconds with 1 issue.
+✘ Suite WeeklyRecapNoticeTests failed after 0.009 seconds with 4 issues.
+✘ Test run with 2 tests in 1 suite failed after 0.010 seconds with 4 issues.

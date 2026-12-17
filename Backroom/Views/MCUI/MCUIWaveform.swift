@@ -415,7 +415,8 @@ extension MCUI {
     // 0x1ce249dec
     struct ArtworkBackdropView: View {
         let image: UIImage
-        @LazyState var _treatment: WaveformTheme.ArtworkTreatment = WaveformTheme.ArtworkTreatment(lighteningScrimOpacity: 0, darkeningScrimOpacity: 0, saturation: 1.25)   // 0x1ce16091c
+        var __treatment: LazyState<WaveformTheme.ArtworkTreatment> = LazyState(wrappedValue: WaveformTheme.ArtworkTreatment(lighteningScrimOpacity: 0, darkeningScrimOpacity: 0, saturation: 1.25))   // 0x1ce16091c
+        var _treatment: WaveformTheme.ArtworkTreatment { get { __treatment.wrappedValue } nonmutating set { __treatment.wrappedValue = newValue } }
         @Environment(\.waveformSize.size) var size: CGSize
 
         init(image: UIImage) {
@@ -465,7 +466,8 @@ extension MCUI {
         @Environment(\.waveformBarLayout) var barLayout: WaveformBarLayout
         @Environment(\.waveformFramerateSettings) var framerateSettings: WaveformFramerateSettings
         @LazyState2 var controller: WaveformDataController = WaveformDataController()   // 0x1ce161994
-        @LazyState var _isLowPowerModeEnabled: Bool = ProcessInfo.processInfo.isLowPowerModeEnabled   // 0x1ce17cc28
+        var __isLowPowerModeEnabled: LazyState<Bool> = LazyState(wrappedValue: ProcessInfo.processInfo.isLowPowerModeEnabled)   // 0x1ce17cc28
+        var _isLowPowerModeEnabled: Bool { get { __isLowPowerModeEnabled.wrappedValue } nonmutating set { __isLowPowerModeEnabled.wrappedValue = newValue } }
 
         init(state: WaveformState) {
             self.state = state
@@ -970,7 +972,8 @@ extension MCUI {
                         strong.isRunningBufferingPulse = true
                     }
                 }
-                try? await Task.sleep(for: .milliseconds(Int(Double(bars.count) * 0.1 * 1000 + 500 + 600)))
+                let pulseMilliseconds: Double = Double(bars.count) * 0.1 * 1000 + 500 + 600
+                try? await Task.sleep(for: .milliseconds(Int(pulseMilliseconds)))
             }
         }
 

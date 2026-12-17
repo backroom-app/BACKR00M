@@ -54,19 +54,61 @@ enum SocialSettingsSync {
             if account.socialUserID == me { FileDefaults.shared.set(me, forKey: sentForKey) }
             return true
         } catch where !error.isCancellation {
-            NSLog("Social settings were not saved: %@", error.localizedDescription)
+            debugLog("Social settings were not saved: %@", SafeLog.error(error))
         } catch {}
         return false
     }
 }
 
+@MainActor
+enum SharePromptMemory {
+    static let opensKey = "socialOpens"
+    static let askedKey = "socialSharePromptAsked"
+    static let turnedOffKey = "socialSharingTurnedOff"
+
+    static func socialOpened() -> Bool {
+        let saved = FileDefaults.shared
+        guard !saved.bool(forKey: askedKey) else { return false }
+        let opens = saved.integer(forKey: opensKey) + 1
+        saved.set(opens, forKey: opensKey)
+        let sharing = (saved.string(forKey: ListeningShare.key) ?? (ListeningShare.onByDefault ? "on" : "off")) == "on"
+        guard SharePrompt.asks(socialOpens: opens, sharing: sharing, asked: false,
+                               turnedOff: saved.bool(forKey: turnedOffKey)) else { return false }
+        saved.set(true, forKey: askedKey)
+        return true
+    }
+
+    static func turnedOff() {
+        FileDefaults.shared.set(true, forKey: turnedOffKey)
+    }
+
+    static func turnOn() {
+        FileDefaults.shared.set("on", forKey: ListeningShare.key)
+        SocialListening.sharingChanged(true)
+    }
+}
+
+struct SharePromptAlert: ViewModifier {
+    @Binding var asking: Bool
+
+    func body(content: Content) -> some View {
+        content.alert("Share what you're playing?", isPresented: $asking) {
+            Button("Not Now", role: .cancel) {}
+            Button("Turn On") { SharePromptMemory.turnOn() }
+        } message: {
+            Text("Your friends will see the song you're playing at the top of Social. You can turn this off anytime in Settings › Social.")
+        }
+    }
+}
+
 struct SocialSettingsSections: View {
     @ObservedObject private var account = CreateService.shared
+    @ObservedObject private var blocks = SocialBlockStore.shared
+    @FileStorage(ListeningShare.key) private var sharing = ListeningShare.onByDefault ? "on" : "off"
     @FileStorage(SocialSettingsSync.rankingsKey) private var rankings = "on"
-    @FileStorage("socialSchool") private var school = SocialSample.school
+    @FileStorage("socialSchool") private var school = ""
     @FileStorage(SocialSettingsSync.requestsKey) private var requests = SocialFriendRequests.needOK.rawValue
     @FileStorage(SocialSettingsSync.messagesKey) private var messages = SocialMessagesFrom.friends.rawValue
-    @FileStorage("socialProfileSong") private var profileSong = SocialSample.espresso.id
     @FileStorage("socialFavoriteFour") private var favorites = SocialSample.defaultFavorites.map(\.id).joined(separator: "\n")
 
     private var settings: SocialFriends.Settings {
@@ -76,15 +118,23 @@ struct SocialSettingsSections: View {
     var body: some View {
         Group {
             Section {
+                Toggle("Share What I'm Playing", isOn: Binding(get: { sharing == "on" }) { on in
+                    if SharePrompt.turnedOff(was: sharing == "on", now: on) { SharePromptMemory.turnedOff() }
+                    sharing = on ? "on" : "off"
+                    SocialListening.sharingChanged(on)
+                })
+            } footer: {
+                Text("Off unless you turn it on. When on, friends see the song you're playing; ghost mode hides it for a while.")
+            }
+            Section {
                 Toggle("Show me in school rankings", isOn: Binding(get: { rankings == "on" }) { on in
                     let before = rankings
                     rankings = on ? "on" : "off"
                     saveSettings { rankings = before }
                 })
-                Picker("School", selection: $school) {
-                    ForEach(SocialSample.schools, id: \.self) { Text($0).tag($0) }
+                PageLink { SocialSchoolSearchPage(school: $school) } label: {
+                    LabeledContent("School", value: school.isEmpty ? "None" : school)
                 }
-                .pickerStyle(.navigationLink)
             } footer: {
                 Text("When off, your plays still count toward the charts, but your name never shows as anyone's #1 listener.")
             }
@@ -96,7 +146,7 @@ struct SocialSettingsSections: View {
                 }) {
                     ForEach(SocialFriendRequests.allCases) { Text($0.title).tag($0.rawValue) }
                 }
-                .pickerStyle(.navigationLink)
+                .settingsMenuPicker()
                 Picker("Messages from", selection: Binding(get: { messages }) { picked in
                     let before = messages
                     messages = picked
@@ -104,12 +154,11 @@ struct SocialSettingsSections: View {
                 }) {
                     ForEach(SocialMessagesFrom.allCases) { Text($0.title).tag($0.rawValue) }
                 }
-                .pickerStyle(.navigationLink)
-                Picker("Profile song", selection: Binding(get: { profileSong }) { profileSong = $0; saveProfile(song: $0, favorites: favorites) }) {
-                    ForEach(SocialSample.pickable) { Text($0.title).tag($0.id) }
+                .settingsMenuPicker()
+                PageLink { SocialBlockedPage() } label: {
+                    LabeledContent("Blocked", value: blocks.blocked.isEmpty ? "None" : "\(blocks.blocked.count)")
                 }
-                .pickerStyle(.navigationLink)
-                NavigationLink { SocialFavoriteFourPage(saved: Binding(get: { favorites }) { favorites = $0; saveProfile(song: profileSong, favorites: $0) }) } label: {
+                PageLink { SocialFavoriteFourPage(saved: Binding(get: { favorites }) { favorites = $0; saveProfile(favorites: $0) }) } label: {
                     LabeledContent("Favorite four", value: "Edit")
                 }
             }
@@ -134,7 +183,7 @@ struct SocialSettingsSections: View {
             guard !Task.isCancelled, account.socialUserID == me else { return }
             if let saved { show(saved) } else { await SocialSettingsSync.send(settings, for: me) }
         } catch where !error.isCancellation {
-            NSLog("Social settings were not read: %@", error.localizedDescription)
+            debugLog("Social settings were not read: %@", SafeLog.error(error))
         } catch {}
     }
 
@@ -147,13 +196,12 @@ struct SocialSettingsSections: View {
         }
     }
 
-    private func saveProfile(song: String, favorites: String) {
+    private func saveProfile(favorites: String) {
         let account = CreateService.shared
         guard account.socialUserID != nil else { return }
         let songs = SocialSample.pickable
-        let profile = songs.first { $0.id == song }?.backend
         let picked = favorites.split(separator: "\n").compactMap { id in songs.first { $0.id == String(id) }?.backend }
-        Task { try? await account.saveSocialProfile(song: profile, favorites: picked) }
+        Task { try? await account.saveSocialProfile(favorites: picked) }
     }
 }
 
@@ -167,9 +215,9 @@ struct SocialFavoriteFourPage: View {
             Section {
                 ForEach(SocialSample.pickable) { song in
                     Button { toggle(song) } label: {
-                        HStack(spacing: 12) {
+                        HStack(spacing: Design.Space.l) {
                             SocialCover(song: song, side: 44)
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: Design.Space.xxs) {
                                 Text(song.title).foregroundStyle(.white)
                                 Text(song.artist).font(.subheadline).foregroundStyle(Palette.secondaryText)
                             }

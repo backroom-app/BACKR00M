@@ -1,0 +1,6 @@
+test: scripts/tests/settings-legal-links.test.sh
+time: 2026-12-16T12:38:22Z
+tree: 58e6f440282dff2806e6a015715c39dc574324ad
+exit: 1
+failure:
+FAIL Settings still lists Legal as a row; it is a link at the bottom now, listed once

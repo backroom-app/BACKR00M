@@ -1,0 +1,7 @@
+test: scripts/tests/social-send-once.test.sh
+time: 2026-12-15T12:47:18Z
+tree: d27b45375b87e9138adf5f2bc0935a020eac7303
+exit: 1
+failure:
+FAIL a song send carries one key, and a second send with the same key (a double tap) sends nothing (SentKeys; owner, Dec 8: idempotency key)
+FAIL the share sheet makes one key when it opens and sends with it

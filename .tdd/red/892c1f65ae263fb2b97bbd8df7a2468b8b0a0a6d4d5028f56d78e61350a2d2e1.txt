@@ -1,0 +1,22 @@
+test: Tests/BackroomCoreTests/ImportServiceListTests.swift
+time: 2026-12-15T12:25:13Z
+tree: bfb5154778505968417eeb9b71406cb9ca93f554
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-15 12:25:12.440
+Test Suite 'Selected tests' passed at 2026-12-15 12:25:12.441
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite ImportServiceListTests started.
+◇ Test signInServicesStay() started.
+◇ Test noAmazonMusic() started.
+✔ Test signInServicesStay() passed after 0.001 seconds.
+✘ Test noAmazonMusic() recorded an issue at ImportServiceListTests.swift:7:9: Expectation failed: !((ImportService.allCases.map(\.rawValue) → ["Spotify", "Apple Music", "YouTube Music", "Tidal", "Deezer", "Amazon Music", "SoundCloud"]).contains("Amazon Music") → true)
+↳ owner Dec 15: Import Library lists no Amazon Music
+✘ Test noAmazonMusic() recorded an issue at ImportServiceListTests.swift:8:9: Expectation failed: (ImportService(appStoreID: "510855668") → .amazonMusic) == nil
+↳ Amazon Music's app matches no import service
+✘ Test noAmazonMusic() failed after 0.001 seconds with 2 issues.
+✘ Suite ImportServiceListTests failed after 0.002 seconds with 2 issues.
+✘ Test run with 2 tests in 1 suite failed after 0.002 seconds with 2 issues.

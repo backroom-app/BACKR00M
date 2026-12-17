@@ -1,0 +1,20 @@
+test: Tests/BackroomCoreTests/ModuleCodeReviewTests.swift
+time: 2026-12-16T08:52:14Z
+tree: 22feb9a507c89ec734dd4bc3f586f8f7614ad340
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-16 08:52:13.670
+Test Suite 'Selected tests' passed at 2026-12-16 08:52:13.672
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite ModuleCodeReviewTests started.
+◇ Test newCodeFromAModuleBackroomDidNotMakeIsReviewedBeforeItRuns() started.
+◇ Test nothingNewInstallsQuietly() started.
+✔ Test nothingNewInstallsQuietly() passed after 0.001 seconds.
+✘ Test newCodeFromAModuleBackroomDidNotMakeIsReviewedBeforeItRuns() recorded an issue at ModuleCodeReviewTests.swift:7:9: Expectation failed: ModuleHostConsent.reviews(asks: [], codeChanged: true, verified: false)
+↳ an update that kept its servers ran new code with no one looking
+✘ Test newCodeFromAModuleBackroomDidNotMakeIsReviewedBeforeItRuns() failed after 0.001 seconds with 1 issue.
+✘ Suite ModuleCodeReviewTests failed after 0.002 seconds with 1 issue.
+✘ Test run with 2 tests in 1 suite failed after 0.002 seconds with 1 issue.

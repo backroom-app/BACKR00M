@@ -1,62 +1,25 @@
 import Combine
 import Foundation
 
-struct UserPlaylist: Identifiable, Equatable, Sendable, Codable {
-    let id: UUID
-    var name: String
-    private(set) var items: [MediaItem]
-    var createdAt: Date
-    var updatedAt: Date
-
-    init(id: UUID, name: String, items: [MediaItem], createdAt: Date, updatedAt: Date) {
-        self.id = id
-        self.name = name
-        self.items = Self.unique(items)
-        self.createdAt = createdAt
-        self.updatedAt = updatedAt
-    }
-
-    @discardableResult
-    mutating func setItems(_ next: [MediaItem]) -> Bool {
-        let kept = Self.unique(next)
-        guard kept != items else { return false }
-        items = kept
-        return true
-    }
-
-    mutating func append(_ added: [MediaItem]) -> Bool { setItems(items + added) }
-
-    mutating func remove(itemID: String) -> Bool { setItems(items.filter { $0.id != itemID }) }
-
-    mutating func arrange(listedFirst ids: [String]) -> Bool {
-        let byID = Dictionary(items.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let listed = ids.compactMap { byID[$0] }
-        let moved = Set(listed.map(\.id))
-        return setItems(listed + items.filter { !moved.contains($0.id) })
-    }
-
-    private static func unique(_ items: [MediaItem]) -> [MediaItem] {
-        var seen = Set<String>()
-        return items.filter { seen.insert($0.id).inserted }
-    }
-}
-
 @MainActor
 final class PlaylistStore: ObservableObject {
-    static let shared = PlaylistStore()
+    let shelf: LibraryShelf<[UserPlaylist]>
+    private var forwarding: [AnyCancellable] = []
 
-    @Published private(set) var playlists: [UserPlaylist] = []
-
-    nonisolated private static let file = SavedFile<[UserPlaylist]>("Playlists.json", format: .json)
+    nonisolated private static let saved = SavedRead<[UserPlaylist]>("Playlists.json", format: .json)
 
     nonisolated static var savedItems: [MediaItem] {
-        restoredPlaylists(file.value ?? []).flatMap(\.items)
+        restoredPlaylists(saved.value ?? []).flatMap(\.items)
     }
 
-    private init() {
-        let stored = Self.file.value ?? []
-        playlists = Self.restoredPlaylists(stored)
-        if playlists != stored { persist() }
+    var playlists: [UserPlaylist] { shelf.value }
+
+    init(_ write: borrowing LibraryWrite) {
+        let stored = Self.saved.value ?? []
+        let restored = Self.restoredPlaylists(stored)
+        shelf = LibraryShelf(write, restored, saved: Self.saved)
+        if restored != stored { shelf.set(write, restored) }
+        forwarding = [shelf.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }]
         LibraryMirrors.watch(self)
         HistoryStore.shared.baseline(playlists)
     }
@@ -74,129 +37,75 @@ final class PlaylistStore: ObservableObject {
         }
     }
 
-    @discardableResult
-    func create(name: String) -> UserPlaylist {
-        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        let playlist = UserPlaylist(
-            id: UUID(),
-            name: trimmed.isEmpty ? "New Playlist" : trimmed,
-            items: [],
-            createdAt: Date(),
-            updatedAt: Date()
-        )
-        playlists.append(playlist)
-        persist()
-        HistoryStore.shared.record(.create, [(playlist.id, nil, playlist)])
-        return playlist
+    func create(_ write: borrowing LibraryWrite, id: UUID, name: String) {
+        var book = PlaylistBook(playlists)
+        let edit = book.create(id: id, name: name, at: Date())
+        commit(write, book, .create, [edit])
     }
 
-    func replaceArtwork(file: URL, where match: (MediaItem) -> Bool) {
-        let next = playlists.map { playlist in
-            var playlist = playlist
-            playlist.setItems(playlist.items.map { match($0) && $0.artworkURL != file ? $0.withArtwork(file) : $0 })
-            return playlist
-        }
-        guard next != playlists else { return }
-        playlists = next
-        persist()
+    func replaceArtwork(_ write: borrowing LibraryWrite, file: URL, where match: (MediaItem) -> Bool) {
+        var book = PlaylistBook(playlists)
+        guard book.replaceArtwork(file: file, where: match) else { return }
+        shelf.set(write, book.playlists)
     }
 
-    func rename(id: UUID, name: String) {
-        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
-        edit(id, .rename) { playlist in
-            guard playlist.name != trimmed else { return false }
-            playlist.name = trimmed
-            return true
-        }
+    func rename(_ write: borrowing LibraryWrite, id: UUID, name: String) {
+        var book = PlaylistBook(playlists)
+        guard let edit = book.rename(id: id, name: name, at: Date()) else { return }
+        commit(write, book, .rename, [edit])
     }
 
-    func delete(id: UUID) {
-        guard let old = playlist(id) else { return }
-        playlists.removeAll { $0.id == id }
-        persist()
-        HistoryStore.shared.record(.delete, [(id, old, nil)])
+    func delete(_ write: borrowing LibraryWrite, id: UUID) {
+        var book = PlaylistBook(playlists)
+        guard let edit = book.delete(id: id) else { return }
+        commit(write, book, .delete, [edit])
     }
 
-    func add(_ items: [MediaItem], to id: UUID) {
-        guard let playlist = playlists.first(where: { $0.id == id }) else { return }
-        let existing = Set(playlist.items.map(\.id))
-        let resolved = AlbumFactsStore.resolved(items.filter { !existing.contains($0.id) })
-        edit(id, .add) { $0.append(resolved) }
+    func add(_ write: borrowing LibraryWrite, _ items: [MediaItem], to id: UUID) {
+        guard let missing = PlaylistBook(playlists).missing(items, from: id) else { return }
+        let resolved = AlbumFactsStore.resolved(missing)
+        var book = PlaylistBook(playlists)
+        guard let edit = book.add(resolved, to: id, at: Date()) else { return }
+        commit(write, book, .add, [edit])
     }
 
-    func remove(itemID: String, from id: UUID) {
-        edit(id, .remove) { $0.remove(itemID: itemID) }
+    func remove(_ write: borrowing LibraryWrite, itemID: String, from id: UUID) {
+        var book = PlaylistBook(playlists)
+        guard let edit = book.remove(itemID: itemID, from: id, at: Date()) else { return }
+        commit(write, book, .remove, [edit])
     }
 
-    func reorder(id: UUID, orderedItemIDs: [String]) {
-        edit(id, .reorder) { $0.arrange(listedFirst: orderedItemIDs) }
+    func reorder(_ write: borrowing LibraryWrite, id: UUID, orderedItemIDs: [String]) {
+        var book = PlaylistBook(playlists)
+        guard let edit = book.reorder(id: id, orderedItemIDs: orderedItemIDs, at: Date()) else { return }
+        commit(write, book, .reorder, [edit])
     }
 
-    func move(itemIDs: [String], from source: UUID, to target: UUID) {
-        guard source != target, let from = playlist(source), let to = playlist(target) else { return }
-        let moving = Set(itemIDs)
-        let carried = from.items.filter { moving.contains($0.id) }
-        guard !carried.isEmpty else { return }
-        var nextFrom = from
-        var nextTo = to
-        nextFrom.setItems(from.items.filter { !moving.contains($0.id) })
-        let present = Set(to.items.map(\.id))
-        _ = nextTo.append(carried.filter { !present.contains($0.id) })
-        let now = Date()
-        nextFrom.updatedAt = now
-        nextTo.updatedAt = now
-        playlists = playlists.map { $0.id == source ? nextFrom : $0.id == target ? nextTo : $0 }
-        persist()
-        HistoryStore.shared.record(.move, [(source, from, nextFrom), (target, to, nextTo)])
+    func move(_ write: borrowing LibraryWrite, itemIDs: [String], from source: UUID, to target: UUID) {
+        var book = PlaylistBook(playlists)
+        let edits = book.move(itemIDs: itemIDs, from: source, to: target, at: Date())
+        guard !edits.isEmpty else { return }
+        commit(write, book, .move, edits)
     }
 
-    func applyHistory(_ targets: [(UUID, PlaylistState?)], kind: LibraryOperation.Kind,
+    func applyHistory(_ write: borrowing LibraryWrite, _ targets: [(UUID, PlaylistState?)], kind: LibraryOperation.Kind,
                       undoes: UUID? = nil, restoredFrom: UUID? = nil, label: String? = nil) async -> Bool {
-        let wanted = targets.flatMap { $0.1?.items ?? [] }
-        var known = Dictionary(playlists.flatMap(\.items).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let missing = wanted.filter { known[$0] == nil }
+        var known = PlaylistBook(playlists).knownItems
+        let missing = PlaylistBook.wanted(targets).filter { known[$0] == nil }
         if !missing.isEmpty {
             for (id, item) in await HistoryStore.shared.items(missing) { known[id] = item }
         }
-        guard wanted.allSatisfy({ known[$0] != nil }) else { return false }
-        var next = playlists
-        var changes: [(id: UUID, before: UserPlaylist?, after: UserPlaylist?)] = []
-        let now = Date()
-        for (id, state) in targets {
-            let before = next.first { $0.id == id }
-            guard let state else {
-                next.removeAll { $0.id == id }
-                changes.append((id, before, nil))
-                continue
-            }
-            let items = state.items.compactMap { known[$0] }
-            var after = before ?? UserPlaylist(id: id, name: state.name, items: [], createdAt: now, updatedAt: now)
-            after.name = state.name
-            after.setItems(items)
-            after.updatedAt = now
-            if let at = next.firstIndex(where: { $0.id == id }) { next[at] = after } else { next.append(after) }
-            changes.append((id, before, after))
-        }
-        guard next != playlists else { return true }
-        playlists = next
-        persist()
-        HistoryStore.shared.record(kind, changes, undoes: undoes, restoredFrom: restoredFrom, label: label)
+        var book = PlaylistBook(playlists)
+        guard let edits = book.restore(targets, known: known, at: Date()) else { return false }
+        guard book.playlists != playlists else { return true }
+        commit(write, book, kind, edits, undoes: undoes, restoredFrom: restoredFrom, label: label)
         return true
     }
 
-    private func edit(_ id: UUID, _ kind: LibraryOperation.Kind, _ change: (inout UserPlaylist) -> Bool) {
-        guard let index = playlists.firstIndex(where: { $0.id == id }) else { return }
-        let before = playlists[index]
-        var playlist = before
-        guard change(&playlist) else { return }
-        playlist.updatedAt = Date()
-        playlists[index] = playlist
-        persist()
-        HistoryStore.shared.record(kind, [(id, before, playlist)])
-    }
-
-    private func persist() {
-        Self.file.save(playlists)
+    private func commit(_ write: borrowing LibraryWrite, _ book: PlaylistBook, _ kind: LibraryOperation.Kind, _ edits: [PlaylistEdit],
+                        undoes: UUID? = nil, restoredFrom: UUID? = nil, label: String? = nil) {
+        shelf.set(write, book.playlists)
+        HistoryStore.shared.record(kind, edits.map { ($0.id, $0.before, $0.after) },
+                                   undoes: undoes, restoredFrom: restoredFrom, label: label)
     }
 }

@@ -1,0 +1,10 @@
+test: scripts/tests/one-destructive-button.test.sh
+time: 2026-12-11T01:34:53Z
+head: 6ec1e189867a53a22942cc42e88872c2cbe98a84
+exit: 1
+failure:
+Red (dangerous) buttons are DestructiveButton (UniversalButton.swift): liquid glass, red text and the warning icon, from one shared style. No styled Button with role: .destructive, no red tint or red label on an action button:
+Views/Shared/UniversalButton.swift: DestructiveButton has no warning icon (exclamationmark.triangle)
+Views/Shared/UniversalButton.swift: DestructiveButton is not liquid glass (.glassPill)
+Views/Album/AlbumEditPanel.swift:297: Button(role: .destructive) { confirmReset = true } label: {  (styled destructive button)
+Views/Album/TagEditorPopoverView.swift:103: Button("Reset to Embedded File Tags", role: .destructive) {  (styled destructive button)

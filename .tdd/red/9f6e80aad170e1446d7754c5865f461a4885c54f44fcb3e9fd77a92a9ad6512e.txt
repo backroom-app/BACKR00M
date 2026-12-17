@@ -1,0 +1,45 @@
+test: Tests/BackroomCoreTests/NoteMorphTests.swift
+time: 2026-12-16T07:32:15Z
+tree: 69e50a802c1d07bb5fc48e7862818347a8c30f6e
+exit: 1
+failure:
+✘ Test theShareEasesBackAndForth() recorded an issue at NoteMorphTests.swift:104:9: Expectation failed: (early < 0.05 → true) && (abs(middle - 0.5) < 1e-9 → false)
+↳ the morph does not ease in and out
+✘ Test nothingCrossesAtTheStartMiddleOrEnd() recorded an issue at NoteMorphTests.swift:70:13: Expectation failed: (!shape.outer.isEmpty → false) && (Self.selfCrossings(shape.outer) == 0 → <not evaluated>)
+↳ the outer edge crosses itself at t = 0.5
+✘ Test bothShapesHaveTheSamePointsOnEachEdge() recorded an issue at NoteMorphTests.swift:53:13: Expectation failed: (shape.inner.count → 0) == (NoteMorph.count → 96)
+↳ an inner edge is not sampled as 96 points, so the morph has nothing to pair
+✘ Test nothingCrossesAtTheStartMiddleOrEnd() recorded an issue at NoteMorphTests.swift:71:13: Expectation failed: (!shape.inner.isEmpty → false) && (Self.selfCrossings(shape.inner) == 0 → <not evaluated>)
+↳ the hole crosses itself at t = 0.5
+✘ Test bothShapesHaveTheSamePointsOnEachEdge() recorded an issue at NoteMorphTests.swift:52:13: Expectation failed: (shape.outer.count → 0) == (NoteMorph.count → 96)
+↳ an outer edge is not sampled as 96 points, so the morph has nothing to pair
+✘ Test nothingCrossesAtTheStartMiddleOrEnd() recorded an issue at NoteMorphTests.swift:72:13: Expectation failed: (!shape.outer.isEmpty → false) && (Self.crossings(shape.outer, shape.inner) == 0 → <not evaluated>)
+↳ the hole crosses the outer edge at t = 0.5
+✘ Test bothShapesHaveTheSamePointsOnEachEdge() recorded an issue at NoteMorphTests.swift:53:13: Expectation failed: (shape.inner.count → 0) == (NoteMorph.count → 96)
+↳ an inner edge is not sampled as 96 points, so the morph has nothing to pair
+✘ Test theMorphStartsOnTheRingAndEndsOnTheNote() failed after 0.001 seconds with 1 issue.
+✘ Test theNoteIsAWideOvalWithATiltedHole() failed after 0.001 seconds with 2 issues.
+✘ Test nothingCrossesAtTheStartMiddleOrEnd() recorded an issue at NoteMorphTests.swift:73:13: Expectation failed: (!shape.inner.isEmpty → false) && (shape.inner.allSatisfy { Self.inside($0, shape.outer) } → <not evaluated>)
+↳ the hole pokes out of the shape at t = 0.5
+✘ Test edgesWindTheSameWayAndStartLinedUp() failed after 0.001 seconds with 5 issues.
+✘ Test nothingCrossesAtTheStartMiddleOrEnd() recorded an issue at NoteMorphTests.swift:70:13: Expectation failed: (!shape.outer.isEmpty → false) && (Self.selfCrossings(shape.outer) == 0 → <not evaluated>)
+↳ the outer edge crosses itself at t = 0.75
+✘ Test nothingCrossesAtTheStartMiddleOrEnd() recorded an issue at NoteMorphTests.swift:71:13: Expectation failed: (!shape.inner.isEmpty → false) && (Self.selfCrossings(shape.inner) == 0 → <not evaluated>)
+↳ the hole crosses itself at t = 0.75
+✘ Test theShareEasesBackAndForth() failed after 0.001 seconds with 2 issues.
+✘ Test bothShapesHaveTheSamePointsOnEachEdge() failed after 0.001 seconds with 4 issues.
+✘ Test nothingCrossesAtTheStartMiddleOrEnd() recorded an issue at NoteMorphTests.swift:72:13: Expectation failed: (!shape.outer.isEmpty → false) && (Self.crossings(shape.outer, shape.inner) == 0 → <not evaluated>)
+↳ the hole crosses the outer edge at t = 0.75
+✘ Test nothingCrossesAtTheStartMiddleOrEnd() recorded an issue at NoteMorphTests.swift:73:13: Expectation failed: (!shape.inner.isEmpty → false) && (shape.inner.allSatisfy { Self.inside($0, shape.outer) } → <not evaluated>)
+↳ the hole pokes out of the shape at t = 0.75
+✘ Test nothingCrossesAtTheStartMiddleOrEnd() recorded an issue at NoteMorphTests.swift:70:13: Expectation failed: (!shape.outer.isEmpty → false) && (Self.selfCrossings(shape.outer) == 0 → <not evaluated>)
+↳ the outer edge crosses itself at t = 1.0
+✘ Test nothingCrossesAtTheStartMiddleOrEnd() recorded an issue at NoteMorphTests.swift:71:13: Expectation failed: (!shape.inner.isEmpty → false) && (Self.selfCrossings(shape.inner) == 0 → <not evaluated>)
+↳ the hole crosses itself at t = 1.0
+✘ Test nothingCrossesAtTheStartMiddleOrEnd() recorded an issue at NoteMorphTests.swift:72:13: Expectation failed: (!shape.outer.isEmpty → false) && (Self.crossings(shape.outer, shape.inner) == 0 → <not evaluated>)
+↳ the hole crosses the outer edge at t = 1.0
+✘ Test nothingCrossesAtTheStartMiddleOrEnd() recorded an issue at NoteMorphTests.swift:73:13: Expectation failed: (!shape.inner.isEmpty → false) && (shape.inner.allSatisfy { Self.inside($0, shape.outer) } → <not evaluated>)
+↳ the hole pokes out of the shape at t = 1.0
+✘ Test nothingCrossesAtTheStartMiddleOrEnd() failed after 0.002 seconds with 20 issues.
+✘ Suite NoteMorphTests failed after 0.002 seconds with 34 issues.
+✘ Test run with 6 tests in 1 suite failed after 0.003 seconds with 34 issues.

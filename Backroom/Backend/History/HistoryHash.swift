@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 
 enum HistoryHash {
@@ -16,19 +15,22 @@ enum HistoryHash {
     }
 
     static func bucket(_ id: String, of count: Int) -> Int {
-        let bytes = Array(SHA256.hash(data: Data(key(id).utf8)))
+        let bytes = Hashing.sha256(Data(key(id).utf8))
         return Int(bytes[0]) % count
     }
 
     private static func digest(_ kind: String, _ keys: [String]) -> String {
-        var data = Data(kind.utf8)
-        data.append(0x0A)
-        data.append(Data("\(keys.count)".utf8))
+        var bytes: [UInt8] = []
+        bytes.reserveCapacity(keys.reduce(kind.utf8.count + 16) { $0 + $1.utf8.count + 8 })
+        bytes.append(contentsOf: kind.utf8)
+        bytes.append(0x0A)
+        bytes.append(contentsOf: String(keys.count).utf8)
         for key in keys {
-            data.append(0x0A)
-            data.append(Data("\(key.utf8.count):".utf8))
-            data.append(Data(key.utf8))
+            bytes.append(0x0A)
+            bytes.append(contentsOf: String(key.utf8.count).utf8)
+            bytes.append(0x3A)
+            bytes.append(contentsOf: key.utf8)
         }
-        return SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+        return Hashing.sha256Hex(Data(bytes))
     }
 }

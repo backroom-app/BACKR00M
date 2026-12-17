@@ -2,7 +2,7 @@ import Combine
 import Foundation
 
 extension FavoritesFile {
-    static let format = SavedFileFormat<Set<String>>(
+    fileprivate static let format = SavedFileFormat<Set<String>>(
         encode: { try FavoritesFile.encode(keys: $0) },
         decode: { data in
             guard let keys = FavoritesFile.decode(data) else { throw SavedFileUnreadable() }
@@ -12,58 +12,72 @@ extension FavoritesFile {
 
 @MainActor
 final class FavoritesStore: ObservableObject {
-    static let shared = FavoritesStore()
-
-    @Published private(set) var songIDs: Set<String> = []
-    @Published private(set) var storedItems: [MediaItem] = []
-    private var shownItems: [String: MediaItem] = [:]
+    let songIDShelf: LibraryShelf<Set<String>>
+    let storedItemShelf: LibraryShelf<[MediaItem]>
+    private let shownShelf: LibraryShelf<[String: MediaItem]>
+    private var forwarding: [AnyCancellable] = []
 
     private static let defaultsKey = "favorites.songs.v1"
     private static let itemsKey = "favorites.items.v1"
 
-    private static let file = SavedFile<Set<String>>(FavoritesFile.name, format: FavoritesFile.format)
-    private static let itemsFile = SavedFile<[MediaItem]>("Favorite Items.json", format: .json)
+    private static let savedIDs = SavedRead<Set<String>>(FavoritesFile.name, format: FavoritesFile.format)
+    private static let savedItems = SavedRead<[MediaItem]>("Favorite Items.json", format: .json)
 
-    private init() {
-        if let keys = Self.file.value {
-            songIDs = Set(keys.map(Self.stableKey))
+    var songIDs: Set<String> { songIDShelf.value }
+    var storedItems: [MediaItem] { storedItemShelf.value }
+
+    init(_ write: borrowing LibraryWrite,
+         libraryCopy: (MediaItem) -> URL? = { OfflineDownloadManager.libraryURL(forRemoteID: $0.id) }) {
+        let ids: Set<String>
+        let movedIDs: Bool
+        if let keys = Self.savedIDs.value {
+            ids = Set(keys.map(Self.stableKey))
+            movedIDs = false
         } else {
             let old = FileDefaults.shared.stringArray(forKey: Self.defaultsKey)
-            songIDs = Set((old ?? []).map(Self.stableKey))
-            Self.file.save(songIDs)
+            ids = Set((old ?? []).map(Self.stableKey))
+            movedIDs = true
             #if DEBUG
             SavedMoveLog.log(Self.defaultsKey, FavoritesFile.name, ok: old != nil)
             #endif
         }
+        songIDShelf = LibraryShelf(write, ids, saved: Self.savedIDs)
+        if movedIDs { songIDShelf.set(write, ids) }
         FileDefaults.shared.removeObject(forKey: Self.defaultsKey)
-        let items = Self.loadStoredItems(itemsKey: Self.itemsKey)
-        storedItems = Self.restoredItems(items)
-        if storedItems != items { Self.itemsFile.save(storedItems) }
+        let loaded = Self.loadStoredItems(itemsKey: Self.itemsKey, saved: Self.savedItems.value,
+                                          fileName: "Favorite Items.json")
+        let restored = Self.restoredItems(loaded.items)
+        storedItemShelf = LibraryShelf(write, restored, saved: Self.savedItems)
+        if loaded.moved || restored != loaded.items { storedItemShelf.set(write, restored) }
+        shownShelf = LibraryShelf(write, [:], saved: nil)
+        forwarding = [songIDShelf.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() },
+                      storedItemShelf.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }]
+        for item in storedItems where item.source.isStream {
+            guard let file = libraryCopy(item) else { continue }
+            moveDownloaded(write, streamIDs: [item.id], to: FavoriteMove.copy(of: item, at: file))
+        }
         LibraryMirrors.watch(self)
     }
 
-    static func loadStoredItems(itemsKey: String, file: SavedFile<[MediaItem]> = itemsFile,
-                                defaults: FileDefaults = .shared) -> [MediaItem] {
-        if let items = file.value { return items }
+    static func loadStoredItems(itemsKey: String, saved: [MediaItem]?, fileName: String,
+                                defaults: FileDefaults = .shared) -> (items: [MediaItem], moved: Bool) {
+        if let saved { return (saved, false) }
         guard let data = defaults.data(forKey: itemsKey),
               let items = try? JSONDecoder().decode([MediaItem].self, from: data) else {
             #if DEBUG
-            SavedMoveLog.log(itemsKey, file.url.lastPathComponent, ok: false)
+            SavedMoveLog.log(itemsKey, fileName, ok: false)
             #endif
-            return []
+            return ([], false)
         }
         #if DEBUG
-        SavedMoveLog.log(itemsKey, file.url.lastPathComponent, ok: true)
+        SavedMoveLog.log(itemsKey, fileName, ok: true)
         #endif
-        file.save(items)
         defaults.removeObject(forKey: itemsKey)
-        return items
+        return (items, true)
     }
 
     nonisolated static func stableKey(_ id: String) -> String {
-        let prefix = "local."
-        guard id.hasPrefix(prefix) else { return id }
-        return prefix + DatabaseStore.canonicalOverrideKey(String(id.dropFirst(prefix.count)))
+        SongKey.stable(id)
     }
 
     nonisolated static func restoredItems(_ items: [MediaItem]) -> [MediaItem] {
@@ -85,31 +99,42 @@ final class FavoritesStore: ObservableObject {
         return result
     }
 
-    func isFavorite(songID: String) -> Bool { songIDs.contains(Self.stableKey(songID)) }
+    func set(_ write: borrowing LibraryWrite, _ item: MediaItem, favorite on: Bool) {
+        if songIDs.contains(Self.stableKey(item.id)) != on { toggle(write, item) }
+    }
 
-    func toggle(_ item: MediaItem) {
+    func toggle(_ write: borrowing LibraryWrite, _ item: MediaItem) {
         let key = Self.stableKey(item.id)
         var ids = songIDs
         var items = storedItems.filter { Self.stableKey($0.id) != key }
         if ids.remove(key) == nil {
             ids.insert(key)
             items.insert(item, at: 0)
-            Task { await OfflineDownloadManager.shared.download(item, to: .favorites) }
+            Task { await AlbumDownloads.downloadSong(item, into: .favorites) }
         }
-        songIDs = ids
-        storedItems = items
-        Self.file.save(ids)
-        Self.itemsFile.save(items)
+        songIDShelf.set(write, ids)
+        storedItemShelf.set(write, items)
     }
 
-    func remember(_ items: [MediaItem]) {
-        for item in items { shownItems[Self.stableKey(item.id)] = item }
+    func moveDownloaded(_ write: borrowing LibraryWrite, streamIDs: [String], to copy: MediaItem) {
+        let now = FavoriteMove.Favorites(keys: songIDs, order: storedItems.map(\.id))
+        let next = FavoriteMove.downloaded(now, streamIDs: streamIDs, as: copy.id)
+        guard next != now else { return }
+        let byID = Dictionary(storedItems.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        songIDShelf.set(write, next.keys)
+        storedItemShelf.set(write, next.order.compactMap { $0 == copy.id ? copy : byID[$0] })
+    }
+
+    func remember(_ write: borrowing LibraryWrite, _ items: [MediaItem]) {
+        var shown = shownShelf.value
+        for item in items { shown[Self.stableKey(item.id)] = item }
+        shownShelf.set(write, shown)
     }
 
     func item(forSourceID id: String) -> MediaItem? {
         let key = Self.stableKey(id)
         return LibraryState.shared.song(id)
             ?? storedItems.first { Self.stableKey($0.id) == key }
-            ?? shownItems[key]
+            ?? shownShelf.value[key]
     }
 }

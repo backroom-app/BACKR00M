@@ -1,0 +1,11 @@
+test: scripts/tests/equalizer-wiring.test.sh
+time: 2026-12-16T12:50:04Z
+tree: 64db754ee56c82a015034a5de444b552dbbfbb86
+exit: 1
+failure:
+FAIL: the EQ is paid (owner, Dec 16): EqualizerAccess has no free switch
+FAIL: EqualizerAccess asks Lantern.allows(.extras) through EQGate.unlocked, with Debug builds unlocked
+FAIL: a lapsed plan plays flat and keeps the settings (Equalizer.playing through EQGate.plays)
+FAIL: Equalizer.update refuses a locked edit through EQGate.changed and says so
+FAIL: the EQ turns flat or back on when the plan changes or the app comes back, without a new song
+FAIL: an output change moves to its preset also while locked (routeChanged applies it without the lock)

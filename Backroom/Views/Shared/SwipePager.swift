@@ -4,12 +4,6 @@ import TipKit
 struct PagerProgress: Equatable {
     var neighbor: Int?
     var fraction: CGFloat = 0
-
-    func blend(on page: Int, _ value: (Int) -> CGFloat) -> CGFloat {
-        let here = value(page)
-        guard let neighbor else { return here }
-        return here + (value(neighbor) - here) * fraction
-    }
 }
 
 private final class PagerHeight {
@@ -24,6 +18,7 @@ final class PagerGate {
 struct SwipePager<Page: View>: View {
     let count: Int
     @Binding var page: Int
+    var axis: Axis = .horizontal
     var enabled = true
     var dots = false
     var cards = false
@@ -42,8 +37,11 @@ struct SwipePager<Page: View>: View {
     private var neighborIndex: Int? { swipe.neighbor }
 
     private var builtPages: [Int] {
-        guard count > 0 else { return [] }
-        return Array(max(0, page - 1)...min(count - 1, page + 1))
+        PagerPages.built(around: page, count: count)
+    }
+
+    private var shownPage: Int {
+        PagerPages.shown(page, count: count)
     }
 
     private func swipeChanged(_ dx: CGFloat) {
@@ -78,6 +76,10 @@ struct SwipePager<Page: View>: View {
         setHeight(0)
     }
 
+    private func hasPage(toward speed: CGFloat) -> Bool {
+        PageSwipeStart.hasPage(toward: speed, index: page, count: count)
+    }
+
     private func swipeEnded(_ velocity: CGFloat) {
         guard swipe.dragging else { return }
         let index = page
@@ -100,25 +102,26 @@ struct SwipePager<Page: View>: View {
             ForEach(builtPages, id: \.self) { index in
                 if cards {
                     content(index)
-                        .environment(\.pagerShowsPage, index == page)
+                        .environment(\.pagerShowsPage, index == shownPage)
                         .environment(\.pagerDrawsBackground, background != nil)
                         .environment(\.pagerGate, gate)
-                        .allowsHitTesting(index == page)
-                        .modifier(PageCard(drag: swipe.drag, side: CGFloat(index - page), height: pageHeight,
+                        .allowsHitTesting(index == shownPage)
+                        .modifier(PageCard(drag: swipe.drag, side: CGFloat(index - shownPage), height: pageHeight,
                                            towardPage: swipe.neighbor != nil))
                 } else {
                     content(index)
-                        .allowsHitTesting(index == page)
-                        .pageSwipeShift(swipe, side: CGFloat(index - page))
+                        .scrollBounceBehavior(axis == .vertical ? .basedOnSize : .automatic, axes: .vertical)
+                        .allowsHitTesting(index == shownPage)
+                        .pageSwipeShift(swipe, side: CGFloat(index - shownPage), axis: axis)
                 }
             }
         }
         .clipShape(SidesOnlyClip())
         .background {
-            if let background {
+            if let background, count > 0 {
                 ZStack {
-                    background(page)
-                    if let neighbor = shown.neighbor {
+                    background(shownPage)
+                    if let neighbor = shown.neighbor, (0..<count).contains(neighbor) {
                         background(neighbor).opacity(shown.fraction)
                     }
                 }
@@ -126,11 +129,14 @@ struct SwipePager<Page: View>: View {
             }
         }
         .tabBarFollowsShownPage(page)
-        .pageSwipe(pageCount: count, rowsSwipe: cards, onChanged: swipeChanged, onEnded: swipeEnded)
+        .pageSwipe(pageCount: count, axis: axis, rowsSwipe: cards, catching: { swipe.sliding }, hasPage: axis == .vertical ? { hasPage(toward: $0) } : nil,
+                   onChanged: swipeChanged, onEnded: swipeEnded)
         .overlay {
-            if dots && count > 1 { StatsPageDots(count: count, index: swipe.pending ?? page) }
+            if dots && count > 1 { StatsPageDots(count: count, index: page, swipe: swipe) }
         }
-        .onGeometryChange(for: CGSize.self) { $0.size } action: {
+        .onGeometryChange(for: CGSize.self) { [axis = axis] proxy in
+            CGSize(width: PageSwipeShift.length(along: axis, size: proxy.size, insets: proxy.safeAreaInsets), height: proxy.size.height)
+        } action: {
             swipe.drag.pageWidth = $0.width
             pageHeight = $0.height
             holdMidSwipeForCapture()
@@ -186,6 +192,8 @@ final class PageSwipeState {
     @ObservationIgnored private let driver = PageSlideDriver()
 
     var dragging: Bool { drag.dragging }
+
+    var sliding: Bool { drag.sliding(at: Date()) }
 
     func finishSlide() { driver.finish() }
 
@@ -244,15 +252,21 @@ final class PageSwipeState {
 struct PageSwipeShift: ViewModifier {
     let state: PageSwipeState
     var side: CGFloat = 0
+    var axis: Axis = .horizontal
+
+    nonisolated static func length(along axis: Axis, size: CGSize, insets: EdgeInsets) -> CGFloat {
+        axis == .horizontal ? size.width : size.height + insets.top + insets.bottom
+    }
 
     func body(content: Content) -> some View {
-        content.offset(x: state.drag.dragX + side * state.drag.pageWidth)
+        let shift = state.drag.dragX + side * state.drag.pageWidth
+        content.offset(x: axis == .horizontal ? shift : 0, y: axis == .vertical ? shift : 0)
     }
 }
 
 extension View {
-    func pageSwipeShift(_ state: PageSwipeState, side: CGFloat = 0) -> some View {
-        modifier(PageSwipeShift(state: state, side: side))
+    func pageSwipeShift(_ state: PageSwipeState, side: CGFloat = 0, axis: Axis = .horizontal) -> some View {
+        modifier(PageSwipeShift(state: state, side: side, axis: axis))
     }
 }
 
@@ -269,7 +283,7 @@ struct PageCard: ViewModifier {
     var towardPage = true
 
     static let scale: CGFloat = 0.71
-    static let gap: CGFloat = 28
+    static let gap: CGFloat = Design.Shared.pageCardGap
     static let shrinkAt: CGFloat = 0.08
 
     static func shrink(progress: CGFloat) -> CGFloat {
@@ -389,11 +403,21 @@ final class PageTitleSwipe: ObservableObject, @unchecked Sendable {
 
     @Published var progress: CGFloat = 0
     @Published var neighborTitle: String?
+    @Published var neighbor: Int?
+    @Published var fadeTitle: String?
+    @Published var fade: CGFloat = 0
     var pageWidth: CGFloat = 390
+
+    func crossfade(to title: String?, _ fraction: CGFloat) {
+        let shown = title == nil ? 0 : max(0, min(1, fraction))
+        if fadeTitle != title { fadeTitle = title }
+        if fade != shown { fade = shown }
+    }
 
     func follow(_ slide: Slide, title: (Int) -> String) {
         let next = slide.neighbor.map(title)
         if neighborTitle != next { neighborTitle = next }
+        if neighbor != slide.neighbor { neighbor = slide.neighbor }
         if slide.pageWidth > 0 { pageWidth = slide.pageWidth }
         if progress != slide.progress { progress = slide.progress }
     }
@@ -403,15 +427,28 @@ struct SlidingPageTitle: View {
     @ObservedObject var swipe: PageTitleSwipe
     let title: String
     var tip: (any Tip)?
+    var fadesChanges = false
+    var holdsWidthOf: [String] = []
     @State private var originX: CGFloat = 16
-    private static let edgeFade: CGFloat = 28
+    private static let edgeFade: CGFloat = Design.Shared.slidingTitleEdgeFade
 
     var body: some View {
         let travel = swipe.pageWidth
         let x = swipe.progress * travel
         let edge = Color.black.opacity(1 - min(1, Double(abs(swipe.progress)) * 10))
-        titleText(title)
-            .popoverTip(tip, arrowEdge: .top)
+        ZStack(alignment: .leading) {
+            ForEach(holdsWidthOf, id: \.self) { titleText($0).hidden() }
+            titleText(title)
+                .id(title)
+                .transition(.opacity)
+        }
+            .opacity(1 - swipe.fade)
+            .overlay(alignment: .leading) {
+                if let faded = swipe.fadeTitle, swipe.fade > 0 {
+                    titleText(faded).opacity(swipe.fade)
+                }
+            }
+            .anchoredTip(tip)
             .offset(x: x)
             .overlay(alignment: .leading) {
                 if let neighbor = swipe.neighborTitle, swipe.progress != 0 {
@@ -433,10 +470,36 @@ struct SlidingPageTitle: View {
             .offset(x: -originX)
         }
         .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minX } action: { originX = $0 }
-        .transaction(value: title) { $0.animation = nil }
+        .transaction(value: title) { if !fadesChanges { $0.animation = nil } }
     }
 
     private func titleText(_ text: String) -> some View { PageTitleText(text: text) }
+}
+
+struct SlidingTopBarButtons<Buttons: View>: View {
+    @ObservedObject var swipe: PageTitleSwipe
+    let page: Int
+    let slots: Int
+    @ViewBuilder let buttons: (Int) -> Buttons
+
+    var body: some View {
+        let travel = swipe.pageWidth
+        let x = swipe.progress * travel
+        cluster(page)
+            .offset(x: x)
+            .overlay {
+                if let neighbor = swipe.neighbor, swipe.progress != 0 {
+                    cluster(neighbor)
+                        .offset(x: x + (swipe.progress < 0 ? travel : -travel))
+                        .allowsHitTesting(false)
+                }
+            }
+    }
+
+    private func cluster(_ index: Int) -> some View {
+        HStack(spacing: TopBarSize.gap) { buttons(index) }
+            .frame(width: TopBarSize.cluster(slots), alignment: .trailing)
+    }
 }
 
 struct PageTitleText: View {
@@ -456,7 +519,7 @@ extension View {
     }
 }
 
-private struct ShownPageScrollTracker: UIViewRepresentable {
+private struct ShownPageScrollTracker: TouchlessRepresentable {
     let page: Int
 
     func makeUIView(context: Context) -> TrackerView { TrackerView() }
@@ -465,16 +528,9 @@ private struct ShownPageScrollTracker: UIViewRepresentable {
         view.page = page
     }
 
-    final class TrackerView: UIView {
+    final class TrackerView: TouchlessView {
         var page = -1 { didSet { if page != oldValue { setNeedsLayout() } } }
         private weak var applied: UIScrollView?
-
-        override init(frame: CGRect) {
-            super.init(frame: frame)
-            isUserInteractionEnabled = false
-        }
-
-        required init?(coder: NSCoder) { nil }
 
         override func didMoveToWindow() {
             super.didMoveToWindow()

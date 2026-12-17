@@ -1,0 +1,35 @@
+test: scripts/tests/np-queue-header.test.sh
+time: 2026-12-11T04:27:27Z
+head: 48522d0cbdf0dc4172a5926a41553e0ad1a04de4
+exit: 1
+failure:
+scripts/tests/np-placement/main.swift:27:41: error: type 'NowPlayingPlacement' has no member 'queueArtShift'
+25 |     for (layout, artTop) in [("with comments", CGFloat(117.33)), ("without comments", CGFloat(126.33))] {
+26 |         let rest = CGRect(x: (width - side) / 2, y: artTop, width: side, height: side)
+27 |         let shift = NowPlayingPlacement.queueArtShift(artRest: rest)
+   |                                         `- error: type 'NowPlayingPlacement' has no member 'queueArtShift'
+28 |         let landed = CGPoint(x: rest.midX + shift.width, y: rest.midY + shift.height)
+29 |         check(abs(landed.y - headerRowCenterY) < 0.01,
+
+scripts/tests/np-placement/main.swift:35:27: error: type 'NowPlayingPlacement' has no member 'queueArtShift'
+33 |     }
+34 | }
+35 | check(NowPlayingPlacement.queueArtShift(artRest: .zero) == .zero, "before the art is measured it stays put")
+   |                           `- error: type 'NowPlayingPlacement' has no member 'queueArtShift'
+36 | 
+37 | exit(failed ? 1 : 0)
+
+scripts/tests/np-placement/main.swift:35:51: error: cannot infer contextual base in reference to member 'zero'
+33 |     }
+34 | }
+35 | check(NowPlayingPlacement.queueArtShift(artRest: .zero) == .zero, "before the art is measured it stays put")
+   |                                                   `- error: cannot infer contextual base in reference to member 'zero'
+36 | 
+37 | exit(failed ? 1 : 0)
+FAIL Now Playing's placement math (NowPlayingPlacement.swift) is missing or does not build
+ok   the queue, lyrics and comments overlay ends where the measured scrubber leaves room
+ok   the queue, history and lyrics lists shrink to the room above the scrubber
+FAIL the art flies into the lyrics/queue header by a fixed offset, so it misses the header when the comments layout lifts it or the phone is wider: use NowPlayingPlacement.queueArtShift(artRest:)
+FAIL the lyrics/queue header cuts long titles with "...": names fade out at the edge (TileLabel)
+FAIL the lyrics/queue header's title and artist are TileLabels (long names fade out at the edge)
+FAIL the header's title and artist sit lower than the art: they are centered on it, no extra offset

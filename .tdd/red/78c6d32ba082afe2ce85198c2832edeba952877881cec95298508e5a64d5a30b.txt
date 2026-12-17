@@ -1,0 +1,6 @@
+test: scripts/tests/sheet-steady.test.sh
+time: 2026-12-16T15:38:58Z
+tree: e29c7662c94221c949f548a17cfe1e883659f872
+exit: 1
+failure:
+FAIL FittedSheet presents before it knows its content's height, so its first frame is not its final height

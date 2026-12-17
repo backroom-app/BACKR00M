@@ -42,22 +42,56 @@ private struct PopupBarButtons: View {
         let minimized = watch.minimized || placement == .inline
         HStack(spacing: 0) {
             Button { player.togglePlayPause() } label: {
-                Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
+                Image(barIcon: player.isPlaying ? "pause.fill" : "play.fill")
                     .foregroundStyle(.white)
-                    .frame(width: 44, height: 44)
+                    .frame(width: Design.Control.tap, height: Design.Control.tap)
             }
             // Mini-bar skip: enabled exactly when an up-next song exists.
             Button { player.skipToNext() } label: {
-                Image(systemName: "forward.fill")
+                Image(barIcon: "forward.fill")
                     .foregroundStyle(.white)
-                    .frame(width: 44, height: 44)
+                    .frame(width: Design.Control.tap, height: Design.Control.tap)
             }
             .disabled(!player.canSkipNext() || minimized)
             .opacity(minimized ? 0 : (player.canSkipNext() ? 1 : 0.35))
             .frame(width: minimized ? 0 : 44)
             .clipped()
         }
-        .padding(.trailing, 2)
+        .padding(.trailing, Design.Space.xxs)
+    }
+}
+
+@MainActor
+enum MiniBarLoading {
+    private static weak var art: UIView?
+
+    static func install(on bar: LNPopupBar) {
+        let art = bar.imageView
+        guard Self.art !== art else { return }
+        Self.art = art
+        let host = UIHostingController(rootView: Color.clear.songLoadingOfTappedSong())
+        host.safeAreaRegions = []
+        host.view.backgroundColor = .clear
+        host.view.isUserInteractionEnabled = false
+        host.view.frame = art.bounds
+        host.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        art.addSubview(host.view)
+    }
+}
+
+@MainActor
+enum MiniBarSlide {
+    private static weak var bar: LNPopupBar?
+
+    static func install(on bar: LNPopupBar) {
+        Self.bar = bar
+    }
+
+    static func arm(for item: MediaItem, in list: [MediaItem], player: PlaybackCoordinator) {
+        guard let bar, let slide = PlaybackRules.barSlide(playingFrom: player.listOrder.map(\.id),
+                                                          queue: player.queue.map(\.id), at: player.queuePosition,
+                                                          tappedIn: list.map(\.id), tapped: item.id) else { return }
+        bar.ln_amrSlide(whenTitleBecomes: item.title, forward: slide == .forward)
     }
 }
 
@@ -96,7 +130,6 @@ final class PopupBarMinimizationWatch: ObservableObject, @unchecked Sendable {
                 TouchLog.log("music bar \(isMin ? "shrinks" : "grows")")
                 self.minimized = isMin
             }
-            if MiniBarFrame.shared.minimized != isMin { MiniBarFrame.shared.minimized = isMin }
         }
     }
 }

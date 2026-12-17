@@ -12,6 +12,24 @@ final class ModuleRegistry: ObservableObject {
     var isBusy: Bool { installsRunning > 0 }
     @Published private(set) var failedToLoad: [FailedModule] = []
 
+    @Published private(set) var asking: PendingModule?
+    private var waitingAsks: [PendingModule] = []
+    private var hostAnswers: [UUID: CheckedContinuation<Bool, Never>] = [:]
+
+    func answer(_ module: PendingModule, allowed: Bool) {
+        waitingAsks.removeAll { $0.id == module.id }
+        if asking?.id == module.id { asking = waitingAsks.first }
+        hostAnswers.removeValue(forKey: module.id)?.resume(returning: allowed)
+    }
+
+    private func askHosts(_ module: PendingModule) async -> Bool {
+        await withCheckedContinuation { continuation in
+            hostAnswers[module.id] = continuation
+            waitingAsks.append(module)
+            if asking == nil { asking = module }
+        }
+    }
+
     struct FailedModule: Identifiable, Sendable {
         var id: String { moduleID }
         let moduleID: String
@@ -31,6 +49,15 @@ final class ModuleRegistry: ObservableObject {
     private struct StoredRecord: Codable, Sendable {
         let url: String
         let moduleID: String
+    }
+
+    struct PendingModule: Identifiable {
+        let id = UUID()
+        let url: URL
+        let script: String
+        let prepared: ModuleEngine.Prepared
+        let review: ModuleReview
+        var info: ModuleInfo { prepared.info }
     }
 
     private init() {}
@@ -64,6 +91,7 @@ final class ModuleRegistry: ObservableObject {
     func warmUp() {
         guard !isLoaded else { return }
         isLoaded = true
+        let hasModuleList = [Self.recordsFile.url, Self.recordsFile.backupURL].contains { FileManager.default.fileExists(atPath: $0.path) }
         let stored = Self.recordsFile.value ?? []
         for record in stored where ModuleMoves.blocked(url: record.url, moduleID: record.moduleID) {
             if let script = scriptURL(id: record.moduleID) { try? FileManager.default.removeItem(at: script) }
@@ -88,8 +116,14 @@ final class ModuleRegistry: ObservableObject {
                                            reason: "Its file is missing. Remove it and add it again."))
                 continue
             }
+            if frozeLoading(record.moduleID) {
+                failed.append(FailedModule(moduleID: record.moduleID, url: record.url, reason: ModuleLoadMark.froze))
+                continue
+            }
+            markLoading(record.moduleID)
             do {
                 let prepared = try engine.prepare(script: script, sourceURL: sourceURL)
+                loaded(record.moduleID)
                 if let problem = ModuleMoves.reloadProblem(saved: record.moduleID, declared: prepared.info.moduleID,
                                                            loaded: installed.map(\.moduleID)) {
                     engine.discard(prepared)
@@ -98,8 +132,9 @@ final class ModuleRegistry: ObservableObject {
                 }
                 installed.append(engine.activate(prepared))
             } catch {
+                loaded(record.moduleID)
                 os_log(.error, "[Modules] warmUp failed for %{public}@: %{public}@ %{private}@",
-                       record.moduleID, SafeLog.error(error), error.localizedDescription)
+                       record.moduleID, SafeLog.error(error), (error as? ModuleError)?.detail ?? error.localizedDescription)
                 failed.append(FailedModule(moduleID: record.moduleID, url: record.url,
                                            reason: error.localizedDescription))
             }
@@ -107,16 +142,77 @@ final class ModuleRegistry: ObservableObject {
         ModuleEngine.adoptLegacySettings(installed)
         failedToLoad = failed
         applyTracker()
+        installDefaults(installed: records.map(\.moduleID), hasModuleList: hasModuleList)
+        refreshUnlisted(failed.filter { $0.reason == ModuleHosts.missingList })
     }
 
-    func installModule(from given: URL) async throws -> ModuleInfo {
+    private func refreshUnlisted(_ modules: [FailedModule]) {
+        guard !modules.isEmpty else { return }
+        Task {
+            for module in modules {
+                guard let url = URL(string: module.url) else { continue }
+                _ = try? await installModule(from: url, automatic: true)
+            }
+        }
+    }
+
+    private var installingDefaults = false
+
+    private func installDefaults(installed: [String], hasModuleList: Bool) {
+        let record = DefaultModules.Record(read: FileDefaults.shared.stringArray(forKey:),
+                                           write: { FileDefaults.shared.set($0, forKey: $1) })
+        let install = DefaultModules.start(installed: installed, hasModuleList: hasModuleList,
+                                           busy: installingDefaults, record: record)
+        guard !install.isEmpty else { return }
+        installingDefaults = true
+        Task {
+            defer { installingDefaults = false }
+            await DefaultModules.install(install, record: record) { (try? await self.addModule(urlString: $0.url, automatic: true)) != nil }
+        }
+    }
+
+    func installModule(from given: URL, automatic: Bool = false) async throws -> ModuleInfo {
+        let module = try await review(from: given)
+        let asks = ModuleHostConsent.asks(declared: module.info.hosts, allowed: allowedHosts(module.url),
+                                          verified: module.review.verified, automatic: automatic)
+        let saved = loadScript(id: module.info.moduleID)
+        let codeChanged = saved != nil && saved != module.script
+        if ModuleHostConsent.reviews(asks: asks, codeChanged: codeChanged, verified: module.review.verified),
+           !(await askHosts(module)) {
+            cancel(module)
+            throw ModuleError.loadFailed("\(ModuleReview.shownName(module.info.name)) wasn't added: its servers weren't allowed.")
+        }
+        return try install(module)
+    }
+
+    private func allowedHosts(_ url: URL) -> [String]? {
+        FileDefaults.shared.stringArray(forKey: ModuleHostConsent.key(for: url.absoluteString))
+    }
+
+    static let scriptSession: URLSession = {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.urlCache = nil
+        configuration.httpCookieStorage = nil
+        configuration.httpShouldSetCookies = false
+        configuration.requestCachePolicy = .reloadIgnoringLocalAndRemoteCacheData
+        return URLSession(configuration: configuration)
+    }()
+
+    func review(from given: URL) async throws -> PendingModule {
         guard let url = ModuleMoves.admit(given.absoluteString) else {
             throw ModuleError.loadFailed("Enter a valid https module URL.")
         }
         warmUp()
         installsRunning += 1
         defer { installsRunning -= 1 }
-        let (data, response) = try await URLSession.shared.data(from: url)
+        NetworkActivity.note(url, "Module code")
+        let (data, response) = try await Self.scriptSession.data(from: url)
+        guard data.count <= ModuleMoves.longestScript else {
+            throw ModuleError.loadFailed("That module file is too big to be a module.")
+        }
+        if let problem = ModulePins.problem(url: url.absoluteString, sha256: Hashing.sha256Hex(data)) {
+            throw ModuleError.loadFailed(problem)
+        }
         if let http = response as? HTTPURLResponse, let problem = ModuleMoves.downloadProblem(status: http.statusCode) {
             throw ModuleError.loadFailed(problem)
         }
@@ -129,16 +225,29 @@ final class ModuleRegistry: ObservableObject {
             engine.discard(prepared)
             throw ModuleError.loadFailed("This module isn't available in Backroom.")
         }
+        let previous = Self.recordsFile.value?.first { $0.moduleID == info.moduleID }
+            .map { ModuleReview.Previous(url: $0.url, hosts: URL(string: $0.url).flatMap(allowedHosts)) }
+        return PendingModule(url: url, script: script, prepared: prepared,
+                             review: .of(sourceURL: url.absoluteString, hosts: info.hosts, previous: previous))
+    }
+
+    func cancel(_ pending: PendingModule) {
+        engine.discard(pending.prepared)
+    }
+
+    func install(_ pending: PendingModule) throws -> ModuleInfo {
+        let (url, script, prepared, info) = (pending.url, pending.script, pending.prepared, pending.info)
         do {
             try saveScript(info.moduleID, script)
         } catch {
             engine.discard(prepared)
             throw ModuleError.loadFailed("The module couldn't be saved on this phone: \(error.localizedDescription)")
         }
+        FileDefaults.shared.set(info.hosts, forKey: ModuleHostConsent.key(for: url.absoluteString))
         if let previous = Self.recordsFile.value?.first(where: { $0.moduleID == info.moduleID }),
            previous.url != url.absoluteString {
             streamLinks.forget(moduleID: info.moduleID)
-            cappedModules.remove(info.moduleID)
+            cappedModules.invalidate(info.moduleID)
         }
         engine.activate(prepared)
         failedToLoad.removeAll { $0.moduleID == info.moduleID }
@@ -151,30 +260,53 @@ final class ModuleRegistry: ObservableObject {
         } else {
             installed.append(info)
         }
-        if info.hasCapability("animatedArtwork") { AnimatedArtworkService.shared.forgetMisses() }
+        if info.hasCapability("animatedArtwork") { Covers.forgetMotionMisses() }
         applyTracker()
         return info
     }
 
+    private func frozeLoading(_ moduleID: String) -> Bool {
+        ModuleLoadMark.froze(moduleID, in: Self.scriptsFolder)
+    }
+
+    private func markLoading(_ moduleID: String) {
+        ModuleLoadMark.mark(moduleID, in: Self.scriptsFolder)
+    }
+
+    private func loaded(_ moduleID: String) {
+        ModuleLoadMark.clear(moduleID, in: Self.scriptsFolder)
+    }
+
     func uninstall(moduleID: String) {
-        let servedMotion = installed.first(where: { $0.moduleID == moduleID })?.hasCapability("animatedArtwork") ?? true
+        loaded(moduleID)
+        let servedMotion = installed.first(where: { $0.moduleID == moduleID })?.hasCapability("animatedArtwork")
+        for record in Self.recordsFile.value ?? [] where record.moduleID == moduleID {
+            FileDefaults.shared.removeObject(forKey: ModuleHostConsent.key(for: record.url))
+        }
         engine.remove(moduleID: moduleID)
         if let script = scriptURL(id: moduleID) { try? FileManager.default.removeItem(at: script) }
         Self.recordsFile.update(default: []) { records in records.removeAll { $0.moduleID == moduleID } }
         installed.removeAll { $0.moduleID == moduleID }
-        AnimatedArtworkService.shared.forget(moduleID: moduleID, servedMotion: servedMotion)
+        Covers.forgetMotion(moduleID: moduleID, servedMotion: servedMotion)
         failedToLoad.removeAll { $0.moduleID == moduleID }
         ModuleRoles.forget(moduleID)
         streamLinks.forget(moduleID: moduleID)
-        cappedModules.remove(moduleID)
+        cappedModules.invalidate(moduleID)
         applyTracker()
     }
 
-    func addModule(urlString: String) async throws -> ModuleInfo {
+    func addModule(urlString: String, automatic: Bool = false) async throws -> ModuleInfo {
         guard let url = URL(string: urlString.trimmingCharacters(in: .whitespacesAndNewlines)) else {
             throw ModuleError.loadFailed("Enter a valid https module URL.")
         }
-        return try await installModule(from: url)
+        return try await installModule(from: url, automatic: automatic)
+    }
+
+    func reviewModule(urlString: String) async throws -> PendingModule {
+        guard let url = URL(string: urlString.trimmingCharacters(in: .whitespacesAndNewlines)) else {
+            throw ModuleError.loadFailed("Enter a valid https module URL.")
+        }
+        return try await review(from: url)
     }
 
     private var lyricsSources: [ModuleInfo] { ModuleRoles.active(.lyrics, in: installed) }
@@ -231,8 +363,10 @@ final class ModuleRegistry: ObservableObject {
             TrackLinkResolver.linkResolver = nil
             return
         }
+        let hosts = engine.reachableHosts(module.moduleID)
         func url(_ key: String) -> URL? {
             engine.text(moduleID: module.moduleID, key: key).flatMap(ModuleEngine.webURL)
+                .flatMap { ModuleHosts.allows($0, hosts: hosts) ? $0 : nil }
         }
         TrackerAPI.shared = TrackerAPI(configuration: .init(
             trackerBaseURL: url("trackerBaseURL"),
@@ -242,9 +376,16 @@ final class ModuleRegistry: ObservableObject {
         TrackLinkResolver.linkResolver = { urls in await ModuleRegistry.shared.resolveLinks(moduleID: id, urls) }
     }
 
-    private func resolveLinks(moduleID: String, _ urls: [String]) async -> URL? {
-        let resolved = try? await engine.callAny(moduleID: moduleID, method: "resolveLinks", args: [urls])
-        return (resolved as? String).flatMap(ModuleEngine.webURL)
+    private func resolveLinks(moduleID: String, _ urls: [String]) async -> LinkAnswer {
+        do {
+            let resolved = try await engine.callAny(moduleID: moduleID, method: "resolveLinks", args: [urls])
+            let hosts = engine.handBackHosts(moduleID)
+            return (resolved as? String).flatMap(ModuleEngine.webURL)
+                .flatMap { ModuleHosts.handsBack($0, hosts: hosts) ? $0 : nil }
+                .map(LinkAnswer.found) ?? LinkAnswer.none
+        } catch {
+            return .failed
+        }
     }
 
     func webPage(_ path: String) async -> String? {
@@ -263,6 +404,127 @@ final class ModuleRegistry: ObservableObject {
         await firstAnswer(catalogModules(with: "artistBio"), method: "getArtistBio", args: [["name": name]], Self.text)
     }
 
+    var describes: Bool { !catalogModules(with: "description").isEmpty }
+
+    var findsCovers: Bool { !catalogModules(with: "covers").isEmpty }
+
+    private var importers: [ModuleInfo] { ModuleRoles.active(.imports, in: installed) }
+
+    func importService(_ id: String) -> (moduleID: String, service: ImportSteps.Service)? {
+        warmUp()
+        for module in importers where module.capabilities.contains("import") {
+            if let service = ImportSteps.service(id, moduleHosts: engine.reachableHosts(module.moduleID)) {
+                return (module.moduleID, service)
+            }
+        }
+        return nil
+    }
+
+    func importPage(moduleID: String, service: ImportSteps.Service, request: ImportSteps.Request?,
+                    status: Int?, body: String?) async -> ImportSteps.Page? {
+        var asked: [String: Any] = ["service": service.id]
+        if let request {
+            asked["request"] = ["id": request.id, "url": request.url.absoluteString]
+            asked["status"] = status ?? 0
+            asked["body"] = body ?? ""
+        }
+        let reply = try? await engine.callAny(moduleID: moduleID, method: "readPage", args: [asked])
+        return ImportSteps.page(reply, service: service)
+    }
+
+    func importFile(name: String, text: String) async -> [ImportedList]? {
+        warmUp()
+        for module in importers {
+            let reply = await answer(from: module, method: "readFile", args: [["name": name, "text": text]])
+            let lists = ImportSteps.lists((reply as? [String: Any])?["lists"])
+            if !lists.isEmpty { return lists }
+        }
+        return nil
+    }
+
+    private var scrobblers: [ModuleInfo] { ModuleRoles.active(.scrobble, in: installed) }
+
+    private func scrobbler(for target: String, handing: [ModuleHandoff.Credential]) async -> ModuleInfo? {
+        warmUp()
+        for module in scrobblers {
+            if !handing.isEmpty, !ModuleHandoff.allowed(sourceURL: module.sourceURL.absoluteString,
+                                                        moduleHosts: engine.reachableHosts(module.moduleID), credentials: handing) { continue }
+            let targets = ScrobbleAnswer.targets(await answer(from: module, method: "scrobbleTargets", args: []))
+            if targets.contains(where: { $0.id == target }) { return module }
+        }
+        return nil
+    }
+
+    func scrobbleTargets() async -> [(moduleID: String, id: String, name: String, ready: Bool)] {
+        warmUp()
+        var found: [(moduleID: String, id: String, name: String, ready: Bool)] = []
+        for module in scrobblers {
+            for target in ScrobbleAnswer.targets(await answer(from: module, method: "scrobbleTargets", args: []))
+            where !found.contains(where: { $0.id == target.id }) {
+                found.append((module.moduleID, target.id, target.name, target.ready))
+            }
+        }
+        return found
+    }
+
+    func scrobble(target: String, _ items: [ScrobbleItem], handing: [ModuleHandoff.Credential] = []) async -> ScrobbleAnswer? {
+        let batch = Array(items.prefix(ScrobbleAnswer.mostAtOnce))
+        guard !batch.isEmpty, let module = await scrobbler(for: target, handing: handing) else { return nil }
+        let reply = try? await engine.callAny(moduleID: module.moduleID, method: "scrobble",
+                                              args: [["target": target, "plays": batch.map(ScrobbleAnswer.play)]], handing: handing)
+        return ScrobbleAnswer.of(reply, asked: batch.count)
+    }
+
+    func nowPlaying(target: String, _ item: ScrobbleItem, handing: [ModuleHandoff.Credential] = []) async -> Bool {
+        guard let module = await scrobbler(for: target, handing: handing), module.capabilities.contains("scrobble") else { return false }
+        let reply = try? await engine.callAny(moduleID: module.moduleID, method: "nowPlaying",
+                                              args: [["target": target, "play": ScrobbleAnswer.play(item)]], handing: handing)
+        return reply != nil
+    }
+
+    func covers(_ query: [String: Any]) async -> [CoverChoice] {
+        warmUp()
+        for module in catalogModules(with: "covers") {
+            let rows = ModuleEngine.rows(await answer(from: module, method: "getCovers", args: [query]))
+            let found = CoverChoice.list(rows, hosts: engine.handBackHosts(module.moduleID))
+            if !found.isEmpty { return found }
+        }
+        return []
+    }
+
+    func description(_ query: [String: Any]) async throws -> WikipediaText? {
+        warmUp()
+        var failure: (any Error)?
+        for module in catalogModules(with: "description") {
+            do {
+                if let text = DescriptionSource.moduleText(try await reply(from: module, method: "getDescription", args: [query]) as? [String: Any]) {
+                    return text
+                }
+            } catch {
+                failure = error
+            }
+        }
+        if let failure { throw failure }
+        return nil
+    }
+
+    func translatedLines(_ lines: [String], to target: String, from source: String?) async -> (lines: [String], from: String?)? {
+        var query: [String: Any] = ["lines": lines, "to": target]
+        if let source { query["from"] = source }
+        return await firstAnswer(lyricsSources.filter { $0.hasCapability("translate") }, method: "translateLines", args: [query]) { reply in
+            guard let answer = reply as? [String: Any], let said = answer["lines"] as? [String] else { return nil }
+            return (said, answer["from"] as? String)
+        }
+    }
+
+    func romanizedLines(_ lines: [String], language: String?) async -> [String]? {
+        var query: [String: Any] = ["lines": lines]
+        if let language { query["language"] = language }
+        return await firstAnswer(lyricsSources.filter { $0.hasCapability("romanize") }, method: "romanizeLines", args: [query]) { reply in
+            (reply as? [String: Any])?["lines"] as? [String]
+        }
+    }
+
     func meanings(_ query: [String: Any]) async -> [[String: Any]] {
         await firstAnswer(lyricsSources, method: "getMeanings", args: [query]) { reply in
             let rows = ModuleEngine.rows(reply)
@@ -274,29 +536,10 @@ final class ModuleRegistry: ObservableObject {
         ModuleRoles.active(.streaming, in: installed).filter { !ModuleMoves.hiddenFromSearch.contains($0.moduleID) }
     }
 
-    private static let preferredPlaybackIDs = [
-        "youtube-music-direct",
-        "youtube-music",
-        "ytm-instant",
-    ]
-
-    var playbackSource: ModuleInfo? {
-        if ModuleRoles.hasOrder(.streaming), let top = searchSources.first { return top }
-        for id in Self.preferredPlaybackIDs {
-            if let module = searchSources.first(where: { $0.moduleID == id }) { return module }
-        }
-        return searchSources.first { Self.isYouTubeShaped($0.moduleID) }
-            ?? searchSources.first
-    }
-
-    static func isYouTubeShaped(_ moduleID: String) -> Bool {
-        let id = moduleID.lowercased()
-        return id.contains("youtube") || id.contains("ytm")
-    }
+    var playbackSource: ModuleInfo? { searchSources.first }
 
     func isPlaybackSource(moduleID: String) -> Bool {
-        moduleID == playbackSource?.moduleID
-            || Self.preferredPlaybackIDs.contains(moduleID) || Self.isYouTubeShaped(moduleID)
+        moduleID == playbackSource?.moduleID || ModuleRank.isYouTubeShaped(moduleID)
     }
 
     func tracks(query: String, module: ModuleInfo, limit: Int = 25) async throws -> [ModuleTrack] {
@@ -345,7 +588,7 @@ final class ModuleRegistry: ObservableObject {
         if let cached = streamLinks.link(moduleID: moduleID, trackID: trackID, at: Date()) {
             return cached
         }
-        if cappedModules.contains(moduleID),
+        if cappedModules.cached(moduleID).value == true,
            let download = try? await engine.downloadURL(moduleID: moduleID, trackID: trackID),
            await StreamAssetLoader.servesWholeFile(download) {
             streamLinks.keep(download, moduleID: moduleID, trackID: trackID)
@@ -380,11 +623,11 @@ final class ModuleRegistry: ObservableObject {
         }
         if await StreamAssetLoader.servesWholeFile(stream) {
             fallback.cancel()
-            cappedModules.remove(moduleID)
+            cappedModules.invalidate(moduleID)
             return (stream, true)
         }
         if let download = await fallback.value {
-            cappedModules.insert(moduleID)
+            cappedModules.put(true, for: moduleID)
             os_log(.info, "[Stream] %{private}@ capped by the CDN — falling back to the module's whole-file URL",
                    trackID)
             return (download, true)
@@ -393,7 +636,13 @@ final class ModuleRegistry: ObservableObject {
     }
 
     private var streamLinks = ModuleStreamLinks()
-    private var cappedModules: Set<String> = []
+    private let cappedModules = Store<String, Bool>(StorePolicy(
+        name: "CappedModules",
+        version: 1,
+        memoryLimit: 1000,
+        isFresh: { _, _ in true },
+        persistence: .memory
+    ))
 
     func streamLinkFailed(_ url: URL) {
         _ = streamLinks.retire(url)
@@ -412,6 +661,7 @@ final class ModuleRegistry: ObservableObject {
         guard let url = scriptURL(id: id) else { throw ModuleError.loadFailed("Module id \"\(id)\" can't name a file.") }
         try FileManager.default.createDirectory(at: Self.scriptsFolder, withIntermediateDirectories: true)
         try script.write(to: url, atomically: true, encoding: .utf8)
+        loaded(id)
     }
 
     private func loadScript(id: String) -> String? {

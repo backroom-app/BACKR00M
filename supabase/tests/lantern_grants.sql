@@ -17,6 +17,8 @@ declare
   gpn uuid := gen_random_uuid();
   gpl uuid := gen_random_uuid();
   gpr uuid := gen_random_uuid();
+  gzn uuid := gen_random_uuid();
+  gzl uuid := gen_random_uuid();
   gb bigint := 1073741824;
   res text;
   st record;
@@ -291,6 +293,52 @@ begin
   if st.tier <> 'pro' or st.until <> now() + interval '10 years' then raise exception 'FAIL: a 10-year grant reads %', row_to_json(st); end if;
   execute 'reset role';
   passed := array_append(passed, 'grants are only pro with an end in the next 10 years (never infinity or year 9999) or lifetime with none; end_grant ends only a grant, with now or lapse'::text);
+
+  insert into auth.users (id, email, aud, role, email_confirmed_at)
+    select x, x || '@rules.invalid', 'authenticated', 'authenticated', now() from unnest(array[gzn, gzl]) x;
+  alter table public.tracks disable trigger tracks_limit_per_hour;
+  foreach u in array array[gzn, gzl] loop
+    insert into public.drops (owner, title) values (u, 'G') returning id into dr;
+    insert into public.tracks (drop_id, owner, title, r2_key, mime, bytes, uploaded, created_at)
+      values (dr, u, 'Old', 'u/' || u || '/1', 'audio/mpeg', 600 * 1048576, true, now() - interval '2 hours');
+    insert into public.tracks (drop_id, owner, title, r2_key, mime, bytes, uploaded, created_at)
+      values (dr, u, 'New', 'u/' || u || '/2', 'audio/mpeg', 600 * 1048576, true, now() - interval '1 hour');
+  end loop;
+  alter table public.tracks enable trigger tracks_limit_per_hour;
+  execute 'set local role service_role';
+  foreach u in array array[gzn, gzl] loop
+    res := public.apple_claim(u, 'o-' || u, 't-' || u, 'backroom.lantern.month', 'pro', 'Production',
+                              now() - interval '40 days', now() - interval '10 days', null);
+    perform public.set_grant(u, 'pro', now() + interval '3 days', null);
+  end loop;
+  perform public.end_grant(gzn, 'now');
+  perform public.end_grant(gzl, 'lapse');
+  foreach u in array array[gzn, gzl] loop
+    select id into new_track from public.tracks where owner = u and title = 'New';
+    if not public.track_playable(new_track) then
+      raise exception 'FAIL: before any refund, an ended grant took away the days of playing past 1 GB the user''s own plan still had';
+    end if;
+    res := public.apple_claim(u, 'o-' || u, 't-' || u, 'backroom.lantern.month', 'pro', 'Production',
+                              now() - interval '40 days', now() - interval '10 days', now());
+  end loop;
+  select id into new_track from public.tracks where owner = gzn and title = 'New';
+  if public.track_playable(new_track) then
+    raise exception 'FAIL: after end_grant now, Apple refunding the plan whose days it kept still plays past 1 GB';
+  end if;
+  select id into new_track from public.tracks where owner = gzl and title = 'New';
+  if not public.track_playable(new_track) then
+    raise exception 'FAIL: after end_grant lapse, Apple refunding the user''s own plan took away the grant''s own 30 days';
+  end if;
+  execute 'reset role';
+  select * into ent from public.entitlements where user_id = gzn;
+  if ent.lapsed_at is not null then
+    raise exception 'FAIL: the refunded plan''s days are still kept on an ended grant: %', row_to_json(ent);
+  end if;
+  select * into ent from public.entitlements where user_id = gzl;
+  if ent.lapsed_at is distinct from now() then
+    raise exception 'FAIL: after end_grant lapse and a refund, the lapse is not the grant''s own end: %', row_to_json(ent);
+  end if;
+  passed := array_append(passed, 'a refund that comes after a grant ended takes back the days of the refunded plan the end kept, and leaves the grant''s own 30 days'::text);
 
   foreach fn in array array['public.set_grant(uuid,text,timestamptz,bigint)', 'public.end_grant(uuid,text)'] loop
     if has_function_privilege('authenticated', fn, 'EXECUTE') or has_function_privilege('anon', fn, 'EXECUTE') then

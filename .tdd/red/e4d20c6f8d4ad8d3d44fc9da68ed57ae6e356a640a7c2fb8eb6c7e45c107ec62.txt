@@ -1,0 +1,6 @@
+test: scripts/tests/changelog.test.sh
+time: 2026-12-16T12:36:54Z
+tree: 44f8620e63fdd1c8e09fc44ac23563dea5c36c23
+exit: 1
+failure:
+FAIL the real changelog does not pass its check: a commit says 'Changelog: one' but Backroom/Resources/Changelog.tsv has no line with key one

@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct AlbumActionRow<Third: View>: View {
     let hasThird: Bool
@@ -8,7 +9,7 @@ struct AlbumActionRow<Third: View>: View {
     @ViewBuilder let third: () -> Third
 
     var body: some View {
-        HStack(spacing: 14.33) {
+        HStack(spacing: Design.Album.actionRowSpacing) {
             if hasThird {
                 CircleActionButton(icon: "shuffle", action: onShuffle).hiddenWhile(hidesSide)
                 ActionPill(icon: "play.fill", title: "Play", action: onPlay)
@@ -49,7 +50,6 @@ struct EraActionRow: View {
     let items: [MediaItem]
     let downloadItems: [MediaItem]
     let onDownload: () -> Void
-    @ObservedObject private var downloader = OfflineDownloadManager.shared
     @State private var confirmRemove = false
 
     var body: some View {
@@ -73,8 +73,8 @@ struct EraActionRow: View {
     }
 
     private func removeDownloads() {
-        let ids = downloadItems.map(\.id)
-        Task { await AlbumOfflineCopies.remove(ids) }
+        let items = downloadItems
+        Task { await AlbumDownloads.removeOwnCopies(items) }
     }
 }
 
@@ -95,6 +95,7 @@ struct ListActionSection<Content: View, Footer: View>: View {
         Section {
             content()
                 .frame(maxWidth: .infinity)
+                .background(RowUnclip())
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
@@ -108,7 +109,7 @@ struct ListActionSection<Content: View, Footer: View>: View {
 }
 
 enum ListBoxGap {
-    static let points: CGFloat = 10
+    static let points: CGFloat = Design.List.boxGap
 }
 
 extension View {
@@ -141,9 +142,9 @@ struct CircleActionButton: View {
             // 1.11x on both axes), so 17 left the glyph visibly small in
             // its 48pt circle.
             Image(icon: icon)
-                .font(.system(size: 19, weight: .semibold))
+                .font(.system(size: Design.Album.actionCircleGlyph, weight: .semibold))
                 .foregroundStyle(.white)
-                .frame(width: 48, height: 48)
+                .frame(width: Design.Album.actionCircle, height: Design.Album.actionCircle)
                 .actionGlass(in: Circle())
         }
         .buttonStyle(.plain)
@@ -167,14 +168,14 @@ struct ActionPill: View {
             // the reference's 169.30-222.30 (53.00) — the glyph 13.70 vs
             // 13.40 and "Play" 33.00 vs 31.30 — so a centred 18pt block was
             // 1pt out on each side (owner: play button too far right).
-            HStack(spacing: 6) {
+            HStack(spacing: Design.Space.s) {
                 Image(icon: icon)
-                    .font(.system(size: 17.3, weight: .semibold))
+                    .font(.system(size: Design.Album.actionPillFont, weight: .semibold))
                 Text(title)
-                    .font(.system(size: 17.3, weight: .semibold))
+                    .font(.system(size: Design.Album.actionPillFont, weight: .semibold))
             }
             .foregroundStyle(transparent ? .white : .black)
-            .frame(width: 160, height: 48)
+            .frame(width: Design.Album.actionPillWidth, height: Design.Album.actionPillHeight)
             .background(transparent || wheelDrawsGlass ? Color.clear : Color.white, in: Capsule())
             .actionGlass(in: Capsule())
         }
@@ -202,12 +203,15 @@ private struct ActionGlass<S: Shape>: ViewModifier {
 struct WheelCart {
     let left: AnyView
     let center: AnyView
-    let right: AnyView
+    var right: AnyView?
+    var hidesSides = false
+    var hidesCenter = false
 }
 
 struct ActionWheel: View {
     let carts: [WheelCart]
     var startsOnSecond = false
+    var onFace: ((Int) -> Void)?
     @State private var angle: Double = 0
     @State private var base: Double = 0
     @State private var heading: Double = 1
@@ -228,6 +232,7 @@ struct ActionWheel: View {
     static let maxExtraTurns = 5
     static let settle: Double = 1.4
     static let ticks: Double = 1
+    static let pairShift: CGFloat = (radius * sin(tilt * .pi / 180) + Design.Album.actionCircle / 2 - Design.Album.actionPillWidth / 2) / 2
     static let fastTicks: Double = 5
     private static let slots: [(angle: Double, wide: Bool, group: Int, role: Int)] = [
         (-tilt, false, 0, 0), (0, true, 0, 1), (tilt, false, 0, 2),
@@ -239,11 +244,15 @@ struct ActionWheel: View {
         ZStack {
             ForEach(0..<shown, id: \.self) { i in
                 let slot = Self.slots[i]
-                content(cart: carts[cartIndex(group: slot.group)], role: slot.role)
-                    .modifier(WheelSlot(rest: slot.angle, spin: angle, wide: slot.wide, facing: Double(slot.group) * 180))
+                let cart = carts[cartIndex(group: slot.group)]
+                if let view = content(cart: cart, role: slot.role) {
+                    view.modifier(WheelSlot(rest: slot.angle, spin: angle, wide: slot.wide, facing: Double(slot.group) * 180,
+                                            shift: cart.right == nil ? Self.pairShift : 0,
+                                            glass: !(cart.hidesSides && slot.role != 1) && !(cart.hidesCenter && slot.role == 1)))
+                }
             }
         }
-        .frame(maxWidth: .infinity, minHeight: 48, maxHeight: 48)
+        .frame(maxWidth: .infinity, minHeight: Design.Album.actionWheelHeight, maxHeight: Design.Album.actionWheelHeight)
         .contentShape(Rectangle())
         .environment(\.wheelDrawsGlass, true)
         .pageSwipe(pageCount: carts.count, onChanged: changed, onEnded: ended)
@@ -252,6 +261,11 @@ struct ActionWheel: View {
             holdSpinForCapture()
         }
         .onDisappear { driver.stop() }
+        .onChange(of: Self.face(angle), initial: true) { _, face in onFace?(face) }
+    }
+
+    static func face(_ angle: Double) -> Int {
+        abs(Int((angle / 180).rounded())) % 2
     }
 
     static func springCurve(_ t: Double) -> Double {
@@ -271,7 +285,7 @@ struct ActionWheel: View {
         #endif
     }
 
-    private func content(cart: WheelCart, role: Int) -> AnyView {
+    private func content(cart: WheelCart, role: Int) -> AnyView? {
         switch role {
         case 0: cart.left
         case 1: cart.center
@@ -336,6 +350,8 @@ private struct WheelSlot: ViewModifier, Animatable {
     var spin: Double
     let wide: Bool
     let facing: Double
+    var shift: CGFloat = 0
+    var glass = true
 
     nonisolated var animatableData: Double {
         get { spin }
@@ -349,24 +365,34 @@ private struct WheelSlot: ViewModifier, Animatable {
         let lit = min(1, max(0, (depth + 0.35) / (front + 0.35)))
         let behind: Double = max(0, front - depth) * ActionWheel.radius
         let scale: Double = ActionWheel.camera / (ActionWheel.camera + behind)
-        let x: Double = ActionWheel.radius * sin(radians) * scale
-        let y: Double = -max(0, front - depth) * ActionWheel.lift
         let lean: Double = (spin + facing) * .pi / 180
-        let width: Double = (wide ? 160 : 48) * scale
+        let around: Double = Double(ActionWheel.radius) * sin(radians)
+        let slide: Double = Double(shift) * cos(lean)
+        let x: Double = (around + slide) * scale
+        let y: Double = -max(0, front - depth) * Double(ActionWheel.lift)
+        let side: Double = wide ? 160 : 48
+        let width: Double = side * scale
         let height: Double = 48 * scale
         let outline = TiltedCapsule(lean: lean)
-        content
+        let shaped = content
             .allowsHitTesting(lit > 0.9)
-            .frame(width: wide ? 160 : 48, height: 48)
+            .frame(width: wide ? 160 : 48, height: Design.Album.actionCircle)
             .scaleEffect(scale)
             .frame(width: width, height: height)
             .projectionEffect(ProjectionTransform(TiltedCapsule.transform(lean: lean, width: width, height: height)))
             .clipShape(outline)
-            .background(wide ? Color.white : Color.clear, in: outline)
-            .glassEffect(wide ? Glass.clear.tint(.white).interactive() : Glass.clear.interactive(), in: outline)
-            .opacity(lit)
-            .offset(x: x, y: y)
-            .zIndex(depth)
+        Group {
+            if glass {
+                shaped
+                    .background(wide ? Color.white : Color.clear, in: outline)
+                    .glassEffect(wide ? Glass.clear.tint(.white).interactive() : Glass.clear.interactive(), in: outline)
+            } else {
+                shaped
+            }
+        }
+        .opacity(lit)
+        .offset(x: x, y: y)
+        .zIndex(depth)
     }
 }
 
@@ -414,5 +440,44 @@ struct TiltedCapsule: Shape {
         }
         path.closeSubpath()
         return path
+    }
+}
+
+struct RowUnclip: TouchlessRepresentable {
+    func makeUIView(context: Context) -> UnclipView {
+        UnclipView()
+    }
+
+    func updateUIView(_ uiView: UnclipView, context: Context) {}
+
+    static func dismantleUIView(_ uiView: UnclipView, coordinator: ()) {
+        uiView.putBack()
+    }
+
+    final class UnclipView: TouchlessView {
+        private var hold = ClipHold<UIView>(clips: \.clipsToBounds, parent: { $0.superview },
+                                            isCell: { $0 is UICollectionViewCell || $0 is UITableViewCell })
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            report(hold.moved(inWindow: window != nil, from: superview))
+        }
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            report(hold.unclip(from: superview))
+        }
+
+        func putBack() {
+            hold.putBack()
+        }
+
+        private func report(_ unclipped: [UIView]) {
+            #if DEBUG
+            for view in unclipped {
+                TouchLog.log("row unclip \(type(of: view)) clipped the glass swell")
+            }
+            #endif
+        }
     }
 }

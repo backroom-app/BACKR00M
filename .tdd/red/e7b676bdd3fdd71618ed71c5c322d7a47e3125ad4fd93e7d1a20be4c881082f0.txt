@@ -1,0 +1,10 @@
+test: scripts/tests/privacy-manifest-data.test.sh
+time: 2026-12-16T08:54:12Z
+tree: dfeebd5c80d6bfcae5e691b0a4e25f2f19d39dfb
+exit: 1
+failure:
+FAIL Backroom/PrivacyInfo.xcprivacy does not declare ProductInteraction: counted plays and what you're playing go to Social
+FAIL Backroom/PrivacyInfo.xcprivacy does not declare PhotosorVideos: profile photos are uploaded
+FAIL Backroom/PrivacyInfo.xcprivacy does not declare EmailsOrTextMessages: chats, replies and song comments are sent
+FAIL Backroom/PrivacyInfo.xcprivacy does not declare Name: a display name is kept on the profile
+FAIL Backroom/PrivacyInfo.xcprivacy does not declare DeviceID: a push token and the Pro device hash are sent

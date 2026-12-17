@@ -4,7 +4,6 @@ struct PinHistoryView: View {
     @ObservedObject private var pins = LibraryPins.shared
     @State private var full = false
     private let state = LibraryState.shared
-    private let library = MediaLibrary.shared
 
     var body: some View {
         let current = pins.current
@@ -14,20 +13,20 @@ struct PinHistoryView: View {
                 Text("Up to \(LibraryPinList.limit) show at the top of Library. Pin an old one again here.")
                     .font(.footnote)
                     .foregroundStyle(Palette.secondaryText)
-                    .padding(.horizontal, 20)
+                    .padding(.horizontal, Design.Page.side)
                 if full {
                     Text("\(LibraryPinList.limit) pinned. Unpin one first.")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(.white)
-                        .padding(.horizontal, 20)
-                        .padding(.top, 8)
+                        .padding(.horizontal, Design.Page.side)
+                        .padding(.top, Design.Space.m)
                 }
-                LibrarySeeAllHeader(title: "Pinned · \(current.count) of \(LibraryPinList.limit)")
+                LibrarySectionHeader(title: "Pinned · \(current.count) of \(LibraryPinList.limit)")
                 rows(current, pinned: true, empty: "Nothing pinned.")
-                LibrarySeeAllHeader(title: "Earlier")
+                LibrarySectionHeader(title: "Earlier")
                 rows(earlier, pinned: false, empty: "Nothing here yet.")
             }
-            .padding(.bottom, 24)
+            .padding(.bottom, Design.Space.xxxl)
         }
         .background(Color.black)
         .navigationTitle("Pin History")
@@ -42,7 +41,7 @@ struct PinHistoryView: View {
             Text(empty)
                 .font(.footnote)
                 .foregroundStyle(Palette.secondaryText)
-                .padding(.horizontal, 20)
+                .padding(.horizontal, Design.Page.side)
         } else {
             ForEach(list) { pin in
                 row(pin, pinned: pinned)
@@ -51,9 +50,9 @@ struct PinHistoryView: View {
     }
 
     private func row(_ pin: LibraryPin, pinned: Bool) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Design.Space.l) {
             art(pin)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Design.Space.xxs) {
                 Text(title(pin))
                     .font(.body)
                     .foregroundStyle(.white)
@@ -68,14 +67,14 @@ struct PinHistoryView: View {
                 Image(icon: pinned ? "pin.fill" : "pin")
                     .font(.body)
                     .foregroundStyle(pinned ? Color.white : Palette.secondaryText)
-                    .frame(width: 44, height: 44)
+                    .frame(width: Design.Control.tap, height: Design.Control.tap)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(pinned ? "Unpin \(title(pin))" : "Pin \(title(pin))")
         }
-        .padding(.horizontal, Padding.rowSide)
-        .padding(.vertical, Padding.rowVertical)
+        .padding(.horizontal, Design.Page.side)
+        .padding(.vertical, Design.List.rowVertical)
     }
 
     private func toggle(_ pin: LibraryPin, pinned: Bool) {
@@ -90,19 +89,18 @@ struct PinHistoryView: View {
     }
 
     private func album(_ pin: LibraryPin) -> LocalAlbum? {
-        library.albums.first { $0.id == pin.key }
+        state.albums[pin.key]
     }
 
     @ViewBuilder
     private func art(_ pin: LibraryPin) -> some View {
         switch pin.kind {
         case .album:
-            ArtworkView(url: album(pin)?.artworkURL, size: Padding.rowArt, cornerRadius: 6)
+            ArtworkView(url: album(pin)?.artworkURL, size: Design.List.rowArt)
         case .playlist:
-            MosaicArtworkView(items: state.playlistSongs(pin.key), size: Padding.rowArt)
-                .clipShape(RoundedRectangle(cornerRadius: 6))
+            MosaicArtworkView(items: state.playlistSongs(pin.key), size: Design.List.rowArt)
         case .artist:
-            ArtistPhotoView(name: pin.key, size: Padding.rowArt)
+            ArtistPhotoView(name: pin.key, size: Design.List.rowArt)
         }
     }
 

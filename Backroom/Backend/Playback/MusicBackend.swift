@@ -33,30 +33,11 @@ final class MusicBackend {
 
     private static func lockScreenArtwork(_ player: PlaybackCoordinator,
                                           _ track: MediaItem) -> MPMediaItemAnimatedArtwork? {
-        let lyrics = LyricLockScreenService.shared.syncedLyrics(for: track)
-        let slot = LockScreenSlot.resolve(
-            motionReady: AnimatedArtworkService.shared.motionAssetURL(for: track) != nil,
-            lyricsOwn: LyricVideoStore.shared.ownsAnimatedSlot(lyrics: lyrics),
-            lyricsPending: LyricLockScreenService.shared.isLyricsIntended(for: track),
-            lyricVideo: {
-                LyricVideoStore.shared.slotArtwork(for: track, at: player.currentTime,
-                                                   lyrics: lyrics, playing: player.isPlaying)
-            },
-            cover: { AnimatedArtworkService.shared.cachedArtwork(for: track) })
-        switch slot {
-        case .lyricVideo(let video):
-            LyricLockScreenService.shared.noteProvider("video \(track.id)")
-            return video
-        case .cover(let cover):
-            LyricLockScreenService.shared.noteProvider("cover yes \(track.id)")
-            return cover
-        case .pendingLyrics:
-            LyricLockScreenService.shared.noteProvider("HOLD (lyrics intended) \(track.id)")
-            return nil
-        case .empty:
-            LyricLockScreenService.shared.noteProvider("none \(track.id)")
-            return nil
-        }
+        Covers.lockScreenMoving(for: track,
+                                lyrics: LyricLockScreenService.shared.syncedLyrics(for: track),
+                                lyricsPending: LyricLockScreenService.shared.isLyricsIntended(for: track),
+                                at: player.currentTime,
+                                playing: player.isPlaying)
     }
 
     private static func playbackStarted(_ player: PlaybackCoordinator, _ track: MediaItem) {
@@ -68,32 +49,24 @@ final class MusicBackend {
             }
             LyricLockScreenService.shared.startMonitoring(player: player, track: track)
             lap("lyricsMonitor")
-            if await NowPlayingArtworkStore.shared.prepare(for: track) {
+            if await Covers.prepareLockScreen(for: track) {
                 player.republishNowPlaying()
             }
             lap("artwork")
-            await AnimatedArtworkService.shared.prepare(for: track)
+            await Covers.motion(for: track)
             player.republishNowPlaying()
             lap("motion")
             guard player.currentTrack?.id == track.id else { return }
             if let lyrics = LyricLockScreenService.shared.syncedLyrics(for: track) {
-                LyricVideoStore.shared.renderUnlessReady(track: track,
-                                                         lyrics: lyrics,
-                                                         duration: player.duration,
-                                                         motion: AnimatedArtworkService.shared.motionAssetURL(for: track))
+                Covers.makeLyricVideo(for: track, lyrics: lyrics, duration: player.duration)
             }
             lap("lyricVideo")
-            let next = player.previewNext()
-            if let next {
-                LyricVideoStore.shared.preloadNext(track: next)
-            }
+            Covers.keepLyricVideos(playing: track, next: player.previewNext())
             lap("preloadNext")
-            LyricVideoStore.shared.cancel(exceptTrackIDs: Set([track.id, next?.id].compactMap { $0 }))
         }
     }
 
     func warmUp() async {
-        LibraryScanner.ensureVisibleFolder()
         ModuleRegistry.shared.warmUp()
         await scrobbleService.flushCache()
         player.warmPreloads()

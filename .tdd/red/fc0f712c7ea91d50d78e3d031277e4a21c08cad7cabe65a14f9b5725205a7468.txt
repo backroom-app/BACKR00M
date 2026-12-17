@@ -1,0 +1,8 @@
+test: scripts/tests/project-files-in-git.test.sh
+time: 2026-12-12T17:32:47Z
+tree: 1826e2e032f10d602082144f7cb45ba5b0e1bea2
+exit: 1
+failure:
+FAIL: project-files-in-git refused a clean spec: .gitignore at HEAD does not ignore Backroom.xcodeproj/
+FAIL: project-files-in-git passed a .gitignore that does not ignore Backroom.xcodeproj: .gitignore at HEAD does not ignore Backroom.xcodeproj/
+FAIL: project-files-in-git passed a .gitignore whose later line takes the ignore back: .gitignore at HEAD does not ignore Backroom.xcodeproj/

@@ -1,0 +1,28 @@
+test: scripts/tests/tdd-check.test.sh
+time: 2026-12-11T23:10:40Z
+head: 19ac26f96245c8b7e3295cce0668e3e43452db68
+exit: 1
+failure:
+FAIL: Test-edit trailer accepted: output lacks 'tdd: 4566ff6 Test-edit: reworded only': tdd: 4566ff6 changed scripts/tests/b.test.sh without a red proof (Test-edit: reworded only)
+FAIL: a commit that sits on a branch whose gate never passed is checked: expected fail, got exit 0: 
+FAIL: a Not-a-bug trailer is not shown in the check's log: 
+FAIL: a Core file whose suite runs no test fails its run: expected fail, got exit 0: Build complete! (6.26s)
+warning: No matching test cases were run
+Test Suite 'Selected tests' started at 2026-12-11 23:10:37.666
+Test Suite 'Selected tests' passed at 2026-12-11 23:10:37.667
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.
+test-run: no test ran from Tests/BackroomCoreTests/Unmatched.swift: put its tests in struct Unmatched
+FAIL: red refuses a Core test that does not compile: expected fail, got exit 0: red: Tests/BackroomCoreTests/UnbuiltTests.swift fails (exit 1); proof saved in .tdd/red/b0f27175e38087f6e246b1394b3efcbb091decc423cd0bbfbf990705631c7b3f.txt. Check the failure is the bug:
+/tmp/tmp.RH6eR25Ynv/Tests/BackroomCoreTests/UnbuiltTests.swift:4:38: error: cannot find 'notWrittenYet' in scope
+2 | @testable import BackroomCore
+3 | struct UnbuiltTests {
+4 |   @Test func usesMissing() { #expect(notWrittenYet() == 1) }
+  |                                      `- error: cannot find 'notWrittenYet' in scope
+5 | }
+6 | 
+error: fatalError
+FAIL: a test that does not compile got a red record

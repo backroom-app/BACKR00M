@@ -8,7 +8,7 @@ key=$( (git rev-parse HEAD; git diff HEAD -- Backroom project.yml Packages Stubs
 scripts/ensure-metal-toolchain.sh || exit 1
 xcodegen generate --quiet || exit 1
 scripts/refresh-stub-cache.sh "$DD"
-out=$(xcodebuild -project Backroom.xcodeproj -scheme Backroom -configuration Debug \
+out=$(xcodebuild -IDEBuildingContinueBuildingAfterErrors=YES -project Backroom.xcodeproj -scheme Backroom -configuration Debug \
   -destination 'generic/platform=iOS' -derivedDataPath "$DD" \
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build 2>&1); build_rc=$?
 if [ "$build_rc" -eq 0 ]; then echo "$key" > "$STAMP"; echo "ok: whole app compiles"; exit 0; fi

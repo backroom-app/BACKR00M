@@ -1,0 +1,9 @@
+test: scripts/tests/menu-repeats-tap.test.sh
+time: 2026-12-14T18:44:34Z
+tree: ab97db6327588a85ab5b6cd4945fa0ff52ccf1cc
+exit: 1
+failure:
+FAIL a context menu in the app repeats what tapping its row does (owner, Dec 14):
+A context menu never offers "Open / Show / Go to / View X" when tapping the same row already opens X (owner, Dec 14): drop the menu item.
+Views/History/HistorySessionPlays.swift:149: "Show Session" does what tapping the row already does (opened = id)
+Views/Social/SocialChatPage.swift:167: "Show Time" does what tapping the row already does (onTap)

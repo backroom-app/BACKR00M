@@ -16,16 +16,27 @@ declare
   dangling_baseline text[] := '{}';
   sequence_baseline text[] := '{}';
   social_reads text[] := array['social_private.friend_ids(uuid)', 'public.friends_listening()', 'public.find_people(text)'];
-  anon_functions text[] := '{}';
+  anon_functions text[] := array['public.resolve_song(jsonb,text,text,integer)', 'public.comments_page(uuid,text,uuid,text,integer)', 'public.comment_replies(uuid,timestampwithtimezone,integer)', 'public.comment_counts(uuid[])', 'public.comment_markers(uuid,integer,integer)', 'public.song_recordings(uuid)', 'public.submit_crash_report(jsonb)'];
   definer_for_users text[] := array['public.school_chart(date)', 'social_private.are_friends(uuid,uuid)', 'social_private.is_blocked(uuid,uuid)',
                                     'social_private.is_ghost(uuid)', 'social_private.my_school()', 'social_private.takes_messages(uuid)',
                                     'social_private.takes_requests(uuid)', 'public.my_school()', 'public.set_school(text)', 'social_private.my_school_since()', 'public.my_storage()',
-                                    'public.find_clean_maps(text,text,integer)', 'public.submit_clean_map(uuid,text,text,integer,text,jsonb,integer,integer)'];
+                                    'public.find_clean_maps(text,text,integer)', 'public.submit_clean_map(uuid,text,text,integer,text,jsonb,integer,integer)',
+                                    'public.resolve_song(jsonb,text,text,integer)', 'public.comments_page(uuid,text,uuid,text,integer)', 'public.comment_replies(uuid,timestampwithtimezone,integer)', 'public.comment_counts(uuid[])', 'public.comment_markers(uuid,integer,integer)', 'public.song_recordings(uuid)',
+                                    'public.comment_notices(integer)', 'public.comment_notices_seen(bigint[])', 'public.comment_song(uuid)',
+                                    'public.link_recording(uuid,jsonb)', 'public.post_comment(uuid,uuid,uuid,uuid,text,integer,integer,jsonb)', 'public.edit_comment(uuid,text,integer,integer)',
+                                    'public.delete_comment(uuid)', 'public.react_comment(uuid,text,boolean)', 'public.report_comment(uuid,text)',
+                                    'public.register_push_device(text,boolean)', 'public.remove_push_device(text)', 'public.report_person(text,uuid,text,text,text)', 'public.blocked_people()', 'public.compare_taste(uuid)',
+                                    'public.community_lyrics_get(text,text,text,integer)', 'public.community_lyrics_put(text,text,text,integer,boolean,text)',
+                                    'public.friends_on_repeat()', 'public.submit_crash_report(jsonb)',
+                                    'public.my_friend_code()', 'public.reset_friend_code()', 'public.friend_code_lookup(text)',
+                                    'public.autoplay_share_pairs(jsonb)', 'public.autoplay_played_after(text)', 'public.lantern_status()'];
   server_only text[] := array['public.entitlements', 'public.payments', 'public.expenses', 'public.account_closing', 'public.recaps',
                               'public.school_weeks', 'public.school_tracks', 'public.school_listeners', 'social_private.friend_request_log',
-                              'public.apple_transactions', 'public.apple_notices', 'public.lantern_devices', 'public.clean_maps', 'public.clean_map_votes'];
+                              'public.apple_transactions', 'public.apple_notices', 'public.lantern_devices', 'public.clean_maps', 'public.clean_map_votes',
+                              'public.songs', 'public.song_aliases', 'public.recordings', 'public.recording_sources', 'public.song_redirects', 'public.comments', 'public.comment_reactions', 'public.comment_reports', 'public.moderation_events', 'public.contribution_events', 'public.comment_suspensions', 'public.song_merges', 'public.push_devices', 'public.r2_purge', 'public.app_attest_keys', 'public.app_attest_challenges'];
   never_read text[] := array['public.payments', 'public.expenses', 'public.account_closing', 'social_private.friend_request_log',
-                             'public.apple_transactions', 'public.apple_notices', 'public.lantern_devices', 'public.clean_maps', 'public.clean_map_votes'];
+                             'public.apple_transactions', 'public.apple_notices', 'public.lantern_devices', 'public.clean_maps', 'public.clean_map_votes',
+                             'public.songs', 'public.song_aliases', 'public.recordings', 'public.recording_sources', 'public.song_redirects', 'public.comments', 'public.comment_reactions', 'public.comment_reports', 'public.moderation_events', 'public.contribution_events', 'public.comment_suspensions', 'public.song_merges', 'public.push_devices', 'public.r2_purge', 'public.app_attest_keys', 'public.app_attest_challenges'];
   profile_card text[] := array['id', 'handle', 'display_name', 'avatar_key', 'profile_song', 'favorites', 'avatar_path'];
   profile_card_baseline text[] := '{}';
   cross_user_readable text[] := array['public.profiles'];
@@ -134,7 +145,7 @@ begin
       from pg_policy po join pg_class c on c.oid = po.polrelid join pg_namespace n on n.oid = c.relnamespace
      where n.nspname || '.' || c.relname = any(own_rows_only) and po.polpermissive and po.polcmd in ('r', '*')
   loop
-    if r.qual is distinct from '(user_id = auth.uid())' then
+    if r.qual is distinct from '(user_id = auth.uid())' and r.qual is distinct from '(user_id = ( SELECT auth.uid() AS uid))' then
       problems := array_append(problems, r.rel || '.' || r.polname || ': lets a signed-in user read rows that are not their own (only user_id = auth.uid() may read it): '
                                           || coalesce(r.qual, 'none'));
     end if;
@@ -276,7 +287,32 @@ begin
   insert into public.payments (source, external_id, kind, gross_cents) values ('stripe', 'guard_' || v, 'monthly', 499);
   insert into public.expenses (category, amount_cents) values ('other', 1);
   insert into public.account_closing (user_id) values (w);
+  insert into public.push_devices (token, user_id) values (repeat('c3', 32), v);
+  insert into public.r2_purge (key) values ('u/' || v || '/seeded');
+  insert into public.app_attest_keys (key_id, public_key, app_id, environment, user_id) values (rpad('S', 43, 's') || '=', decode(repeat('04', 65), 'hex'), 'T.seeded', 'production', v);
+  insert into public.app_attest_challenges (challenge_hash, user_id, purpose, expires_at) values (repeat('5', 64), v, 'assert', now() + interval '5 minutes');
+  insert into public.songs (id, title, artist, created_by) values (v, 'Guard', 'Artist', v);
+  insert into public.song_aliases (song_id, title_key) values (v, 'guard');
+  insert into public.recordings (id, song_id) values (v, v);
+  insert into public.recording_sources (namespace, source_id, recording_id) values ('apple', 'guard_' || v, v);
+  insert into public.song_redirects (from_song, to_song) values (w, v);
+  insert into public.comments (id, song_id, author_id, client_key, body) values (v, v, v, v, 'guard');
+  insert into public.comment_reactions (comment_id, user_id) values (v, w);
+  insert into public.comment_reports (comment_id, reporter, reason) values (v, w, 'guard');
+  insert into public.moderation_events (comment_id, event) values (v, 'created');
+  insert into public.contribution_events (comment_id, user_id) values (v, v);
+  insert into public.comment_suspensions (user_id) values (x);
+  insert into public.song_merges (from_song, into_song, from_title, from_artist, from_provisional, from_created_at) values (w, v, 'Guard', 'Artist', true, now());
   insert into social_private.friend_request_log (requester) values (v);
+  insert into public.pro_passes (user_id, ends_at) values (v, now() + interval '7 days');
+  insert into public.community_lyrics (title_norm, artist_norm, album_norm, duration_ms, synced, body, body_hash, contributor)
+    values ('guard', 'artist', '', 200000, false, 'words', md5('words'), v);
+  insert into public.community_lyrics_blocked (title_norm, artist_norm, reason) values ('blocked', 'artist', 'guard');
+  insert into public.crash_reports (kind, app_version, app_build, os_version, device, frames) values ('crash', '1', '1', 'iOS 26', 'iPhone17', '[]');
+  insert into public.crash_report_intake (hour, taken) values (date_trunc('hour', now()) - interval '2 hours', 1);
+  insert into social_private.friend_codes (user_id, code) values (v, md5(v::text));
+  insert into social_private.friend_code_uses (user_id, kind) values (v, 'lookup');
+  insert into social_private.autoplay_pair_days (pair_from, pair_to, contributor) values ('guard a', 'guard b', md5(v::text));
 
   untouched_tables := '{}';
   for r in

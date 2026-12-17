@@ -1,8 +1,7 @@
 import SwiftUI
 
 struct QueueTabView: View {
-    @ObservedObject private var downloader = OfflineDownloadManager.shared
-    @State private var pending: [OfflineDownloadManager.PendingBatch] = []
+    @State private var pending: [DownloadBatchSnapshot] = []
     @State private var storage: StorageBreakdown?
     @State private var measuredVersion: Int?
 
@@ -22,11 +21,11 @@ struct QueueTabView: View {
                     librarySection
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.top, 8)
-                .padding(.bottom, 60)
+                .padding(.top, Design.Space.m)
+                .padding(.bottom, Design.Page.barRoom)
             }
             .background(Color.black.ignoresSafeArea())
-            .navigationTitle("Queue")
+            .fadingTitleBar("Queue")
             .hidesToolbarBackground()
         }
         .tint(nil)
@@ -34,7 +33,7 @@ struct QueueTabView: View {
         .onDisappear { ActivityFeed.shared.unwatch() }
         .task(id: state.downloadBatches) {
             pending = await Work.background {
-                OfflineDownloadManager.pendingBatches()
+                AlbumDownloads.waitingBatches()
             }
         }
         .task(id: state.contentVersion) {
@@ -52,9 +51,9 @@ struct QueueTabView: View {
 
     @ViewBuilder
     private var storageSection: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: Design.QueueTab.queueSectionGap) {
             StatsSectionTitle("Storage")
-            HStack(spacing: 28) {
+            HStack(spacing: Design.QueueTab.queueStorageStatGap) {
                 StatNumber(value: storage.map { $0.total.formatted(Self.bytes) } ?? "—", label: "App size")
                 if let free = storage?.free {
                     StatNumber(value: free.formatted(Self.bytes), label: "Free on iPhone")
@@ -70,7 +69,7 @@ struct QueueTabView: View {
                                     .monospacedDigit()
                             }
                             StatsShareBar(share: row.share)
-                                .padding(.leading, StatsLook.gutter + 40)
+                                .padding(.leading, StatsLook.gutter + Design.QueueTab.queueTabViewLeadingPadding)
                                 .padding(.trailing, StatsLook.gutter)
                                 .padding(.bottom, StatsLook.rowPadding)
                         }
@@ -89,20 +88,8 @@ struct QueueTabView: View {
         }
     }
 
-    private var downloadRows: [(id: String, progress: OfflineDownloadManager.JobProgress)] {
-        let rows = state.downloads
-            .map { (id: $0.key, progress: $0.value, rank: rank($0.value), title: title($0.key)) }
-            .sorted { ($0.rank, $0.title) < ($1.rank, $1.title) }
-        let open = rows.filter { $0.rank < 2 }
-        let done = rows.filter { $0.rank == 2 }.prefix(Self.finishedDownloadsShown)
-        return (open + done).map { (id: $0.id, progress: $0.progress) }
-    }
-
-    private static let finishedDownloadsShown = 20
-
-    private func rank(_ progress: OfflineDownloadManager.JobProgress) -> Int {
-        if progress.error != nil { return 1 }
-        return progress.isCompleted ? 2 : 0
+    private var downloadRows: [DownloadJobRows.Row] {
+        DownloadJobRows.shown(AlbumDownloads.jobs, title: title)
     }
 
     private func title(_ songID: String) -> String {
@@ -112,20 +99,20 @@ struct QueueTabView: View {
     @ViewBuilder
     private var downloadsSection: some View {
         let rows = downloadRows
-        if downloader.activeBatchStatus != nil || !pending.isEmpty || !rows.isEmpty {
+        if AlbumDownloads.batchLine != nil || !pending.isEmpty || !rows.isEmpty {
             section("Downloads") {
-                if let status = downloader.activeBatchStatus {
+                if let status = AlbumDownloads.batchLine {
                     StatsRow(title: status)
                 }
                 ForEach(pending, id: \.id) { batch in
                     StatsRow(title: batch.label,
-                             detail: batch.automatic == true ? "Auto download, waiting" : "Waiting") {
-                        Text("\(batch.items.count) songs")
+                             detail: batch.automatic ? "Auto download, waiting" : "Waiting") {
+                        Text("\(batch.songCount) songs")
                     }
                 }
                 ForEach(rows, id: \.id) { row in
                     StatsRow(title: title(row.id), detail: state.song(row.id)?.artistName) {
-                        DownloadProgressMark(progress: row.progress)
+                        DownloadProgressMark(progress: row.job)
                     }
                 }
             }
@@ -139,7 +126,7 @@ struct QueueTabView: View {
             }
             ForEach(activity.running) { row in
                 StatsRow(title: row.title, detail: row.detail) {
-                    HStack(spacing: 4) {
+                    HStack(spacing: Design.Space.xs) {
                         if row.count > 1 { Text("×\(row.count)") }
                         Text(row.time, style: .timer)
                     }
@@ -155,7 +142,7 @@ struct QueueTabView: View {
             section("Recent") {
                 ForEach(activity.recent) { row in
                     StatsRow(title: row.title, detail: row.detail) {
-                        HStack(spacing: 4) {
+                        HStack(spacing: Design.Space.xs) {
                             if row.count > 1 { Text("×\(row.count)") }
                             Text(row.time, format: .dateTime.hour().minute().second())
                         }
@@ -178,9 +165,9 @@ struct QueueTabView: View {
     }
 
     private var librarySection: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: Design.QueueTab.queueSectionGap) {
             StatsSectionTitle("Library")
-            HStack(spacing: 12) {
+            HStack(spacing: Design.Space.l) {
                 libraryStat(state.albumIDs.count, "Albums")
                 libraryStat(state.songs.count, "Songs")
                 libraryStat(state.favorites.count, "Favorites")
@@ -212,7 +199,7 @@ struct QueueTabView: View {
     }
 
     private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Design.Space.xs) {
             StatsSectionTitle(title)
             VStack(spacing: 0) { content() }
         }
@@ -220,10 +207,10 @@ struct QueueTabView: View {
 }
 
 private struct DownloadProgressMark: View {
-    let progress: OfflineDownloadManager.JobProgress
+    let progress: DownloadJobSnapshot
 
     var body: some View {
-        if progress.error != nil {
+        if progress.failure != nil {
             Text("Failed")
         } else if progress.isCompleted {
             Image(icon: "checkmark")

@@ -1,0 +1,7 @@
+test: scripts/tests/screen-pictures.test.sh
+time: 2026-12-15T15:06:27Z
+tree: 968576e9d541239cb487e95bf15fa2c9625f2926
+exit: 1
+failure:
+screen-pictures: ok
+FAIL a screen picture does not log how long it held the main thread (Screen pictures: measure it on the phone)

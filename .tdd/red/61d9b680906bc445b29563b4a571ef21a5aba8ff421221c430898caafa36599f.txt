@@ -1,0 +1,7 @@
+test: scripts/tests/amr-env-debug-only.test.sh
+time: 2026-12-12T17:00:35Z
+tree: 8fbbe6bd75066043d48ea82b783c6962ed495a44
+exit: 1
+failure:
+FAIL: a folder that does not exist passed as ok: find: '/tmp/claude-0/s/460387816888/scratchpad/wt-replay/scripts/tests/amr-env-debug-only/missing': No such file or directory
+ok: every debug hook (AMR_* env, -AMR-*, -amr* and snapshot arguments, flag files) is inside #if DEBUG or a LaunchHooks helper

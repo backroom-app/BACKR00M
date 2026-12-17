@@ -1,0 +1,6 @@
+test: scripts/tests/album-dock-morph.test.sh
+time: 2026-12-11T14:18:00Z
+head: 07e5303c7ada0896cd7895ded15f907d46abd65c
+exit: 1
+failure:
+the wheel can't tell its side buttons are docked, so their glass stays behind in the wheel

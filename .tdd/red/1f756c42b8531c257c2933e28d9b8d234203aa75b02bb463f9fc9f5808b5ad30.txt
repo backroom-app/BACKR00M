@@ -1,0 +1,45 @@
+test: Tests/BackroomCoreTests/ModuleHostsTests.swift
+time: 2026-12-15T19:28:35Z
+tree: 55b0a5de04e6bb639d8229e06ae9f14f5e9232d1
+exit: 1
+failure:
+↳ localhost is not a server name
+✘ Test onlyExactServerNamesMayBeListed() recorded an issue at ModuleHostsTests.swift:25:13: Expectation failed: (ModuleHosts.listed([entry]) → .hosts(["https://music.apple.com"])) == (.notAServer(entry) → .notAServer("https://music.apple.com"))
+↳ https://music.apple.com is not a server name
+✘ Test onlyExactServerNamesMayBeListed() recorded an issue at ModuleHostsTests.swift:26:13: Expectation failed: (ModuleHosts.name(entry) → "https://music.apple.com") == nil
+↳ https://music.apple.com is not a server name
+✘ Test onlyExactServerNamesMayBeListed() recorded an issue at ModuleHostsTests.swift:25:13: Expectation failed: (ModuleHosts.listed([entry]) → .hosts(["music.apple.com:8443"])) == (.notAServer(entry) → .notAServer("music.apple.com:8443"))
+↳ music.apple.com:8443 is not a server name
+✘ Test onlyExactServerNamesMayBeListed() recorded an issue at ModuleHostsTests.swift:26:13: Expectation failed: (ModuleHosts.name(entry) → "music.apple.com:8443") == nil
+↳ music.apple.com:8443 is not a server name
+✘ Test onlyExactServerNamesMayBeListed() recorded an issue at ModuleHostsTests.swift:25:13: Expectation failed: (ModuleHosts.listed([entry]) → .hosts(["music.apple.com/path"])) == (.notAServer(entry) → .notAServer("music.apple.com/path"))
+↳ music.apple.com/path is not a server name
+✘ Test onlyExactServerNamesMayBeListed() recorded an issue at ModuleHostsTests.swift:26:13: Expectation failed: (ModuleHosts.name(entry) → "music.apple.com/path") == nil
+↳ music.apple.com/path is not a server name
+✘ Test onlyExactServerNamesMayBeListed() recorded an issue at ModuleHostsTests.swift:25:13: Expectation failed: (ModuleHosts.listed([entry]) → .hosts(["music apple.com"])) == (.notAServer(entry) → .notAServer("music apple.com"))
+↳ music apple.com is not a server name
+✘ Test onlyExactServerNamesMayBeListed() recorded an issue at ModuleHostsTests.swift:26:13: Expectation failed: (ModuleHosts.name(entry) → "music apple.com") == nil
+↳ music apple.com is not a server name
+✘ Test onlyExactServerNamesMayBeListed() recorded an issue at ModuleHostsTests.swift:25:13: Expectation failed: (ModuleHosts.listed([entry]) → .hosts(["-bad.example.com"])) == (.notAServer(entry) → .notAServer("-bad.example.com"))
+↳ -bad.example.com is not a server name
+✘ Test onlyExactServerNamesMayBeListed() recorded an issue at ModuleHostsTests.swift:26:13: Expectation failed: (ModuleHosts.name(entry) → "-bad.example.com") == nil
+↳ -bad.example.com is not a server name
+✘ Test onlyExactServerNamesMayBeListed() recorded an issue at ModuleHostsTests.swift:25:13: Expectation failed: (ModuleHosts.listed([entry]) → .hosts([""])) == (.notAServer(entry) → .notAServer(""))
+↳  is not a server name
+✘ Test onlyExactServerNamesMayBeListed() recorded an issue at ModuleHostsTests.swift:26:13: Expectation failed: (ModuleHosts.name(entry) → "") == nil
+↳  is not a server name
+✘ Test onlyExactServerNamesMayBeListed() recorded an issue at ModuleHostsTests.swift:25:13: Expectation failed: (ModuleHosts.listed([entry]) → .hosts(["2130706433"])) == (.notAServer(entry) → .notAServer("2130706433"))
+↳ 2130706433 is not a server name
+✘ Test onlyExactServerNamesMayBeListed() recorded an issue at ModuleHostsTests.swift:26:13: Expectation failed: (ModuleHosts.name(entry) → "2130706433") == nil
+↳ 2130706433 is not a server name
+✘ Test onlyExactServerNamesMayBeListed() recorded an issue at ModuleHostsTests.swift:25:13: Expectation failed: (ModuleHosts.listed([entry]) → .hosts(["0x7f000001"])) == (.notAServer(entry) → .notAServer("0x7f000001"))
+↳ 0x7f000001 is not a server name
+✘ Test onlyExactServerNamesMayBeListed() recorded an issue at ModuleHostsTests.swift:26:13: Expectation failed: (ModuleHosts.name(entry) → "0x7f000001") == nil
+↳ 0x7f000001 is not a server name
+✘ Test onlyExactServerNamesMayBeListed() recorded an issue at ModuleHostsTests.swift:28:9: Expectation failed: (ModuleHosts.listed(["music.apple.com", 42]) → .hosts(["music.apple.com", "42"])) == .notAServer("42")
+↳ one bad entry refuses the list
+✘ Test onlyExactServerNamesMayBeListed() recorded an issue at ModuleHostsTests.swift:29:9: Expectation failed: (ModuleHosts.loadProblem(.notAServer("*.apple.com"))?.contains("*.apple.com") → nil) == true
+↳ the problem names the entry
+✘ Test onlyExactServerNamesMayBeListed() failed after 0.005 seconds with 30 issues.
+✘ Suite ModuleHostsTests failed after 0.006 seconds with 66 issues.
+✘ Test run with 13 tests in 1 suite failed after 0.006 seconds with 66 issues.

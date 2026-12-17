@@ -47,7 +47,15 @@ struct ContentView: View {
 
     // LNPopup owns the bar + sheet again (OwnSheet MiniBar reverted —
     // LNPopupBar is the mini player). router.isPopupOpen is the sheet state.
-    @State private var barArt: [String: UIImage] = [:]
+    @State private var barArt = Shelf<String, UIImage>("BarArt", limit: 3)
+    @State private var barArtVersion = 0
+    @State private var barShown: (picture: String, image: UIImage)?
+
+    private var barCoverKey: String {
+        guard let track = player.currentTrack else { return "" }
+        let cover = player.displayCover(for: track)
+        return "\(track.id)|\(cover.url?.absoluteString ?? "")|\(cover.dimmed)"
+    }
     // ANIMATION SPEC: shared open/dismiss progress — drives the bar-content
     // blanking here and (via the controller) the art morph.
     // NOT observed: `progress` publishes every frame of a flight, and observing the
@@ -148,14 +156,15 @@ struct ContentView: View {
     @ViewBuilder private var tabs: some View {
         // Hoisted: keeps the TabView overload solver fast (was timing out).
         let libraryIcon = AppTab.libraryTabIcon
-        let libraryBadge: Text? = FloatingCircle.countText(unread.count).map { Text($0) }
-        TabView(selection: $router.tab) {
+        let libraryBadge: Text? = HomePage.badgeText(unread.count).map { Text($0) }
+        let selection = Binding(get: { router.tab }, set: { router.select($0) })
+        TabView(selection: selection) {
             appTab("Trackers", icon: "location.fill", value: .home) {
                 HomeExploreView()
                     .tint(.white)
             }
 
-            appTab("Stats", icon: "chart.bar.xaxis", value: .radio) {
+            appTab("History", icon: "chart.bar.xaxis", value: .radio) {
                 RadioView()
                     .tint(.white)
             }
@@ -193,12 +202,16 @@ struct ContentView: View {
         .fullScreenCover(item: $autoAlbum) { album in
             NavigationStack { AlbumVersionsPage(album: album) }
             .tint(nil)
+            .coversBars()
         }
     }
 
     @ViewBuilder
     private var tabsAndLaunchWork: some View {
         tabsWithTasks
+        .undoToasts()
+        .overlay(alignment: .top) { BackroomWatermark() }
+        .background { PastRecapSync() }
         // (-AMR-capture blackout REMOVED: frames are captured as geometry text
         // now, not pixels, so the overlay only made the screen unusable. The
         // flag still enables the frame log.)
@@ -207,7 +220,7 @@ struct ContentView: View {
             // scrobbles cached while the app was closed.
             await MusicBackend.shared.warmUp()
             // Finish any album download the app was killed in the middle of.
-            Task { await OfflineDownloadManager.shared.resumePendingBatches() }
+            Task { await AlbumDownloads.resumeAtLaunch() }
             // Hands-off launch hooks (AMR_* variables, -AMR-* arguments): nothing
             // runs unless one is set. Kept last in this task: `-AMR-cycle` ends it.
             await LaunchHooks.runPlayerProbes(
@@ -248,7 +261,7 @@ struct ContentView: View {
                 Task { await MusicBackend.shared.scrobbleService.flushCache() }
             }
         }
-        .task(id: player.currentTrack?.id) {
+        .task(id: barCoverKey) {
             // Cover art for the popup bar items (real artwork from the file's
             // own tags or the catalog — no more stock glyph). Baked with the
             // traced border: the bar image view is framework-rendered.
@@ -256,44 +269,56 @@ struct ContentView: View {
             // change anyway): a transient remote blip must not blank the bar
             // for the whole song — the views keep retrying too. The URL is
             // re-read per attempt so a mid-flight repair still lands.
-            guard let trackID = player.currentTrack?.id else { barArt = [:]; return }
+            guard let trackID = player.currentTrack?.id else {
+                barArt.removeAll()
+                barArtVersion &+= 1
+                return
+            }
+            let picture = PictureAddress.identity(player.currentTrack.map(player.displayCover)?.url)
+            if let shown = barShown, shown.picture == picture, !picture.isEmpty, barArt.peek(trackID) == nil {
+                barArt.put(shown.image, for: trackID)
+                barArtVersion &+= 1
+            }
             var loaded: UIImage? = nil
-            var attempt = 0
-            while loaded == nil, attempt < 20, !Task.isCancelled {
-                let url = player.currentTrack?.artworkURL
-                loaded = await ArtworkLoader.barImage(from: url)
+            _ = await Work.retry(waits: Array(repeating: .milliseconds(1500), count: 19)) {
+                let cover = player.currentTrack.map(player.displayCover) ?? .none
+                let url = cover.url
+                loaded = await ArtworkLoader.barImage(from: url, dimmed: cover.dimmed)
                 if loaded == nil, let url {
                     // The bar's own load failed while fullscreen shows art:
                     // reuse whatever the grid/fullscreen pipeline already
                     // decoded (its pre-warm runs in the task below), baked to
                     // the bar treatment synchronously.
-                    await ArtworkCache.shared.remember(url, pixels: ArtworkCache.pixels(for: 90))
-                    if let img = ArtworkCache.shared.image(for: url) {
-                        loaded = ArtworkLoader.bakedBar(src: img, key: url.absoluteString + ".bar90")
+                    if let img = await Covers.load(url, pixels: Covers.pixels(points: 90))?.uiImage {
+                        loaded = await ArtworkLoader.bakedBar(src: img, key: url.absoluteString + ".bar90", dimmed: cover.dimmed)
                     }
                 }
-                if loaded != nil || url == nil { break }
-                attempt += 1
-                try? await Task.sleep(nanoseconds: 1_500_000_000)
+                return loaded != nil || url == nil
             }
             guard !Task.isCancelled else { return }
             let state = LibraryState.shared
             let neighbours = [state.queuePosition + 1, state.queuePosition - 1]
                 .filter { state.queue.indices.contains($0) }
                 .compactMap { state.song(state.queue[$0]) }
-            var art = barArt.filter { entry in neighbours.contains { $0.id == entry.key } }
-            art[trackID] = loaded
-            barArt = art
+            barArt.removeAll { key, _ in !neighbours.contains { $0.id == key } }
+            if let loaded {
+                barArt.put(loaded, for: trackID)
+                barShown = (picture, loaded)
+            } else {
+                barArt.remove(trackID)
+            }
+            barArtVersion &+= 1
             #if DEBUG
             if loaded == nil, let url = player.currentTrack?.artworkURL {
-                NSLog("[AMR] bar art missing for %@", url.lastPathComponent)
+                debugLog("[AMR] bar art missing for %@", url.lastPathComponent)
             }
             #endif
-            for song in neighbours where barArt[song.id] == nil {
+            for song in neighbours where barArt.peek(song.id) == nil {
                 guard !Task.isCancelled else { return }
                 guard let image = await ArtworkLoader.barImage(from: song.artworkURL) else { continue }
                 guard !Task.isCancelled else { return }
-                barArt[song.id] = image
+                barArt.put(image, for: song.id)
+                barArtVersion &+= 1
             }
         }
         // Download success haptic — ONLY when the Library tab is actually
@@ -339,7 +364,6 @@ struct ContentView: View {
         // and only ever skip tracks. (.snap rubberbanded the pull and only
         // closed past a huge snap-percent — that's why dismissal felt like it
         // needed force and sprang back.)
-        .modifier(FloatingLiftLayer(blocked: router.tab != .library || router.isPopupOpen || inFlight || transitioning))
         .popupInteractionStyle(.drag)
         .popupCloseButtonStyle(.none) // no red X in Now Playing
         // framework haptics: fires once at the start of open (soft) — left/right
@@ -356,9 +380,12 @@ struct ContentView: View {
         // reach the proxy).
         .popupBarCustomizer { [minimizationWatch] bar in
             minimizationWatch.watch(bar)
-            #if !MCUI_LIVE
-            MiniBarFrame.shared.bar = bar
-            #endif
+            if NowPlayingHost.current == .lnPopup {
+                MiniBarFrame.shared.bar = bar
+                MiniBarMenu.install(on: bar)
+                MiniBarLoading.install(on: bar)
+                MiniBarSlide.install(on: bar)
+            }
         }
         // Solid popup backing: kills LNPopupContentView's internal glass so
         // there's no blur lagging behind the pull-to-dismiss drag.
@@ -391,7 +418,7 @@ struct ContentView: View {
                     // mid-relayout y=-20 capture is impossible now.
                     let iv = bar.imageView
                     let frame = iv.convert(iv.bounds, to: nil)
-                    return (frame, player.currentTrack.flatMap { barArt[$0.id] })
+                    return (frame, player.currentTrack.flatMap { barArt.peek($0.id) })
                 }
                 // The BAR view itself, for the chrome choreography: mid-flight
                 // the bar hides (it sits above the blur in the framework's
@@ -411,7 +438,7 @@ struct ContentView: View {
             // placeholder square while AsyncImage resolves. Largest-wins:
             // never downgrades a bigger cached rendering.
             if let url = player.currentTrack?.artworkURL {
-                await ArtworkCache.shared.remember(url, pixels: ArtworkCache.pixels(for: 249.33))
+                _ = await Covers.load(url, pixels: Covers.pixels(points: 249.33))
             }
         }
         // Before Now Playing is mounted nothing publishes the morph's end size,
@@ -443,7 +470,7 @@ struct ContentView: View {
                 let cap = TransitionFrameCapture.shared.recordedFrames
                 TransitionFrameCapture.shared.saveLatest()
                 if cap > 0 {
-                    NSLog("[AMR] settle cap=\(cap)")
+                    debugLog("[AMR] settle cap=\(cap)")
                 }
                 // Settle: the first tap after returning from Now Playing is
                 // the one that used to die, so heal before the user can make
@@ -515,13 +542,13 @@ struct ContentView: View {
         // of the way down — the chrome driver owns that timing, so here the
         // text just blanks for the whole open-transition window.
         let blank = transitioning && !dismissing
-        // Missing audio: placeholder art, no artist, title "Now Playing".
+        // Missing audio: dimmed cover, no artist, title "Now Playing".
         let missing = track.id == player.currentTrack?.id && player.isTrackMissing(track)
         return PopupItem(
             id: track.id,
             title: blank ? "" : (missing ? "Now Playing" : track.title),
             subtitle: blank ? "" : (missing ? "" : Self.subtitle(for: track)),
-            image: Image(uiImage: missing ? ArtworkLoader.barPlaceholder : (barArt[track.id] ?? ArtworkLoader.barPlaceholder)),
+            image: Image(uiImage: (barArtVersion > 0 ? barArt.peek(track.id) : nil) ?? ArtworkLoader.barPlaceholder),
             progress: player.duration > 0 ? Float(player.clock.time / player.duration) : 0
         ) {
             PopupBarTransport(minimized: minimizationWatch, player: player)

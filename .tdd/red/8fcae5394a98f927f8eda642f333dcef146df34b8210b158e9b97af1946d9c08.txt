@@ -1,0 +1,26 @@
+test: Tests/BackroomCoreTests/ListeningRowTests.swift
+time: 2026-12-15T15:33:09Z
+tree: 4ee314642c98f931743f1168dd779612b40b6d91
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-15 15:33:02.751
+Test Suite 'Selected tests' passed at 2026-12-15 15:33:02.753
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite ListeningRowTests started.
+◇ Test friendsPlayingAreShown() started.
+◇ Test signedOutSeesSamples() started.
+◇ Test debugKeepsSamplesForSignedInUsers() started.
+◇ Test signedInWithNoFriendPlayingShowsNoSamplesOutsideDebug() started.
+✘ Test signedInWithNoFriendPlayingShowsNoSamplesOutsideDebug() recorded an issue at ListeningRowTests.swift:9:9: Expectation failed: (ListeningRow.notes(live: [], signedIn: true, samplesForSignedIn: false, samples: samples) → ["sample A", "sample B"]).isEmpty → false
+↳ a signed-in user with no friend playing sees an empty row, never made-up friends
+✘ Test signedInWithNoFriendPlayingShowsNoSamplesOutsideDebug() recorded an issue at ListeningRowTests.swift:10:9: Expectation failed: (ListeningRow.notes(live: nil, signedIn: true, samplesForSignedIn: false, samples: samples) → ["sample A", "sample B"]).isEmpty → false
+↳ a signed-in user whose friends could not be read sees an empty row, never made-up friends
+✔ Test friendsPlayingAreShown() passed after 0.001 seconds.
+✔ Test signedOutSeesSamples() passed after 0.001 seconds.
+✔ Test debugKeepsSamplesForSignedInUsers() passed after 0.001 seconds.
+✘ Test signedInWithNoFriendPlayingShowsNoSamplesOutsideDebug() failed after 0.001 seconds with 2 issues.
+✘ Suite ListeningRowTests failed after 0.002 seconds with 2 issues.
+✘ Test run with 4 tests in 1 suite failed after 0.002 seconds with 2 issues.

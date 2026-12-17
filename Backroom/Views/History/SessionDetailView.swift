@@ -3,7 +3,8 @@ import SwiftUI
 struct SessionDetailView: View {
     let sessionID: UUID
     private let history = HistoryStore.shared
-    @ObservedObject private var plays = PlayHistoryStore.shared
+    private let plays = PlayHistory.shared
+    @ObservedObject private var mod = ModSettings.shared
     @Environment(\.dismiss) private var dismiss
     @State private var session: ListeningSession?
     @State private var missing = false
@@ -13,7 +14,7 @@ struct SessionDetailView: View {
     @State private var showAllPlayed = false
     @State private var showAllUpNext = false
     @State private var confirmDelete = false
-    @State private var notice: String?
+    @State private var notice: Notice?
     @State private var resuming = false
 
     private static let preview = 25
@@ -42,9 +43,12 @@ struct SessionDetailView: View {
             }
         }
         .listStyle(.insetGrouped)
+        .listBoxGap()
+        .contentMargins(.top, .zero, for: .scrollContent)
+        .environment(\.defaultMinListHeaderHeight, .zero)
         .scrollContentBackground(.hidden)
         .background(Color.black.ignoresSafeArea())
-        .navigationTitle(header.map { SessionCalendar.title($0) } ?? "Session")
+        .navigationTitle(header.map { HistoryText.day($0.startedAt) } ?? "Session")
         .navigationBarTitleDisplayMode(.inline)
         .hidesToolbarBackground()
         .overlay {
@@ -59,7 +63,7 @@ struct SessionDetailView: View {
             if session != nil, session?.id != history.activeSession?.id {
                 ToolbarItem(placement: .topBarTrailing) {
                     TopBarMenu(systemName: "ellipsis", label: "More") {
-                        Button("Delete Session", icon: "trash", role: .destructive) { confirmDelete = true }
+                        Button("Delete Session", menuIcon: "trash", role: .destructive) { confirmDelete = true }
                     }
                 }
             }
@@ -71,13 +75,9 @@ struct SessionDetailView: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("The saved queue for this session is erased. Your listening stats stay as they are.")
+            Text("The saved queue for this session is erased. Your plays in History stay as they are.")
         }
-        .alert("Session", isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } })) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(notice ?? "")
-        }
+        .toast($notice)
         .task(id: history.revision) { await load() }
     }
 
@@ -86,42 +86,46 @@ struct SessionDetailView: View {
             missing = session == nil
             return
         }
-        session = loaded
         let ids = Array(Set(loaded.queue + loaded.playedIDs))
         let found = await history.items(ids)
-        items = found
         let values = Array(found.values)
-        available = await Work.background(.utility) {
+        let availableIDs = await Work.background(.utility) {
             Set(values.filter(HistoryStore.isAvailable).map(\.id))
         }
-        if let header {
-            await plays.loaded()
-            let entries = plays.statsEntries
-            artists = await Work.background(.utility) { SessionArtists.artists(in: header, entries: entries) }
-        }
+        let window = header ?? SessionHeader(loaded, chunk: "")
+        let heardArtists = await plays.artists(in: window)
+        items = found
+        available = availableIDs
+        artists = heardArtists
+        session = loaded
     }
 
     @ViewBuilder private func summary(_ session: ListeningSession, _ header: SessionHeader) -> some View {
         Section {
-            LabeledContent("Started", value: session.startedAt.formatted(date: .abbreviated, time: .shortened))
-            LabeledContent("Ended", value: endText(session))
-            LabeledContent("Listening", value: HistoryText.duration(session.heard))
-            LabeledContent("Songs in Queue", value: "\(session.queue.count)")
-            if let origin = session.origin {
-                LabeledContent(originLabel(origin.kind), value: origin.name)
+            VStack(alignment: .leading, spacing: Design.Space.ml) {
+                Text(HistoryText.span(session.startedAt, session.endedAt))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                if mod.sessionPlaces, let place = SessionCalendar.place(header) {
+                    Label(place, icon: "location.fill")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                StatNumberRow(numbers: HistoryText.numbers(session, artists: artists.count))
             }
-            if session.shuffled { LabeledContent("Shuffle", value: "On") }
-            if session.repeatMode != .off { LabeledContent("Repeat", value: session.repeatMode == .one ? "One" : "All") }
-            if session.edits > 0 { LabeledContent("Queue Edits", value: "\(session.edits)") }
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: .zero, leading: Design.Page.side, bottom: Design.Space.ml, trailing: Design.Page.side))
         }
-    }
-
-    private func endText(_ session: ListeningSession) -> String {
-        let calendar = Calendar.current
-        if calendar.isDate(session.startedAt, inSameDayAs: session.endedAt) {
-            return HistoryText.time(session.endedAt)
+        if session.origin != nil || session.shuffled || session.repeatMode != .off || session.edits > 0 {
+            Section {
+                if let origin = session.origin {
+                    LabeledContent(originLabel(origin.kind), value: origin.name)
+                }
+                if session.shuffled { LabeledContent("Shuffle", value: "On") }
+                if session.repeatMode != .off { LabeledContent("Repeat", value: session.repeatMode == .one ? "One" : "All") }
+                if session.edits > 0 { LabeledContent("Queue Edits", value: "\(session.edits)") }
+            }
         }
-        return session.endedAt.formatted(date: .abbreviated, time: .shortened)
     }
 
     private func originLabel(_ kind: SessionOrigin.Kind) -> String {
@@ -139,27 +143,27 @@ struct SessionDetailView: View {
         if header.parent != nil || !continuations.isEmpty {
             Section("Related Sessions") {
                 if let parent = ancestry.first {
-                    NavigationLink {
+                    PageLink {
                         SessionDetailView(sessionID: parent.id)
                     } label: {
-                        relatedRow("Continued from \(SessionCalendar.title(parent))", parent)
+                        relatedRow(HistoryText.continued(header, parent: parent) ?? "", parent)
                     }
                     if let original = ancestry.last, ancestry.count > 1 {
-                        NavigationLink {
+                        PageLink {
                             SessionDetailView(sessionID: original.id)
                         } label: {
-                            relatedRow("View Original Session", original)
+                            relatedRow(HistoryText.originalSession, original)
                         }
                     }
                 } else if header.parent != nil {
-                    Text("Continued from a session that was erased.")
+                    Text(HistoryText.continued(header, parent: nil) ?? "")
                         .foregroundStyle(.secondary)
                 }
                 ForEach(continuations) { child in
-                    NavigationLink {
+                    PageLink {
                         SessionDetailView(sessionID: child.id)
                     } label: {
-                        relatedRow(continuations.count > 1 ? "Continued \(continuations.count) times" : "Continued Later", child)
+                        relatedRow(HistoryText.continuations(continuations.count), child)
                     }
                 }
             }
@@ -175,43 +179,25 @@ struct SessionDetailView: View {
         }
     }
 
-    @ViewBuilder private func playedSection(_ session: ListeningSession) -> some View {
-        let played = session.plays
-        if !played.isEmpty {
-            Section("Played") {
-                ForEach(Array((showAllPlayed ? played : Array(played.prefix(Self.preview))).enumerated()), id: \.offset) { _, play in
-                    HistorySongRow(item: items[play.id], fallbackTitle: "Unknown Song",
-                                   detail: play.heard < 30 ? "Skipped" : nil,
-                                   available: available.contains(play.id))
-                }
-                if played.count > Self.preview {
-                    ShowAllButton(count: played.count, expanded: $showAllPlayed)
-                        .frame(maxWidth: .infinity)
-                }
-            }
-        }
+    private func playedSection(_ session: ListeningSession) -> some View {
+        songSection("Played", lines: session.plays.map { HistorySongLine(id: $0.id, detail: PlayCount.counts($0.heard) ? nil : "Skipped") },
+                    expanded: $showAllPlayed)
     }
 
-    @ViewBuilder private func upNextSection(_ session: ListeningSession) -> some View {
+    private func upNextSection(_ session: ListeningSession) -> some View {
         let rest = session.upNext
-        Section(rest.isEmpty ? "Queue" : "Up Next When Saved") {
-            if let current = session.current {
-                HistorySongRow(item: items[current], fallbackTitle: "Unknown Song",
-                               detail: session.elapsed > 1 ? "Stopped at \(SongLength.clock(session.elapsed))" : "Next to play",
-                               available: available.contains(current))
-            }
-            if rest.isEmpty {
-                Text("Nothing was left in the queue.")
-                    .foregroundStyle(.secondary)
-            }
-            ForEach(Array((showAllUpNext ? rest : Array(rest.prefix(Self.preview))).enumerated()), id: \.offset) { _, id in
-                HistorySongRow(item: items[id], fallbackTitle: "Unknown Song", available: available.contains(id))
-            }
-            if rest.count > Self.preview {
-                ShowAllButton(count: rest.count, expanded: $showAllUpNext)
-                    .frame(maxWidth: .infinity)
-            }
+        let now = session.current.map {
+            HistorySongLine(id: $0, detail: session.elapsed > 1 ? "Stopped at \(SongLength.clock(session.elapsed))" : "Next to play")
         }
+        let left = HistoryText.queueLeft(hasCurrent: now != nil, upNext: rest.count)
+        return songSection(left.title,
+                           lines: (now.map { [$0] } ?? []) + rest.map { HistorySongLine(id: $0) },
+                           expanded: $showAllUpNext, note: left.note)
+    }
+
+    private func songSection(_ title: String, lines: [HistorySongLine], expanded: Binding<Bool>, note: String? = nil) -> some View {
+        HistorySongSection(title: title, lines: lines, preview: Self.preview, expanded: expanded, note: note,
+                           item: { items[$0] }, isAvailable: { available.contains($0) })
     }
 
     @ViewBuilder private var artistSection: some View {

@@ -38,7 +38,7 @@ struct SongVideoSwitchButton: View {
             let on = choice.wantsVideo(song)
             Toggle("Music video", isOn: Binding(get: { on }, set: { _ in choice.toggle(song) }))
                 .toggleStyle(TVCapsuleToggle())
-                .frame(width: 40, height: 44)
+                .frame(width: Design.Album.videoSwitchButtonWidth, height: Design.Control.tap)
                 .contentShape(Rectangle())
                 .accessibilityLabel(on ? "Playing the music video" : "Playing the song")
                 .sensoryFeedback(.selection, trigger: on)
@@ -51,7 +51,7 @@ private struct TVCapsuleToggle: ToggleStyle {
         Image(icon: "tv")
             .font(.footnote.weight(.semibold))
             .foregroundStyle(.white)
-            .frame(width: 34, height: 26)
+            .frame(width: Design.Album.tvCapsuleWidth, height: Design.Album.tvCapsuleHeight)
             .background(Capsule().fill(configuration.isOn ? ModSettings.accent : Palette.controlBackground))
             .contentShape(Rectangle())
             .onTapGesture { configuration.isOn.toggle() }

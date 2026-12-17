@@ -21,7 +21,6 @@ struct OnlinePlaylistView: View {
     @State private var page: ApplePlaylist?
     @State private var isLoading = true
     @State private var failure: String?
-    @State private var pendingAdd: PendingPlaylistAdd?
 
     var body: some View {
         Group {
@@ -41,7 +40,7 @@ struct OnlinePlaylistView: View {
                     // string without the catalog's kind prefix.
                     curator: page?.curator ?? playlist.curator ?? "Apple Music",
                     artworkURL: page?.artworkURL ?? playlist.artworkURL
-                        ?? tracks.first?.artworkURL,
+                        ?? Covers.listCover(tracks),
                     tracks: tracks
                 )
                 PlayingMark { activeSourceID, activeIsPlaying in
@@ -52,33 +51,33 @@ struct OnlinePlaylistView: View {
                         onSelectSong: { index in play(at: index) },
                         menuActions: [
                             AlbumMenuAction(title: "Add to Library",
-                                            systemImage: "plus.square") {
-                                DatabaseStore.addToLibrary(tracks)
+                                            icon: "plus.square") {
+                                LibraryState.shared.apply(.addedToLibrary(tracks))
                             },
                             AlbumMenuAction(title: "Download Offline",
-                                            systemImage: DownloadMenuSymbol.name) {
+                                            icon: DownloadMenuSymbol.name) {
                                 let items = tracks
                                 let title = page?.title ?? playlist.title
                                 Task {
-                                    await OfflineDownloadManager.shared.downloadBatch(items, label: title)
+                                    await AlbumDownloads.download(items, label: title)
                                 }
                             },
                             AlbumMenuAction(title: "Share",
-                                            systemImage: "square.and.arrow.up") {
+                                            icon: "square.and.arrow.up") {
                                 ShareKit.present([sharePayload])
                             },
                             AlbumMenuAction(title: "Add to Playlist…",
-                                            systemImage: "text.badge.plus") {
-                                pendingAdd = PendingPlaylistAdd(items: tracks)
+                                            icon: "text.badge.plus") {
+                                AddToPlaylist.present(tracks)
                             }
                         ],
                         onAddSongToPlaylist: { song in
                             guard let track = tracks.first(where: { $0.id == song.sourceID }) else { return }
-                            pendingAdd = PendingPlaylistAdd(items: [track])
+                            AddToPlaylist.present([track])
                         },
                         onDownloadSong: { song in
                             guard let track = tracks.first(where: { $0.id == song.sourceID }) else { return }
-                            Task { await OfflineDownloadManager.shared.download(track) }
+                            Task { await AlbumDownloads.downloadSong(track) }
                         },
                         activeSourceID: activeSourceID,
                         activeIsPlaying: activeIsPlaying
@@ -94,9 +93,6 @@ struct OnlinePlaylistView: View {
         .hidesToolbarBackground()
         .task { await load() }
         .onChange(of: tracks) { LibraryState.shared.apply(.remember(tracks)) }
-        .sheet(item: $pendingAdd) { add in
-            AddToPlaylistSheet(items: add.items)
-        }
     }
 
     private func load() async {
@@ -127,7 +123,7 @@ struct OnlinePlaylistView: View {
 
     private func play(at index: Int) {
         guard tracks.indices.contains(index) else { return }
-        Task { try? await MusicBackend.shared.player.play(tracks[index], queue: tracks) }
+        StartPlayback.song(tracks[index], in: tracks)
     }
 
     /// The playlist's own store-page URL when we have it, else the store-page URL for its

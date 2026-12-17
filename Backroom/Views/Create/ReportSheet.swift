@@ -7,7 +7,7 @@ struct ReportSheet: View {
     @State private var category = "Copyright"
     @State private var details = ""
     @State private var sending = false
-    @State private var error: String?
+    @State private var error: Notice?
 
     private static let categories = ["Copyright", "Explicit", "Harassment", "Other"]
 
@@ -24,7 +24,6 @@ struct ReportSheet: View {
                 Section("Details (optional)") {
                     TextField("Tell us more", text: $details, axis: .vertical).lineLimit(3...6)
                 }
-                if let error { Section { Text(error).foregroundStyle(.red) } }
             }
             .listBoxGap()
             .navigationTitle("Report")
@@ -37,7 +36,8 @@ struct ReportSheet: View {
             }
         }
         .tint(nil)
-        .sheetHeights([.medium, .large])
+        .toast($error)
+        .fittedSheetHeights()
     }
 
     private func send() async {
@@ -48,6 +48,6 @@ struct ReportSheet: View {
             try await CreateService.shared.report(trackID: track.id,
                                                   reason: text.isEmpty ? category : "\(category): \(text)")
             dismiss()
-        } catch { self.error = error.localizedDescription }
+        } catch { self.error = Notice.error(error) }
     }
 }

@@ -43,7 +43,7 @@ enum LibraryScanner {
             : nil
         let dest = FileManager.default.unusedURL(for: archiveFolder.appendingPathComponent(url.lastPathComponent))
         let entries = DatabaseStore.loadEntries()
-        let info = (entries[url.path] ?? entries[DatabaseStore.canonicalLocalPath(url.path)])?.item
+        let info = entries[SongKey.rowKey(path: url.path)]?.item
         try FileManager.default.moveItem(at: url, to: dest)
         if let info { saveArchivedInfo(info, for: dest) } else { archivedInfos.remove(archivedInfoName(for: dest)) }
         return ArchiveResult(
@@ -79,11 +79,7 @@ enum LibraryScanner {
             .map(\.lastPathComponent)
     }
 
-    static func albumHasLocalFiles(_ tracks: [MediaItem]) -> Bool {
-        tracks.contains { $0.localFileURL.map { FileManager.default.fileExists(atPath: $0.path) } ?? false }
-    }
-
-    static func archiveAlbum(tracks: [MediaItem]) -> AlbumArchive {
+    static func archiveAlbum(tracks: [MediaItem]) -> LibraryArchive {
         var moved: [MediaItem] = []
         var emptiedFolders: [EmptiedFolder] = []
         for track in tracks {
@@ -93,35 +89,12 @@ enum LibraryScanner {
             moved.append(track)
             if let emptied = result.emptiedFolder { emptiedFolders.append(emptied) }
         }
-        return AlbumArchive(moved: moved, emptiedFolders: emptiedFolders)
+        return LibraryArchive(moved: moved, emptiedFolders: emptiedFolders)
     }
 
     struct ArchiveResult {
         let archivedURL: URL
         let emptiedFolder: EmptiedFolder?
-    }
-
-    struct AlbumArchive {
-        let moved: [MediaItem]
-        let emptiedFolders: [EmptiedFolder]
-    }
-
-    struct EmptiedFolder: Equatable {
-        let url: URL
-        let contents: [String]
-
-        var name: String { url.lastPathComponent }
-
-        var contentsSummary: String {
-            let shown = contents.prefix(5).joined(separator: ", ")
-            let more = contents.count - 5
-            return more > 0 ? "\(shown) and \(more) more" : shown
-        }
-
-        var message: String {
-            guard !contents.isEmpty else { return "Would you like to delete the now empty folder?" }
-            return "Before you deleted these, this folder contained: \(contentsSummary). Would you like to delete the now empty folder?"
-        }
     }
 
     static func scanIncremental(
@@ -137,7 +110,7 @@ enum LibraryScanner {
         for url in urls { modifiedTimes[url.path] = modificationDate(of: url) }
         let plan = planScan(urls: urls, modifiedTimes: modifiedTimes, oldEntries: oldEntries)
         let rewritten = SoundMatchLimits.rewritten(plan.toParse.map(\.path), now: modifiedTimes) {
-            oldEntries[$0]?.modified
+            oldEntries[SongKey.rowKey(path: $0)]?.modified
         }
         if !rewritten.isEmpty {
             await SameRecording.filesReplaced(rewritten.map { DatabaseStore.localID(URL(fileURLWithPath: $0)) })
@@ -198,11 +171,12 @@ enum LibraryScanner {
         let overrides = DatabaseStore.loadTagOverrides()
         let byFilename = TagOverrideMatch.keysByFilename(overrides.keys)
         for (path, track) in parsed {
+            let key = SongKey.rowKey(path: path)
             let fallbackTitle = URL(fileURLWithPath: path).deletingPathExtension().lastPathComponent
             let merged = mergingReparse(DatabaseStore.applyingOverride(to: track, overrides: overrides, byFilename: byFilename),
-                                        over: byPath[path]?.item, fallbackTitle: fallbackTitle)
+                                        over: byPath[key]?.item, fallbackTitle: fallbackTitle)
             let trackWithOverride = merged.item
-            let oldOwn = byPath[path].map { $0.ownTags?.applied(to: $0.item) ?? $0.item }
+            let oldOwn = byPath[key].map { $0.ownTags?.applied(to: $0.item) ?? $0.item }
             let ownTags = DatabaseStore.OwnTags(merged.fromOldRow
                 ? mergingReparse(track, over: oldOwn, fallbackTitle: fallbackTitle).item
                 : track)
@@ -210,8 +184,8 @@ enum LibraryScanner {
                                                     item: trackWithOverride,
                                                     version: DatabaseStore.databaseVersion,
                                                     ownTags: ownTags)
-            byPath[path] = entry
-            commitUpserts[path] = entry
+            byPath[key] = entry
+            commitUpserts[key] = entry
             changed = true
         }
 
@@ -224,6 +198,8 @@ enum LibraryScanner {
         if changed || oldEntries.isEmpty {
             await DatabaseStore.commitScanResults(removed: plan.removedPaths, upserted: commitUpserts)
             ArtworkStore.removeUnreferencedArtwork()
+            if !commitUpserts.isEmpty { await DuplicateLibrary.shared.sweep() }
+            if !plan.removedPaths.isEmpty { await CleanLibrary.shared.prune(libraryIDs: Set(byPath.values.map(\.item.id))) }
         }
         return byPath.values.map(\.item)
     }
@@ -268,22 +244,12 @@ enum LibraryScanner {
     static func planScan(urls: [URL],
                          modifiedTimes: [String: TimeInterval],
                          oldEntries: [String: DatabaseStore.StoredEntry]) -> ScanPlan {
-        let audioPaths = Set(urls.map(\.path))
-        let removedPaths = oldEntries
-            .filter { key, entry in entry.isFileBacked && key.hasPrefix("/") && !audioPaths.contains(key) }
-            .keys
-            .sorted()
-        let toParse = urls.filter { url in
-            let path = url.path
-            guard let entry = oldEntries[path] else { return true }
-            let modified = modifiedTimes[path] ?? 0
-            if entry.version == DatabaseStore.databaseVersion,
-               entry.modified == modified {
-                return false
-            }
-            return true
-        }
-        return ScanPlan(toParse: toParse, removedPaths: removedPaths)
+        let diff = ScanDiff.plan(
+            files: urls.map(\.path), modified: modifiedTimes,
+            rows: oldEntries.mapValues { ScanDiff.Row(fileBacked: $0.isFileBacked, version: $0.version, modified: $0.modified) },
+            version: DatabaseStore.databaseVersion, key: { SongKey.rowKey(path: $0) })
+        let parse = Set(diff.toParse)
+        return ScanPlan(toParse: urls.filter { parse.contains($0.path) }, removedPaths: diff.removed)
     }
 
     /// Files hides the app's Documents folder entirely while it is empty, so
@@ -477,14 +443,7 @@ enum LibraryScanner {
             year: year,
             dateAdded: dateAdded
         ).withCappedTags()
-        if let artworkData = ImageStore.savableCover(artworkData) {
-            if let key = ArtworkStore.albumKey(for: parsedItem) {
-                parsedItem.artworkURL = ArtworkStore.storeSlotArtwork(
-                    data: artworkData, key: key, disc: discNumber ?? 1)
-            } else {
-                parsedItem.artworkURL = ArtworkStore.storeFileArtwork(data: artworkData, for: url.path)
-            }
-        }
+        parsedItem.artworkURL = Covers.keep(artworkData, for: parsedItem, filePath: url.path)
         return parsedItem
     }
 
@@ -544,10 +503,6 @@ enum LibraryScanner {
 
     static func archivedInfo(for archived: URL) -> MediaItem? {
         archivedInfos.value(archivedInfoName(for: archived))
-    }
-
-    static func loadArchivedInfo(for archived: URL) async -> MediaItem? {
-        await archivedInfos.load(archivedInfoName(for: archived))
     }
 
     static func emptyArchive() throws {
@@ -625,7 +580,7 @@ enum LibraryScanner {
     }
 
     static func importFolderName(_ raw: String) -> String {
-        let name = OfflineDownloadManager.artistFolderName(raw)
+        let name = DownloadNames.artistFolderName(raw, appFolders: DatabaseStore.appFolderNames)
         let isDataFile = ["json", "txt"].contains((name as NSString).pathExtension.lowercased())
             || AppDataRegistry.tracked.contains { $0.caseInsensitiveCompare(name) == .orderedSame }
         return isDataFile ? name + "_" : name

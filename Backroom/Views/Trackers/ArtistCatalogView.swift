@@ -19,6 +19,7 @@ struct ArtistCatalogView: View {
     @State private var response: V3Response?
     @State private var loading = true
     @State private var failure: String?
+    @State private var tappedRowID: String?
     /// The whole-tracker resolve pass (REQ: no unplayable rows on screen).
     /// It flattens the tracker to ONE list of row keys up front (eras, or the
     /// flat representation grouped under their era name), resolves every row
@@ -42,7 +43,6 @@ struct ArtistCatalogView: View {
     /// URL to play, and the REQ is that nothing on screen can be unplayable.
     @State private var checkingComplete = false
     @State private var linkPass = 0
-    @ObservedObject private var downloader = OfflineDownloadManager.shared
     /// This artist's own search. The trackers run to thousands of rows (Kanye
     /// mints 9,587), so finding one song is scrolling — unless the field is
     /// pinned above the list, which is what this is: it filters the rows this
@@ -88,35 +88,41 @@ struct ArtistCatalogView: View {
         let groups = model.output.playable
         return Group {
             if loading {
-                VStack(spacing: 10) {
+                VStack(spacing: Design.Space.ml) {
                     Text("Loading \(artist.name)…")
-                        .font(.system(size: 14))
+                        .font(.system(size: Design.Trackers.loadingFont))
                         .foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let failure {
-                Text(failure)
-                    .font(.system(size: 15))
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(30)
+                VStack(spacing: Design.Space.ml) {
+                    Text(failure)
+                        .font(.system(size: Design.TextSize.subheadline))
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                    Button("Try Again") { linkPass += 1 }
+                        .buttonStyle(.universal)
+                }
+                .padding(Design.Trackers.failurePad)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if response != nil {
                 ScrollViewReader { proxy in
                     catalog()
+                        .refreshable { await refreshLinks() }
                         .onChange(of: model.output.ready, initial: true) { scrollToEra(proxy) }
                         .overlay(alignment: .top) {
                             // Slim progress HUD while eras resolve in the
                             // background — the list is live underneath.
                             if checkingTotal > 0, !checkingComplete {
-                                HStack(spacing: 8) {
+                                HStack(spacing: Design.Space.m) {
                                     Text("Checking links \(checkedCount)/\(checkingTotal)…")
-                                        .font(.system(size: 12))
+                                        .font(.system(size: Design.TextSize.caption))
                                         .foregroundStyle(.secondary)
                                 }
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 6)
+                                .padding(.horizontal, Design.Space.l)
+                                .padding(.vertical, Design.Space.s)
                                 .background(Capsule().fill(.white.opacity(0.08)))
-                                .padding(.top, 8)
+                                .padding(.top, Design.Space.m)
                             }
                         }
                 }
@@ -131,32 +137,8 @@ struct ArtistCatalogView: View {
                     prompt: "Search \(artist.name)")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                // Era staging + manual link re-check. Entries stage only
-                // playable (resolved) rows to the Library for instant
-                // listening; the Library download button pins them
-                // permanently afterwards. Refresh forgets this artist's
-                // cached links and runs the pass over every row again.
-                TopBarMenu(systemName: "ellipsis", label: "More") {
-                    Button {
-                        refreshLinks()
-                    } label: {
-                        Label("Refresh", icon: "arrow.clockwise")
-                    }
-                    .disabled(response == nil || !checkingComplete)
-                    Divider()
-                    ForEach(groups) { group in
-                        Button("Download era: \(group.name) (\(group.rows.count))") {
-                            stageRowsToLibrary(group.rows)
-                        }
-                    }
-                    if groups.count > 1 {
-                        Button("Download all eras (\(groups.reduce(0) { $0 + $1.rows.count }))") {
-                            stageRowsToLibrary(groups.flatMap(\.rows))
-                        }
-                    }
-                }
-                .disabled(response == nil)
-                .plainMenuTint()
+                TopBarButton(systemName: "arrow.down", label: "Download") { downloadArtist(groups) }
+                    .disabled(groups.isEmpty)
             }
             ToolbarItemGroup(placement: .topBarTrailing) {
                 if selectMode, !selectedIDs.isEmpty {
@@ -204,7 +186,7 @@ struct ArtistCatalogView: View {
             // Re-entered after leaving mid-check (onDisappear cancelled the
             // pass): finish it over the still-missing rows. A completed pass
             // makes this a no-op.
-            if !checkingComplete { hydrateLinkCache(); await resolveAll(response) }
+            if !checkingComplete { await hydrateLinks(); await resolveAll(response) }
             return
         }
         loading = true
@@ -216,13 +198,13 @@ struct ArtistCatalogView: View {
             model.setResponse(fetched)
             loading = false
             LaunchProbe.signposter.endInterval("artist catalog load", signpost)
-            hydrateLinkCache()
+            await hydrateLinks()
             await resolveAll(fetched)
         } catch {
             LaunchProbe.signposter.endInterval("artist catalog load", signpost)
-            if error is CancellationError { loading = false; return }
-            if (error as? URLError)?.code == .cancelled { loading = false; return }
-            failure = "Couldn't load the tracker: \(error.localizedDescription)"
+            if error.isCancellation, Task.isCancelled { return }
+            TouchLog.log("tracker catalog load failed cancelled=\(error.isCancellation)")
+            failure = ErrorNotice.text(error) { "Couldn't load the tracker: \($0)" } ?? "Couldn't load the tracker."
             loading = false
         }
     }
@@ -250,9 +232,9 @@ struct ArtistCatalogView: View {
         }
         checkedCount = 0
         checkingTotal = pending.count
-        let (stream, continuation) = AsyncStream.makeStream(of: (String, String, URL?).self)
+        let (stream, continuation) = AsyncStream.makeStream(of: (String, String, LinkAnswer).self)
         let producer = Task {
-            await withTaskGroup(of: (String, String, URL?).self) { group in
+            await withTaskGroup(of: (String, String, LinkAnswer).self) { group in
                 var inFlight = 0
                 var queues = Dictionary(grouping: pending, by: \.eraName)
                 var cursor = 0
@@ -263,16 +245,16 @@ struct ArtistCatalogView: View {
                         let row = queues[name]!.removeFirst()
                         inFlight += 1
                         group.addTask {
-                            let url = await TrackLinkResolver.resolve(track: row.track)
-                            return (name, row.track.stableID, url)
+                            let answer = await TrackLinkResolver.answer(track: row.track)
+                            return (name, row.track.stableID, answer)
                         }
                     }
                 }
                 pump()
-                for await (name, stableID, url) in group {
+                for await (name, stableID, answer) in group {
                     if Task.isCancelled { group.cancelAll(); break }
                     inFlight -= 1
-                    continuation.yield((name, stableID, url))
+                    continuation.yield((name, stableID, answer))
                     if Task.isCancelled { group.cancelAll(); break }
                     while cursor < names.count, queues[names[cursor]]?.isEmpty ?? true { cursor += 1 }
                     pump()
@@ -286,13 +268,16 @@ struct ArtistCatalogView: View {
         let eraSizes = Dictionary(grouping: pending, by: \.eraName).mapValues(\.count)
         for name in names where eraSizes[name] == nil { resolvedEraNames.insert(name) }
         var completed = 0
-        func apply(_ results: [(String, String, URL?)]) {
-            for (name, stableID, url) in results {
-                if let url {
+        func apply(_ results: [(String, String, LinkAnswer)]) {
+            for (name, stableID, answer) in results {
+                switch answer {
+                case .found(let url):
                     resolvedURLs[stableID] = url
                     failedTrackIDs.remove(stableID)
-                } else if resolvedURLs[stableID] == nil, NetworkPath.isOnline != false {
-                    failedTrackIDs.insert(stableID)
+                case .none:
+                    if resolvedURLs[stableID] == nil { failedTrackIDs.insert(stableID) }
+                case .failed:
+                    break
                 }
                 completed += 1
                 completedEraCounts[name, default: 0] += 1
@@ -303,7 +288,7 @@ struct ArtistCatalogView: View {
             checkedCount = completed
             regroup()
         }
-        var batch: [(String, String, URL?)] = []
+        var batch: [(String, String, LinkAnswer)] = []
         for await item in stream {
             if Task.isCancelled { break }
             batch.append(item)
@@ -313,11 +298,7 @@ struct ArtistCatalogView: View {
             }
         }
         apply(batch)
-        DatabaseStore.saveLinkCacheEntry(
-            artistID: artist.id,
-            resolved: resolvedURLs.mapValues(\.absoluteString),
-            failed: failedTrackIDs
-        )
+        await TrackerLinks.keep(resolved: resolvedURLs, failed: failedTrackIDs, for: artist.id)
         guard !Task.isCancelled else { return }
         for name in names { resolvedEraNames.insert(name) }
         checkingTotal = 0
@@ -325,31 +306,27 @@ struct ArtistCatalogView: View {
         checkingComplete = true
     }
 
-    /// Manual re-check from the ellipsis menu: forgets everything for this
+    /// Manual re-check by pulling the list down: forgets everything for this
     /// artist (memory + disk) and runs the full pass again. New links for
     /// previously dead songs come back this way.
-    private func refreshLinks() {
+    private func refreshLinks() async {
         guard response != nil else { return }
         resolvedURLs = [:]
         failedTrackIDs = []
         resolvedEraNames = []
         checkingComplete = false
         regroup()
-        DatabaseStore.saveLinkCacheEntry(artistID: artist.id, resolved: [:], failed: [])
+        await TrackerLinks.forget(artist.id)
         linkPass += 1
     }
 
     /// Prefills this screen from the persisted link cache so reopening an
     /// artist skips re-checking: the resolve pass only touches rows with
     /// no cached answer. Tracker edits (new songs) still resolve normally.
-    private func hydrateLinkCache() {
-        let cache = DatabaseStore.linkCacheEntry(for: artist.id)
-        for (stableID, urlString) in cache.resolved {
-            if let url = URL(string: urlString) {
-                resolvedURLs[stableID] = url
-            }
-        }
-        failedTrackIDs = Set(cache.failed).subtracting(resolvedURLs.keys)
+    private func hydrateLinks() async {
+        let saved = await TrackerLinks.saved(for: artist.id)
+        resolvedURLs.merge(saved.urls) { _, new in new }
+        failedTrackIDs = saved.failedIDs.subtracting(resolvedURLs.keys)
         regroup()
     }
 
@@ -368,12 +345,12 @@ struct ArtistCatalogView: View {
                 }
                 if model.output.ready, model.output.eras.isEmpty {
                     Text(emptyMessage)
-                        .font(.system(size: 15))
+                        .font(.system(size: Design.TextSize.subheadline))
                         .foregroundStyle(.secondary)
-                        .padding(20)
+                        .padding(Design.Page.side)
                 }
             }
-            .padding(.bottom, 60)
+            .padding(.bottom, Design.Page.barRoom)
         }
     }
 
@@ -394,7 +371,7 @@ struct ArtistCatalogView: View {
               let target = jumpToEra?.trimmingCharacters(in: .whitespacesAndNewlines),
               !target.isEmpty else { return }
         didJumpToEra = true
-        DispatchQueue.main.async {
+        Work.onMain {
             withAnimation { proxy.scrollTo(Self.eraAnchor(target), anchor: .top) }
         }
     }
@@ -425,13 +402,10 @@ struct ArtistCatalogView: View {
                 // Album-view header art treatment (REQ: square banner, same
                 // corner radius as AlbumDetailView's 254pt art, hairline
                 // outline, same shadow) — the 320pt banner sits centered.
-                ArtworkView(url: cover, size: 320)
-                    .frame(width: 320, height: 320)
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
-                    .artworkOutline(size: 320, cornerRadius: 10)
+                ArtworkView(url: cover, size: Design.Trackers.versionBannerArt)
                     .shadow(color: .black.opacity(0.5), radius: 20, y: 8)
                     .frame(maxWidth: .infinity)
-                    .padding(.top, 26)
+                    .padding(.top, Design.Trackers.versionBannerTop)
             }
             sectionHeader(name, rows: rows)
             ForEach(versions) { group in
@@ -448,10 +422,10 @@ struct ArtistCatalogView: View {
             } else {
                 if dead > 0 {
                     Text("\(dead) unavailable \(dead == 1 ? "track" : "tracks") hidden")
-                        .font(.system(size: 12))
+                        .font(.system(size: Design.TextSize.caption))
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .center)
-                        .padding(.vertical, 8)
+                        .padding(.vertical, Design.Space.m)
                 }
             }
         }
@@ -469,13 +443,13 @@ struct ArtistCatalogView: View {
     @ViewBuilder
     private func eraPendingRow(rows: [CatalogRow]) -> some View {
         let done = rows.filter { resolvedURLs[$0.track.stableID] != nil }.count
-        HStack(spacing: 10) {
+        HStack(spacing: Design.Space.ml) {
             Text("Checking \(done)/\(rows.count)…")
-                .font(.system(size: 12))
+                .font(.system(size: Design.TextSize.caption))
                 .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .center)
-        .padding(.vertical, 10)
+        .padding(.vertical, Design.Space.ml)
     }
 
     /// Ghost row for an unresolved link: same geometry as the live rows
@@ -485,18 +459,18 @@ struct ArtistCatalogView: View {
     /// call site by `pending`.
     @ViewBuilder
     private func pendingRowBody(_ row: CatalogRow) -> some View {
-        HStack(spacing: 13) {
+        HStack(spacing: Design.Trackers.trackRowGap) {
             Text("\(row.indexInEra + 1)")
-                .font(.system(size: 16))
+                .font(.system(size: Design.TextSize.callout))
                 .foregroundStyle(Palette.trackNumber)
-                .frame(minWidth: 14, alignment: .center)
+                .frame(minWidth: Design.Trackers.trackNumberWidth, alignment: .center)
             Text(row.track.name.title)
-                .font(.system(size: 17))
+                .font(.system(size: Design.TextSize.body))
                 .foregroundStyle(.white)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Text(TrackerRules.displayTokens(row.track).joined(separator: " · "))
-                .font(.system(size: 12))
+                .font(.system(size: Design.TextSize.caption))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
         }
@@ -522,7 +496,7 @@ struct ArtistCatalogView: View {
         }
         return ArtistSectionHeader(title: text, subtitle: eraDescriptions[text]) {
             EraActionRow(items: items,
-                         downloadItems: OfflineDownloadManager.filterLatestVersions(items),
+                         downloadItems: TrackerTakes.filterLatestVersions(items, latestOnly: ModSettings.shared.downloadLatestVersion),
                          onDownload: { downloadEra(name: text, rows: rows) })
         }
     }
@@ -553,6 +527,14 @@ struct ArtistCatalogView: View {
         stageRowsToLibrary(rows)
     }
 
+    private func downloadArtist(_ groups: [CatalogRegroup.PlayableEraGroup]) {
+        let items = groups.flatMap(\.rows).compactMap { row -> MediaItem? in
+            resolvedURLs[row.track.stableID].map { makeItem(row, url: $0) }
+        }
+        let label = artist.name
+        Task { await AlbumDownloads.download(items, label: label) }
+    }
+
     /// Stage rows in the Library (no files yet): builds the same MediaItems
     /// playback uses — full tracker metadata, embedded stream URLs — and
     /// persists them, so the set is instantly playable in the Library.
@@ -563,8 +545,8 @@ struct ArtistCatalogView: View {
             guard let url = resolvedURLs[r.track.stableID] else { return nil }
             return makeItem(r, url: url)
         }
-        let filtered = OfflineDownloadManager.filterLatestVersions(items)
-        DatabaseStore.addToLibrary(filtered)
+        let filtered = TrackerTakes.filterLatestVersions(items, latestOnly: ModSettings.shared.downloadLatestVersion)
+        LibraryState.shared.apply(.addedToLibrary(filtered))
     }
 
     /// Album-view SongRow metrics, read straight from AlbumDetailView.swift:
@@ -574,25 +556,26 @@ struct ArtistCatalogView: View {
     /// the 52pt pitch matches the traced album rows exactly.
     private func trackRow(_ row: CatalogRow, pending: Bool = false) -> some View {
         return VStack(spacing: 0) {
-            HStack(spacing: 13) {
+            HStack(spacing: Design.Trackers.trackRowGap) {
                 if pending {
                     pendingRowBody(row)
                 } else {
                 Button {
                     if selectMode { toggleSelected(row) } else { play(row) }
                 } label: {
-                    HStack(spacing: 13) {
+                    HStack(spacing: Design.Trackers.trackRowGap) {
                         Text("\(row.indexInEra + 1)")
-                            .font(.system(size: 16))
+                            .font(.system(size: Design.TextSize.callout))
                             .foregroundStyle(Palette.trackNumber) // #808080
-                            .frame(minWidth: 14, alignment: .center)
+                            .frame(minWidth: Design.Trackers.trackNumberWidth, alignment: .center)
+                            .songLoadingInPlace(TrackerSongs.rowID(row, artist: artist), shows: tappedRowID == row.id)
                         Text(row.track.name.title)
-                            .font(.system(size: 17))
+                            .font(.system(size: Design.TextSize.body))
                             .foregroundStyle(.white)
                             .lineLimit(1)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         Text(TrackerRules.displayTokens(row.track).joined(separator: " · "))
-                            .font(.system(size: 12))
+                            .font(.system(size: Design.TextSize.caption))
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                         if selectMode {
@@ -605,16 +588,16 @@ struct ArtistCatalogView: View {
                 .accessibilityAddTraits(selectMode && selectedIDs.contains(row.id) ? .isSelected : [])
                 }
             }
-            .padding(.top, 15.21)
-            .padding(.bottom, 15.43667)
-            .padding(.leading, 24)
-            .padding(.trailing, 20)
+            .padding(.top, Design.Trackers.trackRowInsetTop)
+            .padding(.bottom, Design.Trackers.trackRowInsetBottom)
+            .padding(.leading, Design.Trackers.trackRowInsetLeading)
+            .padding(.trailing, Design.Page.side)
 
             Rectangle()
                 .fill(Palette.separator)
-                .frame(height: 1)
-                .padding(.leading, 51)
-                .padding(.trailing, 20)
+                .frame(height: Design.Line.hairline)
+                .padding(.leading, Design.Trackers.trackSeparatorLeading)
+                .padding(.trailing, Design.Page.side)
         }
         .contextMenu {
             Button {
@@ -626,7 +609,7 @@ struct ArtistCatalogView: View {
             Button {
                 guard let url = resolvedURLs[row.track.stableID] else { return }
                 let item = makeItem(row, url: url)
-                Task { await downloader.download(item, resolvedStreamURL: url) }
+                Task { await AlbumDownloads.downloadSong(item, streamURL: url) }
             } label: {
                 Label("Download Offline", icon: DownloadMenuSymbol.name)
             }
@@ -659,31 +642,12 @@ struct ArtistCatalogView: View {
         }
         guard let tappedURL = resolvedURLs[row.track.stableID] else { return }
         let item = makeItem(row, url: tappedURL)
-        Task {
-            do {
-                try await MusicBackend.shared.player.play(item, queue: queueItems)
-            } catch {
-                MusicBackend.shared.player.reportPlayFailure(error, for: item)
-            }
-        }
+        tappedRowID = row.id
+        StartPlayback.song(item, in: queueItems)
     }
 
-    /// The tracker row as a player item. Artwork = the row's era cover
-    /// (REQ 8), threaded through CatalogRow at row construction.
     private func makeItem(_ row: CatalogRow, url: URL) -> MediaItem {
-        MediaItem(
-            id: "tracker.\(artist.sheetId).\(row.track.stableID)",
-            title: TrackerRules.cleanTrackTitle(row.track.name.title),
-            artistName: TrackerRules.trackArtistName(row.track, trackerArtist: artist.name),
-            albumTitle: row.eraName,
-            albumArtistName: artist.name,
-            duration: TrackerRules.seconds(row.track.trackLength),
-            artworkURL: row.coverURL,
-            source: .catalogTrack(provider: "tracker",
-                                  trackID: row.track.stableID,
-                                  streamURL: url),
-            trackNumber: row.indexInEra + 1,
-            year: TrackerRules.trackYear(row.track)).withCappedTags()
+        TrackerSongs.item(row, artist: artist, url: url)
     }
 }
 
@@ -717,32 +681,30 @@ private struct EraDownloadConfirmView: View {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 0) {
                     if let coverURL {
-                        ArtworkView(url: coverURL, size: 254)
-                            .artworkOutline(size: 254, cornerRadius: 10)
-                            .clipShape(RoundedRectangle(cornerRadius: 10))
+                        ArtworkView(url: coverURL, size: ArtworkView.albumHeaderSide)
                             .shadow(color: .black.opacity(0.5), radius: 20, y: 8)
-                            .padding(.top, 15)
+                            .padding(.top, Design.Trackers.eraCoverTop)
                     }
                     ArtistEraTitle(text: eraName)
-                        .padding(.top, 22)
-                        .padding(.horizontal, 20)
+                        .padding(.top, Design.Trackers.eraTitleTop)
+                        .padding(.horizontal, Design.Page.side)
                     Text(artistName)
-                        .font(.system(size: 20))
+                        .font(.system(size: Design.TextSize.title3))
                         .foregroundStyle(Palette.secondaryText)
                         .multilineTextAlignment(.center)
                         .lineLimit(3)
-                        .padding(.top, 14)
-                        .padding(.horizontal, 20)
+                        .padding(.top, Design.Trackers.eraArtistTop)
+                        .padding(.horizontal, Design.Page.side)
                     Text("\(rows.count) songs · \(selection.count) selected")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.system(size: Design.TextSize.caption2, weight: .semibold))
                         .foregroundStyle(Palette.secondaryText)
-                        .padding(.top, 13.7)
+                        .padding(.top, Design.Trackers.eraCountTop)
                     Rectangle()
                         .fill(Palette.separator)
-                        .frame(height: 1)
-                        .padding(.horizontal, 20)
-                        .padding(.top, 23)
-                        .padding(.bottom, 8)
+                        .frame(height: Design.Line.hairline)
+                        .padding(.horizontal, Design.Page.side)
+                        .padding(.top, Design.Trackers.eraRuleTop)
+                        .padding(.bottom, Design.Space.m)
                     ForEach(ArtistCatalogView.versionGroups(rows)) { group in
                         confirmRow(group.latest, indented: false)
                         ForEach(group.older) { old in
@@ -750,9 +712,8 @@ private struct EraDownloadConfirmView: View {
                         }
                     }
                 }
-                .padding(.bottom, 40)
+                .padding(.bottom, Design.Trackers.scrollBottom)
             }
-            .background(Color.black)
             .navigationBarTitleDisplayMode(.inline)
             .hidesToolbarBackground()
             .toolbar {
@@ -775,7 +736,7 @@ private struct EraDownloadConfirmView: View {
             }
         }
         .tint(nil)
-        .sheetHeights([.medium, .large])
+        .fittedSheetHeights()
         .preferredColorScheme(.dark)
     }
 
@@ -788,18 +749,18 @@ private struct EraDownloadConfirmView: View {
                     selection.insert(row.id)
                 }
             } label: {
-                HStack(spacing: 13) {
+                HStack(spacing: Design.Trackers.trackRowGap) {
                     Text("\(row.indexInEra + 1)")
-                        .font(.system(size: 16))
+                        .font(.system(size: Design.TextSize.callout))
                         .foregroundStyle(Palette.trackNumber)
-                        .frame(minWidth: 14, alignment: .center)
+                        .frame(minWidth: Design.Trackers.trackNumberWidth, alignment: .center)
                     Text(row.track.name.title)
-                        .font(.system(size: 17))
+                        .font(.system(size: Design.TextSize.body))
                         .foregroundStyle(indented ? Palette.trackNumber : .white)
                         .lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Text(TrackerRules.displayTokens(row.track).joined(separator: " · "))
-                        .font(.system(size: 12))
+                        .font(.system(size: Design.TextSize.caption))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                     SelectionMark(isOn: selection.contains(row.id))
@@ -808,15 +769,15 @@ private struct EraDownloadConfirmView: View {
             }
             .buttonStyle(.plain)
             .accessibilityAddTraits(selection.contains(row.id) ? .isSelected : [])
-            .padding(.top, 15.21)
-            .padding(.bottom, 15.43667)
-            .padding(.leading, 24)
-            .padding(.trailing, 20)
+            .padding(.top, Design.Trackers.trackRowInsetTop)
+            .padding(.bottom, Design.Trackers.trackRowInsetBottom)
+            .padding(.leading, Design.Trackers.trackRowInsetLeading)
+            .padding(.trailing, Design.Page.side)
             Rectangle()
                 .fill(Palette.separator)
-                .frame(height: 1)
-                .padding(.leading, 51)
-                .padding(.trailing, 20)
+                .frame(height: Design.Line.hairline)
+                .padding(.leading, Design.Trackers.trackSeparatorLeading)
+                .padding(.trailing, Design.Page.side)
         }
     }
 }

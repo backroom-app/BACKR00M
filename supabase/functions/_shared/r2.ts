@@ -26,15 +26,26 @@ const objectURL = (key: string) =>
     key.split("/").map(encodeURIComponent).join("/")
   }`;
 
+/** The query a presigned address carries. `inline` makes R2 answer with Content-Disposition: inline and Cache-Control: no-store. */
+export function signingQuery(seconds: number, inline: boolean): string {
+  const query = new URLSearchParams({ "X-Amz-Expires": String(seconds) });
+  if (inline) {
+    query.set("response-content-disposition", "inline");
+    query.set("response-cache-control", "no-store");
+  }
+  return query.toString();
+}
+
 /** A presigned URL for one object, valid `seconds`. With contentLength, R2 accepts only a body of exactly that many bytes. */
 export async function presign(
   method: "GET" | "PUT",
   key: string,
   seconds: number,
   contentLength?: number,
+  inline = false,
 ): Promise<string> {
   const signer = new AwsV4Signer({
-    url: `${objectURL(key)}?X-Amz-Expires=${seconds}`,
+    url: `${objectURL(key)}?${signingQuery(seconds, inline)}`,
     method,
     headers: contentLength === undefined ? {} : { "content-length": String(contentLength) },
     accessKeyId: env("R2_ACCESS_KEY_ID"),
@@ -132,8 +143,10 @@ export function adminClient(): SupabaseClient {
 }
 
 export const cors = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": "https://joinbackroom.app",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Vary": "Origin",
 };
 
 export const json = (body: unknown, status = 200) =>

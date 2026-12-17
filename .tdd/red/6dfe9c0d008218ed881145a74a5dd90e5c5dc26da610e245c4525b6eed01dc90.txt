@@ -1,0 +1,13 @@
+test: scripts/tests/playlist-menu-delete.test.sh
+time: 2026-12-16T09:46:53Z
+tree: f904925c98cbb2f8682638b626f5c98543274412
+exit: 1
+failure:
+FAIL: holding a playlist offers Rename (PlaylistActions.askRename)
+FAIL: holding a playlist offers Delete Playlist as a destructive item (PlaylistActions.delete)
+FAIL: the menu's Delete Playlist is drawn red with its red trash (DestructiveMenuLabel)
+FAIL: PlaylistActions.delete deletes through LibraryState.apply(.playlistDeleted)
+FAIL: PlaylistActions.askRename shows the Rename Playlist alert and renames through .playlistRenamed
+FAIL: the playlist page's ••• renames and deletes through the same PlaylistActions
+FAIL: the playlist page keeps no second delete or rename path
+FAIL: a destructive ••• action is drawn red with a red icon (DestructiveMenuLabel), not the white menu icon

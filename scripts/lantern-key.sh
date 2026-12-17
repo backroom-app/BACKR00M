@@ -6,16 +6,30 @@ pub=supabase/functions/_shared/lantern-pub.ts
 placeholder=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
 project=${SUPABASE_PROJECT_REF:-vijczwrpucywnpjxfoex}
 
-usage="Usage: scripts/lantern-key.sh [--rotate]
+usage="Usage: scripts/lantern-key.sh [--rotate] [--out FILE]
 Makes a new Lantern signing key pair, sets the private half as the Supabase
 secret LANTERN_SIGNING_KEY (project $project, or SUPABASE_PROJECT_REF), and
-writes the public half into Lantern.publicKey and $pub."
+writes the public half into Lantern.publicKey and $pub.
+With --out FILE the private half is written to FILE (outside the repo, readable
+only by you, as LANTERN_SIGNING_KEY=...) instead of being set on Supabase."
 rotate=0
-case ${1:-} in
-  --rotate) rotate=1 ;;
-  "") ;;
-  *) print -r -- "$usage"; exit 1 ;;
-esac
+out=
+while (( $# )); do
+  case $1 in
+    --rotate) rotate=1 ;;
+    --out) [[ $# -ge 2 && -n $2 ]] || { print -r -- "$usage"; exit 1 }; out=$2; shift ;;
+    *) print -r -- "$usage"; exit 1 ;;
+  esac
+  shift
+done
+if [[ -n $out ]]; then
+  outdir=${out:h}
+  [[ -d $outdir ]] || { print -r -- "The folder for $out does not exist."; exit 1 }
+  out=${outdir:A}/${out:t}
+  case $out/ in
+    $PWD/*) print -r -- "The private key never goes inside the repo; pick a file outside $PWD."; exit 1 ;;
+  esac
+fi
 
 current=$(sed -n 's/^    static let publicKey = "\(.*\)"$/\1/p' $app)
 [[ -n $current ]] || { print -r -- "Could not find Lantern.publicKey in $app."; exit 1 }
@@ -26,7 +40,7 @@ if [[ $current != $placeholder && $rotate -eq 0 ]]; then
   exit 1
 fi
 
-command -v supabase >/dev/null || { print -r -- "The supabase command is missing (brew install supabase/tap/supabase), then supabase login."; exit 1 }
+[[ -n $out ]] || command -v supabase >/dev/null || { print -r -- "The supabase command is missing (brew install supabase/tap/supabase), then supabase login."; exit 1 }
 
 tmpdir=$(mktemp -d) || exit 1
 trap 'rm -rf "$tmpdir"' EXIT INT TERM
@@ -59,7 +73,14 @@ base64 < $tmpdir/key.der | tr -d '\n' >> $tmpdir/secret.env
 print >> $tmpdir/secret.env
 rm -f $tmpdir/key.der
 
-if ! supabase secrets set --project-ref "$project" --env-file $tmpdir/secret.env; then
+if [[ -n $out ]]; then
+  rm -f $out
+  if ! cp $tmpdir/secret.env $out || ! chmod 600 $out; then
+    rm -f $out
+    print -r -- "Writing $out failed. Nothing in the repo was changed."
+    exit 1
+  fi
+elif ! supabase secrets set --project-ref "$project" --env-file $tmpdir/secret.env; then
   print -r -- "Setting the secret failed. Nothing in the repo was changed."
   exit 1
 fi
@@ -74,7 +95,11 @@ if [[ $written != $public || $(sed -n 's/^export const LANTERN_PUBLIC_KEY = "\(.
 fi
 
 print -r -- "Made a new Lantern key pair."
-print -r -- "  Private key: set as the Supabase secret LANTERN_SIGNING_KEY on project $project. It was never written into the repo."
+if [[ -n $out ]]; then
+  print -r -- "  Private key: written to $out (only you can read it). Set it as the Supabase secret LANTERN_SIGNING_KEY on project $project, then delete the file."
+else
+  print -r -- "  Private key: set as the Supabase secret LANTERN_SIGNING_KEY on project $project. It was never written into the repo."
+fi
 print -r -- "  Public key $public written to:"
 print -r -- "    $app (Lantern.publicKey)"
 print -r -- "    $pub (LANTERN_PUBLIC_KEY)"

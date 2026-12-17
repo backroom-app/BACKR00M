@@ -1,5 +1,6 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
+. scripts/tests/lib/needs-swiftc.sh
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 app=$PWD/Backroom
 fail=0
@@ -20,7 +21,7 @@ need $upnext 'PlaybackRules.carriedRows(' "Up Next matches its rows to the queue
 never $upnext 'carried.remove(at:' "Up Next matches its rows to the queue with a search per song"
 never $queue 'hasUpNext: Bool { !upNext.isEmpty }' "the queue pane rebuilds every queued song to learn if any is left"
 out=$tmpdir/queue-rows-test
-if ! swiftc -swift-version 6 -o "$out" $app/Backend/Models/MusicModels.swift $app/Backend/Playback/PlaybackRules.swift scripts/tests/queue-rows/main.swift >$tmpdir/build.log 2>&1; then
+if ! swiftc -swift-version 6 -o "$out" $app/Core/Models/MusicModels.swift $app/Core/Playback/PlaybackRules.swift $app/Backend/Playback/PlaybackRules+RepeatMode.swift scripts/tests/queue-rows/main.swift >$tmpdir/build.log 2>&1; then
   print -r -- "FAIL the queue rows test does not build:"; grep -m3 'error:' $tmpdir/build.log; exit 1
 fi
 SWIFT_BACKTRACE=enable=no "$out" || fail=1

@@ -1,0 +1,22 @@
+test: scripts/tests/tdd-check-green.test.sh
+time: 2026-12-12T17:01:12Z
+tree: 1770dc7f4135b7d112cf10227e38124dd45f7dcc
+exit: 1
+failure:
+ok: a normal commit passes the green commit's check
+ok: the step names the green commit it took
+ok: the newest green ancestor is taken, not the first given
+ok: the gutted check at HEAD passes (what the step is for)
+ok: the green commit's check stops a commit that guts tdd-check.sh
+ok: the step lists a commit that touches the check itself
+ok: no green ancestor with a check fails
+ok: a green id that is no commit here fails
+ok: a green check that prints no 'tdd: checked' line fails
+ok: after a merge the check runs from each nearest green ancestor
+FAIL: after a merge the lax side's check runs too: output lacks 'test-first check from f09647adadb2eff477e4d8afbf040674bd681d13': test-first check from 5f94b94faa2241ba2015f821a284bcefb503e970
+tdd: checked CI's range: the commits after 3 green commits (the green commits it was given)
+tdd: commit 26af0dc (app code with no test after the merge) changes app code (Backroom/App.swift) with no test. Add a test proven red first, or a 'No-test: <why>' trailer.
+tdd-check-green: b45d930c touches scripts/tdd-check.sh
+tdd-check-green: 341c5bea touches scripts/tdd-check.sh
+tdd-check-green: f09647ad touches scripts/tdd-check.sh
+ok: the strict side's check stops the commit after the merge

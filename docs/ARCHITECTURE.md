@@ -18,8 +18,11 @@ hooks used to measure all of this. Paths are under `Backroom/`.
 - `Backend/MusicBackend.swift` is the composition root: it builds the shared
   `PlaybackCoordinator` and wires its hooks (`streamResolver`, started-hook) to
   the resolver, modules, lyrics and scrobbling.
+- `Core/` holds the logic that needs only Foundation. The root `Package.swift`
+  builds it on Linux as `BackroomCore` (`scripts/core-package.sh`); the app
+  compiles the same files.
 - Everything under `Backend/` is non-UI and talks in the plain `Sendable`
-  models of `Backend/Models/MusicModels.swift` (`MediaItem`, `TrackSource`).
+  models of `Core/Models/MusicModels.swift` (`MediaItem`, `TrackSource`).
   Everything under `Views/` is on screen.
 - Most services are `@MainActor` singletons (`X.shared`). Work that must not
   block the main thread is `nonisolated static` (see the remap index below).
@@ -36,7 +39,7 @@ One screen (or one shared piece) per file. `Views/`:
 | `LibraryView.swift` | Library tab: `LibraryChromeState`, `LibraryView`, `LibraryRow` and the row editor. |
 | `LibraryListsView.swift`, `PlaylistsView.swift`, `FavoritesView.swift` | Library drill-downs. |
 | `SearchView.swift` | Search tab. |
-| `LocalAlbumView.swift` | Library album page (feeds the traced `AlbumDetailView`), `AlbumDownloadIcon`, `meanDownloadProgress`. |
+| `LocalAlbumView.swift` | Library album page (feeds the traced `AlbumDetailView`), `AlbumDownloadIcon` (its ring reads `AlbumDownloads.phase` and `.fraction`, like the album page). |
 | `ArtworkView.swift` | `ArtworkView` (every cover) and `ArtworkLoader` (bar image bake, placeholder). |
 | `TagEditorPopoverView.swift`, `AlbumMergerView.swift`, `TrackInfoPopoverView.swift` | Editors and info presented from album pages and menus. |
 | `QueueListView.swift`, `UpNextList.swift` | Now Playing's queue/history overlay and its Up Next rows. |
@@ -87,11 +90,14 @@ Rules that used to live on views and are now plain types under `Backend/`
   launch hook.
 - Settings is the same `BackendSettingsView` sheet, presented separately by
   Home, Stats and Library from their toolbar ellipsis.
-- "Add to Playlist" is the same pattern on every screen:
-  `@State pendingAdd: PendingPlaylistAdd?` plus
-  `.sheet(item: $pendingAdd) { AddToPlaylistSheet(items: $0.items) }`. When a
-  menu action triggers it, set it one main-queue turn later (see the note on
-  `PendingPlaylistAdd` in `Views/PlaylistsView.swift`).
+- "Add to Playlist" opens only through `AddToPlaylist.present(items)`
+  (`Views/Library/PlaylistsView.swift`). It shows the half-height
+  `AddToPlaylistSheet` through `HostedSheet` (`Views/Shared/SheetHeights.swift`)
+  from the controller on top of everything, so it opens from menus, Search,
+  Now Playing and over another sheet. No screen keeps its own sheet for it: a
+  screen's own `.sheet` set from a menu action was cancelled by the menu
+  closing, and a screen already showing a sheet could not show a second one
+  (`scripts/tests/add-to-playlist-one-path.test.sh`).
 - Shared alert pairs are view modifiers (`albumDeleteAlerts` in
   `Views/AlbumActionMenu.swift`).
 - Tabs are `AppTab` in `ContentView.swift`. Apart from a tap, the tab is
@@ -227,9 +233,10 @@ screen; `Vitrine/` is the ported fullscreen now-playing engine.
 
 ## Conventions worth keeping
 
-- `project.yml` is the source of truth for the Xcode project. After adding or
-  removing a file run `xcodegen generate` and commit the `project.pbxproj`
-  change with it.
+- `project.yml` is the only source of the Xcode project. Every build makes
+  `Backroom.xcodeproj` from it with `xcodegen generate` (CI, sign-install.sh,
+  app-typecheck.sh); the project is not in git, so adding or removing a file
+  needs no project edit.
 - One screen or one shared piece per file, named for its main type. A screen
   Settings pushes goes in `Views/Settings/`. Logic that does not need a view
   (parsing, filtering, list rules) goes under `Backend/` as a plain type, not

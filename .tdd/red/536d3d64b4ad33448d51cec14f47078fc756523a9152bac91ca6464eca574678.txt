@@ -1,0 +1,6 @@
+test: scripts/tests/road-tiler.test.sh
+time: 2026-12-16T07:56:41Z
+tree: 1d03aa306bb4966a60bd71b0a675cf3da80d0657
+exit: 1
+failure:
+FAIL the road tiler does not run on the fixture

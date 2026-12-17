@@ -1,5 +1,6 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
+. scripts/tests/lib/needs-swiftc.sh
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 app=$PWD/Backroom
 service=$app/Backend/Search/SearchService.swift
@@ -18,8 +19,8 @@ rules=$tmpdir/search-order-rules.swift
   sed -n '/^enum SearchRelevance/,/^}/p' $app/Backend/Search/SearchProvider.swift
 } > $rules
 out=$tmpdir/search-order-test
-if ! swiftc -swift-version 6 -O -o "$out" $app/Backend/Models/MusicModels.swift $app/Backend/Search/CatalogIdentity.swift \
-     $app/Backend/Library/TagFold.swift $rules scripts/tests/search-order/main.swift >$tmpdir/build.log 2>&1; then
+if ! swiftc -swift-version 6 -O -o "$out" $app/Core/Models/MusicModels.swift $app/Core/Search/CatalogIdentity.swift $app/Core/Search/ArtistCredit.swift \
+     $app/Core/Library/TagFold.swift $rules scripts/tests/search-order/main.swift >$tmpdir/build.log 2>&1; then
   print -r -- "FAIL the search order test does not build:"; grep -m5 'error:' $tmpdir/build.log; exit 1
 fi
 "$out"

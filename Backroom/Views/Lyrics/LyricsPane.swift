@@ -27,7 +27,6 @@ struct LyricsPane: View {
     let track: MediaItem?
     @State private var lyricTips = TipGroup(.ordered) {
         LyricsReloadTip()
-        LyricsStarTip()
         LyricsOffsetTip()
         LyricsAttachTip()
     }
@@ -36,12 +35,12 @@ struct LyricsPane: View {
     /// Reports scroll edges so the parent's fade mask matches this pane's list.
     let onEdges: (Bool, Bool) -> Void
 
-    @State private var lyrics: Lyrics?
+    @State private var held: Lyrics?
+    @State private var heldFor: String?
     @State private var loading = false
     @State private var unreachable = false
-    /// True while a refresh is resolving all providers.
-    @State private var refreshing = false
-    @State private var turns = LyricTurn()
+    @State private var reload = LyricReload.ready
+    @State private var turns = Newest()
     @State private var atTop = true
     @State private var atBottom = false
     /// True while the finger is on the lyrics (or for a beat after it
@@ -55,11 +54,14 @@ struct LyricsPane: View {
     @State private var paneFrame: CGRect = .zero
     @State private var meaningAnchor: CGPoint = .zero
 
-    @State private var showAttachLyrics = false
+    @State private var attachFor: MediaItem?
     @State private var showOffsetPopover = false
     @State private var timingOffset: TimeInterval = 0
     @State private var lyricNow: TimeInterval = 0
+    @State private var lyricStamp = Date()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ObservedObject private var lyricsAvailability = LyricsService.availability
+    @ObservedObject private var mod = ModSettings.shared
 
     private struct OpenMeaning: Equatable, Identifiable {
         let lineIndex: Int
@@ -82,13 +84,26 @@ struct LyricsPane: View {
         return best?.index
     }
 
+    private var lyrics: Lyrics? {
+        get { LyricReload.shows(held, heldFor: heldFor, current: track?.id) }
+        nonmutating set {
+            held = newValue
+            heldFor = track?.id
+        }
+    }
+
+    private func hold(_ sheet: Lyrics?, for owner: MediaItem) {
+        held = sheet
+        heldFor = owner.id
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             // FIX(lyrics-badge): the "Synced"/"Word-synced" badge is gone —
             // nothing else in the overlay advertises its data source, and the
             // word-fill effect speaks for itself.
             subheadRow(title: lyricsTitle) {
-                HStack(spacing: 12) {
+                HStack(spacing: Design.Space.l) {
                     // Offset, attach and favorite only make sense for a file
                     // on disk: a streaming track's lyrics can't be edited or pinned.
                     if isOfflineTrack {
@@ -96,19 +111,17 @@ struct LyricsPane: View {
                         attachButton
                     }
                     refreshButton
-                    if isOfflineTrack { starButton }
                 }
             }
-            .padding(.top, 20.3)
+            .padding(.top, Design.Lyrics.lyricsSubheadTop)
 
             content
         }
-        .sheet(isPresented: $showAttachLyrics) {
-            if let track {
-                AttachLyricsSheet(track: track) { attached in
-                    lyrics = attached
-                }
-            }
+        .sheet(item: $attachFor) { owner in
+            AttachLyricsSheet(track: owner,
+                              shown: LyricReload.shows(held, heldFor: heldFor, current: owner.id),
+                              onAttached: { attached in hold(attached, for: owner) },
+                              onUnpinned: { reloadAfterUnpin(owner) })
         }
         .popover(isPresented: $showOffsetPopover) {
             if let track {
@@ -124,6 +137,7 @@ struct LyricsPane: View {
     private func followClock(at time: TimeInterval) {
         guard lyrics?.isSynced == true else { return }
         let now = time + timingOffset
+        lyricStamp = clock.stampedAt
         if lyricNow != now { lyricNow = now }
     }
 
@@ -132,12 +146,14 @@ struct LyricsPane: View {
     /// so each tap is a new text, not the same words from another source).
     /// The pick sticks for the session; star persists it across launches.
     private var refreshButton: some View {
-        TopBarButton(systemName: "arrow.clockwise", label: "Try different lyrics", look: .plain) {
-            guard let track else { return }
-            refreshing = true
+        TopBarButton(systemName: reload.symbol, label: "Try different lyrics", look: .plain) {
+            guard let track, reload != .looking else { return }
+            reload = .looking
             Task {
-                let answer = await turns.ask { await LyricsService.candidates(for: track) }
-                guard let looked = answer else { return }
+                let ticket = turns.latest
+                let answer = await LyricsService.candidates(for: track)
+                guard turns.holds(ticket) else { return }
+                let looked = answer
                 let fresh = looked.sheets
                 unreachable = looked.unreachable
                 if let current = lyrics,
@@ -145,56 +161,52 @@ struct LyricsPane: View {
                        LyricsService.lyricSimilarity($0, current) >= 0.9
                    }) {
                     let next = fresh[(i + 1) % fresh.count]
-                    lyrics = next
+                    hold(next, for: track)
                     LyricsService.adoptCandidate(next, for: track)
                     annotate(next, for: track)
                 } else if let first = fresh.first {
-                    lyrics = first
+                    hold(first, for: track)
                     LyricsService.adoptCandidate(first, for: track)
                     annotate(first, for: track)
                 }
-                refreshing = false
+                settle(LyricReload.after(sheets: fresh.count, unreachable: looked.unreachable))
             }
         }
-        .opacity(refreshing ? 0.4 : 1.0)
-        .disabled(track == nil || refreshing)
-        .popoverTip(lyricTips.currentTip as? LyricsReloadTip, arrowEdge: .top)
+        .accessibilityLabel(reload.label)
+        .id(reload.symbol)
+        .transition(.opacity)
+        .disabled(track == nil)
+        .anchoredTip(lyricTips.currentTip as? LyricsReloadTip, works: track != nil && reload != .looking)
     }
 
-    /// Star: pin the on-screen sheet for this track forever (e.g. the
-    /// unreleased version's words over the released version's). Tap again
-    /// to unpin and let the provider chain decide.
-    private var starButton: some View {
-        TopBarButton(systemName: isStarred ? "star.fill" : "star", label: isStarred ? "Unpin these lyrics" : "Always use these lyrics", look: .plain) {
-            guard let track, let shown = lyrics else { return }
-            if LyricsService.lyricOverride(for: track) != nil {
-                LyricsService.setLyricOverride(nil, for: track)
-                Task {
-                    let found = await turns.ask { await LyricsService.outcome(for: track) }
-                    if let found { show(found) }
-                }
-            } else {
-                LyricsService.setLyricOverride(shown, for: track)
+    private func settle(_ mark: LyricReload) {
+        withAnimation(.easeInOut(duration: 0.25)) {
+            reload = mark
+        } completion: {
+            guard reload == mark, mark.settles else { return }
+            withAnimation(.easeInOut(duration: 0.35).delay(1.2)) {
+                reload = .ready
             }
         }
-        .disabled(track == nil || lyrics == nil)
-        .popoverTip(lyricTips.currentTip as? LyricsStarTip, arrowEdge: .top)
+    }
+
+    private func reloadAfterUnpin(_ track: MediaItem) {
+        Task {
+            let ticket = turns.latest
+            let found = await LyricsService.outcome(for: track)
+            if turns.holds(ticket), track.id == self.track?.id { show(found) }
+        }
     }
 
     private var isOfflineTrack: Bool { track?.localFileURL != nil }
 
-    private var isStarred: Bool {
-        guard let track else { return false }
-        return LyricsService.lyricOverride(for: track) != nil
-    }
-
     /// Attach custom lyrics (.lrc / .ttml file, clipboard paste, or manual query).
     private var attachButton: some View {
         TopBarButton(systemName: "paperclip", label: "Attach lyrics to this song", look: .plain) {
-            showAttachLyrics = true
+            attachFor = track
         }
         .disabled(track == nil)
-        .popoverTip(lyricTips.currentTip as? LyricsAttachTip, arrowEdge: .top)
+        .anchoredTip(lyricTips.currentTip as? LyricsAttachTip, works: track != nil)
     }
 
     /// Per-track lyric timing offset button (`±s`).
@@ -202,23 +214,23 @@ struct LyricsPane: View {
         Button {
             showOffsetPopover = true
         } label: {
-            HStack(spacing: 2) {
+            HStack(spacing: Design.Space.xxs) {
                 Image(icon: "timer")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(size: Design.TextSize.footnote, weight: .semibold))
                 if abs(timingOffset) >= 0.05 {
                     Text(String(format: "%+.1fs", timingOffset))
-                        .font(.system(size: 11, weight: .bold))
+                        .font(.system(size: Design.TextSize.caption2, weight: .bold))
                         .monospacedDigit()
                 }
             }
             .foregroundStyle(.white)
-            .frame(height: 21, alignment: .trailing)
+            .frame(height: Design.Lyrics.lyricsOffsetButtonHeight, alignment: .trailing)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .disabled(track == nil || lyrics == nil)
         .accessibilityLabel("Adjust lyric timing offset")
-        .popoverTip(lyricTips.currentTip as? LyricsOffsetTip, arrowEdge: .top)
+        .anchoredTip(lyricTips.currentTip as? LyricsOffsetTip, works: track != nil && lyrics != nil)
     }
 
     private func openMeaning(at index: Int) {
@@ -294,19 +306,26 @@ struct LyricsPane: View {
         if let lyrics, !lyrics.lines.isEmpty {
             ScrollViewReader { proxy in
                 let active = activeIndex
+                let breaks = LyricLook.breaks(in: lyrics.lines)
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 0) {
                         let firstMeaning = lyrics.lines.firstIndex { $0.meaning != nil }
                         ForEach(Array(lyrics.lines.enumerated()), id: \.element.id) { index, line in
-                            lyricLine(line, index: index, isActive: index == active)
-                                .popoverTip(index == firstMeaning ? LyricMeaningTip() : nil, arrowEdge: .top)
+                            if let gap = breaks.first(where: { $0.before == index }),
+                               let progress = LyricLook.progress(of: gap, now: lyricNow) {
+                                breakDots(progress)
+                            }
+                            lyricLine(line, index: index, isActive: index == active,
+                                      look: LyricLook.line(at: index, active: active, synced: lyrics.isSynced,
+                                                           scrolling: userScrolling, reduceMotion: reduceMotion))
+                                .anchoredTip(index == firstMeaning ? LyricMeaningTip() : nil)
                                 .id(index)
                         }
                     }
-                    .padding(.top, 18.7)
-                    .padding(.bottom, 80)
-                    .padding(.leading, 33)
-                    .padding(.trailing, 33)
+                    .padding(.top, Design.Lyrics.lyricsLinesTop)
+                    .padding(.bottom, Design.Lyrics.lyricsLinesBottom)
+                    .padding(.leading, Design.Lyrics.lyricsSideInset)
+                    .padding(.trailing, Design.Lyrics.lyricsSideInset)
                 }
                 // FIX(lyrics-cutoff): the pane fills the overlay's remaining
                 // height, so its scroll ran UNDER the playback bar (bar glass
@@ -316,7 +335,7 @@ struct LyricsPane: View {
                 // with the same ListFadeMask fade the queue uses. The lyrics
                 // slot has NO pills row (pane sits straight under the header),
                 // so its own top is 79+72+41.3 ≈ 192 → 338pt reaches 530.
-                .frame(height: 338, alignment: .top)
+                .frame(maxHeight: Design.Lyrics.lyricsSlotHeight, alignment: .top)
                 .onScrollPhaseChange { old, phase in
                     TouchLog.log("lyrics scroll phase \(old) -> \(phase)")
                     userScrolling = phase == .tracking || phase == .interacting || phase == .decelerating
@@ -334,10 +353,10 @@ struct LyricsPane: View {
                 }
                 .overlay(alignment: .topLeading) {
                     Color.clear
-                        .frame(width: 1, height: 1)
+                        .frame(width: Design.Lyrics.lyricsAnchorSide, height: Design.Lyrics.lyricsAnchorSide)
                         .allowsHitTesting(false)
                         .popover(isPresented: popoverMeaningOpen, attachmentAnchor: .rect(.bounds), arrowEdge: meaningArrowEdge) {
-                            VStack(alignment: .leading, spacing: 12) {
+                            VStack(alignment: .leading, spacing: Design.Space.l) {
                                 MeaningContent(meaning: selectedMeaning?.text ?? "")
                                 if let geniusSearchURL {
                                     GeniusButton(url: geniusSearchURL)
@@ -370,17 +389,17 @@ struct LyricsPane: View {
         } else if loading {
             placeholder("Looking for lyrics…")
         } else {
-            VStack(spacing: 14) {
+            VStack(spacing: Design.Lyrics.lyricsEmptyGap) {
                 placeholder(unreachable ? "Couldn't load lyrics." : "No lyrics for this song.")
                 if track != nil {
                     Button {
-                        showAttachLyrics = true
+                        attachFor = track
                     } label: {
                         Label("Attach Lyrics…", icon: "paperclip")
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(.system(size: Design.Lyrics.lyricsAttachLabelSize, weight: .semibold))
                             .foregroundStyle(.white)
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 9)
+                            .padding(.horizontal, Design.Space.xl)
+                            .padding(.vertical, Design.Lyrics.lyricsAttachPadY)
                             .background(Capsule().fill(.white.opacity(0.16)))
                     }
                     .buttonStyle(.plain)
@@ -389,51 +408,29 @@ struct LyricsPane: View {
         }
     }
 
-    private func lyricLine(_ line: LyricLine, index: Int, isActive: Bool) -> some View {
-        // Synced lines are tap targets (seek there); a line carrying a Genius
-        // meaning taps to open the annotation bubble INSTEAD of seeking — the
-        // annotation is that line's whole affordance, and "what does this mean"
-        // beats "play from here" for a line someone took the trouble to
-        // annotate. (A long-press alternative was considered and dropped: it is
-        // undiscoverable next to these .plain buttons and duplicates the tap.)
-        // Tapping the open line again closes its bubble. Unsynced text stays
-        // inert unless it carries a meaning.
-        // Tap seeks (every synced line, annotated or not); HOLD an underlined
-        // line for its Genius meaning in a glass popover (owner).
-        Group {
-            // Background/accent vocals (a line that is entirely parenthesized
-            // like "(808 Mafia)" or bracketed like "[hook]") sit on their
-            // own line, right-aligned — the reference app's own backing-vocal treatment.
-            // The line still participates in the normal active/inactive flow;
-            // only the alignment changes.
-            let isBackdrop = Self.isBackdropVocal(line.text)
-            VStack(alignment: isBackdrop ? .trailing : .leading, spacing: 2) {
-                lineText(line, isActive: isActive)
-                    .textRenderer(LiftRenderer())
-                    // Word-landing smooth: the sung count ticks per word, so
-                    // the newly-sung word's color + lift interpolate instead
-                    // of snapping (other lines' counts never change, so only
-                    // the active line animates).
-                    .animation(.easeInOut(duration: 0.28), value: sungWordCount(line))
-                    // FIX(lyrics-size): matched to the real app screenshot
-                    // ("Lyrics UI iOS 18.png", 1170x2532): cap ink 66px → ~31pt
-                    // bold, line pitch ~110px → 36.7pt. Every line the same size —
-                    // contrast comes from the accent fill + opacity only.
-                    .font(.system(size: 30, weight: .bold))
+    private func lyricLine(_ line: LyricLine, index: Int, isActive: Bool, look: LyricLook.Line) -> some View {
+        let isBackdrop = Self.isBackdropVocal(line.text)
+        let shown = LyricShown.lines(text: line.text, romanized: line.romanized, hasWords: !line.words.isEmpty, romanizedMain: mod.romanizedMain)
+        let sweeps = isActive && shown.wordSynced
+        return VStack(alignment: isBackdrop ? .trailing : .leading, spacing: Design.Space.xxs) {
+            TimelineView(.animation(paused: !sweeps)) { timeline in
+                lineText(Self.bigLine(line, shown), isActive: isActive,
+                         now: LyricLook.now(clock: lyricNow, stampedAt: lyricStamp, at: timeline.date))
+                    .foregroundColor(.white)
+                    .textRenderer(LyricFillRenderer(dim: LyricLook.dim, glow: CGFloat(look.glow)))
+                    .font(.system(size: Design.Lyrics.lyricsLineFontSize, weight: .bold))
                     .multilineTextAlignment(isBackdrop ? .trailing : .leading)
-                // Auto-translation (QQ `trans`, aligned 1:1): a quiet line
-                // under the lyric, never tappable on its own.
-                if let translation = line.translation, !translation.isEmpty {
-                    Text(translation)
-                        .font(.system(size: 15, weight: .medium))
-                        .foregroundStyle(.white.opacity(isActive ? 0.75 : 0.4))
-                        .multilineTextAlignment(isBackdrop ? .trailing : .leading)
-                }
             }
-            .frame(maxWidth: .infinity, alignment: isBackdrop ? .trailing : .leading)
-            .padding(.vertical, 2)
-            .contentShape(Rectangle())
+            if let small = shown.small {
+                secondLine(small, isBackdrop: isBackdrop)
+            }
+            if let translation = line.translation, !translation.isEmpty {
+                secondLine(translation, isBackdrop: isBackdrop)
+            }
         }
+        .frame(maxWidth: .infinity, alignment: isBackdrop ? .trailing : .leading)
+        .padding(.vertical, Design.Space.xxs)
+        .contentShape(Rectangle())
         .onTapGesture {
             TouchLog.log("lyrics tap line=\(index) time=\(line.time ?? -1) now=\(lyricNow)")
             if let time = line.time { onSeek(max(0, time - timingOffset)) }
@@ -444,15 +441,51 @@ struct LyricsPane: View {
         } onPressingChanged: { pressing in
             TouchLog.log("lyrics press line=\(index) pressing=\(pressing)")
         }
-        .animation(.easeInOut(duration: 0.22), value: isActive)
+        .blur(radius: CGFloat(look.blur))
+        .animation(.easeInOut(duration: LyricLook.blurChange), value: look.blur)
+        .scaleEffect(CGFloat(look.scale), anchor: isBackdrop ? .trailing : .leading)
+        .opacity(look.alpha)
+        .offset(y: -CGFloat(look.lift))
+        .animation(.spring(response: LyricLook.lineChange, dampingFraction: LyricLook.springDamping).delay(look.delay), value: look)
         .accessibilityAddTraits(line.time != nil ? .isButton : [])
         .accessibilityAction(named: "Show meaning") { openMeaning(at: index) }
     }
 
+    private static let secondLineSize = CGFloat(LyricLook.secondSize(forLine: Double(Design.Lyrics.lyricsLineFontSize)))
+
+    private func secondLine(_ text: String, isBackdrop: Bool) -> some View {
+        Text(text)
+            .font(.system(size: Self.secondLineSize, weight: .semibold))
+            .foregroundStyle(.white.opacity(0.75))
+            .multilineTextAlignment(isBackdrop ? .trailing : .leading)
+    }
+
+    private func breakDots(_ progress: Double) -> some View {
+        HStack(spacing: Design.Space.s) {
+            ForEach(0..<LyricLook.breakDots, id: \.self) { place in
+                Circle()
+                    .fill(.white.opacity(LyricLook.dot(place, progress: progress)))
+                    .frame(width: Design.Lyrics.lyricsBreakDot, height: Design.Lyrics.lyricsBreakDot)
+            }
+        }
+        .animation(.linear(duration: LyricLook.tickReach), value: progress)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, Design.Space.m)
+        .transition(.opacity)
+        .accessibilityHidden(true)
+    }
+
     /// The line as styled text: word-synced fill-in plus the Genius dotted
     /// underline when the line carries a meaning.
-    private func lineText(_ line: LyricLine, isActive: Bool) -> Text {
-        let base = lineBody(line, isActive: isActive)
+    private static func bigLine(_ line: LyricLine, _ shown: LyricShown.Lines) -> LyricLine {
+        guard shown.big != line.text else { return line }
+        var big = LyricLine(time: line.time, text: shown.big)
+        big.meaning = line.meaning
+        return big
+    }
+
+    private func lineText(_ line: LyricLine, isActive: Bool, now: TimeInterval) -> Text {
+        let base = lineBody(line, isActive: isActive, now: now)
         guard line.meaning != nil else { return base }
         // Genius annotation: a dotted underline straight from Text.LineStyle
         // (iOS 16+) — no custom shape needed. It hugs the glyphs and wraps with
@@ -464,31 +497,15 @@ struct LyricsPane: View {
         return base.underline(true, pattern: .dot)
     }
 
-    /// The line as styled text. On a word-synced ACTIVE line, each token
-    /// flips from bright white to the accent color and raises a touch as its
-    /// time passes (verified against the real app's recording: sung words
-    /// render in the album accent — pink on GIVĒON — upcoming words stay
-    /// white, past lines sit gray). Non-word-synced active lines are plain
-    /// white; inactive lines are the gray "already sung / not yet" tone.
-    private func lineBody(_ line: LyricLine, isActive: Bool) -> Text {
-        guard isActive, !line.words.isEmpty else {
-            return Text(line.text).foregroundColor(.white.opacity(isActive ? 1 : 0.42))
+    private func lineBody(_ line: LyricLine, isActive: Bool, now: TimeInterval) -> Text {
+        guard isActive else { return Text(line.text) }
+        guard !line.words.isEmpty else {
+            return Text(line.text).customAttribute(SungWord(fill: 1))
         }
-        let now = lyricNow
         var composed = Text("")
         for word in line.words {
-            let sung = word.start <= now
             composed = composed + Text(word.text)
-                // Sung tokens read full white; upcoming ones sit at the
-                // unfocused line tone — the line fills left to right with
-                // light, not color.
-                .foregroundColor(.white.opacity(sung ? 1 : 0.42))
-                // FIX(lyrics-raise): the subtle per-word lift the reference lyrics
-                // do as each word lands. Drawn by LiftRenderer, not
-                // baselineOffset: an offset made the line taller, so every
-                // line below it moved down and back (owner: "inactive lyrics
-                // moving up and down").
-                .customAttribute(LiftedWord(lifted: sung))
+                .customAttribute(SungWord(fill: LyricLook.fill(start: word.start, end: word.end, now: now)))
         }
         return composed
     }
@@ -511,32 +528,25 @@ struct LyricsPane: View {
         return (first == "(" && last == ")") || (first == "[" && last == "]")
     }
 
-    /// Words already sung in this line (drives the fill animation above).
-    /// Same clock math as `lineBody` so the count ticks exactly when the
-    /// word flips.
-    private func sungWordCount(_ line: LyricLine) -> Int {
-        line.words.filter { $0.start <= lyricNow }.count
-    }
-
     private func subheadRow(title: String, @ViewBuilder trailing: () -> some View) -> some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Design.Space.m) {
             Text(title)
-                .font(.system(size: 17, weight: .semibold))
+                .font(.system(size: Design.TextSize.body, weight: .semibold))
                 .foregroundStyle(.white)
-                .frame(height: 21, alignment: .top)
+                .frame(height: Design.Lyrics.lyricsSubheadHeight, alignment: .top)
             Spacer(minLength: 8)
             trailing()
         }
-        .padding(.horizontal, 33)
-        .frame(height: 21, alignment: .top)
+        .padding(.horizontal, Design.Lyrics.lyricsSideInset)
+        .frame(height: Design.Lyrics.lyricsSubheadHeight, alignment: .top)
     }
 
     private func placeholder(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 17))
+            .font(.system(size: Design.TextSize.body))
             .foregroundStyle(.white.opacity(0.65))
             .frame(maxWidth: .infinity)
-            .padding(.top, 106) // same geometry as the other empty states
+            .padding(.top, Design.Lyrics.lyricsEmptyTop) // same geometry as the other empty states
     }
 
     private func show(_ outcome: LyricOutcome) {
@@ -547,10 +557,17 @@ struct LyricsPane: View {
 
     private func annotate(_ sheet: Lyrics, for track: MediaItem) {
         Task {
-            guard let marked = await LyricsService.GeniusMeanings.annotated(sheet, for: track) else { return }
-            guard self.lyrics?.lines.first?.id == sheet.lines.first?.id else { return }
-            TouchLog.log("lyrics sheet marked meanings=\(marked.lines.filter { $0.meaning != nil }.count)")
-            self.lyrics = marked
+            var shown = sheet
+            if let marked = await LyricsService.GeniusMeanings.annotated(shown, for: track) {
+                guard self.lyrics?.lines.first?.id == sheet.lines.first?.id else { return }
+                TouchLog.log("lyrics sheet marked meanings=\(marked.lines.filter { $0.meaning != nil }.count)")
+                shown = marked
+                self.lyrics = marked
+            }
+            guard let worded = await LyricTranslation.annotated(shown, for: track),
+                  self.lyrics?.lines.first?.id == sheet.lines.first?.id else { return }
+            TouchLog.log("lyrics sheet translated=\(worded.lines.filter { $0.translation != nil }.count) romanized=\(worded.lines.filter { $0.romanized != nil }.count)")
+            self.lyrics = worded
         }
     }
 
@@ -565,7 +582,7 @@ struct LyricsPane: View {
         }
         lyrics = nil
         selectedMeaning = nil
-        refreshing = false
+        reload = .ready
         timingOffset = LyricsService.timingOffset(for: track.id)
         loading = true
         unreachable = false
@@ -578,20 +595,37 @@ struct LyricsPane: View {
     }
 }
 
-/// Marks a sung word on the active lyric line (see `LiftRenderer`).
-private struct LiftedWord: TextAttribute {
-    let lifted: Bool
+private struct SungWord: TextAttribute {
+    let fill: Double
 }
 
-/// Draws sung words 2.5pt higher without touching layout, so the line's height
-/// (and every line below it) never changes as words land.
-private struct LiftRenderer: TextRenderer {
+private struct LyricFillRenderer: TextRenderer {
+    let dim: Double
+    let glow: CGFloat
+
     func draw(layout: Text.Layout, in context: inout GraphicsContext) {
         for line in layout {
             for run in line {
-                var c = context
-                if run[LiftedWord.self]?.lifted == true { c.translateBy(x: 0, y: -2.5) }
-                c.draw(run)
+                guard let fill = run[SungWord.self]?.fill else {
+                    context.draw(run)
+                    continue
+                }
+                var lifted = context
+                lifted.translateBy(x: 0, y: -CGFloat(LyricLook.wordLift * fill))
+                if fill < 1 {
+                    var under = lifted
+                    under.opacity = dim
+                    under.draw(run)
+                }
+                guard fill > 0 else { continue }
+                var lit = lifted
+                let box = run.typographicBounds.rect
+                let reach = box.width * CGFloat(fill) + (fill >= 1 ? glow * 2 : glow)
+                lit.clip(to: Path(CGRect(x: box.minX - glow, y: box.minY - glow, width: reach, height: box.height + glow * 2)))
+                if glow > 0 {
+                    lit.addFilter(.shadow(color: .white.opacity(0.5), radius: glow))
+                }
+                lit.draw(run)
             }
         }
     }

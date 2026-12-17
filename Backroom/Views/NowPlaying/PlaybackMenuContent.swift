@@ -19,7 +19,7 @@ struct SpeedPitchMenuContent: View {
         // Native adaptive Slider: the menu host renders track + thumb and
         // keeps the menu open while scrubbing. Pitch rides the speed
         // (varispeed tape/slowed/nightcore).
-        Section("Speed") {
+        Section(String(format: "Speed %.2fx", player.playbackRate)) {
             Slider(
                 value: Binding(
                     get: { Double(player.playbackRate) },
@@ -34,9 +34,6 @@ struct SpeedPitchMenuContent: View {
             } maximumValueLabel: {
                 Text("2x")
             }
-            Text(String(format: "%.2fx", player.playbackRate))
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(.secondary)
         }
     }
 }
@@ -45,14 +42,6 @@ struct SpeedPitchMenuContent: View {
 /// `UICustomViewMenuElement` (the class the system uses in Messages/Mail —
 /// SwiftUI can only render −/+ steppers in menus, custom views draw blank).
 /// NOTE: private API — fine for a personal build, never ship to the store.
-///
-/// "Disable colorful context menus" (default ON) also governs these
-/// UIKit menus: plain = white tint so rows render monochrome like
-/// the reference app; off = inherit the tab tint (red/blue) again.
-func amrPlainMenusOn() -> Bool {
-    if FileDefaults.shared.object(forKey: "AMRModPlainContextMenus") == nil { return true }
-    return FileDefaults.shared.bool(forKey: "AMRModPlainContextMenus")
-}
 
 /// The full-player 3-dot menu as a real `UIButton` whose `UIMenu` hosts the
 /// draggable sliders (first row) plus mirrors of the old SwiftUI rows.
@@ -61,8 +50,7 @@ func amrPlainMenusOn() -> Bool {
 /// never stutter. NOTE: private API (`UICustomViewMenuElement`), personal
 /// builds only.
 enum AccessoryCircle {
-    static let fill = UIColor.white.withAlphaComponent(0.1)
-    static let diameter: CGFloat = 32
+    static let diameter: CGFloat = Design.Control.small
 }
 
 struct DotMenuButton: UIViewRepresentable {
@@ -81,13 +69,12 @@ struct DotMenuButton: UIViewRepresentable {
     func makeUIView(context: Context) -> UIButton {
         let button = UIButton(type: .system)
         button.frame = CGRect(x: 0, y: 0, width: 32, height: 32)
-        if !plain { button.backgroundColor = AccessoryCircle.fill }
         button.layer.cornerRadius = AccessoryCircle.diameter / 2
-        button.tintColor = amrPlainMenusOn() || plain ? .white : nil
+        button.tintColor = .white
         let config = plain
             ? UIImage.SymbolConfiguration(pointSize: 16, weight: .bold)
             : UIImage.SymbolConfiguration(pointSize: 17.9, weight: .regular)
-        button.setImage(UIImage(systemName: "ellipsis", withConfiguration: config), for: .normal)
+        button.setImage(UIImage.icon(systemName: "ellipsis", withConfiguration: config), for: .normal)
         // Single tap opens the menu (default UIButton behavior needs a
         // long-press when a menu is set).
         button.showsMenuAsPrimaryAction = true
@@ -109,7 +96,7 @@ struct DotMenuButton: UIViewRepresentable {
         c.onAddToPlaylist = onAddToPlaylist
         c.onTrackInfo = onTrackInfo
         button.isEnabled = enabled
-        button.tintColor = amrPlainMenusOn() || plain ? .white : nil
+        button.tintColor = .white
     }
     func makeCoordinator() -> Coordinator {
         Coordinator(
@@ -136,30 +123,25 @@ struct DotMenuButton: UIViewRepresentable {
         func children() -> [UIMenuElement] {
             // Ours first (top): extras, low priority for one-handed use.
             var rows: [UIMenuElement] = SliderMenuBuilder.children()
-            let info = UIAction(title: "Track Info", image: UIImage(systemName: "info.circle")) { _ in self.onTrackInfo() }
-            rows.append(UIMenu(options: .displayInline, children: [info]))
+            let info = UIAction(title: "Track Info", image: UIImage.icon(systemName: "info.circle")) { _ in self.onTrackInfo() }
+            rows.append(UIMenu(options: .displayInline, children: [info, EqualizerMenu.menu()]))
 
             // The reference app's menu (screenshot 1.00.50), minus Create Station; View Credits, Share Lyrics and
             // Suggest Less have nothing behind them here yet.
             var strip: [UIMenuElement] = []
-            if let track {
-                let inLibrary = track.source.isLocalFile
-                strip.append(UIAction(title: "Add", image: UIImage(systemName: "plus.circle.fill"),
-                                      attributes: inLibrary ? .disabled : []) { _ in
-                    DatabaseStore.addToLibrary([track]) })
+            if track != nil {
+                strip.append(UIAction(title: "Add to Playlist", image: UIImage.icon(systemName: "text.badge.plus")) { _ in
+                    self.onAddToPlaylist() })
             }
             strip.append(UIAction(title: FavoriteSymbol.actionTitle(self.favorited),
-                                  image: UIImage(systemName: FavoriteSymbol.action(self.favorited))) { _ in self.onToggleFavorite() })
+                                  image: UIImage.icon(systemName: FavoriteSymbol.action(self.favorited))) { _ in self.onToggleFavorite() })
             if let track {
-                strip.append(UIAction(title: "Share", image: UIImage(systemName: "square.and.arrow.up.fill")) { _ in
+                strip.append(UIAction(title: "Share", image: UIImage.icon(systemName: "square.and.arrow.up.fill")) { _ in
                     ShareKit.song(track) })
             }
             let palette = UIMenu(options: .displayInline, children: strip)
             palette.preferredElementSize = .medium
             rows.append(palette)
-            rows.append(UIMenu(options: .displayInline, children: [
-                UIAction(title: "Add to Playlist", image: UIImage(systemName: "text.badge.plus")) { _ in self.onAddToPlaylist() },
-            ]))
             if let nav = navRows?(), !nav.isEmpty {
                 rows.append(UIMenu(options: .displayInline, children: nav))
             }
@@ -185,14 +167,14 @@ struct TapMenuButton: UIViewRepresentable {
         label.layer.compositingFilter = "plusL"
         button.addSubview(label)
         button.showsMenuAsPrimaryAction = true
-        button.tintColor = amrPlainMenusOn() ? .white : nil
+        button.tintColor = .white
         button.menu = UIMenu(children: [
             UIDeferredMenuElement.uncached { completion in completion(context.coordinator.children()) },
         ])
         return button
     }
     func updateUIView(_ button: UIButton, context: Context) {
-        button.tintColor = amrPlainMenusOn() ? .white : nil
+        button.tintColor = .white
         context.coordinator.children = children
         guard let label = button.viewWithTag(1) as? UILabel else { return }
         label.text = text
@@ -243,12 +225,67 @@ struct PlayerDotMenuButton: View {
             track: track,
             navRows: navRows
         )
-        .frame(width: 32, height: 32)
+        .frame(width: Design.Control.small, height: Design.Control.small)
+        .playerGlyph(in: Circle())
         // Same item-based popover as Now Playing: a genuine SwiftUI popover
         // at the view's ideal size, never openable empty.
         .popover(item: $infoTrackItem) { track in
             TrackInfoPopoverView(track: track, in: LibraryState.shared.queueSongs)
                 .presentationCompactAdaptation(.popover)
+                .coversBars()
+        }
+    }
+}
+
+@MainActor enum TrackInfoPresenter {
+    @MainActor private final class KeepPopover: NSObject, UIPopoverPresentationControllerDelegate {
+        func adaptivePresentationStyle(for controller: UIPresentationController, traitCollection: UITraitCollection) -> UIModalPresentationStyle { .none }
+    }
+    private static let keepPopover = KeepPopover()
+
+    static func trackInfo(_ track: MediaItem, from view: UIView?) {
+        let info = UIHostingController(rootView: TrackInfoPopoverView(track: track, in: LibraryState.shared.queueSongs).coversBars())
+        info.sizingOptions = .preferredContentSize
+        info.modalPresentationStyle = .popover
+        info.popoverPresentationController?.sourceView = view
+        info.popoverPresentationController?.delegate = keepPopover
+        present(info, from: view)
+    }
+
+    static func present(_ controller: UIViewController, from view: UIView?) {
+        guard var top = view?.window?.rootViewController else { return }
+        while let presented = top.presentedViewController { top = presented }
+        top.present(controller, animated: true)
+    }
+}
+
+@MainActor final class MiniBarMenu: NSObject, UIContextMenuInteractionDelegate {
+    static let shared = MiniBarMenu(player: MusicBackend.shared.player)
+
+    private let player: PlaybackCoordinator
+
+    init(player: PlaybackCoordinator) {
+        self.player = player
+    }
+
+    static func install(on bar: UIView) {
+        guard !bar.interactions.contains(where: { ($0 as? UIContextMenuInteraction)?.delegate === shared }) else { return }
+        bar.addInteraction(UIContextMenuInteraction(delegate: shared))
+    }
+
+    func contextMenuInteraction(_ interaction: UIContextMenuInteraction, configurationForMenuAtLocation location: CGPoint) -> UIContextMenuConfiguration? {
+        guard let track = player.currentTrack else { return nil }
+        let anchor = interaction.view
+        return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ in
+            let menu = DotMenuButton.Coordinator(
+                favorited: LibraryState.shared.shown(track).isFavorite,
+                onToggleFavorite: { LibraryState.shared.apply(.favoriteToggled(track)) },
+                onAddToPlaylist: { AddToPlaylist.present([track]) },
+                onTrackInfo: { TrackInfoPresenter.trackInfo(track, from: anchor) }
+            )
+            menu.track = track
+            menu.navRows = { TrackNavMenuRows.rows(for: track, albumSymbol: "music.note.square") }
+            return UIMenu(children: menu.children())
         }
     }
 }
@@ -257,6 +294,7 @@ enum SliderMenuBuilder {
     /// Fresh children for every presentation (called by the deferred
     /// element when the menu opens — never during a drag).
     @MainActor static func children() -> [UIMenuElement] {
+        guard ModSettings.shared.speedAndSleep else { return [] }
         guard let element = customElement({ MenuSlidersView() }) else {
             return [UIMenu(title: "Sliders unavailable on this iOS", children: [])]
         }
@@ -306,15 +344,11 @@ final class MenuSlidersView: UIView {
         sleepSlider.addTarget(self, action: #selector(sleepChanged(_:)), for: .valueChanged)
 
         for label in [speedValue, sleepValue] {
-            label.font = .monospacedDigitSystemFont(ofSize: 13, weight: .semibold)
+            label.font = .monospacedDigitSystemFont(ofSize: Design.TextSize.footnote, weight: .semibold)
             label.textColor = .secondaryLabel
         }
-        // The sliders' blue track was the visible "red/blue" in this menu:
-        // plain (default ON) paints them monochrome white like the reference app.
-        if amrPlainMenusOn() {
-            speedSlider.minimumTrackTintColor = .white
-            sleepSlider.minimumTrackTintColor = .white
-        }
+        speedSlider.minimumTrackTintColor = .white
+        sleepSlider.minimumTrackTintColor = .white
         refreshLabels()
 
         let stack = UIStackView(arrangedSubviews: [
@@ -341,7 +375,7 @@ final class MenuSlidersView: UIView {
     private static func row(title: String, value: UILabel, slider: UISlider) -> UIView {
         let titleLabel = UILabel()
         titleLabel.text = title
-        titleLabel.font = .systemFont(ofSize: 13, weight: .semibold)
+        titleLabel.font = .systemFont(ofSize: Design.TextSize.footnote, weight: .semibold)
         let header = UIStackView(arrangedSubviews: [titleLabel, UIView(), value])
         let column = UIStackView(arrangedSubviews: [header, slider])
         column.axis = .vertical

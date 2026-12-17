@@ -1,0 +1,8 @@
+test: scripts/tests/tdd-start.test.sh
+time: 2026-12-16T08:12:21Z
+tree: 2c0af62e1aff06115218133e1e45d7b5bd804213
+exit: 1
+failure:
+FAIL: a committed .tdd/start after the bad commit checks only the commits after it: expected pass, got exit 1: tdd: checked nothing checked: GitHub could not be asked (), and this clone has no earlier local pass under HEAD to start from (give AMR_TDD_GREEN the full id of a commit to check from)
+FAIL: the range line does not name .tdd/start: tdd: checked nothing checked: GitHub could not be asked (), and this clone has no earlier local pass under HEAD to start from (give AMR_TDD_GREEN the full id of a commit to check from)
+FAIL: a branch checks only its own commits, after its merge base with the base branch: expected pass, got exit 1: tdd: checked nothing checked: GitHub could not be asked (), and this clone has no earlier local pass under HEAD to start from (give AMR_TDD_GREEN the full id of a commit to check from)

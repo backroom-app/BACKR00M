@@ -10,7 +10,7 @@ if ! swiftc -swift-version 6 -o "$out" $scripts scripts/tests/module-fetch-bridg
 fi
 "$out" $tmpdir/replies.json || exit 1
 if ! command -v node >/dev/null 2>&1; then
-  print -r -- "module-fetch-bridge: JS half skipped, no node"; exit 0
+  scripts/skip-step.sh "module-fetch-bridge: JS half skipped, no node"; exit
 fi
 awk '/static let webPolyfills = #"""/ { on = 1; next } on && /^"""#/ { exit } on' $scripts > $tmpdir/polyfills.js
 awk '/globalThis\.fetch = function/ { on = 1 } on { print } on && /^          };$/ { exit }' $engine > $tmpdir/fetch.js

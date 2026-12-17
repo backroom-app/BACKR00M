@@ -1,0 +1,22 @@
+test: scripts/tests/np-glass-buttons.test.sh
+time: 2026-12-11T01:35:08Z
+head: 42290c28cc1e50d1ec2614c2373eb1f23e038f06
+exit: 1
+failure:
+FAIL: the shared Now Playing glass (playerGlass in PressStyles.swift) is missing
+FAIL: each of the four queue buttons (shuffle, repeat, repeat one, crossfade) uses the Now Playing glass (.playerGlass(in: Capsule(), on: active))
+FAIL: the queue header star uses the Now Playing glass (.playerGlass(in: Circle()))
+FAIL: the queue header ••• uses the Now Playing glass (.playerGlass(in: Circle()))
+FAIL: Now Playing's star and ••• uses the Now Playing glass (.playerGlass(in: Circle()))
+FAIL: both Now Playing's star and ••• sit in the Now Playing glass
+FAIL: the comment button uses the Now Playing glass (.playerGlass(in: Capsule(), on: isOn))
+FAIL: the add-comment bar uses the Now Playing glass (.playerGlass(in: RoundedRectangle(cornerRadius: Design.NowPlaying.commentComposerCorner, style: .continuous)))
+FAIL: flat see-through fills behind Now Playing buttons; use .playerGlass(in:on:) instead:
+Backroom/Views/NowPlaying/QueueListView.swift:146:                             .background(Circle().fill(.white.opacity(0.15)))
+Backroom/Views/NowPlaying/QueueListView.swift:536:                 .background(Capsule().fill(.white.opacity(active ? 0.3 : 0.15)))
+Backroom/Views/NowPlaying/SongCommentsViews.swift:25:             .background(Capsule().fill(.white.opacity(isOn ? 0.92 : 0.16)))
+Backroom/Views/NowPlaying/SongCommentsViews.swift:248:             .background(Capsule().fill(.white.opacity(isOn ? 0.92 : 0.12)))
+Backroom/Views/NowPlaying/SongCommentsViews.swift:336:                             .background(Circle().fill(.white.opacity(0.14)))
+Backroom/Views/NowPlaying/SongCommentsViews.swift:370:             .background(RoundedRectangle(cornerRadius: Design.NowPlaying.commentComposerCorner, style: .continuous).fill(.white.opacity(0.1)))
+84:        if !plain { button.backgroundColor = AccessoryCircle.fill }
+FAIL: the ••• draws a flat UIKit circle; it sits in the Now Playing glass

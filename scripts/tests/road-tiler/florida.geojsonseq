@@ -1,0 +1,4 @@
+{"type":"Feature","id":"w1","geometry":{"type":"LineString","coordinates":[[-82.4,27.6],[-82.41,27.6]]},"properties":{"highway":"primary","maxspeed":"55 mph"}}
+{"type":"Feature","id":"w2","geometry":{"type":"LineString","coordinates":[[-82.3,27.7],[-82.3,27.70001],[-82.3001,27.70002]]},"properties":{"highway":"secondary","maxspeed":"55 mph"}}
+{"type":"Feature","id":"w3","geometry":{"type":"LineString","coordinates":[[-82.2,27.8],[-82.21,27.8]]},"properties":{"highway":"track","maxspeed":"none"}}
+{"type":"Feature","id":"w5","geometry":{"type":"LineString","coordinates":[[-81.51,27.2],[-81.49,27.2]]},"properties":{"highway":"primary","maxspeed":"80"}}

@@ -1,0 +1,45 @@
+test: Tests/BackroomCoreTests/RecordingPickTests.swift
+time: 2026-12-11T22:39:57Z
+head: cd2b259758f760d7cc3bcba0641fb0fbc10cc193
+exit: 1
+failure:
+15 |         }
+16 |         #expect(true, "the dots are placed from the music bar's lane alone, so nothing else in the bottom row can push them back and forth")
+   |                 `- note: '#expect(_:_:)' will always pass here; use 'Bool(true)' to silence this warning (from macro 'expect')
+17 |     }
+18 | }
+/home/user/BACKR00M/Tests/BackroomCoreTests/SwipeNoChaseTests.swift:16:17: note: '#expect(_:_:)' will always pass here; use 'Bool(true)' to silence this warning (from macro 'expect')
+14 |             #expect(!(abs((after.y - before.y) - CGFloat(dy)) > 0.001 || after.x != before.x), "the dots move exactly as far as the music bar's lane (\(dy) points)")
+15 |         }
+16 |         #expect(true, "the dots are placed from the music bar's lane alone, so nothing else in the bottom row can push them back and forth")
+   |                 `- note: '#expect(_:_:)' will always pass here; use 'Bool(true)' to silence this warning (from macro 'expect')
+17 |     }
+18 | }
+/home/user/BACKR00M/Tests/BackroomCoreTests/SwipeNoChaseTests.swift:16:17: note: '#expect(_:_:)' will always pass here; use 'Bool(true)' to silence this warning (from macro 'expect')
+14 |             #expect(!(abs((after.y - before.y) - CGFloat(dy)) > 0.001 || after.x != before.x), "the dots move exactly as far as the music bar's lane (\(dy) points)")
+15 |         }
+16 |         #expect(true, "the dots are placed from the music bar's lane alone, so nothing else in the bottom row can push them back and forth")
+   |                 `- note: '#expect(_:_:)' will always pass here; use 'Bool(true)' to silence this warning (from macro 'expect')
+17 |     }
+18 | }
+/home/user/BACKR00M/Tests/BackroomCoreTests/SwipeNoChaseTests.swift:16:17: note: '#expect(_:_:)' will always pass here; use 'Bool(true)' to silence this warning (from macro 'expect')
+14 |             #expect(!(abs((after.y - before.y) - CGFloat(dy)) > 0.001 || after.x != before.x), "the dots move exactly as far as the music bar's lane (\(dy) points)")
+15 |         }
+16 |         #expect(true, "the dots are placed from the music bar's lane alone, so nothing else in the bottom row can push them back and forth")
+   |                 `- note: '#expect(_:_:)' will always pass here; use 'Bool(true)' to silence this warning (from macro 'expect')
+17 |     }
+18 | }
+Build complete! (21.77s)
+Test Suite 'Selected tests' started at 2026-12-11 22:39:57.560
+Test Suite 'Selected tests' passed at 2026-12-11 22:39:57.561
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite RecordingPickTests started.
+◇ Test lengthSlackEdge() started.
+✘ Test lengthSlackEdge() recorded an issue at RecordingPickTests.swift:10:9: Expectation failed: !(RecordingPick.otherVersion((wanted → Song(title: "Song", artist: "Artist", album: Optional("One"), duration: Optional(200.0))), (atSlack → Song(title: "Song", artist: "Artist", album: Optional("Two"), duration: Optional(202.0)))) → true)
+↳ lengths exactly the slack apart are the same recording, even on another album
+✘ Test lengthSlackEdge() failed after 0.001 seconds with 1 issue.
+✘ Suite RecordingPickTests failed after 0.001 seconds with 1 issue.
+✘ Test run with 1 test in 1 suite failed after 0.002 seconds with 1 issue.

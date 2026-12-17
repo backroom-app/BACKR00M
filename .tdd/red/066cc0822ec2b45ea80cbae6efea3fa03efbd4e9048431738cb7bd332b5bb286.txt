@@ -1,0 +1,42 @@
+test: scripts/tests/touchless-probes.test.sh
+time: 2026-12-12T15:50:34Z
+tree: d7c107f31cde3a3803fdd1910e49db110eb82f2d
+exit: 1
+failure:
+FAIL no TouchlessController: a controller probe needs a base whose view is always a TouchlessView, checked by the compiler (review M9)
+TouchlessView and TouchlessRepresentable don't build with a probe built on them. If the error names a UIKit or SwiftUI member TouchlessView now uses, the stand-in (scripts/tests/touchless-probes/StandIn.swift) may need that member:
+scripts/tests/touchless-probes/main.swift:52:38: error: 'nil' requires a contextual type
+50 | check(late.view is TouchlessView, "a TouchlessController set before it loads still ends with a TouchlessView")
+51 | let held = ControllerProbe().makeUIViewController(context: UIViewControllerRepresentableContext())
+52 | check(held.view.hitTest(point, with: nil) == nil, "a TouchlessControllerRepresentable's view is never hit")
+   |                                      `- error: 'nil' requires a contextual type
+53 | exit(failed ? 1 : 0)
+54 | 
+
+scripts/tests/touchless-probes/main.swift:35:19: error: cannot find 'view' in scope
+33 | check(spelled.hitTest(point, with: nil) == nil, "a TouchlessRepresentable that spells out its context is never hit")
+34 | final class Finder: TouchlessController {
+35 |     func swap() { view = UIView(frame: .zero) }
+   |                   `- error: cannot find 'view' in scope
+36 | }
+37 | 
+FAIL a controller built on TouchlessController loads another view: refused for another reason (if it names a member TouchlessView now uses, the stand-in scripts/tests/touchless-probes/StandIn.swift may need it):
+/tmp/tmp.Bsrhsm8tyT/Probe.swift:2:68: error: 'super' cannot be used in class 'Open' because it has no superclass
+1 | import Foundation
+2 | final class Open: TouchlessController { override func loadView() { super.loadView() } }
+  |                                                                    `- error: 'super' cannot be used in class 'Open' because it has no superclass
+3 | 
+FAIL a controller built on TouchlessController swaps its view: refused for another reason (if it names a member TouchlessView now uses, the stand-in scripts/tests/touchless-probes/StandIn.swift may need it):
+/tmp/tmp.Bsrhsm8tyT/Probe.swift:2:54: error: property does not override any property from its superclass
+1 | import Foundation
+2 | final class Open: TouchlessController { override var view: UIView! { get { UIView(frame: .zero) } set {} } }
+  |                                                      `- error: property does not override any property from its superclass
+3 | 
+FAIL a TouchlessControllerRepresentable holds a controller whose view can take touches: refused for another reason (if it names a member TouchlessView now uses, the stand-in scripts/tests/touchless-probes/StandIn.swift may need it):
+/tmp/tmp.Bsrhsm8tyT/Probe.swift:2:15: error: cannot find type 'TouchlessControllerRepresentable' in scope
+1 | import Foundation
+2 | struct Plain: TouchlessControllerRepresentable { func makeUIViewController(context: Context) -> UIViewController { UIViewController() }; func updateUIViewController(_ controller: UIViewController, context: Context) {} }
+  |               `- error: cannot find type 'TouchlessControllerRepresentable' in scope
+3 | 
+Probes take touches, so a full-size one blocks the screen under it (owner, Dec 12: the album page couldn't be pressed after Edit closed; review K1, review2-4, M9):
+/home/user/BACKR00M/Backroom/Views/Album/AlbumZoomPush.swift:503: names UIViewControllerRepresentable outside a listed declaration (an alias, a composition, an extension or a type not listed), so its view or its controller's view can take touches; make it a TouchlessRepresentable or TouchlessControllerRepresentable (the compiler then needs a TouchlessView or a TouchlessController), or list why it takes touches with its file (review c, rootcause-4, M9)

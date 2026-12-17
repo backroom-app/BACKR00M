@@ -1,0 +1,4 @@
+#!/bin/sh
+echo lsof >> "$FAKE_STATE/calls.log"
+echo "COMMAND PID USER FD TYPE DEVICE SIZE/OFF NODE NAME"
+echo "Backroom 4242 runner 7u IPv4 0x1 0t0 TCP 127.0.0.1:5000 (LISTEN)"

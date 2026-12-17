@@ -1,0 +1,10 @@
+test: scripts/tests/session-places.test.sh
+time: 2026-12-11T02:09:18Z
+head: 
+exit: 1
+failure:
+FAIL there is no Name Sessions by Place setting
+FAIL Name Sessions by Place is not off until it is turned on
+FAIL Settings has no Name Sessions by Place switch with its description
+FAIL the app does not say why it asks for location
+FAIL there is no SessionPlaceFinder

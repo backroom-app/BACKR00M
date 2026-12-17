@@ -46,7 +46,7 @@ struct AlbumPageLink<Destination: View, Label: View>: View {
         if let navigator {
             Button { navigator.push(destination()) } label: { label() }
         } else {
-            NavigationLink(destination: destination, label: label)
+            PageLink(destination: destination, label: label)
         }
     }
 }
@@ -64,7 +64,7 @@ struct AlbumPageDestination<Item: Hashable, Page: View>: ViewModifier {
                 navigator.push(page(next))
             }
         } else {
-            content.navigationDestination(item: $item, destination: page)
+            content.pageDestination(item: $item, destination: page)
         }
     }
 }

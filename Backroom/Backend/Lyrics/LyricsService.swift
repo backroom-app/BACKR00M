@@ -113,8 +113,7 @@ enum LyricsService {
     }
 
     static func libraryLyricsIndex() async -> [LyricIndexEntry] {
-        await MediaLibrary.shared.ready()
-        let tracks = MediaLibrary.shared.albums.flatMap(\.tracks)
+        let tracks = await LibraryState.shared.songsOnceLoaded()
         let pinned = tracks.map { lyricOverride(for: $0).map(LyricFileRead.texts) }
         let files = lyricFiles
         let reads = await Work.background(.userInitiated) {
@@ -301,8 +300,7 @@ enum LyricsService {
             FileDefaults.shared.set(true, forKey: oldCopiesKey)
             return
         }
-        await MediaLibrary.shared.ready()
-        let songs = MediaLibrary.shared.albums.flatMap(\.tracks).compactMap { track -> (id: String, audio: URL, saved: String)? in
+        let songs = await LibraryState.shared.songsOnceLoaded().compactMap { track -> (id: String, audio: URL, saved: String)? in
             guard case .localFile(let url) = track.source else { return nil }
             return (track.id, url, lyricFileName(for: track.id))
         }
@@ -502,7 +500,7 @@ enum LyricsService {
 
     private static func youtubeVideoID(_ track: MediaItem) -> String? {
         guard case .moduleTrack(let moduleID, let trackID) = track.source,
-              ModuleRegistry.isYouTubeShaped(moduleID) else { return nil }
+              ModuleRank.isYouTubeShaped(moduleID) else { return nil }
         let id = trackID.trimmingCharacters(in: .whitespaces)
         guard id.count == 11,
               id.allSatisfy({ $0.isLetter || $0.isNumber || $0 == "-" || $0 == "_" }) else {
@@ -517,30 +515,7 @@ enum LyricsService {
     }
 
     static nonisolated func parseLRC(_ text: String) -> Lyrics {
-        var lines: [LyricLine] = []
-        let timeTag = #/\[(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?\]/#
-        for raw in text.split(separator: "\n", omittingEmptySubsequences: false) {
-            var remaining = Substring(raw).drop(while: \.isWhitespace)
-            var times: [TimeInterval] = []
-            while let match = remaining.prefixMatch(of: timeTag) {
-                let minutes = Double(match.1) ?? 0
-                let seconds = Double(match.2) ?? 0
-                let fraction = Double(match.3 ?? "") ?? 0
-                let fractionSeconds = fraction / pow(10, Double(match.3?.count ?? 0))
-                times.append(minutes * 60 + seconds + fractionSeconds)
-                remaining = remaining[match.range.upperBound...].drop(while: \.isWhitespace)
-            }
-            let content = remaining.replacing(timeTag, with: "").trimmingCharacters(in: .whitespaces)
-            guard !content.isEmpty, !content.hasPrefix("[") else { continue }
-            if times.isEmpty {
-                lines.append(LyricLine(time: nil, text: content))
-            } else {
-                for time in times {
-                    lines.append(LyricLine(time: time, text: content))
-                }
-            }
-        }
-        return Lyrics(lines: lines)
+        LRCParser.parse(text)
     }
 
     @MainActor

@@ -1,0 +1,37 @@
+test: scripts/tests/lint-probes.test.sh
+time: 2026-12-12T17:10:42Z
+tree: b1f55c58a848c29b2e589ce220cc6ae03b7b6751
+exit: 1
+failure:
+FAIL: in Backroom/Views/Library/ZZProbe.swift, 'let zz = Mirror(reflecting: 1).children' should be stopped by [no_deliberate_trick] and was stopped by []
+FAIL: in Backroom/Backend/State/ZZProbe.swift, 'let zz = Mirror(reflecting: 1).children' should be stopped by [no_deliberate_trick] and was stopped by []
+FAIL: in Backroom/Views/Library/ZZProbe.swift, 'let zz = Mirror(
+    reflecting: 1)' should be stopped by [no_deliberate_trick] and was stopped by []
+FAIL: in Backroom/Backend/State/ZZProbe.swift, 'let zz = Mirror(
+    reflecting: 1)' should be stopped by [no_deliberate_trick] and was stopped by []
+FAIL: in Backroom/Views/Library/ZZProbe.swift, 'let zz = unsafeBitCast(1, to: UInt.self)' should be stopped by [no_deliberate_trick] and was stopped by []
+FAIL: in Backroom/Backend/State/ZZProbe.swift, 'let zz = unsafeBitCast(1, to: UInt.self)' should be stopped by [no_deliberate_trick] and was stopped by []
+FAIL: in Backroom/Views/Library/ZZProbe.swift, 'let zz = Swift.unsafeBitCast(1, to: UInt.self)' should be stopped by [no_deliberate_trick] and was stopped by []
+FAIL: in Backroom/Backend/State/ZZProbe.swift, 'let zz = Swift.unsafeBitCast(1, to: UInt.self)' should be stopped by [no_deliberate_trick] and was stopped by []
+FAIL: in Backroom/Views/Library/ZZProbe.swift, 'func zz(_ a: AnyObject) -> ZZ { unsafeDowncast(a, to: ZZ.self) }' should be stopped by [no_deliberate_trick] and was stopped by []
+FAIL: in Backroom/Backend/State/ZZProbe.swift, 'func zz(_ a: AnyObject) -> ZZ { unsafeDowncast(a, to: ZZ.self) }' should be stopped by [no_deliberate_trick] and was stopped by []
+FAIL: in Backroom/Views/Library/ZZProbe.swift, 'func zz() { var a = 1; withUnsafeMutablePointer(to: &a) { _ in } }' should be stopped by [no_deliberate_trick] and was stopped by []
+FAIL: in Backroom/Backend/State/ZZProbe.swift, 'func zz() { var a = 1; withUnsafeMutablePointer(to: &a) { _ in } }' should be stopped by [no_deliberate_trick] and was stopped by []
+FAIL: in Backroom/Views/Library/ZZProbe.swift, 'func zz() { var a = [UInt8](); a.withUnsafeMutableBytes({ _ in }) }' should be stopped by [no_deliberate_trick] and was stopped by []
+FAIL: in Backroom/Backend/State/ZZProbe.swift, 'func zz() { var a = [UInt8](); a.withUnsafeMutableBytes({ _ in }) }' should be stopped by [no_deliberate_trick] and was stopped by []
+FAIL: in Backroom/Views/Library/ZZProbe.swift, 'let zz = UnsafeMutableRawPointer(bitPattern: 1)' should be stopped by [no_deliberate_trick] and was stopped by []
+FAIL: in Backroom/Backend/State/ZZProbe.swift, 'let zz = UnsafeMutableRawPointer(bitPattern: 1)' should be stopped by [no_deliberate_trick] and was stopped by []
+FAIL: in Backroom/Views/Library/ZZProbe.swift, 'let zz: UnsafeMutablePointer<Int>? = nil' should be stopped by [no_deliberate_trick] and was stopped by []
+FAIL: in Backroom/Backend/State/ZZProbe.swift, 'let zz: UnsafeMutablePointer<Int>? = nil' should be stopped by [no_deliberate_trick] and was stopped by []
+FAIL: in Backroom/Views/Library/ZZProbe.swift, 'func zz(_ k: AnyKeyPath) { _ = k as! ReferenceWritableKeyPath<ZZ, Int> }' should be stopped by [no_deliberate_trick] and was stopped by []
+FAIL: in Backroom/Backend/State/ZZProbe.swift, 'func zz(_ k: AnyKeyPath) { _ = k as! ReferenceWritableKeyPath<ZZ, Int> }' should be stopped by [no_deliberate_trick] and was stopped by []
+FAIL: in Backroom/Views/Library/ZZProbe.swift, 'func zz(_ k: AnyKeyPath) { _ = k as? ReferenceWritableKeyPath<ZZ, Int> }' should be stopped by [no_deliberate_trick] and was stopped by []
+FAIL: in Backroom/Backend/State/ZZProbe.swift, 'func zz(_ k: AnyKeyPath) { _ = k as? ReferenceWritableKeyPath<ZZ, Int> }' should be stopped by [no_deliberate_trick] and was stopped by []
+FAIL: in Backroom/Views/Library/ZZProbe.swift, 'func zz(_ k: AnyKeyPath) { _ = k as! WritableKeyPath<ZZ, Int> }' should be stopped by [no_deliberate_trick] and was stopped by []
+FAIL: in Backroom/Backend/State/ZZProbe.swift, 'func zz(_ k: AnyKeyPath) { _ = k as! WritableKeyPath<ZZ, Int> }' should be stopped by [no_deliberate_trick] and was stopped by []
+FAIL: in Backroom/Views/Library/ZZProbe.swift, 'func zz(_ k: AnyKeyPath) { _ = k as? WritableKeyPath<ZZ, Int> }' should be stopped by [no_deliberate_trick] and was stopped by []
+FAIL: in Backroom/Backend/State/ZZProbe.swift, 'func zz(_ k: AnyKeyPath) { _ = k as? WritableKeyPath<ZZ, Int> }' should be stopped by [no_deliberate_trick] and was stopped by []
+FAIL: in Backroom/Views/Library/ZZProbe.swift, 'func zz() { a.$b.assign(to: &$c) }' should be stopped by [no_deliberate_trick] and was stopped by []
+FAIL: in Backroom/Backend/State/ZZProbe.swift, 'func zz() { a.$b.assign(to: &$c) }' should be stopped by [no_deliberate_trick] and was stopped by []
+FAIL: in Backroom/Views/Library/ZZProbe.swift, 'func zz() { a.$b.assign(to: \.c, on: d) }' should be stopped by [no_deliberate_trick] and was stopped by []
+FAIL: in Backroom/Backend/State/ZZProbe.swift, 'func zz() { a.$b.assign(to: \.c, on: d) }' should be stopped by [no_deliberate_trick] and was stopped by []

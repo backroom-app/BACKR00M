@@ -1,0 +1,9 @@
+test: scripts/tests/tip-anchor-one-path.test.sh
+time: 2026-12-15T15:57:49Z
+tree: 734e960252b939a1a4cb4a4afb300165af86abc2
+exit: 1
+failure:
+FAIL: tips still bypass anchoredTip:
+Backroom/Views/NowPlaying/NowPlayingView+Title.swift	.popoverTip(isOpen && !showQueue ? npTips.currentTip as? ArtistMenuTip : nil, arrowEdge: .top)
+Backroom/Views/NowPlaying/NowPlayingView+Title.swift	.popoverTip(isOpen && !showQueue ? npTips.currentTip as? NowPlayingSwipeTip : nil, arrowEdge: .bottom)
+Backroom/Views/NowPlaying/UpNextList.swift	.popoverTip(showSwipeTip ? QueueSwipeTip() : nil, arrowEdge: .top)

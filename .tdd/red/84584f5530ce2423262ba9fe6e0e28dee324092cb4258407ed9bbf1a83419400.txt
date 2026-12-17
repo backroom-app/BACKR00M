@@ -1,0 +1,6 @@
+test: scripts/tests/picture-address.test.sh
+time: 2026-12-11T04:28:41Z
+head: 2b3fc68024c791ea3a38bb59b151ebb753e13f2b
+exit: 1
+failure:
+<unknown>:0: error: error opening input file 'Backroom/Backend/Artwork/PictureAddress.swift' (No such file or directory)

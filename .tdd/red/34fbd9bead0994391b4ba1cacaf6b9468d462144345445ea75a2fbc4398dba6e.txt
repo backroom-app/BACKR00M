@@ -1,0 +1,7 @@
+test: scripts/tests/artist-see-all-top-bar.test.sh
+time: 2026-12-11T04:22:47Z
+head: 749de21ccba5d3b3a39086936dbff7dbb652469c
+exit: 1
+failure:
+the artist See All top bar shows ••• (owner, Dec 11: it shows Edit)
+the artist See All top bar has no Edit button opening Edit Sections

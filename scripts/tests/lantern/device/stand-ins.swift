@@ -6,6 +6,10 @@ extension Notification.Name {
 }
 #endif
 
+extension Notification.Name {
+    static let AMRNetworkPathChanged = Notification.Name("AMRNetworkPathChanged")
+}
+
 enum TestClock {
     nonisolated(unsafe) static var wallAt: TimeInterval?
     nonisolated(unsafe) static var uptimeAt: TimeInterval?
@@ -148,5 +152,17 @@ final class CreateService {
         if let nonce { claimNonces.append(nonce) }
         logged("lantern-claim")
         return try await claimAnswer(jws, nonce)
+    }
+}
+
+extension Lantern {
+    @MainActor
+    final class Plan {
+        static let shared = Plan()
+        private(set) var refreshes = 0
+
+        func refresh() async {
+            refreshes += 1
+        }
     }
 }

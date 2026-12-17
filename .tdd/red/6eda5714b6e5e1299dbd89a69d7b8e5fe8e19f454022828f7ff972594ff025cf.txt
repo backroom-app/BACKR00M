@@ -1,0 +1,10 @@
+test: scripts/tests/mutations-rows.test.sh
+time: 2026-12-12T00:12:59Z
+head: 573129da339415da23cf470bf35fc9866741105d
+exit: 1
+failure:
+FAIL: a row whose text is gone passed
+FAIL: a stale row is not named: 
+FAIL: a row whose text occurs twice passed
+FAIL: a row naming a missing file passed
+FAIL: a row naming a missing suite passed

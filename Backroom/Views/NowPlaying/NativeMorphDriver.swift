@@ -364,7 +364,7 @@ import UIKit
         let dockArt = progress.cachedBarArtForNative ?? progress.barArtProvider?()
         guard let dockArt else { return false }
         guard let image = progress.fullArtForNative ?? dockArt.image else { return false }
-        let npArtRatio: CGFloat = 0.04
+        let npArtRatio: CGFloat = Design.Shared.pictureCornerShare
         let dockArtRatio: CGFloat = 0.125
 
         // Handoff from a gesture: the art must start EXACTLY where it is on
@@ -438,8 +438,8 @@ import UIKit
         overlayBornAt = CACurrentMediaTime()
         overlayVideo = nil
         if let track = MusicBackend.shared.player.currentTrack, let album = track.albumTitle,
-           let motion = AnimatedArtworkService.shared.cachedAlbumMotionVideo(
-                albumTitle: album, artist: track.albumArtistName ?? track.artistName) {
+           let motion = Covers.albumMotionNow(
+                albumTitle: album, artist: track.coverArtist) {
             let video = FlightVideoView(url: motion)
             video.frame = view.bounds
             video.autoresizingMask = [.flexibleWidth, .flexibleHeight]

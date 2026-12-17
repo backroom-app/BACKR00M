@@ -1,0 +1,20 @@
+test: Tests/BackroomCoreTests/ActivityItemTests.swift
+time: 2026-12-16T06:55:49Z
+tree: c23f16469883404ba514a3ecb1dbf70f55ce63ed
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-16 06:55:48.279
+Test Suite 'Selected tests' passed at 2026-12-16 06:55:48.281
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite ActivityItemTests started.
+◇ Test aDownloadingSongShowsUnderNowAndLandsInRecent() started.
+✘ Test aDownloadingSongShowsUnderNowAndLandsInRecent() recorded an issue at ActivityItemTests.swift:15:9: Expectation failed: rows.contains { $0.running == "Downloading Blinding Lights" }
+↳ a song that is downloading shows no row under Now
+✘ Test aDownloadingSongShowsUnderNowAndLandsInRecent() recorded an issue at ActivityItemTests.swift:16:9: Expectation failed: rows.contains { $0.done == "Downloaded Blinding Lights" }
+↳ a finished download shows no row in Recent
+✘ Test aDownloadingSongShowsUnderNowAndLandsInRecent() failed after 0.001 seconds with 2 issues.
+✘ Suite ActivityItemTests failed after 0.001 seconds with 2 issues.
+✘ Test run with 1 test in 1 suite failed after 0.001 seconds with 2 issues.

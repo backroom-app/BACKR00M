@@ -1,8 +1,10 @@
 #!/bin/bash
 set -u
 cd "$(dirname "$0")/.." || exit 1
+dir=${1:-Backroom}
+[ -d "$dir" ] || { echo "no folder to scan: $dir"; exit 1; }
 
-hits=$(find "${1:-Backroom}" -name '*.swift' -print0 | xargs -0 awk '
+hits=$(find "$dir" -name '*.swift' -print0 | xargs -0 awk '
   FNR == 1 { depth = 0 }
   /^[ \t]*#if[ \t]+DEBUG[ \t]*$/ { st[++depth] = "D"; next }
   /^[ \t]*#if[ \t]+!DEBUG[ \t]*$/ { st[++depth] = "N"; next }

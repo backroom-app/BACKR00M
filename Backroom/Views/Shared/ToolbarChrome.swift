@@ -1,23 +1,12 @@
 import SwiftUI
 
-/// "Disable colorful context menus" (default ON): menus render monochrome
-/// white like the reference app instead of inheriting the tab tint (red with
-/// the redesign, basic blue without). Off = menus take the tab tint again.
-/// Role colors win over tint, so destructive stays system red either way.
-///
-/// Attach to the view hosting the Menu/contextMenu — menu content inherits
-/// the host's environment. Attach per-menu (or per row-builder), never at
-/// a screen root that also hosts tint-sensitive controls (switches,
-/// segmented pickers, toolbar text buttons).
 struct PlainMenuTintModifier: ViewModifier {
-    @ObservedObject private var mod = ModSettings.shared
     func body(content: Content) -> some View {
-        content.tint(mod.plainContextMenus ? .white : nil)
+        content.tint(.white)
     }
 }
 
 extension View {
-    /// See PlainMenuTintModifier.
     func plainMenuTint() -> some View {
         modifier(PlainMenuTintModifier())
     }
@@ -39,31 +28,49 @@ extension View {
         .background { if enabled { TrailingSwipeMarker() } }
     }
 
-    func iconSwipeAction(_ title: String, icon: String, edge: HorizontalEdge, tint: Color,
-                         _ action: @escaping () -> Void) -> some View {
-        swipeActions(edge: edge) {
-            Button(action: action) {
-                Label(title, icon: icon)
-                    .labelStyle(.iconOnly)
+    func songSwipeActions(add: SongSwipeAdd?, delete: (() -> Void)?) -> some View {
+        swipeActions(edge: .trailing) {
+            if let add {
+                Button(action: add.perform) {
+                    Label(add.title, icon: add.icon)
+                        .labelStyle(.iconOnly)
+                }
+                .tint(add.tint)
             }
-            .tint(tint)
         }
-        .background { if edge == .trailing { TrailingSwipeMarker() } }
+        .swipeActions(edge: .leading) {
+            if let delete {
+                Button(role: .destructive, action: delete) {
+                    Label("Delete", icon: "trash")
+                        .labelStyle(.iconOnly)
+                }
+                .tint(.red)
+            }
+        }
+        .background { if add != nil { TrailingSwipeMarker() } }
     }
 }
 
-struct TrailingSwipeMarker: UIViewRepresentable {
-    final class View: UIView {
+struct SongSwipeAdd {
+    let title: String
+    let icon: String
+    let tint: Color
+    let perform: () -> Void
+
+    static func playNext(_ perform: @escaping () -> Void) -> SongSwipeAdd {
+        SongSwipeAdd(title: "Play Next", icon: "text.line.first.and.arrowtriangle.forward",
+                     tint: Palette.queueSwipe, perform: perform)
+    }
+}
+
+struct TrailingSwipeMarker: TouchlessRepresentable {
+    final class View: TouchlessView {
         static func isInside(_ root: UIView) -> Bool {
             root is View || root.subviews.contains { isInside($0) }
         }
     }
 
-    func makeUIView(context: Context) -> View {
-        let view = View()
-        view.isUserInteractionEnabled = false
-        return view
-    }
+    func makeUIView(context: Context) -> View { View() }
 
     func updateUIView(_ view: View, context: Context) {}
 }
@@ -76,11 +83,25 @@ extension View {
 }
 
 enum TopBarSize {
-    static let glass: CGFloat = 44
+    static let glass: CGFloat = Design.Control.tap
+    static let gap: CGFloat = Design.Space.m
+
+    static func cluster(_ slots: Int) -> CGFloat {
+        CGFloat(slots) * glass + CGFloat(max(0, slots - 1)) * gap
+    }
 }
 
 enum TopBarLook {
-    case system, plain, clearGlass, blueGlass
+    case system, plain, clearGlass, blueGlass, sliding
+}
+
+struct SettingsTopBarButton: View {
+    var look: TopBarLook = .system
+    let action: () -> Void
+
+    var body: some View {
+        TopBarButton(systemName: HomePage.TopButton.settings.symbol(favorites: 0) ?? "", label: HomePage.TopButton.settings.label, look: look, action: action)
+    }
 }
 
 struct TopBarButton: View {
@@ -94,6 +115,16 @@ struct TopBarButton: View {
         if look == .system {
             Button(action: action) { Image(barIcon: systemName).foregroundStyle(.white) }
                 .accessibilityLabel(label)
+        } else if look == .sliding {
+            Button(action: action) {
+                Image(barIcon: systemName)
+                    .foregroundStyle(.white)
+                    .frame(width: TopBarSize.glass, height: TopBarSize.glass)
+                    .contentShape(Circle())
+                    .glassEffect(.regular.interactive(), in: Circle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(label)
         } else {
             Button(action: action) {
                 TopBarGlyph(systemName: systemName, tint: tint, look: look)
@@ -115,6 +146,38 @@ struct TopBarMenu<Content: View>: View {
     }
 }
 
+struct TopBarCheckmark: View {
+    let label: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(role: .confirm, action: action)
+            .accessibilityLabel(label)
+    }
+}
+
+extension Label where Title == Text, Icon == Image {
+    init(_ titleKey: LocalizedStringKey, menuIcon name: String) {
+        self.init { Text(titleKey) } icon: { Image(menuIcon: name) }
+    }
+
+    @_disfavoredOverload
+    init<S: StringProtocol>(_ title: S, menuIcon name: String) {
+        self.init { Text(title) } icon: { Image(menuIcon: name) }
+    }
+}
+
+extension Button where Label == SwiftUI.Label<Text, Image> {
+    init(_ titleKey: LocalizedStringKey, menuIcon name: String, role: ButtonRole? = nil, action: @escaping () -> Void) {
+        self.init(role: role, action: action) { SwiftUI.Label(titleKey, menuIcon: name) }
+    }
+
+    @_disfavoredOverload
+    init<S: StringProtocol>(_ title: S, menuIcon name: String, role: ButtonRole? = nil, action: @escaping () -> Void) {
+        self.init(role: role, action: action) { SwiftUI.Label(title, menuIcon: name) }
+    }
+}
+
 private struct TopBarGlyph: View {
     let systemName: String
     let tint: Color
@@ -129,13 +192,13 @@ private struct TopBarGlyph: View {
             .font(.footnote.weight(.semibold))
             .foregroundStyle(tint)
         switch look {
-        case .system, .plain:
-            icon.frame(width: 22, height: 21, alignment: .trailing)
+        case .system, .plain, .sliding:
+            icon.frame(width: Design.Shared.topBarGlyphWidth, height: Design.Shared.topBarGlyphHeight, alignment: .trailing)
         case .clearGlass:
-            icon.frame(width: 30, height: 30).contentShape(Circle())
+            icon.frame(width: Design.Shared.topBarGlassSize, height: Design.Shared.topBarGlassSize).contentShape(Circle())
                 .glassEffect(.clear.interactive(), in: Circle())
         case .blueGlass:
-            icon.frame(width: 30, height: 30).contentShape(Circle())
+            icon.frame(width: Design.Shared.topBarGlassSize, height: Design.Shared.topBarGlassSize).contentShape(Circle())
                 .glassEffect(.regular.tint(.blue).interactive(), in: Circle())
         }
     }
@@ -144,8 +207,9 @@ private struct TopBarGlyph: View {
 extension View {
     /// A picture in a top-bar slot: presses with the same clear-glass give
     /// as the glass icon buttons beside it.
-    func topBarPictureGlass() -> some View {
-        contentShape(Circle()).glassEffect(.clear.interactive(), in: Circle())
+    @MainActor func topBarPictureGlass() -> some View {
+        let shape = RoundedRectangle(cornerRadius: Picture.corner(TopBarSize.glass, .topBar), style: .continuous)
+        return contentShape(shape).glassEffect(.clear.interactive(), in: shape)
     }
 
     /// The one card surface: Liquid Glass in a 14 pt continuous rounded
@@ -157,11 +221,11 @@ extension View {
 }
 
 enum GlassField {
-    static let height: CGFloat = 44
-    static let inset: CGFloat = 8
+    static let height: CGFloat = Design.Shared.glassFieldHeight
+    static let inset: CGFloat = Design.Space.m
     static var barHeight: CGFloat { height + inset * 2 }
     static var textInset: CGFloat { inset + 16 }
-    static let listFirstBoxTop: CGFloat = 3
+    static let listFirstBoxTop: CGFloat = Design.Shared.listFirstBoxTop
 }
 
 struct GlassFieldBox<Field: View>: View {
@@ -170,9 +234,26 @@ struct GlassFieldBox<Field: View>: View {
 
     var body: some View {
         field()
-            .padding(.horizontal, 16)
+            .padding(.horizontal, Design.Space.xl)
             .frame(height: GlassField.height)
             .background(.fill.tertiary.opacity(filled ? 1 : 0), in: Capsule())
+    }
+}
+
+struct GlassSearchField: View {
+    let prompt: String
+    @Binding var text: String
+
+    var body: some View {
+        GlassFieldBox {
+            TextField(prompt, text: $text)
+                .submitLabel(.search)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+        }
+        .padding(GlassField.inset)
+        .frame(height: GlassField.barHeight)
+        .glassCardSurface(cornerRadius: GlassField.barHeight / 2)
     }
 }
 
@@ -190,7 +271,7 @@ struct GlassSwitcher<Option: Hashable & Identifiable>: View {
                 ForEach(options) { option in
                     Color.clear
                         .frame(maxWidth: .infinity)
-                        .frame(height: 36)
+                        .frame(height: Design.Shared.glassSwitcherOptionHeight)
                         .background {
                             if option == selection {
                                 Color.clear
@@ -202,7 +283,7 @@ struct GlassSwitcher<Option: Hashable & Identifiable>: View {
                         .onTapGesture { onSelect(option) }
                 }
             }
-            .padding(4)
+            .padding(Design.Space.xs)
         }
         .overlay {
             HStack(spacing: 0) {
@@ -211,13 +292,13 @@ struct GlassSwitcher<Option: Hashable & Identifiable>: View {
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.white)
                         .lineLimit(1)
-                        .frame(maxWidth: .infinity, minHeight: 36)
+                        .frame(maxWidth: .infinity, minHeight: Design.Shared.glassSwitcherOptionHeight)
                 }
             }
-            .padding(4)
+            .padding(Design.Space.xs)
             .allowsHitTesting(false)
         }
-        .glassCardSurface(cornerRadius: 22)
+        .glassCardSurface(cornerRadius: Design.Shared.glassSwitcherCorner)
         .animation(.spring(duration: 0.35, bounce: 0.15), value: selection)
     }
 }

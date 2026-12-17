@@ -16,16 +16,17 @@ struct ArtistPhotoView: View {
     }
 
     private var album: URL? {
-        fallback ?? LibraryListsMemo.shared.artistLookup(state).firstSong(named: name)?.artworkURL
+        fallback ?? ArtistPhotoRules.albumCover(state.songs(byArtist: name).map(\.artworkURL))
     }
 
     var body: some View {
         let photo = self.photo
         ArtworkView(url: ArtistPhotoRules.shown(photo: photo, album: photo == nil ? album : nil),
-                    size: size, circular: true, keepsOnDisk: known == nil && photo != nil)
+                    size: size, fit: .person, keepsOnDisk: known == nil && photo != nil)
             .task(id: name) {
                 guard known == nil else { return }
                 found = (name, await ArtistPhotos.photo(name))
+                for await url in ArtistPhotos.finds(of: name) { found = (name, url) }
             }
     }
 }

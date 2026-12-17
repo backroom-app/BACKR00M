@@ -1,0 +1,7 @@
+test: scripts/tests/chat-song-hold.test.sh
+time: 2026-12-14T18:28:04Z
+tree: 639fc396eb1763313ddbb1cb2a77c3625bbeaf7a
+exit: 1
+failure:
+FAIL holding a song sent in a chat shows the shared song menu (.songMenu(song)) (owner, Dec 14: can't long-press a song)
+FAIL holding a replied-to song in a chat shows the shared song menu (.songMenu(finding:) with SocialPlay.item(for:))

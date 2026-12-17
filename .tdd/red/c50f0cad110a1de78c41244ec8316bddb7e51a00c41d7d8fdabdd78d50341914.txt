@@ -1,0 +1,30 @@
+test: Tests/BackroomCoreTests/DownloadLanesTests.swift
+time: 2026-12-16T07:00:46Z
+tree: d3ea88654c6dd7f36047fb9ff87e2ac2b2cbb5f8
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-16 07:00:45.286
+Test Suite 'Selected tests' passed at 2026-12-16 07:00:45.288
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite DownloadLanesTests started.
+◇ Test aBigPlaylistDownloadsAtLeastTwiceAsFastOnWiFi() started.
+◇ Test slotsFollowTheNetwork() started.
+◇ Test oneServerNeverGetsMoreThanItsShare() started.
+◇ Test linksAreFoundAheadOfTheDownloads() started.
+✘ Test slotsFollowTheNetwork() recorded an issue at DownloadLanesTests.swift:84:9: Expectation failed: (DownloadLanes.slots(.wifi) → 4) > (DownloadLanes.slots(.cellular) → 4)
+↳ Wi-Fi downloads no more at once than cellular
+✘ Test slotsFollowTheNetwork() recorded an issue at DownloadLanesTests.swift:85:9: Expectation failed: (DownloadLanes.slots(.lowData) → 4) < (DownloadLanes.slots(.cellular) → 4)
+↳ Low Data Mode downloads as many at once as cellular
+✘ Test slotsFollowTheNetwork() failed after 0.001 seconds with 2 issues.
+✘ Test linksAreFoundAheadOfTheDownloads() recorded an issue at DownloadLanesTests.swift:70:9: Expectation failed: (now.seconds → 25.250000000000224) < (10 * 2.5 → 25.0)
+↳ each download still waits for its own link before it starts (25 s)
+✘ Test linksAreFoundAheadOfTheDownloads() failed after 0.004 seconds with 1 issue.
+✔ Test oneServerNeverGetsMoreThanItsShare() passed after 0.008 seconds.
+✘ Test aBigPlaylistDownloadsAtLeastTwiceAsFastOnWiFi() recorded an issue at DownloadLanesTests.swift:65:9: Expectation failed: (now.seconds → 227.2000000000174) <= (oldWay / 2 → 112.5)
+↳ a 200-song playlist still downloads four at a time, each waiting for its own link (227 s, was 225 s)
+✘ Test aBigPlaylistDownloadsAtLeastTwiceAsFastOnWiFi() failed after 0.012 seconds with 1 issue.
+✘ Suite DownloadLanesTests failed after 0.012 seconds with 4 issues.
+✘ Test run with 4 tests in 1 suite failed after 0.013 seconds with 4 issues.

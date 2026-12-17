@@ -1,0 +1,6 @@
+test: scripts/tests/session-places.test.sh
+time: 2026-12-12T15:34:30Z
+tree: 3885bb73f08e0f82c2aeca6c2def3cf0948a5aa7
+exit: 1
+failure:
+FAIL SessionPlaceFinder.find hands SessionPlaceSteps.find the switch and whether the app is open, and does what the steps say: Core decides that no location ask starts with the switch off or the app off screen (review M4)

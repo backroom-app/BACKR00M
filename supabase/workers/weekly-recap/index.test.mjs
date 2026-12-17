@@ -102,3 +102,50 @@ test("a failed run fails the scheduled event, so Cloudflare shows it", async () 
   }
   assert.deepEqual(logged, ["server misconfigured"]);
 });
+
+test("after the recap, the ready pushes are sent with the push secret and a failure only logs", async () => {
+  const { sendRecapPushes } = await import("./index.js");
+  const f = fakeFetch({ status: 200, body: JSON.stringify({ sent: 2, dropped: 1, failed: 0 }) });
+  const said = await sendRecapPushes({ ...env, SEND_PUSH_SECRET: "push_secret" }, f.impl);
+  assert.equal(said, "pushes: 2 sent, 1 dropped, 0 failed");
+  assert.equal(f.calls[0].url, "https://example.supabase.co/functions/v1/send-push");
+  assert.equal(f.calls[0].init.headers.Authorization, "Bearer push_secret");
+  assert.equal(f.calls[0].init.redirect, "error");
+  const down = fakeFetch({ status: 503, body: "details" });
+  assert.equal(await sendRecapPushes(env, down.impl), "push failed: 503");
+  assert.equal(await sendRecapPushes({ SUPABASE_URL: env.SUPABASE_URL }, down.impl), "push skipped: server misconfigured");
+});
+
+test("after the pushes, taken-down audio is deleted with the purge secret and a failure only logs", async () => {
+  const { purgeRemovedAudio } = await import("./index.js");
+  const f = fakeFetch({ status: 200, body: JSON.stringify({ removed: 3 }) });
+  const said = await purgeRemovedAudio({ ...env, PURGE_SECRET: "purge_secret" }, f.impl);
+  assert.equal(said, "taken-down audio: 3 files deleted");
+  assert.equal(f.calls[0].url, "https://example.supabase.co/functions/v1/purge-removed");
+  assert.equal(f.calls[0].init.method, "POST");
+  assert.equal(f.calls[0].init.headers.Authorization, "Bearer purge_secret");
+  assert.equal(f.calls[0].init.redirect, "error");
+  const down = fakeFetch({ status: 502, body: "details" });
+  assert.equal(await purgeRemovedAudio(env, down.impl), "purge failed: 502");
+  assert.equal(await purgeRemovedAudio({ SUPABASE_URL: env.SUPABASE_URL }, down.impl), "purge skipped: server misconfigured");
+});
+
+test("the Sunday run deletes taken-down audio after the recap and its pushes", async () => {
+  const urls = [];
+  const original = globalThis.fetch;
+  const log = console.log;
+  globalThis.fetch = async (url) => {
+    urls.push(String(url));
+    if (String(url).endsWith("/rpc/run_weekly_recap")) return new Response("4", { status: 200 });
+    return new Response(JSON.stringify({}), { status: 200 });
+  };
+  console.log = () => {};
+  try {
+    await worker.scheduled({ scheduledTime: Date.UTC(2026, 11, 13, 9) }, env);
+  } finally {
+    globalThis.fetch = original;
+    console.log = log;
+  }
+  assert.deepEqual(urls.map((u) => u.split("/").slice(-2).join("/")),
+    ["rpc/run_weekly_recap", "v1/send-push", "v1/purge-removed"]);
+});

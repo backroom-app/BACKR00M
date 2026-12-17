@@ -597,7 +597,7 @@ extension MCUI.NPVM {
         // 0x1cdfd0ae0
         static func fn_1cdfd0ae0() -> TrailingBadge { global_1e63616e8 }
         // 0x1cdfd0b8c
-        static let global_1e6361720 = TrailingBadge(accessibilityDescription: String(localized: String.LocalizationValue("Favorite"), table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: "Favorite."), textView: Text(Image(systemName: "star.fill")))
+        static let global_1e6361720 = TrailingBadge(accessibilityDescription: String(localized: String.LocalizationValue("Favorite"), table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: "Favorite."), textView: Text(Image(icon: "star.fill")))
         // 0x1cdfd0d0c
         static func fn_1cdfd0d0c() -> TrailingBadge { global_1e6361720 }
         // 0x1cdfd0db8
@@ -607,7 +607,7 @@ extension MCUI.NPVM {
 
         // 0x1cdfd0428
         static func fn_1cdfd0428() -> TrailingBadge {
-            TrailingBadge(accessibilityDescription: String(localized: String.LocalizationValue("Explicit"), table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: "Explicit content."), textView: Text(Image(systemName: "e.square.fill")))
+            TrailingBadge(accessibilityDescription: String(localized: String.LocalizationValue("Explicit"), table: nil, bundle: Bundle.mediaCoreUI, locale: Locale.current, comment: "Explicit content."), textView: Text(Image(icon: "e.square.fill")))
         }
     }
 
@@ -1001,9 +1001,9 @@ extension MCUI.NPVM {
         func fn_1cdffb04c(_ oldLayout: MCUI.DeviceMetricsLayout?) {
             let layout = windowProperties.deviceMetrics?.layout   // 0x1cdffb0f0, 0x1cdffb154, 0x1cdffb164
             // 0x1cdffb184, 0x1cdffb1e8, 0x1cdffb1f4
-            withObservationTracking(options: .didSet, {   // 0x1cdffb234, 0x1cdffd504
+            withDidSetObservationTracking({   // 0x1cdffb234, 0x1cdffd504
                 self.fn_1cdffb278(oldLayout, layout)
-            }, onChange: { [weak self] _ in   // 0x1cdffd52c, 0x1cdffb8ec
+            }, onChange: { [weak self] in   // 0x1cdffd52c, 0x1cdffb8ec
                 _ = MCUI.fn_1cdffd96c(name: nil, priority: nil, executorPreference: nil) { @MainActor in   // 0x1cdffba00
                     self?.fn_1cdffb04c(layout)   // 0x1cdffba2c, 0x1cdffbb28
                 }

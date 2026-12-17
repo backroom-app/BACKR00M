@@ -1,0 +1,7 @@
+test: scripts/tests/button-swell-unclipped.test.sh
+time: 2026-12-12T04:03:15Z
+head: 57f4321cb63c67dc656e64c765da30fb3e9665de
+exit: 1
+failure:
+Buttons in ListActionSection fill their list cell, which cuts off the glass swell on press (owner, Dec 12): the row lets it show (.background(RowUnclip()))
+RowUnclip turns off clipping from its view up to the list cell

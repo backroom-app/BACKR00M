@@ -1,8 +1,8 @@
 #!/bin/sh
 cd "$(dirname "$0")/../website" || exit 1
 status=0
-if grep -nF '{{' ./*.html; then
-  echo "FAIL: unfilled {{placeholder}} left in website/*.html"
+if grep -nF '{{' ./*.html | grep -vF '{{EFFECTIVE_DATE}}'; then
+  echo "FAIL: unfilled {{placeholder}} left in website/*.html (only {{EFFECTIVE_DATE}} on the legal pages is allowed, until release)"
   status=1
 fi
 if grep -n -i -E 'your music\. your|your <em>room' ./*.html; then
@@ -13,7 +13,8 @@ if grep -nF 'proton.me' ./*.html; then
   echo "FAIL: old proton.me address left in website/*.html"
   status=1
 fi
-if grep -n -i -E 'alex|xcode|cursor|autofix|tweet|granola|willow|openai' ./*.html ./site.js; then
+if grep -n -i -E 'alex|xcode|cursor|autofix|tweet|granola|willow|openai' $(ls ./*.html | grep -v '^./agents.html$') ./site.js ||
+   sed -e 's/data-agent="cursor"//g' -e 's/agent-tab-cursor//g' -e 's/>Cursor</></g' -e 's/"Cursor"/""/g' ./agents.html | grep -n -i -E 'alex|xcode|cursor|autofix|tweet|granola|willow|openai'; then
   echo "FAIL: reference-site wording left in website/"
   status=1
 fi

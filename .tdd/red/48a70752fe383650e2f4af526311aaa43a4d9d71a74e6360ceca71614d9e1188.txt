@@ -1,0 +1,12 @@
+test: scripts/tests/scoreboard.test.sh
+time: 2026-12-12T13:44:02Z
+tree: e019cb06936561a61d0628d21c4c2e9c279a221c
+exit: 1
+failure:
+FAIL: missing 'tests that read app source as text: 3' in:
+guard scripts in the step lists: 1
+baseline files: 5, entries: 3
+custom SwiftLint rules: 2, lint-baseline entries: 2
+tests that read app source as text: 2
+CLAUDE.md rule rows: 2
+shared cache, saves, threads and state places left: 2

@@ -1,0 +1,14 @@
+test: scripts/tests/session-page.test.sh
+time: 2026-12-11T01:33:36Z
+head: b47d49e79b28337b441785aa057074eefc0d13ab
+exit: 1
+failure:
+FAIL the session page does not show its numbers in the Stats four-number row (StatNumberRow with HistoryText.numbers)
+FAIL the session page still lists its numbers as plain rows
+FAIL the Stats header does not use the shared StatNumberRow
+FAIL the session page test does not build:
+scripts/tests/session-page/main.swift:22:20: error: type 'HistoryText' has no member 'numbers'
+   |                    `- error: type 'HistoryText' has no member 'numbers'
+scripts/tests/session-page/main.swift:25:20: error: type 'HistoryText' has no member 'numbers'
+   |                    `- error: type 'HistoryText' has no member 'numbers'
+scripts/tests/session-page/main.swift:27:27: error: type 'HistoryText' has no member 'span'

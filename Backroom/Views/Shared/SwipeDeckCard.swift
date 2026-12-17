@@ -46,11 +46,11 @@ struct SwipeDeckCard: ViewModifier {
         if lean != 0 {
             Text(lean > 0 ? "Keep" : "Archive")
                 .font(.title3.weight(.bold))
-                .padding(.horizontal, 12)
-                .padding(.vertical, 4)
+                .padding(.horizontal, Design.Space.l)
+                .padding(.vertical, Design.Space.xs)
                 .overlay(Capsule().stroke(.white, lineWidth: 2.5))
                 .rotationEffect(.degrees(lean > 0 ? -12 : 12))
-                .padding(24)
+                .padding(Design.Space.xxxl)
                 .frame(maxWidth: .infinity, alignment: lean > 0 ? .leading : .trailing)
                 .opacity(min(1, abs(lean) / (drag.pageWidth * PageSwipeLanding.armShare)))
         }

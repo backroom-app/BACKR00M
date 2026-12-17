@@ -17,7 +17,8 @@ final class SearchService: ObservableObject {
     @Published private(set) var sections: [Section] = []
     @Published private(set) var isSearching = false
     @Published private(set) var isShowingCached = false
-    private var health: [SearchProviderID: ProviderHealth] = [:]
+    private var providerStatus: [SearchProviderID: ProviderHealth] = [:]
+    private var bench = ProviderHealth.bench()
 
     @Published private(set) var alternateSources: [String: [MediaItem]] = [:]
 
@@ -27,8 +28,8 @@ final class SearchService: ObservableObject {
     @Published private(set) var rows: [SearchRow] = [] {
         didSet {
             guard rows != oldValue else { return }
-            ArtworkCache.shared.loadInOrder(rows.compactMap(\.artworkURL),
-                                            pixels: ArtworkCache.pixels(for: 56))
+            let covers = rows.compactMap(\.artworkURL)
+            Task { await Covers.prefetch(covers, pixels: Covers.pixels(points: 56), inOrder: true) }
         }
     }
 
@@ -109,6 +110,7 @@ final class SearchService: ObservableObject {
         persistence: .memory
     ))
     private var searchTask: Task<Void, Never>?
+    private let typing = Work.debounce(after: .milliseconds(200))
 
     private init() {}
 
@@ -125,6 +127,7 @@ final class SearchService: ObservableObject {
         let query = rawQuery.trimmingCharacters(in: .whitespacesAndNewlines)
         guard repeatGuard.begin(query) else { return }
         searchTask?.cancel()
+        typing.cancel()
         settledQuery = nil
 
         guard query.count >= SearchQuery.minimumLength else {
@@ -153,10 +156,8 @@ final class SearchService: ObservableObject {
         }
         isSearching = true
 
-        searchTask = Task { [weak self] in
+        typing.call { [weak self] in
             guard let self else { return }
-            try? await Task.sleep(nanoseconds: 200_000_000)
-            guard !Task.isCancelled else { return }
             self.settledQuery = query
 
             let appleTask = Task { await Self.appleRanked(query) }
@@ -232,6 +233,8 @@ final class SearchService: ObservableObject {
             let albums = await albumHits
             guard !Task.isCancelled else { return }
             full.albums = albums ?? full.albums
+            full.ranked = await Self.leading(full, shelf: appleSnapshot.shelf, query: query)
+            guard !Task.isCancelled else { return }
             self.publish(full, query: query, roundFinished: true, liveIsEmpty: fresh.isEmpty, usedSaved: usedSaved)
 
             let spotify = await spotifyOrder
@@ -253,6 +256,39 @@ final class SearchService: ObservableObject {
 
             await strip
         }
+    }
+
+    private static func leading(_ snapshot: SearchSnapshot,
+                                shelf: [AppleSearchRanking.CatalogItem],
+                                query: String) async -> [AppleSearchRanking.CatalogItem] {
+        let ranked = snapshot.ranked
+        let songs = snapshot.results.values.flatMap { $0 }
+        let albums = snapshot.albums ?? []
+        var artist: AppleSearchRanking.CatalogItem?
+        if !ranked.contains(where: { $0.kind == "artist" }),
+           let name = SearchLead.artistName(songArtists: songs.map(\.artistName), query: query),
+           let id = await ArtistPageLink.id(name), !id.isEmpty {
+            artist = AppleSearchRanking.CatalogItem(kind: "artist", id: id, title: name, subtitle: "Artist",
+                                                    artworkURL: nil, url: nil,
+                                                    key: CatalogMerge.matchKey(title: name, artist: "Artist"),
+                                                    isExplicit: false)
+        }
+        var candidates = shelf + albums.map(rankedItem)
+        let titles = ranked.filter { $0.kind == "album" }.map(\.title) + candidates.map(\.title)
+        if SearchLead.needsAlbum(titles: titles, query: query),
+           let name = SearchLead.albumArtist(songs: songs.map { ($0.artistName, $0.albumTitle ?? "") }, query: query),
+           let id = await ArtistPageLink.id(name), !id.isEmpty,
+           let found = try? await Work.deadline(.seconds(8), { try await ITunesProvider().artistAlbums(id) }) {
+            candidates += found.map(rankedItem)
+        }
+        return SearchLead.lead(ranked, artist: artist, albums: candidates, query: query,
+                               kind: \.kind, title: \.title, id: \.id)
+    }
+
+    private static func rankedItem(_ album: OnlineAlbum) -> AppleSearchRanking.CatalogItem {
+        AppleSearchRanking.CatalogItem(kind: "album", id: album.albumID, title: album.title,
+                                       subtitle: "Album · \(album.artistName)", artworkURL: album.artworkURL,
+                                       url: nil, key: CatalogMerge.matchKey(album), isExplicit: album.isExplicit)
     }
 
     private func showSuggestions(for query: String) async {
@@ -329,6 +365,25 @@ final class SearchService: ObservableObject {
 
     func tracks(for album: OnlineAlbum) async throws -> [MediaItem] {
         try await trackList(for: album).tracks
+    }
+
+    private let shownAlbumTracks = Store<String, [MediaItem]>(StorePolicy(
+        name: "ShownAlbumTracks",
+        version: 1,
+        memoryLimit: 500,
+        isFresh: { tracks, age in !tracks.isEmpty && age < 24 * 60 * 60 },
+        persistence: .memory
+    ))
+
+    func shownTracks(for album: OnlineAlbum) -> [MediaItem]? {
+        shownAlbumTracks.peek(album.id).value
+    }
+
+    func loadShownTracks(for album: OnlineAlbum, order: ([MediaItem]) -> [MediaItem]) async -> Bool {
+        if case .fresh = shownAlbumTracks.peek(album.id) { return false }
+        guard let tracks = try? await tracks(for: album) else { return false }
+        shownAlbumTracks.put(order(tracks), for: album.id)
+        return true
     }
 
     func trackList(for album: OnlineAlbum) async throws -> AlbumTrackList {
@@ -527,7 +582,7 @@ final class SearchService: ObservableObject {
     }
 
     private func isBenched(_ id: SearchProviderID) -> Bool {
-        health[id]?.isBenched ?? false
+        !bench.mayTry(id.rawValue, now: Date())
     }
 
     private var activeProviders: [any SearchProvider] {
@@ -758,20 +813,22 @@ final class SearchService: ObservableObject {
     }
 
     private func record(success id: SearchProviderID) {
-        var entry = health[id] ?? .healthy
+        var entry = providerStatus[id] ?? .healthy
         entry.lastSuccess = Date()
-        entry.consecutiveFailures = 0
         entry.lastError = nil
-        entry.benchedUntil = nil
-        health[id] = entry
+        providerStatus[id] = entry
+        bench.found(id.rawValue)
     }
 
     private func record(failure id: SearchProviderID, error: String) {
-        var entry = health[id] ?? .healthy
-        entry.recordFailure(error, at: Date())
-        health[id] = entry
+        let now = Date()
+        var entry = providerStatus[id] ?? .healthy
+        entry.lastFailure = now
+        entry.lastError = error
+        providerStatus[id] = entry
+        bench.missed(id.rawValue, now: now)
         os_log(.info, "[Search] %{public}@ failed (%{public}@), failures=%d",
-               id.rawValue, error, entry.consecutiveFailures)
+               id.rawValue, error, bench.count(id.rawValue))
     }
 
     nonisolated private static func describe(_ error: Error) -> String {
@@ -803,6 +860,11 @@ enum ArtistPageLink {
 
     static func cached(_ name: String) -> OnlineArtist? {
         ids.cached(key(name)).value.flatMap { $0.isEmpty ? nil : artist(id: $0, name: name) }
+    }
+
+    static func knownMissing(_ name: String) -> Bool {
+        if case .fresh(let id) = ids.peek(key(name)) { return id.isEmpty }
+        return false
     }
 
     static func id(_ name: String) async -> String? {

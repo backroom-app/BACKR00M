@@ -1,0 +1,21 @@
+test: scripts/tests/add-to-playlist-one-path.test.sh
+time: 2026-12-10T23:09:53Z
+head: afc5cc14ba558dfb650e916db1ae8557c0a5d493
+exit: 1
+failure:
+Add to Playlist opens only through AddToPlaylist.present: a screen's own .sheet set from a menu action is cancelled by the menu closing, and a screen already showing a sheet can't show a second one, so the button does nothing:
+Backroom/Views/NowPlaying/QueueListView.swift:338:            AddToPlaylistSheet(items: add.items)
+Backroom/Views/NowPlaying/NowPlayingView.swift:1589:            AddToPlaylistSheet(items: add.items)
+Backroom/Views/Album/OnlineAlbumView.swift:195:            AddToPlaylistSheet(items: add.items)
+Backroom/Views/Album/LocalAlbumView.swift:502:            AddToPlaylistSheet(items: add.items)
+Backroom/Views/Stats/RadioView.swift:248:                AddToPlaylistSheet(items: add.items)
+Backroom/Views/MCUIHost/BackroomAccessories.swift:190:        presentSheet(AddToPlaylistSheet(items: [track]), from: view)
+Backroom/Views/Search/SearchView.swift:240:        .sheet(item: $pendingAdd) { add in AddToPlaylistSheet(items: add.items) }
+Backroom/Views/Library/FavoritesView.swift:60:                    AddToPlaylistSheet(items: add.items)
+Backroom/Views/Library/LocalArtistCatalogView.swift:437:            AddToPlaylistSheet(items: add.items)
+Backroom/Views/Library/LibraryListsView.swift:207:        .sheet(item: $pendingAdd) { add in AddToPlaylistSheet(items: add.items) }
+Backroom/Views/Library/LibraryListsView.swift:375:        .sheet(item: $pendingAdd) { AddToPlaylistSheet(items: $0.items) }
+Backroom/Views/Library/OnlinePlaylistView.swift:98:            AddToPlaylistSheet(items: add.items)
+Backroom/Views/Library/LibraryView.swift:319:                AddToPlaylistSheet(items: add.items)
+Backroom/Views/Artist/OnlineArtistView.swift:163:        .sheet(item: $pendingAdd) { add in AddToPlaylistSheet(items: add.items) }
+Backroom/Views/Artist/AppleSeeAllViews.swift:52:            AddToPlaylistSheet(items: add.items)

@@ -1,0 +1,6 @@
+test: scripts/tests/session-places.test.sh
+time: 2026-12-12T17:07:18Z
+tree: 6f58b95af764661beac82b5c7cb31d4b60c076b9
+exit: 1
+failure:
+FAIL SessionRecorder reads the place switch before asking for a place: SessionPlaceSteps.find, through the finder, is the one place the switch is decided (review N5b)

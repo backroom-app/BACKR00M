@@ -5,7 +5,7 @@ Every Social chat reads this first and adds each new owner decision here the mom
 ## Concept
 - Airbuds-style, not Untitled. There are no posts: listening is shared automatically with friends.
 - Replies and reactions to a listen are private 1:1, never public threads. There are no like counts anywhere.
-- Each feature gets a layout that fits it. Never copy Library's look. Hero moments, not compact rows. Share only the basics (glass, fonts, accent).
+- Each feature gets a layout that fits it. Never copy Library's look. Hero moments, not compact rows. Share only the basics (glass, fonts, accent). Changed Dec 11 (owner): Find Friends is "identical to library, except it searches for friends" (Search's glass bar and rows), and names fade out like Library's instead of ending in dots.
 - No stories, ever.
 - Safety: no map or location, ever. Strangers can't message you. Follows need accepting.
 
@@ -32,9 +32,9 @@ Every Social chat reads this first and adds each new owner decision here the mom
 
 ## Profile and school
 - Ghost mode on your own profile: 1 h, 24 h, 48 h, or until off.
-- People you haven't added: favorites, profile song, favorite 4, what they're known for, shared friends (rough draft approved).
+- People you haven't added: favorites, favorite 4, what they're known for, shared friends (rough draft approved). Profile song dropped (owner, Dec 11).
 - School page approved: no footer, the school's own Top 50 (no global chart). Top tracks show who played them. Tap an artist to see its listeners with #1/#2/#3 badges, plays, time listened, and which of that artist's songs each person plays. Names are shown, with an opt-out switch in Settings.
-- Settings approved: school rankings switch, friend requests, who can message, profile song, favorite 4.
+- Settings approved: school rankings switch, friend requests, who can message, favorite 4. Profile song dropped (owner, Dec 11).
 
 ## Process
 - Stills before building. ONE link: https://claude.ai/artifact/BsuAzWLUJMfyzjkcfpo29Z. It shows only the current approved design (owner, Nov 29: no older rounds when scrolling). Every approved screen lives on it; old rounds are archived in docs/social-stills-archive/, not linked.
@@ -78,7 +78,7 @@ Every Social chat reads this first and adds each new owner decision here the mom
 - Safety (owner, Nov 30 via ab-3b): keep sensitive data off the backend (Supabase). Store only what Social needs: no passwords, tokens, emails beyond the sign-in itself, no location, no listening history beyond what the recap needs.
 
 ## Owner, Nov 30 (via ab-07)
-- "Settings looks fine": Settings › Social approved as in the still (rankings switch with its note, School, Friend requests, Messages from, Profile song, Favorite four).
+- "Settings looks fine": Settings › Social approved as in the still (rankings switch with its note, School, Friend requests, Messages from, Favorite four). Profile song dropped (owner, Dec 11).
 
 ## Owner, Dec 8: links, QR codes and sending songs
 - Asked for links and QR codes on Social profiles; Supabase work waits until the connector is signed in. Built Debug-only on branch claude/social-profile-links-qr-abhw74: profile links `joinbackroom.app/u/<code>` (the account id, so a name change keeps the link), a QR card with Copy Link, Save Image and More, profile links opening in the app, and a web page for the link.
@@ -87,3 +87,12 @@ Every Social chat reads this first and adds each new owner decision here the mom
 - A song link's web page never plays a store preview or points to another music service (owner: "that's dumb"). The owner's own Create uploads can play in full there.
 ## Owner, Dec 8 (song comments, round 1 notes)
 - Song comments in Now Playing show like counts. Social itself keeps no like counts.
+
+## Owner, Dec 11 (bug list, docs/BUGS-2026-12-11.md items 55-76)
+- No Profile Song: "you should be able to pick like, okay, what are the 4 favorites that you just pick any song for those, right? Well then this like my song thing is kind of pointless." The favorite four are the songs on a profile. The backend column stays; the app no longer shows, reads or sets it.
+- Profile layout: picture on the left, name on the right, the school and other info under the name, no colorful background and no black outline. The message button is just an icon to the right. The favorite four sit below.
+- Tapping a song on a profile plays it and opens it in album view. Tapping the mutual friends opens a picker like a song's artists; picking one opens that profile.
+- Profiles and Find Friends open as half sheets that can grow, on the sheet's own background (never a hard-coded black).
+- Friend states are symbols that show added / requested / add, never the words "Friend", "Friends" or "Add".
+- Names fade out like Library's instead of ending in dots, and use all the room up to the button.
+- Messages stay black, and the black runs under the keyboard.

@@ -40,14 +40,14 @@ expect(forward.ended(velocity: 600, index: 1, count: 4, now: start.addingTimeInt
        "ping pong: catching that slide and flicking back keeps the page")
 fidget()
 func takes(_ vx: CGFloat, _ vy: CGFloat, row: Bool) -> Int {
-    PageSwipeStart.pagerTakes(vx: vx, vy: vy, onRowWithTrailingActions: row) ? 1 : 0
+    PageSwipeStart.pagerTakes(along: vx, across: vy, onRowWithTrailingActions: row) ? 1 : 0
 }
 expect(takes(-900, 40, row: true), 0, "swiping left on a song row opens the row's actions, not the next page")
 expect(takes(900, 40, row: true), 1, "swiping right on a song row turns the page (rows have no left-side actions)")
 expect(takes(-900, 40, row: false), 1, "swiping left outside a row turns the page")
 expect(takes(100, 900, row: false), 0, "an up-down swipe scrolls instead")
 func scrollerTakes(_ vx: CGFloat, offset: CGFloat, content: CGFloat = 900, visible: CGFloat = 390) -> Int {
-    PageSwipeStart.innerScrollerTakes(vx: vx, offset: offset, content: content, visible: visible) ? 1 : 0
+    PageSwipeStart.innerScrollerTakes(speed: vx, offset: offset, content: content, visible: visible) ? 1 : 0
 }
 expect(scrollerTakes(-900, offset: 0), 1, "swiping left on the Social notes row scrolls the notes, not the page")
 expect(scrollerTakes(900, offset: 200), 1, "swiping right on a notes row scrolled along scrolls it back")
@@ -91,6 +91,38 @@ vertical.pageWidth = 300
 _ = vertical.changed(CardSwipe.sideways(70, 200), index: 1, count: 3)
 expect(vertical.ended(velocity: CardSwipe.sideways(500, 900), index: 1, count: 3).target, 1,
        "a downward flick with some sideways drift keeps the card where it is")
+let upDown = CGPoint(x: 60, y: 900)
+expect(PageSwipeStart.pagerTakes(along: PageSwipeStart.along(.vertical, upDown), across: PageSwipeStart.across(.vertical, upDown),
+                                 onRowWithTrailingActions: false) ? 1 : 0, 1, "the Social and Inbox pager takes a mostly up-down drag")
+expect(PageSwipeStart.pagerTakes(along: PageSwipeStart.along(.vertical, CGPoint(x: 900, y: 60)),
+                                 across: PageSwipeStart.across(.vertical, CGPoint(x: 900, y: 60)),
+                                 onRowWithTrailingActions: false) ? 1 : 0, 0, "a sideways drag on Social is left to the Library pager")
+func listTakes(_ vy: CGFloat, offset: CGFloat, content: CGFloat = 1400) -> Int {
+    PageSwipeStart.innerScrollerTakes(speed: vy, offset: offset, content: content, visible: 844, leading: 106, trailing: 90) ? 1 : 0
+}
+expect(listTakes(900, offset: -106), 0, "pulling down at the top of the Social list moves the pages toward Inbox")
+expect(listTakes(900, offset: 300), 1, "pulling down on a Social list scrolled along scrolls the list")
+expect(listTakes(-900, offset: 1400 + 90 - 844), 0, "pushing up at the bottom of Inbox moves the pages back to Social")
+expect(listTakes(-900, offset: 200), 1, "pushing up in the middle of Inbox scrolls Inbox")
+expect(listTakes(-900, offset: -106, content: 500), 0, "an Inbox shorter than the screen goes back to Social from anywhere")
+expect(PageSwipeStart.hasPage(toward: 900, index: 1, count: 2) ? 1 : 0, 1, "pulling down on Social has Inbox above it")
+expect(PageSwipeStart.hasPage(toward: 900, index: 0, count: 2) ? 1 : 0, 0,
+       "pulling down at the top of Inbox has no page above, so the Inbox list bounces as usual")
+expect(PageSwipeStart.hasPage(toward: -900, index: 1, count: 2) ? 1 : 0, 0,
+       "pushing up at the bottom of Social has no page below, so the Social list bounces as usual")
+expect(PageSwipeStart.hasPage(toward: -900, index: 0, count: 2) ? 1 : 0, 1, "pushing up on Inbox has Social below it")
+func upDownLanding(_ index: Int, dy: CGFloat, vy: CGFloat) -> Int {
+    var drag = PageSwipeDrag()
+    drag.pageWidth = 1040
+    _ = drag.changed(dy, index: index, count: 2)
+    return drag.ended(velocity: vy, index: index, count: 2).target
+}
+expect(upDownLanding(1, dy: 40, vy: 900), 0, "a short quick flick down on Social opens Inbox")
+expect(upDownLanding(1, dy: 300, vy: 0), 0, "a slow long pull down on Social opens Inbox")
+expect(upDownLanding(1, dy: 60, vy: 40), 1, "a slow short pull down on Social springs back")
+expect(upDownLanding(1, dy: 300, vy: -600), 1, "pulling down and flicking back up stays on Social")
+expect(upDownLanding(1, dy: -300, vy: -900), 1, "pushing up on Social: there is no page below it")
+expect(upDownLanding(0, dy: -40, vy: -900), 1, "a short quick flick up on Inbox goes back to Social")
 caughtWhereSeen()
 releaseIsSeamless()
 flickCarriesSpeed()

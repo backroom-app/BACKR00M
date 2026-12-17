@@ -1,0 +1,20 @@
+test: Tests/BackroomCoreTests/DropUploadTests.swift
+time: 2026-12-12T12:37:33Z
+head: 940194001014e830e4c766a3dd7d568b2fe6fefb
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-12 12:37:32.931
+Test Suite 'Selected tests' passed at 2026-12-12 12:37:32.932
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite DropUploadTests started.
+◇ Test send() started.
+◇ Test severalFailuresNameTheFirstAndCountThemAll() started.
+✔ Test send() passed after 0.006 seconds.
+✘ Test severalFailuresNameTheFirstAndCountThemAll() recorded an issue at DropUploadTests.swift:67:9: Expectation failed: (failure → Long.aiff: too big) == ("3 files didn't upload. Big.wav: too big" → 3 files didn't upload. Big.wav: too big)
+↳ with several failures the notice counts them and names the first one picked, never only the last (review c, tests-8; got Long.aiff: too big)
+✘ Test severalFailuresNameTheFirstAndCountThemAll() failed after 0.011 seconds with 1 issue.
+✘ Suite DropUploadTests failed after 0.012 seconds with 1 issue.
+✘ Test run with 2 tests in 1 suite failed after 0.012 seconds with 1 issue.

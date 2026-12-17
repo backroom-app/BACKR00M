@@ -1,0 +1,6 @@
+test: scripts/tests/tip-anchor-one-path.test.sh
+time: 2026-12-15T15:03:34Z
+tree: 220d0bced693380e41311fc8c0452f37addb97b7
+exit: 1
+failure:
+FAIL the Up Next swipe tip shows through a bare popoverTip, so it points at the row even while the row is off screen (Bug list Dec 11)

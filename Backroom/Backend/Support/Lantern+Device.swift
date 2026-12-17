@@ -14,6 +14,7 @@ extension Lantern {
     static let leftoverAccounts = [Account.pass, Account.quiet, Account.refused, Account.heard]
 
     static let askGap: TimeInterval = 30
+    static let longestAskGap: TimeInterval = 900
     static let quietAfterNone: TimeInterval = 6 * 3600
     static let renewAfter: TimeInterval = 86400
     static let renewBeforeEnd: TimeInterval = 2 * 86400
@@ -35,6 +36,14 @@ extension Lantern {
     @MainActor private static var kept = 0
     @MainActor private static var asking: Task<Void, Never>?
     @MainActor private static var clockWatch: (any NSObjectProtocol)?
+    @MainActor private static var networkWatch: (any NSObjectProtocol)?
+    @MainActor private static var failedAsks = 0
+    @MainActor private static var clockChanged = false
+
+    @MainActor
+    static var gap: TimeInterval {
+        min(askGap * pow(2, Double(min(failedAsks, 10))), longestAskGap)
+    }
 
     @MainActor
     static func allows(_ feature: Feature) -> Bool {
@@ -49,7 +58,7 @@ extension Lantern {
         let pass = verified(token: token, key: key, user: user, device: device, now: now, mark: mark.at(boot: boot))
         save(mark.raised(to: max(now, pass?.issued ?? now), boot: boot, booted: booted, id: id))
         guard heard, let pass else {
-            if pass != nil { askSoon() }
+            if pass != nil || clockChanged { askSoon() }
             return false
         }
         return pass.features.contains(feature.rawValue)
@@ -61,19 +70,27 @@ extension Lantern {
         watchClock()
         logBoot("launch")
         Task { await refresh() }
+        Task { await Plan.shared.refresh() }
     }
 
     private static func logBoot(_ moment: String) {
         #if DEBUG
-        let id = currentBootID() == nil ? "unreadable" : "read"
-        TouchLog.log("boot check \(moment): kern.boottime \(String(format: "%.3f", bootTime())), running \(Int(sinceBoot())) s, boot id \(id)")
+        let current = currentBootID(), saved = storedMark().bootID
+        let id = current == nil ? "unreadable" : "read"
+        let match = switch (saved, current) {
+        case (nil, _): "no boot id saved"
+        case (_, nil): "boot id saved, none read"
+        case let (saved?, current?): saved == current ? "saved boot id same" : "saved boot id differs"
+        }
+        TouchLog.log("boot check \(moment): kern.boottime \(String(format: "%.3f", bootTime())), "
+            + "running \(Int(sinceBoot())) s, \(match), boot id \(id)")
         #endif
     }
 
     @MainActor
     private static func askSoon() {
         guard asking == nil else { return }
-        if let lastAsked, ProcessInfo.processInfo.systemUptime - lastAsked < askGap { return }
+        if let lastAsked, ProcessInfo.processInfo.systemUptime - lastAsked < gap { return }
         asking = Task {
             await refresh()
             asking = nil
@@ -85,7 +102,17 @@ extension Lantern {
         guard clockWatch == nil else { return }
         clockWatch = NotificationCenter.default.addObserver(forName: .NSSystemClockDidChange, object: nil, queue: nil) { _ in
             logBoot("clock changed")
-            Task { @MainActor in askSoon() }
+            Task { @MainActor in
+                clockChanged = true
+                askSoon()
+            }
+        }
+        networkWatch = NotificationCenter.default.addObserver(forName: .AMRNetworkPathChanged, object: nil, queue: nil) { _ in
+            Task { @MainActor in
+                failedAsks = 0
+                lastAsked = nil
+                askSoon()
+            }
         }
     }
 
@@ -97,7 +124,7 @@ extension Lantern {
         let mark = storedMark(), boot = sinceBoot(), booted = bootTime(), id = currentBootID()
         var heard = heardThisBoot(mark: mark, boot: boot, booted: booted, id: id)
         if KeychainStore.rawRead(account: Account.pass) != nil { save(mark.raised(to: now, boot: boot, booted: booted, id: id)) }
-        if let lastAsked, uptime - lastAsked < askGap { return }
+        if let lastAsked, uptime - lastAsked < gap { return }
         if claimsWaiting {
             lastAsked = uptime
             await claimWaiting()
@@ -109,19 +136,25 @@ extension Lantern {
         }
         let waits = held != nil && !heard
         let due = waits || held.map { now - $0.issued > renewAfter || $0.expires - now < renewBeforeEnd } ?? true
-        guard force || due else { return }
+        guard force || due else {
+            clockChanged = false
+            return
+        }
         if !force, !waits, quiet(for: user, now: now) { return }
         lastAsked = uptime
+        clockChanged = false
         let ask = Ask()
         let before = (kept, claimsSent)
         do {
             let reply = try await CreateService.shared.lanternPass(device: device, nonce: ask.nonce)
+            failedAsks = 0
             if reply == nil, (kept, claimsSent) != before || claimsOpen > 0 { return }
             keep(reply, for: user, asked: ask)
         } catch let refusal as CreateService.APIError where refusal.status == 409 {
+            failedAsks = 0
             if (kept, claimsSent) == before, claimsOpen == 0 { startQuiet(for: user) }
         } catch {
-            return
+            failedAsks += 1
         }
     }
 

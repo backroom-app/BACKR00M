@@ -3,7 +3,8 @@ import Foundation
 struct Song: Identifiable, Hashable {
     /// Stable across rebuilds (was a fresh UUID each time, so every rebuild tore
     /// down and recreated every row). The backend id when there is one.
-    var id: String { sourceID.map { "s:\($0)" } ?? "n:\(discNumber ?? 0):\(number):\(title)" }
+    var id: String { rowID ?? trackKey }
+    var trackKey: String { sourceID.map { "s:\($0)" } ?? "n:\(discNumber ?? 0):\(number):\(title)" }
     let number: Int
     let title: String
     let durationSeconds: Int
@@ -51,6 +52,7 @@ struct Song: Identifiable, Hashable {
     /// True when the row is a music video, not a song: draws the tv icon in
     /// the number column instead of the track number.
     var isMusicVideo: Bool = false
+    var previewOnly: Bool = false
     var videoBackendIndex: Int? = nil
     /// True when this track already plays from disk — a local library file,
     /// or a streaming track that has been downloaded (the remote->local
@@ -58,6 +60,18 @@ struct Song: Identifiable, Hashable {
     /// and counts the album as downloaded in the header.
     var isOffline: Bool = false
     var coverInRow: Bool = false
+    var deluxeExtra: Bool = false
+    var rowID: String? = nil
+    var item: MediaItem? = nil
+
+    static func rows(_ songs: [Song]) -> [Song] {
+        let ids = ListRowIDs.distinct(songs.map(\.trackKey))
+        return zip(songs, ids).map { song, id in
+            var row = song
+            row.rowID = id == song.trackKey ? nil : id
+            return row
+        }
+    }
 }
 
 struct Album: Identifiable {
@@ -130,7 +144,9 @@ struct AlbumSection: Identifiable {
     /// - Unnumbered songs form their own LAST section, headered "Unsorted",
     ///   but only alongside numbered songs; an all-unnumbered album is a
     ///   flat, headerless list.
-    static func groups(of songs: [Song]) -> [AlbumSection] {
+    static func groups(of all: [Song]) -> [AlbumSection] {
+        let songs = all.filter { !$0.deluxeExtra }
+        let deluxe = all.filter(\.deluxeExtra)
         let numbered = songs.filter { !$0.unnumbered }
         let unnumbered = songs.filter { $0.unnumbered }
         var groups: [AlbumSection] = []
@@ -161,6 +177,9 @@ struct AlbumSection: Identifiable {
                 groups.append(AlbumSection(id: "unsorted", header: "Unsorted",
                                            songs: unnumbered))
             }
+        }
+        if !deluxe.isEmpty {
+            groups.append(AlbumSection(id: "deluxe", header: "Deluxe", songs: deluxe))
         }
         return groups
     }

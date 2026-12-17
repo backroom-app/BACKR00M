@@ -35,14 +35,14 @@ struct AlbumDownloadControl: View {
                     Image(icon: DownloadMenuSymbol.name)
                         // Same 19pt semibold glyph the circle carried before
                         // (traced against the reference's own arrow).
-                        .font(.system(size: 19, weight: .semibold))
+                        .font(.system(size: Design.Album.actionCircleGlyph, weight: .semibold))
                         .foregroundStyle(.white)
                 case .estimating, .downloading:
                     ring
                     // 9.3pt square, the reference's own centre mark.
-                    RoundedRectangle(cornerRadius: 3, style: .continuous)
+                    RoundedRectangle(cornerRadius: Design.Album.downloadControlMarkCorner, style: .continuous)
                         .fill(.white)
-                        .frame(width: 9.3, height: 9.3)
+                        .frame(width: Design.Album.downloadControlMark, height: Design.Album.downloadControlMark)
                         .opacity(phase == .estimating ? 0 : 1)
                         .scaleEffect(phase == .estimating ? 0.4 : 1)
                         .animation(.easeOut(duration: 0.18).delay(0.12), value: phase)
@@ -52,7 +52,7 @@ struct AlbumDownloadControl: View {
                     // (a completed download showed an empty circle), so the
                     // draw-on is a widening reveal of the same system glyph.
                     Image(icon: "checkmark")
-                        .font(.system(size: 19, weight: .semibold))
+                        .font(.system(size: Design.Album.actionCircleGlyph, weight: .semibold))
                         .foregroundStyle(.white)
                         .mask(alignment: .leading) {
                             GeometryReader { geo in
@@ -62,7 +62,7 @@ struct AlbumDownloadControl: View {
                         }
                 }
             }
-            .frame(width: 48, height: 48)
+            .frame(width: Design.Album.actionCircle, height: Design.Album.actionCircle)
             .actionGlass(in: Circle())
         }
         .buttonStyle(.plain)
@@ -102,7 +102,7 @@ struct AlbumDownloadControl: View {
         // 2.00 of ink (x 897-980, y 1464-1547 px at @3x), so the PATH is
         // 26.00 and the 2pt stroke straddles it. The track reads 125 grey over
         // the #454545 fill: white at 0.30 (69 + 0.30 x 186).
-        .frame(width: 26, height: 26)
+        .frame(width: Design.Album.downloadControlRing, height: Design.Album.downloadControlRing)
     }
 
     /// Quarter circle at 12 o'clock, growing clockwise with real progress.
@@ -138,7 +138,7 @@ struct RowDownloadRing: View {
         DownloadRing(progress: progress, diameter: 12.67)
         // Same slot as the downloaded disc (12.5 wide): the old 32pt cell centred the
         // ring ~10pt left of where the disc lands (owner).
-        .frame(width: 12.5, height: 32)
+        .frame(width: Design.Album.downloadedDisc, height: Design.Control.small)
         .accessibilityLabel("Downloading for offline")
     }
 }
@@ -169,10 +169,10 @@ struct DownloadedTrackDisc: View {
     var body: some View {
         Circle()
             .fill(Palette.trackNumber)
-            .frame(width: 12.5, height: 12.5)
+            .frame(width: Design.Album.downloadedDisc, height: Design.Album.downloadedDisc)
             .overlay {
                 Image(icon: DownloadMenuSymbol.name)
-                    .font(.system(size: 7.4, weight: .bold))
+                    .font(.system(size: Design.Album.downloadedDiscGlyph, weight: .bold))
                     .foregroundStyle(.black)
                     .blendMode(.destinationOut)
                     // The glyph's ink sat 1px left and 0.5px low of the disc's centre (measured @3x).
@@ -183,112 +183,17 @@ struct DownloadedTrackDisc: View {
     }
 }
 
-// MARK: - Downloaded copies (a URL download, never the owner's own files)
-
-/// One place that answers "is this album's audio a download?" and that
-/// deletes those copies again. A downloaded album is addressed from two
-/// sides: the streaming row (its remote id is a key in the remote->local
-/// index) and the local file the scan turned that download into (id
-/// `local.<path>`). Both must resolve, or "Delete download" leaves the file
-/// behind and the album never goes back to streaming. The index is also what
-/// keeps the owner's OWN imports safe: a path that is not a value in it was
-/// never written by the downloader, so it is never deleted.
-@MainActor
-enum AlbumOfflineCopies {
-    /// Paths of the files the downloader wrote for these ids, in order and
-    /// without repeats.
-    static func downloadedPaths(forIDs ids: [String]) -> [String] {
-        var paths: [String] = []
-        for id in ids {
-            var path: String?
-            if id.hasPrefix("local.") {
-                let local = String(id.dropFirst("local.".count))
-                if OfflineDownloadManager.isDownloadedCopy(localPath: local) { path = local }
-            }
-            if path == nil, let url = OfflineDownloadManager.localURL(forRemoteID: id) {
-                path = url.path
-            }
-            guard let path, !path.isEmpty, !paths.contains(path) else { continue }
-            paths.append(path)
-        }
-        return paths
-    }
-
-    /// True when any of these rows already has a downloaded file behind it —
-    /// the album came from a URL, so its menu offers "Delete download"
-    /// instead of "Download Offline".
-    static func hasDownloads(_ ids: [String]) -> Bool {
-        !downloadedPaths(forIDs: ids).isEmpty
-    }
-
-    /// Delete the copies and forget their index entries so every row streams
-    /// again. The stream rows retired when these files landed are the album's
-    /// only other record of itself, so they come back too (resolved BEFORE the
-    /// index entries are dropped) — otherwise deleting a download empties the
-    /// album out of the Library.
-    static func remove(_ ids: [String]) async {
-        let paths = downloadedPaths(forIDs: ids)
-        var restoreIDs = ids
-        for path in paths {
-            restoreIDs.append(contentsOf: OfflineDownloadManager.remoteIDs(forLocalPath: path))
-        }
-        var removedPaths: [String] = []
-        var emptiedFolders: [LibraryScanner.EmptiedFolder] = []
-        for path in paths {
-            // Never touch anything outside the app's own Documents tree.
-            guard path.contains("/Documents/") else { continue }
-            // Archive, not delete: older builds recorded fuzzy matches against
-            // the owner's OWN imports in the download index, and those entries
-            // can't be told apart now. Archive keeps any such file restorable
-            // (Settings > Archived Songs), where it can also be deleted for good.
-            guard let archived = try? LibraryScanner.archiveFile(at: URL(fileURLWithPath: path)) else { continue }
-            removedPaths.append(path)
-            emptiedFolders += [archived.emptiedFolder].compactMap { $0 }
-            OfflineDownloadManager.forgetDownload(localPath: path)
-        }
-        EmptiedFolderPrompt.shared.offer(emptiedFolders)
-        for id in ids { OfflineDownloadManager.forgetDownload(remoteID: id) }
-        // The user chose streaming for these: Auto Download must not re-fetch them.
-        AutoLibraryDownloader.optOut(ids: restoreIDs)
-        let retired = OfflineDownloadManager.takeRetiredStreamRows(matching: restoreIDs)
-        if !retired.isEmpty { DatabaseStore.addToLibrary(retired) }
-        guard !removedPaths.isEmpty else { return }
-        await MediaLibrary.shared.refresh(forceScan: true)
-    }
-
-    static func deleteAlbum(_ album: LocalAlbum, files: [MediaItem]) -> Bool {
-        var ids = album.tracks.map(\.id)
-        for item in files {
-            if let path = item.localFileURL?.path {
-                ids.append(contentsOf: OfflineDownloadManager.remoteIDs(forLocalPath: path))
-            }
-        }
-        let archived = LibraryScanner.archiveAlbum(tracks: files)
-        EmptiedFolderPrompt.shared.offer(archived.emptiedFolders)
-        guard !archived.moved.isEmpty else { return false }
-        for id in ids { OfflineDownloadManager.forgetDownload(remoteID: id) }
-        for item in archived.moved {
-            if let path = item.localFileURL?.path {
-                OfflineDownloadManager.forgetDownload(localPath: path)
-            }
-        }
-        _ = OfflineDownloadManager.takeRetiredStreamRows(matching: ids)
-        DatabaseStore.deleteFromDatabase(itemIDs: Set(album.tracks.map(\.id)))
-        return true
-    }
-}
-
 @MainActor
 final class EmptiedFolderPrompt: ObservableObject {
     static let shared = EmptiedFolderPrompt()
 
-    @Published private(set) var pending: [LibraryScanner.EmptiedFolder] = []
+    @Published private(set) var pending: [EmptiedFolder] = []
 
-    func offer(_ folders: [LibraryScanner.EmptiedFolder]) {
+    func offer(_ folders: [EmptiedFolder]) {
         pending += folders
     }
 
-    func offer(_ folder: LibraryScanner.EmptiedFolder?) {
+    func offer(_ folder: EmptiedFolder?) {
         offer(folder.map { [$0] } ?? [])
     }
 
@@ -315,7 +220,7 @@ private struct EmptiedFolderAlert: ViewModifier {
             presenting: prompt.pending.first
         ) { folder in
             Button("Delete Folder", role: .destructive) {
-                LibraryScanner.removeEmptiedFolder(folder)
+                LibraryState.shared.removeEmptiedFolder(folder)
             }
             Button("Keep", role: .cancel) {}
         } message: { folder in
@@ -331,14 +236,27 @@ private struct EmptiedFolderAlert: ViewModifier {
 /// foregroundStyle only reddens the text.
 struct DeleteFromLibraryLabel: View {
     var body: some View {
+        DestructiveMenuLabel("Delete from Library", menuIcon: "trash")
+    }
+}
+
+struct DestructiveMenuLabel: View {
+    let title: String
+    let icon: String
+
+    init(_ title: String, menuIcon icon: String) {
+        self.title = title
+        self.icon = icon
+    }
+
+    var body: some View {
         Label {
-            Text("Delete from Library").foregroundStyle(.red)
+            Text(title).foregroundStyle(.red)
         } icon: {
             // Resolved for dark: the app is dark-only, and the light systemRed
             // (255,59,48) is a different red from the text's (255,69,58).
-            Image(uiImage: UIImage.icon(systemName: "trash")!
-                .withTintColor(UIColor.systemRed.resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark)),
-                               renderingMode: .alwaysOriginal))
+            Image(menuIcon: icon,
+                  color: UIColor.systemRed.resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark)))
         }
     }
 }
@@ -367,24 +285,25 @@ struct LocalAlbumMenu: View {
             Button { start(shuffled: true) } label: { Label("Shuffle", icon: "shuffle") }
             Divider()
             PinMenuItem(pin: LibraryPin(kind: .album, key: album.id), spot: .pin)
+            Button { AlbumEditOpen.open(album) } label: { Label("Edit", icon: "pencil") }
             Button { onAddToPlaylist(album.tracks) } label: {
                 Label("Add to Playlist…", icon: "text.badge.plus")
             }
             // An album that came from a URL already has its files: the same
             // entry deletes those copies and puts the album back to
             // streaming, instead of downloading what is already on disk.
-            let downloadIDs = album.tracks.map(\.id)
             if album.sourceState() == .streamed {
-                if AlbumOfflineCopies.hasDownloads(downloadIDs) {
+                if AlbumDownloads.hasOwnCopies(album.tracks) {
                     Button {
-                        Task { await AlbumOfflineCopies.remove(downloadIDs) }
+                        let tracks = album.tracks
+                        Task { await AlbumDownloads.removeOwnCopies(tracks) }
                     } label: {
                         Label("Delete download", icon: DownloadMenuSymbol.name)
                     }
                 } else {
                     Button {
                         let tracks = album.tracks, title = album.title
-                        Task { await OfflineDownloadManager.shared.downloadBatch(tracks, label: title) }
+                        Task { await AlbumDownloads.download(tracks, label: title) }
                     } label: {
                         Label("Download Offline", icon: DownloadMenuSymbol.name)
                     }
@@ -402,6 +321,75 @@ struct LocalAlbumMenu: View {
             Button(role: .destructive) { onDelete(album) } label: { DeleteFromLibraryLabel() }
             PinMenuItem(pin: LibraryPin(kind: .album, key: album.id), spot: .unpin)
             if managesPins { PinManageMenuItems(pin: LibraryPin(kind: .album, key: album.id)) }
+        }
+    }
+}
+
+struct OnlineAlbumMenu: View {
+    let album: OnlineAlbum
+    private let player = MusicBackend.shared.player
+
+    var body: some View {
+        Group {
+            Button { withTracks { StartPlayback.album($0, shuffled: false) } } label: { Label("Play", icon: "play.fill") }
+            Button { withTracks { player.playNext(SongVideoChoice.shared.queue($0).items) } } label: {
+                Label("Play Next", icon: "text.line.first.and.arrowtriangle.forward")
+            }
+            Button { withTracks { StartPlayback.album($0, shuffled: true) } } label: { Label("Shuffle", icon: "shuffle") }
+            Divider()
+            Button { withTracks { LibraryState.shared.apply(.addedToLibrary($0)) } } label: { Label("Add to Library", icon: "plus.square") }
+            Button { withTracks { AddToPlaylist.present($0) } } label: { Label("Add to Playlist…", icon: "text.badge.plus") }
+            Button {
+                let title = album.title
+                withTracks { tracks in Task { await AlbumDownloads.download(tracks, label: title) } }
+            } label: {
+                Label("Download Offline", icon: DownloadMenuSymbol.name)
+            }
+            Button { ShareKit.present([ShareText.card(album.title, album.artistName)]) } label: {
+                Label("Share Album", icon: "square.and.arrow.up")
+            }
+        }
+    }
+
+    private func withTracks(_ use: @escaping @MainActor ([MediaItem]) -> Void) {
+        let album = album
+        Task { @MainActor in
+            guard let tracks = try? await SearchService.shared.tracks(for: album), !tracks.isEmpty else { return }
+            use(AlbumPresentation.canonicalOrder(tracks))
+        }
+    }
+}
+
+extension View {
+    func albumHoldMenu(_ album: OnlineAlbum) -> some View {
+        contextMenu { OnlineAlbumMenu(album: album) }
+            .plainMenuTint()
+    }
+
+    func albumHoldMenu(_ item: ShelfItem, deleting: Binding<LocalAlbum?>) -> some View {
+        modifier(ShelfItemHoldMenu(item: item, deleting: deleting))
+    }
+
+    func albumHoldMenu(_ album: LocalAlbum, deleting: Binding<LocalAlbum?>) -> some View {
+        contextMenu {
+            LocalAlbumMenu(album: album,
+                           onAddToPlaylist: { AddToPlaylist.present($0) },
+                           onDelete: { deleting.wrappedValue = $0 })
+        }
+        .plainMenuTint()
+    }
+}
+
+private struct ShelfItemHoldMenu: ViewModifier {
+    let item: ShelfItem
+    @Binding var deleting: LocalAlbum?
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        switch item {
+        case .album(let album): content.albumHoldMenu(album)
+        case .library(let album): content.albumHoldMenu(album, deleting: $deleting)
+        case .playlist: content
         }
     }
 }
@@ -430,7 +418,7 @@ private struct AlbumDeleteAlerts: ViewModifier {
                 Button("Delete from Library", role: .destructive) { delete(album) }
                 Button("Cancel", role: .cancel) {}
             } message: { album in
-                if LibraryScanner.albumHasLocalFiles(album.tracks) {
+                if LibraryState.removal(of: album).archivesFiles {
                     Text("Removes “\(album.title)” from your library. Its audio files move to Archive and stay there until the archive is cleared.")
                 } else {
                     Text("Removes “\(album.title)” and its \(album.tracks.count) saved song(s) from your library. No files are deleted.")
@@ -444,12 +432,7 @@ private struct AlbumDeleteAlerts: ViewModifier {
     }
 
     private func delete(_ album: LocalAlbum) {
-        if LibraryScanner.albumHasLocalFiles(album.tracks) {
-            guard AlbumOfflineCopies.deleteAlbum(album, files: album.tracks) else { nothingFound = true; return }
-        } else {
-            DatabaseStore.deleteFromDatabase(itemIDs: Set(album.tracks.map(\.id)))
-        }
-        Task { await MediaLibrary.shared.refresh(forceScan: true) }
+        guard LibraryState.shared.remove(album, as: LibraryState.removal(of: album)) else { nothingFound = true; return }
         onRemoved()
     }
 }

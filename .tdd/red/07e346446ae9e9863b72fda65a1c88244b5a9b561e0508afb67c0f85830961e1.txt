@@ -1,0 +1,7 @@
+test: scripts/tests/stubs-fresh.test.sh
+time: 2026-12-12T08:50:12Z
+head: 6230ca0684bc36a746e350e82a61f30a1495eb6a
+exit: 1
+failure:
+zsh: can't open input file: /tmp/claude-0/s/670805158452/scratchpad/wt-p/scripts/tests/../stubs-fresh.sh
+FAIL: stubs equal to the generator's output were refused

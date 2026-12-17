@@ -1,9 +1,18 @@
 import SwiftUI
 
 enum Palette {
-    static let accent = Color(hex: 0xFF0040)
+    static let accent = Color(hex: 0x285FF4)
+    static let link = Color(hex: 0x0A84FF)
     static let success = Color.green
-    /// The user's accent (Settings > Accent Color; red by default).
+    static let removed = Color.red
+    static let destructive = Color.red
+    static let queueSwipe = Color.orange
+    static let gold = Color(hex: 0xFFD60A)
+    static func trail(_ rgb: TrailRGB) -> Color {
+        func byte(_ part: Double) -> UInt { UInt((min(max(part, 0), 1) * 255).rounded()) }
+        return Color(hex: byte(rgb.red) << 16 | byte(rgb.green) << 8 | byte(rgb.blue))
+    }
+    /// The user's accent (Settings > Accent Color; blue by default).
     static var pillIcon: Color { ModSettings.accent }
     static let controlBackground = Color(hex: 0x1C1C1E)
     static let secondaryText = Color(hex: 0x8D8D94)
@@ -52,23 +61,7 @@ extension View {
         foregroundStyle(color).blendMode(.plusLighter)
     }
 
-    /// 1 px hairline drawn entirely INSIDE the art edge, matching the genre
-    /// grid tiles on the Search landing (white 10%, 1/3 pt, inset so no ink
-    /// lands outside the image). Same treatment for every search result row.
-    func artworkOutline(size: CGFloat, cornerRadius: CGFloat) -> some View {
-        overlay(
-            RoundedRectangle(cornerRadius: max(0, cornerRadius - 1.0 / 6.0))
-                .stroke(.white.opacity(0.1), lineWidth: 1.0 / 3.0)
-                .padding(1.0 / 6.0)
-        )
-    }
-
-    /// Circular version of the same inside hairline, for artist rows.
-    func circleArtworkOutline() -> some View {
-        overlay(
-            Circle()
-                .stroke(.white.opacity(0.1), lineWidth: 1.0 / 3.0)
-                .padding(1.0 / 6.0)
-        )
+    func linkStyle() -> some View {
+        tint(Palette.link).seeThrough(Palette.link)
     }
 }

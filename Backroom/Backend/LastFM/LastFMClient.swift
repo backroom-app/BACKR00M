@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 
 actor LastFMClient {
@@ -145,6 +144,7 @@ actor LastFMClient {
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
         request.httpBody = Self.urlEncodedBody(for: all)
 
+        NetworkActivity.note(request.url, "Last.fm")
         let (data, _) = try await URLSession.shared.data(for: request)
         // HTTP status alone is not the answer: Last.fm reports API errors as
         // HTTP 200 + an `lfm status="failed"` XML envelope, while CDN/edge
@@ -157,8 +157,7 @@ actor LastFMClient {
     nonisolated static func signature(for params: [String: String], secret: String) -> String {
         let sorted = params.keys.sorted()
         let concat = sorted.reduce(into: "") { $0 += $1 + params[$1]! }
-        let digest = Insecure.MD5.hash(data: Data((concat + secret).utf8))
-        return digest.hex
+        return Hashing.md5Hex(concat + secret)
     }
 
     static func urlEncodedBody(for params: [String: String]) -> Data? {

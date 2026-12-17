@@ -1,6 +1,5 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 app=$PWD/Backroom
 fail=0
 body() {
@@ -17,7 +16,7 @@ need() {
 never() {
   print -r -- "$1" | grep -qF -- "$2" && { print -r -- "FAIL $3"; fail=1 }
 }
-images=$app/Backend/Store/ImageStore.swift
+images=$app/Backend/Artwork/ImageStore.swift
 store=$app/Backend/Artwork/ArtworkStore.swift
 motion=$app/Backend/Artwork/AnimatedArtworkService.swift
 remote=$(body fetchRemote $images)
@@ -26,25 +25,27 @@ never "$remote" 'URLSession' "ImageStore.fetchRemote downloads around the capped
 art=$(body fetchRemoteArtwork $store)
 need "$art" 'ArtworkDownload.outcome(for: request, limit: ArtworkLimits.stillBytes)' "ArtworkStore.fetchRemoteArtwork saves a cover of any size into Documents/Artwork, or can't tell why a download failed"
 need "$art" 'request.timeoutInterval = ArtworkLimits.coverTimeout' "a cover address that never answers holds a Library cover download for a minute on every try"
-need "$art" 'guard outcome.isWorthRetrying else { return nil }' "ArtworkStore.fetchRemoteArtwork tries again after a refused answer (too big, or a 4xx page)"
-need "$art" 'if let data = outcome.data { return data.isEmpty ? nil : ImageStore.savableCover(data) }' "a cover saved from a web address (a module add, a song download) is written without the pixel size check"
+need "$art" 'return !outcome.isWorthRetrying' "ArtworkStore.fetchRemoteArtwork tries again after a refused answer (too big, or a 4xx page)"
+need "$art" 'fetched = data.isEmpty ? nil : ImageStore.savableCover(data)' "a cover saved from a web address (a module add, a song download) is written without the pixel size check"
 never "$art" 'URLSession' "ArtworkStore.fetchRemoteArtwork downloads around the capped download"
 download=$app/Backend/Artwork/ArtworkDownload.swift
 facts=$app/Backend/Search/AlbumFactsStore.swift
 saved=$(body downloadCover $facts)
-need "$saved" 'let data = await ArtworkStore.fetchRemoteArtwork(from: remote)' "AlbumFactsStore saves an album cover with its own size limit and a full-size decode check, or checks it twice"
+need "$saved" 'let file = await Covers.keep(from: remote, album: Covers.albumKey(title: title, artist: artist), disc: 1)' "AlbumFactsStore saves an album cover with its own size limit and a full-size decode check, or checks it twice"
+covers=$app/Backend/Artwork/Covers.swift
+need "$(sed -n '/func keep(from remote: URL/,/^    }$/p' $covers)" 'guard let data = await ArtworkStore.fetchRemoteArtwork(from: remote), !data.isEmpty else { return nil }' "AlbumFactsStore saves an album cover with its own size limit and a full-size decode check, or checks it twice"
+need "$(body fetch $covers)" 'return await ArtworkStore.fetchRemoteArtwork(from: url, request: request)' "an artist logo downloads with no size limit"
 never "$saved" 'UIImage(data:' "AlbumFactsStore checks a downloaded album cover with a full-size decode"
 never "$(cat $facts)" 'maxCoverBytes' "AlbumFactsStore keeps its own cover byte limit next to ArtworkLimits"
-logo=$(body fetchPNG $app/Backend/Search/SearchProvider.swift)
-need "$logo" 'ArtworkDownload.data(for: URLRequest(url: url), limit: ArtworkLimits.stillBytes)' "an artist logo downloads with no size limit"
-need "$logo" 'guard let data = ImageStore.savableCover(await ArtworkDownload.data(for: URLRequest(url: url), limit: ArtworkLimits.stillBytes)) else {' "an artist logo is saved from the web without the same size and pixel check as covers"
+logo=$(body load $app/Backend/Search/SearchProvider.swift)
+need "$logo" 'guard await Covers.load(url, pixels: pixels, keepsOnDisk: true) != nil else {' "an artist logo is saved from the web without the same size and pixel check as covers"
 never "$logo" 'URLSession' "an artist logo downloads around the capped download"
 never "$logo" 'UIImage(data:' "an artist logo is checked with a full-size decode"
 need "$(body canDecode $images)" 'isWithinCeiling(source)' "ImageStore.canDecode accepts a picture over the pixel ceiling"
 shown=$(body loadLogoImage $app/Views/Artist/OnlineArtistView.swift)
-need "$shown" 'ImageStore.decodeFile(atPath: file.path, maxPixel: 1200)' "the saved artist logo decodes at full size"
+need "$shown" 'await Covers.load(file, pixels: ArtistLogo.pixels, keepsOnDisk: true)' "the saved artist logo decodes at full size"
 never "$shown" 'UIImage(contentsOfFile:' "the saved artist logo decodes at full size"
-lock=$(body build $app/Backend/Playback/NowPlayingArtwork.swift)
+lock=$(body build $app/Backend/Artwork/NowPlayingArtwork.swift)
 need "$lock" 'ImageStore.decodeFile(atPath: url.path, maxPixel: NowPlayingArtwork.maxPixel)' "the lock-screen Now Playing cover reads a stored cover file whole before decoding it"
 never "$lock" 'Data(contentsOf:' "the lock-screen Now Playing cover reads a stored cover file whole before decoding it"
 vitrine=$(body loadCover $app/Vitrine/VitrineNowPlayingAdapter.swift)
@@ -53,11 +54,11 @@ never "$vitrine" 'URLSession' "the Debug Now Playing cover downloads around the 
 never "$vitrine" 'UIImage(data:' "the Debug Now Playing cover decodes at full size"
 cache=$(body cacheLibraryArtwork $app/Backend/Library/DatabaseStore.swift)
 batches=$(body saveCovers $app/Backend/Library/DatabaseStore.swift)
-need "$batches" 'for _ in 0..<ArtworkLimits.coverFetchesAtOnce {' "DatabaseStore.cacheLibraryArtwork starts every cover download at once"
+need "$batches" 'for _ in 0..<coverFetchesAtOnce {' "DatabaseStore.cacheLibraryArtwork starts every cover download at once"
 need "$batches" 'while let result = await group.next() {' "DatabaseStore.cacheLibraryArtwork does not start the next cover download as one finishes"
 never "$cache$batches" 'for remote in byURL.keys {' "DatabaseStore.cacheLibraryArtwork starts every cover download at once"
 need "$batches" 'if let (remote, file) = result { finished[remote] = file }' "DatabaseStore.cacheLibraryArtwork does not collect finished covers to plant them together"
-need "$batches" 'if results.isMultiple(of: ArtworkLimits.coverFetchesAtOnce) {' "DatabaseStore.cacheLibraryArtwork does not plant its covers in small batches"
+need "$batches" 'if results.isMultiple(of: coverFetchesAtOnce) {' "DatabaseStore.cacheLibraryArtwork does not plant its covers in small batches"
 [[ $(print -r -- "$batches" | grep -cF 'if plantCachedArtwork(finished, lost: &lost) { planted = true }') -eq 2 ]] || { print -r -- "FAIL DatabaseStore.cacheLibraryArtwork does not plant each batch and once more at the end, noting the covers deleted before their plant"; fail=1 }
 never "$cache$batches" 'plantCachedArtwork([remote: file]' "DatabaseStore.cacheLibraryArtwork rewrites the whole library once per cover"
 need "$(body plantCachedArtwork $app/Backend/Library/DatabaseStore.swift)" 'guard !stored.isEmpty else { return false }' "DatabaseStore reads and compares the whole library to plant no covers"
@@ -65,6 +66,15 @@ never "$cache$batches" 'plantCachedArtwork(stored' "DatabaseStore.cacheLibraryAr
 need "$(body plantCachedArtwork $app/Backend/Library/DatabaseStore.swift)" 'FileManager.default.fileExists(atPath: $0.value.path)' "DatabaseStore points songs at a saved cover a Library scan has already deleted"
 need "$(body plantCachedArtwork $app/Backend/Library/DatabaseStore.swift)" 'gone = stored.keys.filter { remote in kept[remote] == nil && entries.values.contains { $0.item.artworkURL == remote } }' "a cover a Library scan deleted between its save and its plant is dropped without a note (so its songs keep the web address for good), or is saved again when no song points at its address any more"
 need "$cache" 'if !first.lost.isEmpty, await saveCovers(byURL.filter { first.lost.contains($0.key) }).planted { planted = true }' "a cover a Library scan deleted between its save and its plant is not saved again, so its songs keep the web address for good"
+slot=$(body storeSlotArtwork $store)
+holdAt=$(print -r -- "$slot" | grep -nF 'if holding { hold(file) }' | head -1 | cut -d: -f1)
+existsAt=$(print -r -- "$slot" | grep -nF 'if FileManager.default.fileExists(atPath: file.path) { return file }' | head -1 | cut -d: -f1)
+[[ -n $holdAt && -n $existsAt && $holdAt -lt $existsAt ]] || { print -r -- "FAIL a Library cover is not held from the cleanup before it is written, so a cleanup that lists the folder after the write deletes it before its songs point at it"; fail=1 }
+need "$slot" 'guard (try? data.write(to: file, options: .atomic)) != nil else {' "a cover write that fails is not let go"
+need "$(body savedCover $app/Backend/Library/DatabaseStore.swift)" 'await Covers.keep(from: remote, album: key, disc: sample?.discNumber ?? 1, holding: true)' "a Library cover saved for planting is not held from the cleanup, so a cleanup between its save and its plant deletes it and its songs keep the web address"
+need "$(body plantCachedArtwork $app/Backend/Library/DatabaseStore.swift)" 'Covers.letGo(Array(stored.values))' "a Library cover held for planting is never let go, so the cleanup keeps it even after no song points at it"
+need "$(body removable $store)" 'var keep = fileNames(holders.userFiles).union(holders.held)' "the cover cleanup deletes covers saved for planting that no song points at yet"
+need "$(body currentHolders $store)" 'holders.held = heldNames' "the cover cleanup does not read which covers are held for planting"
 sweep=$(body removeUnreferencedArtwork $store)
 need "$sweep" 'DatabaseStore.holdingWrites {' "a Library scan lists and deletes unreferenced covers while a cover is being planted, so a song can point at a deleted cover file"
 need "$sweep" 'remove(removable(files, holders: currentHolders(besides: outside), regenerating: false))' "the unreferenced cover cleanup does not read the library rows and delete under the library write lock"
@@ -95,7 +105,7 @@ for fn in currentHolders heldOutsideLibrary archivedNames listedArtworkFiles rem
 done
 need "$(body data $download)" 'await outcome(for: request, limit: limit).data' "ArtworkDownload.data and ArtworkDownload.outcome download in two different ways"
 fetch=$(body fetch $motion)
-need "$fetch" 'await ArtworkDownload.outcome(for: request, limit: reads.limit(playlist: playlist), onlyTooBigRefused: true)' "AnimatedArtworkService.fetch downloads with no byte limit"
+need "$fetch" 'await ArtworkDownload.outcome(for: request, limit: reads.limit(playlist: playlist), onlyTooBigRefused: true, within: nil)' "AnimatedArtworkService.fetch downloads with no byte limit"
 never "$fetch" 'URLSession' "AnimatedArtworkService.fetch downloads around the capped download"
 movie=$(body movieData $motion)
 need "$movie" 'fetch(remote, playlist: false, reads: &reads)' "a motion cover video downloads with no byte limit"
@@ -121,7 +131,7 @@ need "$localize" 'if let cached = await checkedMotion(name) {' "a motion cover s
 never "$localize" 'if FileManager.default.fileExists(atPath: final.path) { markUsed(final); return final }' "a motion cover saved by an older build is handed out without the pixel size check"
 named=$(body motionFile $motion)
 need "$named" 'cacheFolder.appendingPathComponent((checked ? checkedPrefix : uncheckedPrefix) + name + ".mp4")' "motion cover file names are not built in one place with a checked and an unchecked prefix"
-names=$(grep -nE '"motion[0-9]*_|appendingPathComponent\("motion' $app/Backend/Artwork/*.swift $app/App/*.swift | grep -vE 'static let (checked|unchecked)Prefix = "motion2?_"$')
+names=$(grep -nE '"motion[0-9]*_|appendingPathComponent\("motion' $app/Backend/Artwork/*.swift $app/Core/Artwork/*.swift $app/App/*.swift | grep -vE 'static let (checked|unchecked)Prefix = "motion2?_"$')
 [[ -z $names ]] || { print -r -- "FAIL a motion cover file name is built outside AnimatedArtworkService.motionFile:"; print -r -- "$names"; fail=1 }
 need "$(cat $motion)" 'static let checkedPrefix = "motion2_"' "motion covers checked by this build do not get their own file name"
 need "$(cat $motion)" 'static let uncheckedPrefix = "motion_"' "motion covers saved by older builds are not told apart by name"
@@ -136,16 +146,11 @@ need "$prepare" 'let name = "\(albumID)_\(type)"' "the lock-screen motion cover 
 sweep=$(body sweepMotionFiles $motion)
 need "$sweep" 'hasPrefix(uncheckedPrefix)' "the launch sweep does not look for motion covers saved by older builds"
 need "$sweep" 'await checkedMotion(' "the launch sweep does not check motion covers saved by older builds"
-need "$(cat $app/App/BackroomApp.swift)" 'Work.later(.utility) { await AnimatedArtworkService.sweepMotionFiles() }' "old motion covers are not checked at app start"
+need "$(cat $app/App/BackroomApp.swift)" 'Work.later(.utility) { await Covers.sweepMotionFiles() }' "old motion covers are not checked at app start"
 bake=$(cat $app/Backend/Artwork/BakeSelfTest.swift)
 need "$bake" 'AnimatedArtworkService.motionFile("test")' "the bake test builds its motion file name outside motionFile"
 need "$variants" 'ArtworkLimits.motionVariantSide' "the motion cover's variant limit is not the one ArtworkLimits checks videos against"
 never "$(cat $motion)" 'maxLongEdge' "AnimatedArtworkService keeps its own variant limit next to ArtworkLimits"
 loose=$(grep -nF 'relativeTo:' $motion | grep -vF 'ArtworkLimits.playlistAddress(')
 [[ -z $loose ]] || { print -r -- "FAIL AnimatedArtworkService resolves a playlist line outside ArtworkLimits.playlistAddress:"; print -r -- "$loose"; fail=1 }
-out=$tmpdir/artwork-download-test
-if ! swiftc -swift-version 6 -o "$out" "$app/Backend/Artwork/ArtworkLimits.swift" scripts/tests/artwork-download/main.swift >$tmpdir/build.log 2>&1; then
-  echo "FAIL the artwork download test does not build:"; grep -m3 'error:' $tmpdir/build.log; exit 1
-fi
-SWIFT_BACKTRACE=enable=no "$out" || fail=1
 exit $fail

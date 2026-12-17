@@ -1,0 +1,10 @@
+test: scripts/tests/artwork-download.test.sh
+time: 2026-12-15T15:15:11Z
+tree: f27a6f2e7de506191e36398a22d97bd40dc52a73
+exit: 1
+failure:
+FAIL a Library cover is not held from the cleanup before it is written, so a cleanup that lists the folder after the write deletes it before its songs point at it
+FAIL a Library cover saved for planting is not held from the cleanup, so a cleanup between its save and its plant deletes it and its songs keep the web address
+FAIL a Library cover held for planting is never let go, so the cleanup keeps it even after no song points at it
+FAIL the cover cleanup deletes covers saved for planting that no song points at yet
+FAIL the cover cleanup does not read which covers are held for planting

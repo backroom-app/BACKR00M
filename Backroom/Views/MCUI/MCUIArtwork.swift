@@ -943,7 +943,8 @@ extension MCUI {
         @Environment(NPVM.Artwork.DefaultArtwork.self) var defaultArtwork
         @Environment(NPVM.Presentation.self) var presentation
         @EnvironmentObject var lifecycle: NPVM.Lifecycle
-        @LazyState var cornerStyle = ArtworkCornerStyle(radius: 0, style: .circular)     // 0x1ce0a9794
+        var _cornerStyle: LazyState<ArtworkCornerStyle> = LazyState(wrappedValue: ArtworkCornerStyle(radius: 0, style: .circular))     // 0x1ce0a9794
+        var cornerStyle: ArtworkCornerStyle { get { _cornerStyle.wrappedValue } nonmutating set { _cornerStyle.wrappedValue = newValue } }
 
         func body(content: Content) -> some View {   // 0x1cded78ac, 0x1cdebce64
             content
@@ -1131,8 +1132,9 @@ extension MCUI {
     struct NowPlayingExpansionGlyph: View {
         @Environment(NPVM.Presentation.self) var presentation
         var body: some View {
-            Image(_internalSystemName: presentation.overrideIcon ?? "arrow.down.backward.and.arrow.up.forward") // 0x1ce185c38..0x1ce185c6c
-                .animation(nil, value: presentation.overrideIcon ?? "arrow.down.backward.and.arrow.up.forward") // 0x1ce185cb4..0x1ce185cd4
+            let name = presentation.overrideIcon ?? "arrow.down.backward.and.arrow.up.forward" // 0x1ce185c38..0x1ce185c6c
+            (HandIcons.asset(name).map { Image($0) } ?? Image(_internalSystemName: name))
+                .animation(nil, value: name) // 0x1ce185cb4..0x1ce185cd4
         }
     }
 

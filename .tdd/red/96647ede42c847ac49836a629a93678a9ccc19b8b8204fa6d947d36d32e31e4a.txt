@@ -1,0 +1,6 @@
+test: scripts/tests/tdd-open-bugs.test.sh
+time: 2026-12-11T23:09:21Z
+head: 19ac26f96245c8b7e3295cce0668e3e43452db68
+exit: 1
+failure:
+FAIL: a report quoted only outside the trailer line was closed ('0' open)

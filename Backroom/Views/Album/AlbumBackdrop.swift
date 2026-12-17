@@ -35,12 +35,11 @@ final class DiscBackdropTops {
     var tops: [Int: CGFloat] = [:]
 }
 
-struct AlbumBackdrop: UIViewRepresentable {
+struct AlbumBackdrop: TouchlessRepresentable {
     let url: URL?
 
-    func makeUIView(context: Context) -> UIView {
-        let container = UIView()
-        container.isUserInteractionEnabled = false
+    func makeUIView(context: Context) -> TouchlessView {
+        let container = TouchlessView()
         let hosted = configuration(context).makeContentView()
         hosted.frame = container.bounds
         hosted.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -49,7 +48,7 @@ struct AlbumBackdrop: UIViewRepresentable {
         return container
     }
 
-    func updateUIView(_ container: UIView, context: Context) {
+    func updateUIView(_ container: TouchlessView, context: Context) {
         guard context.coordinator.url != url else { return }
         context.coordinator.url = url
         (container.subviews.first as? UIContentView)?.configuration = configuration(context)
@@ -71,9 +70,22 @@ struct AlbumBackdrop: UIViewRepresentable {
     }
 }
 
+extension AlbumBackdrop {
+    /// The album page's backdrop base and shade, for screens that draw their own colors over them.
+    static var base: Color { AlbumBackdropContent.base }
+    static var shade: LinearGradient { AlbumBackdropContent.shade }
+}
+
 private struct AlbumBackdropContent: View {
     let url: URL?
     @State private var blurred: UIImage?
+
+    static let base = Color(hex: 0x323232)
+    static let shade = LinearGradient(stops: [
+        .init(color: .black.opacity(0.00), location: 0),
+        .init(color: .black.opacity(0.10), location: 0.55),
+        .init(color: .black.opacity(0.20), location: 1.0)
+    ], startPoint: .top, endPoint: .bottom)
 
     init(url: URL?) {
         self.url = url
@@ -82,9 +94,9 @@ private struct AlbumBackdropContent: View {
 
     var body: some View {
         ZStack {
-            Color(hex: 0x323232)
+            Self.base
             Color.clear
-                .frame(width: 420, height: 420)
+                .frame(width: Design.Album.backdropCanvasSide, height: Design.Album.backdropCanvasSide)
                 .overlay {
                     if let blurred {
                         Image(uiImage: blurred)
@@ -98,11 +110,7 @@ private struct AlbumBackdropContent: View {
                 .scaleEffect(2.6)
                 .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
                 .clipped()
-            LinearGradient(stops: [
-                .init(color: .black.opacity(0.00), location: 0),
-                .init(color: .black.opacity(0.10), location: 0.55),
-                .init(color: .black.opacity(0.20), location: 1.0)
-            ], startPoint: .top, endPoint: .bottom)
+            Self.shade
         }
         .task(id: url) {
             if let hit = AlbumBackdropBlur.cached(url) {
@@ -133,44 +141,38 @@ enum AlbumBackdropBlur {
         let image: CGImage?
     }
 
-    private static func key(_ url: URL) -> ImageKey {
-        ImageKey(source: ImageSource(url), pixels: content + 2 * margin, variant: .blurredBackdrop)
+    private static func key(_ url: URL) -> String {
+        "blurred-backdrop|" + url.absoluteString
     }
 
     private static func shownTile(_ url: URL) -> Bitmap {
-        let shown = url.isFileURL ? ArtworkView.largestCachedFileImage(url) : ArtworkCache.shared.image(for: url)
-        return Bitmap(image: shown?.cgImage)
+        Bitmap(image: Covers.image(url, pixels: content * 2)?.uiImage?.cgImage)
     }
 
     static func cached(_ url: URL?) -> UIImage? {
         guard let url else { return nil }
-        return ImageStore.shared.image(key(url))
+        return Covers.madeNow(key(url), pixels: content + 2 * margin)?.uiImage
     }
 
     static func prepare(_ url: URL?) {
-        guard let url, cached(url) == nil, !ImageStore.shared.isLoading(key(url)) else { return }
+        guard let url, cached(url) == nil else { return }
         let tile = shownTile(url)
-        ImageStore.shared.start(key(url)) { await render(url, tile: tile) }
+        Task { _ = await Covers.made(key(url), pixels: content + 2 * margin) { await render(url, tile: tile) } }
     }
 
     static func load(_ url: URL) async -> UIImage? {
         if let hit = cached(url) { return hit }
         let tile = shownTile(url)
-        return await ImageStore.shared.load(key(url)) { await render(url, tile: tile) }?.image
+        return await Covers.made(key(url), pixels: content + 2 * margin) { await render(url, tile: tile) }?.uiImage
     }
 
-    nonisolated private static func render(_ url: URL, tile: Bitmap) async -> ImageResult? {
+    nonisolated private static func render(_ url: URL, tile: Bitmap) async -> CoverPicture? {
         var source = tile.image
         if source == nil {
-            if url.isFileURL {
-                source = await ArtworkView.resolvedFileImage(url, maxPixel: CGFloat(content * 2))?.cgImage
-            } else {
-                await ArtworkCache.shared.remember(url, pixels: content * 2)
-                source = await ArtworkCache.shared.image(for: url)?.cgImage
-            }
+            source = await Covers.load(url, pixels: content * 2)?.uiImage?.cgImage
         }
         guard let blurred = blur(source) else { return nil }
-        return ImageResult(ImagePayload(UIImage(cgImage: blurred)), from: .decode)
+        return CoverPicture(drawn: UIImage(cgImage: blurred))
     }
 
     nonisolated private static func blur(_ cgImage: CGImage?) -> CGImage? {

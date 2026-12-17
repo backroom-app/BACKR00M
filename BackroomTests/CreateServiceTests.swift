@@ -66,7 +66,7 @@ final class CreateSignInLinkTests: XCTestCase {
     func testFailedLinkShowsTheAppsOwnSentence() {
         service.noteLinkRequested(for: "t@example.com")
         service.handleCallback(URL(string: "backroom://auth-callback#error=access_denied&error_description=Email+link+is+invalid+or+has+expired")!)
-        XCTAssertEqual(service.callbackError, brokenLink)
+        XCTAssertEqual(service.callbackError?.text, brokenLink)
     }
 
     func testOldLinkErrorClearsOnSignIn() throws {
@@ -81,11 +81,11 @@ final class CreateSignInLinkTests: XCTestCase {
         XCTAssertNil(service.session)
     }
 
-    func testRequestedSignInLinkSignsIn() async {
+    func testRequestedLinkCarryingTokensIsRefused() async {
         service.noteLinkRequested(for: "T@Example.com")
         await service.handleCallback(link)?.value
-        XCTAssertEqual(service.session?.refreshToken, "r")
-        XCTAssertEqual(service.session?.email, "t@example.com")
+        XCTAssertNil(service.session)
+        XCTAssertEqual(service.callbackError?.text, brokenLink)
     }
 
     func testLinkToAnotherAddressIsIgnored() {
@@ -119,14 +119,14 @@ final class CreateSignInLinkTests: XCTestCase {
         service.noteLinkRequested(for: "t@example.com")
         await open("backroom://auth-callback#access_token=b&refresh_token=r4")
         XCTAssertNil(service.session)
-        XCTAssertEqual(service.callbackError, brokenLink)
+        XCTAssertEqual(service.callbackError?.text, brokenLink)
     }
 
     func testLinkTheServerDoesNotKnowIsRefused() async {
         service.noteLinkRequested(for: "t@example.com")
         await open("backroom://auth-callback#access_token=unknown&refresh_token=r5")
         XCTAssertNil(service.session)
-        XCTAssertEqual(service.callbackError, brokenLink)
+        XCTAssertEqual(service.callbackError?.text, brokenLink)
     }
 
     func testOneRequestLetsOneLinkThrough() async {

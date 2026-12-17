@@ -7,7 +7,9 @@ import UniformTypeIdentifiers
 /// 3. Manually searching LRCLIB + QQ Music with custom Title / Artist fields
 struct AttachLyricsSheet: View {
     let track: MediaItem
+    let shown: Lyrics?
     let onAttached: (Lyrics) -> Void
+    let onUnpinned: () -> Void
 
     @Environment(\.dismiss) private var dismiss
     @State private var pastedText = ""
@@ -16,11 +18,17 @@ struct AttachLyricsSheet: View {
     @State private var searchResults: [Lyrics] = []
     @State private var isSearching = false
     @State private var showFileImporter = false
-    @State private var errorMessage: String?
+    @State private var errorMessage: Notice?
+    @State private var pinned: Bool
 
-    init(track: MediaItem, onAttached: @escaping (Lyrics) -> Void) {
+    init(track: MediaItem, shown: Lyrics? = nil,
+         onAttached: @escaping (Lyrics) -> Void,
+         onUnpinned: @escaping () -> Void = {}) {
         self.track = track
+        self.shown = shown
         self.onAttached = onAttached
+        self.onUnpinned = onUnpinned
+        _pinned = State(initialValue: LyricsService.lyricOverride(for: track) != nil)
         _searchTitle = State(initialValue: track.title)
         _searchArtist = State(initialValue: track.artistName)
     }
@@ -36,6 +44,42 @@ struct AttachLyricsSheet: View {
                         Label("Import .lrc / .ttml / .txt File…", icon: "doc.badge.plus")
                     }
                     .buttonStyle(.glassPill)
+                }
+
+                Section {
+                    TextEditor(text: $pastedText)
+                        .frame(minHeight: Design.Lyrics.attachLyricsEditorMinHeight)
+                        .font(.system(size: Design.TextSize.footnote, design: .monospaced))
+                        .overlay(alignment: .topLeading) {
+                            if pastedText.isEmpty {
+                                Text("Paste lyrics")
+                                    .font(.system(size: Design.TextSize.footnote, design: .monospaced))
+                                    .foregroundStyle(Palette.secondaryText)
+                                    .padding(.top, Design.Space.m)
+                                    .padding(.leading, Design.Space.xs)
+                                    .allowsHitTesting(false)
+                            }
+                        }
+                }
+
+                ListActionSection {
+                    HStack(spacing: Design.Space.m) {
+                        Button("Paste") {
+                            if let clip = UIPasteboard.general.string {
+                                pastedText = clip
+                            }
+                        }
+                        .buttonStyle(.glassPill)
+                        Button("Save") {
+                            if let parsed = LyricsService.parseUserAttachedText(pastedText, sourceLabel: "Attached") {
+                                attach(parsed)
+                            } else {
+                                errorMessage = "Couldn't parse any lyric lines from the text."
+                            }
+                        }
+                        .buttonStyle(.glassPill)
+                        .disabled(pastedText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    }
                 }
 
                 Section {
@@ -66,7 +110,7 @@ struct AttachLyricsSheet: View {
                             Button {
                                 attach(candidate)
                             } label: {
-                                VStack(alignment: .leading, spacing: 4) {
+                                VStack(alignment: .leading, spacing: Design.Space.xs) {
                                     HStack {
                                         Text(candidate.source.isEmpty ? "Match" : candidate.source)
                                             .font(.footnote.weight(.semibold))
@@ -91,42 +135,6 @@ struct AttachLyricsSheet: View {
                         }
                     }
                 }
-
-                Section {
-                    TextEditor(text: $pastedText)
-                        .frame(minHeight: 130)
-                        .font(.system(size: 13, design: .monospaced))
-                } header: {
-                    Text("Paste LRC / TTML / Plain Text")
-                }
-
-                ListActionSection {
-                    HStack(spacing: 8) {
-                        Button("Paste from Clipboard") {
-                            if let clip = UIPasteboard.general.string {
-                                pastedText = clip
-                            }
-                        }
-                        .buttonStyle(.glassPill)
-                        Button("Save Pasted Lyrics") {
-                            if let parsed = LyricsService.parseUserAttachedText(pastedText, sourceLabel: "Attached") {
-                                attach(parsed)
-                            } else {
-                                errorMessage = "Couldn't parse any lyric lines from the text."
-                            }
-                        }
-                        .buttonStyle(.glassPill)
-                        .disabled(pastedText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                    }
-                }
-
-                if let errorMessage {
-                    Section {
-                        Text(errorMessage)
-                            .font(.footnote)
-                            .foregroundStyle(.orange)
-                    }
-                }
             }
             .listBoxGap()
             .scrollContentBackground(.hidden)   // let the sheet's glass show through
@@ -134,8 +142,12 @@ struct AttachLyricsSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .hidesToolbarBackground()
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                ToolbarItem(placement: .topBarTrailing) {
+                    TopBarButton(systemName: FavoriteSymbol.state(pinned),
+                                 label: pinned ? "Unpin these lyrics" : "Always use these lyrics") {
+                        togglePin()
+                    }
+                    .disabled(!pinned && shown == nil)
                 }
             }
             .fileImporter(
@@ -153,9 +165,20 @@ struct AttachLyricsSheet: View {
         }
         .tint(.white)
         .preferredColorScheme(.dark)
-        // Half the screen by default (drag up for full), Liquid Glass behind it.
-        .sheetHeights([.medium, .large])
+        .toast($errorMessage)
+        .fittedSheetHeights()
         .glassPresentationBackground()
+    }
+
+    private func togglePin() {
+        if pinned {
+            LyricsService.setLyricOverride(nil, for: track)
+            pinned = false
+            onUnpinned()
+        } else if let shown {
+            LyricsService.setLyricOverride(shown, for: track)
+            pinned = true
+        }
     }
 
     private func runManualSearch() {
@@ -170,7 +193,7 @@ struct AttachLyricsSheet: View {
                 )
                 searchResults = hits
                 if hits.isEmpty {
-                    errorMessage = "No lyrics found for “\(searchTitle)”."
+                    errorMessage = "No lyrics found for “\(name: searchTitle)”."
                 }
             } catch {
                 searchResults = []

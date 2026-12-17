@@ -163,7 +163,7 @@ mkdir -p $fresh/$shared
 for form in name-0x name-0x-upper neutral-0x neutral-0x-bare secret-b64 secret-b64url secret-hex secret-0x-hex secret-array secret-array-hex openssl-text rust-u8 rust-u8-decimal rust-u8-secret v2-binary v2-b64 v2-b64-named v2-hex v2-hex-upper v2-url v2-wrapped v2-array escaped escaped-secret escaped-py escaped-js spaced spaced-lines; do
   pair=(${=$(fresh_key)})
   if [[ ${#pair} -ne 2 || ! $pair[1] =~ '^[0-9a-f]{64}$' ]]; then
-    echo "lantern-key: the fresh-key forms were skipped (needs python cryptography or an openssl that makes Ed25519 keys)"; break
+    scripts/skip-step.sh "lantern-key: the fresh-key forms were skipped (needs python cryptography or an openssl that makes Ed25519 keys)" || fail=1; break
   fi
   file=$(python3 - $fresh $form $pair[1] $pair[2] <<'EOF'
 import base64, os, sys
@@ -222,7 +222,7 @@ EOF
 done
 
 if [[ -z $ssl ]] || ! python3 -c 'import cryptography' 2>/dev/null; then
-  echo "lantern-key: the key script dry run was skipped (needs an openssl that makes Ed25519 keys and python cryptography)"
+  scripts/skip-step.sh "lantern-key: the key script dry run was skipped (needs an openssl that makes Ed25519 keys and python cryptography)" || fail=1
 else
   repo=$tmpdir/repo
   mkdir -p $repo/scripts $repo/$support $repo/$shared $tmpdir/bin
@@ -261,6 +261,38 @@ EOF
       || { echo "FAIL the key script left files in the repo"; fail=1 }
     OPENSSL=$ssl PATH=$tmpdir/bin:$PATH zsh $repo/scripts/lantern-key.sh >/dev/null 2>&1 \
       && { echo "FAIL the key script replaced a key without --rotate"; fail=1 }
+
+    print -r -- '    static let publicKey = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="' > $repo/$support/Lantern.swift
+    print -r -- 'export const LANTERN_PUBLIC_KEY = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";' > $repo/$shared/lantern-pub.ts
+    rm -f $tmpdir/secret.env $tmpdir/project
+    OPENSSL=$ssl PATH=$tmpdir/bin:$PATH zsh $repo/scripts/lantern-key.sh --out $repo/private.txt >/dev/null 2>&1 \
+      && { echo "FAIL the key script wrote the private key inside the repo"; fail=1 }
+    [[ ! -e $repo/private.txt && $(app_key $repo) == AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= ]] \
+      || { echo "FAIL a refused --out still changed something"; fail=1 }
+    mkdir -p $tmpdir/out
+    if OPENSSL=$ssl PATH=$tmpdir/bin:$PATH zsh $repo/scripts/lantern-key.sh --out $tmpdir/out/private.txt >$tmpdir/out.log 2>&1; then
+      made=$(app_key $repo)
+      [[ $made == $(server_key $repo) && $made != AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= ]] \
+        || { echo "FAIL --out did not write one new public key into both places"; fail=1 }
+      [[ ! -e $tmpdir/secret.env && ! -e $tmpdir/project ]] || { echo "FAIL --out still called supabase"; fail=1 }
+      [[ $(stat -c %a $tmpdir/out/private.txt 2>/dev/null || stat -f %Lp $tmpdir/out/private.txt) == 600 ]] \
+        || { echo "FAIL the private key file is readable by others"; fail=1 }
+      grep -q "LANTERN_SIGNING_KEY=" $tmpdir/out.log && { echo "FAIL --out printed the private key"; fail=1 }
+      python3 - $tmpdir/out/private.txt "$made" <<'PY' || fail=1
+import base64, sys
+from cryptography.hazmat.primitives import serialization
+line = open(sys.argv[1]).read().strip()
+name, _, value = line.partition("=")
+der = base64.b64decode(value, validate=True)
+raw = serialization.load_der_private_key(der, password=None).public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)
+ok = name == "LANTERN_SIGNING_KEY" and len(der) == 48 and base64.b64encode(raw).decode() == sys.argv[2]
+if not ok:
+    print("FAIL the --out file is not the private half of the public key the script wrote")
+sys.exit(0 if ok else 1)
+PY
+    else
+      echo "FAIL the key script with --out failed:"; cat $tmpdir/out.log; fail=1
+    fi
   else
     echo "FAIL the key script dry run failed:"; cat $tmpdir/run.log; fail=1
   fi

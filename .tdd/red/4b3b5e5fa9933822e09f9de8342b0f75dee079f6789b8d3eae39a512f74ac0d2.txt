@@ -1,0 +1,10 @@
+test: scripts/tests/lantern-key.test.sh
+time: 2026-12-16T15:47:28Z
+tree: 2bef94f2d0f759fbfe4f23954a54a63c2163d4ff
+exit: 1
+failure:
+FAIL the key script with --out failed:
+Usage: scripts/lantern-key.sh [--rotate]
+Makes a new Lantern signing key pair, sets the private half as the Supabase
+secret LANTERN_SIGNING_KEY (project vijczwrpucywnpjxfoex, or SUPABASE_PROJECT_REF), and
+writes the public half into Lantern.publicKey and supabase/functions/_shared/lantern-pub.ts.

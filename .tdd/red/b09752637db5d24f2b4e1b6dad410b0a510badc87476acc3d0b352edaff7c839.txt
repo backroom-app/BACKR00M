@@ -1,0 +1,33 @@
+test: Tests/BackroomCoreTests/PictureAddressTests.swift
+time: 2026-12-16T07:29:52Z
+tree: 5d1c1bb7e6b0d3c45372619a14d586329fc6fbb8
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-16 07:29:51.507
+Test Suite 'Selected tests' passed at 2026-12-16 07:29:51.508
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite PictureAddressTests started.
+◇ Test aSmallAppleCoverIsDecodedAtTheSizeShown() started.
+◇ Test aSmallAppleCoverIsAskedBigger() started.
+◇ Test fetchedKeepsTheShape() started.
+◇ Test fetchedAskForTheSizeShown() started.
+◇ Test samePictureKeepsOneIdentity() started.
+✘ Test aSmallAppleCoverIsDecodedAtTheSizeShown() recorded an issue at PictureAddressTests.swift:34:9: Expectation failed: (PictureAddress.pixels(1026, for: small) → 100) == 1026
+↳ Apple serves any size of a cover, so a 100 px address is no cap: Now Playing decodes at its own size (owner, Dec 16: low quality that never sharpens)
+✘ Test aSmallAppleCoverIsDecodedAtTheSizeShown() recorded an issue at PictureAddressTests.swift:36:9: Expectation failed: (PictureAddress.pixels(9000, for: apple) → 1400) == 3000
+↳ a decode stops at 3000 px
+✘ Test aSmallAppleCoverIsAskedBigger() recorded an issue at PictureAddressTests.swift:43:9: Expectation failed: (PictureAddress.fetched(small, pixels: 1026).absoluteString → "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/aa/1.jpg/100x100bb.jpg").hasSuffix("/1100x1100bb.jpg")
+↳ a module's or tracker's 100 px Apple address is asked at the size shown
+✔ Test fetchedKeepsTheShape() passed after 0.001 seconds.
+✘ Test aSmallAppleCoverIsAskedBigger() recorded an issue at PictureAddressTests.swift:45:9: Expectation failed: (PictureAddress.fetched(apple, pixels: 2000).absoluteString → "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/aa/1.jpg/1400x1400bb.jpg").hasSuffix("/2000x2000bb.jpg")
+✔ Test fetchedAskForTheSizeShown() passed after 0.002 seconds.
+✘ Test aSmallAppleCoverIsDecodedAtTheSizeShown() failed after 0.002 seconds with 2 issues.
+✘ Test aSmallAppleCoverIsAskedBigger() recorded an issue at PictureAddressTests.swift:46:9: Expectation failed: (PictureAddress.fetched(apple, pixels: 9000).absoluteString → "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/aa/1.jpg/1400x1400bb.jpg").hasSuffix("/3000x3000bb.jpg")
+↳ never past 3000 px
+✘ Test aSmallAppleCoverIsAskedBigger() failed after 0.002 seconds with 3 issues.
+✔ Test samePictureKeepsOneIdentity() passed after 0.002 seconds.
+✘ Suite PictureAddressTests failed after 0.003 seconds with 5 issues.
+✘ Test run with 5 tests in 1 suite failed after 0.003 seconds with 5 issues.

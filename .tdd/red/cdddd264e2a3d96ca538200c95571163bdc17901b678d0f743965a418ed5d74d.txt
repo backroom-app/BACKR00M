@@ -1,0 +1,9 @@
+test: scripts/tests/lock-screen-favorite.test.sh
+time: 2026-12-14T18:48:31Z
+tree: 6c9c098d1692283fbc73154c33e126e2ec39c096
+exit: 1
+failure:
+FAIL the lock screen has a Favorite button (MPRemoteCommandCenter likeCommand, titled Favorite) (owner, Dec 14)
+FAIL the lock screen's Favorite toggles through the app's own favorite toggle, LibraryState.apply(.favoriteToggled)
+FAIL the lock screen's Favorite shows whether the playing song is a favorite (likeCommand.isActive from LibraryState.isFavorite)
+FAIL the Favorite state follows a star tapped in the app and the song changing (it watches LibraryState.favorites and syncs on every Now Playing push)

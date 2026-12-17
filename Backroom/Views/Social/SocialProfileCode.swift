@@ -23,7 +23,15 @@ struct SocialShareProfileButton: View {
 
     var body: some View {
         TopBarButton(systemName: "qrcode", label: "Share profile") { shown = true }
-            .sheet(isPresented: $shown) { SocialProfileCodeSheet(id: id, person: person) }
+            .socialProfileCode(isPresented: $shown, id: id, person: person)
+    }
+}
+
+extension View {
+    func socialProfileCode(isPresented: Binding<Bool>, id: String?, person: SocialPerson) -> some View {
+        sheet(isPresented: isPresented) {
+            if let id { SocialProfileCodeSheet(id: id, person: person) }
+        }
     }
 }
 
@@ -37,7 +45,7 @@ struct BackroomCodeCard<Middle: View>: View {
     static var width: CGFloat { codeSide + 52 }
 
     var body: some View {
-        VStack(spacing: 2) {
+        VStack(spacing: Design.Space.xxs) {
             ZStack {
                 if let code = ProfileQR.image(link.absoluteString, pixels: Self.codeSide * 3) {
                     Image(uiImage: code)
@@ -53,17 +61,17 @@ struct BackroomCodeCard<Middle: View>: View {
                 .foregroundStyle(.black)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-                .padding(.top, 12)
+                .padding(.top, Design.Space.l)
             Text(caption)
                 .font(.subheadline)
                 .foregroundStyle(.black.opacity(0.55))
                 .lineLimit(1)
         }
-        .padding(.horizontal, 26)
-        .padding(.top, 26)
-        .padding(.bottom, 22)
+        .padding(.horizontal, Design.Social.codeCardInset)
+        .padding(.top, Design.Social.codeCardInset)
+        .padding(.bottom, Design.Social.codeCardBottom)
         .frame(width: Self.width)
-        .background(RoundedRectangle(cornerRadius: 34, style: .continuous).fill(.white))
+        .background(RoundedRectangle(cornerRadius: Design.Social.codeCardCorner, style: .continuous).fill(.white))
     }
 }
 
@@ -72,13 +80,13 @@ struct SocialProfileCodeCard: View {
     let person: SocialPerson
     let face: UIImage?
     let caption: String
-    static let faceSide: CGFloat = 58
+    static let faceSide: CGFloat = PictureCardLook.profileCode.side
 
     var body: some View {
         BackroomCodeCard(link: link, title: person.name, caption: caption, label: "QR code for \(person.name)") {
             middle
-                .padding(6)
-                .background(Circle().fill(.white))
+                .padding(PictureCardLook.profileCode.nest.padding)
+                .background(.white, in: RoundedRectangle(cornerRadius: PictureCardLook.profileCode.nest.container, style: .continuous))
         }
     }
 
@@ -87,17 +95,9 @@ struct SocialProfileCodeCard: View {
             Image(uiImage: face)
                 .resizable()
                 .aspectRatio(contentMode: .fill)
-                .frame(width: Self.faceSide, height: Self.faceSide)
-                .clipShape(Circle())
+                .picture(Self.faceSide, .person)
         } else {
-            Circle()
-                .fill(person.color.gradient)
-                .frame(width: Self.faceSide, height: Self.faceSide)
-                .overlay(
-                    Text(String(person.name.prefix(1)))
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(.white)
-                )
+            InitialPicture(name: person.name, fill: person.color.gradient, side: Self.faceSide)
         }
     }
 }
@@ -109,7 +109,7 @@ struct BackroomCodeSheetBody<Card: View>: View {
     let share: () -> Void
 
     var body: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: Design.Social.codeSheetGap) {
             card
             SocialLinkBar(link: link, label: label) {
                 UIPasteboard.general.url = link
@@ -121,7 +121,7 @@ struct BackroomCodeSheetBody<Card: View>: View {
             }
             .buttonStyle(.glassPill)
             .frame(width: BackroomCodeCard<EmptyView>.width)
-            .padding(.top, 4)
+            .padding(.top, Design.Space.xs)
         }
     }
 }
@@ -129,7 +129,7 @@ struct BackroomCodeSheetBody<Card: View>: View {
 @MainActor
 enum BackroomCodeImage {
     static func share(_ card: some View, link: URL) {
-        let renderer = ImageRenderer(content: card.padding(28).background(Color.black))
+        let renderer = ImageRenderer(content: card.padding(Design.Social.codeExportInset).background(Color.black))
         renderer.scale = 3
         if let image = renderer.uiImage {
             ShareKit.present(image: image, link: link)
@@ -144,7 +144,6 @@ struct SocialProfileCodeSheet: View {
     @State private var person: SocialPerson
     @ObservedObject private var account = CreateService.shared
     @State private var face: UIImage?
-    @State private var height: CGFloat = 640
 
     init(id: String, person: SocialPerson) {
         self.id = id
@@ -158,17 +157,22 @@ struct SocialProfileCodeSheet: View {
     var body: some View {
         Group {
             if let link = BackroomLink.profile(id) {
-                BackroomCodeSheetBody(link: link, label: "Profile link") {
-                    SocialProfileCodeCard(link: link, person: person, face: face, caption: caption)
-                } share: {
-                    BackroomCodeImage.share(SocialProfileCodeCard(link: link, person: person, face: face, caption: caption),
-                                            link: link)
+                VStack(spacing: Design.Space.m) {
+                    BackroomCodeSheetBody(link: link, label: "Profile link") {
+                        SocialProfileCodeCard(link: link, person: person, face: face, caption: caption)
+                    } share: {
+                        BackroomCodeImage.share(SocialProfileCodeCard(link: link, person: person, face: face, caption: caption),
+                                                link: link)
+                    }
+                    if id == account.socialUserID {
+                        TapPhonesPill()
+                            .frame(width: BackroomCodeCard<EmptyView>.width)
+                    }
                 }
-                .padding(.top, 24)
-                .padding(.bottom, 12)
+                .padding(.top, Design.Space.xxxl)
+                .padding(.bottom, Design.Space.l)
                 .frame(maxWidth: .infinity)
                 .fixedSize(horizontal: false, vertical: true)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
             } else {
                 ContentUnavailableView("No link for this profile", icon: "qrcode",
                                        description: Text("Sign in on the Create tab first."))
@@ -176,7 +180,7 @@ struct SocialProfileCodeSheet: View {
         }
         .task(id: id) { await refresh() }
         .tint(nil)
-        .sheetHeights([.height(height)])
+        .fittedSheetHeights()
         .preferredColorScheme(.dark)
     }
 
@@ -196,7 +200,7 @@ struct SocialLinkBar: View {
 
     var body: some View {
         Button(action: copy) {
-            HStack(spacing: 7) {
+            HStack(spacing: Design.Social.linkBarGap) {
                 Image(icon: "link")
                     .font(.footnote)
                 Text(BackroomLink.text(link))
@@ -205,8 +209,8 @@ struct SocialLinkBar: View {
                     .minimumScaleFactor(0.7)
             }
             .foregroundStyle(.white)
-            .padding(.horizontal, 14)
-            .frame(maxWidth: .infinity, minHeight: 44)
+            .padding(.horizontal, Design.Social.linkBarInset)
+            .frame(maxWidth: .infinity, minHeight: Design.Control.tap)
             .contentShape(.capsule)
         }
         .buttonStyle(.plain)
@@ -222,15 +226,8 @@ struct SocialLinkBar: View {
 }
 
 @MainActor
-final class SocialLinkOpener: ObservableObject {
+final class SocialLinkOpener {
     static let shared = SocialLinkOpener()
-    @Published var opened: OpenedProfile?
-
-    struct OpenedProfile: Identifiable, Equatable {
-        let id: String
-    }
-
-    @Published var songMissing = false
 
     func open(_ url: URL) -> Bool {
         if let song = BackroomLink.songID(from: url) {
@@ -239,30 +236,19 @@ final class SocialLinkOpener: ObservableObject {
         }
         guard let id = BackroomLink.profileID(from: url) else { return false }
         NowPlayingClose.now()
-        opened = OpenedProfile(id: id)
+        PresentedSheets.close {
+            AppRouter.shared.tab = .library
+            SocialRoute.shared.open(.link(id))
+        }
         return true
     }
 
     private func play(_ id: String) async {
         guard let item = await ITunesProvider.song(id: id) else {
-            songMissing = true
+            Toast.show("Couldn't find this song.")
             return
         }
         SocialPlay.play(item)
-    }
-}
-
-struct SocialLinkSheet: ViewModifier {
-    @ObservedObject private var opener = SocialLinkOpener.shared
-
-    func body(content: Content) -> some View {
-        content
-            .sheet(item: $opener.opened) { SocialLinkProfile(id: $0.id) }
-            .alert("Couldn't find this song", isPresented: $opener.songMissing) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text("Check your connection, or ask your friend to send the link again.")
-            }
     }
 }
 
@@ -274,13 +260,9 @@ struct SocialLinkProfile: View {
     @State private var unreachable = false
 
     var body: some View {
-        NavigationStack {
-            page
-        }
-        .tint(nil)
-        .task(id: account.socialUserID) { await look() }
-        .sheetHeights([.large])
-        .preferredColorScheme(.dark)
+        page
+            .navigationBarTitleDisplayMode(.inline)
+            .task(id: account.socialUserID) { await look() }
     }
 
     @ViewBuilder private var page: some View {

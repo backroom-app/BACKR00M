@@ -1,0 +1,14 @@
+test: scripts/tests/social-inbox-swipe.test.sh
+time: 2026-12-10T23:09:04Z
+head: f07379d02343342b48b8215698ebfa69175fbf8d
+exit: 1
+failure:
+FAIL: Backroom/Views/Social/SocialView.swift: Social and Inbox switch through the shared SwipePager on the vertical axis (follows the finger, lands by PageSwipeLanding, can be swung back, cancelled and caught mid-slide)
+FAIL: Backroom/Views/Social/SocialView.swift:33:                    .modifier(SocialEdgePull(fromTop: true) { inbox.set(true) }) (a pull past the list's edge that switches on release can't follow the finger; use the vertical SwipePager)
+FAIL: Backroom/Views/Social/SocialView.swift:37:                    .modifier(SocialEdgePull(fromTop: false) { inbox.set(false) }) (a pull past the list's edge that switches on release can't follow the finger; use the vertical SwipePager)
+FAIL: Backroom/Views/Social/SocialView.swift:46:struct SocialEdgePull: ViewModifier { (a pull past the list's edge that switches on release can't follow the finger; use the vertical SwipePager)
+FAIL: Backroom/Views/Social/SocialView.swift:54:            .onScrollGeometryChange(for: CGFloat.self) { geo in (a pull past the list's edge that switches on release can't follow the finger; use the vertical SwipePager)
+FAIL: Backroom/Views/Social/SocialView.swift:61:            .onScrollPhaseChange { old, new in (a pull past the list's edge that switches on release can't follow the finger; use the vertical SwipePager)
+FAIL: Backroom/Views/Shared/SwipePager.swift: the pager's swipe ignores its axis
+FAIL: Backroom/Views/Shared/SwipePager.swift: pages slide sideways whatever the pager's axis
+FAIL: Backroom/Views/Shared/SwipePager.swift: a page sliding in can't be caught by a drag that starts on a list

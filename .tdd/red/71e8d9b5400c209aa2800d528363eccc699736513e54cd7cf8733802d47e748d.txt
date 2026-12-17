@@ -1,0 +1,21 @@
+test: scripts/tests/song-menu-one-path.test.sh
+time: 2026-12-11T04:25:15Z
+head: ce9fb413c8a743856ca638d19dedab60b5a5e29f
+exit: 1
+failure:
+sort: cannot read: scripts/song-menu-one-path.baseline: No such file or directory
+Holding a song shows the one shared song menu: .songMenu(song) (SongMenu: Add to Playlist, Share), not its own Add to Playlist / Share buttons:
+Backroom/Views/Artist/AppleSeeAllViews.swift	Button { ShareKit.song(song) } label: {
+Backroom/Views/Artist/OnlineArtistView.swift	Button { ShareKit.song(song) } label: {
+Backroom/Views/Library/LibraryHome.swift	Button { ShareKit.song(song) } label: {
+Backroom/Views/Library/LibraryListsView.swift	Button { ShareKit.song(song) } label: {
+Backroom/Views/Library/LocalArtistCatalogView.swift	ShareKit.song(track)
+Backroom/Views/NowPlaying/PlaybackMenuContent.swift	ShareKit.song(track) })
+Backroom/Views/Search/SearchView.swift	Button { ShareKit.song(song) } label: {
+Backroom/Views/Shared/NativeDotsMenu.swift	if let shareSong { ShareKit.song(shareSong) } else { ShareKit.present(shareItems()) }
+FAIL Backroom/Views/Search/SearchView.swift: holding a song row shows the shared song menu (.songMenu)
+FAIL Backroom/Views/Artist/OnlineArtistView.swift: holding a song row shows the shared song menu (.songMenu)
+FAIL Backroom/Views/Artist/AppleSeeAllViews.swift: holding a song row shows the shared song menu (.songMenu)
+FAIL Backroom/Views/Library/LibraryHome.swift: holding a song row shows the shared song menu (.songMenu)
+FAIL Backroom/Views/Library/LibraryListsView.swift: holding a song row shows the shared song menu (.songMenu)
+FAIL holding a profile favorite shows the song menu like Search results

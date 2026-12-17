@@ -1,0 +1,18 @@
+test: scripts/tests/library-write.test.sh
+time: 2026-12-12T13:43:56Z
+tree: b083759d7f273120f6c7406b43d03a7a302a6c34
+exit: 1
+failure:
+ok: the harness builds
+ok: a token made outside LibraryState.swift fails with: 'LibraryWrite' initializer is inaccessible due to 'fileprivate' protection level
+ok: a token made by an initializer added in another file fails with: return from initializer without initializing all stored properties
+ok: a token made by an initializer that sets the seal fails with: 'sealed' is inaccessible due to 'private' protection level
+ok: a token kept in a global fails with: 'LibraryWrite' initializer is inaccessible due to 'fileprivate' protection level
+FAIL: the disk writer called from another file compiled; it must fail with: 'disk' is inaccessible due to 'fileprivate' protection level
+FAIL: a second state on the disk writer compiled; it must fail with: 'disk' is inaccessible due to 'fileprivate' protection level
+FAIL: a token kept for later by a method that was handed one did not fail with: implicit conversion to 'LibraryWrite?' is consuming
+/tmp/tmp.itWZxpeVQ3/probe.swift:2:58: error: 'write' is borrowed and cannot be consumed
+  |                                                          `- error: 'write' is borrowed and cannot be consumed
+FAIL: a token copied out of a borrow compiled; it must fail with: 'copy' cannot be applied to noncopyable types
+ok: a playlist delete with no token (the harness store has the real signature, which LibraryState.swift calls) fails with: missing argument for parameter #1 in call
+ok: a favorite toggle with no token (the harness store has the real signature, which LibraryState.swift calls) fails with: missing argument for parameter #1 in call

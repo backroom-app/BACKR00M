@@ -1,0 +1,7 @@
+test: scripts/tests/swipe-no-chase.test.sh
+time: 2026-12-11T04:30:08Z
+head: a9d000160560543c985e6dc484f41c27d5d76c1b
+exit: 1
+failure:
+ok   the dots are placed from the music bar's lane alone, so nothing else in the bottom row can push them back and forth
+FAIL the music bar's new place reaches the dots and the row in more than one way, some of them without animation (a snap): set it once, inside withAnimation(BottomStack.followsBar ...)

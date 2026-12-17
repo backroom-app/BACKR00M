@@ -40,7 +40,7 @@ func hashed(_ body: () -> Void) -> Int {
 }
 
 func hex(_ text: String) -> String {
-    SHA256.digest(Data(text.utf8)).hex
+    Hashing.digest(Data(text.utf8)).hex
 }
 
 func record(_ root: URL, _ entries: [String: [String: String]]) {

@@ -12,38 +12,76 @@ extension PlaybackCoordinator {
         try await playbackURL(for: track, bypassPreload: true, localMatches: false, fromWeb: fromWeb)
     }
 
+    func savedOnPhone(_ track: MediaItem) -> Bool {
+        if track.source.isLocalFile || CleanLibrary.shared.cleanURL(for: track.id) != nil { return true }
+        if freshPreload(track.id)?.url.isFileURL == true { return true }
+        return AlbumDownloads.isSaved(track)
+    }
+
     func playbackURL(for track: MediaItem, bypassPreload: Bool = false, localMatches: Bool = true,
-                             fromWeb: Bool = false) async throws -> URL {
+                     fromWeb: Bool = false) async throws -> URL {
+        var url = try await foundURL(for: track, bypassPreload: bypassPreload, localMatches: localMatches, fromWeb: fromWeb)
+        if url.isFileURL, !track.source.isLocalFile, !track.isMusicVideo, await Self.isPreviewFile(url, of: track) {
+            TouchLog.log("preview file refused for \(track.id)")
+            url = try await foundURL(for: track, bypassPreload: true, localMatches: false, fromWeb: true)
+        }
+        guard PreviewAudio.mayPlay(url, musicVideo: track.isMusicVideo) else {
+            TouchLog.log("preview stream refused for \(track.id)")
+            throw PreviewRefused()
+        }
+        PlayedSources.record(playedSource(of: track, at: url), for: track.id)
+        return url
+    }
+
+    nonisolated private static func isPreviewFile(_ url: URL, of track: MediaItem) async -> Bool {
+        guard let expected = track.duration, expected >= PreviewAudio.shortestFullSong else { return false }
+        let seconds = try? await AVURLAsset(url: url).load(.duration).seconds
+        return PreviewAudio.isPreviewLength(seconds, expected: expected)
+    }
+
+    private func playedSource(of track: MediaItem, at url: URL) -> PlayedSource {
+        if url.isFileURL { return PlayedSource(kind: .file, address: url) }
+        if track.isMusicVideo { return PlayedSource(kind: .musicVideo, address: url) }
+        switch track.source {
+        case .createTrack:
+            return PlayedSource(kind: .upload, address: url)
+        case .moduleTrack(let moduleID, _):
+            let name = ModuleRegistry.shared.installed.first { $0.moduleID == moduleID }?.name ?? moduleID
+            return PlayedSource(kind: .module(name: name), address: url)
+        case .catalogTrack where track.isTrackerStream:
+            return PlayedSource(kind: .tracker, address: url)
+        case .catalogTrack:
+            guard let module = ModuleRegistry.shared.playbackSource else { return PlayedSource(kind: .web, address: url) }
+            return PlayedSource(kind: .module(name: module.name), address: url)
+        case .localFile:
+            return PlayedSource(kind: .web, address: url)
+        }
+    }
+
+    private func foundURL(for track: MediaItem, bypassPreload: Bool, localMatches: Bool,
+                          fromWeb: Bool) async throws -> URL {
         if !fromWeb, let clean = CleanLibrary.shared.cleanURL(for: track.id) {
             return clean
         }
         if fromWeb || !localMatches {
             if !fromWeb, case .catalogTrack(_, let trackID, _) = track.source,
-               let own = OfflineDownloadManager.localURL(forRemoteID: trackID) {
+               let own = AlbumDownloads.ownFile(id: trackID) {
                 return own
             }
-        } else if case .catalogTrack(_, let trackID, _) = track.source {
-            if let local = OfflineDownloadManager.localURL(forRemoteID: trackID)
-                ?? OfflineDownloadManager.localURL(forRemoteID: track.id) {
+        } else if case .catalogTrack = track.source {
+            if let local = AlbumDownloads.savedFile(for: track) {
                 return local
             }
-            if let local = OfflineDownloadManager.fallbackMatchURL(forRemoteID: trackID)
-                ?? OfflineDownloadManager.fallbackMatchURL(forRemoteID: track.id) {
+            if let local = await AlbumDownloads.matchFromLibrary(for: track) {
                 return local
             }
-            if let local = await OfflineDownloadManager.localFallback(for: track) {
-                OfflineDownloadManager.recordFallbackMatch(remoteID: trackID, localURL: local)
-                OfflineDownloadManager.recordFallbackMatch(remoteID: track.id, localURL: local)
-                return local
-            }
-        } else if let local = OfflineDownloadManager.localURL(forRemoteID: track.id) {
+        } else if let local = AlbumDownloads.ownFile(id: track.id) {
             return local
         } else if track.source.isModuleTrack,
-                  let local = OfflineDownloadManager.fallbackMatchURL(forRemoteID: track.id) {
+                  let local = AlbumDownloads.savedFile(for: track) {
             return local
         } else if track.source.isModuleTrack,
-                  let local = await OfflineDownloadManager.localFallback(for: track) {
-            OfflineDownloadManager.recordFallbackMatch(remoteID: track.id, localURL: local)
+                  let local = await AlbumDownloads.matchFromLibrary(for: track) {
             return local
         }
         if !bypassPreload, !track.source.isLocalFile {

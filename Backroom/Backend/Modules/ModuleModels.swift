@@ -28,6 +28,8 @@ struct ModuleSetting: Hashable, Sendable {
     let description: String?
     let options: [Option]
     let defaultValue: String?
+    var sendsTo: [String]? = nil
+    var signs = false
 }
 
 struct ModuleInfo: Identifiable, Hashable, Sendable {
@@ -40,6 +42,7 @@ struct ModuleInfo: Identifiable, Hashable, Sendable {
     let capabilities: [String]
     let sourceURL: URL
     let settings: [ModuleSetting]
+    var hosts: [String] = []
 
     func hasCapability(_ capability: String) -> Bool {
         capabilities.contains(capability)

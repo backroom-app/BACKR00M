@@ -1,0 +1,32 @@
+test: scripts/tests/library-write.test.sh
+time: 2026-12-12T15:36:37Z
+tree: a4ddf432ccfafd4e181ea878d38ebf047e89cc93
+exit: 1
+failure:
+ok: the real LibraryState, LibraryShelf, PlaylistStore and FavoritesStore build
+ok: playlistDeleteWithoutToken is refused: missing argument for parameter #1 in call
+ok: favoriteToggleWithoutToken is refused: missing argument for parameter #1 in call
+ok: diskWriterOutside is refused: 'disk' is inaccessible due to 'fileprivate' protection level
+ok: secondStateOnDisk is refused: 'disk' is inaccessible due to 'fileprivate' protection level
+ok: tokenMadeOutside is refused: 'LibraryWrite' initializer is inaccessible due to 'fileprivate' protection level
+ok: shelfBuiltWithoutToken is refused: missing argument for parameter #2 in call
+ok: shelfSetWithoutToken is refused: missing argument for parameter #2 in call
+ok: shelfValueAssigned is refused: cannot assign to property: 'value' setter is inaccessible
+ok: savedFileReached is refused: 'file' is inaccessible due to 'fileprivate' protection level
+ok: favoritesFormatReached is refused: 'format' is inaccessible due to 'fileprivate' protection level
+ok: wipeWithoutToken is refused: missing argument for parameter #2 in call
+ok: clearWithoutToken is refused: missing argument for parameter #2 in call
+ok: a token made by an initializer added in another file fails with: return from initializer without initializing all stored properties
+ok: a token made by an initializer that sets the seal fails with: 'sealed' is inaccessible due to 'private' protection level
+ok: a token kept in a global fails with: 'LibraryWrite' initializer is inaccessible due to 'fileprivate' protection level
+ok: a token kept for later by a method that was handed one fails with: implicit conversion to 'LibraryWrite?' is consuming
+ok: a token copied out of a borrow fails with: 'copy' cannot be applied to noncopyable types
+ok: Mirror finds no child on LibraryState.shared
+ok: Mirror finds no child on a LibraryWriter
+ok: Mirror finds no child on PlaylistStore.shared.shelf
+ok: Mirror finds no child on FavoritesStore.shared.songIDShelf
+ok: Mirror finds no child on a SavedRead
+FAIL: a writable key path to LibraryShelf.value forms from another file
+key path probes: 16
+ok: every PlaylistStore method but the reads (playlist restoredPlaylists) takes a LibraryWrite (held by this text check until a store method with no token can write nothing: the shelf's key path, a second SavedFile on the file name)
+ok: every FavoritesStore method but the reads (loadStoredItems stableKey restoredItems isFavorite item) takes a LibraryWrite (held by this text check until a store method with no token can write nothing: the shelf's key path, a second SavedFile on the file name)

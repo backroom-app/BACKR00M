@@ -1,13 +1,13 @@
 #!/bin/zsh
 cd "${AMR_GUARD_ROOT:-${0:A:h}/..}"
 root=${1:-Backroom}
-for f in Views/Library/LibraryHome.swift Views/Stats/RadioView.swift Views/Shared/StatsLook.swift Views/Album; do
+for f in Views/Library/LibraryHome.swift Views/Stats/RadioView.swift Views/Trackers/HomeExploreView.swift Views/Shared/StatsLook.swift Views/Album; do
   [[ -e $root/$f ]] || { print -r -- "tile-grid-one-path: $root/$f is gone; point this guard at the file that holds that code now."; exit 1 }
 done
-hits=$(grep -nE 'LazyVGrid\(|LazyHGrid\(' "$root/Views/Library/LibraryHome.swift" "$root/Views/Stats/RadioView.swift" 2>/dev/null)
+hits=$(grep -nE 'LazyVGrid\(|LazyHGrid\(' "$root/Views/Library/LibraryHome.swift" "$root/Views/Stats/RadioView.swift" "$root/Views/Trackers/HomeExploreView.swift" 2>/dev/null)
 sized=$(grep -nE 'onGeometryChange' "$root/Views/Library/LibraryHome.swift" 2>/dev/null)
 if [[ -n "$hits$sized" ]]; then
-  print -r -- "Library and Stats grids go through TileGridView / TileGrid.side (StatsLook.swift), sized from the screen: no own LazyVGrid, and no Library cell sized from a width it measures itself (that froze page swipes)."
+  print -r -- "Library, Stats and Trackers grids go through TileGridView / TileGrid.side (StatsLook.swift), sized from the screen: no own LazyVGrid, and no Library cell sized from a width it measures itself (that froze page swipes)."
   print -r -- "$hits$sized"; exit 1
 fi
 moving=$(grep -nE 'MarqueeText|FittedMarquee|badgeWidth' "$root/Views/Shared/StatsLook.swift" 2>/dev/null)

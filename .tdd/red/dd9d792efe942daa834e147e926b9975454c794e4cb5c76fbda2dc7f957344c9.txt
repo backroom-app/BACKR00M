@@ -1,0 +1,45 @@
+test: scripts/tests/page-dots.test.sh
+time: 2026-12-11T04:30:04Z
+head: a9d000160560543c985e6dc484f41c27d5d76c1b
+exit: 1
+failure:
+
+scripts/tests/page-dots/main.swift:27:25: error: type 'PageDotsPlacement' has no member 'shade'
+25 | check(PageDotsPlacement.shade(openProgress: 0, popupOpen: false) == 1, "with Now Playing closed the dots show")
+26 | check(PageDotsPlacement.shade(openProgress: 0.1, popupOpen: false) < 1 && PageDotsPlacement.shade(openProgress: 0.1, popupOpen: false) > 0, "as Now Playing starts opening the dots fade with it")
+27 | check(PageDotsPlacement.shade(openProgress: 0.3, popupOpen: true) == 0, "a short way into the opening the dots are gone, so they never ride up with Now Playing")
+   |                         `- error: type 'PageDotsPlacement' has no member 'shade'
+28 | check(PageDotsPlacement.shade(openProgress: 1, popupOpen: true) == 0, "with Now Playing open the dots are hidden")
+29 | check(PageDotsPlacement.shade(openProgress: 0, popupOpen: true) == 0, "a Now Playing that reports no opening progress still hides the dots while open")
+
+scripts/tests/page-dots/main.swift:28:25: error: type 'PageDotsPlacement' has no member 'shade'
+26 | check(PageDotsPlacement.shade(openProgress: 0.1, popupOpen: false) < 1 && PageDotsPlacement.shade(openProgress: 0.1, popupOpen: false) > 0, "as Now Playing starts opening the dots fade with it")
+27 | check(PageDotsPlacement.shade(openProgress: 0.3, popupOpen: true) == 0, "a short way into the opening the dots are gone, so they never ride up with Now Playing")
+28 | check(PageDotsPlacement.shade(openProgress: 1, popupOpen: true) == 0, "with Now Playing open the dots are hidden")
+   |                         `- error: type 'PageDotsPlacement' has no member 'shade'
+29 | check(PageDotsPlacement.shade(openProgress: 0, popupOpen: true) == 0, "a Now Playing that reports no opening progress still hides the dots while open")
+30 | let flying = BottomStack.Lane(minX: 21, maxX: 369, maxY: 200)
+
+scripts/tests/page-dots/main.swift:29:25: error: type 'PageDotsPlacement' has no member 'shade'
+27 | check(PageDotsPlacement.shade(openProgress: 0.3, popupOpen: true) == 0, "a short way into the opening the dots are gone, so they never ride up with Now Playing")
+28 | check(PageDotsPlacement.shade(openProgress: 1, popupOpen: true) == 0, "with Now Playing open the dots are hidden")
+29 | check(PageDotsPlacement.shade(openProgress: 0, popupOpen: true) == 0, "a Now Playing that reports no opening progress still hides the dots while open")
+   |                         `- error: type 'PageDotsPlacement' has no member 'shade'
+30 | let flying = BottomStack.Lane(minX: 21, maxX: 369, maxY: 200)
+31 | check(PageDotsPlacement.lane(live: flying, held: lane, shade: 0.5) == lane, "while Now Playing opens the dots keep their place instead of following the music bar up")
+
+scripts/tests/page-dots/main.swift:31:25: error: type 'PageDotsPlacement' has no member 'lane'
+29 | check(PageDotsPlacement.shade(openProgress: 0, popupOpen: true) == 0, "a Now Playing that reports no opening progress still hides the dots while open")
+30 | let flying = BottomStack.Lane(minX: 21, maxX: 369, maxY: 200)
+31 | check(PageDotsPlacement.lane(live: flying, held: lane, shade: 0.5) == lane, "while Now Playing opens the dots keep their place instead of following the music bar up")
+   |                         `- error: type 'PageDotsPlacement' has no member 'lane'
+32 | check(PageDotsPlacement.lane(live: lane, held: flying, shade: 1) == lane, "with Now Playing closed the dots follow the music bar again")
+33 | 
+
+scripts/tests/page-dots/main.swift:32:25: error: type 'PageDotsPlacement' has no member 'lane'
+30 | let flying = BottomStack.Lane(minX: 21, maxX: 369, maxY: 200)
+31 | check(PageDotsPlacement.lane(live: flying, held: lane, shade: 0.5) == lane, "while Now Playing opens the dots keep their place instead of following the music bar up")
+32 | check(PageDotsPlacement.lane(live: lane, held: flying, shade: 1) == lane, "with Now Playing closed the dots follow the music bar again")
+   |                         `- error: type 'PageDotsPlacement' has no member 'lane'
+33 | 
+34 | let pill = PageDotsPlacement.pillSize(count: 2)

@@ -1,0 +1,29 @@
+test: Tests/BackroomCoreTests/QueueScrollAnchorTests.swift
+time: 2026-12-16T07:26:00Z
+tree: 1c30e9f976b067fff4f637b7543b4617deb43bad
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-16 07:25:59.236
+Test Suite 'Selected tests' passed at 2026-12-16 07:25:59.237
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite QueueScrollAnchorTests started.
+◇ Test aGoneTopRowHandsOverToTheNextRowStillThere() started.
+◇ Test theTopRowStaysWhenItIsStillThere() started.
+◇ Test aHistoryRowAddedAboveDoesNotMoveTheList() started.
+◇ Test nothingToHoldGivesNothing() started.
+✔ Test nothingToHoldGivesNothing() passed after 0.001 seconds.
+✘ Test theTopRowStaysWhenItIsStillThere() recorded an issue at QueueScrollAnchorTests.swift:7:9: Expectation failed: (QueueScrollAnchor.keep(old: ["a", "b", "c", "d"], new: ["c", "d"], topVisible: "c") → nil) == "c"
+↳ tapping a song above the rows on screen removes rows above; the row at the top stays put
+✘ Test aHistoryRowAddedAboveDoesNotMoveTheList() recorded an issue at QueueScrollAnchorTests.swift:12:9: Expectation failed: (QueueScrollAnchor.keep(old: ["b", "c"], new: ["a", "b", "c"], topVisible: "c") → nil) == "c"
+↳ a played song inserted above keeps the row on screen where it was
+✘ Test aGoneTopRowHandsOverToTheNextRowStillThere() recorded an issue at QueueScrollAnchorTests.swift:17:9: Expectation failed: (QueueScrollAnchor.keep(old: ["a", "b", "c", "d", "e"], new: ["d", "e"], topVisible: "b") → nil) == "d"
+↳ the tapped row and those above it leave; the next one still there takes their place
+✘ Test theTopRowStaysWhenItIsStillThere() failed after 0.001 seconds with 1 issue.
+✘ Test aHistoryRowAddedAboveDoesNotMoveTheList() failed after 0.001 seconds with 1 issue.
+✘ Test aGoneTopRowHandsOverToTheNextRowStillThere() recorded an issue at QueueScrollAnchorTests.swift:19:9: Expectation failed: (QueueScrollAnchor.keep(old: ["a", "b"], new: ["x"], topVisible: "a") → nil) == "x"
+✘ Test aGoneTopRowHandsOverToTheNextRowStillThere() failed after 0.001 seconds with 2 issues.
+✘ Suite QueueScrollAnchorTests failed after 0.002 seconds with 4 issues.
+✘ Test run with 4 tests in 1 suite failed after 0.002 seconds with 4 issues.

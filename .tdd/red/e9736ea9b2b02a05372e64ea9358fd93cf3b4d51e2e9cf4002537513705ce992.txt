@@ -1,0 +1,6 @@
+test: scripts/tests/drop-upload.test.sh
+time: 2026-12-11T04:32:23Z
+head: 
+exit: 1
+failure:
+<unknown>:0: error: error opening input file 'Backroom/Views/Create/DropUpload.swift' (No such file or directory)
