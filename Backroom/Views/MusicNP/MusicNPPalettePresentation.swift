@@ -153,8 +153,8 @@ import UIKit
 }
 
 @MainActor protocol MusicNPPalettePresentationTransitioning: AnyObject {
-    func prepareForPalettePresentationTransition(donationItems: [MusicNPPresentationDonationItem], animationController: MusicNPPalettePresentationAnimationController) // guess
-    func addPalettePresentationTransitionAnimations(animationController: MusicNPPalettePresentationAnimationController) // guess
+    func prepareForPalettePresentationTransition(donationItems: [MusicNPPresentationDonationItem], animationController: MusicNPPalettePresentationAnimationController)
+    func addPalettePresentationTransitionAnimations(animationController: MusicNPPalettePresentationAnimationController)
 }
 
 @MainActor final class MusicNPPalettePresentationAnimationController: MusicNPSheetAnimationController {

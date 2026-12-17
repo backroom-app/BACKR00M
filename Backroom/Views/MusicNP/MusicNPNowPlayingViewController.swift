@@ -849,7 +849,7 @@ extension MusicNPNowPlayingViewController: MusicNPPalettePresentationTransitioni
     }
 
     // 0x1006b5f64
-    func nowPlayingItemHidesAnimatedBackground() -> Bool { // guess
+    func nowPlayingItemHidesAnimatedBackground() -> Bool {
         if let playingItem, playingItem.isMusicVideo {
             return true
         }
