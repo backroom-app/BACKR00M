@@ -203,12 +203,29 @@ private struct LibraryImportToasts: View {
 final class HomeUnread: ObservableObject {
     static let shared = HomeUnread()
     @Published private(set) var count = 0
+    #if DEBUG
+    private var account: AnyCancellable?
+    private var reader: String??
+    #endif
 
     private init() {
         #if DEBUG
         SocialInboxState.shared.$unread.assign(to: &$count)
+        account = CreateService.shared.objectWillChange
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in self?.follow() }
+        follow()
         #endif
     }
+
+    #if DEBUG
+    private func follow() {
+        let now = CreateService.shared.socialUserID
+        guard reader != .some(now) else { return }
+        reader = .some(now)
+        Task { await SocialInboxState.shared.refresh() }
+    }
+    #endif
 }
 
 struct LibraryView: View {

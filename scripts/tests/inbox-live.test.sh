@@ -12,8 +12,8 @@ fi
 rows=$social/InboxNoticeRows.swift
 load=$(awk '/    private func load\(\) async \{/,/^    \}/' $rows 2>/dev/null)
 if ! print -r -- "$load" | grep -q 'account.inboxNotices()' || ! print -r -- "$load" | grep -q 'InboxNotices.days(notices' \
-  || ! print -r -- "$load" | grep -q 'account.inboxSeen(InboxNotices.unseen(notices))' || ! print -r -- "$load" | grep -q 'live = nil'; then
-  print -r -- "FAIL signed in, Inbox shows the server's reactions and friend requests by day and marks them seen; signed out or offline it keeps the samples"
+  || ! print -r -- "$load" | grep -q 'SocialInboxState.shared.heard(notices)' || ! print -r -- "$load" | grep -q 'live = nil'; then
+  print -r -- "FAIL signed in, Inbox shows the server's reactions and friend requests by day and hands them to the Inbox count (seen once Inbox opens); signed out or offline it keeps the samples"
   fail=1
 fi
 if ! awk '/^struct InboxFriendRow/,/^}/' $rows | grep -qE '\.opensProfile\(person(\)|, anchor: anchor, marksAnchor: false\))'; then

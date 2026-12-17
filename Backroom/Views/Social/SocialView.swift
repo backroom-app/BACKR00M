@@ -6,6 +6,7 @@ final class SocialInboxState: ObservableObject {
     static let shared = SocialInboxState()
     @Published private(set) var open = false
     @Published private(set) var unread = SocialSample.unread
+    private var unseen: [Int] = []
 
     func toggle() {
         set(!open)
@@ -18,11 +19,38 @@ final class SocialInboxState: ObservableObject {
         } else {
             open = shown
         }
-        if shown { unread = 0 }
+        if shown {
+            unread = 0
+            markSeen()
+        }
     }
 
     func close() {
         set(false)
+    }
+
+    func refresh() async {
+        guard CreateService.shared.socialUserID != nil else { return heard(nil) }
+        guard let notices = try? await CreateService.shared.inboxNotices() else { return }
+        heard(notices)
+    }
+
+    func heard(_ notices: [InboxNotice]?) {
+        guard let notices else {
+            unseen = []
+            unread = open ? 0 : SocialSample.unread
+            return
+        }
+        unseen = InboxNotices.unseen(notices)
+        if open { markSeen() }
+        unread = open ? 0 : unseen.count
+    }
+
+    private func markSeen() {
+        let ids = unseen
+        unseen = []
+        guard !ids.isEmpty else { return }
+        Task { try? await CreateService.shared.inboxSeen(ids) }
     }
 }
 
