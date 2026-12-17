@@ -329,7 +329,7 @@ final class MusicNPNowPlayingAutoPlayHeaderView: UICollectionReusableView {
         super.init(frame: frame)
 
         layer.allowsGroupBlending = false
-        bottomGradientView.gradientMaskType = 1
+        bottomGradientView.gradientMaskType = .top
         addSubview(backdropView)
         addSubview(bottomGradientView)
         addSubview(title)
