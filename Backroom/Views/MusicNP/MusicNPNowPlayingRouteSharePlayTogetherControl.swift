@@ -22,12 +22,12 @@ final class MusicNPNowPlayingRouteSharePlayTogetherControl: UIView {
 
     // 0x10048ce80
     static let DAT_1014d2bb0 = UIColor { traits in
-        traits.accessibilityContrast == .high ? UIColor.label : UIColor.secondaryLabel // guess
+        traits.accessibilityContrast == .high ? UIColor.MusicNPMusicTint.normal : UIColor.secondaryLabel
     }
 
     // 0x10048cf0c
     static let DAT_1014d2ba8 = UIColor { traits in
-        traits.accessibilityContrast == .high ? UIColor.label : UIColor.label // guess
+        traits.accessibilityContrast == .high ? UIColor.MusicNPMusicTint.normal : UIColor.label
     }
 
     let routeButton: AVRoutePickerView // guess
@@ -77,7 +77,7 @@ final class MusicNPNowPlayingRouteSharePlayTogetherControl: UIView {
         addSubview(containerView)
         addSubview(badgeView)
         badgeView.isHidden = true
-        badgeView.backgroundColor = tintColor // guess
+        badgeView.backgroundColor = UIColor.MusicNPMusicTint.normal
         badgeView.cornerConfiguration = .corners(radius: .fixed(Self.DAT_1014d2b90 * 0.5))
         routeButton.minimumContentSizeCategory = .large
         routeButton.maximumContentSizeCategory = .large
@@ -125,7 +125,7 @@ final class MusicNPNowPlayingRouteSharePlayTogetherControl: UIView {
         case .routeOnly:
             sharePlayTogetherButtonContainerView.isHidden = true
             routeButtonContainerView.backgroundColor = .clear
-            containerView.cornerConfiguration = .corners(radius: .fixed(0)) // guess
+            containerView.cornerConfiguration = .corners(radius: .fixed(0))
             toDeactivate = activeStyleConstraints
             alsoDeactivate = inactiveStyleConstraints
             toActivate = routeOnlyStyleConstraints
@@ -176,12 +176,22 @@ final class MusicNPNowPlayingRouteSharePlayTogetherControl: UIView {
             .applying(UIImage.SymbolConfiguration(hierarchicalColor: color))
         configuration.image = UIImage(systemName: "shareplay")
         configuration.baseForegroundColor = .label
-        configuration.imagePadding = 4 // guess
-        configuration.contentInsets = .zero // guess
-        configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
-            attributes // guess
+        configuration.imagePadding = 3
+        configuration.contentInsets = .zero
+        configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
+            var outgoing = incoming
+            outgoing.font = Self.roundedHeavyFont(ofSize: 13)
+            return outgoing
         }
         button.configuration = configuration
+    }
+
+    static func roundedHeavyFont(ofSize size: CGFloat) -> UIFont? {
+        let selector = NSSelectorFromString("systemFontOfSize:weight:design:")
+        guard let method = class_getClassMethod(UIFont.self, selector) else { return nil }
+        typealias Function = @convention(c) (AnyClass, Selector, CGFloat, CGFloat, NSString) -> UIFont?
+        let function = unsafeBitCast(method_getImplementation(method), to: Function.self)
+        return function(UIFont.self, selector, size, UIFont.Weight.heavy.rawValue, UIFontDescriptor.SystemDesign.rounded.rawValue as NSString)
     }
 
     // 0x10048ea90
@@ -249,7 +259,7 @@ final class MusicNPNowPlayingRouteSharePlayTogetherControl: UIView {
         case .active:
             let width = sharePlayTogetherButton.sizeThatFits(size).width
             let half = width + (Self.DAT_1014d2b98 + Self.DAT_1014d2ba0)
-            return CGSize(width: half + half + containerView.spacing, height: 32) // guess
+            return CGSize(width: half + half + containerView.spacing, height: 32)
         }
     }
 
@@ -261,12 +271,8 @@ final class MusicNPNowPlayingRouteSharePlayTogetherControl: UIView {
 
     // 0x10048e8b4
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
-        if case .routeOnly = style {
-            if isUserInteractionEnabled, self.point(inside: point, with: event) {
-                let converted = convert(point, to: routeButton) // guess
-                return routeButton.hitTest(converted, with: event) ?? routeButton // guess
-            }
-            return nil
+        if case .routeOnly = style, !UIViewIgnoresTouchEvents(self), self.point(inside: point, with: event) {
+            return routeButton
         }
         return super.hitTest(point, with: event)
     }
