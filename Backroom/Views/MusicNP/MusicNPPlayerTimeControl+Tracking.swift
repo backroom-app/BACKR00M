@@ -139,9 +139,8 @@ extension MusicNPPlayerTimeControl {
             return (observer.durationSnapshot?.duration ?? 0.0) * Double(slider.value)
         }
         guard let snapshot = observer.durationSnapshot else { return 0.0 }
-        // guess
-        let now = CACurrentMediaTime()
-        let elapsed = snapshot.elapsedTime + Double(snapshot.rate) * (now - snapshot.snapshotTime)
+        let now = Date.timeIntervalSinceReferenceDate
+        let elapsed = (now - snapshot.snapshotTime) * Double(snapshot.rate) + snapshot.elapsedTime
         return max(min(elapsed, snapshot.duration), 0.0)
     }
 

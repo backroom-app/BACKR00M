@@ -7,11 +7,11 @@ import UIKit
 @Observable
 final class MusicNPPlaybackTimeObserver {
     struct DurationSnapshot: Equatable {
-        var elapsedTime: Double
         var snapshotTime: Double
         var startTime: Double
-        var duration: Double
         var endTime: Double
+        var duration: Double
+        var elapsedTime: Double
         var rate: Float
         var isLiveContent: Bool
     }
@@ -91,11 +91,11 @@ final class MusicNPPlaybackTimeObserver {
 
     func takeSnapshot(elapsedTime: Double, duration: Double, isPlaying: Bool) {
         let snapshot = DurationSnapshot(
-            elapsedTime: elapsedTime,
-            snapshotTime: CACurrentMediaTime(),
+            snapshotTime: Date.timeIntervalSinceReferenceDate,
             startTime: 0.0,
-            duration: duration,
             endTime: duration,
+            duration: duration,
+            elapsedTime: elapsedTime,
             rate: isPlaying ? 1.0 : 0.0,
             isLiveContent: false
         )
@@ -107,7 +107,7 @@ final class MusicNPPlaybackTimeObserver {
     }
 
     func displayLinkFired(_ link: UIUpdateLink) {
-        lastTargetTimestamp = CACurrentMediaTime()
+        lastTargetTimestamp = Date.timeIntervalSinceReferenceDate
         updateEffectiveElapsedTime(at: lastTargetTimestamp)
     }
 
@@ -116,7 +116,7 @@ final class MusicNPPlaybackTimeObserver {
             if _effectiveElapsedTime != nil { _effectiveElapsedTime = nil }
             return
         }
-        let elapsed = snapshot.elapsedTime + (timestamp - snapshot.snapshotTime) * Double(snapshot.rate)
+        let elapsed = (timestamp - snapshot.snapshotTime) * Double(snapshot.rate) + snapshot.elapsedTime
         let fraction = min(max(elapsed / snapshot.duration, 0.0), 1.0)
         if _effectiveElapsedTime != fraction { _effectiveElapsedTime = fraction }
     }
