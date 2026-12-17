@@ -26,7 +26,7 @@ struct MusicNPTrackMetadata {
 
 @MainActor
 protocol MusicNPTrackTitleStackViewTransitioning: AnyObject {
-    func coordinatedLabels() -> (title: MusicNPTrackTitleStackViewLabel, subtitle: MusicNPTrackTitleStackViewLabel?)?
+    func coordinatedLabels(for view: MusicNPTrackTitleStackView) -> (title: MusicNPTrackTitleStackViewLabel, subtitle: MusicNPTrackTitleStackViewLabel?)?
 }
 
 @MainActor
@@ -396,7 +396,7 @@ class MusicNPTrackTitleStackView: UIView {
         let width = bounds.width
         var height = musicNP_height(of: titleLabel, attributes: titleAttributes, in: size)
             + musicNP_height(of: subtitleLabel, attributes: subtitleAttributes, in: size)
-        if let transition = transition, let labels = transition.coordinatedLabels() {
+        if let transition = transition, let labels = transition.coordinatedLabels(for: self) {
             let first = musicNP_height(of: labels.title, attributes: titleAttributes, in: size)
             var second: CGFloat = 0.0
             if let other = labels.subtitle {

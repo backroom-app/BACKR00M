@@ -32,7 +32,7 @@ extension MusicNPControlsSources {
 
         controls.timeControl.isHidden = !hasContent
         controls.titlesStackView.titleAttributes.color = titleColor(isNotPlaying: !hasContent, controls: controls) // 0x1001c2f20
-        (controls._lazyGlissCoordinator as? MusicNPGlissCoordinator)?.setItem(metadata, animationDirection: nil, animated: nil) // 0x1001c62d0, 0x100056680
+        (controls._lazyGlissCoordinator as? MusicNPGlissCoordinator)?.setItem(metadata, animationDirection: nil, animation: nil) // 0x1001c62d0, 0x100056680
 
         let route = routeIfAny(controls: controls)
         if let route {
