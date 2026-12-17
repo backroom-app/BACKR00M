@@ -311,7 +311,7 @@ extension MusicNPSyncedLyricsVisualExperienceManager {
             }
             return
         }
-        if mode == .userScrolling {
+        if mode == .scroll {
             return
         }
         var lines: [MusicNPSyncedLyricsLineView]

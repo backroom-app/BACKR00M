@@ -6,12 +6,25 @@ protocol MusicNPSyncedLyricsLine: AnyObject {
     var index: Int { get }
 }
 
+protocol MusicNPSyncedLyricsTextLine: MusicNPSyncedLyricsLine {
+    var text: String { get }
+    var isFirstLineOfParagraph: Bool { get }
+}
+
 protocol MusicNPSyncedLyricsSongwritersLine: MusicNPSyncedLyricsLine {}
 
 protocol MusicNPSyncedLyricsInstrumentalLine: MusicNPSyncedLyricsLine {}
 
+enum MusicNPLyricsVocalistsType: UInt8 {
+    case single = 0
+    case duet = 1
+    case group = 2
+}
+
 protocol MusicNPSyncedLyricsSource: AnyObject {
     var lines: [any MusicNPSyncedLyricsLine] { get }
+    var originalLines: [any MusicNPSyncedLyricsTextLine] { get }
+    var vocalistsType: MusicNPLyricsVocalistsType { get }
     var spatialOffset: Double { get }
     func line(before time: Double, useOriginalLines: Bool) -> (any MusicNPSyncedLyricsLine)?
     func line(after line: any MusicNPSyncedLyricsLine) -> (any MusicNPSyncedLyricsLine)?
@@ -25,8 +38,9 @@ protocol MusicNPSyncedLyricsTimingProvider: AnyObject {
 }
 
 enum MusicNPSyncedLyricsMode: UInt8 {
-    case automatic = 0
-    case userScrolling = 1
+    case regular = 0
+    case scroll = 1
+    case tracking = 2
 }
 
 @MainActor
@@ -188,7 +202,7 @@ final class MusicNPSyncedLyricsVisualExperienceManager {
     var specs: MusicNPLyricsSpecs
     var lyrics: (any MusicNPSyncedLyricsSource)?
     var timingProvider: (any MusicNPSyncedLyricsTimingProvider)?
-    var mode: MusicNPSyncedLyricsMode = .automatic
+    var mode: MusicNPSyncedLyricsMode = .regular
     var allowAnimateToNextLineAfterScroll: Bool = true
     var lineViews: [MusicNPSyncedLyricsLineView] = []
     var selectedLineViews: [MusicNPSyncedLyricsLineView] = []
@@ -261,42 +275,57 @@ final class MusicNPSyncedLyricsVisualExperienceManager {
             return []
         }
         let scrollView = controller.scrollView
-        let containerHeight = controller.containerHeight > 0 ? controller.containerHeight : controller.view.frame.height
         let previousLine = previous.lineLayer.line
         let currentLine = current.lineLayer.line
         let startIndex = previousLine?.index ?? 0
         let currentIndex = currentLine?.index ?? 0
-        let visible = visibleLineViews(contentOffset: scrollView.contentOffset, frame: controller.view.frame, height: containerHeight)
+        let visible = controller.visibleLineViews()
         var updates: [MusicNPSyncedLyricsLineUpdate] = []
         if startIndex != lineViews.count {
             var count = 0
             var index = startIndex
+            var previousFrame: CGRect?
             while index != lineViews.count {
                 let lineView = lineViews[index]
+                let frame = targetFrame(for: lineView, selected: nil, previousFrame: previousFrame)
                 if visible.contains(lineView) && currentIndex < startIndex {
-                    let frame = lineView.lineLayer.targetFrame(forScrollState: .scrolling)
                     let delay = specs.lineStagger * Double(count)
                     updates.append(MusicNPSyncedLyricsLineUpdate(lineView: lineView, frame: frame, delay: delay))
                     count += 1
                 } else {
-                    lineView.frame = lineView.lineLayer.targetFrame(forScrollState: .settled)
+                    lineView.frame = frame
                     delegate?.visualExperienceManager(self, didUpdateLayoutOf: lineView)
                 }
+                previousFrame = frame
                 index += 1
             }
         }
         if currentIndex < startIndex {
-            controller.performLineUpdates(updates, tracksAnimators: false)
+            let spring = MusicNPSyncedLyricsSpring(mass: specs.duration2F8, stiffness: specs.duration300, damping: specs.duration308, initialVelocity: 0, isEnabled: true)
+            let descriptors = updates.map { update in
+                let lineView = update.lineView
+                let frame = update.frame
+                return MusicNPSyncedLyricsAnimationDescriptor(curve: .spring(spring), views: [lineView], delay: update.delay, animations: [{ [weak self] in
+                    lineView.frame = frame
+                    if let self {
+                        self.delegate?.visualExperienceManager(self, didUpdateLayoutOf: lineView)
+                    }
+                }], completionBlocks: update.completions)
+            }
+            controller.performLineUpdates(descriptors, tracksAnimators: false)
         } else {
             scrollView.contentOffset = CGPoint(x: scrollView.contentOffset.x, y: scrollView.contentOffset.y - (specs.scrollInset + specs.lineInset))
         }
         return updates
     }
+}
 
-    func visibleLineViews(contentOffset: CGPoint, frame: CGRect, height: Double) -> [MusicNPSyncedLyricsLineView] {
-        let visibleRect = CGRect(x: contentOffset.x, y: contentOffset.y, width: frame.width, height: height)
-        return lineViews.filter { $0.frame.intersects(visibleRect) }
-    }
+struct MusicNPSyncedLyricsAnimationDescriptor {
+    var curve: MusicNPLayerPropertyAnimator.AnimationCurve
+    var views: [MusicNPSyncedLyricsLineView]
+    var delay: Double
+    var animations: [() -> Void]
+    var completionBlocks: [() -> Void]
 }
 
 struct MusicNPSyncedLyricsLineUpdate {
@@ -390,11 +419,12 @@ final class MusicNPSyncedLyricsViewController: UIViewController, UIScrollViewDel
     var lastSeenLayoutMargins: UIEdgeInsets = .zero
     var isSettingLyrics: Bool = false
 
+    // 0x100ee6c10
     var manager: MusicNPSyncedLyricsVisualExperienceManager {
         if let existing = _manager {
             return existing
         }
-        let created = MusicNPSyncedLyricsVisualExperienceManager(specs: _specs)
+        let created = MusicNPSyncedLyricsVisualExperienceManager(specs: MusicNPLyricsSpecs.defaultSpecs())
         created.controller = self
         _manager = created
         return created
@@ -469,7 +499,7 @@ final class MusicNPSyncedLyricsViewController: UIViewController, UIScrollViewDel
             lineView.lineLayer.rasterizationScale = _specs.metric08
             (lineView.lineLayer.contentLayer as? MusicNPSBSTextContentLayer)?.specs = _specs
             if layoutChanged {
-                lineView.frame = lineView.lineLayer.targetFrame(forScrollState: .settled)
+                lineView.frame = visual.targetFrame(for: lineView, selected: nil, previousFrame: nil)
                 visual.delegate?.visualExperienceManager(visual, didUpdateLayoutOf: lineView)
             }
         }
@@ -514,9 +544,9 @@ final class MusicNPSyncedLyricsViewController: UIViewController, UIScrollViewDel
             return
         }
         let visual = manager
-        if visual.mode != .userScrolling {
+        if visual.mode != .scroll {
             if traitCollection.userInterfaceIdiom == .tv {
-                visual.mode = .userScrolling
+                visual.mode = .scroll
                 delegate?.syncedLyricsViewControllerWillBeginUserScrolling(self)
             }
         }
@@ -548,13 +578,13 @@ final class MusicNPSyncedLyricsViewController: UIViewController, UIScrollViewDel
         let visual = manager
         if traitCollection.userInterfaceIdiom != .tv {
             if velocity.y > 0 {
-                if visual.mode != .userScrolling {
-                    visual.mode = .userScrolling
+                if visual.mode != .scroll {
+                    visual.mode = .scroll
                     delegate?.syncedLyricsViewControllerDidScrollDown(self)
                 }
             } else if velocity.y < 0 {
-                if visual.mode == .userScrolling {
-                    visual.mode = .automatic
+                if visual.mode == .scroll {
+                    visual.mode = .regular
                     delegate?.syncedLyricsViewControllerDidScrollUp(self)
                 }
                 delegate?.syncedLyricsViewControllerDidScrollUp(self)
@@ -634,32 +664,46 @@ final class MusicNPSyncedLyricsViewController: UIViewController, UIScrollViewDel
 
 extension MusicNPSyncedLyricsViewController {
     // 0x100eef544
-    func performLineUpdates(_ updates: [MusicNPSyncedLyricsLineUpdate], tracksAnimators: Bool) {
-        let visual = manager
-        for update in updates {
-            let parameters = UISpringTimingParameters(mass: _specs.duration2F8, stiffness: _specs.duration300, damping: _specs.duration308, initialVelocity: .zero)
-            let animator = UIViewPropertyAnimator(duration: 0, timingParameters: parameters)
-            let lineView = update.lineView
-            let frame = update.frame
-            animator.addAnimations { [weak visual] in
-                lineView.frame = frame
-                if let visual {
-                    visual.delegate?.visualExperienceManager(visual, didUpdateLayoutOf: lineView)
+    func performLineUpdates(_ descriptors: [MusicNPSyncedLyricsAnimationDescriptor], tracksAnimators: Bool) {
+        for descriptor in descriptors {
+            let animator: UIViewPropertyAnimator
+            switch descriptor.curve {
+            case .spring(let parameters):
+                let timing = UISpringTimingParameters(mass: parameters.mass, stiffness: parameters.stiffness, damping: parameters.damping, initialVelocity: .zero)
+                if let duration = parameters.duration {
+                    timing.setValue(false, forKey: "implicitDuration")
+                    animator = UIViewPropertyAnimator(duration: duration, timingParameters: timing)
+                } else {
+                    animator = UIViewPropertyAnimator(duration: 0, timingParameters: timing)
+                }
+            case .easeInOut(let duration):
+                animator = UIViewPropertyAnimator(duration: duration, curve: .easeInOut, animations: nil)
+            case .easeIn(let duration):
+                animator = UIViewPropertyAnimator(duration: duration, curve: .easeIn, animations: nil)
+            case .easeOut(let duration):
+                animator = UIViewPropertyAnimator(duration: duration, curve: .easeOut, animations: nil)
+            case .linear(let duration):
+                animator = UIViewPropertyAnimator(duration: duration, curve: .linear, animations: nil)
+            case .timingFunction(let c1x, let c1y, let c2x, let c2y, let duration):
+                let timing = UICubicTimingParameters(controlPoint1: CGPoint(x: c1x, y: c1y), controlPoint2: CGPoint(x: c2x, y: c2y))
+                animator = UIViewPropertyAnimator(duration: duration, timingParameters: timing)
+            }
+            let animations = descriptor.animations
+            animator.addAnimations {
+                for animation in animations {
+                    animation()
                 }
             }
-            let completions = update.completions
-            animator.addCompletion { [weak self, weak animator] _ in
-                for completion in completions {
+            let completionBlocks = descriptor.completionBlocks
+            animator.addCompletion { _ in
+                for completion in completionBlocks {
                     completion()
-                }
-                guard let self, let animator else {
-                    return
                 }
                 if let index = self.currentAnimators.firstIndex(of: animator) {
                     self.currentAnimators.remove(at: index)
                 }
             }
-            animator.startAnimation(afterDelay: update.delay)
+            animator.startAnimation(afterDelay: descriptor.delay)
             if tracksAnimators && !currentAnimators.contains(animator) {
                 currentAnimators.append(animator)
             }
@@ -678,8 +722,7 @@ extension MusicNPSyncedLyricsViewController {
                 update.lineView.cancelLayoutAnimations()
             }
         } else {
-            let height = containerHeight > 0 ? containerHeight : view.frame.height
-            for lineView in visual.visibleLineViews(contentOffset: scrollView.contentOffset, frame: view.frame, height: height) {
+            for lineView in visibleLineViews() {
                 lineView.cancelLayoutAnimations()
             }
         }
@@ -687,6 +730,44 @@ extension MusicNPSyncedLyricsViewController {
             animator.stopAnimation(false)
             animator.finishAnimation(at: .end)
         }
+    }
+}
+
+extension MusicNPSyncedLyricsViewController {
+    // 0x100eee3fc
+    func visibleLineViews() -> [MusicNPSyncedLyricsLineView] {
+        let offset = scrollView.contentOffset
+        let width = view.frame.width
+        let height = containerHeight > 0 ? containerHeight : view.frame.height
+        let visibleRect = CGRect(x: offset.x, y: offset.y, width: width, height: height)
+        return manager.lineViews.filter { $0.frame.intersects(visibleRect) }
+    }
+
+    // 0x100ee82bc
+    func contentOffset(forLineFrame frame: CGRect) -> CGPoint {
+        let tag = _specs.anchorMode
+        guard tag >> 6 >= 2 else {
+            return CGPoint(x: 0, y: frame.minY - scrollView.contentInset.top)
+        }
+        let hasRect = (tag & 0x3f) != 1
+        let rect = hasRect ? CGRect(x: _specs.anchorValue, y: _specs.metric20, width: _specs.metric28, height: _specs.metric30) : scrollView.frame
+        let centering = (rect.height - frame.height) * 0.5
+        let rectTop = hasRect ? rect.minY : 0
+        let y = frame.minY - centering - rectTop
+        return CGPoint(x: 0, y: frame.minY < y ? frame.minY : y)
+    }
+}
+
+extension UIView {
+    // 0x100e30c54
+    var musicNP_anchoredFrame: CGRect {
+        let anchor = layer.anchorPoint
+        return CGRect(
+            x: center.x - bounds.width * anchor.x,
+            y: center.y - bounds.height * anchor.y,
+            width: bounds.width,
+            height: bounds.height
+        )
     }
 }
 
@@ -766,20 +847,167 @@ extension MusicNPSyncedLyricsVisualExperienceManager {
             elapsed = provider() - (manager.isPlayingSpatial ? (lyrics?.spatialOffset ?? 0) : 0)
         }
         scroll(to: line, at: elapsed, animated: true)
-        if mode == .userScrolling {
-            mode = .automatic
+        if mode == .scroll {
+            mode = .regular
             controller.delegate?.syncedLyricsViewControllerDidScrollUp(controller)
         }
     }
 
+    // 0x100ed7808 // guess
+    func targetFrame(for lineView: MusicNPSyncedLyricsLineView, selected: Bool?, previousFrame: CGRect?) -> CGRect {
+        guard let controller else {
+            return .zero
+        }
+        let margins = controller.view.layoutMargins
+        let width = controller.scrollView.frame.width - margins.left - margins.right
+        guard width > 0 else {
+            return .zero
+        }
+        let line = lineView.lineLayer.line
+        var factor: CGFloat = 1
+        if line is any MusicNPSyncedLyricsTextLine {
+            if lyrics == nil || lyrics?.vocalistsType != .single {
+                factor = specs.metric2D8
+            }
+        }
+        let fittingWidth = width * factor
+        var height = (lineView.lineLayer.contentLayer as? MusicNPSBSTextContentLayer)?.fittedSize(width: fittingWidth).height ?? 0
+        if let line, line is any MusicNPSyncedLyricsInstrumentalLine {
+            height = 0
+            if !specs.isStatic, let visible = instrumentalBreakVisibleView, visible.lineLayer.line?.index == line.index {
+                height = specs.scrollInset
+            }
+        }
+        var x: CGFloat
+        switch lineView.lineLayer.alignment.rawValue {
+        case 1:
+            x = (width - fittingWidth) * 0.5
+        case 2:
+            x = width * (1 - factor)
+        default:
+            x = 0
+        }
+        var y: CGFloat
+        let index = line?.index ?? 0
+        if index != 0 {
+            let previous = previousFrame ?? lineViews[index - 1].frame
+            y = previous.maxY
+            if previous.height > 0 {
+                y += specs.lineInset
+            }
+            if specs.isStatic {
+                if let text = line as? any MusicNPSyncedLyricsTextLine {
+                    if text.isFirstLineOfParagraph, let lyrics, let original = lyrics.originalLines.first(where: { $0.startTime == text.startTime && $0.endTime == text.endTime && $0.text == text.text }), original.index > 0 {
+                        y += specs.staticInset
+                    }
+                } else if line is any MusicNPSyncedLyricsSongwritersLine {
+                    y += specs.staticInset
+                }
+            }
+        } else if specs.anchorMode >> 6 >= 2 {
+            y = abs(controller.contentOffset(forLineFrame: CGRect(x: 0, y: 0, width: fittingWidth, height: height)).y)
+        } else {
+            y = specs.metric10
+        }
+        x += margins.left
+        return CGRect(x: x, y: y, width: fittingWidth, height: height)
+    }
+
     // 0x100ede670 // guess
     func scroll(to line: any MusicNPSyncedLyricsLine, at elapsedTime: Double, animated: Bool) {
-        guard let controller, lineViews.indices.contains(line.index) else {
+        guard let controller else {
             return
         }
         let lineView = lineViews[line.index]
+        guard let lineData = lineView.lineLayer.line else {
+            return
+        }
+        let target = controller.manager.lineViews[lineData.index]
+        var offset = controller.contentOffset(forLineFrame: target.musicNP_anchoredFrame)
+        let selected = selectedLineViews.contains(lineView)
+        if mode == .tracking && !selected {
+            controller.cancelLineUpdateAnimations()
+            let views = controller.visibleLineViews()
+            let jump = offset
+            let actions: [() -> Void] = [{
+                if let controller = self.controller {
+                    controller.scrollView.contentOffset = jump
+                }
+                for view in views {
+                    view.frame = self.targetFrame(for: view, selected: nil, previousFrame: nil)
+                    self.delegate?.visualExperienceManager(self, didUpdateLayoutOf: view)
+                }
+            }]
+            if animated {
+                select(lineData, curve: .linear(duration: 0.25), animated: true, scrolls: true)
+            }
+            controller.performLineUpdates([MusicNPSyncedLyricsAnimationDescriptor(curve: .linear(duration: 0.25), views: views, delay: 0, animations: actions, completionBlocks: [])], tracksAnimators: false)
+            return
+        }
         let scrollView = controller.scrollView
-        let target = CGPoint(x: scrollView.contentOffset.x, y: lineView.frame.minY - scrollView.contentInset.top)
-        scrollView.setContentOffset(target, animated: animated)
+        var height = controller.containerHeight > 0 ? controller.containerHeight : controller.view.frame.height
+        var visibleRect = CGRect(x: scrollView.contentOffset.x, y: scrollView.contentOffset.y, width: controller.view.frame.width, height: height)
+        if visibleRect.intersects(target.frame), !(lineData is any MusicNPSyncedLyricsSongwritersLine), animated {
+            controller.cancelLineUpdateAnimations()
+            animate(to: line, at: elapsedTime, curve: nil, animated: true)
+            return
+        }
+        if !selected && animated {
+            select(lineData, curve: nil, animated: true, scrolls: false)
+        }
+        let frame = targetFrame(for: target, selected: nil, previousFrame: nil)
+        if frame.height != target.frame.height {
+            for index in lineData.index..<lineViews.count {
+                let view = lineViews[index]
+                view.frame = targetFrame(for: view, selected: nil, previousFrame: nil)
+                delegate?.visualExperienceManager(self, didUpdateLayoutOf: view)
+            }
+            offset = controller.contentOffset(forLineFrame: controller.manager.lineViews[lineData.index].musicNP_anchoredFrame)
+        }
+        controller.cancelLineUpdateAnimations()
+        scrollView.contentOffset = offset
+        for view in hiddenLineViews {
+            view.alpha = 1
+            hiddenLineViews.remove(view)
+        }
+        guard mode == .regular else {
+            return
+        }
+        height = controller.containerHeight > 0 ? controller.containerHeight : controller.view.frame.height
+        visibleRect = CGRect(x: scrollView.contentOffset.x, y: scrollView.contentOffset.y, width: controller.view.frame.width, height: height)
+        let views = lineViews(around: lineData, in: visibleRect)
+        updateBlur(for: views)
+        if specs.flag2F2 {
+            for view in views where (view.lineLayer.line?.index ?? 0) < line.index {
+                view.alpha = 0
+                hiddenLineViews.insert(view)
+            }
+        }
+    }
+
+    // 0x100ed8fa0 // guess
+    func select(_ line: any MusicNPSyncedLyricsLine, curve: MusicNPLayerPropertyAnimator.AnimationCurve?, animated: Bool, scrolls: Bool) {
+        guard lineViews.indices.contains(line.index) else {
+            return
+        }
+        let lineView = lineViews[line.index]
+        if !selectedLineViews.contains(lineView) {
+            selectedLineViews.append(lineView)
+        }
+        lineView.lineLayer.setSelected(true)
+    }
+
+    // 0x100eddc74 // guess
+    func animate(to line: any MusicNPSyncedLyricsLine, at elapsedTime: Double, curve: MusicNPLayerPropertyAnimator.AnimationCurve?, animated: Bool) {
+        guard let controller, lineViews.indices.contains(line.index) else {
+            return
+        }
+        let offset = controller.contentOffset(forLineFrame: lineViews[line.index].musicNP_anchoredFrame)
+        controller.scrollView.setContentOffset(offset, animated: animated)
+    }
+
+    // 0x100ed96a4 // guess
+    func lineViews(around line: any MusicNPSyncedLyricsLine, in rect: CGRect) -> [MusicNPSyncedLyricsLineView] {
+        lineViews.filter { $0.frame.intersects(rect) }
     }
 }

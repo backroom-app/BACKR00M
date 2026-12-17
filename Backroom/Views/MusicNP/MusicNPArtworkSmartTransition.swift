@@ -34,6 +34,22 @@ enum MusicNPArtworkSmartTransitionValues {
         let implementation = function.method(for: selector)
         return unsafeBitCast(implementation, to: Solve.self)(function, selector, input)
     }
+
+    // 0x10034dcc0
+    @MainActor
+    static func addTransformAnimation(outgoing: Bool, to view: UIView) {
+        let animation = CABasicAnimation(keyPath: "transform.scale")
+        animation.duration = 3.0
+        animation.speed = 1.0 / UIAnimationDragCoefficient()
+        if outgoing {
+            animation.fromValue = 1
+            animation.toValue = 0.75
+        } else {
+            animation.fromValue = 1.2
+            animation.toValue = 1
+        }
+        view.layer.add(animation, forKey: "smartTransitionTransformAnimation")
+    }
 }
 
 @MainActor
@@ -258,6 +274,41 @@ extension MusicNPMusicNowPlayingControlsViewController {
         artworkViewMask = nil
     }
 
+    // 0x1001c2608
+    func squareToFullscreenTransitionDidComplete(splawe: MusicNPNowPlayingArtworkView) {
+        let oldOutgoingArtwork = outgoingArtwork
+        outgoingArtwork = nil
+        outgoingArtworkDidChange(oldOutgoingArtwork)
+        if let artworkView {
+            artworkContainer.insertSubview(artworkView, belowSubview: splawe)
+        }
+        artworkViewMask = nil
+        guard artworkViewMask == nil else { return }
+        let showsSplawe = motionArtworkAllowsSquareMotion()
+        UIView.performWithoutAnimation {
+            showSplaweArtwork(showsSplawe)
+        }
+    }
+
+    // 0x1001c2430
+    func fullscreenToSquareTransitionDidComplete() {
+        artworkContainer.insertSubview(splaweArtworkView, at: 0)
+        artworkViewMask = nil
+        guard artworkViewMask == nil else { return }
+        let showsSplawe = motionArtworkAllowsSquareMotion()
+        UIView.performWithoutAnimation {
+            showSplaweArtwork(showsSplawe)
+        }
+    }
+
+    // 0x10019864c
+    func showSplaweArtwork(_ showsSplawe: Bool) {
+        splaweArtworkView.alpha = showsSplawe ? 1 : 0
+        guard let artworkView else { return }
+        artworkView.alpha = showsSplawe ? 0 : 1
+        self.artworkView?.isHidden = showsSplawe
+    }
+
     // 0x1001c14c8
     func updateArtworkSmartTransition(styles: [MusicNPArtworkSmartTransitionStyle]) {
         guard shouldShowSmartTransition else { return }
@@ -290,8 +341,89 @@ extension MusicNPMusicNowPlayingControlsViewController {
             outgoingArtwork = previousArtworkView
             outgoingArtworkDidChange(oldOutgoingArtwork)
             artworkView = incomingArtworkView
-        case .squareToFullscreen, .fullscreenToSquare, .fullscreenToFullscreen:
-            break // guess
+        case .squareToFullscreen:
+            guard MusicNPMotionArtworkHooks.source?.isFeatureEnabled(0xd) == true,
+                  motionArtworkAllowsSquareMotion(),
+                  let previousArtworkView = artworkView else { return }
+            let splawe = splaweArtworkView
+            MusicNPArtworkSmartTransitionValues.smartTransitionLogger.log("| 🫥😐 – Splawe: square → fullscreen")
+            artworkContainer.insertSubview(splawe, at: 0)
+            artworkContainer.insertSubview(previousArtworkView, belowSubview: splawe)
+            splawe.alpha = 1
+            splawe.availableMotionData = availableMotionData
+            splawe.layoutIfNeeded()
+            if let mask = MusicNPArtworkSmartTransitionMask(style: .fadeIn, view: splawe) {
+                mask.metalView.frame = splawe.bounds
+                mask.completionHandler = { [weak self] in
+                    self?.squareToFullscreenTransitionDidComplete(splawe: splawe)
+                }
+                artworkViewMask = mask
+                mask.metalView.isPaused = true
+                mask.metalView.draw()
+                mask.metalView.isPaused = false
+            }
+            splawe.animateArtworkScale(outgoing: false)
+            MusicNPArtworkSmartTransitionValues.addTransformAnimation(outgoing: true, to: previousArtworkView)
+            let oldOutgoingArtwork = outgoingArtwork
+            outgoingArtwork = previousArtworkView
+            outgoingArtworkDidChange(oldOutgoingArtwork)
+        case .fullscreenToSquare:
+            guard MusicNPMotionArtworkHooks.source?.isFeatureEnabled(0xd) == true,
+                  let incomingArtworkView = artworkView else { return }
+            let splawe = splaweArtworkView
+            MusicNPArtworkSmartTransitionValues.smartTransitionLogger.log("| 🫥😐 – Splawe: fullscreen → square")
+            incomingArtworkView.isHidden = false
+            incomingArtworkView.alpha = 1
+            artworkContainer.insertSubview(incomingArtworkView, belowSubview: splawe)
+            splawe.animateArtworkScale(outgoing: true)
+            MusicNPArtworkSmartTransitionValues.addTransformAnimation(outgoing: false, to: incomingArtworkView)
+            if let mask = MusicNPArtworkSmartTransitionMask(style: .fadeOut, view: splawe) {
+                mask.metalView.frame = splawe.bounds
+                mask.completionHandler = { [weak self] in
+                    self?.fullscreenToSquareTransitionDidComplete()
+                }
+                artworkViewMask = mask
+                mask.metalView.isPaused = true
+                mask.metalView.draw()
+                mask.metalView.isPaused = false
+            }
+        case .fullscreenToFullscreen:
+            guard MusicNPMotionArtworkHooks.source?.isFeatureEnabled(0xd) == true else { return }
+            MusicNPArtworkSmartTransitionValues.smartTransitionLogger.log("| 🫥😐 – Splawe: fullscreen → fullscreen")
+            let previousSplawe = splaweArtworkView
+            let incomingSplawe = MusicNPNowPlayingArtworkView()
+            incomingSplawe.frame = previousSplawe.frame
+            incomingSplawe.autoresizingMask = previousSplawe.autoresizingMask
+            incomingSplawe.state = previousSplawe.state
+            let previousArtworkFrame = incomingSplawe.artworkFrame
+            incomingSplawe.artworkFrame = previousSplawe.artworkFrame
+            if !incomingSplawe.artworkFrame.equalTo(previousArtworkFrame) {
+                incomingSplawe.setNeedsLayout()
+            }
+            let previousAvailableArea = incomingSplawe.artworkAvailableArea
+            incomingSplawe.artworkAvailableArea = previousSplawe.artworkAvailableArea
+            if !incomingSplawe.artworkAvailableArea.equalTo(previousAvailableArea) {
+                incomingSplawe.effectsInvalidated = true
+                incomingSplawe.setNeedsLayout()
+            }
+            incomingSplawe.availableMotionData = availableMotionData
+            artworkContainer.insertSubview(incomingSplawe, aboveSubview: previousSplawe)
+            if let mask = MusicNPArtworkSmartTransitionMask(style: .fadeIn, view: incomingSplawe) {
+                mask.metalView.frame = CGRect(origin: .zero, size: incomingSplawe.frame.size)
+                mask.completionHandler = { [weak self] in
+                    self?.squareArtworkSmartTransitionDidComplete()
+                }
+                artworkViewMask = mask
+                mask.metalView.isPaused = true
+                mask.metalView.draw()
+                mask.metalView.isPaused = false
+            }
+            incomingSplawe.animateArtworkScale(outgoing: false)
+            previousSplawe.animateArtworkScale(outgoing: true)
+            let oldOutgoingArtwork = outgoingArtwork
+            outgoingArtwork = previousSplawe
+            outgoingArtworkDidChange(oldOutgoingArtwork)
+            splaweArtworkView = incomingSplawe
         }
     }
 }

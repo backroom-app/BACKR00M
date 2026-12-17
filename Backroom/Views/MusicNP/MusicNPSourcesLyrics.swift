@@ -1,10 +1,11 @@
 import UIKit
 
-final class MusicNPBackroomSyncedLine: MusicNPSyncedLyricsLine {
+final class MusicNPBackroomSyncedLine: MusicNPSyncedLyricsTextLine {
     let startTime: Double
     let endTime: Double
     let index: Int
     let text: String
+    let isFirstLineOfParagraph: Bool = false
     let words: [LyricWord]
 
     init(startTime: Double, endTime: Double, index: Int, text: String, words: [LyricWord]) {
@@ -34,6 +35,10 @@ final class MusicNPBackroomSyncedLyrics: MusicNPSyncedLyricsSource {
 
     let lines: [any MusicNPSyncedLyricsLine]
     let spatialOffset: Double = 0
+    let vocalistsType: MusicNPLyricsVocalistsType = .single
+    var originalLines: [any MusicNPSyncedLyricsTextLine] {
+        lines.compactMap { $0 as? any MusicNPSyncedLyricsTextLine }
+    }
     let backroomLyrics: Lyrics
 
     init(_ lyrics: Lyrics) {

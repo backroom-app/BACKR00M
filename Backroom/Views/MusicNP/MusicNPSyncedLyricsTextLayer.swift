@@ -21,11 +21,6 @@ extension MusicNPSyncedLyricsLineLayer {
             self.endTime = endTime
         }
     }
-
-    enum ScrollState {
-        case settled
-        case scrolling
-    }
 }
 
 extension MusicNPSyncedLyricsSpring {
@@ -410,17 +405,6 @@ extension MusicNPSyncedLyricsLineLayer {
         let layer = MusicNPSyncedLyricsLineLayer(specs: specs, line: line)
         layer.installContentLayer()
         return layer
-    }
-
-    // 0x100ed7808 // guess
-    @MainActor
-    func targetFrame(forScrollState state: ScrollState) -> CGRect {
-        let origin = superlayer?.frame.origin ?? .zero
-        let width = max((superlayer?.bounds.width ?? bounds.width) - specs.lineInset * 2, 0)
-        let size = (contentLayer as? MusicNPSBSTextContentLayer)?.fittedSize(width: width) ?? .zero
-        let frame = superlayer?.frame ?? .zero
-        let height = size.height > 0 ? size.height : frame.height
-        return CGRect(x: origin.x, y: origin.y, width: frame.width, height: height)
     }
 
     // 0x100e9dc90

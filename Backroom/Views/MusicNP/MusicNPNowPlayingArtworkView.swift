@@ -10,7 +10,20 @@ protocol MusicNPNowPlayingArtworkViewSource: AnyObject {
 }
 
 struct MusicNPCustomArtworkBackgroundAnimation {
-    var animation: CABasicAnimation?
+    enum Kind {
+        case spring(stiffness: CGFloat, damping: CGFloat)
+        case linear(duration: Double)
+    }
+
+    var kind: Kind
+
+    static func spring(stiffness: CGFloat, damping: CGFloat) -> Self {
+        Self(kind: .spring(stiffness: stiffness, damping: damping))
+    }
+
+    static func linear(duration: Double) -> Self {
+        Self(kind: .linear(duration: duration))
+    }
 }
 
 @MainActor
@@ -32,9 +45,17 @@ struct MusicNPNowPlayingArtworkViewState {
     var allowsMotion: Bool = false
 }
 
+@MainActor
 struct MusicNPNowPlayingArtworkViewContent {
-    var tall: any MusicNPNowPlayingArtworkViewSource
-    var square: (any MusicNPNowPlayingArtworkViewSource)?
+    var tall: MusicNPMotionData
+    var square: MusicNPMotionData?
+
+    // 0x1006f797c
+    static func matches(_ lhs: Self?, _ rhs: Self?) -> Bool {
+        guard let lhs, let rhs else { return lhs == nil && rhs == nil }
+        guard lhs.tall.videoArtwork.url == rhs.tall.videoArtwork.url else { return false }
+        return lhs.square?.videoArtwork.url == rhs.square?.videoArtwork.url
+    }
 }
 
 @MainActor
@@ -58,8 +79,14 @@ final class MusicNPNowPlayingArtworkViewAccessibilityBinding {
 @MainActor
 final class MusicNPNowPlayingArtworkView: UIView {
     var accessibilityBinding: MusicNPNowPlayingArtworkViewAccessibilityBinding?
-    var state = MusicNPNowPlayingArtworkViewState()
-    var availableMotionData: [AnyHashable: any MusicNPNowPlayingArtworkViewSource] = [:]
+    var state = MusicNPNowPlayingArtworkViewState() {
+        didSet { stateDidSet(oldValue) }
+    }
+    var availableMotionData: [MusicNPEditorialVideoArtworkFlavor: MusicNPMotionData] = [:] {
+        didSet {
+            if !Self.motionDataMatches(oldValue, availableMotionData) { updateContent() }
+        }
+    }
     var onActiveStateChanged: (() -> Void)?
     var isActive = false
     var artworkFrame: CGRect = .zero
@@ -320,6 +347,93 @@ final class MusicNPNowPlayingArtworkView: UIView {
             }
         }
         return configuration
+    }
+}
+
+extension MusicNPNowPlayingArtworkView {
+    // 0x1006f4304
+    func stateDidSet(_ oldValue: MusicNPNowPlayingArtworkViewState) {
+        guard state.kind != oldValue.kind || state.variant != oldValue.variant || state.allowsMotion != oldValue.allowsMotion else { return }
+        effectsInvalidated = true
+        if state.variant != oldValue.variant {
+            nextLayoutAnimation = .spring(stiffness: 450, damping: 45)
+        }
+        updateContent()
+    }
+
+    // 0x1006f6f14
+    func motionContent() -> MusicNPNowPlayingArtworkViewContent? {
+        guard MusicNPMotionArtworkHooks.source?.isFeatureEnabled(0xd) == true,
+              !UIAccessibility.isReduceMotionEnabled,
+              !UIAccessibility.isInvertColorsEnabled,
+              traitCollection.accessibilityContrast != .high,
+              state.allowsMotion,
+              let tall = availableMotionData[.motionDetailTall] else { return nil }
+        return MusicNPNowPlayingArtworkViewContent(tall: tall, square: availableMotionData[.motionDetailSquare])
+    }
+
+    // 0x1006f3180
+    func updateContent() {
+        let newContent = motionContent()
+        let wasActive = isActive
+        if newContent != nil, let tall = availableMotionData[.motionDetailTall] {
+            isActive = tall.keyframeData != nil
+        } else {
+            isActive = false
+        }
+        if !MusicNPNowPlayingArtworkViewContent.matches(newContent, content),
+           newContent == nil || newContent?.tall.keyframeData != nil {
+            Self.logger.log("content changed: \(String(describing: newContent), privacy: .public)")
+            content = newContent
+            setNeedsLayout()
+        }
+        pendingTallKeyframeObserver = keyframeObserver(for: availableMotionData[.motionDetailTall])
+        pendingSquareKeyframeObserver = keyframeObserver(for: availableMotionData[.motionDetailSquare])
+        if wasActive != isActive {
+            onActiveStateChanged?()
+        }
+    }
+
+    private func keyframeObserver(for motionData: MusicNPMotionData?) -> AnyCancellable? {
+        guard let motionData, motionData.keyframeData == nil else { return nil }
+        return motionData.$keyframeData
+            .receive(on: DispatchQueue.main)
+            .compactMap { $0 } // 0x1006f86bc
+            .prefix(1)
+            .sink { [weak self] _ in // 0x1006f7fec
+                MainActor.assumeIsolated { self?.updateContent() }
+            }
+    }
+
+    // 0x1006f8008
+    static func motionDataMatches(
+        _ lhs: [MusicNPEditorialVideoArtworkFlavor: MusicNPMotionData],
+        _ rhs: [MusicNPEditorialVideoArtworkFlavor: MusicNPMotionData]
+    ) -> Bool {
+        guard lhs.count == rhs.count else { return false }
+        for (flavor, motionData) in lhs {
+            guard let other = rhs[flavor], motionData.videoArtwork.url == other.videoArtwork.url else { return false }
+            guard (motionData.keyframeData == nil) == (other.keyframeData == nil) else { return false }
+        }
+        return true
+    }
+
+    // 0x1006f2908
+    func animateArtworkScale(outgoing: Bool) {
+        let animation = MusicNPCustomArtworkBackgroundAnimation.linear(duration: 3)
+        let start: CGFloat = outgoing ? 1 : 1.2
+        let end: CGFloat = outgoing ? 0.75 : 1
+        var previous = artworkScale
+        artworkScale = start
+        if previous != start { setNeedsLayout() }
+        nextLayoutAnimation = nil
+        layoutIfNeeded()
+        CATransaction.flush()
+        previous = artworkScale
+        artworkScale = end
+        if previous != end { setNeedsLayout() }
+        nextLayoutAnimation = animation
+        layoutIfNeeded()
     }
 }
 
