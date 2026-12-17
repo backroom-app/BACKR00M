@@ -33,11 +33,11 @@ extension MusicNPMusicNowPlayingControlsViewController {
         case .hiResLossless:
             return UIImage(systemName: "apple.haptics.and.music.note.slash")
         case .dolbyAtmos:
-            return UIImage(named: "detail.label.dolby.atmos", in: nil, with: nil) // guess
+            return UIImage(named: "detail.label.dolby.atmos", in: Bundle.main, with: nil)
         case .dolbyAudio:
-            return UIImage(named: "detail.label.dolby.audio", in: nil, with: nil) // guess
+            return UIImage(named: "detail.label.dolby.audio", in: Bundle.main, with: nil)
         case .lossy, .lossless:
-            return UIImage(named: "detail.label.lossless", in: nil, with: nil) // guess
+            return UIImage(named: "detail.label.lossless", in: Bundle.main, with: nil)
         case .none:
             return nil
         case .spatialAudio, .unset:
