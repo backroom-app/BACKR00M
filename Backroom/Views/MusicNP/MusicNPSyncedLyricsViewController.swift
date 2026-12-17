@@ -286,12 +286,31 @@ final class MusicNPSyncedLyricsVisualExperienceManager {
             }
         }
         if currentIndex < startIndex {
-            controller.performLineUpdates(updates, tracksAnimators: false)
+            let spring = MusicNPSyncedLyricsSpring(mass: specs.duration2F8, stiffness: specs.duration300, damping: specs.duration308, initialVelocity: 0, isEnabled: true)
+            let descriptors = updates.map { update in
+                let lineView = update.lineView
+                let frame = update.frame
+                return MusicNPSyncedLyricsAnimationDescriptor(curve: .spring(spring), views: [lineView], delay: update.delay, animations: [{ [weak self] in
+                    lineView.frame = frame
+                    if let self {
+                        self.delegate?.visualExperienceManager(self, didUpdateLayoutOf: lineView)
+                    }
+                }], completionBlocks: update.completions)
+            }
+            controller.performLineUpdates(descriptors, tracksAnimators: false)
         } else {
             scrollView.contentOffset = CGPoint(x: scrollView.contentOffset.x, y: scrollView.contentOffset.y - (specs.scrollInset + specs.lineInset))
         }
         return updates
     }
+}
+
+struct MusicNPSyncedLyricsAnimationDescriptor {
+    var curve: MusicNPLayerPropertyAnimator.AnimationCurve
+    var views: [MusicNPSyncedLyricsLineView]
+    var delay: Double
+    var animations: [() -> Void]
+    var completionBlocks: [() -> Void]
 }
 
 struct MusicNPSyncedLyricsLineUpdate {
@@ -630,32 +649,46 @@ final class MusicNPSyncedLyricsViewController: UIViewController, UIScrollViewDel
 
 extension MusicNPSyncedLyricsViewController {
     // 0x100eef544
-    func performLineUpdates(_ updates: [MusicNPSyncedLyricsLineUpdate], tracksAnimators: Bool) {
-        let visual = manager
-        for update in updates {
-            let parameters = UISpringTimingParameters(mass: _specs.duration2F8, stiffness: _specs.duration300, damping: _specs.duration308, initialVelocity: .zero)
-            let animator = UIViewPropertyAnimator(duration: 0, timingParameters: parameters)
-            let lineView = update.lineView
-            let frame = update.frame
-            animator.addAnimations { [weak visual] in
-                lineView.frame = frame
-                if let visual {
-                    visual.delegate?.visualExperienceManager(visual, didUpdateLayoutOf: lineView)
+    func performLineUpdates(_ descriptors: [MusicNPSyncedLyricsAnimationDescriptor], tracksAnimators: Bool) {
+        for descriptor in descriptors {
+            let animator: UIViewPropertyAnimator
+            switch descriptor.curve {
+            case .spring(let parameters):
+                let timing = UISpringTimingParameters(mass: parameters.mass, stiffness: parameters.stiffness, damping: parameters.damping, initialVelocity: .zero)
+                if let duration = parameters.duration {
+                    timing.setValue(false, forKey: "implicitDuration")
+                    animator = UIViewPropertyAnimator(duration: duration, timingParameters: timing)
+                } else {
+                    animator = UIViewPropertyAnimator(duration: 0, timingParameters: timing)
+                }
+            case .easeInOut(let duration):
+                animator = UIViewPropertyAnimator(duration: duration, curve: .easeInOut, animations: nil)
+            case .easeIn(let duration):
+                animator = UIViewPropertyAnimator(duration: duration, curve: .easeIn, animations: nil)
+            case .easeOut(let duration):
+                animator = UIViewPropertyAnimator(duration: duration, curve: .easeOut, animations: nil)
+            case .linear(let duration):
+                animator = UIViewPropertyAnimator(duration: duration, curve: .linear, animations: nil)
+            case .timingFunction(let c1x, let c1y, let c2x, let c2y, let duration):
+                let timing = UICubicTimingParameters(controlPoint1: CGPoint(x: c1x, y: c1y), controlPoint2: CGPoint(x: c2x, y: c2y))
+                animator = UIViewPropertyAnimator(duration: duration, timingParameters: timing)
+            }
+            let animations = descriptor.animations
+            animator.addAnimations {
+                for animation in animations {
+                    animation()
                 }
             }
-            let completions = update.completions
-            animator.addCompletion { [weak self, weak animator] _ in
-                for completion in completions {
+            let completionBlocks = descriptor.completionBlocks
+            animator.addCompletion { _ in
+                for completion in completionBlocks {
                     completion()
-                }
-                guard let self, let animator else {
-                    return
                 }
                 if let index = self.currentAnimators.firstIndex(of: animator) {
                     self.currentAnimators.remove(at: index)
                 }
             }
-            animator.startAnimation(afterDelay: update.delay)
+            animator.startAnimation(afterDelay: descriptor.delay)
             if tracksAnimators && !currentAnimators.contains(animator) {
                 currentAnimators.append(animator)
             }

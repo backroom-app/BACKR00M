@@ -6,6 +6,7 @@ struct MusicNPSyncedLyricsSpring {
     var damping: Double
     var initialVelocity: Double
     var isEnabled: Bool
+    var duration: Double? = nil
 
     func animation() -> CASpringAnimation {
         let animation = CASpringAnimation()
