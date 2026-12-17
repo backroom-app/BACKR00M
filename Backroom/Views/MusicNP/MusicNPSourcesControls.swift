@@ -255,7 +255,7 @@ final class MusicNPControlsSources: NSObject,
 
     func refreshControlStates(controls: MusicNPMusicNowPlayingControlsViewController) {
         updatePlayPauseImage(controls: controls)
-        controls.artworkView?.musicNP_updateSquareMotionMode(playing: player?.isPlaying ?? false, flag8: player?.currentTrack != nil, nowPlayingShouldShowMotionBackground: controls.nowPlayingShouldShowMotionBackground) // 0x1001b3a10
+        controls.artworkView?.musicNP_updateSquareMotionMode(playing: player?.isPlaying ?? false, flag8: false, nowPlayingShouldShowMotionBackground: controls.nowPlayingShouldShowMotionBackground) // 0x1001b3a10
         updateShuffleAndRepeatButtons(controls: controls)
         updateLyricsButton(controls: controls)
         updateQueueModeBadge(controls: controls)
@@ -293,8 +293,8 @@ final class MusicNPControlsSources: NSObject,
     func controlsSafeAreaBarRegions(of view: UIView) -> (top: CGRect, bottom: CGRect) {
         let insets = view.safeAreaInsets
         return (
-            top: CGRect(x: 0, y: 0, width: view.bounds.width, height: insets.top),
-            bottom: CGRect(x: 0, y: view.bounds.height - insets.bottom, width: view.bounds.width, height: insets.bottom)
+            top: CGRect(x: 0, y: insets.top, width: view.bounds.width, height: 0),
+            bottom: CGRect(x: 0, y: view.bounds.height - insets.bottom, width: view.bounds.width, height: 0)
         )
     }
 

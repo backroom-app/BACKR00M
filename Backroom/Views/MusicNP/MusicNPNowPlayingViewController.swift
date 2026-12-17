@@ -366,6 +366,7 @@ final class MusicNPNowPlayingViewController: UIViewController {
         startLyricsFullScreenTimer(interval: 4.0)
         guard let controls = controlsViewController else { return }
         controls.artworkDidChangeHandler = { [weak self] in self?.artworkDidChange() }
+        artworkDidChange() // guess
         if let artworkView = controls.artworkView {
             artworkView.artworkCachingReference = artworkCachingReference
             artworkView.updateCornerConfiguration()

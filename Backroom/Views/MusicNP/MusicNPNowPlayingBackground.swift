@@ -114,7 +114,8 @@ extension MusicNPNowPlayingViewController {
 
     // 0x1006aff30
     func updateBackgroundArtwork() {
-        let image = (controlsViewController?.artworkView?.artworkView as? MusicNPNowPlayingContentArtworkView)?.imageView.image // guess
+        let image = controlsViewController?.artworkView?.artworkView.currentImage
+        TouchLog.log("np background image \(image.map { "\($0.size)" } ?? "nil") view \(lyricsBackgroundView == nil ? "nil" : "ok") renderer \(lyricsBackgroundView?.renderer == nil ? "nil" : "ok")")
         lyricsBackgroundView?.setImage(
             image,
             animated: true,

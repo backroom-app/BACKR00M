@@ -99,6 +99,7 @@ final class MusicNPLyricsBackgroundView: UIView, BackdropObserver {
             resetDurationTask?.cancel()
             resetDurationTask = task
         }
+        TouchLog.log("np lyrics bg setImage \(image != nil) renderer \(renderer != nil) paused \(isPaused) metal \(metalView != nil)")
         renderer?.setImage(image, animated: animated)
         if isPaused {
             metalView?.setNeedsDisplay()
