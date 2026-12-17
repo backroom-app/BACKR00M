@@ -1,11 +1,21 @@
 import AVFoundation
 import Combine
-import MediaCoreUI
 import MetalKit
 import UIKit
 
 @MainActor
-final class MusicNPLyricsBackgroundView: UIView, BackdropObserver {
+@MainActor
+protocol MusicNPBackdropRenderer: AnyObject, MTKViewDelegate { // guess
+    var device: any MTLDevice { get }
+    var isBehindLyrics: Bool { get }
+    var crossfadeDuration: Float { get set }
+    var spectrumDelayCount: Int { get set }
+    func preferredFramesPerSecond(for device: any MTLDevice) -> Int
+    func setImage(_ image: UIImage?, animated: Bool)
+}
+
+@MainActor
+final class MusicNPLyricsBackgroundView: UIView {
     var metalView: MTKView?
 
     // 0x10043e298
@@ -20,7 +30,7 @@ final class MusicNPLyricsBackgroundView: UIView, BackdropObserver {
                 endPoint: CGPoint(x: 0.5, y: 1)))
     }()
 
-    var renderer: Backdrop.CompositeRenderer?
+    var renderer: (any MusicNPBackdropRenderer)?
 
     var playerPathSubscription: AnyCancellable?
 
@@ -128,7 +138,7 @@ final class MusicNPLyricsBackgroundView: UIView, BackdropObserver {
                 framesPerSecond = min(framesPerSecond, 60)
             }
         } else {
-            framesPerSecond = Backdrop.PerformanceConcessions.preferredFramesPerSecond
+            framesPerSecond = 60 // guess
         }
         metalView.preferredFramesPerSecond = framesPerSecond
     }
@@ -136,21 +146,16 @@ final class MusicNPLyricsBackgroundView: UIView, BackdropObserver {
     // 0x10043f1b0
     func setupMetal() {
         guard metalView == nil else { return }
-        guard PrivateType.backdropView.isPresent else { return } // guess
-        guard let context = MetalContext.shared else { return }
-        let metalView = MTKView(frame: bounds, device: context.device)
+        guard let renderer = Self.makeRenderer() else { return } // guess
+        let metalView = MTKView(frame: bounds, device: renderer.device)
         metalView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         if metalView.layer.responds(to: NSSelectorFromString("setAllowsDisplayCompositing:")) {
             metalView.layer.setValue(false, forKey: "allowsDisplayCompositing")
         }
         metalView.enableSetNeedsDisplay = isPaused
-        if context.supportsBGRA10 && Self.hasExtendedColorDisplay {
+        if Self.hasExtendedColorDisplay {
             metalView.colorPixelFormat = .bgra10_xr
         }
-        let renderer = Backdrop.CompositeRenderer(context: context, configuration: nil)
-        renderer.observer = self
-        renderer.setPlaceholderColor(.systemGray, animated: false)
-        renderer.framebufferPixelFormat = metalView.colorPixelFormat
         metalView.delegate = renderer
         defaultDuration = renderer.crossfadeDuration
         self.metalView = metalView
@@ -158,16 +163,20 @@ final class MusicNPLyricsBackgroundView: UIView, BackdropObserver {
         addSubview(metalView)
     }
 
+    static func makeRenderer() -> (any MusicNPBackdropRenderer)? { // guess
+        nil // guess
+    }
+
     // 0x10043f5f0
     func updateDelay(isLowLatencyRoute: Bool?) {
         let delayCount = isLowLatencyRoute == true ? 7 : 10
-        renderer?.spectrumAnalysis.delayCount = delayCount
+        renderer?.spectrumDelayCount = delayCount
     }
 
     // 0x10043f690
-    func didChangeState(renderer: Backdrop.CompositeRenderer) {
+    func didChangeState(renderer: any MusicNPBackdropRenderer) {
         guard let metalView else { return }
-        var framesPerSecond = renderer.preferredFramesPerSecond(for: renderer.context.device)
+        var framesPerSecond = renderer.preferredFramesPerSecond(for: renderer.device)
         if self.renderer?.isBehindLyrics == true {
             framesPerSecond = min(framesPerSecond, 120)
         } else {

@@ -15,6 +15,7 @@ Backroom/Views/MusicNP/MusicNPBottomPlayerViewController.swift	disableTransportB
 Backroom/Views/MusicNP/MusicNPBottomPlayerViewController.swift	private func disableTransportButton(_ button: MusicNPNowPlayingTransportButton, systemImageName: String?, intent: MusicNPTransportControlsIntent) {
 Backroom/Views/MusicNP/MusicNPControlsSetupBottom.swift	configuring.accessoryImage = UIImage(systemName: "airplayaudio")
 Backroom/Views/MusicNP/MusicNPControlsSetupBottom.swift	let image = UIImage(systemName: "list.bullet")?.applyingSymbolConfiguration(bottomButtonsConfiguration)
+Backroom/Views/MusicNP/MusicNPControlsSetupBottom.swift	routeButton.accessoryImage = UIImage(systemName: "airplayaudio")!
 Backroom/Views/MusicNP/MusicNPControlsSetupTransport.swift	left.setImage(UIImage(systemName: "backward.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 68.0, weight: .medium)), for: .normal)
 Backroom/Views/MusicNP/MusicNPControlsSetupTransport.swift	return UIImage(systemName: name, withConfiguration: configuration)
 Backroom/Views/MusicNP/MusicNPControlsSetupTransport.swift	right.setImage(UIImage(systemName: "forward.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 68.0, weight: .medium)), for: .normal)

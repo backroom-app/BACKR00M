@@ -46,7 +46,9 @@ else
   # simulator runtime of the same version.
   target=${PRIVATE_SYMBOL_IOS:-27.0.1}
   wanted=(PrivateFrameworks/UIKitCore.framework/UIKitCore PrivateFrameworks/MediaCoreUI.framework/MediaCoreUI
-      Frameworks/SwiftUI.framework/SwiftUI Frameworks/SwiftUICore.framework/SwiftUICore)
+      Frameworks/SwiftUI.framework/SwiftUI Frameworks/SwiftUICore.framework/SwiftUICore
+      Frameworks/QuartzCore.framework/QuartzCore Frameworks/CoreText.framework/CoreText ../../usr/lib/libMobileGestalt.dylib)
+  extra=(Frameworks/QuartzCore.framework/QuartzCore Frameworks/CoreText.framework/CoreText ../../usr/lib/libMobileGestalt.dylib)
   # iOS 27 keeps its frameworks only inside the dyld shared cache: pull the four out with Apple's
   # dsc_extractor.bundle, which ships with macOS.
   pull() {
@@ -89,7 +91,7 @@ for r in rows:
     build=${${image:t}#*_${target}_}; build=${build%%_*}
     newest="iOS $target ($build, ${${image:t}%%_*})"
     root=${PRIVATE_SYMBOL_DYLIBS:-$HOME/Library/Caches/backroom-gate/private-symbols}/$build
-    if [[ ! -f $root/System/Library/$wanted[1] || ! -f $root/System/Library/$wanted[2] ]]; then
+    if [[ ! -f $root/System/Library/$wanted[1] || ! -f $root/System/Library/$wanted[2] || ! -f $root/System/Library/$wanted[7] ]]; then
       command -v ipsw >/dev/null 2>&1 || { print -r -- "private-symbols: reading $image:t needs ipsw (brew install blacktop/tap/ipsw)"; exit 1 }
       print -r -- "private-symbols: extracting the device shared cache from $image:t (once per build, kept in $root)"
       ipsw extract --dyld --dyld-arch arm64e -o $work/ipsw $image > $work/ipsw.log 2>&1 || { cat $work/ipsw.log; exit 1 }
@@ -142,7 +144,7 @@ if same:
     file=$bins/System/Library/$binary
     [[ ! -f $file ]] && from_cache && file=$bins/System/Library/$binary
     if [[ ! -f $file ]]; then
-      [[ $binary == Frameworks/SwiftUICore* ]] && continue
+      [[ $binary == Frameworks/SwiftUICore* || -n ${extra[(r)$binary]} ]] && continue
       print -r -- "private-symbols: $source has no ${binary:t} as a file; what its folder holds:"
       ls -la ${file:h} 2>&1 | head -10
       fail=1; continue

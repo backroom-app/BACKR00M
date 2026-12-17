@@ -44,6 +44,7 @@ targets:
     platform: iOS
     sources:
       - path: Backroom
+        excludes: ["**/.swiftlint.yml"]
       # The legal docs ship as-is so the app and the hosted pages never drift.
       - path: docs/legal
         buildPhase: resources
@@ -85,12 +86,12 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: BACKROOM
         SWIFT_OBJC_BRIDGING_HEADER: Backroom/Vitrine/Vitrine-Bridging-Header.h
         # Interface-only stubs for private modules (Stubs/), WEAK-linked: if the OS lacks one
-        # the app still launches. NativeBackdrop finds MediaCoreUI.BackdropView at run time
-        # (PrivateType); the MediaCoreUI stub is for the Music.app port's lyrics background.
+        # the app still launches. Apple's Now Playing backdrop needs no stub: NativeBackdrop
+        # finds MediaCoreUI.BackdropView at run time (PrivateType).
         FRAMEWORK_SEARCH_PATHS: $(SRCROOT)/Stubs
         # The stubs are arm64 only, so simulator builds skip Intel (generic simulator destination).
         EXCLUDED_ARCHS[sdk=iphonesimulator*]: x86_64
-        OTHER_LDFLAGS: [-weak_framework, MediaCoreUI, -weak_framework, AccessibilityUtilities, -weak_framework, _SwiftMedia_SwiftUI, -weak_framework, ObservationPrivate, -weak_framework, iTunesCloud, -weak_framework, _AppIntents_SwiftUI]
+        OTHER_LDFLAGS: [-weak_framework, AccessibilityUtilities, -weak_framework, _SwiftMedia_SwiftUI, -weak_framework, ObservationPrivate, -weak_framework, iTunesCloud, -weak_framework, _AppIntents_SwiftUI]
         GENERATE_INFOPLIST_FILE: YES
         ENABLE_USER_SCRIPT_SANDBOXING: NO
         INFOPLIST_FILE: Info.plist
