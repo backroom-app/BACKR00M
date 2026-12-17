@@ -342,7 +342,7 @@ extension MusicNPSyncedLyricsLineLayer {
 
         // 0x100e6b260
         @discardableResult
-        func makeLayer(color: CGColor, kind: UInt8, specs: MusicNPLyricsSpecs) -> LineLayer {
+        func makeLayer(color: CGColor, kind: UInt8, specs: MusicNPLyricsSpecs, animator: MusicNPLayerPropertyAnimator? = nil) -> LineLayer {
             maxSublayerHeight = frame.height
             let lineLayer = LineLayer(kind: kind, specs: specs, direction: direction, animationKind: animationKind, frame: frame)
             if animationKind == 0 {
@@ -362,14 +362,14 @@ extension MusicNPSyncedLyricsLineLayer {
                     CATransaction.begin()
                     CATransaction.setDisableActions(true)
                     // 0x100e6bc64
-                    let wordLayer = word.makeLayer(specs: specs, crossfadeAnimationParameters: parameters)
+                    let wordLayer = word.makeLayer(specs: specs, crossfadeAnimationParameters: parameters, animator: animator)
                     container.addSublayer(wordLayer)
                     if maxSublayerHeight < wordLayer.frame.height {
                         maxSublayerHeight = wordLayer.frame.height
                     }
                     CATransaction.commit()
                 } else {
-                    let wordLayer = word.makeLayer(specs: specs, crossfadeAnimationParameters: parameters)
+                    let wordLayer = word.makeLayer(specs: specs, crossfadeAnimationParameters: parameters, animator: animator)
                     container.addSublayer(wordLayer)
                     if maxSublayerHeight < wordLayer.frame.height {
                         maxSublayerHeight = wordLayer.frame.height

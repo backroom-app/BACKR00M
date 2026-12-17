@@ -9,6 +9,13 @@ protocol MusicNPLayerPropertyAnimatorSource: AnyObject {
     func filter(ofType type: String) -> NSObject
 }
 
+enum MusicNPLyricsAnimationStatus {
+    case animating(MusicNPLayerPropertyAnimator?)
+    case reverseAnimating(MusicNPLayerPropertyAnimator?)
+    case initialState
+    case finalState
+}
+
 @MainActor
 final class MusicNPLayerPropertyAnimator {
     enum State: UInt8 {
@@ -60,6 +67,19 @@ final class MusicNPLayerPropertyAnimator {
     }
 
     func addAnimations(_ animation: @escaping () -> Void) {
+        animations.append(animation)
+    }
+
+    // 0x100e643b0
+    func addAnimations(to layers: [CALayer], _ animation: @escaping () -> Void) {
+        // 0x100e6364c
+        var unique: [CALayer] = []
+        for layer in layers where !unique.contains(where: { $0 === layer }) {
+            unique.append(layer)
+        }
+        for layer in unique where !self.layers.contains(where: { $0 === layer }) {
+            self.layers.append(layer)
+        }
         animations.append(animation)
     }
 
@@ -226,6 +246,34 @@ final class MusicNPLayerPropertyAnimator {
             state = .active
         }
         CATransaction.commit()
+    }
+
+    // 0x100e662a8
+    func stopAnimation(keepingPresentation: Bool) {
+        for layer in layers {
+            guard let keys = layerAnimationMap[layer] else {
+                continue
+            }
+            for key in keys {
+                guard let animation = layer.animation(forKey: key) as? CABasicAnimation else {
+                    continue
+                }
+                if keepingPresentation, let keyPath = animation.keyPath, let value = layer.presentation()?.value(forKeyPath: keyPath) {
+                    // 0x100e03d80
+                    CATransaction.begin()
+                    CATransaction.setDisableActions(true)
+                    // 0x100e66654
+                    layer.setValue(value, forKeyPath: keyPath)
+                    CATransaction.commit()
+                }
+                layer.removeAnimation(forKey: key)
+            }
+        }
+        for completion in completionHandlers {
+            completion()
+        }
+        // 0x100e666e4
+        reset()
     }
 }
 
