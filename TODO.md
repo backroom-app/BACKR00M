@@ -95,7 +95,9 @@ Next ID: T25
   tried: snapshotKeyframe uses layer.render instead of MediaCoreUI's async snapshot 0x10025c3f8 (may be blank); Corner/Border.artwork drawn by hand (3 guesses)
   note: Sonnet helper running
 - [ ] T6 Menu, favorite and hold-to-scan guesses
-  note: round 1 merged and pushed (titles, Go to Artist condition 0x1001c9920, favorite 0x1001b1abc, hold-to-scan display link); left: 2 icons, scan rate 8, updateBindings glue, menu order from ActionMenuBuilder 0x100a7df30/0x100a7c124 not decoded
+  note: round 2 pushed: ••• menu is Apple's (ActionMenuBuilder 0x100a7df30/0x100a7c124 via 0x1001c4860, 0x1001c7fdc, 0x1001c9920, 0x1001c5284): Create Playlist… (list.bullet) then Go to Artist (music.mic), each its own untitled section; Report a Concern (lyrics mode only) left out; Go to Album icon is music.square
+  note: owner may want Add to Playlist, Go to Album and Share back in the ••• menu (Apple's has none of them); asked in the report
+  note: left: scan rate 8 stays a guess (Music.app only calls beginSeekWithDirection/endSeek; the system sets the rate); updateBindings body still glue (Apple's 0x1001aa694 -> 0x10098f00c -> 0x1001cc608, ~3 KB, titles, route, artwork, favorite visibility, haptics); guesses: inline-section mapping, Create Playlist action body
   files: MusicNPAudioBadge.swift, MusicNPNowPlayingAttributionView.swift, MusicNPNowPlayingRouteSharePlayTogetherControl.swift, MusicNPNowPlayingTransitionsButton.swift, MusicNPPalettePresentation.swift, MusicNPFavoriteButton.swift, MusicNPNowPlayingMenu.swift, MusicNPSourcesControls.swift
   note: Sonnet helper running
 - [ ] T8 Lyrics glow and builder wiring
@@ -126,7 +128,7 @@ Next ID: T25
   note: corrections built in hooks/register.tsx (buttons only on You items, a check/X per check: line, green/red, note box with trailing Add) and isOff declared; validate passes with warnings; never click-tested; someone else is editing register.tsx at the same time (resetRequested, cooldownTurns, isExtracted, SEARCH_COMMAND not defined yet); owner runs /reload-plugins
   rule: owner items are one check: line per sub-point so each can be ticked alone
 - [ ] T11 Merge, build, check and push helpers
-  note: three Sonnet helpers running from base d48f414b4: a2ed50e540152d305 (T10 lyrics translation label), a8d7a59438d26b7cb (T5 motion collection play/pause and morphing guesses), a7f8cb605eb830eb2 (T6 menu order from ActionMenuBuilder, icons, scan rate); controls mode change, lyrics state handler, lyrics layout diff and setSelected merged and pushed; their reports arrive as messages; cherry-pick each commit onto claude/musicnp-build-87f05a, build (command in the shared notes folder's musicnp-handoff.md), run the five checks as ./script, push, then tell the owner in plain words
+  note: two Sonnet helpers running from base d48f414b4: a2ed50e540152d305 (T10 lyrics translation label), a8d7a59438d26b7cb (T5 motion collection play/pause and morphing guesses); controls mode change, lyrics state handler, lyrics layout diff and setSelected merged and pushed; their reports arrive as messages; cherry-pick each commit onto claude/musicnp-build-87f05a, build (command in the shared notes folder's musicnp-handoff.md), run the five checks as ./script, push, then tell the owner in plain words
   note: full state and open guesses: ~/Library/Application Support/Claude/side-session-notes/local_0d64dabb-9d9c-4e4d-a91d-afbbefc36729/musicnp-handoff.md
   files: none of the above, only cherry-picks
   note: each helper's work merged, built, checked and pushed; builder round 7 pushed; menu, queue and open/close rounds pushed; waiting on the motion artwork (T5) and lyrics (T8) helpers; run the five checks as ./script (they are zsh), not bash script
