@@ -5,9 +5,24 @@ import os
 import SwiftUI
 import UIKit
 
-struct MusicNPVideoArtwork: Equatable, Sendable {
+struct MusicNPVideoArtwork: Equatable, Sendable, CustomStringConvertible {
     var url: URL
     var flavor: MusicNPEditorialVideoArtworkFlavor
+
+    var description: String { "\(flavor) \(url.lastPathComponent)" }
+    var previewFrame: MusicNPVideoArtworkPreviewFrame { MusicNPVideoArtworkPreviewFrame(url: url) }
+}
+
+struct MusicNPVideoArtworkPreviewFrame: Sendable {
+    var url: URL
+
+    func image(width: CGFloat, height: CGFloat, pixelLength: CGFloat) async throws -> UIImage {
+        let generator = AVAssetImageGenerator(asset: AVURLAsset(url: URL(fileURLWithPath: url.path)))
+        generator.appliesPreferredTrackTransform = true
+        generator.maximumSize = CGSize(width: width, height: height)
+        let frame = try await generator.image(at: .zero).image
+        return UIImage(cgImage: frame, scale: 1 / pixelLength, orientation: .up)
+    }
 }
 
 enum MusicNPMotionKeyframeData {
@@ -23,26 +38,41 @@ enum MusicNPMotionKeyframeData {
 
 @MainActor
 final class MusicNPMotionData: ObservableObject, MusicNPNowPlayingContentMotionData {
+    // 0x1002d1684
+    static let motionLogger = Logger(subsystem: "com.apple.amp.Music", category: "NowPlaying.Motion")
     let videoArtwork: MusicNPVideoArtwork
     let videoFlavor: MusicNPEditorialVideoArtworkFlavor
     @Published var keyframeData: MusicNPMotionKeyframeData?
-    var keyframeSnapshot: UIImage?
+    var keyframeSnapshot: UIView?
     var shouldSnapshotKeyframe: Bool
     var keyframeSnapshotSize: CGSize?
-    var keyframeSize: CGSize?
+    let keyframeSize: CGSize
     var loadKeyframeDataTask: Task<Void, Never>?
-    var keyframeSnapshotTask: Task<Void, Never>?
+    var keyframeSnapshotTask: Task<Void, Error>?
 
-    init(videoArtwork: MusicNPVideoArtwork, shouldSnapshotKeyframe: Bool = false) {
+    // 0x10025a278
+    init(window: UIWindow, videoArtwork: MusicNPVideoArtwork, videoFlavor: MusicNPEditorialVideoArtworkFlavor) {
         self.videoArtwork = videoArtwork
-        self.videoFlavor = videoArtwork.flavor
+        self.videoFlavor = videoFlavor
         self.keyframeData = nil
         self.keyframeSnapshot = nil
-        self.shouldSnapshotKeyframe = shouldSnapshotKeyframe
+        self.shouldSnapshotKeyframe = false
         self.keyframeSnapshotSize = nil
-        self.keyframeSize = nil
         self.loadKeyframeDataTask = nil
         self.keyframeSnapshotTask = nil
+        let scale = window.traitCollection.displayScale
+        let bounds = window.screen.bounds
+        switch videoFlavor {
+        case .motionDetailSquare:
+            let side = min(bounds.width, bounds.height)
+            self.keyframeSize = CGSize(width: scale * side, height: scale * side)
+        case .motionDetailTall:
+            self.keyframeSize = CGSize(width: scale * bounds.width, height: scale * (bounds.width * 4.0 / 3.0))
+        }
+    }
+
+    convenience init(videoArtwork: MusicNPVideoArtwork) {
+        self.init(window: UIApplication.shared.appKeyWindow ?? UIWindow(), videoArtwork: videoArtwork, videoFlavor: videoArtwork.flavor)
     }
 
     var squareMotionPresence: MusicNPSquareMotionPresence {
@@ -51,21 +81,70 @@ final class MusicNPMotionData: ObservableObject, MusicNPNowPlayingContentMotionD
         return .absent
     }
 
-    func loadKeyframeData() { // guess
-        guard keyframeData == nil, loadKeyframeDataTask == nil else { return }
-        let source = videoArtwork.url
-        let flavor = videoFlavor
-        loadKeyframeDataTask = Task { [weak self] in
-            guard source.isFileURL else { return }
-            let asset = AVURLAsset(url: URL(fileURLWithPath: source.path))
-            let generator = AVAssetImageGenerator(asset: asset)
-            generator.appliesPreferredTrackTransform = true
-            guard let frame = try? await generator.image(at: .zero).image else { return }
-            let image = UIImage(cgImage: frame)
-            guard let self else { return }
-            self.keyframeSize = image.size
-            self.keyframeData = flavor == .motionDetailTall ? .tall(image) : .square(image)
-            self.loadKeyframeDataTask = nil
+    // 0x10025a90c
+    func loadKeyframeData() {
+        guard loadKeyframeDataTask == nil else { return }
+        loadKeyframeDataTask = Task { @MainActor in
+            await self.fetchKeyframeData()
+        }
+    }
+
+    // 0x10025af44
+    func fetchKeyframeData() async {
+        Self.motionLogger.log("Fetching keyframe data for \(self.videoArtwork.description, privacy: .public)")
+        let artwork = videoArtwork.previewFrame
+        do {
+            let image = try await artwork.image(width: keyframeSize.width, height: keyframeSize.height,
+                                                pixelLength: 1 / UITraitCollection.current.displayScale)
+            keyframeData = videoFlavor == .motionDetailSquare ? .square(image) : .tall(image)
+            snapshotKeyframeIfNeeded()
+        } catch {
+            Self.motionLogger.log("MotionData: MINP keyframe image download failed with error: \(error as NSError, privacy: .public).")
+        }
+    }
+
+    // 0x10025bbb8
+    func snapshotKeyframeIfNeeded() {
+        guard shouldSnapshotKeyframe, let size = keyframeSnapshotSize, let keyframeData else {
+            keyframeSnapshotTask?.cancel()
+            keyframeSnapshotTask = nil
+            return
+        }
+        if let keyframeSnapshot, keyframeSnapshot.frame.size == size { return }
+        switch keyframeData {
+        case .tall: guard videoFlavor == .motionDetailTall else { return }
+        case .square: guard videoFlavor == .motionDetailSquare else { return }
+        }
+        let image = keyframeData.image
+        keyframeSnapshotTask?.cancel()
+        keyframeSnapshotTask = Task { @MainActor in
+            try await self.snapshotKeyframe(image: image, size: size)
+        }
+    }
+
+    // 0x10025c130
+    func snapshotKeyframe(image: UIImage, size: CGSize) async throws {
+        let ratio: MusicNPNowPlayingArtworkBackground.AspectRatio = image.size.width == image.size.height ? .square : .tall3x4
+        // 0x10025e2bc
+        let staticArt = Image(uiImage: image).resizable(capInsets: EdgeInsets(), resizingMode: .stretch)
+        guard let background = MusicNPNowPlayingArtworkBackground.view(videoURL: nil, showsPlainMotion: false, maximumMotionSize: nil,
+                                                                         artworkAspectRatio: ratio, staticArt: staticArt) else { return }
+        let hostingView = _UIHostingView(rootView: background)
+        hostingView.frame = CGRect(x: 0, y: 0, width: size.width, height: size.height)
+        let sizeDescription = MusicNPNowPlayingArtworkBackground.description(of: size)
+        Self.motionLogger.log("Snapshotting keyframe for \(self.videoArtwork.description, privacy: .public) @ \(sizeDescription, privacy: .public)")
+        do {
+            try Task.checkCancellation()
+            let snapshot = UIGraphicsImageRenderer(bounds: hostingView.bounds).image { hostingView.layer.render(in: $0.cgContext) } // guess
+            try Task.checkCancellation()
+            Self.motionLogger.log("Did snapshot keyframe for \(self.videoArtwork.description, privacy: .public) @ \(sizeDescription, privacy: .public)")
+            let snapshotView = UIImageView(image: snapshot)
+            snapshotView.frame = hostingView.frame
+            keyframeSnapshot = snapshotView
+        } catch is CancellationError {
+            Self.motionLogger.log("Cancelled snapshot for \(self.videoArtwork.description, privacy: .public) @ \(sizeDescription, privacy: .public)")
+        } catch {
+            Self.motionLogger.error("Error with snapshot for \(self.videoArtwork.description, privacy: .public) @ \(sizeDescription, privacy: .public): \(error as NSError)")
         }
     }
 
@@ -744,71 +823,6 @@ extension MusicNPNowPlayingViewController {
         outgoingArtwork = nil
         oldOutgoingArtwork?.removeFromSuperview()
         artworkViewMask = nil
-    }
-}
-
-final class MusicNPBackgroundExtensionView: UIView {
-    let contentView: UIView
-    let effectsView: MusicNPBackgroundExtensionEffectsView
-
-    // 0x100605eac
-    init(contentView: UIView) {
-        self.contentView = contentView
-        effectsView = MusicNPBackgroundExtensionEffectsView(referenceView: contentView)
-        super.init(frame: contentView.frame)
-        addSubview(contentView)
-        addSubview(effectsView)
-    }
-
-    // 0x100605810
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-
-    // 0x10060586c
-    override func layoutSubviews() {
-        super.layoutSubviews()
-        effectsView.frame = bounds
-    }
-}
-
-final class MusicNPBackgroundExtensionEffectsView: UIView {
-    let referenceView: UIView
-
-    // 0x10132c740
-    static let mirrorOffsets: [(Int, Int)] = [(-1, -1), (0, -1), (1, -1), (-1, 0), (1, 0), (-1, 1), (0, 1), (1, 1)]
-
-    init(referenceView: UIView) {
-        self.referenceView = referenceView
-        super.init(frame: referenceView.frame)
-    }
-
-    // 0x100605978
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-
-    // 0x1006059d4
-    override func layoutSublayers(of layer: CALayer) {
-        super.layoutSublayers(of: layer)
-        guard layer == self.layer else { return }
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        let referenceLayer = referenceView.layer
-        referenceLayer.shouldRasterize = true
-        referenceLayer.rasterizationScale = traitCollection.displayScale
-        for (x, y) in Self.mirrorOffsets {
-            guard let portal = (NSClassFromString("CAPortalLayer") as? CALayer.Type)?.init() else { continue }
-            portal.name = "Portal-" + "(x=\(x), y=\(y))"
-            layer.insertSublayer(portal, at: 0)
-            _ = portal.perform(NSSelectorFromString("setSourceLayer:"), with: referenceLayer)
-            let frame = referenceView.frame
-            portal.frame = CGRect(x: frame.minX + frame.width * CGFloat(x) - CGFloat(x),
-                                  y: frame.minY + frame.height * CGFloat(y) - CGFloat(y),
-                                  width: frame.width, height: frame.height)
-            portal.setAffineTransform(CGAffineTransform.identity.scaledBy(x: x == 0 ? 1 : -1, y: y == 0 ? 1 : -1))
-        }
-        CATransaction.commit()
     }
 }
 
