@@ -41,9 +41,17 @@ extension MusicNPSyncedLyricsLineLayer {
         }
 
         // 0x100e8a5b0
-        func makeLayer(specs: MusicNPLyricsSpecs, frame newFrame: CGRect?) -> SyllableLayer {
+        func makeLayer(specs: MusicNPLyricsSpecs, animator: MusicNPLayerPropertyAnimator?, frame newFrame: CGRect?) -> SyllableLayer {
             if let layer {
-                layer.frame = newFrame ?? frame
+                guard let animator else {
+                    layer.frame = newFrame ?? frame
+                    return layer
+                }
+                // 0x100e64538
+                animator.addAnimations(to: [layer]) {
+                    // 0x100e8aafc
+                    layer.frame = newFrame ?? self.frame
+                }
                 return layer
             }
             let created = SyllableLayer(run: run, range: range, textPosition: textPosition, displayScale: specs.metric08)
@@ -82,9 +90,16 @@ extension MusicNPSyncedLyricsLineLayer {
         }
 
         // 0x100e68164
-        func makeLayer(specs: MusicNPLyricsSpecs) -> GlyphLayer {
+        func makeLayer(specs: MusicNPLyricsSpecs, animator: MusicNPLayerPropertyAnimator?) -> GlyphLayer {
             if let layer {
-                layer.frame = frame
+                guard let animator else {
+                    layer.frame = frame
+                    return layer
+                }
+                animator.addAnimations(to: [layer]) {
+                    // 0x100e695e0
+                    layer.frame = self.frame
+                }
                 return layer
             }
             let created = GlyphLayer(run: run, range: NSRange(location: glyphIndex, length: 1), textPosition: textPosition, displayScale: specs.metric08)

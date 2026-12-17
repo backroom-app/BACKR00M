@@ -51,33 +51,47 @@ extension MusicNPSyncedLyricsLineLayer {
         }
 
         // 0x100e8c534
-        func makeLayer(specs: MusicNPLyricsSpecs, crossfadeAnimationParameters parameters: CrossfadeAnimationParameters?) -> CALayer {
+        func makeLayer(specs: MusicNPLyricsSpecs, crossfadeAnimationParameters parameters: CrossfadeAnimationParameters?, animator: MusicNPLayerPropertyAnimator?) -> CALayer {
             if let layer {
                 layer.rasterizationScale = specs.metric08
                 if layer is Syllable.SyllableLayer {
                     let syllable = syllables[0]
                     let origin = overlayLayer == nil ? CGPoint(x: frame.origin.x, y: syllable.frame.origin.y) : .zero
-                    _ = syllable.makeLayer(specs: specs, frame: CGRect(origin: origin, size: syllable.frame.size))
+                    _ = syllable.makeLayer(specs: specs, animator: animator, frame: CGRect(origin: origin, size: syllable.frame.size))
                 } else {
-                    let origin = overlayLayer == nil ? frame.origin : .zero
-                    addSublayers(to: layer, specs: specs)
-                    layer.frame = CGRect(origin: origin, size: frame.size)
+                    let rect = CGRect(origin: overlayLayer == nil ? frame.origin : .zero, size: frame.size)
+                    addSublayers(to: layer, specs: specs, animator: animator)
+                    if let animator {
+                        animator.addAnimations(to: [layer]) {
+                            // 0x100e8e3b4
+                            layer.frame = rect
+                        }
+                    } else {
+                        layer.frame = rect
+                    }
                 }
-                if let overlayLayer {
+                guard let overlayLayer else {
+                    return layer
+                }
+                if let animator {
+                    animator.addAnimations(to: [overlayLayer]) {
+                        // 0x100e8e3a4
+                        overlayLayer.frame = self.frame
+                    }
+                } else {
                     overlayLayer.frame = frame
-                    return overlayLayer
                 }
-                return layer
+                return overlayLayer
             }
             let created: CALayer
             if case .none = correspondingLyricWord.emphasis, syllables.count == 1 {
                 let syllable = syllables[0]
-                created = syllable.makeLayer(specs: specs, frame: CGRect(origin: CGPoint(x: frame.origin.x, y: syllable.frame.origin.y), size: syllable.frame.size))
+                created = syllable.makeLayer(specs: specs, animator: animator, frame: CGRect(origin: CGPoint(x: frame.origin.x, y: syllable.frame.origin.y), size: syllable.frame.size))
             } else {
                 let wordLayer = WordLayer()
                 wordLayer.name = "Word " + text
                 wordLayer.frame = frame
-                addSublayers(to: wordLayer, specs: specs)
+                addSublayers(to: wordLayer, specs: specs, animator: animator)
                 created = wordLayer
             }
             created.rasterizationScale = specs.metric08
@@ -105,16 +119,16 @@ extension MusicNPSyncedLyricsLineLayer {
         }
 
         // 0x100e8dd4c
-        func addSublayers(to layer: CALayer, specs: MusicNPLyricsSpecs) {
+        func addSublayers(to layer: CALayer, specs: MusicNPLyricsSpecs, animator: MusicNPLayerPropertyAnimator?) {
             if case .none = correspondingLyricWord.emphasis {
                 for syllable in syllables {
-                    layer.addSublayer(syllable.makeLayer(specs: specs, frame: nil))
+                    layer.addSublayer(syllable.makeLayer(specs: specs, animator: animator, frame: nil))
                 }
                 return
             }
             // 0x100e8ce7c
             for glyph in syllables.flatMap({ $0.glyphs }) {
-                layer.addSublayer(glyph.makeLayer(specs: specs))
+                layer.addSublayer(glyph.makeLayer(specs: specs, animator: animator))
             }
         }
     }
