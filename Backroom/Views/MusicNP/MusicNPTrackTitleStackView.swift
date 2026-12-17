@@ -3,13 +3,17 @@ import CoreText
 import ObjectiveC
 
 struct MusicNPTrackMetadata {
-    enum StringKind {
+    enum StringKind: Equatable {
         case none
         case text(String)
+        case attributed(AttributedString)
 
         var string: String? {
-            if case .text(let value) = self { return value }
-            return nil
+            switch self {
+            case .none: return nil
+            case .text(let value): return value
+            case .attributed(let value): return String(value.characters[...])
+            }
         }
     }
 
@@ -26,14 +30,14 @@ protocol MusicNPTrackTitleStackViewTransitioning: AnyObject {
 
 @MainActor
 final class MusicNPTrackTitleStackViewLabel {
-    struct Attributes {
-        struct Marquee {
+    struct Attributes: Equatable {
+        struct Marquee: Equatable {
             var isEnabled: Bool
             var contentGap: CGFloat
             var fadeInsets: NSDirectionalEdgeInsets
         }
 
-        struct Action {
+        struct Action: Equatable {
             var primary: UIAction?
             var menu: UIMenu?
             var disabledColor: UIColor?
@@ -46,7 +50,7 @@ final class MusicNPTrackTitleStackViewLabel {
         var action: Action?
     }
 
-    enum ContentViewKind {
+    enum ContentViewKind: Equatable {
         case label(UILabel)
         case button(UIButton)
 
@@ -59,16 +63,39 @@ final class MusicNPTrackTitleStackViewLabel {
     }
 
     let view: MusicNPMarqueeView
-    var contentViewKind: ContentViewKind
+    // 0x100db2e40
+    var contentViewKind: ContentViewKind {
+        didSet {
+            guard oldValue != contentViewKind else { return }
+            oldValue.view.removeFromSuperview()
+            let content = contentViewKind.view
+            if content.superview != view.contentView {
+                view.contentView.addSubview(content)
+                content.frame = view.contentView.bounds
+                content.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+                view.setViewForContentSize(content)
+            }
+        }
+    }
     var lineOutsets: UIEdgeInsets = .zero
+    // 0x1000576ec
     var attributes: Attributes {
-        didSet { applyAttributes(oldValue) } // guess
+        didSet {
+            guard oldValue != attributes else { return }
+            if (oldValue.action == nil) != (attributes.action == nil) {
+                contentViewKind = Self.makeContentView(attributes: attributes)
+            }
+            applyAttributes(oldValue)
+            if case .attributed = text {
+                updateContent()
+            }
+        }
     }
 
     // 0x100db1b64
     var text: MusicNPTrackMetadata.StringKind = .none {
         didSet {
-            guard oldValue.string != text.string else { return }
+            guard oldValue != text else { return }
             updateContent()
             updateLineOutsets()
         }
@@ -84,7 +111,7 @@ final class MusicNPTrackTitleStackViewLabel {
         applyAttributes(nil)
         updateContent()
         let content = contentViewKind.view
-        if content.superview !== view.contentView {
+        if content.superview != view.contentView {
             view.contentView.addSubview(content)
             content.frame = view.contentView.bounds
             content.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -168,19 +195,25 @@ final class MusicNPTrackTitleStackViewLabel {
         switch contentViewKind {
         case .button(let button):
             var configuration = button.configuration ?? .plain()
-            if let string {
-                configuration.title = string
-            } else {
+            switch text {
+            case .none:
                 configuration.title = nil
                 configuration.attributedTitle = nil
+            case .text(let value):
+                configuration.title = value
+            case .attributed(let value):
+                configuration.attributedTitle = value
             }
             button.configuration = configuration
         case .label(let label):
-            if let string {
-                label.text = string
-            } else {
+            switch text {
+            case .none:
                 label.text = nil
                 label.attributedText = nil
+            case .text(let value):
+                label.text = value
+            case .attributed(let value):
+                label.attributedText = NSAttributedString(value)
             }
         }
         view.setAnimationDirection(string.map { MusicNPPrivateUIKit.isNaturallyRTL($0) ? 1 : 0 } ?? 0)
@@ -233,11 +266,33 @@ class MusicNPTrackTitleStackView: UIView {
 
     var metadata: MusicNPTrackMetadata = .notDefined
     var debugIdentifier: String?
+    // 0x10005c8ac
     var titleAttributes: Label.Attributes = MusicNPTrackTitleStackView.titleAttributesDefault() {
-        didSet { ___lazy_storage___titleLabel?.attributes = titleAttributes } // guess
+        didSet {
+            if let coordinated = (transition as? MusicNPGlissTransition)?.coordinated(for: self) {
+                for label in [coordinated.origin.title, coordinated.destination?.title].compactMap({ $0 }) {
+                    label.attributes = titleAttributes
+                    musicNP_updateMarquee(label, marquee: titleAttributes.marquee)
+                }
+            }
+            titleLabel.attributes = titleAttributes
+            musicNP_updateMarquee(___lazy_storage___titleLabel, marquee: titleAttributes.marquee)
+            setNeedsLayout()
+        }
     }
+    // 0x100057dd4
     var subtitleAttributes: Label.Attributes = MusicNPTrackTitleStackView.subtitleAttributesDefault() {
-        didSet { ___lazy_storage___subtitleLabel?.attributes = subtitleAttributes } // guess
+        didSet {
+            if let coordinated = (transition as? MusicNPGlissTransition)?.coordinated(for: self) {
+                for label in [coordinated.origin.subtitle, coordinated.destination?.subtitle].compactMap({ $0 }) {
+                    label.attributes = subtitleAttributes
+                    musicNP_updateMarquee(label, marquee: subtitleAttributes.marquee)
+                }
+            }
+            subtitleLabel.attributes = subtitleAttributes
+            musicNP_updateMarquee(___lazy_storage___subtitleLabel, marquee: subtitleAttributes.marquee)
+            setNeedsLayout()
+        }
     }
     var ___lazy_storage___containerView: UIView?
     var ___lazy_storage___titleLabel: Label?
