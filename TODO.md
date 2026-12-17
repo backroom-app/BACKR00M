@@ -1,6 +1,6 @@
 # To do
 
-Next ID: T24
+Next ID: T25
 
 ## Rules
 
@@ -10,6 +10,7 @@ Next ID: T24
 - Don't merge into claude/build-dec14; the manager does.
 - Never stage .claude/* or .mcp.json; never rewrite pushed history.
 - MCUI stays private, never open-sourced.
+- Owner, Dec 17: report in plain words (what changed on screen, what is being worked on, what is not started), not addresses and commit lists.
 - Build and test against iOS 27.0.1 (24A446), not 27.3; port names must exist in the 27.0.1 shared cache (private-symbols.sh).
 - A commit adding a PrivateSymbol name adds it to scripts/tests/private-symbols/exports.txt with a Test-edit trailer.
 
@@ -107,6 +108,7 @@ Next ID: T24
   note: round 7 merged locally (0556744e7: CTRunGetFont, makeLine, right align, line times, layoutText, removeLayers); left: translation label 0x100e79904 (needs TextKitLabel and TextLayer translation fields), transliteration 0x100e773c4/0x100e7b6b0 with the line-break pass, layoutText second flag
   tried: needs Word.xOffset/originalFrame/animationStatus and Input.direction from T8 (sent to the lyrics helper)
 - [ ] T10 Lyrics layout, selection, translation
+  note: Sonnet helper running (branch worktree-agent-a50eafddec593124a, base c12432b01): layout diff of 0x100e6fef4, setSelected 0x100e6d424, then translation 0x100e72bf0 / label 0x100e79904 if time allows
   note: starts after T8 and T9; 0x100e6fef4 (layout), 0x100e6d424 (setSelected), 0x100e72bf0 (translation)
 - [ ] T12 Rebuild vphone music machine
   note: owner OK ("we can"); after the port, one creation at a time, check free disk first; old machine kernel-panics at boot (SEP sks)
@@ -121,6 +123,9 @@ Next ID: T24
   files: ~/claude-mods/todo-flow-marketplace/plugins/todo-flow (outside the repo)
   note: corrections built in hooks/register.tsx (buttons only on You items, a check/X per check: line, green/red, note box with trailing Add) and isOff declared; validate passes with warnings; never click-tested; someone else is editing register.tsx at the same time (resetRequested, cooldownTurns, isExtracted, SEARCH_COMMAND not defined yet); owner runs /reload-plugins
   rule: owner items are one check: line per sub-point so each can be ticked alone
+- [ ] T24 Controls mode change 0x1006bb4e4
+  files: MusicNPNowPlayingViewController*.swift, MusicNPControls*.swift
+  note: Sonnet helper running (branch worktree-agent-a0c1e3272114051da, base c12432b01): port the switch between normal, lyrics, queue and full-screen artwork, and wire the last showMorphingMotionView call site 0x1006bbc4c
 - [ ] T11 Merge, build, check and push helpers
   files: none of the above, only cherry-picks
   note: each helper's work merged, built, checked and pushed; builder round 7 pushed; menu, queue and open/close rounds pushed; waiting on the motion artwork (T5) and lyrics (T8) helpers; run the five checks as ./script (they are zsh), not bash script
