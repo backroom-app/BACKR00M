@@ -20,11 +20,11 @@ Next ID: T23
   note: art not blank, lyrics background draws, lyric lines light up and animate, instrumental dots, queue drag works
   note: "when actually done"
 - [ ] T14 Phone checks from Dec 17 list
-  note: from the manager chat: lyric tap seeks, scrub glides, paused fill rests between letters, glow whole, volume bar hides with lyrics, one small glass ring, Now Playing background is Apple's blurred art, Dock rim look on album art, native Spotify sign-in (one button, Spotify login, playlists), Spotify takes the exportify.app redirect; older never-confirmed items (Use Strong Password, empty Library, playlist Rename/Delete, chat field, profile menu, Equalizer lock, title slide, one spinner)
+  note: from the manager chat: lyric tap seeks, scrub glides, paused fill rests between letters, glow whole, volume bar hides with lyrics, one small glass ring, Now Playing background is Apple's blurred art, Dock rim look on album art, native Spotify sign-in (one button, Spotify login, playlists), Spotify takes the exportify.app redirect; older never-confirmed items (Use Strong Password, empty Library, playlist Rename/Delete, chat field, profile menu, Equalizer lock, title slide, one spinner); album dock slide both ways; Search left-edge close swipe smooth; page dots never under the bar when a song starts; tapping a paused album row resumes from the spot; active lyric line lights up fully; Inbox badge count while signed in; school and Top Artists names sharp (else a screen picture); school page drop after slide (bug 60)
 - [ ] T15 Post one comment, try email code
   note: manager list items 8 and 9: post a comment on any song; signed out, Use Email Code Instead and type the code
 - [ ] T16 Owner calls waiting on you
-  note: keep or delete Backroom's own Spotify reader; Social re-tap share prompt; keyboard teardown look; Plans tile flash before Unlocked; UnlockSheet Lantern.allows scope; start or drop the two proposed workers (Settings Perf And Artwork, Lyrics And Social Queue); archive local_1c4ab7ce and local_77090ddd; reword the CLAUDE.md tab-bar rule for zoom pushes
+  note: keep or delete Backroom's own Spotify reader; Social re-tap share prompt; keyboard teardown look; Plans tile flash before Unlocked; UnlockSheet Lantern.allows scope; start or drop the two proposed workers (Settings Perf And Artwork, Lyrics And Social Queue); archive local_1c4ab7ce and local_77090ddd; reword the CLAUDE.md tab-bar rule for zoom pushes; which moment the Search glass fails to grow; Equalizer lock badge or none; Inbox badge counts notifications or grouped rows
 - [ ] T17 Now Playing port owner calls
   note: mini bar shuffle and repeat colour (blue or plain); keep the instrumental-break dot space or not; load Apple's real MusicCoreUI views or keep porting (mostly superseded)
 - [ ] T18 Paid Apple account and server steps
@@ -60,10 +60,6 @@ Next ID: T23
   note: starts after T8 and T9; 0x100e6fef4 (layout), 0x100e6d424 (setSelected), 0x100e72bf0 (translation)
 - [ ] T12 Rebuild vphone music machine
   note: owner OK ("we can"); after the port, one creation at a time, check free disk first; old machine kernel-panics at boot (SEP sks)
-- [ ] T13 Add other chats' open items here
-  files: TODO.md only
-  note: four Haiku readers wrote scratchpad/todos-manager.md, todos-gate-dock.md, todos-rings-lyrics.md, todos-settings-spotify-xcode.md (YOU / MINE / THEIRS); manager, gate-dock and settings-spotify-xcode added as T14-T22; left: todos-rings-lyrics.md (reader may still be running); THEIRS stays with its chat, just tell the owner
-  rule: owner, Dec 17: some items are for this chat, some are not
 - [ ] T20 Check MediaCoreUI still links
   files: none yet (read only: project.yml, Stubs/)
   note: the gate worker removed the MediaCoreUI stub and weak link (858102e88 on claude/stubs-gen-no-mediacoreui); the lyrics background draws through MediaCoreUI, so a device build after that merge must still resolve it
