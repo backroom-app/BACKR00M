@@ -135,7 +135,7 @@ final class MusicNPMotionData: ObservableObject, MusicNPNowPlayingContentMotionD
         Self.motionLogger.log("Snapshotting keyframe for \(self.videoArtwork.description, privacy: .public) @ \(sizeDescription, privacy: .public)")
         do {
             try Task.checkCancellation()
-            let snapshot = UIGraphicsImageRenderer(bounds: hostingView.bounds).image { hostingView.layer.render(in: $0.cgContext) } // guess
+            let snapshot = try await Self.mcuiSnapshot(of: hostingView.layer)
             try Task.checkCancellation()
             Self.motionLogger.log("Did snapshot keyframe for \(self.videoArtwork.description, privacy: .public) @ \(sizeDescription, privacy: .public)")
             let snapshotView = UIImageView(image: snapshot)
@@ -146,6 +146,17 @@ final class MusicNPMotionData: ObservableObject, MusicNPNowPlayingContentMotionD
         } catch {
             Self.motionLogger.error("Error with snapshot for \(self.videoArtwork.description, privacy: .public) @ \(sizeDescription, privacy: .public): \(error as NSError)")
         }
+    }
+
+    // 0x10025c3f8
+    static func mcuiSnapshot(of layer: CALayer) async throws -> UIImage {
+        guard let getter = PrivateSymbol.layerMCUI.resolved({ UnsafeRawPointer($0) }, absent: nil),
+              let function = PrivateSymbol.layerSnapshotFunction.resolved({ UnsafeRawPointer($0) }, absent: nil) else {
+            throw CancellationError() // guess
+        }
+        let namespace = MusicNPCallObjectGetter(getter, Unmanaged.passUnretained(layer).toOpaque())
+        let snapshot = unsafeBitCast((function, namespace), to: (@MainActor () async throws -> UIImage).self)
+        return try await snapshot()
     }
 
     deinit {

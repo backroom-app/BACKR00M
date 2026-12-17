@@ -52,6 +52,8 @@ enum PrivateSymbol: String, CaseIterable {
     case ctFontGetLanguageAwareOutsets = "CTFontGetLanguageAwareOutsets"
     case ctFontCopySystemUIFontExcessiveLineHeightCharacterSet = "CTFontCopySystemUIFontExcessiveLineHeightCharacterSet"
     case ctRunGetFont = "CTRunGetFont"
+    case layerMCUI = "$sSo7CALayerC11MediaCoreUIE4mcuiAC13MCUINamespaceVyABGvg"
+    case layerSnapshotFunction = "$s11MediaCoreUI13MCUINamespaceVAASo7CALayerCRszlE8snapshotSo7UIImageCyYaKFTu"
 
     static let deviceOnly: Set<PrivateSymbol> = [.uiEnhancedLandscapeEnabled]
 
