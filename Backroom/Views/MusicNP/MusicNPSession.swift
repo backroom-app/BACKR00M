@@ -1,10 +1,34 @@
 import UIKit
 
+@MainActor final class MusicNPBottomAccessoryContainerView: UIView {
+    var contentView: UIView?
+    var isLayoutFrozen = false
+    var useGlass = true
+
+    // 0x10004aee0
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard let contentView, !isLayoutFrozen else { return }
+        if contentView.superview !== self {
+            addSubview(contentView)
+        }
+        contentView.frame = bounds
+        contentView.layoutIfNeeded()
+    }
+
+    // 0x1005ed81c
+    override func sizeThatFits(_ size: CGSize) -> CGSize {
+        guard let contentView else { return size }
+        return contentView.sizeThatFits(size)
+    }
+}
+
 @MainActor final class MusicNPSession {
     static let shared = MusicNPSession()
 
     private(set) var player: PlaybackCoordinator?
     private(set) var bottomPlayerViewController: MusicNPBottomPlayerViewController?
+    private(set) var bottomAccessoryContainerView: MusicNPBottomAccessoryContainerView?
     private(set) var nowPlayingViewController: MusicNPNowPlayingViewController?
     private weak var tabBarController: UITabBarController?
 
@@ -21,12 +45,48 @@ import UIKit
             bottomPlayer.removeFromParent()
             tabBarController.addChild(bottomPlayer)
         }
-        tabBarController.setBottomAccessory(UITabAccessory(contentView: bottomPlayer.view), animated: false)
+        // guess
+        let container = bottomAccessoryContainerView ?? MusicNPBottomAccessoryContainerView()
+        bottomAccessoryContainerView = container
+        container.contentView = bottomPlayer.view
+        container.addSubview(bottomPlayer.view)
+        tabBarController.setBottomAccessory(UITabAccessory(contentView: container), animated: false)
         bottomPlayer.didMove(toParent: tabBarController)
         MiniBarFrame.shared.bar = bottomPlayer.view
         #if DEBUG
         TouchLog.log("musicnp attach tabs=\(type(of: tabBarController)) accessory=\(tabBarController.bottomAccessory != nil)")
         #endif
+    }
+
+    // 0x10085822c
+    func freezeBottomPlayer() {
+        if let view = bottomPlayerViewController?.view {
+            view.traitOverrides.preferredContentSizeCategory = view.traitCollection.preferredContentSizeCategory
+            view.traitOverrides.userInterfaceStyle = view.traitCollection.userInterfaceStyle
+            view.traitOverrides.horizontalSizeClass = view.traitCollection.horizontalSizeClass
+        }
+        if let container = bottomAccessoryContainerView {
+            container.isLayoutFrozen = true
+            container.useGlass = false
+        }
+    }
+
+    // 0x10085847c
+    func restoreBottomPlayer(_ view: UIView) {
+        view.translatesAutoresizingMaskIntoConstraints = true
+        if let bottomView = bottomPlayerViewController?.view {
+            bottomView.traitOverrides.remove(UITraitPreferredContentSizeCategory.self)
+            bottomView.traitOverrides.remove(UITraitUserInterfaceStyle.self)
+            bottomView.traitOverrides.remove(UITraitHorizontalSizeClass.self)
+        }
+        if let container = bottomAccessoryContainerView {
+            container.useGlass = true
+            if container.isLayoutFrozen {
+                container.isLayoutFrozen = false
+                container.setNeedsLayout()
+                container.layoutIfNeeded()
+            }
+        }
     }
 
     func setOpen(_ open: Bool) {
