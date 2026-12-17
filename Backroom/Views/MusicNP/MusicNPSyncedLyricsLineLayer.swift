@@ -393,6 +393,18 @@ extension MusicNPSyncedLyricsLineLayer {
 
         // 0x100e6a100
         func setProgress(_ time: Double, specs: MusicNPLyricsSpecs) {
+            for word in words {
+                if !isTransliteration {
+                    for syllable in word.syllables {
+                        syllable.setAnimationState(isBefore: time < syllable.startTime, specs: specs)
+                    }
+                }
+                if animationKind == 1 {
+                    word.setCrossfadeProgress(time: time)
+                } else {
+                    word.setEmphasisProgress(time: time, specs: specs)
+                }
+            }
             if ignoreProgress || animationKind != 0 {
                 return
             }
