@@ -137,7 +137,7 @@ final class MusicNPLyricsBackgroundView: UIView, BackdropObserver {
     // 0x10043f1b0
     func setupMetal() {
         guard metalView == nil else { return }
-        guard PrivateSymbol.backdropViewMetadata.isPresent else { return } // guess
+        guard PrivateType.backdropView.isPresent else { return } // guess
         guard let context = MetalContext.shared else { return }
         let metalView = MTKView(frame: bounds, device: context.device)
         metalView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
