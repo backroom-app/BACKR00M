@@ -107,9 +107,11 @@ Next ID: T25
   files: MusicNPLyricsTextKitManager.swift, MusicNPSyncedLyricsTextContainer.swift, MusicNPSyncedLyricsWordBuilder.swift
   note: round 7 merged locally (0556744e7: CTRunGetFont, makeLine, right align, line times, layoutText, removeLayers); left: translation label 0x100e79904 (needs TextKitLabel and TextLayer translation fields), transliteration 0x100e773c4/0x100e7b6b0 with the line-break pass, layoutText second flag
   tried: needs Word.xOffset/originalFrame/animationStatus and Input.direction from T8 (sent to the lyrics helper)
-- [ ] T10 Lyrics layout, selection, translation
-  note: Sonnet helper running (branch worktree-agent-a50eafddec593124a, base c12432b01): layout diff of 0x100e6fef4, setSelected 0x100e6d424, then translation 0x100e72bf0 / label 0x100e79904 if time allows
-  note: starts after T8 and T9; 0x100e6fef4 (layout), 0x100e6d424 (setSelected), 0x100e72bf0 (translation)
+- [ ] T10 Lyrics translation and selection leftovers
+  files: MusicNPSyncedLyrics*.swift, MusicNPLyricsTextKitManager.swift, MusicNPSyncedLyricsTextContainer.swift, MusicNPSyncedLyricsWordBuilder.swift
+  note: pushed: layout diff of 0x100e6fef4 with animator and stale-layer cleanup (0x100e6fc4c, 0x100e71048, Line.makeLayer reuse 0x100e6b260/0x100e6bb08); setSelected 0x100e6d424 and Word.cancelAnimations 0x100e8d1b4
+  note: left: translation 0x100e72bf0, 0x100e71b08, label 0x100e79904 and the translation-label branches of 0x100e6f804/0x100e6f92c (need TextKitLabel); gradient-frame update at the end of Line.makeLayer; setSelected's syllable spring (stiffness 14, damping 7) and translation-color branch 0x100e792e8; helpers 0x100e8d6cc/0x100e8ce7c in cancelAnimations
+  note: guesses: setSelected spring = specs.lineSpring, word defaultColor overwrite, animationStatus cases, translationLabel typed CALayer, removeStaleLayers compares container.lines
 - [ ] T12 Rebuild vphone music machine
   note: owner OK ("we can"); after the port, one creation at a time, check free disk first; old machine kernel-panics at boot (SEP sks)
 - [ ] T20 Check MediaCoreUI still links
@@ -123,13 +125,8 @@ Next ID: T25
   files: ~/claude-mods/todo-flow-marketplace/plugins/todo-flow (outside the repo)
   note: corrections built in hooks/register.tsx (buttons only on You items, a check/X per check: line, green/red, note box with trailing Add) and isOff declared; validate passes with warnings; never click-tested; someone else is editing register.tsx at the same time (resetRequested, cooldownTurns, isExtracted, SEARCH_COMMAND not defined yet); owner runs /reload-plugins
   rule: owner items are one check: line per sub-point so each can be ticked alone
-- [ ] T24 Lyrics state change handler 0x1006c5180
-  files: MusicNPNowPlayingViewController*.swift, MusicNPControls*.swift, MusicNPControlsModeChange.swift
-  note: Sonnet helper running (branch worktree-agent-ac79e978437cb93cb, base b65bf6157): port 0x1006c5180, hook it to the lyrics VC state change, read stateTag from the binary
-  note: controls mode change pushed (f999a3a66: 0x1006bb4e4, 0x1006bb2a8, 0x1006c4a3c, 0x1006b9ed8, 0x1006b3d28, 0x1006bbc4c, 0x100771464, 0x1007717a8), but nothing calls scheduleControlsMode yet: its only caller is 0x1006c5180, which writes an unknown NSUserDefaults key
-  note: guesses: stateTag none=0 loaded=1; installSquareMotionContainerView only re-places the view (Apple builds a hosting view from squareMotionContainer); left out: vocals command Task (0x1006bbd80, no vocal attenuation in Backroom)
 - [ ] T11 Merge, build, check and push helpers
-  note: after compaction: two Sonnet helpers still running, agent ids ac79e978437cb93cb (T24, lyrics state handler 0x1006c5180, base b65bf6157) and a50eafddec593124a (T10, lyrics layout diff and setSelected, base c12432b01); controls mode change already merged (f999a3a66); their reports arrive as messages; cherry-pick each commit onto claude/musicnp-build-87f05a, build (command in the shared notes folder's musicnp-handoff.md), run the five checks as ./script, push, then tell the owner in plain words
+  note: controls mode change, lyrics state handler, lyrics layout diff and setSelected merged and pushed; their reports arrive as messages; cherry-pick each commit onto claude/musicnp-build-87f05a, build (command in the shared notes folder's musicnp-handoff.md), run the five checks as ./script, push, then tell the owner in plain words
   note: full state and open guesses: ~/Library/Application Support/Claude/side-session-notes/local_0d64dabb-9d9c-4e4d-a91d-afbbefc36729/musicnp-handoff.md
   files: none of the above, only cherry-picks
   note: each helper's work merged, built, checked and pushed; builder round 7 pushed; menu, queue and open/close rounds pushed; waiting on the motion artwork (T5) and lyrics (T8) helpers; run the five checks as ./script (they are zsh), not bash script
