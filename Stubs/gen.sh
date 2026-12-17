@@ -1,12 +1,11 @@
 #!/bin/bash
 # Regenerates the interface-only stubs (device + simulator) with Xcode 27 (Swift 6.4, iOS 27 SDK):
-#   MediaCoreUI    Apple's private framework (symbols in MediaCoreUI.framework/MediaCoreUI.tbd, weak-linked)
 #   SwiftUIPrivate SwiftUI types SwiftUICore exports but no SDK interface declares; they mangle as module
 #                  SwiftUI (@_originallyDefinedIn), so they link to the real SwiftUI with no extra framework.
 set -euo pipefail
 cd "$(dirname "$0")"
 T=$(mktemp -d)
-for mod in MediaCoreUI SwiftUIPrivate _SwiftMedia_SwiftUI ObservationPrivate _AppIntents_SwiftUI; do
+for mod in SwiftUIPrivate _SwiftMedia_SwiftUI ObservationPrivate _AppIntents_SwiftUI; do
   M=$mod.framework/Modules/$mod.swiftmodule; mkdir -p $M
   # ObservationPrivate calls Observation API the iOS 27 SDK marks iOS 27 (iOS 26 ships it): build and
   # rebuild its interface without availability checks.
