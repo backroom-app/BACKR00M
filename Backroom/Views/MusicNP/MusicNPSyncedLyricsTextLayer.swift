@@ -99,7 +99,8 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
         // 0x100e6fc04
         override func layoutSublayers() {
             super.layoutSublayers()
-            layoutText(width: bounds.width)
+            nonisolated(unsafe) let layer = self
+            MainActor.assumeIsolated { layer.layoutText(width: layer.bounds.width) }
         }
 
         func fittedSize(width: CGFloat) -> CGSize {
