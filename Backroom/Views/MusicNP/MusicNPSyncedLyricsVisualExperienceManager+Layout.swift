@@ -110,6 +110,17 @@ extension MusicNPSyncedLyricsVisualExperienceManager {
             animate(to: line, at: elapsedTime, duration: nil)
             return
         }
+        if let instrumental = lineData as? any MusicNPSyncedLyricsInstrumentalLine {
+            let breakView = lineViews[instrumental.index]
+            if let content = breakView.lineLayer.contentLayer as? MusicNPSyncedLyricsInstrumentalContentLayer {
+                instrumentalBreakVisibleView = breakView
+                if selected {
+                    content.update(elapsedTime: elapsedTime)
+                } else {
+                    content.start(at: elapsedTime)
+                }
+            }
+        }
         if !selected && animated {
             select(lineData, curve: nil, deselectingOthers: true, startsInstrumentalBreak: false)
         }
@@ -164,6 +175,16 @@ extension MusicNPSyncedLyricsVisualExperienceManager {
         lineView.isSelected = true
         lineView.lineLayer.setSelected(true, curve: curve)
         updateProgress(of: lineView, animated: curve != nil)
+        if let content = lineView.lineLayer.contentLayer as? MusicNPSyncedLyricsInstrumentalContentLayer {
+            instrumentalBreakVisibleView = lineView
+            if startsInstrumentalBreak {
+                var elapsed: Double = 0
+                if let manager, let provider = manager.elapsedTimeProvider {
+                    elapsed = provider() - (manager.isPlayingSpatial ? (manager.lyrics?.spatialOffset ?? 0) : 0)
+                }
+                content.start(at: elapsed)
+            }
+        }
         setBlurRadius(0, of: lineView, animated: true)
         selectedLineViews.append(lineView)
         let message = "[SyncedLyricsDebug] selecting line \(line)"

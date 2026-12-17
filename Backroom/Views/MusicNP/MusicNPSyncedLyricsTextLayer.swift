@@ -425,6 +425,14 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
 extension MusicNPSyncedLyricsLineLayer {
     @MainActor
     func installContentLayer() {
+        if let instrumental = line as? any MusicNPSyncedLyricsInstrumentalLine {
+            contentLayer?.removeFromSuperlayer()
+            let content = MusicNPSyncedLyricsInstrumentalContentLayer(line: instrumental, specs: specs)
+            content.alignment = alignment
+            contentLayer = content
+            containerLayer.addSublayer(content)
+            return
+        }
         guard let line, let (text, words) = MusicNPSBSTextContentLayer.words(for: line) else {
             return
         }
