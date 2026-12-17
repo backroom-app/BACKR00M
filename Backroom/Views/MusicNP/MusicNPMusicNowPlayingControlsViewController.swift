@@ -133,7 +133,9 @@ class MusicNPMusicNowPlayingControlsViewController: UIViewController {
     var dismissButton: UIButton?
     var timeControl: MusicNPPlayerTimeControl!
     var shouldShowSmartTransition: Bool = false
-    var artworkViewMask: CALayer?
+    var artworkViewMask: MusicNPArtworkSmartTransitionMask? {
+        didSet { artworkViewMaskDidSet(oldValue) }
+    }
     var outgoingArtwork: UIView?
     var splaweArtworkView: MusicNPNowPlayingArtworkView = MusicNPNowPlayingArtworkView()
     var backdropView: MusicNPBackdropView = MusicNPMusicNowPlayingControlsViewController.forAutolayout(MusicNPBackdropView())

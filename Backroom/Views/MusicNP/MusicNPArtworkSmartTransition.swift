@@ -228,21 +228,11 @@ extension MusicNPArtworkSmartTransitionRenderer: @preconcurrency MTKViewDelegate
     }
 }
 
-@MainActor
-enum MusicNPControlsSmartTransitionStorage {
-    static var masks: [ObjectIdentifier: MusicNPArtworkSmartTransitionMask] = [:] // guess
-}
-
 extension MusicNPMusicNowPlayingControlsViewController {
-    var smartTransitionMask: MusicNPArtworkSmartTransitionMask? {
-        get { MusicNPControlsSmartTransitionStorage.masks[ObjectIdentifier(self)] } // guess
-        // 0x1001ad4e4
-        set {
-            let oldValue = MusicNPControlsSmartTransitionStorage.masks[ObjectIdentifier(self)] // guess
-            MusicNPControlsSmartTransitionStorage.masks[ObjectIdentifier(self)] = newValue // guess
-            if let oldValue, oldValue !== newValue {
-                oldValue.finish()
-            }
+    // 0x1001ad4e4
+    func artworkViewMaskDidSet(_ oldValue: MusicNPArtworkSmartTransitionMask?) {
+        if let oldValue, oldValue !== artworkViewMask {
+            oldValue.finish()
         }
     }
 
@@ -265,7 +255,7 @@ extension MusicNPMusicNowPlayingControlsViewController {
         let oldOutgoingArtwork = outgoingArtwork
         outgoingArtwork = nil
         outgoingArtworkDidChange(oldOutgoingArtwork)
-        smartTransitionMask = nil
+        artworkViewMask = nil
     }
 
     // 0x1001c14c8
@@ -291,7 +281,7 @@ extension MusicNPMusicNowPlayingControlsViewController {
                 mask.completionHandler = { [weak self] in
                     self?.squareArtworkSmartTransitionDidComplete()
                 }
-                smartTransitionMask = mask
+                artworkViewMask = mask
                 mask.metalView.isPaused = true
                 mask.metalView.draw()
                 mask.metalView.isPaused = false
