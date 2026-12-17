@@ -62,9 +62,10 @@ extension MusicNPSyncedLyricsLineLayer {
                 animator.reset()
             }
             deglowAnimator = nil
-            for syllable in syllables {
-                if syllable.layer != nil {
-                    syllable.layer?.frame = syllable.frame
+            fadeOutGlow()
+            for glyph in syllables.flatMap({ $0.glyphs }) {
+                if let glyphLayer = glyph.layer {
+                    glyphLayer.reset(to: glyph.frame)
                 }
             }
             animationStatus = .initialState
@@ -581,16 +582,23 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
                 }
                 let lineWords = line.words
                 if animated {
-                    let animator = MusicNPLayerPropertyAnimator(delay: 0, layers: [], animationCurve: .spring(specs.lineSpring)) // guess
-                    animator.addAnimations {
-                        // 0x100e89a3c
-                        lineLayer.backgroundColorLayer?.backgroundColor = color
+                    let animator = MusicNPLayerPropertyAnimator(delay: 0, layers: [], animationCurve: .spring(specs.lineChangeSpring(for: nil)))
+                    if let background = lineLayer.backgroundColorLayer {
+                        animator.addAnimations {
+                            // 0x100e89a3c
+                            background.backgroundColor = color
+                        }
                     }
-                    animator.addAnimations {
-                        // 0x100e899d8
-                        lineLayer.gradientLayer?.opacity = opacity
+                    if let gradient = lineLayer.gradientLayer {
+                        animator.addAnimations {
+                            // 0x100e899d8
+                            gradient.opacity = opacity
+                        }
                     }
                     for word in lineWords {
+                        if word.crossfadeAnimationParameters != nil {
+                            word.crossfadeAnimationParameters?.defaultColor = color
+                        }
                         if let overlay = word.overlayLayer {
                             animator.addAnimations {
                                 // 0x100e89998
@@ -598,12 +606,14 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
                             }
                         }
                     }
-                    animator.startAnimation(afterDelay: 0)
+                    animator.startAnimation(afterDelay: nil)
                 } else {
                     lineLayer.gradientLayer?.opacity = opacity
                     lineLayer.backgroundColorLayer?.backgroundColor = color
                     for word in lineWords {
-                        word.crossfadeAnimationParameters?.defaultColor = color // guess
+                        if word.crossfadeAnimationParameters != nil {
+                            word.crossfadeAnimationParameters?.defaultColor = color
+                        }
                         word.overlayLayer?.backgroundColor = color
                     }
                 }
@@ -611,6 +621,34 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
             }
             for word in words {
                 word.cancelAnimations()
+                for syllable in word.syllables {
+                    guard let syllableLayer = syllable.layer else {
+                        continue
+                    }
+                    let animator: MusicNPLayerPropertyAnimator
+                    switch syllable.animationStatus {
+                    case .animating(let running?), .reverseAnimating(let running?):
+                        running.stopAnimation(keepingPresentation: true)
+                        animator = running
+                    default:
+                        let settling = CASpringAnimation()
+                        settling.mass = 1
+                        settling.stiffness = 14
+                        settling.damping = 7
+                        let spring = MusicNPSyncedLyricsSpring(mass: 1, stiffness: 14, damping: 7, initialVelocity: 0, isEnabled: true, duration: settling.settlingDuration)
+                        animator = MusicNPLayerPropertyAnimator(delay: 0, layers: [syllableLayer], animationCurve: .spring(spring))
+                    }
+                    animator.addAnimations {
+                        // 0x100e8992c, 0x100e8a2d0
+                        syllableLayer.setAffineTransform(.identity)
+                    }
+                    animator.addCompletion {
+                        // 0x100e89934, 0x100e8a304
+                        syllable.animationStatus = .initialState
+                    }
+                    syllable.animationStatus = .reverseAnimating(animator)
+                    animator.startAnimation(afterDelay: nil)
+                }
             }
         }
 
