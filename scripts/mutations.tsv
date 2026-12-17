@@ -989,3 +989,7 @@ Backroom/Core/Lyrics/LyricLook.swift	let expected = old + (playing ? max(elapsed
 Backroom/Core/Lyrics/LyricLook.swift	return abs(new - expected) > jumpLeast	return new - expected > jumpLeast	LyricLookTests	lyrics: a scrub back is followed with the springs and scroll animation
 Backroom/Core/Lyrics/LyricLook.swift	return ([0, 1] + edges).min	return edges.min	LyricLookTests	lyrics: a paused fill near a word's start lights its first letter
 Backroom/Core/Lyrics/LyricLook.swift	.min { abs($0 - fill) < abs($1 - fill) } ?? fill	.first { $0 >= fill } ?? fill	LyricLookTests	lyrics: a paused fill rests at the next gap, not the nearest
+Backroom/Core/Playback/PlaybackRules.swift	guard current == id, !showsPlaying else { return .start }	guard current == id else { return .start }	PlaybackRulesTests	tapping the playing song does not resume it
+Backroom/Core/Playback/PlaybackRules.swift	guard current == id, !showsPlaying else { return .start }	guard !showsPlaying else { return .start }	PlaybackRulesTests	tapping another song while one is paused starts the tapped song
+Backroom/Core/Playback/PlaybackRules.swift	guard list.count > 1, list != listOrder else { return .resume }	guard list != listOrder else { return .resume }	PlaybackRulesTests	a paused lone song resumes in place
+Backroom/Core/Playback/PlaybackRules.swift	guard list.count > 1, list != listOrder else { return .resume }	guard list.count > 1 else { return .resume }	PlaybackRulesTests	the paused song resumes in place when the list is the queue

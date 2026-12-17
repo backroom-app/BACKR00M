@@ -1,0 +1,9 @@
+test: scripts/tests/row-tap-resumes.test.sh
+time: 2026-12-17T02:42:41Z
+tree: b9d8cb1cb6f4f233e14fa636eff2a2a90a3e27e6
+exit: 1
+failure:
+FAIL a row tap does not ask PlaybackRules.rowTap whether it resumes the paused song (owner: tapping the paused song resumes it, not from 0:00)
+FAIL a tap on the paused current song does not resume it
+FAIL resuming the paused song does not go through setPlaying(true), so it does not pick up where it paused
+FAIL a tap on the paused song from another queue does not start the list where the song paused

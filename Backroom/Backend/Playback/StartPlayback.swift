@@ -16,6 +16,20 @@ enum StartPlayback {
 
     static func song(_ item: MediaItem, in list: [MediaItem], from origin: String? = nil,
                      onError: ((Error) -> Void)? = nil) {
+        let player = MusicBackend.shared.player
+        switch PlaybackRules.rowTap(tapped: item.id, current: player.currentTrack?.id, showsPlaying: player.isPlaying,
+                                    at: player.currentTime, playingFrom: player.listOrder.map(\.id),
+                                    tappedIn: list.map(\.id)) {
+        case .resume:
+            player.setPlaying(true)
+            return
+        case .resumeInList(let time):
+            PlayOrigin.shared.started(origin, list)
+            start(item, queue: list, startAt: time, onError: onError)
+            return
+        case .start:
+            break
+        }
         guard PlaybackRules.playsList(list, tapped: item.id) else {
             song(item)
             PlayOrigin.shared.started(origin, [item])
@@ -44,11 +58,12 @@ enum StartPlayback {
         }
     }
 
-    private static func start(_ item: MediaItem, queue: [MediaItem], shuffle: Bool?, onError: ((Error) -> Void)?) {
+    private static func start(_ item: MediaItem, queue: [MediaItem], startAt: TimeInterval = 0, shuffle: Bool? = nil,
+                              onError: ((Error) -> Void)?) {
         let player = MusicBackend.shared.player
         Task {
             do {
-                try await player.play(item, queue: queue, shuffle: shuffle)
+                try await player.play(item, queue: queue, startAt: startAt, shuffle: shuffle)
             } catch {
                 if let onError { onError(error) } else { player.reportPlayFailure(error, for: item) }
             }

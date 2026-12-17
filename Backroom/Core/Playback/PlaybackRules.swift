@@ -103,6 +103,19 @@ enum PlaybackRules {
         list.count > 1 && list.contains { $0.id == id }
     }
 
+    enum RowTap: Equatable, Sendable {
+        case start
+        case resume
+        case resumeInList(at: TimeInterval)
+    }
+
+    static func rowTap(tapped id: String, current: String?, showsPlaying: Bool, at time: TimeInterval,
+                       playingFrom listOrder: [String], tappedIn list: [String]) -> RowTap {
+        guard current == id, !showsPlaying else { return .start }
+        guard list.count > 1, list != listOrder else { return .resume }
+        return .resumeInList(at: time)
+    }
+
     enum BarSlide: Equatable, Sendable {
         case forward, back
     }
