@@ -219,6 +219,60 @@ extension MusicNPNowPlayingViewController {
         if let state = container.state, !state.isMotionPlaying { state.isMotionPlaying = true }
     }
 
+    // 0x1006a4ae4
+    func morphingMotionHideOutgoingSquareArtwork(controls: MusicNPMusicNowPlayingControlsViewController, container: UIView) {
+        let outgoingView: UIView
+        var completion: (() -> Void)?
+        if let existing = outgoingArtwork as? MusicNPMorphingMotionArtworkContainer {
+            outgoingView = existing
+            completion = { existing.removeFromSuperview() }
+        } else if let artworkView = controls.artworkView {
+            outgoingView = artworkView
+            controls.deferArtworkModeUpdates = true
+            completion = { [weak self] in
+                self?.controlsViewController?.deferArtworkModeUpdates = false
+                artworkView.freezeSquareMotion = false
+                if artworkView.needsSquareMotionUpdate {
+                    artworkView.squareMotionKeyframeView = nil
+                    artworkView.squareMotionSnapshot?.removeFromSuperview()
+                    artworkView.squareMotionSnapshot = nil
+                    artworkView.hideSquareMotion(animated: false, clearsContainer: true)
+                }
+                artworkView.alpha = 0
+                artworkView.transform = .identity
+                self?.controlsViewController?.reattachArtworkView()
+            }
+        } else {
+            return
+        }
+        guard let mask = MusicNPArtworkSmartTransitionMask(style: .fadeOut, view: container) else { return }
+        container.superview?.insertSubview(outgoingView, belowSubview: container)
+        outgoingView.translatesAutoresizingMaskIntoConstraints = true
+        outgoingView.transform = .identity
+        outgoingView.frame = controls.artworkLayoutGuide.layoutFrame
+        mask.metalView.frame = container.bounds
+        mask.completionHandler = { [weak self] in
+            completion?()
+            self?.artworkViewMask = nil
+            let outgoing = self?.outgoingArtwork
+            self?.outgoingArtwork = nil
+            outgoing?.removeFromSuperview()
+        }
+        artworkViewMask = mask
+        MusicNPArtworkSmartTransitionValues.addTransformAnimation(outgoing: true, to: outgoingView)
+        Self.morphingLogger.log("| 🫥😐 – Hiding square artwork")
+    }
+
+    // 0x1006b4ffc
+    func morphingMotionKeyframeStep(controls: MusicNPMusicNowPlayingControlsViewController) {
+        guard let artworkView = controls.artworkView else { return }
+        artworkView.updateSquareMotionKeyframeView()
+        artworkView.installSquareMotionKeyframeView()
+        UIView.animate(withDuration: 0.2) {
+            artworkView.squareMotionKeyframeView?.alpha = 1
+        }
+    }
+
     // 0x1006b4be8
     func morphingMotionClearOutgoing() {
         artworkViewMask = nil
@@ -273,10 +327,13 @@ extension MusicNPNowPlayingViewController {
             if data.rawValue & 0xff00 == 0x200 || data.low != 0 || shouldShowMotionBackground {
                 MusicNPArtworkSmartTransitionValues.addTransformAnimation(outgoing: false, to: container)
                 Self.morphingLogger.log("| 🫥😐 – Showing morphingMotionView: full-screen mode")
+                if data.rawValue & 0xff00 != 0x200, data.rawValue & 0xff == 1 {
+                    morphingMotionHideOutgoingSquareArtwork(controls: controls, container: container)
+                }
             } else {
                 Self.morphingLogger.log("| 🫥😐 – Showing morphingMotionView: plain motion mode")
                 if let mask = MusicNPArtworkSmartTransitionMask(style: .fadeIn, view: container) {
-                    mask.metalView.frame = container.bounds // guess
+                    mask.metalView.frame = controls.artworkLayoutGuide.layoutFrame
                     mask.completionHandler = { [weak self] in
                         self?.morphingMotionClearOutgoing()
                     }
@@ -305,6 +362,9 @@ extension MusicNPNowPlayingViewController {
             return
         }
         if isViewTransitioning {
+            UIView.performWithoutAnimation {
+                self.morphingMotionKeyframeStep(controls: controls)
+            }
             state.isMotionPlaying = false
             viewTransitionCompletions.append { [weak self] in
                 self?.morphingMotionDidTransition()
