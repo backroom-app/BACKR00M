@@ -97,8 +97,12 @@ static float cnoise(float3 P) {
     return 2.2 * n_xyz;
 }
 
-vertex float4 vertex_alchemy(float2 position [[attribute(0)]]) {
-    return float4(position, 1.0, 1.0);
+struct AlchemyVertexIn {
+    float2 position [[attribute(0)]];
+};
+
+vertex float4 vertex_alchemy(AlchemyVertexIn in [[stage_in]]) {
+    return float4(in.position, 1.0, 1.0);
 }
 
 fragment half4 fragment_alchemy(float4 position [[position]],
