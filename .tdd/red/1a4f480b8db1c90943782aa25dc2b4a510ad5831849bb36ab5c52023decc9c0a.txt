@@ -1,0 +1,10 @@
+test: scripts/tests/album-dock-handoff.test.sh
+time: 2026-12-17T01:25:09Z
+tree: cf2b202834a63715eddaa76b0649a5261d1e3778
+exit: 1
+failure:
+            dockFace = wheelFace
+            flightLive = true
+            flight = 1
+            flight = 0
+FAIL the dock flips in more than one update: a dock value set outside the no-animation transaction draws the flight once with the old target, so it starts at its end and jumps (owner, Dec 16: the toolbar move stopped sliding)
