@@ -34,7 +34,17 @@ final class MusicNPBackdropView: MusicNPPassthroughView {
 
     var overlayView: MusicNPPassthroughView = MusicNPPassthroughView()
 
-    var isEnabled: Bool = true
+    var isEnabled: Bool = true {
+        // 0x100482a50
+        didSet {
+            guard oldValue != isEnabled, let backdropLayer = layer as? CABackdropLayer else { return }
+            if traitCollection.userInterfaceIdiom.rawValue == 6 {
+                backdropLayer.backgroundColor = isEnabled ? UIColor.black.cgColor : nil
+            } else {
+                backdropLayer.setValue(isEnabled ? "nowPlaying" : nil, forKey: "groupName")
+            }
+        }
+    }
 
     // 0x100482d88
     override class var layerClass: AnyClass {
@@ -57,25 +67,16 @@ final class MusicNPBackdropView: MusicNPPassthroughView {
         }
     }
 
+    // 0x100482e7c
     required init?(coder: NSCoder) {
-        gradientMaskType = .none
-        gradientLayer = nil
-        overlayView = MusicNPPassthroughView()
-        isEnabled = true
-        super.init(coder: coder)
-        addSubview(overlayView)
-        guard let backdropLayer = layer as? CABackdropLayer else { return }
-        if traitCollection.userInterfaceIdiom.rawValue == 6 {
-            backdropLayer.backgroundColor = UIColor.black.cgColor
-        } else {
-            backdropLayer.groupName = "nowPlaying"
-        }
+        fatalError("init(coder:) has not been implemented")
     }
 
+    // 0x100482bc0
     override func layoutSubviews() {
         super.layoutSubviews()
-        overlayView.frame = bounds
         gradientLayer?.frame = bounds
+        overlayView.frame = bounds
     }
 
     // 0x100482468
@@ -97,14 +98,13 @@ final class MusicNPBackdropView: MusicNPPassthroughView {
             gradientLayer = gradient
         }
         layer.mask = gradientLayer
-        gradientLayer?.frame = bounds
     }
 
     private func applyTimingFunctions(to gradient: CAGradientLayer) {
         let function = CAMediaTimingFunction(controlPoints: 0, 0.2, 1, 0.8)
-        let selector = NSSelectorFromString("setTimingFunctions:")
+        let selector = NSSelectorFromString("setInterpolations:")
         if gradient.responds(to: selector) {
-            gradient.setValue([function], forKey: "timingFunctions")
+            gradient.setValue([function], forKey: "interpolations")
         }
     }
 }

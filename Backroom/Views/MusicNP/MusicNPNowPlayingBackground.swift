@@ -57,7 +57,7 @@ extension MusicNPNowPlayingViewController {
         if case .lyrics = mode, !(source?.lyricsOptionNineEnabled ?? false) {
             source?.setLyricsCompositingFilterPlusL(!motion)
         }
-        source?.setLyricsBackgroundPaused(motion)
+        lyricsBackgroundView?.isPaused = motion
         let screenTraits = view.window?.screen.traitCollection ?? UITraitCollection.current
         let screenStyle = screenTraits.userInterfaceStyle
         overrideUserInterfaceStyle = contrast == .normal ? .unspecified : .dark
@@ -108,13 +108,28 @@ extension MusicNPNowPlayingViewController {
         view.setNeedsLayout()
     }
 
+    var lyricsBackgroundView: MusicNPLyricsBackgroundView? { // guess
+        (animatedBackgroundView as UIView) as? MusicNPLyricsBackgroundView // guess
+    }
+
+    // 0x1006aff30
+    func updateBackgroundArtwork() {
+        let image = (controlsViewController?.artworkView?.artworkView as? MusicNPNowPlayingContentArtworkView)?.imageView.image // guess
+        lyricsBackgroundView?.setImage(
+            image,
+            animated: true,
+            duration: shouldShowSmartTransition ? 3.0 : 0,
+            skipsDuration: !shouldShowSmartTransition)
+    }
+
     // 0x10069f494
     func updateBackdropPause(animated: Bool) {
-        guard let source = MusicNPBackgroundHooks.source else { return }
-        if view.window?.windowScene?.activationState == .foregroundActive {
-            source.setLyricsBackgroundPaused(true)
+        if view.window?.windowScene?.activationState == .background {
+            Self.logger.log("Pausing backdrop animation: scene is not foreground")
+            lyricsBackgroundView?.isPaused = true
             return
         }
+        guard let source = MusicNPBackgroundHooks.source else { return }
         var showingMotionArt = false
         if !source.controlsMotionBackgroundGate {
             if source.motionArtworkIsSupported, let state = morphingMotionArtworkContainer?.state,
@@ -125,11 +140,17 @@ extension MusicNPNowPlayingViewController {
             showingMotionArt = true
         }
         if showingMotionArt && !animated {
-            source.setLyricsBackgroundPaused(true)
+            lyricsBackgroundView?.isPaused = true
+            Self.logger.log("Pausing backdrop animation: showing motion art")
             return
         }
         let paused = !source.thermalPressureIsBelowTwenty && source.vocalsAreTrulyActive
-        source.setLyricsBackgroundPaused(paused)
+        lyricsBackgroundView?.isPaused = paused
+        if !paused {
+            Self.logger.log("Resuming backdrop animation")
+        } else {
+            Self.logger.log("Pausing backdrop animation: vocals are active or thermal pressure is high")
+        }
     }
 
     // 0x10069dcec
