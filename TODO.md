@@ -72,7 +72,7 @@ Next ID: T24
   note: xcode27 stubs worker: 14 @LazyState rewrites, two nonisolated(unsafe) self passes, ObservationPrivate stub on the iOS 26 path; built, never run
 - [ ] T23 Check and X buttons in pane
   files: ~/claude-mods/todo-flow-marketplace/plugins/todo-flow (outside the repo)
-  note: owner, Dec 17: a check (done) and an X (won't do) on each pane item, removing it and telling the chat; Sonnet helper running; owner may need /reload-plugins
+  note: owner, Dec 17: a check (done) and an X (won't do) on each pane item, removing it and telling the chat; built in hooks/register.tsx (plugin validate passes, never click-tested); owner runs /reload-plugins and ticks this item with the check if it works
   rule: only add the buttons, do not restructure the TODO
 - [ ] T11 Merge, build, check and push helpers
   files: none of the above, only cherry-picks
