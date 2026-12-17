@@ -3,6 +3,8 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+extern bool _os_feature_enabled_impl(const char *domain, const char *feature);
+
 @interface MPButton : UIButton
 + (UIEdgeInsets)easyTouchDefaultHitRectInsets;
 @end
