@@ -997,3 +997,6 @@ Backroom/Core/Support/RedrawStorm.swift	nextReport *= 2	nextReport += Self.limit
 Backroom/Core/Support/RedrawStorm.swift	time - $0.time >= Self.window	time - $0.time >= Self.window * 10	RedrawStormTests	passes spread over time say nothing
 Backroom/Core/Support/RedrawStorm.swift	changed = recent.dropLast().reduce(into: []) { $0.formUnion($1.changed) }	changed = []	RedrawStormTests	it names the values that changed during the storm
 Backroom/Core/Support/RedrawStorm.swift	} else if recent.count < Self.limit / 2 {	} else if recent.isEmpty {	RedrawStormTests	a new storm after a quiet spell starts counting again
+Backroom/Core/Shared/BottomStack.swift	y: min(moving.minY, resting.minY)	y: moving.minY	BarClearTests	owner via the manager, Dec 16: floating buttons overlap the music bar while it slides up
+Backroom/Core/Shared/BottomStack.swift	let moving = spans(moving, screen) ? moving : .null	let moving = moving	BarClearTests	owner via the manager, Dec 16: the bar's glass taking shape off screen dropped the accessories onto the bar
+Backroom/Core/Shared/BottomStack.swift	let minX = min(moving.minX, resting.minX)	let minX = moving.minX	BarClearTests	owner via the manager, Dec 16: the bar's glass taking shape narrowed the accessories
