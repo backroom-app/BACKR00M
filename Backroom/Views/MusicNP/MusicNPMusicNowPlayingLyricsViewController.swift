@@ -1,3 +1,4 @@
+import SwiftUI
 import UIKit
 
 @MainActor
@@ -37,6 +38,17 @@ final class MusicNPBackroomLyricsSource: MusicNPLyricsSource {
 @MainActor
 protocol MusicNPMusicNowPlayingLyricsViewControllerDelegate: AnyObject {}
 
+struct MusicNPLyricsPaneHost: View {
+    @ObservedObject var player: PlaybackCoordinator
+
+    var body: some View {
+        LyricsPane(track: player.currentTrack,
+                   clock: player.clock,
+                   onSeek: { player.seek(to: $0) },
+                   onEdges: { _, _ in })
+    }
+}
+
 @MainActor
 final class MusicNPMusicNowPlayingLyricsViewController: UIViewController, UIViewControllerTransitioningDelegate {
 
@@ -59,8 +71,7 @@ final class MusicNPMusicNowPlayingLyricsViewController: UIViewController, UIView
     var artworkFrame: CGRect = .zero
     var container: UIView?
     var syncedLyricsViewController: MusicNPSyncedLyricsViewController?
-    private var __lazy_storage_staticLyricsTextView: UITextView?
-    var activityIndicator: UIActivityIndicatorView?
+    var paneHost: UIHostingController<MusicNPLyricsPaneHost>?
     var gradientMaskLayer: CAGradientLayer?
     var translationButton: UIButton?
     var areControlsHidden = false
@@ -83,15 +94,6 @@ final class MusicNPMusicNowPlayingLyricsViewController: UIViewController, UIView
     var reportingController: AnyObject?
     var visibleDuration: TimeInterval = 0
     var lyricsVisibilityStart: Date?
-
-    var staticLyricsTextView: UITextView {
-        if let view = __lazy_storage_staticLyricsTextView { return view }
-        let view = UITextView()
-        view.isEditable = false
-        view.backgroundColor = .clear
-        __lazy_storage_staticLyricsTextView = view
-        return view
-    }
 
     var accessibilityVocalAttenuationToggleSlider: UISlider? { vocalAttenuationToggleSlider }
 
@@ -125,31 +127,22 @@ final class MusicNPMusicNowPlayingLyricsViewController: UIViewController, UIView
         let slider = UISlider()
         vocalAttenuationToggleSlider = slider
 
-        let indicator = UIActivityIndicatorView(style: .medium)
-        indicator.color = .white
-        indicator.hidesWhenStopped = true
-        activityIndicator = indicator
-        view.addSubview(indicator)
-
         let container = UIView(frame: view.bounds)
         container.preservesSuperviewLayoutMargins = true
         container.layer.compositingFilter = lyricsCompositingFilter
         view.addSubview(container)
         self.container = container
 
-        let synced = MusicNPSyncedLyricsViewController()
-        synced.view.maximumContentSizeCategory = .large
-        synced.view.accessibilityIdentifier = "lyricsSyncedView"
-        synced.view.alpha = 0
-        syncedLyricsViewController = synced
-        container.addSubview(synced.view)
-        addChild(synced)
-        synced.didMove(toParent: self)
-
-        let staticView = staticLyricsTextView
-        staticView.accessibilityIdentifier = "lyricsStaticView"
-        staticView.alpha = 0
-        container.addSubview(staticView)
+        if let player {
+            let host = UIHostingController(rootView: MusicNPLyricsPaneHost(player: player))
+            host.view.backgroundColor = .clear
+            host.view.maximumContentSizeCategory = .large
+            host.view.accessibilityIdentifier = "lyricsSyncedView"
+            paneHost = host
+            addChild(host)
+            container.addSubview(host.view)
+            host.didMove(toParent: self)
+        }
 
         view.addSubview(slider)
 
@@ -175,13 +168,11 @@ final class MusicNPMusicNowPlayingLyricsViewController: UIViewController, UIView
         backgroundObserver = center.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated {
                 self?.isBackgrounded = true
-                self?.syncedLyricsViewController?.isBackgrounded = true
             }
         }
         didActivateObserver = center.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated {
                 self?.isBackgrounded = false
-                self?.syncedLyricsViewController?.isBackgrounded = false
             }
         }
     }
@@ -211,13 +202,7 @@ final class MusicNPMusicNowPlayingLyricsViewController: UIViewController, UIView
         let margins = view.layoutMargins
         container?.frame = bounds
         gradientMaskLayer?.frame = container?.bounds ?? bounds
-        staticLyricsTextView.frame = bounds
-        syncedLyricsViewController?.view.frame = bounds
-
-        if let indicator = activityIndicator {
-            let size = indicator.sizeThatFits(bounds.size)
-            indicator.frame = CGRect(x: bounds.midX - size.width / 2, y: bounds.midY - size.height / 2, width: size.width, height: size.height)
-        }
+        paneHost?.view.frame = bounds
 
         guard let slider = vocalAttenuationToggleSlider else { return }
         let sliderSize = slider.intrinsicContentSize
@@ -260,10 +245,6 @@ final class MusicNPMusicNowPlayingLyricsViewController: UIViewController, UIView
         song = item
         refreshLyrics(previousSong: previous)
         modelPlayEvent = item.id
-        if let lyrics, let synced = syncedLyricsViewController,
-           (synced.lyrics as? MusicNPBackroomSyncedLyrics)?.backroomLyrics != lyrics {
-            synced.lyrics = MusicNPBackroomSyncedLyrics(lyrics)
-        }
         view.setNeedsLayout()
         view.layoutIfNeeded()
     }
@@ -275,9 +256,6 @@ final class MusicNPMusicNowPlayingLyricsViewController: UIViewController, UIView
             currentLyricsTask = nil
             lyrics = nil
             state = .none
-            syncedLyricsViewController?.lyrics = nil
-            staticLyricsTextView.attributedText = nil
-            activityIndicator?.stopAnimating()
             return
         }
         if let previousSong, previousSong.id == song.id, lyrics != nil { return }
@@ -294,29 +272,13 @@ final class MusicNPMusicNowPlayingLyricsViewController: UIViewController, UIView
     }
 
     private func startLyricsTask(for song: MediaItem) -> Task<Void, Never> {
-        activityIndicator?.startAnimating()
         let source = lyricsSource
         return Task { @MainActor [weak self] in
             let found = await source.lyrics(for: song)
             guard !Task.isCancelled, let self, self.song?.id == song.id else { return }
             self.currentLyricsTask = nil
-            self.activityIndicator?.stopAnimating()
             self.lyrics = found
-            if let found {
-                self.state = .loaded(isTimeSynced: found.isSynced)
-                if found.isSynced {
-                    self.syncedLyricsViewController?.lyrics = MusicNPBackroomSyncedLyrics(found)
-                    self.syncedLyricsViewController?.view.alpha = 1
-                    self.staticLyricsTextView.alpha = 0
-                } else {
-                    self.syncedLyricsViewController?.view.alpha = 0
-                    self.staticLyricsTextView.text = found.lines.map(\.text).joined(separator: "\n")
-                    self.staticLyricsTextView.alpha = 1
-                }
-            } else {
-                self.state = .none
-                self.staticLyricsTextView.attributedText = nil
-            }
+            self.state = found.map { .loaded(isTimeSynced: $0.isSynced) } ?? .none
             self.view.setNeedsLayout()
         }
     }
