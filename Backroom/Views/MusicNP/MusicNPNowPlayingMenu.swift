@@ -3,22 +3,23 @@ import UIKit
 extension MusicNPMusicNowPlayingControlsViewController {
     // 0x1001af088
     func makeContextButton() -> UIButton {
-        let button = UIButton(configuration: .plain(), primaryAction: nil) // guess
+        let button = MusicNPHitMyRectButton(configuration: .plain(), primaryAction: nil)
         button.menu = UIMenu(children: [
             UIDeferredMenuElement.uncached { [weak self] completion in
                 completion(self?.contextMenuChildren() ?? [])
             },
         ])
-        button.showsMenuAsPrimaryAction = true // guess
         button.configurationUpdateHandler = { [weak self] button in
             self?.updateContextButtonConfiguration(button)
         }
         button.preferredMenuElementOrder = .fixed
+        button.hitRectAdjustment = .minimumSize(CGSize(width: specs[20], height: 68))
         button.isExclusiveTouch = true
         button.setContentCompressionResistancePriority(UILayoutPriority(1000), for: .horizontal)
+        musicNPSetLayoutDebuggingIdentifier(button, "contextButton")
+        button.accessibilityIdentifier = "NowPlayingMoreButton"
         button.minimumContentSizeCategory = .large
         button.maximumContentSizeCategory = .extraLarge
-        button.accessibilityIdentifier = "NowPlayingMoreButton"
         return button
     }
 
