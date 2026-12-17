@@ -71,10 +71,11 @@ enum ArtistPhotos {
         }
         let commons = await commonsPhoto(name)
         if case .found(let find) = commons { return find }
-        if let tracker = await TrackerArtistPhotos.photo(name) {
-            return ArtistPhotoFind(template: tracker.absoluteString, kind: .tracker)
+        let tracker = await TrackerArtistPhotos.photo(name)
+        if case .found(let url) = tracker {
+            return ArtistPhotoFind(template: url.absoluteString, kind: .tracker)
         }
-        guard case .missing = commons, apple != nil else { return nil }
+        guard case .missing = commons, apple != nil, tracker.confirmsNone else { return nil }
         return ArtistPhotoFind(template: ArtistPhotoRules.noPhoto)
     }
 

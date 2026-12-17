@@ -1,0 +1,12 @@
+test: scripts/tests/tracker-artist-photo.test.sh
+time: 2026-12-17T12:23:51Z
+tree: ce5cea1251b74d466e501dc2047cdc0b833f24d7
+exit: 1
+failure:
+FAIL a tracker host failure is saved as "no photo" for 3 days: ArtistPhotos saves no photo only when the tracker answered it has none (tracker.confirmsNone)
+FAIL the tracker artist photo test does not build:
+scripts/tests/tracker-artist-photo/main.swift:21:8: error: cannot find 'TrackerPhotoAnswer' in scope
+   |        `- error: cannot find 'TrackerPhotoAnswer' in scope
+scripts/tests/tracker-artist-photo/main.swift:21:36: error: type 'Equatable' has no member 'found'
+   |                                    `- error: type 'Equatable' has no member 'found'
+scripts/tests/tracker-artist-photo/main.swift:22:8: error: cannot find 'TrackerPhotoAnswer' in scope
