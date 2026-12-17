@@ -17,7 +17,6 @@ final class MusicNPSyncedLyricsVisualExperienceManager {
     var needsTapHandling: Bool = false
     var lastTapDate: Date?
     var allowAnimateToNextLineAfterScrollTimer: Timer?
-    weak var controller: MusicNPSyncedLyricsViewController?
 
     init(specs: MusicNPLyricsSpecs) {
         self.specs = specs
@@ -25,7 +24,7 @@ final class MusicNPSyncedLyricsVisualExperienceManager {
 
     // 0x100ecff70
     func displayLinkFired() {
-        guard let controller = controller else {
+        guard let controller = delegate else {
             return
         }
         for lineView in lineViews {
@@ -36,7 +35,7 @@ final class MusicNPSyncedLyricsVisualExperienceManager {
                 continue
             }
             let now = provider()
-            let offset = manager.isPlayingSpatial ? (lyrics?.spatialOffset ?? 0) : 0
+            let offset = manager.isPlayingSpatial ? (manager.lyrics?.spatialOffset ?? 0) : 0
             let progress = now - offset
             if progress == content.progress {
                 continue
@@ -76,7 +75,7 @@ final class MusicNPSyncedLyricsVisualExperienceManager {
 
     // 0x100edaab4
     func scrollUpdates(from previous: MusicNPSyncedLyricsLineView, to current: MusicNPSyncedLyricsLineView) -> [MusicNPSyncedLyricsLineUpdate] {
-        guard let controller = controller else {
+        guard let controller = delegate else {
             return []
         }
         let scrollView = controller.scrollView
@@ -99,7 +98,7 @@ final class MusicNPSyncedLyricsVisualExperienceManager {
                     count += 1
                 } else {
                     lineView.frame = frame
-                    delegate?.visualExperienceManager(self, didUpdateLayoutOf: lineView)
+                    delegate?.didUpdateLayout(of: lineView)
                 }
                 previousFrame = frame
                 index += 1
@@ -113,7 +112,7 @@ final class MusicNPSyncedLyricsVisualExperienceManager {
                 return MusicNPSyncedLyricsAnimationDescriptor(curve: .spring(spring), views: [lineView], delay: update.delay, animations: [{ [weak self] in
                     lineView.frame = frame
                     if let self {
-                        self.delegate?.visualExperienceManager(self, didUpdateLayoutOf: lineView)
+                        self.delegate?.didUpdateLayout(of: lineView)
                     }
                 }], completionBlocks: update.completions)
             }
@@ -171,7 +170,7 @@ extension MusicNPSyncedLyricsVisualExperienceManager {
             return
         }
         removeBlurFromLineViews()
-        controller?.cancelLineUpdateAnimations()
+        delegate?.cancelLineUpdateAnimations()
         allowAnimateToNextLineAfterScroll = false
         allowAnimateToNextLineAfterScrollTimer?.invalidate()
         allowAnimateToNextLineAfterScrollTimer = nil
@@ -187,7 +186,7 @@ extension MusicNPSyncedLyricsVisualExperienceManager {
         guard specs.autoSnapAfterScroll else {
             return
         }
-        guard let first = selectedLineViews.first, let timingProvider, !timingProvider.isPaused, let controller else {
+        guard let first = selectedLineViews.first, let timingProvider, !timingProvider.isPaused, let controller = delegate else {
             return
         }
         guard !controller.scrollView.isDragging, let manager, let line = first.lineLayer.line else {
@@ -195,11 +194,11 @@ extension MusicNPSyncedLyricsVisualExperienceManager {
         }
         var elapsed: Double = 0
         if let provider = manager.elapsedTimeProvider {
-            elapsed = provider() - (manager.isPlayingSpatial ? (lyrics?.spatialOffset ?? 0) : 0)
+            elapsed = provider() - (manager.isPlayingSpatial ? (manager.lyrics?.spatialOffset ?? 0) : 0)
         }
         scroll(to: line, at: elapsed, animated: true)
-        if mode == .scroll {
-            mode = .regular
+        if controller.manager.mode == .scroll {
+            controller.manager.mode = .regular
             controller.delegate?.syncedLyricsViewControllerDidScrollUp(controller)
         }
     }

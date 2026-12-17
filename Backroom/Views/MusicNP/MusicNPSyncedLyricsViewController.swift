@@ -11,7 +11,7 @@ final class MusicNPSyncedLyricsViewController: UIViewController, UIScrollViewDel
     weak var delegate: MusicNPSyncedLyricsViewControllerDelegate?
     var lyrics: (any MusicNPSyncedLyricsSource)?
     var timingProvider: (any MusicNPSyncedLyricsTimingProvider)?
-    var bottomViewMetadata: Any?
+    var bottomViewMetadata: BottomViewMetadata?
     var shareHandler: ((Any) -> Void)?
     var containerView: UIView = UIView()
     var scrollView: UIScrollView = UIScrollView()
@@ -36,7 +36,7 @@ final class MusicNPSyncedLyricsViewController: UIViewController, UIScrollViewDel
             return existing
         }
         let created = MusicNPSyncedLyricsVisualExperienceManager(specs: MusicNPLyricsSpecs.defaultSpecs())
-        created.controller = self
+        created.delegate = self
         _manager = created
         return created
     }
@@ -111,7 +111,7 @@ final class MusicNPSyncedLyricsViewController: UIViewController, UIScrollViewDel
             (lineView.lineLayer.contentLayer as? MusicNPSBSTextContentLayer)?.specs = _specs
             if layoutChanged {
                 lineView.frame = visual.targetFrame(for: lineView, selected: nil, previousFrame: nil)
-                visual.delegate?.visualExperienceManager(visual, didUpdateLayoutOf: lineView)
+                visual.delegate?.didUpdateLayout(of: lineView)
             }
         }
         if _specs.lineBlurEnabled != previous.lineBlurEnabled {
@@ -270,6 +270,85 @@ final class MusicNPSyncedLyricsViewController: UIViewController, UIScrollViewDel
         }
         let converted = view.convert(CGPoint(x: x, y: frame.minY), from: scrollView)
         label.frame = CGRect(origin: converted, size: size)
+    }
+}
+
+extension MusicNPSyncedLyricsViewController: MusicNPSyncedLyricsVisualExperienceManagerDelegate {
+    struct BottomViewMetadata {
+        var view: UIView
+        var insets: UIEdgeInsets
+    }
+
+    // 0x100eef2dc
+    func didUpdateLayout(of lineView: MusicNPSyncedLyricsLineView) {
+        let index = lineView.lineLayer.line?.index
+        if let labelIndex = timestampLabel?.line?.index, labelIndex == index {
+            repositionTimestampLabel()
+        }
+        if index == (lyrics.map { $0.lines.count - 1 } ?? -1) {
+            layoutDisclaimer(after: lineView, previousFrame: nil)
+        }
+    }
+
+    // 0x100eec33c
+    func layoutDisclaimer(after lineView: MusicNPSyncedLyricsLineView?, previousFrame: CGRect?) {
+        guard let last = lineView ?? manager.lineViews.last else {
+            return
+        }
+        let width = scrollView.frame.width - (view.layoutMargins.left + view.layoutMargins.right)
+        var frame = last.musicNP_anchoredFrame
+        if let text = automaticallyCreatedDisclaimerText() {
+            let label: UILabel
+            if let existing = automaticallyCreatedDisclaimerLabel {
+                label = existing
+            } else {
+                label = UILabel()
+                label.numberOfLines = 0
+                automaticallyCreatedDisclaimerLabel = label
+            }
+            label.attributedText = text
+            let size = label.sizeThatFits(CGSize(width: width, height: .infinity))
+            let target = MusicNPTrackTitleStackView.musicNP_applyingLayoutDirection(CGRect(x: view.layoutMargins.left, y: frame.maxY + _specs.lineSpacing, width: size.width, height: size.height), in: scrollView)
+            if ((UIView.self as AnyObject).value(forKey: "_isInAnimationBlockWithAnimationsEnabled") as? Bool) == true, let previousFrame {
+                // 0x100ef4c44
+                UIView.performWithoutAnimation {
+                    label.frame = CGRect(x: target.minX, y: previousFrame.maxY + self._specs.lineSpacing, width: target.width, height: target.height)
+                    label.alpha = 0
+                }
+            }
+            label.alpha = 1
+            label.frame = target
+            scrollView.addSubview(label)
+            frame = label.frame
+        } else {
+            automaticallyCreatedDisclaimerLabel?.removeFromSuperview()
+            automaticallyCreatedDisclaimerLabel = nil
+        }
+        if let metadata = bottomViewMetadata {
+            let size = metadata.view.sizeThatFits(CGSize(width: width, height: .infinity))
+            metadata.view.frame = CGRect(x: (scrollView.frame.width - size.width) * 0.5, y: metadata.insets.top + frame.maxY, width: size.width, height: size.height)
+            scrollView.addSubview(metadata.view)
+            let placed = metadata.view.frame
+            frame = CGRect(x: placed.minX, y: placed.minY, width: placed.width, height: metadata.insets.bottom + placed.height)
+        }
+        scrollView.contentSize = CGSize(width: scrollView.frame.width, height: frame.maxY)
+        var bottom: CGFloat
+        if _specs.isStatic {
+            bottom = _specs.staticBottomContentInset
+        } else {
+            bottom = scrollView.frame.height - (scrollView.contentInset.top + last.musicNP_anchoredFrame.height)
+            if !(bottom > 0) {
+                bottom = scrollView.contentInset.top
+            }
+        }
+        var insets = scrollView.contentInset
+        insets.bottom = bottom
+        scrollView.contentInset = insets
+    }
+
+    // 0x100eeb814 // guess
+    func automaticallyCreatedDisclaimerText() -> NSAttributedString? {
+        nil
     }
 }
 

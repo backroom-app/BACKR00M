@@ -21,7 +21,14 @@ enum MusicNPLyricsVocalistsType: UInt8 {
     case group = 2
 }
 
+enum MusicNPLyricsType: UInt8 {
+    case `static` = 0
+    case timedLines = 1
+    case timedWords = 2
+}
+
 protocol MusicNPSyncedLyricsSource: AnyObject {
+    var type: MusicNPLyricsType { get }
     var lines: [any MusicNPSyncedLyricsLine] { get }
     var originalLines: [any MusicNPSyncedLyricsTextLine] { get }
     var vocalistsType: MusicNPLyricsVocalistsType { get }
@@ -31,6 +38,13 @@ protocol MusicNPSyncedLyricsSource: AnyObject {
 }
 
 typealias MusicNPLyrics = MusicNPSyncedLyricsSource
+
+extension MusicNPSyncedLyricsSource {
+    // guess
+    var type: MusicNPLyricsType {
+        .timedLines
+    }
+}
 
 protocol MusicNPSyncedLyricsTimingProvider: AnyObject {
     var elapsedTime: Double { get }
@@ -61,8 +75,8 @@ protocol MusicNPSyncedLyricsManagerDelegate: AnyObject {
 }
 
 @MainActor
-protocol MusicNPSyncedLyricsVisualExperienceManagerDelegate: AnyObject {
-    func visualExperienceManager(_ manager: MusicNPSyncedLyricsVisualExperienceManager, didUpdateLayoutOf lineView: MusicNPSyncedLyricsLineView)
+protocol MusicNPSyncedLyricsVisualExperienceManagerDelegate: MusicNPSyncedLyricsViewController {
+    func didUpdateLayout(of lineView: MusicNPSyncedLyricsLineView)
 }
 
 struct MusicNPSyncedLyricsManagerConfiguration {
