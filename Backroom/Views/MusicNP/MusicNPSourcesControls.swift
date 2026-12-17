@@ -539,7 +539,7 @@ final class MusicNPControlsShuffleRepeatSource: MusicNPShuffleRepeatSource {
 @MainActor
 final class MusicNPControlsTransitionsSource: MusicNPNowPlayingTransitionsSource {
     var transitionStyleForCatalogPlayback: Int { 0 }
-    var glowTraits: [any UITrait.Type] { [UITraitUserInterfaceStyle.self] }
+    var glowTraits: [UITrait] { [UITraitUserInterfaceStyle.self] }
     func glowTraitIsSet(_ traitCollection: UITraitCollection) -> Bool { traitCollection.userInterfaceStyle == .dark }
     var unselectedGlowTint: UIColor { .white }
 }
@@ -551,7 +551,7 @@ final class MusicNPControlsVolumeSource: MusicNPVolumeSliderSource {
     }
 
     var volume: Float { base?.volume ?? SystemVolume.current ?? 1 }
-    var isVolumeControlAvailable: Bool { SystemVolume.isAvailable }
+    var isVolumeControlAvailable: Bool { SystemVolume.current != nil }
     var volumeChanged: ((Float) -> Void)?
 
     func setVolume(_ value: Float) {

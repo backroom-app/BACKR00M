@@ -334,7 +334,7 @@ final class MusicNPNowPlayingQueueViewController: UIViewController, UICollection
         collectionView.frame = view.bounds
         collectionView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.addSubview(collectionView)
-        view.viewRespectsSystemMinimumLayoutMargins = false
+        viewRespectsSystemMinimumLayoutMargins = false
         view.insetsLayoutMarginsFromSafeArea = false
         collectionView.shouldRecognizePanGestureBlock = { [weak self] _ in
             self?.updateContext.isUpdating != true

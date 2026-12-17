@@ -118,7 +118,7 @@ extension MusicNPNowPlayingViewController {
         var showingMotionArt = false
         if !source.controlsMotionBackgroundGate {
             if source.motionArtworkIsSupported, let state = morphingMotionArtworkContainer?.state,
-               state.isShowing == false {
+               state.showsPlainMotion == false {
                 showingMotionArt = true
             }
         } else if source.splaweArtworkHasContent {
@@ -148,5 +148,13 @@ extension MusicNPNowPlayingViewController {
                 MainActor.assumeIsolated { source?.lyricsFullScreenTimerFired() }
             }
         }
+    }
+}
+
+extension MusicNPNowPlayingViewController {
+    // guess
+    func layoutTypeDidChange(from previous: MusicNPLayoutType) {
+        guard layoutType != previous else { return }
+        view.setNeedsLayout()
     }
 }

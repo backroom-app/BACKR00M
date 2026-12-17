@@ -155,7 +155,7 @@ final class MusicNPNowPlayingViewController: UIViewController {
     @objc nonisolated func environmentMonitorDidChangeThermalLevel(_ notification: Notification) {
         Task { @MainActor [weak self] in
             guard let self, self.isViewLoaded else { return }
-            self.fn_10069f494()
+            self.updateBackdropPause(animated: false)
         }
     }
 
@@ -186,7 +186,7 @@ final class MusicNPNowPlayingViewController: UIViewController {
             controls.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         }
         controls.delegate = self
-        controls.volumeSlider?.volumeChangeHandler = { [weak self] _ in self?.unread_1006c8054() }
+        controls.volumeSlider?.volumeChangeHandler = { [weak self] in self?.unread_1006c8054() }
         controls.nowPlaying = nowPlaying
         controls.willMove(toParent: self)
         addChild(controls)
@@ -194,7 +194,7 @@ final class MusicNPNowPlayingViewController: UIViewController {
         controls.view.insertSubview(animatedBackgroundViewContainer, at: 0)
         animatedBackgroundViewContainer.addSubview(animatedBackgroundView)
         controls.timeControl?.scrubbingDidChangeHandler = { [weak self] _ in self?.unread_1006c805c() }
-        controls.timeControl?.timeDidChangeHandler = { [weak self] _ in self?.unread_1006c8064() }
+        controls.timeControl?.timeDidChangeHandler = { [weak self] _, _ in self?.unread_1006c8064() }
 
         if (source?.preference(forKey: 2) as? Bool) != true {
             if source?.lyricsOnByDefaultDisabled == true {
@@ -219,7 +219,7 @@ final class MusicNPNowPlayingViewController: UIViewController {
         view.addLayoutGuide(morphingMotionLayoutGuide)
 
         if source?.isFeatureEnabled(13) == true {
-            controls.splaweArtworkView?.onActiveStateChanged = { [weak self] _ in self?.unread_1006c8094() }
+            controls.splaweArtworkView.onActiveStateChanged = { [weak self] in self?.unread_1006c8094() }
         }
 
         backgroundObserver = MusicNPNotificationObserver(name: UIScene.didEnterBackgroundNotification, object: nil, dispatchOnMainThread: true, usesLocalNotificationCenter: true) { [weak self] notification in
@@ -261,25 +261,25 @@ final class MusicNPNowPlayingViewController: UIViewController {
             if let playingItem, source?.isSongFlagged(playingItem) == true {
                 source?.setPreference(0, forKey: 0)
             } else {
-                fn_1006ab080(false, opensQueue)
+                presentQueue(size: view.bounds.size, animated: false, persistsPreference: opensQueue)
                 controls.queueButton?.isSelected = true
                 controls.lyricsButton?.isSelected = false
-                controls.fn_1001be738()
-                controls.fn_1001bec88()
-                controls.fn_1001bf054()
+                MusicNPLyricsPanelHooks.source?.controlsRefreshQueueButton()
+                MusicNPLyricsPanelHooks.source?.controlsRefreshLyricsButton()
+                MusicNPLyricsPanelHooks.source?.controlsRefreshButtonRow()
             }
         }
         if !presented, savedPanelPreference() == 2 {
             _ = presentLyrics(animated: false)
             controls.lyricsButton?.isSelected = true
             controls.queueButton?.isSelected = false
-            controls.fn_1001be738()
-            controls.fn_1001bf054()
-            controls.fn_1001bec88()
+            MusicNPLyricsPanelHooks.source?.controlsRefreshQueueButton()
+            MusicNPLyricsPanelHooks.source?.controlsRefreshButtonRow()
+            MusicNPLyricsPanelHooks.source?.controlsRefreshLyricsButton()
         }
 
-        fn_10069e5e4(false)
-        fn_1006a3314(0, finalSize)
+        updateBackground(height: Double(view.bounds.height), animated: false)
+        animateMotionBackground(duration: 0)
         if let morphingMotionArtworkContainer {
             let state = MusicNPMorphingMotionArtworkState()
             state.showsPlainMotion = !shouldShowMotionBackground
@@ -298,9 +298,9 @@ final class MusicNPNowPlayingViewController: UIViewController {
 
         registerForTraitChanges([UITraitAccessibilityContrast.self]) { (self: MusicNPNowPlayingViewController, _: UITraitCollection) in
             if Self.source?.isFeatureEnabled(13) == true {
-                self.fn_1006a28bc(true, false, false)
+                self.updateMotionBackground(true, false, returnIfAnimated: false)
             } else {
-                self.fn_1006a3314(0, nil)
+                self.animateMotionBackground(duration: 0)
             }
         }
 
@@ -316,10 +316,10 @@ final class MusicNPNowPlayingViewController: UIViewController {
             return
         }
         guard let currentMotionData else { return }
-        if !currentMotionData.fn_10025ac18(view.bounds.size) {
+        if !motionDataFits(currentMotionData, size: view.bounds.size) {
             guard let tag = Self.source?.keyframeDataTag(currentMotionData), tag != 1 else { return }
         }
-        fn_1006a28bc(false, false, false)
+        updateMotionBackground(false, false, returnIfAnimated: false)
     }
 
     // 0x1006af1c8
@@ -327,7 +327,7 @@ final class MusicNPNowPlayingViewController: UIViewController {
         super.viewIsAppearing(animated)
         let skips = presentedViewController.map { Self.source?.presentedControllerSkipsMotionUpdate($0) == true } ?? false
         if !skips, !didViewAppear {
-            fn_1006a28bc(true, true, false)
+            updateMotionBackground(true, true, returnIfAnimated: false)
         }
         guard let controlsViewController else { return }
         if morphingMotionLayoutGuideDynamicConstraints.isEmpty {
@@ -379,7 +379,7 @@ final class MusicNPNowPlayingViewController: UIViewController {
                 source.setBackdropAudioAnalyzer(true, in: animatedBackgroundView)
             }
         }
-        fn_10069f494()
+        updateBackdropPause(animated: false)
         didViewAppear = true
     }
 
@@ -389,7 +389,7 @@ final class MusicNPNowPlayingViewController: UIViewController {
         Self.logger.log("View will disappear")
         Self.source?.setBackdropAudioAnalyzer(false, in: animatedBackgroundView)
         transitionCoordinator?.animate(alongsideTransition: nil) { _ in
-            self.fn_1006c8034()
+            self.unread_1006c8034()
         }
     }
 
@@ -405,9 +405,9 @@ final class MusicNPNowPlayingViewController: UIViewController {
     override func viewWillTransition(to size: CGSize, with coordinator: any UIViewControllerTransitionCoordinator) {
         super.viewWillTransition(to: size, with: coordinator)
         guard let controls = controlsViewController, controls.artworkView != nil else { return }
-        if let currentMotionData, currentMotionData.fn_10025ac18(view.bounds.size), !shouldShowMotionBackground,
-           controls.mode == .collapsed || controls.mode == .collapsedExtended {
-            fn_1007714c8()
+        if let currentMotionData, motionDataFits(currentMotionData, size: view.bounds.size), !shouldShowMotionBackground,
+           (1...2).contains(controls.mode) {
+            unread_1007714c8()
         }
         let animator = UIViewPropertyAnimator(duration: coordinator.transitionDuration, curve: .linear) { [self] in
             self.unread_1006b21cc()
@@ -428,7 +428,7 @@ final class MusicNPNowPlayingViewController: UIViewController {
            previousTraitCollection?.preferredContentSizeCategory == traitCollection.preferredContentSizeCategory {
             return
         }
-        fn_10069e5e4(didAppearOnce)
+        updateBackground(height: Double(view.bounds.height), animated: didAppearOnce)
     }
 
     func unread_1006c804c(_ value: PlaybackCoordinator?) {
@@ -436,6 +436,8 @@ final class MusicNPNowPlayingViewController: UIViewController {
         controlsViewController?.nowPlaying = value
     }
     func unread_1006c8054() {}
+    func unread_1006c8034() {}
+    func unread_1007714c8() {}
     func unread_1006c805c() {}
     func unread_1006c8064() {}
     func unread_1006c8094() {}

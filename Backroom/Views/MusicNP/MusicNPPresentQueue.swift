@@ -299,9 +299,9 @@ extension MusicNPNowPlayingViewController {
             self.animationData = animationData
             animationDataDidChange()
         }
-        if !controls.queueButton.isSelected {
-            controls.queueButton.isSelected = true
-            controls.lyricsButton.isSelected = false
+        if controls.queueButton?.isSelected != true {
+            controls.queueButton?.isSelected = true
+            controls.lyricsButton?.isSelected = false
             source?.controlsPanelButtonsDidChange(controls: controls, includesLyrics: true)
         }
         if persistsPreference {

@@ -3,7 +3,7 @@ import UIKit
 @MainActor
 protocol MusicNPNowPlayingTransitionsSource {
     var transitionStyleForCatalogPlayback: Int { get }
-    var glowTraits: [any UITrait.Type] { get }
+    var glowTraits: [UITrait] { get }
     func glowTraitIsSet(_ traitCollection: UITraitCollection) -> Bool
     var unselectedGlowTint: UIColor { get }
 }
@@ -11,7 +11,7 @@ protocol MusicNPNowPlayingTransitionsSource {
 @MainActor
 struct MusicNPDefaultTransitionsSource: MusicNPNowPlayingTransitionsSource {
     var transitionStyleForCatalogPlayback: Int { 0 }
-    var glowTraits: [any UITrait.Type] { [UITraitUserInterfaceStyle.self] }
+    var glowTraits: [UITrait] { [UITraitUserInterfaceStyle.self] }
     func glowTraitIsSet(_ traitCollection: UITraitCollection) -> Bool {
         traitCollection.userInterfaceStyle == .dark
     }
