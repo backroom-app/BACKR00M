@@ -1,0 +1,8 @@
+test: scripts/tests/loading-ring.test.sh
+time: 2026-12-17T01:15:04Z
+tree: 3274ee4881b07bf793a60f32e49ca2b8125e134d
+exit: 1
+failure:
+70:                .glassEffect(.clear, in: band)
+118:                .glassEffect(.clear, in: GlassBand(band: band))
+FAIL: a glassEffect under the ring's transformEffect does not follow the ring: iOS draws it as a second, bigger ring around the turning one (owner, Dec 16: 'there's two glass rings ... a small one, which I'm really liking, and there's this big one'); the ring's glass look is drawn (LoadingRing.glass light and rims)
