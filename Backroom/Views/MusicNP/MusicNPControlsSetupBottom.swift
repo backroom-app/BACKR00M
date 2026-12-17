@@ -9,14 +9,16 @@ protocol MusicNPRouteButtonConfiguring: MusicNPHitRectInsetting {
 
 @MainActor
 extension MusicNPMusicNowPlayingControlsViewController: MusicNPVolumeSliderDisplayingDelegate {
-    func volumeSliderWindowScene(_ slider: MusicNPVolumeSlider) -> UIWindowScene? {
-        view.window?.windowScene
+    // 0x1001c7120
+    var isVolumeSliderObscured: Bool {
+        guard let presented = presentedViewController, let volumeSlider else { return false }
+        let frame = presented.view.convert(volumeSlider.frame, from: volumeSlider.superview)
+        return presented.view.bounds.intersects(frame)
     }
 
     // 0x10019a094
     func setUpVolumeSlider() {
         let slider = MusicNPVolumeSlider()
-        slider.volumeController = MusicNPSources.controlsVolume
         volumeSlider = slider
         slider.volumeDisplayingDelegate = self
         slider.accessibilityIdentifier = "volumeSlider"
@@ -26,6 +28,7 @@ extension MusicNPMusicNowPlayingControlsViewController: MusicNPVolumeSliderDispl
     func setUpRouteControls() {
         let label = UILabel()
         routeLabel = label
+        label.textAlignment = .center
         let font = musicNPPreferredFont(forTextStyle: .caption1, weight: .semibold)
         label.font = font
         mainContainerView.addSubview(label)
@@ -37,7 +40,7 @@ extension MusicNPMusicNowPlayingControlsViewController: MusicNPVolumeSliderDispl
             configuring.font = font
             configuring.hitRectInsets = UIEdgeInsets(top: -10.0, left: -28.0, bottom: -20.0, right: -28.0)
         }
-        routeButton.showsLargeContentViewer = true
+        routeButton.isExclusiveTouch = true
         routeButton.accessibilityIdentifier = "routeLabel"
         (routeButton as? UIControl)?.addAction(UIAction { [weak self] _ in
             guard let self else { return }
@@ -58,6 +61,7 @@ extension MusicNPMusicNowPlayingControlsViewController: MusicNPVolumeSliderDispl
         let button = MusicNPMPButton(type: .custom)
         lyricsButton = button
         button.hitRectInsets = controlsSetupSource?.easyTouchDefaultHitRectInsets ?? .zero
+        button.adjustsImageWhenDisabled = false
         for entry in lyricsButtonStateImages {
             button.setImage(entry.image, for: entry.state)
         }
@@ -83,15 +87,15 @@ extension MusicNPMusicNowPlayingControlsViewController: MusicNPVolumeSliderDispl
             guard let self else { return }
             self.controlsSetupSource?.queueButtonTapped(controls: self)
         }, for: .touchUpInside)
-        controlsSetupSource?.updateLyricsButton(controls: self)
-        controlsSetupSource?.refreshControlStates(controls: self)
+        updateLyricsButton()
+        updateQueueButton()
     }
 
     // 0x10019a094
     func setUpQueueModeBadge() {
         let badge = UIImageView()
         queueModeBadgeView = badge
-        badge.backgroundColor = controlsSetupSource?.queueModeBadgeBackgroundColor
+        badge.backgroundColor = MusicNPControlsColors.DAT_1014d2dc8
         badge.contentMode = .center
         badge.layer.cornerRadius = specs[22] * 0.5
         badge.isHidden = true

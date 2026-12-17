@@ -4,7 +4,7 @@ import UIKit
 extension MusicNPMusicNowPlayingControlsViewController {
     // 0x10019a094
     func setUpGrabberAndDismissButton() {
-        let grabber = controlsSetupSource?.makeGrabber(controls: self) ?? UIControl()
+        let grabber = (NSClassFromString("_UIGrabber") as? UIControl.Type)?.init() ?? UIControl()
         grabberView = grabber
         grabber.setContentCompressionResistancePriority(UILayoutPriority(1000.0), for: .horizontal)
         grabber.setContentHuggingPriority(UILayoutPriority(1000.0), for: .horizontal)
@@ -16,7 +16,7 @@ extension MusicNPMusicNowPlayingControlsViewController {
 
         let dismiss = UIButton(type: .custom)
         dismissButton = dismiss
-        dismiss.showsLargeContentViewer = true
+        dismiss.isExclusiveTouch = true
         dismiss.accessibilityIdentifier = "dismissButton"
         dismiss.addAction(UIAction { [weak self] _ in
             guard let self else { return }
@@ -52,8 +52,8 @@ extension MusicNPMusicNowPlayingControlsViewController {
     func setUpTimeControl() {
         let control = MusicNPPlayerTimeControl()
         timeControl = control
-        control.tintColor = controlsSetupSource?.secondaryTintColor
-        control.showsLargeContentViewer = true
+        control.tintColor = MusicNPControlsColors.DAT_1014d2dc0
+        control.isExclusiveTouch = true
         control.accessibilityIdentifier = "timeControl"
     }
 
@@ -61,8 +61,9 @@ extension MusicNPMusicNowPlayingControlsViewController {
     func setUpPlayingItemAudioTraitButton() {
         let button = MusicNPAudioTraitButton()
         playingItemAudioTraitButton = button
-        button.tintColor = controlsSetupSource?.secondaryTintColor
+        button.tintColor = MusicNPControlsColors.DAT_1014d2dc0
         button.maximumContentSizeCategory = .extraExtraExtraLarge
+        (controlsSetupSource as? MusicNPPlayingItemChangeSource)?.updatePlayingItemAudioTraitButton(_playingItemAudioTrait, controls: self)
         button.layer.masksToBounds = false
         button.layer.shadowColor = UIColor.white.cgColor
         button.layer.shadowOpacity = 0
