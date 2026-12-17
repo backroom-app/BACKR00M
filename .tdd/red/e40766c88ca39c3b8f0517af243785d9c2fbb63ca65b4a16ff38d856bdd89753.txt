@@ -1,0 +1,43 @@
+test: Tests/BackroomCoreTests/BarClearTests.swift
+time: 2026-12-17T03:30:54Z
+tree: 7ea63576910c37dd25fbbc4d5bbf15023a34ceb9
+exit: 1
+failure:
+◇ Test run started.
+↳ Testing Library Version: 2503
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite BarClearTests started.
+◇ Test aRisingBarNeverPassesTheAccessories() started.
+◇ Test aFallingBarIsFollowedWhereItIsOnScreen() started.
+◇ Test glassStillTakingShapeKeepsTheBarsPlace() started.
+✔ Test aFallingBarIsFollowedWhereItIsOnScreen() passed after 0.001 seconds.
+◇ Test aBarAtRestIsItsOwnPlace() started.
+✘ Test aRisingBarNeverPassesTheAccessories() recorded an issue at BarClearTests.swift:18:9: Expectation failed: bottom.map { $0 <= resting.minY } == true
+↳ a song starts and the music bar slides up: the page dots and floating buttons already sit above where it stops, so a busy main thread never leaves them under it (owner, Dec 16: floating buttons overlap the music bar; got Optional(856.3))
+↳ bottom.map { $0 <= resting.minY } == true → false
+↳   bottom.map { $0 <= resting.minY } → false
+↳     some → false
+↳     some → true
+✘ Test glassStillTakingShapeKeepsTheBarsPlace() recorded an issue at BarClearTests.swift:33:13: Expectation failed: lane.map { $0.minX == resting.minX && $0.maxX == resting.maxX && $0.maxY <= resting.minY } == true
+↳ the bar's glass taking shape (read on the simulator: (219.0, 817.0, 398.0, 48.0)) never narrows the accessories or drops them onto the bar (got nil)
+↳ lane.map { $0.minX == resting.minX && $0.maxX == resting.maxX && $0.maxY <= resting.minY } == true → false
+↳   lane.map { $0.minX == resting.minX && $0.maxX == resting.maxX && $0.maxY <= resting.minY } → nil
+↳     some → true
+✘ Test aRisingBarNeverPassesTheAccessories() failed after 0.001 seconds with 1 issue.
+✘ Test glassStillTakingShapeKeepsTheBarsPlace() recorded an issue at BarClearTests.swift:33:13: Expectation failed: lane.map { $0.minX == resting.minX && $0.maxX == resting.maxX && $0.maxY <= resting.minY } == true
+↳ the bar's glass taking shape (read on the simulator: (393.0, 817.0, 50.0, 48.0)) never narrows the accessories or drops them onto the bar (got nil)
+↳ lane.map { $0.minX == resting.minX && $0.maxX == resting.maxX && $0.maxY <= resting.minY } == true → false
+↳   lane.map { $0.minX == resting.minX && $0.maxX == resting.maxX && $0.maxY <= resting.minY } → nil
+↳     some → true
+✘ Test glassStillTakingShapeKeepsTheBarsPlace() recorded an issue at BarClearTests.swift:33:13: Expectation failed: lane.map { $0.minX == resting.minX && $0.maxX == resting.maxX && $0.maxY <= resting.minY } == true
+↳ the bar's glass taking shape (read on the simulator: (195.0, 817.0, 50.0, 48.0)) never narrows the accessories or drops them onto the bar (got Optional(BackroomCore.BottomStack.Lane(minX: 195.0, maxX: 245.0, maxY: 809.0)))
+↳ lane.map { $0.minX == resting.minX && $0.maxX == resting.maxX && $0.maxY <= resting.minY } == true → false
+↳   lane.map { $0.minX == resting.minX && $0.maxX == resting.maxX && $0.maxY <= resting.minY } → false
+↳     some → false
+↳     some → true
+✘ Test glassStillTakingShapeKeepsTheBarsPlace() failed after 0.001 seconds with 3 issues.
+✔ Test aBarAtRestIsItsOwnPlace() passed after 0.001 seconds.
+✘ Suite BarClearTests failed after 0.001 seconds with 4 issues.
+✘ Test run with 4 tests in 1 suite failed after 0.002 seconds with 4 issues.
+Note: Some test targets reported failures:
+  - BackroomCoreTests (Swift Testing)
