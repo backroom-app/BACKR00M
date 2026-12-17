@@ -225,6 +225,7 @@ extension MusicNPNowPlayingViewController {
                 self?.controlsViewController?.deferArtworkModeUpdates = false
                 artworkView.freezeSquareMotion = false
                 if artworkView.needsSquareMotionUpdate {
+                    artworkView.squareMotionKeyframeView?.removeFromSuperview()
                     artworkView.squareMotionKeyframeView = nil
                     artworkView.squareMotionSnapshot?.removeFromSuperview()
                     artworkView.squareMotionSnapshot = nil
@@ -242,7 +243,7 @@ extension MusicNPNowPlayingViewController {
         outgoingView.translatesAutoresizingMaskIntoConstraints = true
         outgoingView.transform = .identity
         outgoingView.frame = controls.artworkLayoutGuide.layoutFrame
-        mask.metalView.frame = container.bounds
+        mask.metalView.frame = view!.bounds
         mask.completionHandler = { [weak self] in
             completion?()
             self?.artworkViewMask = nil
