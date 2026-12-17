@@ -81,7 +81,7 @@ extension MusicNPArtworkView: MusicNPNowPlayingContentArtwork {
 
     func setArtwork(_ url: URL?) {
         var configuration = typedConfiguration
-        configuration.content = MusicNPArtwork.Content(catalog: url, background: nil) // guess
+        configuration.content = url.map { MusicNPArtwork.Content(catalog: $0, background: nil) } // guess
         configuration.placeholder = MusicNPArtwork.Placeholder( // guess
             background: .systemGray5, // guess
             tint: .systemGray, // guess

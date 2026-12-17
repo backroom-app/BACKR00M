@@ -1,20 +1,31 @@
 import UIKit
 
+enum MusicNPDisplayUnit<Value: Equatable>: Equatable {
+    case pixel(Value)
+    case point(Value)
+}
+
 struct MusicNPBorder: Equatable {
-    var width: CGFloat
+    var thickness: MusicNPDisplayUnit<CGFloat>
     var color: UIColor
 }
 
 extension UIView {
-    // 0x100044c90
-    var musicNP_border: MusicNPBorder? {
-        get {
-            guard layer.borderWidth > 0, let color = layer.borderColor else { return nil } // guess
-            return MusicNPBorder(width: layer.borderWidth, color: UIColor(cgColor: color)) // guess
-        }
-        set {
-            layer.borderWidth = newValue?.width ?? 0 // guess
-            layer.borderColor = newValue?.color.cgColor // guess
+    // 0x100044388
+    func musicNP_setBorder(_ border: MusicNPBorder?) {
+        if let border {
+            let width: CGFloat
+            switch border.thickness {
+            case .point(let points):
+                width = points
+            case .pixel(let pixels):
+                width = pixels / max(traitCollection.displayScale, 1.0)
+            }
+            layer.borderWidth = width
+            layer.borderColor = border.color.cgColor
+        } else {
+            layer.borderWidth = 0
+            layer.borderColor = nil
         }
     }
 }
@@ -24,13 +35,59 @@ extension UICornerConfiguration {
     static var musicNP_none: UICornerConfiguration { .corners(radius: .fixed(0)) }
 }
 
-struct MusicNPArtwork {
-    struct Content {
-        var catalog: URL?
+@MainActor
+protocol MusicNPArtworkPlaceholderProvider: AnyObject {
+    func placeholderView(reusing view: UIView?) -> UIView
+}
+
+struct MusicNPArtwork: Equatable {
+    struct Content: Equatable {
+        var catalog: URL
         var background: UIColor?
     }
 
-    struct Decoration {
+    struct Caching: Equatable {
+        final class Reference {}
+
+        var identifier: String
+        weak var reference: Reference?
+
+        // 0x100ceab98
+        static func == (lhs: Caching, rhs: Caching) -> Bool {
+            lhs.identifier == rhs.identifier && lhs.reference === rhs.reference
+        }
+    }
+
+    struct Size: Equatable {
+        enum Dimension: Equatable {
+            case fractionalWidth(CGFloat)
+            case fractionalHeight(CGFloat)
+            case absolute(CGFloat)
+
+            // 0x100046790
+            func value(in size: CGSize) -> CGFloat {
+                switch self {
+                case .fractionalWidth(let fraction):
+                    if size.width == .greatestFiniteMagnitude {
+                        fatalError("\(Self.self): Could not compute artwork size the given size=\(size): Invalid width")
+                    }
+                    return size.width * fraction
+                case .fractionalHeight(let fraction):
+                    if size.height == .greatestFiniteMagnitude {
+                        fatalError("\(Self.self): Could not compute artwork size the given size=\(size): Invalid height")
+                    }
+                    return size.height * fraction
+                case .absolute(let value):
+                    return value
+                }
+            }
+        }
+
+        var width: Dimension
+        var height: Dimension
+    }
+
+    struct Decoration: Equatable {
         var border: MusicNPBorder?
         var cornerConfiguration: UICornerConfiguration?
         var fillColor: UIColor = .black
@@ -47,15 +104,25 @@ struct MusicNPArtwork {
     }
 
     var content: Content?
-    var caching: AnyObject?
-    var size: CGSize?
+    var caching: Caching?
+    var size: Size?
     var decoration = Decoration()
     var placeholder: Placeholder?
-    var placeholderViewProvider: ((UIView?) -> UIView)?
+    var placeholderViewProvider: (any MusicNPArtworkPlaceholderProvider)?
     var automaticallyClearsArtwork = true
 
     // 0x100061eb4
     init() {}
+
+    // 0x1000487f4
+    static func == (lhs: MusicNPArtwork, rhs: MusicNPArtwork) -> Bool {
+        lhs.content == rhs.content
+            && lhs.caching == rhs.caching
+            && lhs.size == rhs.size
+            && lhs.decoration == rhs.decoration
+            && lhs.placeholder == rhs.placeholder
+            && lhs.placeholderViewProvider === rhs.placeholderViewProvider
+    }
 }
 
 final class MusicNPArtworkPlaceholderView: UIView {
@@ -130,8 +197,10 @@ final class MusicNPArtworkView: UIView {
     var imageDidChangeHandler: (() -> Void)?
     var _laidBounds: CGRect = .zero
     let imageView: UIImageView
-    var placeholderKind: PlaceholderKind?
-    var loadedCatalog: URL? // guess
+    var placeholderKind: PlaceholderKind? {
+        didSet { placeholderKindDidChange(oldValue) }
+    }
+    var artworkCatalog: URL? // guess
     var loadTask: Task<Void, Never>? // guess
 
     // 0x100062358
@@ -153,16 +222,27 @@ final class MusicNPArtworkView: UIView {
 
     required init?(coder: NSCoder) { fatalError() }
 
-    // 0x100048064
+    // 0x10004851c
     func configurationDidChange(_ old: MusicNPArtwork) {
-        updatePlaceholderView() // guess
-        updateArtworkCatalog() // guess
-        updateDecoration() // guess
-        setNeedsLayout() // guess
+        guard typedConfiguration != old else { return }
+        updatePlaceholderView()
+        updateDecoration()
+        updateArtworkCatalog()
+        if old.placeholderViewProvider !== typedConfiguration.placeholderViewProvider, shouldDisplayPlaceholder {
+            updatePlaceholderView()
+        }
     }
 
-    var artworkCatalog: URL? {
-        typedConfiguration.content?.catalog
+    // 0x100064508
+    func placeholderKindDidChange(_ old: PlaceholderKind?) {
+        guard old?.view != placeholderKind?.view else { return }
+        old?.view.removeFromSuperview()
+        guard let kind = placeholderKind else { return }
+        if case .standard(let view) = kind {
+            view.clipsToBounds = true
+        }
+        addSubview(kind.view)
+        setNeedsLayout()
     }
 
     // 0x100ce8e04
@@ -199,12 +279,11 @@ final class MusicNPArtworkView: UIView {
     // 0x100048cac
     func updatePlaceholderView() {
         if let provider = typedConfiguration.placeholderViewProvider {
-            if case .custom = placeholderKind {
+            if case .custom(let existing) = placeholderKind {
+                placeholderKind = .custom(provider.placeholderView(reusing: existing))
             } else if shouldDisplayPlaceholder {
-                setPlaceholderKind(.custom(provider(nil)))
+                placeholderKind = .custom(provider.placeholderView(reusing: nil))
             }
-            let existing = placeholderKind?.view
-            setPlaceholderKind(.custom(provider(existing)))
         } else if let placeholder = typedConfiguration.placeholder {
             switch placeholderKind {
             case .standard(let view):
@@ -215,24 +294,13 @@ final class MusicNPArtworkView: UIView {
                 }
             case .custom, .none:
                 if shouldDisplayPlaceholder {
-                    setPlaceholderKind(.standard(MusicNPArtworkPlaceholderView(configuration: placeholder)))
+                    placeholderKind = .standard(MusicNPArtworkPlaceholderView(configuration: placeholder))
                 }
             }
         } else {
-            setPlaceholderKind(nil)
+            placeholderKind = nil
         }
         updatePlaceholderVisibility()
-    }
-
-    func setPlaceholderKind(_ kind: PlaceholderKind?) {
-        let old = placeholderKind?.view
-        placeholderKind = kind
-        guard old !== kind?.view else { return }
-        old?.removeFromSuperview() // guess
-        if let view = kind?.view {
-            insertSubview(view, aboveSubview: imageView) // guess
-            view.frame = bounds // guess
-        }
     }
 
     // 0x100049488
@@ -255,67 +323,100 @@ final class MusicNPArtworkView: UIView {
         if fills {
             clipsToBounds = decoration.cornerConfiguration != nil
             backgroundColor = decoration.fillColor
-            musicNP_border = decoration.border
+            musicNP_setBorder(decoration.border)
             cornerConfiguration = decoration.cornerConfiguration ?? .musicNP_none
-            imageView.musicNP_border = nil
+            imageView.musicNP_setBorder(nil)
             imageView.cornerConfiguration = .musicNP_none
         } else {
             clipsToBounds = false
             backgroundColor = .clear
-            musicNP_border = nil
+            musicNP_setBorder(nil)
             cornerConfiguration = .musicNP_none
-            imageView.musicNP_border = decoration.border
+            imageView.musicNP_setBorder(decoration.border)
             imageView.cornerConfiguration = decoration.cornerConfiguration ?? .musicNP_none
         }
         if case .standard(let view) = placeholderKind {
-            view.musicNP_border = decoration.border
+            view.musicNP_setBorder(decoration.border)
             view.cornerConfiguration = decoration.cornerConfiguration ?? .musicNP_none
+        }
+    }
+
+    func clearArtworkCatalogs() {
+        artworkCatalog = nil // guess
+        loadTask?.cancel() // guess
+        loadTask = nil // guess
+    }
+
+    func originalSize(of catalog: URL) -> CGSize? {
+        nil // guess
+    }
+
+    // 0x100b591d8
+    func originalAspectRatio(of catalog: URL) -> CGFloat? {
+        guard let size = originalSize(of: catalog), size.height > 0 else { return nil }
+        return size.width / size.height
+    }
+
+    func setDestination(_ catalog: URL) {
+        artworkCatalog = catalog // guess
+        loadTask = Task { @MainActor [weak self] in // guess
+            let image = await ArtworkLoader.uiImage(from: catalog) // guess
+            guard let self, !Task.isCancelled, self.artworkCatalog == catalog else { return } // guess
+            self.loadTask = nil // guess
+            self.setImage(image) // 0x100ce9304
+            self.setNeedsLayout() // 0x100ce9304
         }
     }
 
     // 0x100049620
     func updateArtworkCatalog() {
-        let catalog = artworkCatalog
-        guard catalog != loadedCatalog || (catalog != nil && imageView.image == nil && loadTask == nil) else { return } // guess
-        loadedCatalog = catalog // guess
-        loadTask?.cancel() // guess
-        loadTask = nil // guess
-        if typedConfiguration.automaticallyClearsArtwork {
-            setImage(nil)
+        let catalog = typedConfiguration.content?.catalog
+        if artworkCatalog != catalog {
+            clearArtworkCatalogs()
+            if typedConfiguration.automaticallyClearsArtwork {
+                setImage(nil)
+            }
         }
-        guard let catalog else { return }
-        loadTask = Task { @MainActor [weak self] in // guess
-            let image = await ArtworkLoader.uiImage(from: catalog) // guess
-            guard let self, !Task.isCancelled, self.loadedCatalog == catalog else { return } // guess
-            self.loadTask = nil // guess
-            self.setImage(image) // guess
+        guard bounds.size != .zero, let catalog else {
+            if imageView.image != nil {
+                setImage(nil)
+                setNeedsLayout()
+            }
+            return
         }
+        if artworkCatalog != nil { return } // guess
+        if originalAspectRatio(of: catalog) == nil {
+            setNeedsLayout()
+        }
+        setDestination(catalog)
     }
 
     // 0x100041ac4
     override func layoutSubviews() {
         super.layoutSubviews()
         let bounds = self.bounds
-        let size = fittingImageSize(bounds.size)
-        var frame = CGRect(origin: bounds.origin, size: size)
+        var frame = CGRect(origin: bounds.origin, size: fittingImageSize(bounds.size))
+        let axes: UIAxis
         switch contentMode {
+        case .right:
+            frame.origin.x = bounds.maxX - frame.width
+            axes = .vertical
+        case .bottom:
+            frame.origin.y = bounds.maxY - frame.height
+            axes = .horizontal
+        case .top:
+            axes = .horizontal
+        case .left:
+            axes = .vertical
         case .center:
-            frame.origin.x = bounds.minX + (bounds.width - size.width) / 2
-            frame.origin.y = bounds.minY + (bounds.height - size.height) / 2
-        case .top, .bottom:
-            frame.origin.x = bounds.minX + (bounds.width - size.width) / 2
-            if contentMode == .bottom { frame.origin.y = bounds.maxY - size.height }
-        case .left, .right:
-            frame.origin.y = bounds.minY + (bounds.height - size.height) / 2
-            if contentMode == .right { frame.origin.x = bounds.maxX - size.width }
+            axes = [.horizontal, .vertical]
         default:
-            frame.origin.x = bounds.minX + (bounds.width - size.width) / 2 // guess
-            frame.origin.y = bounds.minY + (bounds.height - size.height) / 2 // guess
+            axes = []
         }
-        imageView.frame = frame
-        placeholderKind?.view.frame = bounds
+        imageView.frame = frame.musicNPArtwork_centering(along: axes, in: self)
+        placeholderKind?.view.frame = frame
         if bounds != _laidBounds {
-            _laidBounds = bounds
+            _laidBounds = self.bounds
             updateArtworkCatalog()
         }
         updateDecoration()
@@ -323,31 +424,41 @@ final class MusicNPArtworkView: UIView {
 
     // 0x100041cb4
     func fittingImageSize(_ size: CGSize) -> CGSize {
+        if size == .zero {
+            guard let catalog = artworkCatalog else { return .zero }
+            return originalSize(of: catalog) ?? .zero
+        }
+        let proposedRatio = size.width / size.height
         let imageSize: CGSize
         if let image = imageView.image {
             imageSize = image.size
+        } else if let catalog = artworkCatalog, let original = originalSize(of: catalog) {
+            imageSize = original
         } else {
-            return size == .zero ? .zero : size // guess
-        }
-        if size == .zero {
-            return imageSize
-        }
-        guard imageSize.width > 0, imageSize.height > 0, size.height > 0 else { return size }
-        let proposedRatio = size.width / size.height
-        let imageRatio = imageSize.width / imageSize.height
-        if abs(proposedRatio - imageRatio) <= 0.1 { // guess
             return size
         }
-        if imageRatio > proposedRatio {
-            return CGSize(width: size.width, height: size.width / imageRatio)
+        let imageRatio = imageSize.width / imageSize.height
+        if abs(proposedRatio - imageRatio) <= 0.1 {
+            return size
         }
-        return CGSize(width: size.height * imageRatio, height: size.height)
+        if imageRatio > 1.0 {
+            let height = size.width / imageRatio
+            if size.height >= height {
+                return CGSize(width: size.width, height: height)
+            }
+            return CGSize(width: size.height * imageRatio, height: size.height)
+        }
+        let width = size.height * imageRatio
+        if size.width >= width {
+            return CGSize(width: width, height: size.height)
+        }
+        return CGSize(width: size.width, height: size.width * imageRatio)
     }
 
     // 0x1000466e0
     override func sizeThatFits(_ size: CGSize) -> CGSize {
         if let fixed = typedConfiguration.size {
-            return fixed // guess
+            return CGSize(width: fixed.width.value(in: size), height: fixed.height.value(in: size))
         }
         return fittingImageSize(size)
     }
@@ -355,5 +466,19 @@ final class MusicNPArtworkView: UIView {
     // 0x100ce9004
     override var intrinsicContentSize: CGSize {
         fittingImageSize(.zero)
+    }
+}
+
+extension CGRect {
+    @MainActor fileprivate func musicNPArtwork_centering(along axes: UIAxis, in view: UIView) -> CGRect {
+        let bounds = view.bounds
+        let scale = view.traitCollection.displayScale
+        func rounded(_ value: CGFloat) -> CGFloat {
+            scale > 0.0 ? (value * scale).rounded() / scale : value.rounded()
+        }
+        var origin = self.origin
+        if axes.contains(.horizontal) { origin.x = rounded(bounds.midX - width * 0.5) }
+        if axes.contains(.vertical) { origin.y = rounded(bounds.midY - height * 0.5) }
+        return CGRect(origin: origin, size: size)
     }
 }
