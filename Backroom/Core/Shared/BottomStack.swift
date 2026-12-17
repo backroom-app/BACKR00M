@@ -57,6 +57,10 @@ enum BottomStack {
         return capsule
     }
 
+    static func clearOfBar(moving: CGRect, resting: CGRect, screen: CGRect) -> CGRect {
+        moving
+    }
+
     static func measuredGap(bar: CGRect, tabBar: CGRect) -> CGFloat? {
         guard shown(bar), shown(tabBar) else { return nil }
         let gap = tabBar.minY - bar.maxY
