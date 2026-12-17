@@ -196,7 +196,7 @@ extension MusicNPBottomPlayerViewController {
         }
         applyContentMode()
         installArtworkView(MusicNPNowPlayingContentView())
-        // guess
+        // Backroom glue: Apple's Music.TabBarController owns this interaction (bottomPlayerPaletteInteraction); Backroom has no Music tab bar controller, so the bottom player installs it on its own view
         let interaction = MusicNPPalettePresentationInteraction()
         interaction.willMove(to: view)
         interaction.didMove(to: view)
@@ -204,7 +204,7 @@ extension MusicNPBottomPlayerViewController {
         nowPlayingDidChange()
     }
 
-    // guess
+    // Backroom glue: Apple reads the response's tracklist; this feeds the title stack, transport buttons and artwork from Backroom's real current track
     func nowPlayingDidChange() {
         let track = nowPlaying as? MediaItem
         if let stack = nowPlayingItemStackView {
