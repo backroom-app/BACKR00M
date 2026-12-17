@@ -28,6 +28,16 @@ extension MusicNPSyncedLyricsLineLayer {
     }
 }
 
+extension MusicNPSyncedLyricsSpring {
+    // 0x100e67ea0
+    init(dampingRatio: Double, response: Double) {
+        let mass = Double(1)
+        let factor = Double(2) * .pi / response
+        let stiffness = mass * (factor * factor)
+        self.init(mass: mass, stiffness: stiffness, damping: dampingRatio * (2 * (mass * stiffness).squareRoot()), initialVelocity: 0, isEnabled: true)
+    }
+}
+
 extension MusicNPLayerPropertyAnimator {
     // 0x100e666e4
     func reset() {
@@ -239,6 +249,13 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
             CATransaction.commit()
         }
 
+        func setSelected(_ selected: Bool, animated: Bool) { // guess
+            if selected == isSelected {
+                return
+            }
+            isSelected = selected
+        }
+
         // 0x100e6e6c4
         func setProgress(_ value: Double, animated: Bool) {
             progress = value
@@ -286,18 +303,34 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
     }
 
     // 0x100e8efec
-    func setSelected(_ selected: Bool) {
+    func setSelected(_ selected: Bool, animated: Bool) {
         if selected == isSelected {
             return
         }
         isSelected = selected
-        textLayer?.isSelected = selected // guess
+        textLayer!.setSelected(selected, animated: animated)
         guard let background = backgroundTextLayer else {
             return
         }
-        background.isSelected = selected // guess
-        background.setAffineTransform(selected ? .identity : specs.unfocusedTransform)
-        background.opacity = selected ? 1 : 0
+        background.setSelected(selected, animated: animated)
+        // 0x100e8f3cc
+        let animations = { [weak self] in
+            guard let self else {
+                return
+            }
+            background.setAffineTransform(selected ? .identity : self.specs.unfocusedTransform)
+            background.opacity = selected ? 1 : 0
+        }
+        guard animated else {
+            animations()
+            return
+        }
+        let spring = selected
+            ? MusicNPSyncedLyricsSpring(mass: 1, stiffness: 30, damping: 9, initialVelocity: 0, isEnabled: true)
+            : MusicNPSyncedLyricsSpring(dampingRatio: 1, response: 0.2)
+        let animator = MusicNPLayerPropertyAnimator(delay: 0, layers: [background], animationCurve: .spring(spring))
+        animator.addAnimations(animations)
+        animator.startAnimation(afterDelay: 0)
     }
 
     // 0x100e8f5e4
@@ -409,6 +442,6 @@ extension MusicNPSyncedLyricsLineLayer {
         }
         isSelected = selected
         setAffineTransform(selected ? .identity : specs.focusedTransform)
-        (contentLayer as? MusicNPSBSTextContentLayer)?.setSelected(selected)
+        (contentLayer as? MusicNPSBSTextContentLayer)?.setSelected(selected, animated: true)
     }
 }
