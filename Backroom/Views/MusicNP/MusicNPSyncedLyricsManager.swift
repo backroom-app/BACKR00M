@@ -61,8 +61,8 @@ protocol MusicNPSyncedLyricsManagerDelegate: AnyObject {
 }
 
 @MainActor
-protocol MusicNPSyncedLyricsVisualExperienceManagerDelegate: AnyObject {
-    func visualExperienceManager(_ manager: MusicNPSyncedLyricsVisualExperienceManager, didUpdateLayoutOf lineView: MusicNPSyncedLyricsLineView)
+protocol MusicNPSyncedLyricsVisualExperienceManagerDelegate: MusicNPSyncedLyricsViewController {
+    func didUpdateLayout(of lineView: MusicNPSyncedLyricsLineView)
 }
 
 struct MusicNPSyncedLyricsManagerConfiguration {

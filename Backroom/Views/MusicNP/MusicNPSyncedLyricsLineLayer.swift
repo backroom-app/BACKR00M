@@ -313,7 +313,7 @@ final class MusicNPSyncedLyricsLineView: UIControl {
 extension MusicNPSyncedLyricsVisualExperienceManager {
     // 0x100ed1f9c
     func updateBlur(for visible: [MusicNPSyncedLyricsLineView]?) {
-        guard let controller = controller else {
+        guard let controller = delegate else {
             return
         }
         guard specs.lineBlurEnabled, controller.traitCollection.accessibilityContrast != .high else {

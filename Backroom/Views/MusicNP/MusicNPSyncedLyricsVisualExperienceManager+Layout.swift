@@ -7,7 +7,7 @@ extension MusicNPSyncedLyricsVisualExperienceManager {
 
     // 0x100ed7808
     func targetFrame(for lineView: MusicNPSyncedLyricsLineView, selected: Bool?, previousFrame: CGRect?) -> CGRect {
-        guard let controller else {
+        guard let controller = delegate else {
             return .zero
         }
         let margins = controller.view.layoutMargins
@@ -73,7 +73,7 @@ extension MusicNPSyncedLyricsVisualExperienceManager {
 
     // 0x100ede670 // guess
     func scroll(to line: any MusicNPSyncedLyricsLine, at elapsedTime: Double, animated: Bool) {
-        guard let controller else {
+        guard let controller = delegate else {
             return
         }
         let lineView = lineViews[line.index]
@@ -88,12 +88,12 @@ extension MusicNPSyncedLyricsVisualExperienceManager {
             let views = controller.visibleLineViews()
             let jump = offset
             let actions: [() -> Void] = [{
-                if let controller = self.controller {
+                if let controller = self.delegate {
                     controller.scrollView.contentOffset = jump
                 }
                 for view in views {
                     view.frame = self.targetFrame(for: view, selected: nil, previousFrame: nil)
-                    self.delegate?.visualExperienceManager(self, didUpdateLayoutOf: view)
+                    self.delegate?.didUpdateLayout(of: view)
                 }
             }]
             if animated {
@@ -118,7 +118,7 @@ extension MusicNPSyncedLyricsVisualExperienceManager {
             for index in lineData.index..<lineViews.count {
                 let view = lineViews[index]
                 view.frame = targetFrame(for: view, selected: nil, previousFrame: nil)
-                delegate?.visualExperienceManager(self, didUpdateLayoutOf: view)
+                delegate?.didUpdateLayout(of: view)
             }
             offset = controller.contentOffset(forLineFrame: controller.manager.lineViews[lineData.index].musicNP_anchoredFrame)
         }
@@ -185,7 +185,7 @@ extension MusicNPSyncedLyricsVisualExperienceManager {
 
     // 0x100ed9a58
     func setBlurRadius(_ radius: CGFloat, of lineView: MusicNPSyncedLyricsLineView, animated: Bool) {
-        if !specs.lineBlurEnabled || controller == nil || controller?.traitCollection.accessibilityContrast == .high, radius > 0 {
+        if !specs.lineBlurEnabled || delegate == nil || delegate?.traitCollection.accessibilityContrast == .high, radius > 0 {
             return
         }
         lineView.lineLayer.setBlurRadius(radius > 4 ? 4 : radius, animated: animated)
@@ -198,7 +198,7 @@ extension MusicNPSyncedLyricsVisualExperienceManager {
 
     // 0x100eddc74 // guess
     func animate(to line: any MusicNPSyncedLyricsLine, at elapsedTime: Double, curve: MusicNPLayerPropertyAnimator.AnimationCurve?, animated: Bool) {
-        guard let controller, lineViews.indices.contains(line.index) else {
+        guard let controller = delegate, lineViews.indices.contains(line.index) else {
             return
         }
         let offset = controller.contentOffset(forLineFrame: lineViews[line.index].musicNP_anchoredFrame)
