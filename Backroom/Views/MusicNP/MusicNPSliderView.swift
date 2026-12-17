@@ -109,8 +109,6 @@ final class MusicNPSliderView: UIView {
             trackLayoutGuide.centerYAnchor.constraint(equalTo: centerYAnchor),
             trackLayoutGuide.heightAnchor.constraint(equalToConstant: Specs.barHeight),
         ])
-        // guess
-        fun_100dcf37c()
     }
 
     // 0x100dd01fc
