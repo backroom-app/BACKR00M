@@ -6,6 +6,7 @@ final class MusicNPSyncedLyricsTextContainer {
     typealias Word = MusicNPSyncedLyricsLineLayer.Word
 
     struct Input {
+        var text: String
         var adjustedText: String
         var words: [MusicNPLyricsWord]
         var transliteratedText: String?
@@ -42,6 +43,55 @@ final class MusicNPSyncedLyricsTextContainer {
         var textLayoutDiffMetadata: TextLayoutDiffMetadata?
         var lineBreakAdjustmentCountMap: [Int: Int] = [:]
         var renderedDirection: UInt8 = 0
+
+        struct TransliterationMetadata {
+            var updatedWords: [MusicNPLyricsWord]
+            var lines: [(words: [Word], ctLine: CTLine)]
+            var xAdjustment: CGFloat
+            var isReversed: Bool
+            var direction: UInt8
+        }
+
+        enum TransliterationResult {
+            case metadata(TransliterationMetadata)
+            case reset
+        }
+
+        // 0x100e847d8
+        static func contains(_ words: [MusicNPLyricsWord], _ word: MusicNPLyricsWord) -> Bool {
+            words.contains { other in
+                guard other.originalStartTime == word.originalStartTime, other.originalEndTime == word.originalEndTime, other.text == word.text, other.syllables == word.syllables else {
+                    return false
+                }
+                switch (other.emphasis, word.emphasis) {
+                case (.none, .none):
+                    return true
+                case (.factor(let a), .factor(let b)):
+                    return a == b
+                default:
+                    return false
+                }
+            }
+        }
+
+        // 0x100e773c4
+        static func orderedWords(_ words: [MusicNPLyricsWord]) -> [MusicNPLyricsWord] {
+            var result: [MusicNPLyricsWord] = []
+            for word in words where !contains(result, word) {
+                result.append(word)
+            }
+            return result
+        }
+
+        // 0x100e0553c
+        static func bounds(of ctLine: CTLine) -> CGRect {
+            CTLineGetBoundsWithOptions(ctLine, [])
+        }
+
+        // 0x100e7b6b0
+        func transliterationResult(size: CGSize, updatedWords: [MusicNPLyricsWord], words: [Word], range: NSRange, offset: Int, input: Input) -> TransliterationResult {
+            .reset // guess
+        }
 
         // 0x100e75220
         func makeTextKitManager(size: CGSize, input: Input) -> MusicNPLyricsTextKitManager {
@@ -111,12 +161,13 @@ final class MusicNPSyncedLyricsTextContainer {
             var maxWidth: CGFloat = 0
             var stringLength = 0
             var words: [Word] = []
+            var updatedWords: [MusicNPLyricsWord]?
         }
 
         // 0x100e761fc
-        func layoutText(force: Bool, size: CGSize, input: Input, updateTranslationLabel: (CGFloat, Bool) -> Void) -> MusicNPSyncedLyricsTextContainer? {
+        func layoutText(force: Bool, size: CGSize, input: Input, keepsContainer: Bool = false, updateTranslationLabel: (CGFloat, Bool) -> Void) -> MusicNPSyncedLyricsTextContainer? {
             var previousLines = textContainer?.lines ?? []
-            if let container = textContainer {
+            if !keepsContainer, let container = textContainer {
                 let previousText = container.text.replacingOccurrences(of: "\n", with: "")
                 if previousText == input.adjustedText.replacingOccurrences(of: "\n", with: "") {
                     if container.transliterationText == input.transliteratedText, !force {
@@ -138,6 +189,7 @@ final class MusicNPSyncedLyricsTextContainer {
             var width = usage.maxX
             var height = usage.height
             var state = LayoutState(previousLines: previousLines)
+            state.updatedWords = input.transliteratedWords.map(Self.orderedWords) // 0x100e773c4
             for lineWithFrame in manager.linesWithFrames() {
                 makeLine(
                     lineWithFrame.line,
@@ -227,16 +279,85 @@ final class MusicNPSyncedLyricsTextContainer {
             )
             state.words = built.words
             state.offset = built.offset
+            var transliterationLines: [Line] = []
+            let resolvedDirection = renderedDirection == 2 ? input.direction : renderedDirection
+            if let transliteratedText = input.transliteratedText,
+               let updatedWords = state.updatedWords,
+               input.text.lowercased() != transliteratedText.lowercased() {
+                let lineRange = isTransliteration ? NSRange(location: CTLineGetStringRange(ctLine).location, length: CTLineGetStringRange(ctLine).length) : range // 0x100e05b58
+                if case .metadata(let metadata) = transliterationResult(size: size, updatedWords: updatedWords, words: built.words, range: lineRange, offset: state.offset, input: input) { // 0x100e7b6b0
+                    state.updatedWords = metadata.updatedWords
+                    if input.alignment == .left || resolvedDirection == metadata.direction {
+                        frame.size.width += metadata.xAdjustment
+                    }
+                    let lineOrigin = frame
+                    var rect = frame
+                    for entry in metadata.lines {
+                        let lineBounds = Self.bounds(of: entry.ctLine) // 0x100e0553c
+                        let height = lineBounds.height + input.specs.metric148
+                        state.yOffset += height
+                        let x: CGFloat
+                        let width: CGFloat
+                        if input.alignment == .right, resolvedDirection != metadata.direction, let last = entry.words.last {
+                            let maxX = last.frame.maxX
+                            x = size.width - maxX
+                            if state.maxWidth < maxX {
+                                state.maxWidth = maxX
+                            }
+                            width = maxX
+                        } else {
+                            x = lineOrigin.minX
+                            width = lineOrigin.width
+                        }
+                        rect = CGRect(x: x, y: rect.maxY, width: width, height: height)
+                        var ordered = entry.words
+                        if metadata.direction == 1 {
+                            ordered.reverse() // 0x100e78e10
+                        }
+                        let start = ordered.first?.range.location ?? 0
+                        let length = (ordered.last.map { $0.range.location + $0.range.length } ?? 0) - (ordered.first == nil ? 0 : start)
+                        let characterRange = NSRange(location: start, length: length)
+                        let line = Line()
+                        line.words = entry.words
+                        line.startTime = Self.startTime(of: entry.words) // 0x100e84dd4
+                        line.endTime = Self.endTime(of: entry.words)
+                        line.text = (transliteratedText as NSString).substring(with: characterRange)
+                        line.characterRange = characterRange
+                        line.frame = rect
+                        line.isTransliteration = true
+                        line.animationKind = 0
+                        line.direction = metadata.direction
+                        line.maxSublayerHeight = 0
+                        transliterationLines.append(line)
+                    }
+                }
+            }
             if input.alignment == .right {
                 let usageMaxX = manager.layoutManager.usageBoundsForTextContainer.maxX
                 var aligns = abs(size.width - usageMaxX) >= 1
                 if let last = built.words.last, abs(last.frame.maxX - frame.width) >= 1 {
                     frame.size.width = last.frame.maxX
                     aligns = true
+                    for line in transliterationLines where line.direction == resolvedDirection {
+                        var newFrame = line.frame
+                        newFrame.size.width = frame.width
+                        if !newFrame.equalTo(line.frame) {
+                            line.frame = newFrame
+                            line.lastProgressedToSyllable = nil
+                        }
+                    }
                 }
                 if aligns {
                     let overflow = frame.maxX - size.width
                     frame.origin.x = (usageMaxX - frame.width) + (overflow > 0 ? overflow : 0)
+                    for line in transliterationLines where line.direction == resolvedDirection {
+                        var newFrame = line.frame
+                        newFrame.origin.x = frame.origin.x
+                        if !newFrame.equalTo(line.frame) {
+                            line.frame = newFrame
+                            line.lastProgressedToSyllable = nil
+                        }
+                    }
                 }
             }
             state.stringLength += CTLineGetStringRange(ctLine).length // 0x100e05b58
@@ -268,6 +389,9 @@ final class MusicNPSyncedLyricsTextContainer {
             }
             if state.maxWidth < frame.width {
                 state.maxWidth = frame.width
+            }
+            for line in transliterationLines {
+                Self.appendNew(line, to: &state.lines) // 0x100e6cee0
             }
             if isTransliteration {
                 return

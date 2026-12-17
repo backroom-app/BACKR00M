@@ -236,7 +236,9 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
         nonisolated(unsafe) var adjustedText: String
         nonisolated(unsafe) var kind: Kind
         nonisolated(unsafe) var transliteratedText: String?
+        nonisolated(unsafe) var transliteratedWords: [MusicNPLyricsWord]?
         nonisolated(unsafe) var translatedText: String?
+        nonisolated(unsafe) var language: Locale.Language?
         nonisolated(unsafe) var translationLanguage: Locale.Language?
         var pendingTranslationUpdate: TranslationLabelUpdate?
         var translationLabel: MusicNPTextKitLabel?
@@ -269,7 +271,9 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
             adjustedText = other?.adjustedText ?? ""
             kind = other?.kind ?? .primary
             transliteratedText = other?.transliteratedText
+            transliteratedWords = other?.transliteratedWords
             translatedText = other?.translatedText
+            language = other?.language
             translationLanguage = other?.translationLanguage
             super.init(layer: layer)
         }
@@ -376,11 +380,12 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
         // 0x100e761fc
         func layoutText(force: Bool, size: CGSize) {
             _ = textBuilder.layoutText(force: force, size: size, input: MusicNPSyncedLyricsTextContainer.Input(
+                text: text,
                 adjustedText: adjustedText,
                 words: words,
                 transliteratedText: transliteratedText,
-                transliteratedWords: nil,
-                language: nil,
+                transliteratedWords: transliteratedWords,
+                language: language,
                 specs: specs,
                 kind: kind.rawValue,
                 alignment: alignment,
