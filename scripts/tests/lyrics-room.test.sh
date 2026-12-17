@@ -1,7 +1,8 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-pane=Backroom/Views/Lyrics/LyricsPane.swift
-np=Backroom/Views/NowPlaying
+app=$PWD/Backroom
+pane=$app/Views/Lyrics/LyricsPane.swift
+np=$app/Views/NowPlaying
 failed=0
 renderer=$(awk '/^private struct LyricFillRenderer/ {on=1} on {print} on && /^}/ {exit}' $pane)
 if print -r -- "$renderer" | grep -q 'var displayPadding: EdgeInsets'; then

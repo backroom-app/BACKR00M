@@ -41,7 +41,7 @@ queue	Backroom/Views/NowPlaying/QueueListView.swift	player.toggleCrossfade()
 queue	Backroom/Views/NowPlaying/QueueListView.swift	player.toggleShuffle()
 speed-sleep	Backroom/Views/Settings/BackendSettingsView.swift	Toggle("Speed and Sleep Timer"
 lyrics	Backroom/Views/Lyrics/LyricsPane.swift	struct LyricsPane
-lyrics-chroma	Backroom/Views/Lyrics/LyricsPane.swift	.textRenderer(LyricFillRenderer(dim: LyricLook.dim, glow: CGFloat(look.glow)))
+lyrics-chroma	Backroom/Views/Lyrics/LyricsPane.swift	.textRenderer(LyricFillRenderer(dim: LyricLook.dim, glow: CGFloat(look.glow), resting: !playing))
 lyrics-offset	Backroom/Views/Lyrics/LyricsPopovers.swift	Text("Lyrics Timing Offset")
 attach-lyrics	Backroom/Views/Lyrics/AttachLyricsSheet.swift	struct AttachLyricsSheet
 lockscreen-lyrics	Backroom/Views/Settings/BackendSettingsView.swift	Toggle("Lockscreen lyrics"

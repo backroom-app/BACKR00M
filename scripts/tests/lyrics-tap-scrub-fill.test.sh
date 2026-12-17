@@ -1,7 +1,8 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-pane=Backroom/Views/Lyrics/LyricsPane.swift
-look=Backroom/Core/Lyrics/LyricLook.swift
+app=$PWD/Backroom
+pane=$app/Views/Lyrics/LyricsPane.swift
+look=$app/Core/Lyrics/LyricLook.swift
 fail=0
 has() { grep -qF -- "$2" $1 || { print -r -- "FAIL $3"; fail=1 } }
 lacks() { grep -qF -- "$2" $1 && { print -r -- "FAIL $3"; fail=1 } }

@@ -1,6 +1,7 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-start=Backroom/Backend/Playback/StartPlayback.swift
+app=$PWD/Backroom
+start=$app/Backend/Playback/StartPlayback.swift
 fail=0
 body=$(awk '/static func song\(_ item: MediaItem, in list: \[MediaItem\]/ { inside = 1 } inside { print } inside && /^    }$/ { exit }' $start)
 has() { print -r -- "$body" | grep -qF -- "$1" || { print -r -- "FAIL $2"; fail=1 } }
