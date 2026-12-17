@@ -27,7 +27,6 @@ struct MusicNPMorphingMotionArtwork: View {
     var keyframeImage: UIImage
     var maximumMotionSize: CGSize?
     var state: MusicNPMorphingMotionArtworkState?
-    var largeCornerRadius: Double = 10 // guess
     @State private var isShrunk = false
 
     private var shrunkTarget: Bool {
@@ -43,14 +42,6 @@ struct MusicNPMorphingMotionArtwork: View {
         Image(uiImage: keyframeImage).resizable(capInsets: EdgeInsets(), resizingMode: .stretch)
     }
 
-    private func cornerRadius(_ corner: MusicNPCorner?) -> Double {
-        switch corner {
-        case .radius(let radius, _): return radius
-        case .large: return largeCornerRadius
-        case nil: return 0
-        }
-    }
-
     // 0x1006c1458
     @ViewBuilder
     var body: some View {
@@ -61,12 +52,10 @@ struct MusicNPMorphingMotionArtwork: View {
             let playing = background.flatMap {
                 MusicNPNowPlayingArtworkBackground.motionCollection($0, isMotionPlaying: state.isMotionPlaying)
             } ?? background
+            let corner = state.corner ?? .radius(0, -1)
             (playing ?? AnyView(EmptyView()))
-                .clipShape(RoundedRectangle(cornerRadius: cornerRadius(state.corner), style: .continuous)) // guess
-                .overlay(
-                    RoundedRectangle(cornerRadius: cornerRadius(state.corner), style: .continuous)
-                        .strokeBorder(Color(white: 1, opacity: state.showsPlainMotion ? 0.1 : 0), lineWidth: 1 / UIScreen.main.scale) // guess
-                )
+                .corner(corner)
+                .border(state.showsPlainMotion ? .artwork : .clear, corner: corner)
                 .frame(width: state.size?.width, height: state.size?.height, alignment: .center)
                 .scaleEffect(isShrunk ? state.shrinkFactor : 1.0, anchor: .center)
                 .ignoresSafeArea(.all, edges: .all)
@@ -248,7 +237,7 @@ extension MusicNPNowPlayingViewController {
         } else {
             return
         }
-        guard let mask = MusicNPArtworkSmartTransitionMask(style: .fadeOut, view: container) else { return }
+        guard let mask = MusicNPArtworkSmartTransitionMask(style: .fadeIn, view: container) else { return }
         container.superview?.insertSubview(outgoingView, belowSubview: container)
         outgoingView.translatesAutoresizingMaskIntoConstraints = true
         outgoingView.transform = .identity
@@ -293,6 +282,7 @@ extension MusicNPNowPlayingViewController {
         guard let controls = controlsViewController, let state = makeMorphingMotionArtwork(),
               let artwork = morphingMotionArtwork else { return }
         guard controls.allowsMotion, let artworkView = controls.artworkView, !artworkView.isBeingDonated else { return }
+        let previousContainer = morphingMotionArtworkContainer
         hideMorphingMotionView(animated: animated)
         let hostingView = MusicNPMusicNowPlayingControlsViewController.forAutolayout(_UIHostingView(rootView: artwork))
         let container = MusicNPMorphingMotionArtworkContainer()
@@ -305,7 +295,7 @@ extension MusicNPNowPlayingViewController {
         container.translatesAutoresizingMaskIntoConstraints = false
         let controlsView = controls.view!
         if !shouldShowMotionBackground, controls.artworkView != nil {
-            controlsView.insertSubview(container, belowSubview: artworkView) // guess
+            controlsView.insertSubview(container, aboveSubview: artworkView)
         } else {
             controlsView.insertSubview(container, aboveSubview: animatedBackgroundViewContainer)
         }
@@ -336,6 +326,9 @@ extension MusicNPNowPlayingViewController {
             } else {
                 Self.morphingLogger.log("| 🫥😐 – Showing morphingMotionView: plain motion mode")
                 if let mask = MusicNPArtworkSmartTransitionMask(style: .fadeIn, view: container) {
+                    if let previousContainer, previousContainer.superview === controlsView { // guess
+                        controlsView.insertSubview(container, aboveSubview: previousContainer)
+                    }
                     mask.metalView.frame = controls.artworkLayoutGuide.layoutFrame
                     mask.completionHandler = { [weak self] in
                         self?.morphingMotionClearOutgoing()

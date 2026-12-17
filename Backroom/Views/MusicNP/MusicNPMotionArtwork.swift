@@ -166,7 +166,14 @@ struct MusicNPArtworkTransitionData: Equatable, Sendable {
 
 enum MusicNPCorner: Equatable, Sendable {
     case radius(Double, Int)
-    case large
+    case concentric(Double)
+    case rounded
+
+    // 0x100d1feb8
+    @MainActor
+    static var large: MusicNPCorner {
+        .radius(UIDevice.current.userInterfaceIdiom == .vision ? 16.0 : 10.0, -1)
+    }
 }
 
 @MainActor
