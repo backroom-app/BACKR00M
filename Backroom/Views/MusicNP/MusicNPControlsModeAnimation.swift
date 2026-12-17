@@ -83,81 +83,119 @@ final class MusicNPNowPlayingControlsAnimationData: @MainActor CustomStringConve
     }
 
     // 0x100780964
-    func restartCounter(_ animator: UIViewPropertyAnimator, name: String) {
-        let context = context
-        animator.addCompletion { [weak self] _ in
-            guard let self, self.context === context else { return }
-            MusicNPControlsModeAnimation.log.log("\(self.description, privacy: .public) \(name, privacy: .public) completion")
-            self.counterDidComplete()
-        }
+    func counterDidComplete(context: Context) {
+        guard self.context === context else { return }
+        counterDidComplete()
     }
 
     // 0x10077bb44
     func reverse(controls: MusicNPMusicNowPlayingControlsViewController, artworkAnimations: @escaping () -> Void, completion: @escaping () -> Void) {
         let log = MusicNPControlsModeAnimation.log
-        log.log("Reversing \(self.description, privacy: .public), tCVPA=\(self.topContainerViewPositionAnimator.state.rawValue) fPOA=\(self.firstPhaseOpacityAnimator.state.rawValue) sPOA=\(self.secondPhaseOpacityAnimator.state.rawValue) aA=\(self.artworkAnimator.state.rawValue)")
+        log.log("Reversing \(self.description, privacy: .public), tCVPA=\(self.topContainerViewPositionAnimator.state.rawValue, privacy: .public) fPOA=\(self.firstPhaseOpacityAnimator.state.rawValue) sPOA=\(self.secondPhaseOpacityAnimator.state.rawValue, privacy: .public) aA=\(self.artworkAnimator.state.rawValue, privacy: .public)")
         let context = Context()
         self.context = context
-        let container = snapshotContainerView
-        let views = topViews
+        let isReversed = self.isReversed
         if isReversed {
             log.log("reverse path 1 - isReversed")
-            if secondPhaseStarted {
+            if secondPhaseOpacityAnimator.state == .active {
                 log.log("reverse path 1 - reversing second phase")
-                secondPhaseOpacityAnimator.isReversed = !secondPhaseOpacityAnimator.isReversed // guess
+                secondPhaseOpacityAnimator.stopAnimation(false)
+                secondPhaseOpacityAnimator.finishAnimation(at: .current)
+                secondPhaseOpacityAnimator.addAnimations {
+                    let views: [UIView] = [controls.titlesStackView, controls.attributionView, controls.reactionButton!, controls.favoriteSystemButton, controls.contextSystemButton]
+                    for view in views { view.alpha = 1 }
+                }
+                secondPhaseOpacityAnimator.startAnimation()
             } else {
-                firstPhaseOpacityAnimator.isReversed = !firstPhaseOpacityAnimator.isReversed // guess
+                firstPhaseOpacityAnimator.addCompletion { _ in
+                    guard self.context === context else { return }
+                    log.log("reverse path 1 - completion")
+                    self.snapshotContainerView.alpha = 0
+                    let views: [UIView] = [controls.titlesStackView, controls.attributionView, controls.reactionButton!, controls.favoriteSystemButton, controls.contextSystemButton]
+                    for view in views { view.alpha = 0 }
+                    if self.secondPhaseOpacityAnimator.state == .stopped {
+                        self.secondPhaseOpacityAnimator.finishAnimation(at: .current)
+                    }
+                    self.secondPhaseOpacityAnimator.addAnimations {
+                        let views: [UIView] = [controls.titlesStackView, controls.attributionView, controls.reactionButton!, controls.favoriteSystemButton, controls.contextSystemButton]
+                        for view in views { view.alpha = 1 }
+                    }
+                    self.secondPhaseOpacityAnimator.startAnimation()
+                }
+                if firstPhaseOpacityAnimator.state == .active {
+                    secondPhaseOpacityAnimator.stopAnimation(false)
+                } else {
+                    snapshotContainerView.alpha = 1
+                }
+                firstPhaseOpacityAnimator.addAnimations {
+                    self.snapshotContainerView.alpha = 0
+                }
+                firstPhaseOpacityAnimator.startAnimation()
             }
         } else if secondPhaseStarted {
+            log.log("reverse path 2 - secondPhaseStarted")
             if secondPhaseOpacityAnimator.state == .active {
                 log.log("reverse path 2 - secondPhaseStarted - active")
                 secondPhaseOpacityAnimator.stopAnimation(false)
-                secondPhaseOpacityAnimator.finishAnimation(at: .end)
-            } else {
+                secondPhaseOpacityAnimator.finishAnimation(at: .current)
+            } else if secondPhaseOpacityAnimator.state == .stopped {
                 log.log("reverse path 2 - secondPhaseStarted - stopped")
+                secondPhaseOpacityAnimator.finishAnimation(at: .current)
             }
-            if firstPhaseOpacityAnimator.state == .inactive {
-                totalComplete -= 1 // guess
-                restartCounter(firstPhaseOpacityAnimator, name: "first phase") // guess
+            secondPhaseOpacityAnimator.addAnimations {
+                let views: [UIView] = [controls.titlesStackView, controls.attributionView, controls.reactionButton!, controls.favoriteSystemButton, controls.contextSystemButton]
+                for view in views { view.alpha = isReversed ? 1 : 0 }
             }
-            firstPhaseOpacityAnimator.addAnimations {
-                for view in views { view.alpha = 0 }
-                container.alpha = 1
+            secondPhaseOpacityAnimator.addCompletion { _ in
+                guard self.context === context else { return }
+                log.log("reverse path 2 - secondPhaseStarted - completion isReversed=\(isReversed, privacy: .public)")
+                if self.firstPhaseOpacityAnimator.state == .active {
+                    log.log("reverse path 2 - secondPhaseStarted - completion stopping first phase")
+                    self.firstPhaseOpacityAnimator.stopAnimation(false)
+                    self.firstPhaseOpacityAnimator.finishAnimation(at: .current)
+                }
+                self.snapshotContainerView.alpha = isReversed ? 1 : 0
+                self.firstPhaseOpacityAnimator.addAnimations {
+                    self.snapshotContainerView.alpha = isReversed ? 0 : 1
+                }
+                self.firstPhaseOpacityAnimator.startAnimation()
             }
-            firstPhaseOpacityAnimator.addCompletion { [weak self] _ in
-                guard let self else { return }
-                log.log("reverse path 2 - secondPhaseStarted - completion isReversed=\(self.isReversed, privacy: .public)")
-            }
-            if firstPhaseOpacityAnimator.state == .inactive {
-                firstPhaseOpacityAnimator.startAnimation()
-            }
+            secondPhaseOpacityAnimator.startAnimation()
         } else {
             log.log("reverse path 3")
-            firstPhaseOpacityAnimator.isReversed = !firstPhaseOpacityAnimator.isReversed // guess
+            firstPhaseOpacityAnimator.addCompletion { _ in
+                self.counterDidComplete(context: context)
+            }
+            if firstPhaseOpacityAnimator.state == .active {
+                firstPhaseOpacityAnimator.isReversed = !firstPhaseOpacityAnimator.isReversed
+            } else {
+                snapshotContainerView.alpha = 0
+                firstPhaseOpacityAnimator.addAnimations {
+                    self.snapshotContainerView.alpha = isReversed ? 0 : 1
+                }
+                firstPhaseOpacityAnimator.startAnimation()
+            }
         }
         topContainerViewPositionAnimator.isReversed = !topContainerViewPositionAnimator.isReversed
+        artworkAnimator.addAnimations(artworkAnimations)
         if artworkAnimator.state == .inactive {
-            totalComplete -= 1 // guess
-            restartCounter(artworkAnimator, name: "artwork") // guess
-            artworkAnimator.addAnimations(artworkAnimations)
             artworkAnimator.startAnimation()
-        } else {
-            artworkAnimator.addAnimations(artworkAnimations)
         }
         controls.updateTopViewsTransform()
-        if layoutAnimator.state == .active {
-            layoutAnimator.stopAnimation(false)
-            layoutAnimator.finishAnimation(at: .end)
-        }
-        totalComplete -= 1 // guess
-        restartCounter(layoutAnimator, name: "layout") // guess
+        layoutAnimator.stopAnimation(false)
+        layoutAnimator.finishAnimation(at: .current)
         layoutAnimator.addAnimations {
             controls.view.setNeedsLayout()
             controls.view.layoutIfNeeded()
         }
         layoutAnimator.startAnimation()
-        isReversed.toggle()
-        completionBlocks.append(completion)
+        self.isReversed.toggle()
+        secondPhaseStarted = true
+        completionBlocks.append {
+            guard self.context === context else { return }
+            log.log("reverse \(self.description) completion")
+            completion()
+        }
     }
 }
 
@@ -436,12 +474,18 @@ extension MusicNPMusicNowPlayingControlsViewController {
     // 0x1001b698c
     func setArtworkRegular() {
         let playing: UInt16 = nowPlaying?.isPlaying == true ? 1 : 0
-        let video = false // guess
+        let video = playingItemHasVideo()
         guard let artworkView else { return }
         let old = artworkView.mode.rawValue
         artworkView.mode = MusicNPNowPlayingContentViewMode(rawValue: (video ? 0x100 : 0) | playing | 0x4000)
         if old & 0xc000 == 0x4000 && (playing ^ old) & 1 == 0 && (old & 0x100 != 0) == video { return }
         refreshArtworkMode(artworkView)
+    }
+
+    // 0x1001baa34
+    func playingItemHasVideo() -> Bool {
+        guard let item = (controlsSetupSource as? MusicNPPlayingItemChangeSource)?.nowPlaying(controls: self)?.tracklist?.playingItem as? MusicNPControlsItem else { return false }
+        return item.track.isMusicVideo
     }
 
     func refreshArtworkMode(_ artworkView: MusicNPNowPlayingContentView) {
@@ -512,7 +556,7 @@ extension MusicNPMusicNowPlayingControlsViewController {
     }
 
     func prepareTopSnapshot(_ container: UIView) {
-        if traitCollection[MusicNPMotionBackgroundTrait.self] { // guess
+        if traitCollection[MusicNPMotionBackgroundTrait.self] { // 0x1001cb244
             container.layer.compositingFilter = "plusL"
             container.layer.allowsGroupBlending = false
             container.layer.allowsGroupOpacity = false
