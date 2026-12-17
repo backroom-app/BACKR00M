@@ -491,15 +491,20 @@ class MusicNPTrackTitleStackView: UIView {
 
     // 0x100dadf88
     override var intrinsicContentSize: CGSize {
-        var titleHeight: CGFloat = 0.0
-        var subtitleHeight: CGFloat = 0.0
+        var title = CGSize.zero
+        var subtitle = CGSize.zero
         if !titleAttributes.isHidden {
-            titleHeight = Self.musicNP_fitHeight(titleLabel.view, in: .zero)
+            title = titleLabel.view.intrinsicContentSize
         }
         if !subtitleAttributes.isHidden {
-            subtitleHeight = Self.musicNP_fitHeight(subtitleLabel.view, in: .zero)
+            subtitle = subtitleLabel.view.intrinsicContentSize
         }
-        return CGSize(width: UIView.noIntrinsicMetric, height: max(subtitleHeight, titleHeight))
+        return CGSize(width: max(title.width, subtitle.width), height: title.height + subtitle.height)
+    }
+
+    // 0x100dae1d0
+    override func sizeThatFits(_ size: CGSize) -> CGSize {
+        intrinsicContentSize
     }
 }
 

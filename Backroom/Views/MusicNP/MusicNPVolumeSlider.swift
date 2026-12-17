@@ -1,3 +1,4 @@
+import AVFoundation
 import Combine
 import ObjectiveC
 import UIKit
@@ -51,6 +52,7 @@ final class MusicNPVolumeController: MusicNPVolumeSliderSource {
     weak var delegate: (any MusicNPVolumeControllerDelegate)?
     var volumeChanged: ((Float) -> Void)?
     private var volumeObservation: AnyCancellable?
+    private var systemVolumeObservation: NSKeyValueObservation?
 
     init(dataSource: MusicNPVolumeControllerSystemDataSource) {
         self.dataSource = dataSource
@@ -60,12 +62,18 @@ final class MusicNPVolumeController: MusicNPVolumeSliderSource {
             .sink { [weak self] _ in
                 MainActor.assumeIsolated { self?.updateVolumeValue() }
             }
+        systemVolumeObservation = AVAudioSession.sharedInstance().observe(\.outputVolume) { [weak self] _, _ in // guess
+            Task { @MainActor in self?.updateVolumeValue() }
+        }
     }
 
     var isVolumeControlAvailable: Bool { true }
 
     var volume: Float {
-        SystemVolume.current ?? MusicNPSession.shared.player?.volume ?? 1.0
+        if SystemVolume.current != nil {
+            return AVAudioSession.sharedInstance().outputVolume // guess
+        }
+        return MusicNPSession.shared.player?.volume ?? 1.0
     }
 
     var volumeAudioCategory: String? { dataSource.volumeAudioCategory }
@@ -128,9 +136,9 @@ final class MusicNPVolumeSlider: UIView, MusicNPVolumeControllerDelegate {
     var volumeController: any MusicNPVolumeSliderSource
     var isTracking: Bool
     var ignoreAnimationForVolumeEvents: Bool
-    var elapsedTrackColor: UIColor
-    var remainingTrackColor: UIColor
-    var trackingColor: UIColor
+    var elapsedTrackColor: UIColor { didSet { updateTrackColors() } } // guess
+    var remainingTrackColor: UIColor { didSet { updateTrackColors() } } // guess
+    var trackingColor: UIColor { didSet { updateTrackColors() } } // guess
     var slider: MusicNPSlider
     let trackLayoutGuide: UILayoutGuide
     // 0x1008e45b8
