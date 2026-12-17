@@ -86,6 +86,17 @@ final class MusicNPLyricsBackgroundView: UIView, BackdropObserver {
         return !outputs.contains { $0.portType == .airPlay } // guess
     }
 
+    // 0x100ccfa48
+    static let hasExtendedColorDisplay: Bool = {
+        typealias CurrentDevice = @convention(c) () -> Unmanaged<AnyObject>?
+        typealias HasExtendedColorDisplay = @convention(c) (AnyObject) -> Bool
+        let handle = UnsafeMutableRawPointer(bitPattern: -2)
+        guard let currentDeviceSymbol = dlsym(handle, "MobileGestalt_get_current_device"),
+              let hasExtendedColorDisplaySymbol = dlsym(handle, "MobileGestalt_get_hasExtendedColorDisplay"),
+              let device = unsafeBitCast(currentDeviceSymbol, to: CurrentDevice.self)()?.takeUnretainedValue() else { return false }
+        return unsafeBitCast(hasExtendedColorDisplaySymbol, to: HasExtendedColorDisplay.self)(device)
+    }()
+
     // 0x10043e978
     func setImage(_ image: UIImage?, animated: Bool, duration: Double, skipsDuration: Bool) {
         if !skipsDuration {
@@ -110,7 +121,7 @@ final class MusicNPLyricsBackgroundView: UIView, BackdropObserver {
         super.didMoveToWindow()
         guard let metalView else { return }
         var framesPerSecond: Int
-        if MusicNPNowPlayingViewController.source?.supportsHighFrameRateLyricsBackground ?? false { // guess
+        if MusicNPNowPlayingViewController.source?.supportsHighFrameRateLyricsBackground ?? false {
             framesPerSecond = window?.screen.maximumFramesPerSecond ?? 60
             if renderer?.isBehindLyrics == true {
                 framesPerSecond = min(framesPerSecond, 120)
@@ -134,7 +145,7 @@ final class MusicNPLyricsBackgroundView: UIView, BackdropObserver {
             metalView.layer.setValue(false, forKey: "allowsDisplayCompositing")
         }
         metalView.enableSetNeedsDisplay = isPaused
-        if context.supportsBGRA10 && traitCollection.displayGamut == .P3 { // guess
+        if context.supportsBGRA10 && Self.hasExtendedColorDisplay {
             metalView.colorPixelFormat = .bgra10_xr
         }
         let renderer = Backdrop.CompositeRenderer(context: context, configuration: nil)
