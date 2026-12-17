@@ -237,6 +237,7 @@ final class MusicNPLayerPropertyAnimatorCompletion: NSObject, CAAnimationDelegat
     }
 
     nonisolated func animationDidStop(_ anim: CAAnimation, finished flag: Bool) {
+        let completion = completion
         MainActor.assumeIsolated {
             completion(flag)
         }
