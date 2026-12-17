@@ -86,9 +86,8 @@ final class MusicNPQueueSources: NSObject, MusicNPNowPlayingQueueSource, MusicNP
     }
 
     func presentMusicPicker(with tracks: [MediaItem], playerResponse: PlaybackCoordinator) {
-        guard !tracks.isEmpty, let presenter = Self.topViewController() else { return }
-        let host = UIHostingController(rootView: AddToPlaylistSheet(items: tracks))
-        presenter.present(host, animated: true)
+        guard !tracks.isEmpty else { return }
+        AddToPlaylist.present(tracks)
     }
 
     func queueSectionDidChange(_ kind: Int, animated: Bool) {

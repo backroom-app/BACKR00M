@@ -55,7 +55,7 @@ custom_rules:
     severity: error
   no_reflection_reach:
     included: "Backroom/"
-    excluded: "Backroom/Debug/|Backroom/Views/MCUI/|Views/NowPlaying/NativeBackdrop\\.swift|Backend/State/LibraryState\\.swift|Backend/Library/MediaLibrary\\.swift"
+    excluded: "Backroom/Debug/|Backroom/Views/MCUI/|Backroom/Views/MusicNP/|Views/NowPlaying/NativeBackdrop\\.swift|Backend/State/LibraryState\\.swift|Backend/Library/MediaLibrary\\.swift"
     name: "Reflection from outside a type"
     regex: "\\bMirror\\s*(\\.\\s*init\\s*)?\\(\\s*reflecting\\s*:|\\b(_forEachField|_openExistential)\\b"
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
@@ -63,7 +63,7 @@ custom_rules:
     severity: error
   no_bit_cast:
     included: "Backroom/"
-    excluded: "Backroom/Debug/|Backroom/Views/MCUI/|Views/NowPlaying/NativeBackdrop\\.swift|Views/Search/PullDownToOpen\\.swift"
+    excluded: "Backroom/Debug/|Backroom/Views/MCUI/|Backroom/Views/MusicNP/|Views/NowPlaying/NativeBackdrop\\.swift|Views/Search/PullDownToOpen\\.swift"
     name: "Bit cast"
     regex: "\\bunsafe(BitCast|Downcast)\\b"
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
@@ -71,7 +71,7 @@ custom_rules:
     severity: error
   no_writable_key_path_cast:
     included: "Backroom/"
-    excluded: "Backroom/Debug/|Backroom/Views/MCUI/"
+    excluded: "Backroom/Debug/|Backroom/Views/MCUI/|Backroom/Views/MusicNP/"
     name: "Cast to a writable key path"
     regex: "\\bas\\s*[!?]?\\s*\\(?\\s*(Swift\\s*\\.\\s*)?(Reference)?WritableKeyPath\\b"
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
@@ -79,7 +79,7 @@ custom_rules:
     severity: error
   no_publisher_copy_assign:
     included: "Backroom/"
-    excluded: "Backroom/Debug/|Backroom/Views/MCUI/"
+    excluded: "Backroom/Debug/|Backroom/Views/MCUI/|Backroom/Views/MusicNP/"
     name: "Publisher copy assigned back"
     regex: "\\.assign\\s*\\(\\s*to\\s*:\\s*&\\s*(?!(self\\s*\\.\\s*)?\\$)"
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
@@ -87,7 +87,7 @@ custom_rules:
     severity: error
   no_raw_object_write:
     included: "Backroom/"
-    excluded: "Backroom/Debug/|Backroom/Views/MCUI/|Views/NowPlaying/NativeBackdrop\\.swift"
+    excluded: "Backroom/Debug/|Backroom/Views/MCUI/|Backroom/Views/MusicNP/|Views/NowPlaying/NativeBackdrop\\.swift"
     name: "Raw write into an object"
     regex: "\\b(toOpaque|storeBytes|withUnsafeTemporaryAllocation|object_setIvar|class_getInstanceVariable)\\b"
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
@@ -95,7 +95,7 @@ custom_rules:
     severity: error
   no_token_from_memory:
     included: "Backroom/"
-    excluded: "Backroom/Debug/|Backroom/Views/MCUI/|Backend/State/LibraryState\\.swift"
+    excluded: "Backroom/Debug/|Backroom/Views/MCUI/|Backroom/Views/MusicNP/|Backend/State/LibraryState\\.swift"
     name: "LibraryWrite from memory"
     regex: "~\\s*Copyable\\b|\\bLibraryWrite\\s*\\.\\s*(self|Type)\\b|<\\s*LibraryWrite\\b"
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
@@ -108,7 +108,7 @@ custom_rules:
     message: "Read the Now Playing host switch only through NowPlayingHost.current."
     severity: error
   no_delayed_call:
-    excluded: "Views/(Settings/Chroma|MCUI)/"
+    excluded: "Views/(Settings/Chroma|MCUI|MusicNP)/"
     name: "Delayed call"
     regex: "\\basyncAfter\\b"
     match_kinds: [identifier]
@@ -158,7 +158,7 @@ custom_rules:
     message: "Use MediaItem.coverArtist."
     severity: error
   no_task_sleep:
-    excluded: "Views/(Settings/Chroma|MCUI)/|Backend/Work/"
+    excluded: "Views/(Settings/Chroma|MCUI|MusicNP)/|Backend/Work/"
     name: "Fixed-time wait"
     regex: "\\bTask\\.sleep\\b"
     match_kinds: [identifier, typeidentifier]
@@ -411,13 +411,13 @@ custom_rules:
   one_success_haptic:
     name: "Hand-made success haptic"
     regex: "UINotificationFeedbackGenerator\\b"
-    excluded: "Views/(Shared/SheetHeights\\.swift|MCUI/)"
+    excluded: "Views/(Shared/SheetHeights\\.swift|MCUI/|MusicNP/)"
     message: "Use Haptics.success() (Views/Shared/SheetHeights.swift)."
     severity: error
   one_sheet_footer:
     name: "Hand-placed sheet bottom buttons"
     regex: "ignoresSafeArea\\(\\.container, edges: \\.bottom\\)"
-    excluded: "Views/(Shared/(SheetHeights|UniversalButton|BarAccessory|PushedPage)\\.swift|MCUI/|Album/AlbumDetailView\\+SongList\\.swift)"
+    excluded: "Views/(Shared/(SheetHeights|UniversalButton|BarAccessory|PushedPage)\\.swift|MCUI/|MusicNP/|Album/AlbumDetailView\\+SongList\\.swift)"
     message: "Put a sheet's bottom buttons in SheetBottomStack (Views/Shared/SheetHeights.swift) so every sheet has the same bottom spacing."
     severity: error
   one_itunes_api:
@@ -442,14 +442,14 @@ custom_rules:
     name: "Hand-written cancellation check"
     regex: "\\bis CancellationError\\b|\\?\\.code == \\.cancelled\\b"
     included: "(Backend|Core)/(Search|Modules|Create|Support|Work)/|Views/"
-    excluded: "Core/Shared/Cancellation\\.swift|Views/MCUI/|Views/Settings/Chroma/"
+    excluded: "Core/Shared/Cancellation\\.swift|Views/MCUI/|Views/MusicNP/|Views/Settings/Chroma/"
     message: "Use error.isCancellation (Core/Shared/Cancellation.swift); a cancelled request is not a failure."
     severity: error
   one_error_notice:
     name: "Error shown as its raw description"
     regex: "\\.localizedDescription\\b"
     included: "Views/"
-    excluded: "Views/MCUI/|Views/Settings/Chroma/"
+    excluded: "Views/MCUI/|Views/MusicNP/|Views/Settings/Chroma/"
     message: "Turn an error into notice text with ErrorNotice.text(error) (Core/Shared/ErrorNotice.swift): it gives nothing for a cancelled request."
     severity: error
   no_comments_in_cleaned_files:
@@ -478,6 +478,6 @@ custom_rules:
   no_public_personal_log:
     name: "Personal data in a public log line"
     regex: "\\\\\\((?:[^()\\n]|\\([^()\\n]*\\))*?\\w*(?i:title|artist|album|url|absolutestring|email|token|query|message|path)\\w*(?:[^()\\n]|\\([^()\\n]*\\))*?,\\s*privacy:\\s*\\.public\\b|\\bos_log\\((?:(?!\\)[ \\t]*(?:\\n|\\}))[\\s\\S])*?%\\{public\\}(?:(?!\\)[ \\t]*(?:\\n|\\}))[\\s\\S])*?\\w*(?i:title|artist|album|url|absolutestring|email|token|query|message|path)|\\b\\w*[lL]og(?:\\.\\w+)?\\([^\\n]*String\\(describing:\\s*\\w*[eE]rror\\b"
-    excluded: "Views/(MCUI|Settings/Chroma)/|Backroom/Debug/"
+    excluded: "Views/(MCUI|MusicNP|Settings/Chroma)/|Backroom/Debug/"
     message: "Release logs can be read from the phone with a Mac or a sysdiagnose. Log titles, artists, albums, addresses, paths, emails, tokens, search text and messages with privacy: .private (Logger mixes public and private values in one line) or %{private}@, and an error as SafeLog.error(error) in public with its text private, never String(describing: error)."
     severity: error

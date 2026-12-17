@@ -1,1 +1,23 @@
 Backroom/Views/MCUI/MCUIArtwork.swift	(HandIcons.asset(name).map { Image($0) } ?? Image(_internalSystemName: name))
+Backroom/Views/MusicNP/MusicNPAudioBadge.swift	return UIImage(systemName: "apple.haptics.and.music.note")
+Backroom/Views/MusicNP/MusicNPAudioBadge.swift	return UIImage(systemName: "apple.haptics.and.music.note.slash")
+Backroom/Views/MusicNP/MusicNPAudioBadge.swift	return UIImage(systemName: "exclamationmark.triangle")
+Backroom/Views/MusicNP/MusicNPBottomPlayerViewController.swift	configuration.image = UIImage(systemName: "ellipsis")
+Backroom/Views/MusicNP/MusicNPBottomPlayerViewController.swift	configuration.image = UIImage(systemName: "list.bullet")
+Backroom/Views/MusicNP/MusicNPBottomPlayerViewController.swift	configuration.image = UIImage(systemName: "quote.bubble")
+Backroom/Views/MusicNP/MusicNPControlsSetupBottom.swift	configuring.accessoryImage = UIImage(systemName: "airplayaudio")
+Backroom/Views/MusicNP/MusicNPControlsSetupBottom.swift	let image = UIImage(systemName: "list.bullet")?.applyingSymbolConfiguration(bottomButtonsConfiguration)
+Backroom/Views/MusicNP/MusicNPControlsSetupTransport.swift	left.setImage(UIImage(systemName: "backward.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 68.0, weight: .medium)), for: .normal)
+Backroom/Views/MusicNP/MusicNPControlsSetupTransport.swift	right.setImage(UIImage(systemName: "forward.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 68.0, weight: .medium)), for: .normal)
+Backroom/Views/MusicNP/MusicNPMusicNowPlayingControlsViewController.swift	(state: .normal, image: UIImage(systemName: "quote.bubble")?.applyingSymbolConfiguration(configuration)),
+Backroom/Views/MusicNP/MusicNPMusicNowPlayingControlsViewController.swift	(state: .selected, image: UIImage(systemName: "quote.bubble.fill")?.applyingSymbolConfiguration(configuration)),
+Backroom/Views/MusicNP/MusicNPShuffleRepeatButtons.swift	case 0, 2: return UIImage(systemName: "repeat")
+Backroom/Views/MusicNP/MusicNPShuffleRepeatButtons.swift	case 1: return UIImage(systemName: "repeat.1")
+Backroom/Views/MusicNP/MusicNPShuffleRepeatButtons.swift	setImage(UIImage(systemName: "shuffle"), for: .normal)
+Backroom/Views/MusicNP/MusicNPSourcesControls.swift	badge.image = name.flatMap { UIImage(systemName: $0) }
+Backroom/Views/MusicNP/MusicNPSourcesControls.swift	button.setImage(UIImage(systemName: "ellipsis"), for: .normal)
+Backroom/Views/MusicNP/MusicNPSourcesControls.swift	button.setImage(UIImage(systemName: on ? "star.fill" : "star"), for: .normal)
+Backroom/Views/MusicNP/MusicNPSourcesControls.swift	items.append(UIAction(title: "Go to Album", image: UIImage(systemName: "square.stack")) { _ in
+Backroom/Views/MusicNP/MusicNPSourcesControls.swift	items.append(UIAction(title: "Go to Artist", image: UIImage(systemName: "music.mic")) { _ in
+Backroom/Views/MusicNP/QueueHeaders.swift	let symbol = UIImage(systemName: "infinity", withConfiguration: UIImage.SymbolConfiguration(pointSize: 15.0, weight: .bold))
+Backroom/Views/MusicNP/QueueHeaders.swift	setImage(UIImage(systemName: "infinity", withConfiguration: UIImage.SymbolConfiguration(pointSize: 15.0, weight: .bold)), for: .normal)

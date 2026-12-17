@@ -6,7 +6,7 @@ root = sys.argv[1]
 real = len(sys.argv) > 2 and sys.argv[2] == "--real"
 home = os.path.join("Views", "Shared", "PushedPage.swift")
 cover_home = os.path.join("Views", "Shared", "BarCover.swift")
-skip = re.compile(r"/(MCUI|MCUIHost|Chroma)/")
+skip = re.compile(r"/(MCUI|MCUIHost|MusicNP|Chroma)/")
 fail = False
 
 

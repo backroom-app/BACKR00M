@@ -165,7 +165,7 @@ final class MusicNPPlayerMotionSource: NSObject, MusicNPMotionArtworkSource {
 
     private func trackDidChange(_ track: MediaItem?) {
         let album = track?.albumTitle ?? ""
-        let artist = track?.albumArtistName ?? track?.artistName ?? ""
+        let artist = track?.coverArtist ?? ""
         let key = "\(album)|\(artist)"
         guard key != lookupKey else { return }
         lookupKey = key

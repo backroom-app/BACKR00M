@@ -49,7 +49,7 @@ final class MusicNPBackdropView: MusicNPPassthroughView {
         isEnabled = true
         super.init(frame: .zero)
         addSubview(overlayView)
-        let backdropLayer = layer as! CABackdropLayer
+        guard let backdropLayer = layer as? CABackdropLayer else { return }
         if traitCollection.userInterfaceIdiom.rawValue == 6 {
             backdropLayer.backgroundColor = UIColor.black.cgColor
         } else {
@@ -64,7 +64,7 @@ final class MusicNPBackdropView: MusicNPPassthroughView {
         isEnabled = true
         super.init(coder: coder)
         addSubview(overlayView)
-        let backdropLayer = layer as! CABackdropLayer
+        guard let backdropLayer = layer as? CABackdropLayer else { return }
         if traitCollection.userInterfaceIdiom.rawValue == 6 {
             backdropLayer.backgroundColor = UIColor.black.cgColor
         } else {

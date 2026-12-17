@@ -501,11 +501,11 @@ final class MusicNPControlsSources: NSObject,
         var items: [UIMenuElement] = []
         if track.albumTitle != nil {
             items.append(UIAction(title: "Go to Album", image: UIImage(systemName: "square.stack")) { _ in
-                Task { LibraryJump.shared.open(await TrackDestination.album(for: track)) }
+                LibraryJump.shared.open(TrackDestination.album(for: track))
             })
         }
         items.append(UIAction(title: "Go to Artist", image: UIImage(systemName: "music.mic")) { _ in
-            Task { LibraryJump.shared.open(await TrackDestination.artist(for: track)) }
+            LibraryJump.shared.open(TrackDestination.artist(for: track))
         })
         controls.goToMenu = UIMenu(children: items)
         (controls.contextSystemButton as? UIButton)?.menu = controls.goToMenu

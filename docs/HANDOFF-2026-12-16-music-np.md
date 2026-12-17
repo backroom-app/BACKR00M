@@ -1,6 +1,6 @@
 # Handoff 2026-12-16: Music.app Now Playing port (replaces the MCUI port target)
 
-READ FIRST in the new chat. Branch: `claude/intelligent-brown-pag8o4` (restarted from
+In the new chat: Branch: `claude/intelligent-brown-pag8o4` (restarted from
 `claude/build-dec14`, the latest branch on Dec 16; old tip kept as a parent only).
 
 ## Why

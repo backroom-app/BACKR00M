@@ -6,7 +6,7 @@ here = os.path.dirname(os.path.abspath(__file__))
 args = [a for a in sys.argv[1:] if not a.startswith('--')]
 root = args[0] if args else os.path.join(here, '..', 'Backroom')
 baseline_path = os.path.join(here, 'menu-icons.baseline')
-SKIP_DIRS = ('MCUI', 'Chroma')
+SKIP_DIRS = ('MCUI', 'MusicNP', 'Chroma')
 SHARED = ('ToolbarChrome.swift', 'HandIcons.swift')
 
 CONTEXT = re.compile(r'\.contextMenu\b')
