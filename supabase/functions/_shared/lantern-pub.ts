@@ -1,1 +1,1 @@
-export const LANTERN_PUBLIC_KEY = "v+5BJQH9nEKBYK2a8obvOi7SLPIEmAmuaAzUPqUAamA=";
+export const LANTERN_PUBLIC_KEY = "GBUAJ5Kupdpnau6yFKhZYyvB0nte7moH3/48luG7QDs=";
