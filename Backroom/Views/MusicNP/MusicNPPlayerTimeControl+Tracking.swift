@@ -1,137 +1,28 @@
 import Observation
+import QuartzCore
 import UIKit
-
-@MainActor
-final class MusicNPSliderView: UIView {
-    enum Specs {
-        static let barHeight: CGFloat = 7.0
-        static let expandedTransform = CGAffineTransform(scaleX: 1.0, y: 1.5)
-    }
-
-    let panRecognizer = UILongPressGestureRecognizer()
-    let trackLayoutGuide = UILayoutGuide()
-    var valueChangedHandler: ((Double, Bool) -> Void)? = nil
-    var cancelledHandler: (() -> Void)? = nil
-    var elapsedTrackColor: UIColor = .white { didSet { elapsedTrack.backgroundColor = elapsedTrackColor } }
-    var remainingTrackColor: UIColor = .tertiaryLabel { didSet { remainingTrack.backgroundColor = remainingTrackColor } }
-    private(set) var value: Double = 0.0
-    private let remainingTrack = UIView()
-    private let elapsedTrack = UIView()
-    private var trackingStartValue: Double = 0.0
-    private var trackingStartX: CGFloat = 0.0
-
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-        isUserInteractionEnabled = true
-        remainingTrack.backgroundColor = remainingTrackColor
-        elapsedTrack.backgroundColor = elapsedTrackColor
-        remainingTrack.clipsToBounds = true
-        remainingTrack.addSubview(elapsedTrack)
-        addSubview(remainingTrack)
-        addLayoutGuide(trackLayoutGuide)
-        NSLayoutConstraint.activate([
-            trackLayoutGuide.leadingAnchor.constraint(equalTo: leadingAnchor),
-            trackLayoutGuide.trailingAnchor.constraint(equalTo: trailingAnchor),
-            trackLayoutGuide.topAnchor.constraint(equalTo: topAnchor),
-            trackLayoutGuide.heightAnchor.constraint(equalToConstant: Specs.barHeight),
-            heightAnchor.constraint(equalToConstant: Specs.barHeight),
-        ])
-        panRecognizer.minimumPressDuration = 0.0
-        panRecognizer.addTarget(self, action: #selector(handlePan(_:)))
-    }
-
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-
-    override func layoutSubviews() {
-        super.layoutSubviews()
-        let frame = trackLayoutGuide.layoutFrame
-        remainingTrack.frame = frame
-        remainingTrack.layer.cornerRadius = frame.height * 0.5
-        let width = frame.width * CGFloat(value)
-        let rect = CGRect(x: 0.0, y: 0.0, width: width, height: frame.height)
-        elapsedTrack.frame = effectiveUserInterfaceLayoutDirection == .rightToLeft
-            ? CGRect(x: frame.width - width, y: 0.0, width: width, height: frame.height)
-            : rect
-    }
-
-    func setValue(_ newValue: Double, animated: Bool) {
-        value = min(max(newValue.isNaN ? 0.0 : newValue, 0.0), 1.0)
-        setNeedsLayout()
-        if animated { layoutIfNeeded() }
-    }
-
-    @objc private func handlePan(_ recognizer: UILongPressGestureRecognizer) {
-        let x = recognizer.location(in: self).x
-        let width = max(bounds.width, 1.0)
-        let direction: CGFloat = effectiveUserInterfaceLayoutDirection == .rightToLeft ? -1.0 : 1.0
-        switch recognizer.state {
-        case .began:
-            trackingStartValue = value
-            trackingStartX = x
-            valueChangedHandler?(value, true)
-        case .changed:
-            setValue(trackingStartValue + Double((x - trackingStartX) * direction / width), animated: false)
-            valueChangedHandler?(value, true)
-        case .ended:
-            valueChangedHandler?(value, false)
-        case .cancelled, .failed:
-            setValue(trackingStartValue, animated: false)
-            cancelledHandler?()
-        default:
-            break
-        }
-    }
-}
 
 extension MusicNPPlayerTimeControl {
     // 0x10030893c
     var timeObserver: MusicNPPlaybackTimeObserver {
         if let observer = lazyStorageTimeObserver { return observer }
-        let observer = MusicNPPlaybackTimeObserver(name: "PlayerTimeControl", view: self)
+        let observer = MusicNPPlaybackTimeObserver(name: "Now Playing Scrubber", view: self)
         lazyStorageTimeObserver = observer
         return observer
     }
 
-    var timeObserverDuration: Double {
-        timeObserver.duration
-    }
-
-    // 0x10030a134
-    func fun_10030a134(_ value: Double, _ tracking: Bool) {
-        fun_10030655c(value, tracking)
-    }
-
-    // 0x10030a13c
-    func fun_10030a13c() {
-        guard _tracking else { return }
-        _tracking = false
-        fun_100307f9c()
-        slider.layoutIfNeeded()
-        slider.transform = .identity
-        scrubbingDidChangeHandler?(false)
-        lastScrubbedSecond = nil
-        fun_1003085c4()
-    }
-
     // 0x10030655c
-    func fun_10030655c(_ fraction: Double, _ tracking: Bool) {
-        let duration = timeObserverDuration
-        let seconds = fraction * duration
-        if let timeDidChangeHandler {
-            timeDidChangeHandler(seconds, tracking)
-        } else if !tracking && _tracking {
-            timeObserver.seek(to: seconds)
-        }
+    func fun_10030655c(_ value: CGFloat, _ tracking: Bool) {
+        let duration = timeObserver.durationSnapshot?.duration ?? 0.0
+        let seconds = Double(value) * duration
+        timeDidChangeHandler?(seconds, tracking)
         fun_1003080bc(seconds, duration - seconds)
         if tracking != _tracking {
             _tracking = tracking
             fun_100307f9c()
-            slider.layoutIfNeeded()
-            slider.transform = tracking ? MusicNPSliderView.Specs.expandedTransform : .identity
+            layoutIfNeeded()
+            transform = tracking ? MusicNPSliderView.Specs.expandedTransform : .identity
             scrubbingDidChangeHandler?(tracking)
-            updateTimeObserverAutomaticallyUpdates()
         }
         if !tracking || !UIAccessibility.isVoiceOverRunning {
             lastScrubbedSecond = nil
@@ -145,17 +36,47 @@ extension MusicNPPlayerTimeControl {
         }
     }
 
+    // 0x100306a40
+    func fun_100306a40() {
+        _tracking = false
+        fun_100307f9c()
+        layoutIfNeeded()
+        lastScrubbedSecond = nil
+        transform = .identity
+        fun_100308238(timeObserver.durationSnapshot)
+        scrubbingDidChangeHandler?(false)
+    }
+
+    // 0x100308238
+    func fun_100308238(_ snapshot: MusicNPPlaybackTimeObserver.DurationSnapshot?) {
+        let observer = timeObserver
+        let wasLive = observer.durationSnapshot?.isLiveContent ?? false
+        observer.durationSnapshot = snapshot
+        let isLive = snapshot?.isLiveContent ?? false
+        guard isLive != wasLive else { return }
+        let liveViews: [UIView] = [liveLabel, liveTrack]
+        let timeViews: [UIView] = [slider, elapsedTimeLabel, remainingTimeLabel]
+        // 0x10030a0ec
+        UIView._animateUsingSpring(withDuration: 1.0, delay: 0.0, options: [], mass: 1.0, stiffness: 300.0, damping: 24.0, initialVelocity: 0.0, animations: {
+            MusicNPPlayerTimeControl.fun_100308478(liveViews, isLive, timeViews)
+        }, completion: nil)
+    }
+
+    // 0x100308478
+    static func fun_100308478(_ liveViews: [UIView], _ isLive: Bool, _ timeViews: [UIView]) {
+        for view in liveViews {
+            view.isHidden = !isLive
+        }
+        for view in timeViews {
+            view.isHidden = isLive
+        }
+    }
+
     // 0x1003085c4
     func fun_1003085c4() {
         let observer = timeObserver
-        let fraction: Double = withObservationTracking {
-            _tracking ? slider.value : (observer.effectiveElapsedTime ?? 0.0)
-        } onChange: { [weak self] in
-            Task { @MainActor [weak self] in
-                self?.fun_1003085c4()
-            }
-        }
-        let duration = observer.duration
+        let fraction = _tracking ? Double(slider.value) : (observer.effectiveElapsedTime ?? 0.0)
+        let duration = observer.durationSnapshot?.duration ?? 0.0
         let elapsed = Double(Int(fraction * duration))
         let remaining = max(duration - elapsed, 0.0)
         if !_tracking {
@@ -165,26 +86,129 @@ extension MusicNPPlayerTimeControl {
         updateTimeObserverAutomaticallyUpdates()
     }
 
+    // 0x100308a28
+    func fun_100308a28() {
+        // 0x1003089dc
+        _ = withObservationTracking {
+            timeObserver.effectiveElapsedTime
+        } onChange: { [weak self] in
+            guard self != nil else { return }
+            Task { @MainActor [weak self] in
+                // 0x100308d38
+                self?.fun_100308a28()
+                self?.fun_1003085c4()
+            }
+        }
+    }
+
     // 0x1003080bc
     func fun_1003080bc(_ elapsed: Double, _ remaining: Double) {
-        let isLive = timeObserver.isLiveContent
-        liveLabel.isHidden = !isLive
-        liveTrack.isHidden = !isLive
-        elapsedTimeLabel.isHidden = isLive
-        remainingTimeLabel.isHidden = isLive
-        elapsedTimeLabel.text = MusicNPPlayerTimeControl.timeString(elapsedTimeFormatter, elapsed, negative: false)
-        remainingTimeLabel.text = MusicNPPlayerTimeControl.timeString(remainingTimeFormatter, remaining, negative: true)
-        accessibilityValue = elapsedTimeLabel.text
+        let elapsedFormatter = elapsedTimeFormatter as AnyObject
+        let remainingFormatter = remainingTimeFormatter as AnyObject
+        if elapsed > 0.0 || remaining > 0.0 {
+            elapsedTimeLabel.text = elapsedFormatter.stringFromSeconds?(elapsed) ?? ""
+            remainingTimeLabel.text = remainingFormatter.stringFromSeconds?(remaining) ?? ""
+        } else {
+            elapsedTimeLabel.text = elapsedFormatter.stringFromSeconds?(.nan) ?? ""
+            remainingTimeLabel.text = elapsedFormatter.stringFromSeconds?(.nan) ?? ""
+        }
     }
 
-    static func timeString(_ formatter: NSObject, _ seconds: Double, negative: Bool) -> String {
-        let text = SongLength.clock(seconds)
-        return negative ? "-" + text : text
-    }
-
-    static func scrubAnnouncementLoop(_ stream: AsyncStream<String>) async {
-        for await announcement in stream {
+    // 0x100306e54
+    static func fun_100306e54(_ stream: AsyncStream<String>) async {
+        for await announcement in fun_100e0193c(stream, for: .milliseconds(500)) {
             UIAccessibility.post(notification: .announcement, argument: announcement)
         }
+    }
+
+    // 0x100e0193c
+    static func fun_100e0193c(_ base: AsyncStream<String>, for interval: Duration) -> AsyncStream<String> {
+        // guess
+        AsyncStream(String.self, bufferingPolicy: .unbounded) { continuation in
+            // guess
+            let state = ThrottleState()
+            // guess
+            let task = Task { @MainActor in
+                // guess
+                for await element in base {
+                    // guess
+                    let now = ContinuousClock.now
+                    // guess
+                    if let last = state.lastEmit, now - last < interval {
+                        // guess
+                        state.pending = element
+                        // guess
+                        if state.flush == nil {
+                            // guess
+                            state.flush = Task { @MainActor in
+                                // guess
+                                try? await Task.sleep(until: last + interval, clock: .continuous)
+                                // guess
+                                if let pending = state.pending {
+                                    // guess
+                                    state.pending = nil
+                                    // guess
+                                    state.lastEmit = ContinuousClock.now
+                                    // guess
+                                    continuation.yield(pending)
+                                }
+                                // guess
+                                state.flush = nil
+                            }
+                        }
+                    } else {
+                        // guess
+                        state.lastEmit = now
+                        // guess
+                        continuation.yield(element)
+                    }
+                }
+                // guess
+                continuation.finish()
+            }
+            // guess
+            continuation.onTermination = { _ in task.cancel() }
+        }
+    }
+
+    // guess
+    @MainActor
+    final class ThrottleState {
+        var lastEmit: ContinuousClock.Instant? = nil
+        var pending: String? = nil
+        var flush: Task<Void, Never>? = nil
+    }
+
+    // 0x100308df8
+    @objc func accessibilityTotalDuration() -> Double {
+        timeObserver.durationSnapshot?.duration ?? 0.0
+    }
+
+    // 0x100308e68
+    @objc func accessibilityElapsedDuration() -> Double {
+        fun_100308ea4()
+    }
+
+    // 0x100308ea4
+    func fun_100308ea4() -> Double {
+        let observer = timeObserver
+        if _tracking {
+            return (observer.durationSnapshot?.duration ?? 0.0) * Double(slider.value)
+        }
+        guard let snapshot = observer.durationSnapshot else { return 0.0 }
+        // guess
+        let now = CACurrentMediaTime()
+        let elapsed = snapshot.elapsedTime + Double(snapshot.rate) * (now - snapshot.snapshotTime)
+        return max(min(elapsed, snapshot.duration), 0.0)
+    }
+
+    // 0x100308fe4
+    @objc func accessibilityUpdate(withElapsedDuration elapsed: Double) {
+        timeDidChangeHandler?(elapsed, _tracking)
+    }
+
+    // 0x10030908c
+    @objc func accessibilityIsLiveContent() -> Bool {
+        timeObserver.isLiveContent
     }
 }

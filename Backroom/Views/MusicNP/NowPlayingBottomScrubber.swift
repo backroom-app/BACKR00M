@@ -1,21 +1,14 @@
 import UIKit
 
 @MainActor
-protocol MusicNPBottomScrubberSource: AnyObject {
-    var automaticallyUpdates: Bool { get set }
-    var effectiveElapsedFraction: Double? { get }
-}
-
-@MainActor
 final class MusicNPNowPlayingBottomScrubber: UIControl {
     var trackingView: UIView
-    var timeObserver: (any MusicNPBottomScrubberSource)?
-    var makeTimeObserver: (() -> (any MusicNPBottomScrubberSource))?
+    var lazyStorageTimeObserver: MusicNPPlaybackTimeObserver?
 
     // 0x100926f6c
     override init(frame: CGRect) {
         trackingView = UIView()
-        timeObserver = nil
+        lazyStorageTimeObserver = nil
         super.init(frame: .zero)
         isUserInteractionEnabled = false
         backgroundColor = UIColor.clear
@@ -37,17 +30,19 @@ final class MusicNPNowPlayingBottomScrubber: UIControl {
         fatalError("init(coder:) has not been implemented")
     }
 
-    func ensureTimeObserver() -> (any MusicNPBottomScrubberSource)? {
-        if timeObserver == nil { timeObserver = makeTimeObserver?() }
-        return timeObserver
+    // 0x100927224
+    var timeObserver: MusicNPPlaybackTimeObserver {
+        if let observer = lazyStorageTimeObserver { return observer }
+        let observer = MusicNPPlaybackTimeObserver(name: "Bottom Player Scrubber", view: self)
+        lazyStorageTimeObserver = observer
+        return observer
     }
 
     // 0x1009272c4
     override func layoutSubviews() {
         super.layoutSubviews()
-        let observer = ensureTimeObserver()
         var remaining = 1.0
-        if let elapsed = observer?.effectiveElapsedFraction {
+        if let elapsed = timeObserver.effectiveElapsedTime {
             remaining = 1.0 - elapsed
         }
         let rect = CGRect(x: 0, y: 0, width: remaining * bounds.width, height: bounds.height)
@@ -55,6 +50,24 @@ final class MusicNPNowPlayingBottomScrubber: UIControl {
             ? CGRect(x: bounds.width - rect.maxX, y: rect.minY, width: rect.width, height: rect.height)
             : rect
         trackingView.frame = flipped
+    }
+
+    // 0x1009274d8
+    override var isHidden: Bool {
+        didSet {
+            if oldValue != super.isHidden {
+                updateTimeObserverAutomaticallyUpdates()
+            }
+        }
+    }
+
+    // 0x100927668
+    override var alpha: CGFloat {
+        didSet {
+            if oldValue != super.alpha {
+                updateTimeObserverAutomaticallyUpdates()
+            }
+        }
     }
 
     // 0x1009277f4
@@ -66,11 +79,16 @@ final class MusicNPNowPlayingBottomScrubber: UIControl {
     // 0x100927730
     override func didMoveToSuperview() {
         super.didMoveToSuperview()
-        let observer = ensureTimeObserver()
+        updateTimeObserverAutomaticallyUpdates()
+    }
+
+    // guess
+    func updateTimeObserverAutomaticallyUpdates() {
+        let observer = timeObserver
         var updates = false
         if superview != nil {
-            updates = alpha > 0.0 && !isHidden
+            updates = super.alpha > 0.0 && !super.isHidden
         }
-        observer?.automaticallyUpdates = updates
+        observer.automaticallyUpdates = updates
     }
 }

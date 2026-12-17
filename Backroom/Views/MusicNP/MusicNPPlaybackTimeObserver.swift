@@ -5,7 +5,7 @@ import UIKit
 
 @MainActor
 @Observable
-final class MusicNPPlaybackTimeObserver: MusicNPBottomScrubberSource {
+final class MusicNPPlaybackTimeObserver {
     struct DurationSnapshot: Equatable {
         var elapsedTime: Double
         var snapshotTime: Double
@@ -32,8 +32,6 @@ final class MusicNPPlaybackTimeObserver: MusicNPBottomScrubberSource {
 
     // 0x100c2bf90
     var effectiveElapsedTime: Double? { _effectiveElapsedTime }
-
-    var effectiveElapsedFraction: Double? { effectiveElapsedTime }
 
     var duration: Double {
         guard let durationSnapshot else { return 0.0 }
