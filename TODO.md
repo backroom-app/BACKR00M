@@ -125,10 +125,11 @@ Next ID: T25
   rule: owner items are one check: line per sub-point so each can be ticked alone
 - [ ] T24 Lyrics state change handler 0x1006c5180
   files: MusicNPNowPlayingViewController*.swift, MusicNPControls*.swift, MusicNPControlsModeChange.swift
+  note: Sonnet helper running (branch worktree-agent-ac79e978437cb93cb, base b65bf6157): port 0x1006c5180, hook it to the lyrics VC state change, read stateTag from the binary
   note: controls mode change pushed (f999a3a66: 0x1006bb4e4, 0x1006bb2a8, 0x1006c4a3c, 0x1006b9ed8, 0x1006b3d28, 0x1006bbc4c, 0x100771464, 0x1007717a8), but nothing calls scheduleControlsMode yet: its only caller is 0x1006c5180, which writes an unknown NSUserDefaults key
   note: guesses: stateTag none=0 loaded=1; installSquareMotionContainerView only re-places the view (Apple builds a hosting view from squareMotionContainer); left out: vocals command Task (0x1006bbd80, no vocal attenuation in Backroom)
 - [ ] T11 Merge, build, check and push helpers
-  note: after compaction: two Sonnet helpers still running, agent ids a0c1e3272114051da (T24, controls mode change) and a50eafddec593124a (T10, lyrics layout diff and setSelected); their reports arrive as messages; cherry-pick each commit onto claude/musicnp-build-87f05a, build (command in the shared notes folder's musicnp-handoff.md), run the five checks as ./script, push, then tell the owner in plain words
+  note: after compaction: two Sonnet helpers still running, agent ids ac79e978437cb93cb (T24, lyrics state handler 0x1006c5180, base b65bf6157) and a50eafddec593124a (T10, lyrics layout diff and setSelected, base c12432b01); controls mode change already merged (f999a3a66); their reports arrive as messages; cherry-pick each commit onto claude/musicnp-build-87f05a, build (command in the shared notes folder's musicnp-handoff.md), run the five checks as ./script, push, then tell the owner in plain words
   note: full state and open guesses: ~/Library/Application Support/Claude/side-session-notes/local_0d64dabb-9d9c-4e4d-a91d-afbbefc36729/musicnp-handoff.md
   files: none of the above, only cherry-picks
   note: each helper's work merged, built, checked and pushed; builder round 7 pushed; menu, queue and open/close rounds pushed; waiting on the motion artwork (T5) and lyrics (T8) helpers; run the five checks as ./script (they are zsh), not bash script
