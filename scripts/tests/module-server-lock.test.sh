@@ -28,15 +28,15 @@ engine=$1 registry=$2 app=$3
 out=$(check $engine $registry $app) || { print -r -- "FAIL the module server lock is not wired:"; print -r -- "$out"; fail=1 }
 
 cp $engine $tmpdir/engine.swift
-sed -i 's/guard ModuleHosts.allows(url, hosts: namespace.hosts) else {/if false {/' $tmpdir/engine.swift
+sed -i.bak 's/guard ModuleHosts.allows(url, hosts: namespace.hosts) else {/if false {/' $tmpdir/engine.swift && rm -f $tmpdir/engine.swift.bak
 check $tmpdir/engine.swift $registry $app >/dev/null && { print -r -- "FAIL an unchecked module fetch passed"; fail=1 }
 cp $engine $tmpdir/engine.swift
-sed -i 's/, delegate: redirects, delegateQueue: nil//' $tmpdir/engine.swift
+sed -i.bak 's/, delegate: redirects, delegateQueue: nil//' $tmpdir/engine.swift && rm -f $tmpdir/engine.swift.bak
 check $tmpdir/engine.swift $registry $app >/dev/null && { print -r -- "FAIL a module session without the redirect check passed"; fail=1 }
 cp $registry $tmpdir/registry.swift
-sed -i 's/\.flatMap { ModuleHosts.allows(\$0, hosts: hosts) ? \$0 : nil }//' $tmpdir/registry.swift
+sed -i.bak 's/\.flatMap { ModuleHosts.allows(\$0, hosts: hosts) ? \$0 : nil }//' $tmpdir/registry.swift && rm -f $tmpdir/registry.swift.bak
 check $engine $tmpdir/registry.swift $app >/dev/null && { print -r -- "FAIL unchecked tracker addresses passed"; fail=1 }
 cp $registry $tmpdir/registry.swift
-sed -i 's/if ModuleHostConsent.reviews(asks: asks, codeChanged: codeChanged, verified: module.review.verified),/if false,/' $tmpdir/registry.swift
+sed -i.bak 's/if ModuleHostConsent.reviews(asks: asks, codeChanged: codeChanged, verified: module.review.verified),/if false,/' $tmpdir/registry.swift && rm -f $tmpdir/registry.swift.bak
 check $engine $tmpdir/registry.swift $app >/dev/null && { print -r -- "FAIL an install that skips the server ask passed"; fail=1 }
 exit $fail

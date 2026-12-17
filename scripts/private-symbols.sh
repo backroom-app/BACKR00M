@@ -69,9 +69,37 @@ for r in rows[:-1]:
     mkdir -p $cache || exit 1
     print -r -- "private-symbols: name table cache $cache (runtime $newest and this script)"
   fi
-  for binary in PrivateFrameworks/UIKitCore.framework/UIKitCore PrivateFrameworks/MediaCoreUI.framework/MediaCoreUI \
-      Frameworks/SwiftUI.framework/SwiftUI Frameworks/SwiftUICore.framework/SwiftUICore; do
-    file=$root/System/Library/$binary
+  wanted=(PrivateFrameworks/UIKitCore.framework/UIKitCore PrivateFrameworks/MediaCoreUI.framework/MediaCoreUI
+      Frameworks/SwiftUI.framework/SwiftUI Frameworks/SwiftUICore.framework/SwiftUICore)
+  bins=$root
+  dsc=$root/System/Library/Caches/com.apple.dyld/dyld_sim_shared_cache_$(uname -m)
+  # iOS 27 simulator runtimes keep their frameworks only inside the dyld shared cache: pull the four out
+  # with Apple's dsc_extractor.bundle, which ships with macOS.
+  from_cache() {
+    [[ $bins != $root ]] && return 0
+    [[ -f $dsc ]] || return 1
+    print -r -- '#include <dlfcn.h>
+#include <stdio.h>
+typedef int (*extract_fn)(const char *, const char *, void (^)(unsigned, unsigned));
+int main(int argc, const char **argv) {
+    void *h = dlopen("/usr/lib/dsc_extractor.bundle", RTLD_LAZY);
+    extract_fn f = h ? (extract_fn)dlsym(h, "dyld_shared_cache_extract_dylibs_progress") : 0;
+    if (argc != 3 || !f) { fprintf(stderr, "dsc-extract: no dsc_extractor.bundle\n"); return 1; }
+    return f(argv[1], argv[2], ^(unsigned done, unsigned total) {});
+}' > $work/dsc-extract.c
+    xcrun clang -o $work/dsc-extract $work/dsc-extract.c || return 1
+    $work/dsc-extract $dsc $work/dsc || { print -r -- "private-symbols: could not extract $dsc"; return 1 }
+    for b in $wanted; do
+      [[ -f $work/dsc/System/Library/$b ]] || continue
+      mkdir -p $work/bins/System/Library/${b:h} && mv $work/dsc/System/Library/$b $work/bins/System/Library/$b
+    done
+    rm -rf $work/dsc
+    bins=$work/bins
+    print -r -- "private-symbols: frameworks read from the runtime's shared cache (${dsc:t})"
+  }
+  for binary in $wanted; do
+    file=$bins/System/Library/$binary
+    [[ ! -f $file ]] && from_cache && file=$bins/System/Library/$binary
     if [[ ! -f $file ]]; then
       [[ $binary == Frameworks/SwiftUICore* ]] && continue
       print -r -- "private-symbols: $source has no ${binary:t} as a file; what its folder holds:"
@@ -145,7 +173,7 @@ for name in [n for n in open(names_file).read().split("\n") if n]:
 sys.exit(bad)
 PY
 if [[ -n ${root:-} ]]; then
-  lib=$root/System/Library
+  lib=${bins:-$root}/System/Library
   for binary in UIKitCore MediaCoreUI SwiftUI SwiftUICore; do
     file=(${lib}/*Frameworks/$binary.framework/$binary(N))
     [[ -n $file ]] && binfile[$binary]=$file[1]

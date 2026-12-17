@@ -20,7 +20,7 @@ if [[ $fail == 0 ]]; then
   print -r -- 'let s = URLSession.shared' >> $pipeline
   check $probe_root >/dev/null && { print -r -- "FAIL: a planted URLSession in CleanPipeline passed"; fail=1 }
   cp $probe_root/kept $pipeline
-  sed -i 's/await AlbumDownloads.file(for: track)/nil as URL?/' $pipeline
+  sed -i.bak 's/await AlbumDownloads.file(for: track)/nil as URL?/' $pipeline && rm -f $pipeline.bak
   check $probe_root >/dev/null && { print -r -- "FAIL: a pipeline that never downloads passed"; fail=1 }
   cp $probe_root/kept $pipeline
 fi

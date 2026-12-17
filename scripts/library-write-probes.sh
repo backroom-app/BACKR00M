@@ -15,7 +15,8 @@ out=$(xcodebuild -project Backroom.xcodeproj -scheme Backroom -configuration Deb
   -destination 'generic/platform=iOS' -derivedDataPath "$DD" \
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
   'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) LIBRARY_WRITE_PROBES' build 2>&1)
-errors=$(print -r -- "$out" | grep -E '(^|[[:space:]])error: ' | sort -u)
+# Newer Swift repeats each error under its source line ("   |   `- error: ..."), with no file name; keep only the real ones.
+errors=$(print -r -- "$out" | grep -vE '^[[:space:]]*[0-9]*[[:space:]]*\|' | grep -E '(^|[[:space:]])error: ' | sort -u)
 fail=0
 oks=0
 other=$(print -r -- "$errors" | grep -v "${probes:t}:" | grep -v '/Views/MCUI/' | grep -v '^$')
