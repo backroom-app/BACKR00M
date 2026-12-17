@@ -173,99 +173,6 @@ final class MusicNPPlayerBackgroundSource: NSObject, MusicNPBackgroundSource {
 }
 
 @MainActor
-final class MusicNPPlayerMotionSource: NSObject, MusicNPMotionArtworkSource {
-    private(set) var currentResponse: [MusicNPMotionData] = []
-    private weak var manager: MusicNPMotionArtworkManager?
-    private var trackObserver: AnyCancellable?
-    private var observedPlayer: PlaybackCoordinator?
-    private var lookupTask: Task<Void, Never>?
-    private var lookupKey: String?
-
-    private func ensureObserving() {
-        let player = MusicNPPlayerAccess.player
-        guard observedPlayer !== player else { return }
-        observedPlayer = player
-        trackObserver = player.$currentTrack.sink { [weak self] track in
-            MainActor.assumeIsolated { self?.trackDidChange(track) }
-        }
-    }
-
-    private func trackDidChange(_ track: MediaItem?) {
-        let album = track?.albumTitle ?? ""
-        let artist = track?.coverArtist ?? ""
-        let key = "\(album)|\(artist)"
-        guard key != lookupKey else { return }
-        lookupKey = key
-        lookupTask?.cancel()
-        currentResponse = []
-        manager?.updateNowPlayingMotionData()
-        guard let track, !album.isEmpty else { return }
-        let storeID = track.appleStoreID
-        lookupTask = Task { [weak self] in
-            var found: [MusicNPMotionData] = []
-            let service = AnimatedArtworkService.shared
-            if let tall = await service.albumMotionVideo(albumTitle: album, artist: artist, type: "tall", storeID: storeID) {
-                found.append(MusicNPMotionData(videoArtwork: MusicNPVideoArtwork(url: tall, flavor: .motionDetailTall)))
-            }
-            if let square = await service.albumMotionVideo(albumTitle: album, artist: artist, type: "square", storeID: storeID) {
-                found.append(MusicNPMotionData(videoArtwork: MusicNPVideoArtwork(url: square, flavor: .motionDetailSquare)))
-            }
-            guard !Task.isCancelled, let self, self.lookupKey == key else { return }
-            found.forEach { $0.loadKeyframeData() }
-            self.currentResponse = found
-            self.manager?.updateNowPlayingMotionData()
-        }
-    }
-
-    private func adopt(_ manager: MusicNPMotionArtworkManager) {
-        ensureObserving()
-        if self.manager !== manager {
-            self.manager = manager
-            manager.updateNowPlayingMotionData()
-        }
-        if manager.supportedNowPlayingArtworkFlavors.isEmpty {
-            manager.supportedNowPlayingArtworkFlavors = [.motionDetailTall, .motionDetailSquare]
-        }
-    }
-
-    func isFeatureEnabled(_ key: Int) -> Bool { false }
-    var largeCornerRadius: Double { 10 }
-
-    func motionArtworkManagerSupports(_ manager: MusicNPMotionArtworkManager, size: CGSize) -> Bool {
-        adopt(manager)
-        return manager.supportedNowPlayingArtworkFlavors.contains(.motionDetailTall) && size.height > size.width
-    }
-
-    func motionArtworkManager(_ manager: MusicNPMotionArtworkManager, hasMotionFor flavor: MusicNPEditorialVideoArtworkFlavor) -> Bool {
-        adopt(manager)
-        return currentResponse.contains { $0.videoFlavor == flavor }
-    }
-
-    func viewSupportsMotionBackground(size: CGSize) -> Bool { size.height > size.width }
-
-    func controlsAvailableMotionData(_ controls: MusicNPMusicNowPlayingControlsViewController, contains flavor: MusicNPEditorialVideoArtworkFlavor) -> Bool {
-        ensureObserving()
-        return currentResponse.contains { $0.videoFlavor == flavor }
-    }
-
-    func motionTargetSize(for controller: MusicNPNowPlayingViewController, _ a: Bool, _ b: Bool, _ c: Bool) -> CGSize {
-        controller.view.bounds.size
-    }
-
-    func updateMotionPlayback(for controller: MusicNPNowPlayingViewController, animated: Bool, _ b: Bool) {
-        let playing = MusicNPPlayerAccess.player.isPlaying
-        controller.morphingMotionArtworkContainer?.state?.isMusicPlaying = playing
-        controller.morphingMotionArtworkContainer?.state?.isMotionPlaying = playing
-    }
-
-    func refreshMotion(in contentView: MusicNPNowPlayingContentView) { contentView.setNeedsLayout() }
-
-    func didLayoutSquareArtwork(_ contentView: MusicNPNowPlayingContentView, for controller: MusicNPNowPlayingViewController) {
-        ensureObserving()
-    }
-}
-
-@MainActor
 final class MusicNPPlayerControllerSource: NSObject, MusicNPNowPlayingViewControllerSource {
     private static let dismissal = Notification.Name("MusicNPPlayerDismissal")
     private static let screenTrait = Notification.Name("MusicNPPlayerScreenTraitCollection")
@@ -450,7 +357,6 @@ extension MusicNPSources {
     static let playerBottom = MusicNPPlayerBottomSources()
     static let playerPalette = MusicNPPlayerPaletteSource()
     static let playerBackground = MusicNPPlayerBackgroundSource()
-    static let playerMotion = MusicNPPlayerMotionSource()
     static let playerController = MusicNPPlayerControllerSource()
     static let playerContent = MusicNPPlayerContentSource()
 
@@ -459,7 +365,7 @@ extension MusicNPSources {
         MusicNPBottomPlayerViewController.source = playerBottom
         MusicNPPalettePresentation.shared.source = playerPalette
         MusicNPBackgroundHooks.source = playerBackground
-        MusicNPMotionArtworkHooks.source = playerMotion
+        MusicNPMotionArtworkHooks.source = MusicNPMotionArtworkHooks.defaultSource
         MusicNPNowPlayingViewController.source = playerController
     }
 }

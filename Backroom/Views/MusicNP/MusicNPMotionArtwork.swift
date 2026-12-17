@@ -187,11 +187,12 @@ protocol MusicNPMotionArtworkSource: AnyObject {
 @MainActor
 enum MusicNPMotionArtworkHooks {
     static weak var source: (any MusicNPMotionArtworkSource)?
-    static var defaultSource: MusicNPDefaultMotionArtworkSource?
+    static var defaultSource: MusicNPDefaultMotionArtworkSource { MusicNPDefaultMotionArtworkSource.shared }
 }
 
 @MainActor
 final class MusicNPDefaultMotionArtworkSource: MusicNPMotionArtworkSource { // guess
+    static let shared = MusicNPDefaultMotionArtworkSource()
     weak var manager: MusicNPMotionArtworkManager?
     private(set) var currentResponse: [MusicNPMotionData] = []
     private var track: MediaItem?
@@ -200,8 +201,12 @@ final class MusicNPDefaultMotionArtworkSource: MusicNPMotionArtworkSource { // g
     private var lookupTask: Task<Void, Never>?
     private var lookupKey: String?
 
-    init(player: PlaybackCoordinator, manager: MusicNPMotionArtworkManager) {
-        self.manager = manager
+    private var observedPlayer: PlaybackCoordinator?
+
+    private func ensureObserving() {
+        let player = (MusicNPSession.shared.player ?? MusicBackend.shared.player)
+        guard observedPlayer !== player else { return }
+        observedPlayer = player
         trackObserver = player.$currentTrack.sink { [weak self] track in
             MainActor.assumeIsolated {
                 self?.track = track
@@ -213,6 +218,17 @@ final class MusicNPDefaultMotionArtworkSource: MusicNPMotionArtworkSource { // g
                 guard let self else { return }
                 self.refresh(track: self.track, animated: animated)
             }
+        }
+    }
+
+    private func adopt(_ manager: MusicNPMotionArtworkManager) {
+        ensureObserving()
+        if self.manager !== manager {
+            self.manager = manager
+            manager.updateNowPlayingMotionData()
+        }
+        if manager.supportedNowPlayingArtworkFlavors.isEmpty {
+            manager.supportedNowPlayingArtworkFlavors = [.motionDetailTall, .motionDetailSquare]
         }
     }
 
@@ -262,11 +278,13 @@ final class MusicNPDefaultMotionArtworkSource: MusicNPMotionArtworkSource { // g
     var largeCornerRadius: Double { 10 }
 
     func motionArtworkManagerSupports(_ manager: MusicNPMotionArtworkManager, size: CGSize) -> Bool {
-        manager.supportedNowPlayingArtworkFlavors.contains(.motionDetailTall) && size.height > size.width
+        adopt(manager)
+        return manager.supportedNowPlayingArtworkFlavors.contains(.motionDetailTall) && size.height > size.width
     }
 
     func motionArtworkManager(_ manager: MusicNPMotionArtworkManager, hasMotionFor flavor: MusicNPEditorialVideoArtworkFlavor) -> Bool {
-        currentResponse.contains { $0.videoFlavor == flavor }
+        adopt(manager)
+        return currentResponse.contains { $0.videoFlavor == flavor }
     }
 
     func viewSupportsMotionBackground(size: CGSize) -> Bool {
@@ -274,110 +292,24 @@ final class MusicNPDefaultMotionArtworkSource: MusicNPMotionArtworkSource { // g
     }
 
     func controlsAvailableMotionData(_ controls: MusicNPMusicNowPlayingControlsViewController, contains flavor: MusicNPEditorialVideoArtworkFlavor) -> Bool {
-        currentResponse.contains { $0.videoFlavor == flavor }
+        ensureObserving()
+        return currentResponse.contains { $0.videoFlavor == flavor }
     }
 
     func motionTargetSize(for controller: MusicNPNowPlayingViewController, _ a: Bool, _ b: Bool, _ c: Bool) -> CGSize {
         controller.view.bounds.size
     }
 
-    func updateMotionPlayback(for controller: MusicNPNowPlayingViewController, animated: Bool, _ b: Bool) {}
+    func updateMotionPlayback(for controller: MusicNPNowPlayingViewController, animated: Bool, _ b: Bool) {
+        let playing = (MusicNPSession.shared.player ?? MusicBackend.shared.player).isPlaying
+        controller.morphingMotionArtworkContainer?.state?.isMusicPlaying = playing
+        controller.morphingMotionArtworkContainer?.state?.isMotionPlaying = playing
+    }
+
     func refreshMotion(in contentView: MusicNPNowPlayingContentView) { contentView.setNeedsLayout() }
-    func didLayoutSquareArtwork(_ contentView: MusicNPNowPlayingContentView, for controller: MusicNPNowPlayingViewController) {}
-}
 
-@MainActor
-@Observable
-final class MusicNPMorphingMotionArtworkState {
-    var showsPlainMotion: Bool = false
-    var corner: MusicNPCorner? = .large
-    var isMusicPlaying: Bool = false
-    var isMotionPlaying: Bool = false
-    var size: CGSize?
-    var shrinkFactor: Double = 0.73
-}
-
-struct MusicNPMorphingMotionArtwork: View { // guess
-    var videoURL: URL?
-    var state: MusicNPMorphingMotionArtworkState
-    var largeCornerRadius: Double
-
-    private var cornerRadius: Double {
-        switch state.corner {
-        case .radius(let radius, _): return radius
-        case .large: return largeCornerRadius
-        case nil: return 0
-        }
-    }
-
-    var body: some View {
-        let size = state.size ?? .zero
-        ZStack {
-            if let videoURL {
-                LoopingVideoView(url: videoURL)
-                    .aspectRatio(contentMode: .fill)
-            }
-        }
-        .frame(width: size.width, height: size.height)
-        .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-        .allowsHitTesting(false)
-    }
-}
-
-@MainActor
-final class MusicNPMorphingMotionArtworkContainer: UIView {
-    var state: MusicNPMorphingMotionArtworkState?
-
-    // 0x1006c302c
-    override init(frame: CGRect) {
-        state = MusicNPMorphingMotionArtworkState()
-        super.init(frame: frame)
-    }
-
-    // 0x1006c30a8
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-
-    func install(_ artwork: MusicNPMorphingMotionArtwork) {
-        subviews.forEach { $0.removeFromSuperview() }
-        let host = UIHostingController(rootView: artwork)
-        host.view.backgroundColor = .clear
-        host.view.frame = bounds
-        host.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        addSubview(host.view)
-    }
-
-    // 0x1006c2fe4
-    override func layoutSubviews() {
-        super.layoutSubviews()
-        layoutMorphingState()
-    }
-
-    // 0x1006c2c20
-    func layoutMorphingState() {
-        let frameSize = frame.size
-        if let state, let size = state.size, frameSize.width == size.width, frameSize.height == size.height {
-            return
-        }
-        if UIView.inheritedAnimationDuration == 0 {
-            guard let state else { return }
-            let bounds = bounds.size
-            if let size = state.size, size.width == bounds.width, size.height == bounds.height {
-                return
-            }
-            state.size = bounds
-        } else {
-            let duration = UIView.inheritedAnimationDuration
-            withAnimation(.easeInOut(duration: duration)) {
-                self.applyBoundsSize()
-            }
-        }
-    }
-
-    // 0x1006c2e8c
-    func applyBoundsSize() {
-        state?.size = bounds.size
+    func didLayoutSquareArtwork(_ contentView: MusicNPNowPlayingContentView, for controller: MusicNPNowPlayingViewController) {
+        ensureObserving()
     }
 }
 
@@ -636,15 +568,7 @@ extension MusicNPNowPlayingViewController {
             }
         }
         if oldShouldShow == shouldShowMotionBackground { return false }
-        if let artwork = morphingMotionArtwork {
-            let nextURL = currentMotionData?.videoArtwork.url
-            if artwork.videoURL != nextURL, let container = morphingMotionArtworkContainer, let state = container.state {
-                let next = MusicNPMorphingMotionArtwork(videoURL: nextURL, state: state,
-                                                        largeCornerRadius: source?.largeCornerRadius ?? 10)
-                morphingMotionArtwork = next
-                container.install(next)
-            }
-        }
+        if morphingMotionArtwork != nil, morphingMotionArtwork?.videoURL != currentMotionData?.videoArtwork.url { return false }
         let animation = Animation.easeInOut(duration: t * 0.7)
             .delay(viewSupportsMotionBackground ? 0 : t * 0.3)
         let displayCornerRadius = traitCollection.displayCornerRadius

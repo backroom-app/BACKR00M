@@ -391,7 +391,7 @@ extension MusicNPNowPlayingViewController {
         }
         let queueView: UIView = data.viewController.view
         guard let animationData = dismissAnimationData(for: queueView, animated: animated) else {
-            tearDownQueue(data)
+            tearDownQueue(data, fromCompletion: false)
             return
         }
         MusicNPPresentQueueHooks.log.log("dismissQueue")
@@ -467,15 +467,21 @@ extension MusicNPNowPlayingViewController {
 
     func dismissQueueCompletion(_ data: MusicNPNowPlayingViewControllerQueueModeData) {
         if case .queue = mode { return }
-        tearDownQueue(data)
+        tearDownQueue(data, fromCompletion: true)
     }
 
-    func tearDownQueue(_ data: MusicNPNowPlayingViewControllerQueueModeData) {
+    // 0x1006ba78c 0x1006b74a0
+    func tearDownQueue(_ data: MusicNPNowPlayingViewControllerQueueModeData, fromCompletion: Bool) {
         let source = MusicNPPresentQueueHooks.source
         data.containerView.removeFromSuperview()
         data.viewController.removeFromParent()
         guard let controls = controlsViewController else { return }
         source?.controlsDidRemovePanelContent(controls: controls)
+        if !fromCompletion {
+            showMorphingMotionView(animated: true, true)
+        } else if layoutType.rawValue != 1 {
+            if !morphingMotionArtworkContainerIsVisible { showMorphingMotionView(animated: false, false) }
+        }
         source?.restoreArtworkAfterPanel(controller: self)
         source?.lyricsBackgroundView(controller: self)?.isHidden = false
         data.viewController.endAppearanceTransition()

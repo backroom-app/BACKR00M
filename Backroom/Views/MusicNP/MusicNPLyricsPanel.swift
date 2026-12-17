@@ -156,7 +156,7 @@ extension MusicNPNowPlayingViewController {
         return true
     }
 
-    // 0x1006b6a98
+    // 0x1006b6a98 0x1006bac80
     func dismissLyrics(_ lyrics: MusicNPMusicNowPlayingLyricsViewController, container: MusicNPCustomMarginView, constraints: [NSLayoutConstraint], animated: Bool) {
         let source = MusicNPLyricsPanelHooks.source
         if animated && UIAccessibility.isReduceMotionEnabled {
@@ -168,11 +168,16 @@ extension MusicNPNowPlayingViewController {
         }
         lyricsFullScreenTimer?.invalidate()
         lyricsFullScreenTimer = nil
-        let finish: () -> Void = { [weak self] in
+        let finish: (Bool) -> Void = { [weak self] fromCompletion in
             guard let self else { return }
             container.removeFromSuperview()
             lyrics.removeFromParent()
             source?.controlsLyricsDidHide()
+            if !fromCompletion {
+                showMorphingMotionView(animated: true, true)
+            } else if layoutType.rawValue != 1 {
+                if !morphingMotionArtworkContainerIsVisible { showMorphingMotionView(animated: false, false) }
+            }
             source?.lyricsDidTearDown()
             if let artworkView = controlsViewController?.artworkView {
                 source?.restoreArtworkAfterLyrics(artworkView)
@@ -181,19 +186,19 @@ extension MusicNPNowPlayingViewController {
             view.layoutIfNeeded()
         }
         if !animated {
-            finish()
+            finish(false)
             return
         }
         if let data = animationData, case .lyrics? = data.mode {
             MusicNPLyricsPanelHooks.log.log("dismissLyrics reversing")
-            data.completionBlocks.append { finish() }
+            data.completionBlocks.append { finish(true) }
             data.advance()
             return
         }
         guard let data = dismissAnimationData(for: lyrics.view, animated: animated) else { return }
         MusicNPLyricsPanelHooks.log.log("dismissLyrics")
         data.mode = .lyrics(ModeData(viewController: lyrics, containerView: container, constraints: constraints))
-        data.completionBlocks.append { finish() }
+        data.completionBlocks.append { finish(true) }
         animationData = data
         animationDataDidChange()
     }

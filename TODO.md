@@ -89,8 +89,8 @@ Next ID: T24
 - [ ] T5 Motion artwork with real data
   files: MusicNPArtworkSmartTransition.swift, MusicNPArtworkSmartTransition.metal, MusicNPMotionArtwork.swift, MusicNPMotionArtworkManager.swift, MusicNPPlayingItemChange.swift, MusicNPLayerPropertyAnimator.swift, Morphing* files
   rule: feed Backroom's real moving covers in (owner wants real data)
-  note: round 1 d71779642 (MorphingMotionArtwork body 0x1006c1458, handlers 0x1006c2594/26e4/289c, state factory 0x1006b34b8, showMorphingMotionView 0x1006a4ae4, real Covers.albumMotion data) not merged yet: merge together with round 2
-  note: round 2 running in the same helper: source = defaultSource in MusicNPSourcesPlayer.swift, the five 0x1006a4ae4 call sites, motionCollection play/pause, 0x1006b4ffc and the hide-outgoing-artwork mask
+  note: rounds 1 and 2 merged and pushed (MorphingMotionArtwork body 0x1006c1458, state factory 0x1006b34b8, showMorphingMotionView 0x1006a4ae4 wired at 0x1006b6a98, 0x1006b74a0, 0x1006ba78c, 0x1006bac80; keyframe step 0x1006b4ffc; hide-outgoing-artwork mask 0x1006b4c94/0x1006c55ac; source = defaultSource through Covers)
+  note: left: call site 0x1006bbc4c lives in the unported controls-mode change 0x1006bb4e4; .mcui.motionCollection play/pause not ported (needs PrivateSymbol cases and a bridging helper); guesses: hide-mask style .fadeOut, belowSubview insertions, plain-mode mask frame from artworkLayoutGuide
   tried: snapshotKeyframe uses layer.render instead of MediaCoreUI's async snapshot 0x10025c3f8 (may be blank); Corner/Border.artwork drawn by hand (3 guesses)
   note: Sonnet helper running
 - [ ] T6 Menu, favorite and hold-to-scan guesses
