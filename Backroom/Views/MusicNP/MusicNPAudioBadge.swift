@@ -29,19 +29,19 @@ extension MusicNPMusicNowPlayingControlsViewController {
         case .hapticsMusic:
             return UIImage(systemName: "apple.haptics.and.music.note")
         case .hapticsMusicSlash:
-            return UIImage(systemName: "apple.haptics.and.music.note.slash")
+            return UIImage(systemName: "apple.haptics.and.exclamationmark.triangle")
         case .hiResLossless:
-            return UIImage(named: "Hi-Res Lossless")
+            return UIImage(systemName: "apple.haptics.and.music.note.slash")
         case .dolbyAtmos:
-            return UIImage(named: "detail.label.dolby.atmos")
+            return UIImage(named: "detail.label.dolby.atmos", in: nil, with: nil) // guess
         case .dolbyAudio:
-            return UIImage(named: "detail.label.dolby.audio")
+            return UIImage(named: "detail.label.dolby.audio", in: nil, with: nil) // guess
         case .lossy, .lossless:
-            return UIImage(named: "detail.label.dolby.atmos")
+            return UIImage(named: "detail.label.lossless", in: nil, with: nil) // guess
         case .none:
             return nil
         case .spatialAudio, .unset:
-            return UIImage(systemName: "exclamationmark.triangle")
+            return UIImage(systemName: "person.spatialaudio.stereo.fill")
         }
     }
 
@@ -49,7 +49,7 @@ extension MusicNPMusicNowPlayingControlsViewController {
     func audioBadgeTitle(for trait: MusicNPAudioTrait) -> String? {
         switch trait {
         case .hapticsMusic:
-            return String(localized: "Music Haptics")
+            return String(localized: "Haptics Unavailable")
         case .hapticsMusicSlash:
             return String(localized: "Music Haptics")
         case .hiResLossless:
@@ -57,22 +57,20 @@ extension MusicNPMusicNowPlayingControlsViewController {
         case .dolbyAtmos, .dolbyAudio:
             return nil
         case .lossy:
-            return String(localized: "Lossy")
+            return String(localized: "Hi\u{2011}Res\u{00A0}Lossless")
         case .lossless:
             return String(localized: "Lossless")
         case .none:
             return nil
-        case .spatialAudio:
+        case .spatialAudio, .unset:
             return String(localized: "Spatial Audio")
-        case .unset:
-            return nil
         }
     }
 
     // 0x1001adf3c
     func updatePlayingItemAudioTraitBadge(source: MusicNPAudioBadgeSource) {
         let trait = source.musicNPAudioTrait
-        let tint = source.musicNPAudioBadgeTint
+        let tint = MusicNPNowPlayingTransitionsButton.DAT_1014d2dc0
         guard let button = playingItemAudioTraitButton else { return }
 
         var configuration: UIButton.Configuration?
@@ -100,7 +98,7 @@ extension MusicNPMusicNowPlayingControlsViewController {
             plain.background = background
             if let image = audioBadgeImage(for: trait) {
                 plain.image = image.withTintColor(tint, renderingMode: .alwaysOriginal)
-                plain.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(textStyle: .caption2, scale: .large)
+                plain.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(textStyle: .caption2, scale: .medium)
                 var attributes = AttributeContainer()
                 attributes.font = UIFont.systemFont(ofSize: UIFont.preferredFont(forTextStyle: .caption1).pointSize, weight: .medium)
                 if let title = audioBadgeTitle(for: trait) {
@@ -113,9 +111,10 @@ extension MusicNPMusicNowPlayingControlsViewController {
             identifier = "nowPlayingAudioBadgeSpatialButton"
         default:
             var bordered = UIButton.Configuration.borderedTinted()
-            let color = source.musicNPAudioBadgeUsesDarkTint ? source.musicNPAudioBadgeDarkTint : UIColor.white
-            let font = UIFont.systemFont(ofSize: UIFont.preferredFont(forTextStyle: .caption2).pointSize, weight: .bold)
-            bordered.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(font: font, scale: .large)
+            let glow = MusicNPNowPlayingShuffleButton.source?.isGlowTraitOn(traitCollection) ?? false
+            let color = glow ? MusicNPNowPlayingTransitionsButton.DAT_1014d2da8 : UIColor.tertiaryLabel
+            let font = UIFont.preferredFont(forTextStyle: .caption2, weight: .bold)
+            bordered.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(font: font, scale: .medium)
             if let image = audioBadgeImage(for: trait) {
                 bordered.image = image.withTintColor(color, renderingMode: .alwaysOriginal)
             }

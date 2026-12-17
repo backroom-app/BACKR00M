@@ -1,4 +1,5 @@
 import UIKit
+import os
 
 @MainActor
 protocol MusicNPNowPlayingTransitionsSource {
@@ -15,18 +16,26 @@ struct MusicNPDefaultTransitionsSource: MusicNPNowPlayingTransitionsSource {
     func glowTraitIsSet(_ traitCollection: UITraitCollection) -> Bool {
         traitCollection.userInterfaceStyle == .dark
     }
-    var unselectedGlowTint: UIColor { .white }
+    var unselectedGlowTint: UIColor { MusicNPNowPlayingTransitionsButton.DAT_1014d2da8 }
 }
 
 @MainActor
 final class MusicNPNowPlayingTransitionsButton: UIButton {
     static var source: any MusicNPNowPlayingTransitionsSource = MusicNPDefaultTransitionsSource()
 
+    // 0x1005c45b8
+    static let DAT_1014d2da8: UIColor = UIColor.white.withAlphaComponent(0.45)
+
+    // 0x1005c4418
+    static let DAT_1014d2dc0: UIColor = UIColor.tertiaryLabel
+
     var buttonState: MusicNPNowPlayingQueueHeaderView.QueueButtonState
     var transitionStyle: Int
     var defaultColor: UIColor?
     var selectedColor: UIColor?
     var selectedBackgroundColor: UIColor?
+
+    static let logger = Logger(subsystem: "com.apple.Music", category: "NowPlaying") // guess
 
     // 0x10023cf74
     override init(frame: CGRect) {
@@ -45,10 +54,10 @@ final class MusicNPNowPlayingTransitionsButton: UIButton {
         setImage(selected, for: .selected)
         updateAccessibility()
         updateAppearance()
-        clipsToBounds = true
+        adjustsImageSizeForAccessibilityContentSizeCategory = true
         layer.cornerCurve = .continuous
         layer.cornerRadius = 7
-        registerForTraitChanges(Self.source.glowTraits + [UITraitUserInterfaceStyle.self]) { (button: MusicNPNowPlayingTransitionsButton, _: UITraitCollection) in
+        registerForTraitChanges(Self.source.glowTraits) { (button: MusicNPNowPlayingTransitionsButton, _: UITraitCollection) in
             button.updateAppearance()
         }
     }
@@ -65,11 +74,13 @@ final class MusicNPNowPlayingTransitionsButton: UIButton {
         switch transitionStyle {
         case 0: name = "crossfade"
         case 1: name = "automix"
-        default: return nil
+        default:
+            Self.logger.error("Unknown MPTransitionStylePreference=\(transitionStyle)")
+            name = "automix"
         }
         let image = UIImage(named: name)
         if image == nil || skip { return image }
-        return image?.applyingSymbolConfiguration(.preferringMulticolor()) ?? image
+        return image?.applyingSymbolConfiguration(.preferringMonochrome()) ?? image
     }
 
     // 0x10023d2b0
@@ -85,7 +96,7 @@ final class MusicNPNowPlayingTransitionsButton: UIButton {
             tintColor = isSelected ? selectedColor : defaultColor
             backgroundColor = isSelected ? selectedBackgroundColor : UIColor.clear
         } else {
-            tintColor = isSelected ? selectedColor : Self.source.unselectedGlowTint
+            tintColor = isSelected ? selectedColor : Self.DAT_1014d2da8
             backgroundColor = isSelected ? selectedBackgroundColor : UIColor.clear
         }
     }

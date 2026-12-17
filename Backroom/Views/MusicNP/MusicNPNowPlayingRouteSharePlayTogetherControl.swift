@@ -4,18 +4,39 @@ import AVKit
 @MainActor
 final class MusicNPNowPlayingRouteSharePlayTogetherControl: UIView {
     enum Style {
+        case active(Int)
         case routeOnly
+        case inactive
     }
 
-    static let DAT_1014d2b90: CGFloat = 32
-    static let DAT_1014d2b98: CGFloat = 0
-    static let DAT_1014d2ba0: CGFloat = 0
+    // 0x10048cdcc
+    static let DAT_1014d2b80: CGFloat = 12
+    // 0x10048cdf0
+    static let DAT_1014d2b88: CGFloat = 3
+    // 0x10048ce14
+    static let DAT_1014d2b90: CGFloat = 8
+    // 0x10048ce38
+    static let DAT_1014d2b98: CGFloat = 6
+    // 0x10048ce5c
+    static let DAT_1014d2ba0: CGFloat = 10
 
-    let routeButton: AVRoutePickerView
+    // 0x10048ce80
+    static let DAT_1014d2bb0 = UIColor { traits in
+        traits.accessibilityContrast == .high ? UIColor.label : UIColor.secondaryLabel // guess
+    }
+
+    // 0x10048cf0c
+    static let DAT_1014d2ba8 = UIColor { traits in
+        traits.accessibilityContrast == .high ? UIColor.label : UIColor.label // guess
+    }
+
+    let routeButton: AVRoutePickerView // guess
+    let sharePlayTogetherButton: UIButton
     var style: Style = .routeOnly
     var isBadgeVisible: Bool = false
     let containerView: UIStackView
     let routeButtonContainerView: UIView
+    let sharePlayTogetherButtonContainerView: UIView
     let badgeView: UIView
     var inactiveStyleConstraints: [NSLayoutConstraint] = []
     var activeStyleConstraints: [NSLayoutConstraint] = []
@@ -24,37 +45,55 @@ final class MusicNPNowPlayingRouteSharePlayTogetherControl: UIView {
 
     // 0x10048d71c
     override init(frame: CGRect) {
-        let picker = AVRoutePickerView(frame: .zero)
-        picker.activeTintColor = .white
-        picker.tintColor = .white
-        picker.backgroundColor = .clear
-        picker.prioritizesVideoDevices = false
+        let picker = AVRoutePickerView(frame: .zero) // guess
+        picker.activeTintColor = .white // guess
+        picker.tintColor = .white // guess
+        picker.backgroundColor = .clear // guess
+        picker.prioritizesVideoDevices = false // guess
         picker.translatesAutoresizingMaskIntoConstraints = false
         routeButton = picker
+
+        let sharePlay = UIButton()
+        sharePlay.translatesAutoresizingMaskIntoConstraints = false
+        sharePlayTogetherButton = sharePlay
 
         let stack = UIStackView()
         stack.translatesAutoresizingMaskIntoConstraints = false
         containerView = stack
         routeButtonContainerView = UIView()
+        sharePlayTogetherButtonContainerView = UIView()
         badgeView = UIView()
 
         super.init(frame: frame)
 
         layer.allowsGroupBlending = false
         containerView.axis = .horizontal
-        containerView.distribution = .fill
+        containerView.distribution = .fillEqually
         containerView.alignment = .fill
-        containerView.spacing = 0
+        containerView.spacing = 1
         containerView.clipsToBounds = true
         containerView.addArrangedSubview(routeButtonContainerView)
+        containerView.addArrangedSubview(sharePlayTogetherButtonContainerView)
         addSubview(containerView)
         addSubview(badgeView)
         badgeView.isHidden = true
-        badgeView.backgroundColor = tintColor
+        badgeView.backgroundColor = tintColor // guess
         badgeView.cornerConfiguration = .corners(radius: .fixed(Self.DAT_1014d2b90 * 0.5))
+        routeButton.minimumContentSizeCategory = .large
         routeButton.maximumContentSizeCategory = .large
         routeButtonContainerView.addSubview(routeButton)
+        sharePlayTogetherButtonContainerView.addSubview(sharePlayTogetherButton)
+        sharePlayTogetherButton.configurationUpdateHandler = { [weak self] button in
+            self?.updateSharePlayTogetherButtonConfiguration(button)
+        }
 
+        inactiveStyleConstraints = [
+            sharePlayTogetherButton.centerXAnchor.constraint(equalTo: sharePlayTogetherButtonContainerView.centerXAnchor),
+        ]
+        activeStyleConstraints = [
+            sharePlayTogetherButton.leadingAnchor.constraint(equalTo: sharePlayTogetherButtonContainerView.leadingAnchor, constant: Self.DAT_1014d2b98),
+            sharePlayTogetherButton.trailingAnchor.constraint(equalTo: sharePlayTogetherButtonContainerView.trailingAnchor, constant: -Self.DAT_1014d2ba0),
+        ]
         routeOnlyStyleConstraints = [
             routeButton.leadingAnchor.constraint(equalTo: routeButtonContainerView.leadingAnchor),
             routeButton.trailingAnchor.constraint(equalTo: routeButtonContainerView.trailingAnchor),
@@ -65,17 +104,115 @@ final class MusicNPNowPlayingRouteSharePlayTogetherControl: UIView {
             containerView.trailingAnchor.constraint(equalTo: trailingAnchor),
             containerView.topAnchor.constraint(equalTo: topAnchor),
             containerView.bottomAnchor.constraint(equalTo: bottomAnchor),
-            routeButton.centerYAnchor.constraint(equalTo: routeButtonContainerView.centerYAnchor),
             routeButton.centerXAnchor.constraint(equalTo: routeButtonContainerView.centerXAnchor),
+            routeButton.centerYAnchor.constraint(equalTo: routeButtonContainerView.centerYAnchor),
+            sharePlayTogetherButton.centerYAnchor.constraint(equalTo: sharePlayTogetherButtonContainerView.centerYAnchor),
         ] + routeOnlyStyleConstraints)
         applyStyle()
     }
 
-    required init?(coder: NSCoder) { nil }
+    // 0x10048f010
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
 
+    // 0x10048d074
     func applyStyle() {
+        let toDeactivate: [NSLayoutConstraint]
+        let alsoDeactivate: [NSLayoutConstraint]
+        let toActivate: [NSLayoutConstraint]
+        switch style {
+        case .routeOnly:
+            sharePlayTogetherButtonContainerView.isHidden = true
+            routeButtonContainerView.backgroundColor = .clear
+            containerView.cornerConfiguration = .corners(radius: .fixed(0)) // guess
+            toDeactivate = activeStyleConstraints
+            alsoDeactivate = inactiveStyleConstraints
+            toActivate = routeOnlyStyleConstraints
+        case .inactive:
+            sharePlayTogetherButtonContainerView.isHidden = false
+            sharePlayTogetherButtonContainerView.backgroundColor = .quaternarySystemFill
+            routeButtonContainerView.backgroundColor = sharePlayTogetherButtonContainerView.backgroundColor
+            containerView.cornerConfiguration = .capsule()
+            toDeactivate = activeStyleConstraints
+            alsoDeactivate = routeOnlyStyleConstraints
+            toActivate = inactiveStyleConstraints
+        case .active:
+            sharePlayTogetherButtonContainerView.isHidden = false
+            sharePlayTogetherButtonContainerView.backgroundColor = .tertiarySystemFill
+            routeButtonContainerView.backgroundColor = sharePlayTogetherButtonContainerView.backgroundColor
+            containerView.cornerConfiguration = .capsule()
+            toDeactivate = inactiveStyleConstraints
+            alsoDeactivate = routeOnlyStyleConstraints
+            toActivate = activeStyleConstraints
+        }
+        NSLayoutConstraint.deactivate(toDeactivate)
+        NSLayoutConstraint.deactivate(alsoDeactivate)
+        NSLayoutConstraint.activate(toActivate)
+        sharePlayTogetherButton.setNeedsUpdateConfiguration()
         invalidateIntrinsicContentSize()
-        routeButton.isHidden = false
+    }
+
+    // 0x10048e148
+    func updateSharePlayTogetherButtonConfiguration(_ button: UIButton) {
+        var configuration = UIButton.Configuration.plain()
+        configuration.background.backgroundColor = .clear
+        let base = UIImage.SymbolConfiguration(pointSize: 12)
+            .applying(UIImage.SymbolConfiguration(weight: .bold))
+        let color: UIColor
+        switch style {
+        case .routeOnly, .inactive:
+            configuration.title = nil
+            color = Self.DAT_1014d2bb0
+        case .active(let count):
+            if count > 0 {
+                configuration.title = String.localizedStringWithFormat("%ld", count)
+            } else {
+                configuration.title = nil
+            }
+            color = Self.DAT_1014d2ba8
+        }
+        configuration.preferredSymbolConfigurationForImage = base
+            .applying(UIImage.SymbolConfiguration(hierarchicalColor: color))
+        configuration.image = UIImage(systemName: "shareplay")
+        configuration.baseForegroundColor = .label
+        configuration.imagePadding = 4 // guess
+        configuration.contentInsets = .zero // guess
+        configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
+            attributes // guess
+        }
+        button.configuration = configuration
+    }
+
+    // 0x10048ea90
+    func updateBadgeMask() {
+        guard isBadgeVisible else {
+            containerView.layer.mask = nil
+            badgeView.isHidden = true
+            return
+        }
+        let shape = CAShapeLayer()
+        let path = CGMutablePath()
+        let ellipse = CGRect(
+            x: bounds.maxX - Self.DAT_1014d2b80 + Self.DAT_1014d2b88,
+            y: -Self.DAT_1014d2b88,
+            width: Self.DAT_1014d2b80,
+            height: Self.DAT_1014d2b80
+        )
+        path.addEllipse(in: ellipse)
+        path.addRect(CGRect(
+            x: 0,
+            y: -Self.DAT_1014d2b88,
+            width: Self.DAT_1014d2b88 + bounds.width,
+            height: Self.DAT_1014d2b88 + bounds.height
+        ))
+        shape.path = path
+        shape.fillRule = .evenOdd
+        containerView.layer.mask = shape
+        badgeView.isHidden = false
+        badgeView.center = CGPoint(x: ellipse.midX, y: ellipse.midY)
+        let frame = badgeView.frame
+        badgeView.frame = CGRect(x: frame.minX, y: frame.minY, width: Self.DAT_1014d2b90, height: Self.DAT_1014d2b90)
     }
 
     // 0x10048d508
@@ -83,6 +220,10 @@ final class MusicNPNowPlayingRouteSharePlayTogetherControl: UIView {
         switch style {
         case .routeOnly:
             return routeButton.intrinsicContentSize
+        case .inactive:
+            return CGSize(width: 97, height: 32)
+        case .active:
+            return CGSize(width: UIView.noIntrinsicMetric, height: UIView.noIntrinsicMetric)
         }
     }
 
@@ -90,6 +231,9 @@ final class MusicNPNowPlayingRouteSharePlayTogetherControl: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
         if !bounds.equalTo(lastSeenBounds) {
+            if isBadgeVisible {
+                updateBadgeMask()
+            }
             applyStyle()
             lastSeenBounds = bounds
         }
@@ -100,22 +244,29 @@ final class MusicNPNowPlayingRouteSharePlayTogetherControl: UIView {
         switch style {
         case .routeOnly:
             return routeButton.sizeThatFits(size)
+        case .inactive:
+            return CGSize(width: 97, height: 32)
+        case .active:
+            let width = sharePlayTogetherButton.sizeThatFits(size).width
+            let half = width + (Self.DAT_1014d2b98 + Self.DAT_1014d2ba0)
+            return CGSize(width: half + half + containerView.spacing, height: 32) // guess
         }
     }
 
     // 0x10048e808
     func hitRect() -> CGRect {
-        let frame = routeButton.convert(routeButton.bounds, to: self)
-        return bounds.union(frame)
+        let insets = (routeButton as AnyObject as? MusicNPHitRectInsetting)?.hitRectInsets ?? .zero // guess
+        return bounds.inset(by: insets)
     }
 
     // 0x10048e8b4
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
-        if case .routeOnly = style, isUserInteractionEnabled, !isHidden, alpha > 0.01,
-           hitRect().contains(point) {
-            let converted = convert(point, to: routeButton)
-            if let hit = routeButton.hitTest(converted, with: event) { return hit }
-            return routeButton
+        if case .routeOnly = style {
+            if isUserInteractionEnabled, self.point(inside: point, with: event) {
+                let converted = convert(point, to: routeButton) // guess
+                return routeButton.hitTest(converted, with: event) ?? routeButton // guess
+            }
+            return nil
         }
         return super.hitTest(point, with: event)
     }

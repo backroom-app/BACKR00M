@@ -3,12 +3,12 @@ import UIKit
 @MainActor
 final class MusicNPNowPlayingAttributionView: UIView {
     static let DAT_1014369f8: CGFloat = 4
-    static let DAT_101436a08: CGFloat = 8
-    static let DAT_101436a18: CGFloat = 8
+    static let DAT_101436a08: CGFloat = 10
+    static let DAT_101436a18: CGFloat = 5
 
     var displayName: String?
     var artwork: UIImage?
-    var artworkCachingReference = NSObject()
+    var artworkCachingReference = NSObject() // guess
 
     private var __lazy_storage___backgroundView: UIView?
     private var __lazy_storage___artworkView: UIImageView?
@@ -16,27 +16,46 @@ final class MusicNPNowPlayingAttributionView: UIView {
 
     var backgroundView: UIView {
         if let view = __lazy_storage___backgroundView { return view }
-        let view = UIView()
+        let view = Self.makeBackgroundView(self)
         __lazy_storage___backgroundView = view
         return view
     }
 
     var artworkView: UIImageView {
         if let view = __lazy_storage___artworkView { return view }
-        let view = UIImageView()
-        view.contentMode = .scaleAspectFill
-        view.clipsToBounds = true
+        let view = UIImageView() // guess
+        view.contentMode = .scaleAspectFill // guess
+        view.clipsToBounds = true // guess
         __lazy_storage___artworkView = view
         return view
     }
 
     var displayNameLabel: UILabel {
         if let label = __lazy_storage___displayNameLabel { return label }
+        let label = Self.makeDisplayNameLabel()
+        __lazy_storage___displayNameLabel = label
+        return label
+    }
+
+    // 0x10048428c
+    static func makeBackgroundView(_ owner: UIView) -> UIView {
+        let view = UIView()
+        view.backgroundColor = UIColor.white.withAlphaComponent(0.1)
+        view.layer.borderWidth = 1.0 / owner.traitCollection.displayScale
+        view.layer.borderColor = UIColor.white.withAlphaComponent(0.04).cgColor
+        view.layer.shadowOffset = CGSize(width: 0, height: 2)
+        view.layer.shadowColor = UIColor.black.withAlphaComponent(0.02).cgColor
+        view.layer.setValue(true, forKey: "shadowPathIsBounds")
+        return view
+    }
+
+    // 0x1004845c0
+    static func makeDisplayNameLabel() -> UILabel {
         let label = UILabel()
-        label.font = UIFont.preferredFont(forTextStyle: .caption1).withWeight(.semibold)
+        label.font = UIFont.preferredFont(forTextStyle: .caption1, weight: .semibold)
+        label.setContentHuggingPriority(UILayoutPriority(1000), for: .vertical)
         label.adjustsFontForContentSizeCategory = true
         label.maximumContentSizeCategory = .extraExtraExtraLarge
-        __lazy_storage___displayNameLabel = label
         return label
     }
 
@@ -78,11 +97,5 @@ final class MusicNPNowPlayingAttributionView: UIView {
             height: label.height
         )
         cornerConfiguration = .capsule()
-    }
-}
-
-private extension UIFont {
-    func withWeight(_ weight: UIFont.Weight) -> UIFont {
-        UIFont.systemFont(ofSize: pointSize, weight: weight)
     }
 }
