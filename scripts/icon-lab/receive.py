@@ -25,6 +25,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         if not self._from_lab():
+            # Read the refused body first: closing with it unread sends a TCP reset, which macOS delivers before the 403.
+            self.rfile.read(min(int(self.headers.get("Content-Length", 0) or 0), 1 << 20))
+            self.close_connection = True
             self.send_response(403); self._cors(); self.end_headers()
             self.wfile.write(b"refused: open the lab with the link receive.py printed"); return
         name = os.path.basename(self.path.strip("/"))
