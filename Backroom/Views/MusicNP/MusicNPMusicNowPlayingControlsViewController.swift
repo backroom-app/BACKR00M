@@ -115,7 +115,7 @@ class MusicNPMusicNowPlayingControlsViewController: UIViewController {
         didSet { allowsMotionDidSet(oldValue) }
     }
     var isAnimatingDismissal: Bool = false
-    var availableMotionData: [MusicNPEditorialVideoArtworkFlavor: AnyObject] = [:]
+    var availableMotionData: [MusicNPEditorialVideoArtworkFlavor: MusicNPMotionData] = [:]
     var artworkTransitionData: UInt32 = 0x200
     var artworkView: MusicNPNowPlayingContentView? {
         didSet { artworkViewDidSet(oldValue) }
