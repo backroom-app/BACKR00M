@@ -69,6 +69,7 @@
 Backroom is an iPhone music app. A module is one JavaScript file that Backroom downloads from an https address and runs on the phone in a sandbox. The source I want to turn into a module: &lt;PLATFORM, API OR GITHUB REPO&gt;.
 
 THE REPOSITORY
+Start from the template at https://github.com/backroom-app/module-template (Use this template, or copy its files): it has all four files below with a working example to replace.
 - module.js at the root: the module itself. Backroom installs it from
   https://raw.githubusercontent.com/&lt;owner&gt;/&lt;repo&gt;/&lt;default branch&gt;/module.js
 - README.md: what the module does, which servers it talks to, and the install address above.
@@ -142,6 +143,7 @@ WHEN YOU ARE DONE
       <li>In Backroom, open Settings &gt; Modules. Modules people built show under Made by People; tap Get.</li>
       <li>Or paste the module's address (<code>https://raw.githubusercontent.com/you/repo/main/module.js</code>) and tap Add Module.</li>
     </ol>
+    <p>Building one yourself? Start from the <a href="https://github.com/backroom-app/module-template">module template</a>: an example module, its offline test, a README and a license.</p>
     <p>Only add modules you trust. A module from anyone but Backroom is marked Unverified.</p>
   </main>
 
