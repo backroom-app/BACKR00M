@@ -69,7 +69,6 @@ extension MusicNPMusicNowPlayingControlsViewController {
         repeatButton.addAction(UIAction { [weak self] _ in
             self?.repeatButtonTapped()
         }, for: .touchUpInside)
-        updateShuffleAndRepeatButtonsVisibility() // guess
     }
 
     // 0x10019e82c
@@ -181,8 +180,10 @@ extension MusicNPMusicNowPlayingControlsViewController {
             }
             if button.isEnabled {
                 button.isHidden = false
+            } else if let playingItem = (controlsSetupSource as? MusicNPPlayingItemChangeSource)?.nowPlaying(controls: self)?.tracklist?.playingItem {
+                button.isHidden = playingItem.musicNPDuration.isIndefinite
             } else {
-                button.isHidden = false // guess
+                button.isHidden = false
             }
         }
     }
