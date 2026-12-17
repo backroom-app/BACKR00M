@@ -17,20 +17,67 @@ Next ID: T24
 
 - [ ] T1 Check Now Playing port on phone
   files: Views/MusicNP (Music.app Now Playing port, Debug › Music.app Now Playing)
-  note: art not blank, lyrics background draws, lyric lines light up and animate, instrumental dots, queue drag works
+  check: art not blank
+  check: lyrics background draws
+  check: lyric lines light up and animate
+  check: instrumental dots
+  check: queue drag works
   note: "when actually done"
 - [ ] T14 Phone checks from Dec 17 list
-  note: from the manager chat: lyric tap seeks, scrub glides, paused fill rests between letters, glow whole, volume bar hides with lyrics, one small glass ring, Now Playing background is Apple's blurred art, Dock rim look on album art, native Spotify sign-in (one button, Spotify login, playlists), Spotify takes the exportify.app redirect; older never-confirmed items (Use Strong Password, empty Library, playlist Rename/Delete, chat field, profile menu, Equalizer lock, title slide, one spinner); album dock slide both ways; Search left-edge close swipe smooth; page dots never under the bar when a song starts; tapping a paused album row resumes from the spot; active lyric line lights up fully; Inbox badge count while signed in; school and Top Artists names sharp (else a screen picture); school page drop after slide (bug 60)
+  check: lyric tap seeks
+  check: scrub glides
+  check: paused fill rests between letters
+  check: glow whole
+  check: volume bar hides with lyrics
+  check: one small glass ring
+  check: Now Playing background is Apple's blurred art
+  check: Dock rim look on album art
+  check: native Spotify sign-in: one button, Spotify login, then playlists
+  check: Spotify takes the exportify.app redirect
+  check: Use Strong Password
+  check: empty Library
+  check: playlist Rename/Delete
+  check: chat field
+  check: profile menu
+  check: Equalizer lock
+  check: title slide
+  check: one spinner
+  check: album dock slide both ways
+  check: Search left-edge close swipe smooth
+  check: page dots never under the bar when a song starts
+  check: tapping a paused album row resumes from the spot
+  check: active lyric line lights up fully
+  check: Inbox badge count while signed in
+  check: school and Top Artists names sharp (else a screen picture)
+  check: school page drop after slide (bug 60)
 - [ ] T15 Post one comment, try email code
-  note: manager list items 8 and 9: post a comment on any song; signed out, Use Email Code Instead and type the code
+  check: post a comment on any song
+  check: signed out, Use Email Code Instead and type the code
 - [ ] T16 Owner calls waiting on you
-  note: keep or delete Backroom's own Spotify reader; Social re-tap share prompt; keyboard teardown look; Plans tile flash before Unlocked; UnlockSheet Lantern.allows scope; start or drop the two proposed workers (Settings Perf And Artwork, Lyrics And Social Queue); archive local_1c4ab7ce and local_77090ddd; reword the CLAUDE.md tab-bar rule for zoom pushes; which moment the Search glass fails to grow; Equalizer lock badge or none; Inbox badge counts notifications or grouped rows
+  check: keep or delete Backroom's own Spotify reader
+  check: Social re-tap share prompt
+  check: keyboard teardown look
+  check: Plans tile flash before Unlocked
+  check: UnlockSheet Lantern.allows scope
+  check: start or drop the two proposed workers (Settings Perf And Artwork, Lyrics And Social Queue)
+  check: archive local_1c4ab7ce and local_77090ddd
+  check: reword the CLAUDE.md tab-bar rule for zoom pushes
+  check: which moment the Search glass fails to grow
+  check: Equalizer lock badge or none
+  check: Inbox badge counts notifications or grouped rows
 - [ ] T17 Now Playing port owner calls
-  note: mini bar shuffle and repeat colour (blue or plain); keep the instrumental-break dot space or not; load Apple's real MusicCoreUI views or keep porting (mostly superseded)
+  check: mini bar shuffle and repeat colour (blue or plain)
+  check: keep the instrumental-break dot space or not
+  check: load Apple's real MusicCoreUI views or keep porting (mostly superseded)
 - [ ] T18 Paid Apple account and server steps
-  note: paid developer account (TestFlight, push, Pro); Associated Domains webcredentials plus AASA on joinbackroom.app; redeploy sign-upload, finish-upload, sign-play, lantern, lantern-claim at Pro setup; SubQ key for Jev; sudo xcode-select -s /Applications/Xcode.app
+  check: paid developer account (TestFlight, push, Pro)
+  check: Associated Domains webcredentials plus AASA on joinbackroom.app
+  check: redeploy sign-upload, finish-upload, sign-play, lantern, lantern-claim at Pro setup
+  check: SubQ key for Jev
+  check: sudo xcode-select -s /Applications/Xcode.app
 - [ ] T19 Send logs if hangs recur
-  note: amr-freezes.log or amr-touch.log with the "settings redraw storm caller:" line after the next Settings storm; sandbox blocks .claude/skills writes in the dock worker's worktree (allow, or keep its separate clone)
+  check: amr-freezes.log or amr-touch.log with the "settings redraw storm caller:" line after the next Settings storm
+  check: sandbox blocks .claude/skills writes in the dock worker's worktree (allow, or keep its separate clone)
 
 ## Agent
 
