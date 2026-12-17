@@ -12,6 +12,7 @@ MainActor.assumeIsolated {
         let view = HStack(alignment: .firstTextBaseline, spacing: 0) {
             Text("H")
             Image(systemName: name)
+                .padding(.leading, 60)
         }
         .padding(.trailing, 60)
         .font(.system(size: 100, weight: .regular))

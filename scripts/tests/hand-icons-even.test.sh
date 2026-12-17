@@ -18,8 +18,8 @@ import json, sys
 icons = json.load(open(sys.argv[1]))
 for name, icon in sorted(icons.items()):
     xs = [float(p.split(",")[0]) for c in icon["contours"] for p in c["points"].split()]
-    if xs and max(xs) > icon["width"] - 0.5:
+    if xs and (min(xs) < icon.get("left", 0) + 0.5 or max(xs) > icon["width"] - 0.5):
         print(name)
 ' scripts/handdrawn/outlines.json)
-[[ -z $cut ]] || { print -r -- "these icons were traced from a picture narrower than their drawing, so their right side is sliced flat; render them with room (scripts/handdrawn/render-symbols.swift) and trace them again:"; print -r -- "$cut"; fail=1 }
+[[ -z $cut ]] || { print -r -- "FAIL these icons were traced from a picture narrower than their drawing, so a side is sliced flat; render them with room on both sides (scripts/handdrawn/render-symbols.swift) and trace them again (scripts/handdrawn/trace-outlines.py):"; print -r -- "$cut"; fail=1 }
 exit $fail
