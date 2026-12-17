@@ -8,6 +8,18 @@ fail=0
 out=$(scripts/private-symbols.sh 2>&1) || { print -r -- "FAIL: the app's hidden names are not all found in the export list: $out"; fail=1 }
 [[ $out == *"names checked against $PRIVATE_SYMBOL_EXPORTS"* ]] || { print -r -- "FAIL: the check does not say where it read the names: $out"; fail=1 }
 [[ $out == *'"_UIEnhancedLandscapeEnabled" is device-only'* ]] || { print -r -- "FAIL: a device-only name missing from the exports is not called device-only: $out"; fail=1 }
+[[ $out == *"Swift types (PrivateType) checked against $PRIVATE_SYMBOL_EXPORTS"* ]] || { print -r -- "FAIL: the Swift types the app finds by name are not checked: $out"; fail=1 }
+types=$probe_root/Backroom/Backend/Support/PrivateType.swift
+cp $types $probe_root/types.orig 2>/dev/null
+sed -i.bak 's/^    case backdropView = /    case madeUpType = "MediaCoreUI.MadeUpTypeForTheTest"\n    case backdropView = /' $types && rm -f $types.bak
+out=$(AMR_GUARD_ROOT=$probe_root scripts/private-symbols.sh 2>&1) && { print -r -- "FAIL: a made-up Swift type passed"; fail=1 }
+[[ $out == *'No Swift struct "MediaCoreUI.MadeUpTypeForTheTest"'* ]] || { print -r -- "FAIL: the made-up Swift type is not named: $out"; fail=1 }
+cp $probe_root/types.orig $types 2>/dev/null
+sed -i.bak 's/^    case backdropView = "\(.*\)"$/    case backdropView="\1"/' $types && rm -f $types.bak
+AMR_GUARD_ROOT=$probe_root scripts/private-symbols.sh >/dev/null 2>&1 && { print -r -- "FAIL: a Swift type spelled another way was skipped silently"; fail=1 }
+cp $probe_root/types.orig $types 2>/dev/null
+probe_run scripts/private-symbols.sh ZZTypeProbe.swift 'let zz = getsectiondata(h, "__TEXT", "__swift5_types", &n)'
+(( code != 0 )) || { print -r -- "FAIL: a raw read of the Swift type list outside PrivateType passed"; fail=1 }
 sed -i.bak 's/^    case uiEnhancedLandscapeEnabled = /    case madeUp = "_UIMadeUpNameForTheTest"\n    case uiEnhancedLandscapeEnabled = /' $list && rm -f $list.bak
 out=$(AMR_GUARD_ROOT=$probe_root scripts/private-symbols.sh 2>&1) && { print -r -- "FAIL: a made-up hidden name passed"; fail=1 }
 [[ $out == *'"_UIMadeUpNameForTheTest"'* ]] || { print -r -- "FAIL: the made-up name is not named: $out"; fail=1 }

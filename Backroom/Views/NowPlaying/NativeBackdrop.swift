@@ -3,45 +3,58 @@ import Darwin
 import MetalKit
 import ObjectiveC
 import MachO
-import MediaCoreUI // interface-only stub in Stubs/, weak-linked (project.yml)
 
-/// The system's own Now Playing backdrop (private MediaCoreUI.BackdropView), hosted as-is.
-/// Used when the running OS still exports it; otherwise `AnimatedArtworkBackground`
-/// keeps the Metal replica. The symbol list is exactly what the stub links against.
+/// The system's own Now Playing backdrop (private MediaCoreUI.BackdropView, a SwiftUI struct holding only its image),
+/// hosted as-is. iOS 27 exports none of its symbols, so the type and its intensity key come from MediaCoreUI's
+/// Swift type list (PrivateType). Used when the running OS has it in that shape; otherwise
+/// `AnimatedArtworkBackground` keeps the Metal replica.
 enum NativeBackdrop {
+    private static let backdropType: (any View.Type)? =
+        PrivateType.backdropView.resolved({ metadata($0) as? any View.Type }, absent: nil)
+    private static let intensityKey: (any EnvironmentKey.Type)? =
+        PrivateType.backdropIntensityKey.resolved({ metadata($0) as? any EnvironmentKey.Type }, absent: nil)
+
     static let available: Bool = {
-        let symbols = [
-            PrivateSymbol.backdropViewConformance,
-            PrivateSymbol.backdropViewInit,
-            PrivateSymbol.backdropViewMetadata,
-            PrivateSymbol.backdropViewDescriptor,
-        ]
-        let ok = symbols.allSatisfy(\.isPresent)
-        print("[BD] backdrop path: \(ok ? "APPLE MediaCoreUI" : "fallback (MediaCoreUI symbols missing)")")
+        let ok = backdropType.flatMap { built($0, nil) } != nil
+        print("[BD] backdrop path: \(ok ? "APPLE MediaCoreUI" : "fallback (MediaCoreUI.BackdropView missing or changed)")")
         return ok
     }()
 
-    /// Checked apart from `available`: a missing modifier should lose only the intensity, not the whole backdrop.
+    /// Checked apart from `available`: a missing key should lose only the intensity, not the whole backdrop.
     static let hasIntensity: Bool = {
-        let symbols = [
-            PrivateSymbol.backdropIntensity,
-            PrivateSymbol.backdropIntensityOpaqueType,
-        ]
-        let ok = symbols.allSatisfy(\.isPresent)
-        print("[BD] intensity modifier: \(ok ? "available" : "MISSING, running at the wrapper's default")")
+        let ok = intensityKey.map { takesFloat($0) } ?? false
+        print("[BD] intensity key: \(ok ? "available" : "MISSING, running at the wrapper's default")")
         return ok
     }()
 
-    /// The reference Now Playing runs the renderer at intensity 0.2: only exactly 1.0 (the SwiftUI wrapper's
-    /// default) ramps pinchMix up and turns on the warped mesh. `-AMR-bdnointensity YES` to A/B.
+    /// The reference Now Playing runs the renderer at intensity 0.2: only exactly 1.0 (the key's default)
+    /// ramps pinchMix up and turns on the warped mesh. `-AMR-bdnointensity YES` to A/B.
     private static let intensity: Float = 0.2
 
-    // AnyView on purpose: BackdropView's metadata is only touched when this runs,
-    // never merely by `body` type-checking a branch (a missing weak symbol would crash).
     @MainActor static func make(_ image: UIImage?) -> AnyView {
-        let view = BackdropView(image: image, useMask: LaunchHooks.flag("AMR-bdmask")) // launch arg `-AMR-bdmask YES` to A/B
-        guard hasIntensity, !LaunchHooks.flag("AMR-bdnointensity") else { return AnyView(view) }
-        return AnyView(view.backdropIntensity(intensity))
+        guard let view = backdropType.flatMap({ built($0, image) }) else { return AnyView(Color.black) }
+        guard hasIntensity, let key = intensityKey, !LaunchHooks.flag("AMR-bdnointensity") else { return view }
+        return setting(key, to: intensity, on: view)
+    }
+
+    private static func metadata(_ accessFunction: UnsafeRawPointer) -> Any.Type {
+        let access = unsafeBitCast(accessFunction, to: (@convention(c) (Int) -> UnsafeRawPointer).self)
+        return unsafeBitCast(access(0), to: Any.Type.self)
+    }
+
+    /// BackdropView is `struct { let image: UIImage? }` on iOS 27.0.1; any other shape is refused.
+    private static func built<V: View>(_: V.Type, _ image: UIImage?) -> AnyView? {
+        guard MemoryLayout<V>.size == MemoryLayout<UIImage?>.size else { return nil }
+        let view = unsafeBitCast(image, to: V.self)
+        let fields = Mirror(reflecting: view).children.map { "\($0.label ?? ""): \(type(of: $0.value))" }
+        return fields == ["image: \(UIImage?.self)"] ? AnyView(view) : nil
+    }
+
+    private static func takesFloat<K: EnvironmentKey>(_: K.Type) -> Bool { K.Value.self == Float.self }
+
+    private static func setting<K: EnvironmentKey>(_: K.Type, to value: Float, on view: AnyView) -> AnyView {
+        guard let value = value as? K.Value else { return view }
+        return AnyView(view.transformEnvironment(\.self) { $0[K.self] = value })
     }
 
     @MainActor fileprivate static var screenSize: CGSize? {
@@ -155,7 +168,7 @@ struct NativeBackdropView: View {
             }
         }
         var info = Dl_info()
-        if PrivateSymbol.backdropViewMetadata.resolved({ dladdr($0, &info) != 0 }, absent: false), let img = info.dli_fname {
+        if PrivateType.backdropView.resolved({ dladdr($0, &info) != 0 }, absent: false), let img = info.dli_fname {
             print("[BDDUMP] image \(String(cString: img))")
             var n: UInt32 = 0
             if let names = objc_copyClassNamesForImage(img, &n) {
@@ -171,7 +184,7 @@ struct NativeBackdropView: View {
     /// cache and exists nowhere on disk) to Documents. Copy-only, never overwrites; unreadable pages are skipped.
     private static func dumpImageSegments() {
         var info = Dl_info()
-        guard PrivateSymbol.backdropViewMetadata.resolved({ dladdr($0, &info) != 0 }, absent: false), let base = info.dli_fbase else { return }
+        guard PrivateType.backdropView.resolved({ dladdr($0, &info) != 0 }, absent: false), let base = info.dli_fbase else { return }
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         let hdr = base.assumingMemoryBound(to: mach_header_64.self)
         var segs: [(String, UInt64, UInt64)] = []
@@ -213,7 +226,7 @@ struct NativeBackdropView: View {
     /// Methods (with live code addresses), ivars and superclass of the scrim/blur/effect classes.
     private static func dumpClasses() {
         var info = Dl_info()
-        guard PrivateSymbol.backdropViewMetadata.resolved({ dladdr($0, &info) != 0 }, absent: false), let img = info.dli_fname else { return }
+        guard PrivateType.backdropView.resolved({ dladdr($0, &info) != 0 }, absent: false), let img = info.dli_fname else { return }
         var n: UInt32 = 0
         guard let names = objc_copyClassNamesForImage(img, &n) else { return }
         let want = ["Scrim", "EdgeRamp", "BlurLayer", "ColorAdjustments", "EffectLayer", "ReplicatorLayer", "CustomArtworkBackground", "GradientView"]

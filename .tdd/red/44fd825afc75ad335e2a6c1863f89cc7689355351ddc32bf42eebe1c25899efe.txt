@@ -1,0 +1,14 @@
+test: scripts/tests/private-symbols.test.sh
+time: 2026-12-17T02:55:30Z
+tree: 3fd397251f8ec08ff197402b211547d82326529e
+exit: 1
+failure:
+FAIL: the Swift types the app finds by name are not checked: private-symbols: names checked against /Users/empty/Projects/BACKR00M/.claude/worktrees/brave-feistel-c124bf/scripts/tests/private-symbols/exports.txt
+"_UIEnhancedLandscapeEnabled" is device-only (PrivateSymbol.deviceOnly): absent in /Users/empty/Projects/BACKR00M/.claude/worktrees/brave-feistel-c124bf/scripts/tests/private-symbols/exports.txt as expected; its caller gets the absent value
+sed: /var/folders/6p/x0b644yn4mdghgtbngbwwcg00000gn/T//amr-probe.mwHx8y/Backroom/Backend/Support/PrivateType.swift: No such file or directory
+FAIL: a made-up Swift type passed
+FAIL: the made-up Swift type is not named: private-symbols: names checked against /Users/empty/Projects/BACKR00M/.claude/worktrees/brave-feistel-c124bf/scripts/tests/private-symbols/exports.txt
+"_UIEnhancedLandscapeEnabled" is device-only (PrivateSymbol.deviceOnly): absent in /Users/empty/Projects/BACKR00M/.claude/worktrees/brave-feistel-c124bf/scripts/tests/private-symbols/exports.txt as expected; its caller gets the absent value
+sed: /var/folders/6p/x0b644yn4mdghgtbngbwwcg00000gn/T//amr-probe.mwHx8y/Backroom/Backend/Support/PrivateType.swift: No such file or directory
+FAIL: a Swift type spelled another way was skipped silently
+FAIL: a raw read of the Swift type list outside PrivateType passed
