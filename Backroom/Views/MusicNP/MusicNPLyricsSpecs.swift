@@ -17,26 +17,32 @@ struct MusicNPSyncedLyricsSpring {
     }
 }
 
+struct MusicNPLyricsSpringTimingParameters {
+    let mass: Double
+    let stiffness: Double
+    let damping: Double
+}
+
 struct MusicNPLyricsSpecs {
     var isStatic: Bool
     var metric08: Double
-    var metric10: Double
+    var firstLineStartingPosition: Double
     var anchorValue: Double
     var metric20: Double
     var metric28: Double
     var metric30: Double
     var anchorMode: UInt8
-    var staticInset: Double
-    var metric48: Double
+    var staticTopContentInset: Double
+    var staticBottomContentInset: Double
     var metric50: Double
     var metric58: Double
     var flag60: Bool
     var metric68: Double
     var flag70: Bool
-    var lineInset: Double
-    var metric80: Double
-    var unfocusedTransform: CGAffineTransform
-    var lineStagger: Double
+    var lineSpacing: Double
+    var backgroundVocalsTopSpacing: Double
+    var backgroundVocalsDeselectedTransform: CGAffineTransform
+    var lineDelay: Double
     var metricC0: Double
     var modeC8: Int
     var metricD0: Double
@@ -75,7 +81,7 @@ struct MusicNPLyricsSpecs {
     var tintColor1D8: UIColor
     var color1E0: CGColor
     var tintColor1E8: UIColor
-    var focusedTransform: CGAffineTransform
+    var deselectedTransform: CGAffineTransform
     var metric220: Double
     var color228: CGColor
     var color230: UIColor
@@ -90,22 +96,20 @@ struct MusicNPLyricsSpecs {
     var metric2A0: Double
     var metric2A8: Double
     var metric2B0: Int
-    var scrollInset: Double
+    var instrumentalBreakViewHeight: Double
     var metric2C0: Double
     var metric2C8: Double
     var metric2D0: Double
-    var metric2D8: Double
+    var vocalGroupWidthCoefficient: Double
     var metric2E0: Double
     var metric2E8: Double
     var showsVerticalScrollIndicator: Bool
-    var blursUnfocusedLines: Bool
-    var flag2F2: Bool
-    var snapsToLines: Bool
+    var lineBlurEnabled: Bool
+    var hidePreviousLines: Bool
+    var snapScrollToLines: Bool
     var flag2F4: Bool
-    var flag2F5: Bool
-    var duration2F8: Double
-    var duration300: Double
-    var duration308: Double
+    var autoSnapAfterScroll: Bool
+    var lineChangeSpringTimingParametersValues: MusicNPLyricsSpringTimingParameters
     var scrollSpring: MusicNPSyncedLyricsSpring
     var lineSpring: MusicNPSyncedLyricsSpring
     var metric368: Double
@@ -122,23 +126,23 @@ struct MusicNPLyricsSpecs {
         return MusicNPLyricsSpecs(
             isStatic: false,
             metric08: 1.0,
-            metric10: 60.0,
+            firstLineStartingPosition: 60.0,
             anchorValue: 12.0,
             metric20: 0,
             metric28: 0,
             metric30: 0,
             anchorMode: 0x40,
-            staticInset: 22.0,
-            metric48: 30.0,
+            staticTopContentInset: 22.0,
+            staticBottomContentInset: 30.0,
             metric50: 39.0,
             metric58: 0,
             flag60: true,
             metric68: 0,
             flag70: true,
-            lineInset: 25.0,
-            metric80: 15.0,
-            unfocusedTransform: CGAffineTransform(scaleX: 0.9, y: 0.9),
-            lineStagger: 0.05,
+            lineSpacing: 25.0,
+            backgroundVocalsTopSpacing: 15.0,
+            backgroundVocalsDeselectedTransform: CGAffineTransform(scaleX: 0.9, y: 0.9),
+            lineDelay: 0.05,
             metricC0: 0.5,
             modeC8: 2,
             metricD0: 0,
@@ -177,7 +181,7 @@ struct MusicNPLyricsSpecs {
             tintColor1D8: dynamic({ tint }, white),
             color1E0: clear,
             tintColor1E8: dynamic({ tint.withAlphaComponent(0.15) }, white.withAlphaComponent(0.15)),
-            focusedTransform: CGAffineTransform(scaleX: 0.98, y: 0.98),
+            deselectedTransform: CGAffineTransform(scaleX: 0.98, y: 0.98),
             metric220: 0.1,
             color228: clear,
             color230: white,
@@ -192,22 +196,20 @@ struct MusicNPLyricsSpecs {
             metric2A0: 16.0,
             metric2A8: 0,
             metric2B0: 3,
-            scrollInset: 40.0,
+            instrumentalBreakViewHeight: 40.0,
             metric2C0: 12.0,
             metric2C8: 8.0,
             metric2D0: 2.0,
-            metric2D8: 0.85,
+            vocalGroupWidthCoefficient: 0.85,
             metric2E0: 0.1,
             metric2E8: 0.25,
             showsVerticalScrollIndicator: true,
-            blursUnfocusedLines: true,
-            flag2F2: false,
-            snapsToLines: false,
+            lineBlurEnabled: true,
+            hidePreviousLines: false,
+            snapScrollToLines: false,
             flag2F4: false,
-            flag2F5: false,
-            duration2F8: 1,
-            duration300: 100,
-            duration308: 18,
+            autoSnapAfterScroll: false,
+            lineChangeSpringTimingParametersValues: MusicNPLyricsSpringTimingParameters(mass: 1, stiffness: 100, damping: 18),
             scrollSpring: MusicNPSyncedLyricsSpring(mass: 1.0, stiffness: 150, damping: 30, initialVelocity: 0, isEnabled: true),
             lineSpring: MusicNPSyncedLyricsSpring(mass: 1.0, stiffness: 130, damping: 30, initialVelocity: 0, isEnabled: true),
             metric368: 0
@@ -230,9 +232,9 @@ struct MusicNPLyricsSpecs {
     func affectsLayout(comparedTo other: MusicNPLyricsSpecs) -> Bool {
         anchorValue != other.anchorValue
             || anchorMode != other.anchorMode
-            || staticInset != other.staticInset
-            || lineInset != other.lineInset
-            || scrollInset != other.scrollInset
+            || staticTopContentInset != other.staticTopContentInset
+            || lineSpacing != other.lineSpacing
+            || instrumentalBreakViewHeight != other.instrumentalBreakViewHeight
             || lineFont != other.lineFont
             || titleFont != other.titleFont
             || emphasizedLineFont != other.emphasizedLineFont

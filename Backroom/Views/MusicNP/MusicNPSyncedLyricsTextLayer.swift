@@ -313,7 +313,7 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
             guard let self else {
                 return
             }
-            background.setAffineTransform(selected ? .identity : self.specs.unfocusedTransform)
+            background.setAffineTransform(selected ? .identity : self.specs.backgroundVocalsDeselectedTransform)
             background.opacity = selected ? 1 : 0
         }
         guard animated else {
@@ -425,7 +425,7 @@ extension MusicNPSyncedLyricsLineLayer {
             setFocused(false, animated: false)
         }
         isSelected = selected
-        setAffineTransform(selected ? .identity : specs.focusedTransform)
+        setAffineTransform(selected ? .identity : specs.deselectedTransform)
         (contentLayer as? MusicNPSBSTextContentLayer)?.setSelected(selected, animated: true)
     }
 }
