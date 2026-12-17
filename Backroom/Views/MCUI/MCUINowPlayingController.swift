@@ -72,7 +72,8 @@ extension MCUI {
         private func fn_1ce10efdc() {                                                          // 0x1ce10efdc
             MPAVRoutingController.getActiveRoute { [weak self] route in                 // 0x1ce10f0b8
                 nonisolated(unsafe) let activeRoute = route
-                Task { @MainActor in self?.fn_1cdecedd8(activeRoute) }                             // 0x1cdeceab8
+                nonisolated(unsafe) let owner = self
+                Task { @MainActor in owner?.fn_1cdecedd8(activeRoute) }                             // 0x1cdeceab8
             }
         }
 

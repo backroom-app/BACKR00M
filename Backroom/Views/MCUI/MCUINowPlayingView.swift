@@ -5907,8 +5907,9 @@ extension MCUI {
             ]
             notificationObservers = pairs.map { name, phase -> Any in   // 0x1ce09a3b0, 0x1ce09a678
                 NotificationCenter.default.addObserver(forName: name, object: scene, queue: .main) { [weak self] _ in   // 0x1ce09a5a8, 0x1cdef142c, 0x1cdef1854
+                    nonisolated(unsafe) let owner = self
                     MainActor.assumeIsolated {   // 0x1cdef17d0, 0x1ce0eb460
-                        Self.fn_1ce09a858(name, self, phase)   // 0x1ce09b254
+                        Self.fn_1ce09a858(name, owner, phase)   // 0x1ce09b254
                     }
                 }
             }
