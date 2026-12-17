@@ -14,10 +14,10 @@ final class NowPlayingArtworkTests: XCTestCase {
         return url
     }
 
-    private func song(_ id: String, cover: URL) -> MediaItem {
+    private func song(_ id: String, cover: URL, file: URL) -> MediaItem {
         MediaItem(id: id, title: "Song", artistName: "Artist", albumTitle: "Album", albumArtistName: "Artist",
                   duration: 200, artworkURL: cover,
-                  source: .localFile(fileURL: URL(fileURLWithPath: "/tmp/\(id).m4a")),
+                  source: .localFile(fileURL: file),
                   discNumber: 1, trackNumber: 1, genre: nil, year: nil)
     }
 
@@ -43,12 +43,14 @@ final class NowPlayingArtworkTests: XCTestCase {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let id = UUID().uuidString
-        let red = song(id, cover: try cover(.red, in: folder, name: "red.png"))
-        let blue = song(id, cover: try cover(.blue, in: folder, name: "blue.png"))
+        let file = folder.appendingPathComponent("\(id).m4a")
+        try Data().write(to: file)
+        let red = song(id, cover: try cover(.red, in: folder, name: "red.png"), file: file)
+        let blue = song(id, cover: try cover(.blue, in: folder, name: "blue.png"), file: file)
         let store = NowPlayingArtworkStore.shared
         _ = await store.prepare(for: red)
         _ = await store.prepare(for: blue)
-        let art = store.artwork(for: blue)?.image(at: CGSize(width: 20, height: 20))
+        let art = store.artwork(for: blue, cover: Covers.shown(for: blue, audioGone: false))?.image(at: CGSize(width: 20, height: 20))
         XCTAssertTrue(isBlue(art))
     }
 }

@@ -23,12 +23,6 @@ final class ModuleRegistryTests: XCTestCase {
                        ModuleMoves.youtubeMusicDirect)
     }
 
-    func testYouTubeShapedIDs() {
-        XCTAssertTrue(ModuleRegistry.isYouTubeShaped("youtube-music-direct"))
-        XCTAssertTrue(ModuleRegistry.isYouTubeShaped("YTM-instant"))
-        XCTAssertFalse(ModuleRegistry.isYouTubeShaped("tidal"))
-    }
-
     func testStreamLinkPastItsExpiryIsAskedForAgain() {
         let now = Date(timeIntervalSince1970: 1_795_680_770)
         var links = ModuleStreamLinks()

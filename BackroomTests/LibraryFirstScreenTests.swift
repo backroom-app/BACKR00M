@@ -79,8 +79,9 @@ final class LibraryFirstScreenTests: XCTestCase {
                            full.map { $0.artworkURL?.absoluteString.replacingOccurrences(of: oldHome, with: newHome) })
             for sort in [AlbumSort.recentlyAdded, .title, .artist, .custom] {
                 let saved = fullRecent.reversed().map(\.id)
-                XCTAssertEqual(AlbumOrder.arrange(shelf.recent, sort: sort, saved: saved).map(\.id),
-                               AlbumOrder.arrange(fullRecent, sort: sort, saved: saved).map(\.id),
+                let keys = { (album: LocalAlbum) in AlbumSortKeys(id: album.id, title: album.title, artist: album.artistName, year: nil) }
+                XCTAssertEqual(AlbumOrder.arrange(shelf.recent, sort: sort, saved: saved, keys: keys).map(\.id),
+                               AlbumOrder.arrange(fullRecent, sort: sort, saved: saved, keys: keys).map(\.id),
                                "\(count) albums, \(sort)")
             }
         }

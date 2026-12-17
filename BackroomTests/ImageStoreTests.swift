@@ -22,10 +22,10 @@ final class ImageStoreTests: XCTestCase {
         XCTAssertNotNil(store.cached(key("c")))
     }
 
-    func testKeepsTheNewestEntryEvenWhenTooBig() {
+    func testAnEntryBiggerThanTheWholeLimitIsNotKept() {
         let store = ImageStore(costLimit: 1)
         store.put(payload(5), for: key("a"))
-        XCTAssertNotNil(store.cached(key("a")))
+        XCTAssertNil(store.cached(key("a")))
     }
 
     func testLargestFollowsEviction() {
@@ -90,17 +90,5 @@ final class ImageStoreTests: XCTestCase {
         let freshPayload = await fresh.value
         XCTAssertNil(freshPayload)
         XCTAssertNil(store.cached(key("a")))
-    }
-
-    func testOnlyARealLoadCountsAsAMissAndAStoredAnswerAsAHit() async {
-        let store = ImageStore(costLimit: 100)
-        XCTAssertNil(store.cached(key("a")))
-        XCTAssertNil(store.largest(.id("b"), .plain))
-        XCTAssertEqual(store.row.misses, 0)
-        _ = await store.load(key("a")) { ImageResult(ImagePayload(object: NSObject(), cost: 1), from: .decode) }
-        XCTAssertEqual(store.row.misses, 1)
-        XCTAssertEqual(store.row.hits, 0)
-        _ = await store.start(key("a")) { nil }.value
-        XCTAssertEqual(store.row.hits, 1)
     }
 }

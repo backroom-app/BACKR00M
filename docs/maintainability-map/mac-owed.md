@@ -61,7 +61,7 @@ Last head with a green IPA job (Build, Package, Mac list) and Release build: 6d3
 
 ## Owed by the Screens and App tests jobs (the Mac writer's lane)
 - The first pictures of the five named screens (C0 to C6); which leg made them and where they are.
-- The BackroomTests bundle on the simulator (unit 9).
+- Done Dec 17: the BackroomTests bundle runs on a simulator in the Mac list (`scripts/app-tests-sim.sh`, unit 9).
 - SongCover batch 1 (cover writer): ArtworkStore.rebasedArtworkURL now calls Core SongCover.rebased; LyricVideoStore.coverFile names its still after the cover (SongCover.tag) and deletes the track's older stills; Favorites, Playlists, online album and playlist pages and artist sections pick their cover with SongCover.listCover. Not compiled for iOS.
 - Threads: scripts/tests/lyric-late.test.sh (Mac list, needs CryptoKit) now drives Newest instead of LyricTurn; its next Mac run proves the new compile and grep lines.
 - SongCover batch 2 (cover writer): PlaybackCoordinator.displayCover (library's newest cover, dimmed when the file is gone) feeds Now Playing (NativeNowPlaying/NowPlayingView, MCUI tile and frame), the music bar (ContentView bar art keyed by track + cover, baked dimmed) and the lock screen (NowPlayingArtworkStore, dimmed render, CoverMisses); AlbumFactsStore retries a missed Apple cover through CoverMisses. Not compiled for iOS.

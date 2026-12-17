@@ -514,3 +514,4 @@ scripts/tests/lyric-lit-unfiltered.test.sh
 scripts/tests/row-tap-resumes.test.sh
 scripts/tests/song-mark.test.sh
 scripts/tests/search-close-drag-space.test.sh
+scripts/tests/app-tests-sim.test.sh

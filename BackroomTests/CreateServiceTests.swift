@@ -283,18 +283,22 @@ final class CreateFailureTextTests: XCTestCase {
 
 @MainActor
 final class CreateAuthMessageTests: XCTestCase {
+    private func failure(_ status: Int, _ json: String) -> CreateService.APIError {
+        CreateService.APIError.httpFailure(status: status, body: Data(json.utf8))
+    }
+
     func testExpiredCodeSaysSendANewOne() {
-        let error = CreateService.APIError(message: "x", status: 403, code: "otp_expired")
+        let error = failure(403, #"{"error_code":"otp_expired","msg":"x"}"#)
         XCTAssertEqual(CreateService.friendlyMessage(for: error, action: .signIn), "That code has expired or is wrong. Send a new one.")
     }
 
     func testShortPasswordSaysSo() {
-        let error = CreateService.APIError(message: "x", status: 422, code: "weak_password")
+        let error = failure(422, #"{"error_code":"weak_password","msg":"Password should be at least 6 characters."}"#)
         XCTAssertEqual(CreateService.friendlyMessage(for: error, action: .signUp), "That password is too short. Use at least 6 characters.")
     }
 
     func testWrongPasswordIsReadFromTheCode() {
-        let error = CreateService.APIError(message: "x", status: 400, code: "invalid_credentials")
+        let error = failure(400, #"{"error_code":"invalid_credentials","msg":"x"}"#)
         XCTAssertEqual(CreateService.friendlyMessage(for: error, action: .signIn), "Wrong email or password.")
     }
 }

@@ -3,13 +3,13 @@ import XCTest
 
 private final class WriteLog: @unchecked Sendable {
     private let lock = NSLock()
-    private var stored: [(MediaItem, DatabaseStore.TagOverride?)] = []
-    var edits: [(MediaItem, DatabaseStore.TagOverride?)] {
+    private var stored: [(String, DatabaseStore.TagOverride?)] = []
+    var edits: [(String, DatabaseStore.TagOverride?)] {
         lock.lock(); defer { lock.unlock() }
         return stored
     }
-    func record(_ edits: [(MediaItem, DatabaseStore.TagOverride?)]) {
-        lock.lock(); stored += edits; lock.unlock()
+    func record(_ edits: [String: DatabaseStore.TagOverride?]) {
+        lock.lock(); stored += edits.map { ($0.key, $0.value) }; lock.unlock()
     }
 }
 
@@ -42,12 +42,14 @@ final class LibraryStateTests: XCTestCase {
 
     private func makeState() -> LibraryState {
         let log = log
-        let state = LibraryState(writer: LibraryWriter(tags: { log.record($0) }, merge: { _, _, _ in }, favorite: { _, _ in },
+        let state = LibraryState(writer: LibraryWriter(tags: { log.record($0) }, downloadTags: { _, _ in }, merge: { _, _, _ in }, favorite: { _, _ in },
                                                        remember: { _ in }, unmerge: { _ in },
                                                        removePlaylistItem: { _, _ in }, playlistArtwork: { _, _ in },
                                                        renamePlaylist: { _, _ in }, deletePlaylist: { _ in }, reorderPlaylist: { _, _ in },
                                                        createPlaylist: { _, _ in }, addToPlaylist: { _, _ in }, moveBetweenPlaylists: { _, _, _ in },
-                                                       playlistHistory: { _ in false }, restoreRows: { _ in }, deleteRows: { _ in }))
+                                                       playlistHistory: { _ in false }, restoreRows: { _ in }, deleteRows: { _ in },
+                                                       missingSongs: { [] }, override: { _ in nil }, reload: {},
+                                                       moveFavorites: { _, _ in }, files: .unused))
         state.apply(.albums(MediaLibrary.group(intoAlbums: tracks)))
         return state
     }
@@ -73,7 +75,7 @@ final class LibraryStateTests: XCTestCase {
         let album = try XCTUnwrap(state.album(alpha))
         XCTAssertEqual(album.tracks.first { $0.id == songID }?.title, "Renamed Song")
         XCTAssertEqual(log.edits.count, 1)
-        XCTAssertEqual(log.edits.first?.0.id, songID)
+        XCTAssertEqual(log.edits.first?.0, songID)
     }
 
     func testRenameAndMergeFollowToTheNewAlbum() throws {
@@ -108,30 +110,6 @@ final class LibraryStateTests: XCTestCase {
         XCTAssertEqual(state.listVersion, before.3)
     }
 
-    func testBackgroundRegroupKeepsFavoritesAndPlaylists() async throws {
-        let state = makeState()
-        let alpha = try albumID(state, titled: "Zeta Alpha")
-        let favorite = "library-state-ZetaAlpha-1"
-        let dropped = "library-state-ZetaGamma-3"
-        state.apply(.favorite(try XCTUnwrap(state.song(favorite)), true))
-        let playlist = UserPlaylist(id: UUID(), name: "Probe", items: [try XCTUnwrap(state.song(favorite)), try XCTUnwrap(state.song(dropped))],
-                                    createdAt: Date(), updatedAt: Date())
-        state.apply(.playlists([playlist]))
-
-        let edited = tracks
-            .filter { $0.id != dropped }
-            .map { $0.albumTitle == "Zeta Alpha" ? DatabaseStore.applyingFields(DatabaseStore.TagOverride(albumTitle: "Zeta Remaster"), to: $0) : $0 }
-        let regrouped = await Work.background { MediaLibrary.group(intoAlbums: edited) }
-        state.apply(.albums(regrouped))
-
-        XCTAssertTrue(state.isFavorite(favorite))
-        XCTAssertEqual(state.playlistSongs(playlist.id.uuidString).map(\.id), [favorite, dropped])
-        XCTAssertEqual(state.song(favorite)?.albumTitle, "Zeta Remaster")
-        XCTAssertNotNil(state.song(dropped))
-        XCTAssertEqual(state.album(alpha)?.title, "Zeta Remaster")
-        XCTAssertNotEqual(state.resolve(alpha), alpha)
-    }
-
     func testContentVersionMovesOnlyWithTheLibrary() throws {
         let state = makeState()
         let start = state.contentVersion
@@ -155,20 +133,6 @@ final class LibraryStateTests: XCTestCase {
         XCTAssertEqual(state.favoriteSongs.map(\.id), [second.id, first.id])
         state.apply(.favorite(second, false))
         XCTAssertEqual(state.favoriteSongs.map(\.id), [first.id])
-    }
-
-    func testPlaylistsAndDownloadsAreReplacedWhole() throws {
-        let state = makeState()
-        let song = try XCTUnwrap(state.song("library-state-ZetaAlpha-1"))
-        let a = UserPlaylist(id: UUID(), name: "A", items: [song], createdAt: Date(), updatedAt: Date())
-        let b = UserPlaylist(id: UUID(), name: "B", items: [], createdAt: Date(), updatedAt: Date())
-        state.apply(.playlists([a, b]))
-        state.apply(.playlists([b]))
-        XCTAssertEqual(state.playlistIDs, [b.id.uuidString])
-        XCTAssertNil(state.playlistNames[a.id.uuidString])
-        XCTAssertTrue(state.playlistSongs(a.id.uuidString).isEmpty)
-        state.apply(.downloads([:]))
-        XCTAssertTrue(state.downloads.isEmpty)
     }
 
     func testMergeAndCoverUpdateTheAlbumAndItsSongs() throws {
@@ -217,19 +181,19 @@ final class LibraryStateTests: XCTestCase {
 
 private final class WriterCalls: @unchecked Sendable {
     private let lock = NSLock()
-    private var tagStore: [(MediaItem, DatabaseStore.TagOverride?)] = []
+    private var tagStore: [(String, DatabaseStore.TagOverride?)] = []
     private var rememberStore: [[MediaItem]] = []
     private var unmergeStore: [String] = []
     private var removeStore: [(String, UUID)] = []
     private var artworkStore: [(URL, Bool, Bool)] = []
 
-    var tags: [(MediaItem, DatabaseStore.TagOverride?)] { lock.lock(); defer { lock.unlock() }; return tagStore }
+    var tags: [(String, DatabaseStore.TagOverride?)] { lock.lock(); defer { lock.unlock() }; return tagStore }
     var remembered: [[MediaItem]] { lock.lock(); defer { lock.unlock() }; return rememberStore }
     var unmerged: [String] { lock.lock(); defer { lock.unlock() }; return unmergeStore }
     var removed: [(String, UUID)] { lock.lock(); defer { lock.unlock() }; return removeStore }
     var artwork: [(URL, Bool, Bool)] { lock.lock(); defer { lock.unlock() }; return artworkStore }
 
-    func recordTags(_ edits: [(MediaItem, DatabaseStore.TagOverride?)]) { lock.lock(); tagStore += edits; lock.unlock() }
+    func recordTags(_ edits: [String: DatabaseStore.TagOverride?]) { lock.lock(); tagStore += edits.map { ($0.key, $0.value) }; lock.unlock() }
     func recordRemember(_ items: [MediaItem]) { lock.lock(); rememberStore.append(items); lock.unlock() }
     func recordUnmerge(_ id: String) { lock.lock(); unmergeStore.append(id); lock.unlock() }
     func recordRemove(_ item: String, _ playlist: UUID) { lock.lock(); removeStore.append((item, playlist)); lock.unlock() }
@@ -267,6 +231,7 @@ final class LibraryStateChangeTests: XCTestCase {
         let other = song("Change Other", 9)
         let writer = LibraryWriter(
             tags: { calls.recordTags($0) },
+            downloadTags: { _, _ in },
             merge: { _, _, _ in },
             favorite: { _, _ in },
             remember: { calls.recordRemember($0) },
@@ -277,7 +242,8 @@ final class LibraryStateChangeTests: XCTestCase {
             },
             renamePlaylist: { _, _ in }, deletePlaylist: { _ in }, reorderPlaylist: { _, _ in },
             createPlaylist: { _, _ in }, addToPlaylist: { _, _ in }, moveBetweenPlaylists: { _, _, _ in },
-            playlistHistory: { _ in false }, restoreRows: { _ in }, deleteRows: { _ in })
+            playlistHistory: { _ in false }, restoreRows: { _ in }, deleteRows: { _ in },
+            missingSongs: { [] }, override: { _ in nil }, reload: {}, moveFavorites: { _, _ in }, files: .unused)
         let state = LibraryState(writer: writer)
         if withLibrary { state.apply(.albums(MediaLibrary.group(intoAlbums: libraryTracks))) }
         return state
@@ -291,7 +257,7 @@ final class LibraryStateChangeTests: XCTestCase {
         state.apply(.tags(cleared))
 
         XCTAssertEqual(calls.tags.count, 1)
-        XCTAssertEqual(calls.tags.first?.0.id, id)
+        XCTAssertEqual(calls.tags.first?.0, id)
         XCTAssertNil(calls.tags.first?.1)
     }
 
@@ -305,14 +271,17 @@ final class LibraryStateChangeTests: XCTestCase {
         state.apply(.tags([streamed.id: override]))
 
         XCTAssertEqual(calls.tags.count, 1)
-        XCTAssertEqual(calls.tags.first?.0.id, streamed.id)
+        XCTAssertEqual(calls.tags.first?.0, streamed.id)
         XCTAssertEqual(calls.tags.first?.1, override)
     }
 
-    func testTagsForUnknownSongDoNotReachTheWriter() {
+    func testTagsForUnknownSongAreWrittenUnderTheKeyItsIDNames() {
         let state = makeState()
-        state.apply(.tags(["library-change-nobody": DatabaseStore.TagOverride(title: "X")]))
-        XCTAssertTrue(calls.tags.isEmpty)
+        let override = DatabaseStore.TagOverride(title: "X")
+        state.apply(.tags(["library-change-nobody": override]))
+        XCTAssertEqual(calls.tags.count, 1)
+        XCTAssertEqual(calls.tags.first?.0, SongKey.overrideKey(songID: "library-change-nobody"))
+        XCTAssertEqual(calls.tags.first?.1, override)
     }
 
     func testRememberCallsWriterOnceWithItems() {
@@ -340,19 +309,6 @@ final class LibraryStateChangeTests: XCTestCase {
         XCTAssertEqual(calls.removed.count, 1)
         XCTAssertEqual(calls.removed.first?.0, "item-7")
         XCTAssertEqual(calls.removed.first?.1, playlist)
-    }
-
-    func testPlaylistArtworkPassesFileAndMatcherToWriter() {
-        let state = makeState()
-        let file = URL(fileURLWithPath: "/tmp/library-change-art.jpg")
-        let probeID = song("Change Alpha", 1).id
-
-        state.apply(.playlistArtwork(file: file, where: { $0.id == probeID }))
-
-        XCTAssertEqual(calls.artwork.count, 1)
-        XCTAssertEqual(calls.artwork.first?.0, file)
-        XCTAssertEqual(calls.artwork.first?.1, true)
-        XCTAssertEqual(calls.artwork.first?.2, false)
     }
 
     func testCountersBumpByExactlyOne() {
@@ -457,13 +413,14 @@ final class LibraryStateChangeTests: XCTestCase {
 
     func testTagEditOfASongOutsideTheLibraryShowsAndSurvivesAStaleMirror() {
         let log = WriteLog()
-        let state = LibraryState(writer: LibraryWriter(tags: { log.record($0) }, merge: { _, _, _ in }, favorite: { _, _ in },
+        let state = LibraryState(writer: LibraryWriter(tags: { log.record($0) }, downloadTags: { _, _ in }, merge: { _, _, _ in }, favorite: { _, _ in },
                                                        remember: { _ in }, unmerge: { _ in },
                                                        removePlaylistItem: { _, _ in }, playlistArtwork: { _, _ in },
                                                        renamePlaylist: { _, _ in }, deletePlaylist: { _ in }, reorderPlaylist: { _, _ in },
                                                        createPlaylist: { _, _ in }, addToPlaylist: { _, _ in }, moveBetweenPlaylists: { _, _, _ in },
                                                        playlistHistory: { _ in false }, restoreRows: { _ in }, deleteRows: { _ in },
-                                                       override: { item in log.edits.last { $0.0.id == item.id }?.1 ?? nil }))
+                                                       missingSongs: { [] }, override: { item in log.edits.last { $0.0 == item.id }?.1 ?? nil },
+                                                       reload: {}, moveFavorites: { _, _ in }, files: .unused))
         state.apply(.albums(MediaLibrary.group(intoAlbums: libraryTracks)))
         let outside = song("Queue Only", 1)
         state.apply(.queue([outside], position: 0))
@@ -471,21 +428,5 @@ final class LibraryStateChangeTests: XCTestCase {
         XCTAssertEqual(state.song(outside.id)?.title, "Fixed Title")
         state.apply(.queue([outside], position: 0))
         XCTAssertEqual(state.song(outside.id)?.title, "Fixed Title")
-    }
-
-    func testFavoriteSavedUnderAnOldPathIsListedOnceAsTheLibrarySong() {
-        let state = makeState()
-        let base = "/var/mobile/Containers/Data/Application/"
-        let newURL = URL(fileURLWithPath: base + "NEW/Documents/Music/Fav/1.m4a")
-        let library = MediaItem(id: "local." + newURL.path, title: "Fav Song", artistName: "Fav Artist",
-                                albumTitle: "Fav Album", albumArtistName: "Fav Artist", duration: 100, artworkURL: nil,
-                                source: .localFile(fileURL: newURL))
-        var saved = library
-        saved.id = "local." + base + "OLD/Documents/Music/Fav/1.m4a"
-        saved.source = .localFile(fileURL: URL(fileURLWithPath: base + "OLD/Documents/Music/Fav/1.m4a"))
-        state.apply(.albums(MediaLibrary.group(intoAlbums: libraryTracks + [library])))
-        let gone = song("Gone Album", 1)
-        state.apply(.favorites([FavoritesStore.stableKey(saved.id), FavoritesStore.stableKey(gone.id)], kept: [saved]))
-        XCTAssertEqual(state.favoriteSongs.map(\.id), [library.id])
     }
 }

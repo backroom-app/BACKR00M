@@ -133,28 +133,33 @@ final class CreateSessionStorageTests: XCTestCase {
 
 @MainActor
 final class CreateFriendlyMessageTests: XCTestCase {
+    private func failure(_ status: Int, _ json: String) -> CreateService.APIError {
+        CreateService.APIError.httpFailure(status: status, body: Data(json.utf8))
+    }
+
     func testWrongPasswordGetsPlainMessage() {
-        let error = CreateService.APIError(message: "Invalid login credentials", status: 400)
+        let error = failure(400, #"{"error_code":"invalid_credentials","msg":"Invalid login credentials"}"#)
         XCTAssertEqual(CreateService.friendlyMessage(for: error, action: .signIn), "Wrong email or password.")
     }
 
     func testServerFailureNeverShowsServerText() {
-        let error = CreateService.APIError(message: "relation \"tracks\" does not exist", status: 500)
-        XCTAssertEqual(CreateService.friendlyMessage(for: error, action: .signIn), "Couldn't sign in. Try again.")
+        let error = failure(500, #"{"message":"relation \"tracks\" does not exist"}"#)
+        XCTAssertEqual(CreateService.friendlyMessage(for: error, action: .signIn), "The server couldn't sign you in (error 500).")
     }
 
     func testRateLimitGetsWaitMessage() {
-        let error = CreateService.APIError(message: "rate limit", status: 429)
-        XCTAssertEqual(CreateService.friendlyMessage(for: error, action: .signUp), "Too many attempts. Try again in a few minutes.")
+        let error = failure(429, #"{"msg":"rate limit"}"#)
+        XCTAssertEqual(CreateService.friendlyMessage(for: error, action: .signUp), "Too many attempts. Wait a few minutes, then send it again.")
     }
 
     func testNetworkFailureGetsGenericMessage() {
-        XCTAssertEqual(CreateService.friendlyMessage(for: URLError(.notConnectedToInternet), action: .signIn), "Couldn't sign in. Try again.")
+        XCTAssertEqual(CreateService.friendlyMessage(for: URLError(.notConnectedToInternet), action: .signIn),
+                       "Couldn't reach Backroom. Check your connection, then send it again.")
     }
 
     func testResetFailureSaysEmailNotSent() {
-        let error = CreateService.APIError(message: "bad email", status: 400)
-        XCTAssertEqual(CreateService.friendlyMessage(for: error, action: .reset), "Couldn't send the email. Try again.")
+        let error = failure(400, #"{"msg":"bad email"}"#)
+        XCTAssertEqual(CreateService.friendlyMessage(for: error, action: .reset), "The server couldn't send the email (error 400).")
     }
 
     func testAppWrittenMessageWithoutStatusPassesThrough() {

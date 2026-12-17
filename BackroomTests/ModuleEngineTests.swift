@@ -4,13 +4,13 @@ import XCTest
 @MainActor
 final class ModuleEngineTests: XCTestCase {
     private func install(_ id: String, searchBody: String) throws {
-        let script = "return { id: '\(id)', name: '\(id)', searchTracks: function (q, limit, ctx) { \(searchBody) } };"
+        let script = "return { id: '\(id)', hosts: ['example.invalid'], name: '\(id)', searchTracks: function (q, limit, ctx) { \(searchBody) } };"
         _ = try ModuleEngine.shared.install(script: script, sourceURL: URL(string: "https://example.invalid/\(id).js")!)
     }
 
     func testMissingModuleDetailsStayEmpty() throws {
         let id = "test-bare-\(UUID().uuidString)"
-        let info = try ModuleEngine.shared.install(script: "return { id: '\(id)', searchTracks: function () { return { tracks: [] }; } };",
+        let info = try ModuleEngine.shared.install(script: "return { id: '\(id)', hosts: ['example.invalid'], searchTracks: function () { return { tracks: [] }; } };",
                                                    sourceURL: URL(string: "https://example.invalid/\(id).js")!)
         defer { ModuleEngine.shared.remove(moduleID: id) }
         XCTAssertNil(info.author)
@@ -28,7 +28,7 @@ final class ModuleEngineTests: XCTestCase {
     func testStreamLinkMustBeAWebAddress() async throws {
         let id = "test-file-link-\(UUID().uuidString)"
         _ = try ModuleEngine.shared.install(
-            script: "return { id: '\(id)', searchTracks: function () { return { tracks: [] }; }, getTrackStreamUrl: function () { return { streamUrl: 'file:///private/var/mobile/x.m4a' }; } };",
+            script: "return { id: '\(id)', hosts: ['example.invalid'], searchTracks: function () { return { tracks: [] }; }, getTrackStreamUrl: function () { return { streamUrl: 'file:///private/var/mobile/x.m4a' }; } };",
             sourceURL: URL(string: "https://example.invalid/\(id).js")!)
         defer { ModuleEngine.shared.remove(moduleID: id) }
         let result = try? await ModuleEngine.shared.streamURL(moduleID: id, trackID: "1")
@@ -46,7 +46,8 @@ final class ModuleEngineTests: XCTestCase {
     func testBrokenScriptSaysWhatBroke() {
         XCTAssertThrowsError(try ModuleEngine.shared.install(script: "return { id: 'broken', searchTracks: function ( { } };",
                                                              sourceURL: URL(string: "https://example.invalid/broken.js")!)) { error in
-            XCTAssertTrue(error.localizedDescription.contains("SyntaxError"), error.localizedDescription)
+            XCTAssertEqual(error.localizedDescription, "Its script has an error, so it can't be loaded.")
+            XCTAssertTrue((error as? ModuleError)?.detail?.contains("SyntaxError") == true, "\(error)")
         }
     }
 
@@ -80,7 +81,7 @@ final class ModuleEngineTests: XCTestCase {
         let id = "test-prepare-\(UUID().uuidString)"
         try install(id, searchBody: "return { tracks: [{ id: 'running', title: 'x', artist: 'y' }] };")
         defer { ModuleEngine.shared.remove(moduleID: id) }
-        let other = "return { id: '\(id)', searchTracks: function () { return { tracks: [{ id: 'other', title: 'x', artist: 'y' }] }; } };"
+        let other = "return { id: '\(id)', hosts: ['example.invalid'], searchTracks: function () { return { tracks: [{ id: 'other', title: 'x', artist: 'y' }] }; } };"
         _ = try ModuleEngine.shared.prepare(script: other, sourceURL: URL(string: "https://example.invalid/other.js")!)
         let tracks = try await ModuleEngine.shared.searchTracks(moduleID: id, query: "q")
         XCTAssertEqual(tracks.map(\.id), ["running"])
@@ -88,7 +89,7 @@ final class ModuleEngineTests: XCTestCase {
 
     func testModuleSeesItsStorageWhileLoading() async throws {
         let id = "test-storage-load-\(UUID().uuidString)"
-        let script = "var seen = typeof AsyncStorage; return { id: '\(id)', searchTracks: function () { return { tracks: [{ id: seen, title: 'x', artist: 'y' }] }; } };"
+        let script = "var seen = typeof AsyncStorage; return { id: '\(id)', hosts: ['example.invalid'], searchTracks: function () { return { tracks: [{ id: seen, title: 'x', artist: 'y' }] }; } };"
         _ = try ModuleEngine.shared.install(script: script, sourceURL: URL(string: "https://example.invalid/\(id).js")!)
         defer { ModuleEngine.shared.remove(moduleID: id) }
         let tracks = try await ModuleEngine.shared.searchTracks(moduleID: id, query: "q")

@@ -1,0 +1,18 @@
+test: scripts/tests/app-tests-sim.test.sh
+time: 2026-12-17T20:53:58Z
+tree: 7c27a99e506eeba1ddde69b65dc9d6937ed17d08
+exit: 1
+failure:
+cp: scripts/app-tests-sim.sh: No such file or directory
+FAIL: an all-green run exited 127: zsh: can't open input file: /var/folders/6p/x0b644yn4mdghgtbngbwwcg00000gn/T/tmp.jwZv49Hj8X/root/scripts/app-tests-sim.sh
+FAIL: a green run does not count its tests: zsh: can't open input file: /var/folders/6p/x0b644yn4mdghgtbngbwwcg00000gn/T/tmp.jwZv49Hj8X/root/scripts/app-tests-sim.sh
+FAIL: the tests did not run on the gate's own simulator, even with a newer one there: 
+FAIL: the run is not the BackroomTests bundle: 
+FAIL: the bundle is not signed ad hoc, so the Keychain tests cannot pass: 
+FAIL: a Mac without the gate's simulator exited 127: zsh: can't open input file: /var/folders/6p/x0b644yn4mdghgtbngbwwcg00000gn/T/tmp.jwZv49Hj8X/root/scripts/app-tests-sim.sh
+FAIL: the simulator was not made from the newest iPhone and runtime: 
+FAIL: the tests did not run on the simulator just made: 
+FAIL: a failing test is not named with its failure: zsh: can't open input file: /var/folders/6p/x0b644yn4mdghgtbngbwwcg00000gn/T/tmp.jwZv49Hj8X/root/scripts/app-tests-sim.sh
+FAIL: a run with no tests does not say so: zsh: can't open input file: /var/folders/6p/x0b644yn4mdghgtbngbwwcg00000gn/T/tmp.jwZv49Hj8X/root/scripts/app-tests-sim.sh
+FAIL: the build errors are not shown: zsh: can't open input file: /var/folders/6p/x0b644yn4mdghgtbngbwwcg00000gn/T/tmp.jwZv49Hj8X/root/scripts/app-tests-sim.sh
+FAIL: a Mac with no simulator is not told what to install: zsh: can't open input file: /var/folders/6p/x0b644yn4mdghgtbngbwwcg00000gn/T/tmp.jwZv49Hj8X/root/scripts/app-tests-sim.sh
