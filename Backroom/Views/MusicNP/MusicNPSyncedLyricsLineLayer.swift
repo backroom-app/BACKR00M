@@ -6,25 +6,133 @@ class MusicNPNoAnimationLayer: CALayer {
     }
 }
 
+final class MusicNPNoAnimationGradientLayer: CAGradientLayer {
+    override func action(forKey event: String) -> (any CAAction)? {
+        nil
+    }
+}
+
 final class MusicNPLineProgressGradientLayer: CALayer {
     enum Direction: UInt8 {
         case leadingToTrailing = 0
         case trailingToLeading = 1
     }
 
-    var color: CGColor = CGColor(gray: 1, alpha: 1)
-    var featherWidth: CGFloat = 0
-    var direction: Direction = .leadingToTrailing
     var outerPadding: CGSize? {
         didSet {
-            if oldValue != outerPadding {
-                setNeedsLayout()
-            }
+            outerPaddingDidChange(from: oldValue)
         }
     }
     var horizontalPaddingLayer: CALayer?
-    var gradientLayer = CAGradientLayer()
-    var fillLayer = MusicNPNoAnimationLayer()
+    var gradientLayer: CAGradientLayer
+    var fillLayer: CALayer
+    var color: CGColor
+    var featherWidth: CGFloat
+    var direction: Direction
+
+    // 0x100e6c13c
+    init(kind: UInt8, specs: MusicNPLyricsSpecs, direction: UInt8, on lineLayer: CALayer) {
+        let font = specs.titleFont as CTFont
+        let lineHeight = (CTFontGetAscent(font) + CTFontGetDescent(font)) * specs.metric108 + specs.metric238 * 2
+        let pad = abs(lineHeight - lineLayer.frame.height) * 0.5
+        let x: CGFloat
+        let y: CGFloat
+        if direction == 1 {
+            x = pad * 0.5 + lineLayer.frame.width
+            y = -pad
+        } else {
+            x = -pad
+            y = -pad
+        }
+        let height = pad * 2 + lineLayer.frame.height
+        outerPadding = nil
+        horizontalPaddingLayer = nil
+        gradientLayer = MusicNPNoAnimationGradientLayer()
+        fillLayer = MusicNPNoAnimationLayer()
+        color = kind == 1 ? specs.color1E0 : specs.color1D0
+        featherWidth = specs.metric250
+        self.direction = direction != 0 ? .trailingToLeading : .leadingToTrailing
+        super.init()
+        frame = CGRect(x: x, y: y, width: pad, height: height)
+        masksToBounds = true
+        addSublayer(fillLayer)
+        addSublayer(gradientLayer)
+        let trailing = self.direction == .trailingToLeading
+        gradientLayer.startPoint = CGPoint(x: trailing ? 1 : 0, y: 0)
+        gradientLayer.endPoint = CGPoint(x: trailing ? 0 : 1, y: 0)
+        layoutGradientLayers()
+        updateColors()
+        lineLayer.addSublayer(self)
+    }
+
+    override init(layer: Any) {
+        let other = layer as? MusicNPLineProgressGradientLayer
+        outerPadding = other?.outerPadding
+        horizontalPaddingLayer = other?.horizontalPaddingLayer
+        gradientLayer = other?.gradientLayer ?? MusicNPNoAnimationGradientLayer()
+        fillLayer = other?.fillLayer ?? MusicNPNoAnimationLayer()
+        color = other?.color ?? CGColor(gray: 1, alpha: 1)
+        featherWidth = other?.featherWidth ?? 0
+        direction = other?.direction ?? .leadingToTrailing
+        super.init(layer: layer)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    // 0x100ef6320
+    func outerPaddingDidChange(from oldValue: CGSize?) {
+        if oldValue == outerPadding {
+            return
+        }
+        masksToBounds = outerPadding == nil
+        if outerPadding == nil {
+            horizontalPaddingLayer?.removeFromSuperlayer()
+            horizontalPaddingLayer = nil
+        } else if horizontalPaddingLayer == nil {
+            let padding = MusicNPNoAnimationLayer()
+            padding.backgroundColor = color
+            addSublayer(padding)
+            horizontalPaddingLayer = padding
+        }
+        setNeedsLayout()
+    }
+
+    // 0x100ef6458
+    override func layoutSublayers() {
+        super.layoutSublayers()
+        layoutGradientLayers()
+    }
+
+    // 0x100ef6580
+    func layoutGradientLayers() {
+        let gradientX: CGFloat
+        let gradientWidth = featherWidth
+        let fillX: CGFloat
+        if direction == .trailingToLeading {
+            gradientX = 0
+            fillX = featherWidth
+        } else {
+            gradientX = bounds.width - featherWidth
+            fillX = gradientX > 0 ? 0 : gradientX
+        }
+        let verticalPadding = outerPadding?.height ?? 0
+        gradientLayer.frame = CGRect(x: gradientX, y: -verticalPadding, width: gradientWidth, height: verticalPadding * 2 + bounds.height)
+        let fillWidth = bounds.width - featherWidth
+        fillLayer.frame = CGRect(x: fillX, y: 0, width: fillWidth >= 0 ? fillWidth : 0, height: bounds.height)
+        guard let outerPadding, let padding = horizontalPaddingLayer else {
+            return
+        }
+        let x = direction == .trailingToLeading ? fillLayer.frame.maxX : fillLayer.frame.minX - outerPadding.width
+        padding.frame = CGRect(x: x, y: -outerPadding.height, width: outerPadding.width, height: outerPadding.height * 2)
+    }
+
+    // 0x100ef6778
+    func updateColors() {
+        gradientLayer.colors = [color, color.copy(alpha: 0)].compactMap { $0 }
+        fillLayer.backgroundColor = color
+    }
 }
 
 @MainActor
@@ -231,6 +339,69 @@ extension MusicNPSyncedLyricsLineLayer {
         var lastProgressedToSyllable: Int?
         var maxSublayerHeight: CGFloat = 0
 
+        // 0x100e6b260
+        @discardableResult
+        func makeLayer(color: CGColor, kind: UInt8, specs: MusicNPLyricsSpecs, contents: [CALayer]) -> LineLayer {
+            maxSublayerHeight = frame.height
+            let lineLayer = LineLayer(kind: kind, specs: specs, direction: direction, animationKind: animationKind, frame: frame)
+            if animationKind == 0 {
+                let background = MusicNPNoAnimationLayer()
+                background.backgroundColor = color
+                lineLayer.addSublayer(background)
+                lineLayer.backgroundColorLayer = background
+                lineLayer.gradientLayer = MusicNPLineProgressGradientLayer(kind: kind, specs: specs, direction: direction, on: lineLayer)
+            }
+            lineLayer.name = "LineLayer " + text
+            let container = MusicNPNoAnimationLayer()
+            container.frame = CGRect(x: 0, y: 0, width: frame.width, height: frame.height)
+            layer = lineLayer
+            for content in contents {
+                container.addSublayer(content)
+            }
+            if animationKind == 1 {
+                lineLayer.addSublayer(container)
+            } else {
+                lineLayer.mask = container
+            }
+            return lineLayer
+        }
+
+        // 0x100e6a100
+        func setProgress(_ time: Double, specs: MusicNPLyricsSpecs, progressX: CGFloat) {
+            if ignoreProgress || animationKind != 0 {
+                return
+            }
+            guard let gradient = layer?.gradientLayer else {
+                return
+            }
+            let font = specs.titleFont as CTFont
+            let lineHeight = (CTFontGetAscent(font) + CTFontGetDescent(font)) * specs.metric108 + specs.metric238 * 2
+            let pad = abs(lineHeight - frame.height) * 0.5
+            let feather = specs.metric250
+            var rect = gradient.frame
+            if endTime > time {
+                if time >= startTime {
+                    if direction == 1 {
+                        rect = CGRect(x: frame.width - progressX - feather, y: rect.minY, width: pad + progressX + feather, height: rect.height) // guess
+                    } else {
+                        rect.size.width = pad + feather + progressX // guess
+                    }
+                } else {
+                    lastProgressedToSyllable = nil
+                    if direction == 1 {
+                        rect.origin.x = pad * 0.5 + frame.width
+                    } else {
+                        rect.size.width = pad
+                    }
+                }
+            } else if direction == 1 {
+                rect = CGRect(x: -(feather + pad), y: rect.minY, width: pad + frame.width + feather, height: rect.height)
+            } else {
+                rect.size.width = pad + (feather + progressX) // guess
+            }
+            gradient.frame = rect
+        }
+
         final class LineLayer: CALayer {
             var backgroundColorLayer: CALayer?
             var gradientLayer: MusicNPLineProgressGradientLayer?
@@ -242,6 +413,17 @@ extension MusicNPSyncedLyricsLineLayer {
             init(specs: MusicNPLyricsSpecs) {
                 self.specs = specs
                 super.init()
+            }
+
+            init(kind: UInt8, specs: MusicNPLyricsSpecs, direction: UInt8, animationKind: UInt8, frame: CGRect) {
+                backgroundColorLayer = nil
+                gradientLayer = nil
+                self.kind = kind
+                self.specs = specs
+                self.animationKind = animationKind
+                self.direction = direction
+                super.init()
+                self.frame = frame
             }
 
             override init(layer: Any) {

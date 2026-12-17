@@ -216,6 +216,7 @@ struct MusicNPLyricsSpecs {
         )
     }
 
+    // 0x100ec95ac
     func resolved(with traits: UITraitCollection) -> MusicNPLyricsSpecs {
         var specs = self
         specs.color168 = color168.resolvedColor(with: traits)
@@ -226,6 +227,16 @@ struct MusicNPLyricsSpecs {
         specs.color1B8 = color1B8.resolvedColor(with: traits)
         specs.tintColor1D8 = tintColor1D8.resolvedColor(with: traits)
         specs.tintColor1E8 = tintColor1E8.resolvedColor(with: traits)
+        specs.color160 = specs.color168.cgColor
+        specs.color170 = specs.color178.cgColor
+        specs.color180 = specs.color188.cgColor
+        specs.color190 = specs.color198.cgColor
+        specs.color1A0 = specs.color1A8.cgColor
+        specs.color1B0 = specs.color1B8.cgColor
+        specs.color1D0 = specs.tintColor1D8.cgColor
+        specs.color1E0 = specs.tintColor1E8.cgColor
+        specs.color228 = color230.resolvedColor(with: traits).cgColor
+        specs.color290 = color298.resolvedColor(with: traits).cgColor
         return specs
     }
 
