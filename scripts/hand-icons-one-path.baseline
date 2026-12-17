@@ -21,3 +21,5 @@ Backroom/Views/MusicNP/MusicNPSourcesControls.swift	items.append(UIAction(title:
 Backroom/Views/MusicNP/MusicNPSourcesControls.swift	items.append(UIAction(title: "Go to Artist", image: UIImage(systemName: "music.mic")) { _ in
 Backroom/Views/MusicNP/QueueHeaders.swift	let symbol = UIImage(systemName: "infinity", withConfiguration: UIImage.SymbolConfiguration(pointSize: 15.0, weight: .bold))
 Backroom/Views/MusicNP/QueueHeaders.swift	setImage(UIImage(systemName: "infinity", withConfiguration: UIImage.SymbolConfiguration(pointSize: 15.0, weight: .bold)), for: .normal)
+Backroom/Views/MusicNP/MusicNPVolumeSlider.swift	slider.minimumValueImage = UIImage(systemName: "speaker.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 14.0))
+Backroom/Views/MusicNP/MusicNPVolumeSlider.swift	slider.maximumValueImage = UIImage(systemName: "speaker.3.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 14.0))
