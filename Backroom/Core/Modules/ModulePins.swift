@@ -21,6 +21,15 @@ enum ModulePins {
         Pin(url: ModuleMoves.trackers, commit: "bec20d6e6f4e8027252afee7466d4e17bcc206a1",
             sha256: "0c0d02798f4772e6fd229aaca358c49c2f2b64000799023aacfd5a09b51db490",
             media: ["pillows.su", "artistgrid.cx", "monochrome.tf", "imgur.gg", "juicewrldapi.com"]),
+        Pin(url: ModuleMoves.importer, commit: "bc905f40e28690c7f113d2b6f36c571dd8e6b2c1",
+            sha256: "86a41688c3e941aa124ded4069d657dfd5aa96ee2e9cee556b5be8b4981ce552",
+            media: []),
+        Pin(url: ModuleMoves.scrobble, commit: "729dc042c2dcf9b9943a03ea2ff0c4bf2eb185d1",
+            sha256: "1734c30fa7b7a3fc77091a3f9b4151c684f7f1c62dce9de7a7444dd03277b0a3",
+            media: []),
+        Pin(url: ModuleMoves.covers, commit: "61b5b4cdab945732ab04edab428542c64f0e4e09",
+            sha256: "287677d28ca7363f1dbba7e9a8c1869b7f3dc729f3e4cea5440dc01c74803718",
+            media: []),
     ]
 
     static func pin(for url: String) -> Pin? {

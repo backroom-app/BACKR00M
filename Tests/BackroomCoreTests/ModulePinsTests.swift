@@ -12,6 +12,16 @@ struct ModulePinsTests {
         }
     }
 
+    @Test func importScrobblingAndCoverArtArePinnedNowTheirReposExist() {
+        for module in DefaultModules.later {
+            let pin = ModulePins.pin(for: module.url)
+            #expect(pin != nil, "\(module.id): its backroom-app repo exists, so new installs get it from a pinned copy")
+            #expect(pin?.commit.count == 40, "\(module.id): the pin names the commit it was read from")
+            #expect(pin?.sha256.count == 64, "\(module.id): the pin holds the file's SHA-256")
+            #expect(pin?.media == [], "\(module.id): every address it hands back is on its own hosts")
+        }
+    }
+
     @Test func onlyThePinnedBytesInstall() throws {
         let pin = try #require(ModulePins.pin(for: ModuleMoves.lyrics), "the lyrics default is pinned")
         #expect(ModulePins.problem(url: ModuleMoves.lyrics, sha256: pin.sha256) == nil)

@@ -1,0 +1,45 @@
+test: Tests/BackroomCoreTests/ModulePinsTests.swift
+time: 2026-12-17T00:50:07Z
+tree: 5fee2c8bafe6f6361222d7736fcc36b3e3b26267
+exit: 1
+failure:
+↳   pin → nil
+✘ Test importScrobblingAndCoverArtArePinnedNowTheirReposExist() recorded an issue at ModulePinsTests.swift:19:13: Expectation failed: pin?.commit.count == 40
+↳ backroom-scrobble: the pin names the commit it was read from
+↳ pin?.commit.count == 40 → false
+↳   pin?.commit.count → nil
+↳     some → 40
+✘ Test importScrobblingAndCoverArtArePinnedNowTheirReposExist() recorded an issue at ModulePinsTests.swift:20:13: Expectation failed: pin?.sha256.count == 64
+↳ backroom-scrobble: the pin holds the file's SHA-256
+↳ pin?.sha256.count == 64 → false
+↳   pin?.sha256.count → nil
+↳     some → 64
+✘ Test importScrobblingAndCoverArtArePinnedNowTheirReposExist() recorded an issue at ModulePinsTests.swift:21:13: Expectation failed: pin?.media == []
+↳ backroom-scrobble: every address it hands back is on its own hosts
+↳ pin?.media == [] → false
+↳   pin?.media → nil
+↳     some → []
+✘ Test importScrobblingAndCoverArtArePinnedNowTheirReposExist() recorded an issue at ModulePinsTests.swift:18:13: Expectation failed: pin != nil
+↳ backroom-covers: its backroom-app repo exists, so new installs get it from a pinned copy
+↳ pin != nil → false
+↳   pin → nil
+✘ Test importScrobblingAndCoverArtArePinnedNowTheirReposExist() recorded an issue at ModulePinsTests.swift:19:13: Expectation failed: pin?.commit.count == 40
+↳ backroom-covers: the pin names the commit it was read from
+↳ pin?.commit.count == 40 → false
+↳   pin?.commit.count → nil
+↳     some → 40
+✘ Test importScrobblingAndCoverArtArePinnedNowTheirReposExist() recorded an issue at ModulePinsTests.swift:20:13: Expectation failed: pin?.sha256.count == 64
+↳ backroom-covers: the pin holds the file's SHA-256
+↳ pin?.sha256.count == 64 → false
+↳   pin?.sha256.count → nil
+↳     some → 64
+✘ Test importScrobblingAndCoverArtArePinnedNowTheirReposExist() recorded an issue at ModulePinsTests.swift:21:13: Expectation failed: pin?.media == []
+↳ backroom-covers: every address it hands back is on its own hosts
+↳ pin?.media == [] → false
+↳   pin?.media → nil
+↳     some → []
+✘ Test importScrobblingAndCoverArtArePinnedNowTheirReposExist() failed after 0.003 seconds with 12 issues.
+✘ Suite ModulePinsTests failed after 0.004 seconds with 12 issues.
+✘ Test run with 4 tests in 1 suite failed after 0.004 seconds with 12 issues.
+Note: Some test targets reported failures:
+  - BackroomCoreTests (Swift Testing)
