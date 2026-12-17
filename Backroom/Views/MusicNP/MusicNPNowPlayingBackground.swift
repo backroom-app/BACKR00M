@@ -57,7 +57,7 @@ extension MusicNPNowPlayingViewController {
         if case .lyrics = mode, !(source?.lyricsOptionNineEnabled ?? false) {
             source?.setLyricsCompositingFilterPlusL(!motion)
         }
-        lyricsBackgroundView?.isPaused = motion
+        animatedBackgroundView.isPaused = motion
         let screenTraits = view.window?.screen.traitCollection ?? UITraitCollection.current
         let screenStyle = screenTraits.userInterfaceStyle
         overrideUserInterfaceStyle = contrast == .normal ? .unspecified : .dark
@@ -108,14 +108,10 @@ extension MusicNPNowPlayingViewController {
         view.setNeedsLayout()
     }
 
-    var lyricsBackgroundView: MusicNPLyricsBackgroundView? { // guess
-        (animatedBackgroundView as UIView) as? MusicNPLyricsBackgroundView // guess
-    }
-
     // 0x1006aff30
     func updateBackgroundArtwork() {
         let image = controlsViewController?.artworkView?.artworkView.currentImage
-        lyricsBackgroundView?.setImage(
+        animatedBackgroundView.setImage(
             image,
             animated: true,
             duration: shouldShowSmartTransition ? 3.0 : 0,
@@ -126,7 +122,7 @@ extension MusicNPNowPlayingViewController {
     func updateBackdropPause(animated: Bool) {
         if view.window?.windowScene?.activationState == .background {
             Self.logger.log("Pausing backdrop animation: scene is not foreground")
-            lyricsBackgroundView?.isPaused = true
+            animatedBackgroundView.isPaused = true
             return
         }
         guard let source = MusicNPBackgroundHooks.source else { return }
@@ -140,12 +136,12 @@ extension MusicNPNowPlayingViewController {
             showingMotionArt = true
         }
         if showingMotionArt && !animated {
-            lyricsBackgroundView?.isPaused = true
+            animatedBackgroundView.isPaused = true
             Self.logger.log("Pausing backdrop animation: showing motion art")
             return
         }
         let paused = !source.thermalPressureIsBelowTwenty && source.vocalsAreTrulyActive
-        lyricsBackgroundView?.isPaused = paused
+        animatedBackgroundView.isPaused = paused
         if !paused {
             Self.logger.log("Resuming backdrop animation")
         } else {

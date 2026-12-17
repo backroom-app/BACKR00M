@@ -116,7 +116,7 @@ final class MusicNPNowPlayingViewController: UIViewController {
     }()
 
     // 0x10069ca20
-    lazy var animatedBackgroundView: UIView = {
+    lazy var animatedBackgroundView: MusicNPLyricsBackgroundView = {
         let view = MusicNPLyricsBackgroundView()
         view.translatesAutoresizingMaskIntoConstraints = false
         return view
