@@ -1,24 +1,121 @@
 import UIKit
 
+struct MusicNPLyricsWord {
+    enum Emphasis {
+        case factor(Double)
+        case none
+    }
+
+    var originalStartTime: Double
+    var originalEndTime: Double
+    let text: String
+    let syllables: [MusicNPLyricsSyllable]
+    let emphasis: Emphasis
+}
+
 extension MusicNPSyncedLyricsLineLayer {
     @MainActor
     final class Word {
+        final class WordLayer: MusicNPNoAnimationLayer {}
+
+        struct CrossfadeAnimationParameters {
+            var defaultColor: CGColor
+            var selectedColor: CGColor
+        }
+
+        let correspondingLyricWord: MusicNPLyricsWord
         var text: String
         var range: NSRange
         var index: Int
         var startTime: Double
         var endTime: Double
         var frame: CGRect = .zero
-        var layer: MusicNPNoAnimationLayer?
-        var overlayLayer: CALayer?
+        var layer: CALayer?
+        var crossfadeAnimationParameters: CrossfadeAnimationParameters?
+        var overlayLayer: MusicNPNoAnimationLayer?
         var syllables: [Syllable] = []
 
         init(text: String, range: NSRange, index: Int, startTime: Double, endTime: Double) {
+            self.correspondingLyricWord = MusicNPLyricsWord(
+                originalStartTime: startTime,
+                originalEndTime: endTime,
+                text: text,
+                syllables: [MusicNPLyricsSyllable(startTime: startTime, endTime: endTime, text: text, range: range, wordLength: range.length)],
+                emphasis: .none
+            )
             self.text = text
             self.range = range
             self.index = index
             self.startTime = startTime
             self.endTime = endTime
+        }
+
+        // 0x100e8c534
+        func makeLayer(specs: MusicNPLyricsSpecs, crossfadeAnimationParameters parameters: CrossfadeAnimationParameters?) -> CALayer {
+            if let layer {
+                layer.rasterizationScale = specs.metric08
+                if layer is Syllable.SyllableLayer {
+                    let syllable = syllables[0]
+                    let origin = overlayLayer == nil ? CGPoint(x: frame.origin.x, y: syllable.frame.origin.y) : .zero
+                    _ = syllable.makeLayer(specs: specs, frame: CGRect(origin: origin, size: syllable.frame.size))
+                } else {
+                    let origin = overlayLayer == nil ? frame.origin : .zero
+                    addSublayers(to: layer, specs: specs)
+                    layer.frame = CGRect(origin: origin, size: frame.size)
+                }
+                if let overlayLayer {
+                    overlayLayer.frame = frame
+                    return overlayLayer
+                }
+                return layer
+            }
+            let created: CALayer
+            if case .none = correspondingLyricWord.emphasis, syllables.count == 1 {
+                let syllable = syllables[0]
+                created = syllable.makeLayer(specs: specs, frame: CGRect(origin: CGPoint(x: frame.origin.x, y: syllable.frame.origin.y), size: syllable.frame.size))
+            } else {
+                let wordLayer = WordLayer()
+                wordLayer.name = "Word " + text
+                wordLayer.frame = frame
+                addSublayers(to: wordLayer, specs: specs)
+                created = wordLayer
+            }
+            created.rasterizationScale = specs.metric08
+            created.shouldRasterize = true
+            created.shadowColor = specs.color228
+            created.shadowRadius = specs.metric238
+            created.shadowOpacity = 0
+            created.shadowOffset = .zero
+            layer = created
+            if let parameters {
+                crossfadeAnimationParameters = parameters
+                let overlay = MusicNPNoAnimationLayer()
+                overlay.name = "WordOverlayLayer " + text
+                overlay.backgroundColor = parameters.defaultColor
+                overlay.mask = created
+                overlay.frame = created.frame
+                created.frame = CGRect(origin: .zero, size: created.frame.size)
+                overlayLayer = overlay
+                return overlay
+            }
+            overlayLayer?.removeFromSuperlayer()
+            overlayLayer = nil
+            crossfadeAnimationParameters = nil
+            return created
+        }
+
+        // 0x100e8dd4c
+        func addSublayers(to layer: CALayer, specs: MusicNPLyricsSpecs) {
+            if case .none = correspondingLyricWord.emphasis {
+                for syllable in syllables {
+                    layer.addSublayer(syllable.makeLayer(specs: specs, frame: nil))
+                }
+                return
+            }
+            // 0x100e8ce7c
+            for glyph in syllables.flatMap({ $0.glyphs }) {
+                layer.addSublayer(glyph.makeLayer(specs: specs))
+            }
         }
     }
 }
@@ -206,7 +303,6 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
                 line.text = nsText.substring(with: lineCharacters)
                 line.characterRange = lineCharacters
                 line.frame = usedRect
-                var pieces: [CALayer] = []
                 var times: [Double] = []
                 let ctLine = CTLineCreateWithAttributedString(NSAttributedString(string: line.text, attributes: [.font: self.specs.lineFont])) // guess
                 var ascent: CGFloat = 0
@@ -250,7 +346,6 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
                             frame: CGRect(x: minX - lineWord.frame.origin.x, y: 0, width: maxX - minX, height: usedRect.height)
                         ) // guess
                         lineWord.syllables.append(syllable)
-                        pieces.append(syllable.makeLayer(specs: self.specs, frame: syllable.frame.offsetBy(dx: lineWord.frame.origin.x, dy: 0))) // guess
                     }
                     if !lineWord.syllables.isEmpty {
                         line.words.append(lineWord)
@@ -260,7 +355,7 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
                 }
                 line.startTime = times.min() ?? 0
                 line.endTime = times.max() ?? 0
-                let lineLayer = line.makeLayer(color: self.lineBackgroundColor, kind: self.kind.rawValue, specs: self.specs, contents: pieces)
+                let lineLayer = line.makeLayer(color: self.lineBackgroundColor, kind: self.kind.rawValue, specs: self.specs)
                 self.addSublayer(lineLayer)
                 self.lines.append(line)
             }

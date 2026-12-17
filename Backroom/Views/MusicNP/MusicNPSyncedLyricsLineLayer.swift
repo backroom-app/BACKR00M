@@ -342,7 +342,7 @@ extension MusicNPSyncedLyricsLineLayer {
 
         // 0x100e6b260
         @discardableResult
-        func makeLayer(color: CGColor, kind: UInt8, specs: MusicNPLyricsSpecs, contents: [CALayer]) -> LineLayer {
+        func makeLayer(color: CGColor, kind: UInt8, specs: MusicNPLyricsSpecs) -> LineLayer {
             maxSublayerHeight = frame.height
             let lineLayer = LineLayer(kind: kind, specs: specs, direction: direction, animationKind: animationKind, frame: frame)
             if animationKind == 0 {
@@ -356,8 +356,25 @@ extension MusicNPSyncedLyricsLineLayer {
             let container = MusicNPNoAnimationLayer()
             container.frame = CGRect(x: 0, y: 0, width: frame.width, height: frame.height)
             layer = lineLayer
-            for content in contents {
-                container.addSublayer(content)
+            let parameters = animationKind == 1 ? Word.CrossfadeAnimationParameters(defaultColor: color, selectedColor: kind == 1 ? specs.color1E0 : specs.color1D0) : nil
+            for word in words {
+                if word.layer == nil {
+                    CATransaction.begin()
+                    CATransaction.setDisableActions(true)
+                    // 0x100e6bc64
+                    let wordLayer = word.makeLayer(specs: specs, crossfadeAnimationParameters: parameters)
+                    container.addSublayer(wordLayer)
+                    if maxSublayerHeight < wordLayer.frame.height {
+                        maxSublayerHeight = wordLayer.frame.height
+                    }
+                    CATransaction.commit()
+                } else {
+                    let wordLayer = word.makeLayer(specs: specs, crossfadeAnimationParameters: parameters)
+                    container.addSublayer(wordLayer)
+                    if maxSublayerHeight < wordLayer.frame.height {
+                        maxSublayerHeight = wordLayer.frame.height
+                    }
+                }
             }
             if animationKind == 1 {
                 lineLayer.addSublayer(container)
