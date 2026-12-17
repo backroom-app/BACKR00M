@@ -32,6 +32,7 @@ final class MusicNPNotificationObserver {
 
     init(name: Notification.Name, object: AnyObject?, dispatchOnMainThread: Bool, usesLocalNotificationCenter: Bool, handler: @escaping @MainActor (Notification) -> Void) {
         token = NotificationCenter.default.addObserver(forName: name, object: object, queue: dispatchOnMainThread ? .main : nil) { notification in
+            nonisolated(unsafe) let notification = notification
             MainActor.assumeIsolated { handler(notification) }
         }
     }
