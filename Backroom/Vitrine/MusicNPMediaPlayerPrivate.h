@@ -3,6 +3,10 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+@interface MPButton : UIButton
++ (UIEdgeInsets)easyTouchDefaultHitRectInsets;
+@end
+
 @interface MPMediaControlsConfiguration : NSObject
 @property (nonatomic) CGRect sourceRect;
 @end

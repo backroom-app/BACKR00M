@@ -8,10 +8,10 @@ final class MusicNPNowPlayingAttributionView: UIView {
 
     var displayName: String?
     var artwork: UIImage?
-    var artworkCachingReference = NSObject() // guess
+    var artworkCachingReference = MusicNPArtwork.Caching.Reference()
 
     private var __lazy_storage___backgroundView: UIView?
-    private var __lazy_storage___artworkView: UIImageView?
+    private var __lazy_storage___artworkView: MusicNPArtworkView?
     private var __lazy_storage___displayNameLabel: UILabel?
 
     var backgroundView: UIView {
@@ -21,11 +21,10 @@ final class MusicNPNowPlayingAttributionView: UIView {
         return view
     }
 
-    var artworkView: UIImageView {
+    // 0x100484494
+    var artworkView: MusicNPArtworkView {
         if let view = __lazy_storage___artworkView { return view }
-        let view = UIImageView() // guess
-        view.contentMode = .scaleAspectFill // guess
-        view.clipsToBounds = true // guess
+        let view = MusicNPArtworkView(configuration: MusicNPArtwork())
         __lazy_storage___artworkView = view
         return view
     }
