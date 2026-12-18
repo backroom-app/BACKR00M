@@ -8,6 +8,7 @@ Next ID: T27
 
 - Port literally from the Music binary, never patch or tweak by eye.
 - Only `// 0x<addr>` and `// guess` comments in ported code.
+- Owner, Dec 18: use Apple's code for everything first (port the binary's logic and data flow whole), then plug Backroom's data in only at the edges where Apple reads its own stores; never replace an Apple path with a Backroom shortcut.
 - Owner, Dec 17: no new `// guess` lines; read the real value or call from the 27.0.1 binary (79 guesses left in MusicNP, one helper clearing them to about 40).
 - Helpers run on Sonnet; Haiku for bulk lookups; Opus only coordinates.
 - Don't merge into claude/build-dec14; the manager does.
