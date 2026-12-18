@@ -94,6 +94,15 @@ final class MusicNPQueueSources: NSObject, MusicNPNowPlayingQueueSource, MusicNP
         Self.log.debug("queue section \(kind, privacy: .public)")
     }
 
+    // 0x1002d4288
+    func queueDidScroll(offset: CGFloat) {
+        guard let controller = MusicNPSession.shared.nowPlayingViewController, case .queue = controller.mode, !controller.isBeingPresented,
+              let controls = controller.controlsViewController else { return }
+        let previous = controls.artworkTopOffset
+        controls.artworkTopOffset = offset
+        if offset != previous { controls.updateTopViewsTransform() }
+    }
+
     func artwork(for item: MediaItem) -> any MusicNPQueueArtworkSource {
         MusicNPQueueSongArtwork(url: item.artworkURL)
     }

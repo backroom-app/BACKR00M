@@ -7,6 +7,7 @@ protocol MusicNPNowPlayingQueueSource: AnyObject {
     var historyItems: [MediaItem] { get }
     func presentMusicPicker(with tracks: [MediaItem], playerResponse: PlaybackCoordinator)
     func queueSectionDidChange(_ kind: Int, animated: Bool)
+    func queueDidScroll(offset: CGFloat)
 }
 
 enum MusicNPNowPlayingQueueSectionType: UInt8, Hashable, Sendable {
@@ -307,6 +308,7 @@ final class MusicNPNowPlayingQueueViewController: UIViewController, UICollection
     var autoPlayHeaderSizingView: MusicNPNowPlayingAutoPlayHeaderView?
     var dragDropController: MusicNPCollectionViewDragDropController?
     var upNextSectionMinY: CGFloat = 0
+    var contentSizeSubscription: AnyCancellable?
     var sharedListeningParticipantsCount = 0
     var didAppearOnce = false
     var didScrollToUpNext = false
@@ -571,6 +573,7 @@ final class MusicNPNowPlayingQueueViewController: UIViewController, UICollection
             return true
         }
         view.addSubview(collectionView)
+        observeContentSize()
         collectionView.register(MusicNPNowPlayingQueueHeaderView.self, forSupplementaryViewOfKind: _UICollectionViewListLayoutElementKindSectionHeader, withReuseIdentifier: MusicNPNowPlayingQueueHeaderView.reuseIdentifier)
         collectionView.register(MusicNPNowPlayingAutoPlayHeaderView.self, forSupplementaryViewOfKind: _UICollectionViewListLayoutElementKindSectionHeader, withReuseIdentifier: MusicNPNowPlayingAutoPlayHeaderView.reuseIdentifier)
         collectionView.register(MusicNPNowPlayingHistoryHeaderView.self, forSupplementaryViewOfKind: _UICollectionViewListLayoutElementKindSectionHeader, withReuseIdentifier: MusicNPNowPlayingHistoryHeaderView.reuseIdentifier)
@@ -661,12 +664,12 @@ final class MusicNPNowPlayingQueueViewController: UIViewController, UICollection
         let cell = collectionView.dequeueReusableCell(withReuseIdentifier: MusicNPNowPlayingQueueCell.reuseIdentifier, for: indexPath)
         cell.preservesSuperviewLayoutMargins = true
         if let queueCell = cell as? MusicNPNowPlayingQueueCell {
+            queueCell.contentView.preservesSuperviewLayoutMargins = true // guess
             if let song = model(for: identifier) {
                 queueCell.isDisabled = false
                 queueCell.titlesStackView.alpha = 1.0
                 queueCell.configure(with: song)
             } else {
-                queueCell.layoutMargins = collectionView.layoutMargins
                 queueCell.isDisabled = true
                 queueCell.titlesStackView.alpha = 0
                 queueCell.title = ""
@@ -887,7 +890,7 @@ final class MusicNPNowPlayingQueueViewController: UIViewController, UICollection
         let upNextStart = min(position + 1, queue.count)
         snapshot.appendItems((upNextStart..<queue.count).map { .playerResponseItem(indexPath: IndexPath(item: $0, section: 0)) }, toSection: .upNext)
         needsEmptyState = upNextStart >= queue.count
-        dataSource?.apply(snapshot, animatingDifferences: didAppearOnce)
+        applyUpdating(snapshot)
         updateVisibleSupplementaryViews()
     }
 

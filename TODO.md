@@ -90,7 +90,7 @@ Next ID: T25
 - [ ] T4 Queue screen guesses
   files: MusicNPNowPlayingQueueViewController.swift, MusicNPNowPlayingQueueCompositionalLayout.swift, MusicNPNowPlayingQueueEmptyState.swift, QueueCell.swift, QueueHeaders.swift, QueueFooter.swift, MusicNPQueueCellBackroom.swift, MusicNPSourcesQueue.swift
   left: Queue screen: only the guessed move-target handling (limitedDisplayIndexPath, clamps to Up Next) remains.
-  left: drag works (no drag provider, as Apple); external-drop destination (0x1002d82bc) not ported. History shows on pull-down but the pinned Playing header covers its title and first row. Autoplay: Backroom has no similar-songs source, so Apple's snapshot adds no section; needs an autoplay source.
+  left: queue opens at Continue Playing, History by pulling down, rows have the left margin. Scrolling moves the titles but not the small art (its superview is the controls view, so updateTopViewsTransform 0x1001b4994 skips it): titles slide into the status bar and the buttons slide under the art; fix by moving the art into the container in queue mode (MusicNPControlsModeAnimation / NPVC). List needs a bottom fade at the scrubber (presentQueue). Auto Play and Transitions buttons are off (configureControls 0x1002def48: no autoplay source, crossfade only in Settings). External-drop destination (0x1002d82bc) not ported.
 - [ ] T5 Motion artwork with real data
   files: MusicNPArtworkSmartTransition.swift, MusicNPArtworkSmartTransition.metal, MusicNPMotionArtwork.swift, MusicNPMotionArtworkManager.swift, MusicNPPlayingItemChange.swift, MusicNPLayerPropertyAnimator.swift, Morphing* files
   rule: feed Backroom's real moving covers in (owner wants real data)

@@ -52,7 +52,7 @@ extension MusicNPMusicNowPlayingControlsViewController {
         ) { _ in
             LibraryState.shared.apply(.favoriteToggled(track)) // guess
         })
-        quick.append(UIAction(title: "Share", image: UIImage.icon(systemName: "square.and.arrow.up")) { _ in // 0x100af8dd4 0x100af8de8
+        quick.append(UIAction(title: "Share Song", image: UIImage.icon(systemName: "square.and.arrow.up")) { _ in // 0x100af8dd4 0x100af8de8
             ShareKit.song(track) // guess
         })
         let quickRow = UIMenu(title: "", options: .displayInline, children: quick)
