@@ -187,9 +187,11 @@ extension MusicNPSyncedLyricsVisualExperienceManager {
                 alignment = .natural // guess
             }
             let layer = lineView.lineLayer
-            layer.line = line
             layer.transliteratedLine = nil
-            layer.translatedLine = nil
+            layer.translatedLine = (line as? MusicNPBackroomSyncedLine).flatMap { source in
+                source.translation.map { MusicNPBackroomSyncedLine(startTime: source.startTime, endTime: source.endTime, index: source.index, text: $0, words: []) }
+            }
+            layer.line = line
             layer.alignment = alignment
             layer.isScrolling = true
             let frame = targetFrame(for: lineView, selected: nil, previousFrame: previous)

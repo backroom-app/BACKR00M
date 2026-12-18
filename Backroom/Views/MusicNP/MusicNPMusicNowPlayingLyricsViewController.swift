@@ -194,18 +194,73 @@ final class MusicNPMusicNowPlayingLyricsViewController: UIViewController, UIView
         }
         guard let mask = gradientMaskLayer else { return }
         let height = view.bounds.height
-        mask.locations = [0, NSNumber(value: top / height), NSNumber(value: 1 - bottom / height), 1]
+        let inset = lyricsTopInset
+        mask.locations = [NSNumber(value: inset / height), NSNumber(value: (inset + top) / height), NSNumber(value: 1 - bottom / height), 1]
         mask.frame = view.bounds
+    }
+
+    var lyricsTopInset: CGFloat {
+        guard !layout, case .loaded(let isTimeSynced) = state, isTimeSynced else {
+            return 0
+        }
+        return max(artworkFrame.maxY, 0) // guess
+    }
+
+    // 0x100289448
+    func updateSpecs() {
+        guard case .loaded(let isTimeSynced) = state, isTimeSynced, let synced = syncedLyricsViewController else {
+            return
+        }
+        var specs = MusicNPLyricsSpecs.defaultSpecs()
+        let layoutType = traitCollection[MusicNPLayoutTypeTrait.self]
+        let size = containerSize
+        func anchorToArtwork() {
+            specs.anchorValue = artworkFrame.origin.x
+            specs.metric20 = artworkFrame.origin.y
+            specs.metric28 = artworkFrame.size.width
+            specs.metric30 = artworkFrame.size.height
+            specs.anchorMode = 0x80
+        }
+        func anchorToPercent() {
+            specs.anchorValue = 20.0
+            specs.metric20 = 0
+            specs.metric28 = 0
+            specs.metric30 = 0
+            specs.anchorMode = 0x40
+        }
+        switch layoutType {
+        case 0:
+            break
+        case 1:
+            if size.width / size.height >= 2.0 {
+                if size.width <= 800, size.height > 600 { anchorToPercent() } else { anchorToArtwork() }
+            } else if size.width > 800 {
+                anchorToArtwork()
+            } else {
+                anchorToPercent()
+            }
+        case 2:
+            anchorToPercent()
+        default:
+            anchorToArtwork()
+        }
+        let current = synced.specs
+        if current.anchorValue == specs.anchorValue, current.anchorMode == specs.anchorMode, current.metric20 == specs.metric20, current.metric28 == specs.metric28, current.metric30 == specs.metric30 {
+            return
+        }
+        synced.specs = specs
     }
 
     // 0x100288820
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        updateSpecs()
         updateGradientMask()
         let bounds = view.bounds
         let margins = view.layoutMargins
         container?.frame = bounds
-        syncedLyricsViewController?.view.frame = bounds
+        let inset = lyricsTopInset
+        syncedLyricsViewController?.view.frame = CGRect(x: 0, y: inset, width: bounds.width, height: bounds.height - inset)
 
         guard let slider = vocalAttenuationToggleSlider else { return }
         let sliderSize = slider.intrinsicContentSize

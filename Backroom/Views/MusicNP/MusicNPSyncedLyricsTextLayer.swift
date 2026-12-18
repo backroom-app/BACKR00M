@@ -872,6 +872,10 @@ extension MusicNPSyncedLyricsLineLayer {
         }
         contentLayer?.removeFromSuperlayer()
         let content = MusicNPSBSTextContentLayer(specs: specs, text: text, words: words)
+        if let translated = (translatedLine as? MusicNPSyncedLyricsTextLine)?.text {
+            content.textLayer?.translatedText = translated
+            content.textLayer?.translationLanguage = Locale.Language(identifier: LyricTranslation.target)
+        }
         contentLayer = content
         containerLayer.addSublayer(content)
     }

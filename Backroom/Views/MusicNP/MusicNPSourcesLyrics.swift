@@ -7,8 +7,12 @@ final class MusicNPBackroomSyncedLine: MusicNPSyncedLyricsTextLine {
     let text: String
     let isFirstLineOfParagraph: Bool = false
     let words: [LyricWord]
+    let translation: String?
+    let romanized: String?
 
-    init(startTime: Double, endTime: Double, index: Int, text: String, words: [LyricWord]) {
+    init(startTime: Double, endTime: Double, index: Int, text: String, words: [LyricWord], translation: String? = nil, romanized: String? = nil) {
+        self.translation = translation
+        self.romanized = romanized
         self.startTime = startTime
         self.endTime = endTime
         self.index = index
@@ -60,7 +64,7 @@ final class MusicNPBackroomSyncedLyrics: MusicNPSyncedLyricsSource {
         }
         for (position, entry) in timed.enumerated() {
             let end = position + 1 < timed.count ? timed[position + 1].time : entry.time + Self.lastLineLength
-            built.append(MusicNPBackroomSyncedLine(startTime: entry.time, endTime: end, index: built.count, text: entry.line.text, words: entry.line.words))
+            built.append(MusicNPBackroomSyncedLine(startTime: entry.time, endTime: end, index: built.count, text: entry.line.text, words: entry.line.words, translation: entry.line.translation, romanized: entry.line.romanized))
         }
         lines = built
     }
@@ -105,7 +109,10 @@ final class MusicNPLyricsSources: NSObject, MusicNPLyricsSource {
 
     func lyrics(for song: MediaItem) async -> Lyrics? {
         let first = await LyricsService.lyrics(for: song)
-        return await LyricsService.syncedLyrics(for: song, first: first) ?? first
+        guard let found = await LyricsService.syncedLyrics(for: song, first: first) ?? first else {
+            return nil
+        }
+        return await LyricTranslation.annotated(found, for: song) ?? found
     }
 
     func supportsLyrics(for song: MediaItem) -> Bool {
