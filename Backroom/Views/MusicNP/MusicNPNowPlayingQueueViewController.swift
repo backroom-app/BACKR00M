@@ -585,11 +585,7 @@ final class MusicNPNowPlayingQueueViewController: UIViewController, UICollection
             self?.feedbackGenerator.prepare()
         }
         let dragDrop = MusicNPCollectionViewDragDropController(collectionView: collectionView)
-        // 0x1002d82bc
-        dragDrop.dragItemProvider = { [weak self] _, indexPath in
-            guard let self, self.canMoveItem(at: indexPath) else { return [] }
-            return [UIDragItem(itemProvider: NSItemProvider())]
-        }
+        // 0x100301cd0
         dragDrop.destinationProvider = { [weak self] _, destination in
             guard let self, let destination, self.canMoveItem(at: destination) else {
                 return UICollectionViewDropProposal(operation: .forbidden)
@@ -598,7 +594,6 @@ final class MusicNPNowPlayingQueueViewController: UIViewController, UICollection
         }
         dragDrop.isEnabled = true
         dragDropController = dragDrop
-        collectionView.dragInteractionEnabled = true
         dragDrop.updateDragDelegate()
         dragDrop.updateDropDelegate()
         viewRespectsSystemMinimumLayoutMargins = false

@@ -90,7 +90,7 @@ Next ID: T25
 - [ ] T4 Queue screen guesses
   files: MusicNPNowPlayingQueueViewController.swift, MusicNPNowPlayingQueueCompositionalLayout.swift, MusicNPNowPlayingQueueEmptyState.swift, QueueCell.swift, QueueHeaders.swift, QueueFooter.swift, MusicNPQueueCellBackroom.swift, MusicNPSourcesQueue.swift
   left: Queue screen: only the guessed move-target handling (limitedDisplayIndexPath, clamps to Up Next) remains.
-  left: drag to reorder never starts (handleLongPress 0x1002db46c no .began); Autoplay section never in the snapshot, no autoplay source; History swipe-up unchecked. Sonnet helper on it (18 Pro Max).
+  left: drag works (no drag provider, as Apple); external-drop destination (0x1002d82bc) not ported. History shows on pull-down but the pinned Playing header covers its title and first row. Autoplay: Backroom has no similar-songs source, so Apple's snapshot adds no section; needs an autoplay source.
 - [ ] T5 Motion artwork with real data
   files: MusicNPArtworkSmartTransition.swift, MusicNPArtworkSmartTransition.metal, MusicNPMotionArtwork.swift, MusicNPMotionArtworkManager.swift, MusicNPPlayingItemChange.swift, MusicNPLayerPropertyAnimator.swift, Morphing* files
   rule: feed Backroom's real moving covers in (owner wants real data)
