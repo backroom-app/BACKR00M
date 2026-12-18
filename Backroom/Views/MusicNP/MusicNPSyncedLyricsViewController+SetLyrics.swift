@@ -28,8 +28,8 @@ extension MusicNPSyncedLyricsViewController {
         if displayLink == nil {
             let link = UIUpdateLink(view: view)
             link.addAction(handler: { [weak self] _, _ in
-                MainActor.assumeIsolated { self?._manager?.displayLinkFired() }
-            }) // guess
+                MainActor.assumeIsolated { self?.manager.displayLinkFired() }
+            })
             link.isEnabled = true
             displayLink = link
         }

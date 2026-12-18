@@ -175,7 +175,7 @@ class MusicNPSyncedLyricsLineLayer: MusicNPNoAnimationLayer {
         self.blurFilter = MusicNPLayerPropertyAnimator.source?.filter(ofType: "gaussianBlur") ?? NSObject()
         super.init()
         addSublayer(containerLayer)
-        setAffineTransform(self.specs.deselectedTransform) // 0x100ea4110 // guess
+        setAffineTransform(self.specs.deselectedTransform) // 0x100ea4110
         shouldRasterize = true
         rasterizationScale = CGFloat(self.specs.metric08)
         blurFilter.setValue(NSNumber(value: 0), forKey: "inputRadius")

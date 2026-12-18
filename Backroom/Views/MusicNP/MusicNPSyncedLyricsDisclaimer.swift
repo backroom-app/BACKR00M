@@ -37,7 +37,7 @@ enum MusicNPSyncedLyricsDisclaimer {
         } else {
             return nil
         }
-        let text = String(localized: String.LocalizationValue(stringLiteral: key), table: nil, bundle: .main, locale: .current, comment: nil) // guess
+        let text = String(localized: String.LocalizationValue(key), locale: .current)
         let attributes: [NSAttributedString.Key: Any] = [
             .foregroundColor: UIColor(cgColor: specs.color180),
             .font: specs.subheadlineFont,

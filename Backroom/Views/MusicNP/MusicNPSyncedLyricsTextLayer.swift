@@ -379,7 +379,6 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
 
         // 0x100e761fc
         func layoutText(force: Bool, size: CGSize) {
-            let frameBefore = textBuilder.textContainer?.frame
             _ = textBuilder.layoutText(force: force, size: size, input: MusicNPSyncedLyricsTextContainer.Input(
                 text: text,
                 adjustedText: adjustedText,
@@ -394,9 +393,7 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
             ), updateTranslationLabel: { [self] width, force in
                 updateTranslationLabel(width: width, force: force)
             })
-            if frameBefore != textBuilder.textContainer?.frame {
-                setNeedsLayout() // guess
-            }
+            setNeedsLayout()
         }
 
         var lineBackgroundColor: CGColor {
