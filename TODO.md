@@ -1,6 +1,6 @@
 # To do
 
-Next ID: T25
+Next ID: T27
 
 ## Rules
 
@@ -8,7 +8,7 @@ Next ID: T25
 
 - Port literally from the Music binary, never patch or tweak by eye.
 - Only `// 0x<addr>` and `// guess` comments in ported code.
-- Owner, Dec 17: no new `// guess` lines; read the real value or call from the 27.0.1 binary (91 guesses left in MusicNP, being cleared).
+- Owner, Dec 17: no new `// guess` lines; read the real value or call from the 27.0.1 binary (79 guesses left in MusicNP, one helper clearing them to about 40).
 - Helpers run on Sonnet; Haiku for bulk lookups; Opus only coordinates.
 - Don't merge into claude/build-dec14; the manager does.
 - Never stage .claude/* or .mcp.json; never rewrite pushed history.
@@ -120,6 +120,13 @@ Next ID: T25
   left: device build passes; MediaCoreUI is not linked at all (found at run time through PrivateType by NativeBackdrop), so check on the phone that the Now Playing backdrop still draws.
 - [ ] T21 Mini bar content is empty
   note: manager chat, Dec 17: mini bar Ghidra port still in progress
+  left: dots and launch glow fixed (2dcbd9bc4); a helper is porting bar content and play/forward spacing (MusicNPBottomPlayer* files)
+- [ ] T25 Halo after Now Playing closes
+  files: MusicNPSession.swift, MusicNPMount.swift, MusicNP transition files
+  left: Library titles glow and tiles blur after closing; a UIView dump showed nothing, so a layer is left over; a helper is on it
+- [ ] T26 Lyrics blur under the controls
+  files: MusicNPLyricsPanel.swift, MusicNPControlsSetupArtwork.swift
+  left: port 0x1006bdae4 (un-hides controls.backdropView in lyrics); setBackdropBehindLyrics never called; a helper is on it
 - [ ] T23 Check and X buttons in pane
   files: ~/claude-mods/todo-flow-marketplace/plugins/todo-flow (outside the repo)
   rule: owner items are one check: line per sub-point so each can be ticked alone
