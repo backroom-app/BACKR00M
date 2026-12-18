@@ -18,7 +18,6 @@ protocol MusicNPPresentQueueSource: AnyObject {
     func motionBackgroundIsBlocked(controller: MusicNPNowPlayingViewController) -> Bool
     func refreshSquareMotion(controller: MusicNPNowPlayingViewController, layout: UInt32)
     func applyMode(controller: MusicNPNowPlayingViewController, previous: MusicNPNowPlayingViewController.Mode)
-    func applyQueueLayout(controller: MusicNPNowPlayingViewController, data: MusicNPNowPlayingViewControllerQueueModeData)
     func controlsContentViewDidChange(controls: MusicNPMusicNowPlayingControlsViewController)
     func controlsPanelButtonsDidChange(controls: MusicNPMusicNowPlayingControlsViewController, includesLyrics: Bool)
     func controlsDidRemovePanelContent(controls: MusicNPMusicNowPlayingControlsViewController)
@@ -264,11 +263,11 @@ extension MusicNPNowPlayingViewController {
         let previous = mode
         mode = .queue(data)
         source?.applyMode(controller: self, previous: previous)
-        source?.applyQueueLayout(controller: self, data: data)
+        if case .queue(let target) = layoutModeTarget { applyQueueLayoutConstants(target) } // 0x1006b19a8
         let backdropConstraints = [
             bottomBackdropView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor),
             bottomBackdropView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor),
-            bottomBackdropView.heightAnchor.constraint(equalToConstant: 64.0), // guess
+            bottomBackdropView.heightAnchor.constraint(equalToConstant: 0),
             bottomBackdropView.bottomAnchor.constraint(equalTo: containerView.bottomAnchor),
             topBackdropView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor),
             topBackdropView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor),

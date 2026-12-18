@@ -147,11 +147,6 @@ final class MusicNPQueueSources: NSObject, MusicNPNowPlayingQueueSource, MusicNP
         controller.view.setNeedsLayout()
     }
 
-    func applyQueueLayout(controller: MusicNPNowPlayingViewController, data: MusicNPNowPlayingViewControllerQueueModeData) {
-        data.topBackdropHeightConstraint.constant = controller.view.safeAreaInsets.top
-        data.bottomBackdropView.isEnabled = !motionBackgroundIsBlocked(controller: controller)
-    }
-
     func controlsUpdateLayout(controls: MusicNPMusicNowPlayingControlsViewController, layout: UInt32, animated: Bool) {
         controls.view.setNeedsLayout()
         if animated {
