@@ -583,7 +583,7 @@ final class MusicNPGlissCoordinator: NSObject, UIGestureRecognizerDelegate {
         guard translation.x != 0.0 else { return } // Unable to compute direction
         let direction: MusicNPGlissDirection = translation.x < 0.0 ? .forward : .backward
         if let current = transition, current.progression.direction != direction {
-            finalizeCancelled(current) // guess: Apple drops it without ending
+            transition = nil // 0x100b89b7c
         }
         let leftToRight = hostingView.effectiveUserInterfaceLayoutDirection == .leftToRight
         let step: MusicNPGlissDirection = ((translation.x < 0.0) == leftToRight) ? .forward : .backward
