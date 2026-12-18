@@ -84,6 +84,7 @@ extension MusicNPBottomPlayerViewController {
         playbackCancellationGesture.minimumPressDuration = 2.0
         view.addGestureRecognizer(playbackCancellationGesture)
         playbackCancellationGesture.delegate = self as? UIGestureRecognizerDelegate
+        playbackCancellationGesture.addTarget(self, action: #selector(playbackCancellationGestureChanged(_:))) // 0x100033904
         let routeLabel = UILabel()
         self.routeLabel = routeLabel
         if let font = Self.lifecycleSource?.routeLabelFont {
@@ -267,6 +268,14 @@ extension MusicNPBottomPlayerViewController {
         let stack = MusicNPTrackTitleStackView(titleAttributes: titleAttributes, subtitleAttributes: subtitleAttributes)
         nowPlayingItemStackView = stack
         return stack
+    }
+
+    // 0x1002a1988
+    @objc func playbackCancellationGestureChanged(_ gesture: UILongPressGestureRecognizer) {
+        guard gesture.state == .ended, let player = Self.lifecycleSource?.player else { return }
+        player.queue = [] // 0x1002a1c70 Player.ClearCommand
+        player.queuePosition = 0
+        player.reset()
     }
 
     // 0x10007396c

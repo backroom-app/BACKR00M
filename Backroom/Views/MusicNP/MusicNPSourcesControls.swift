@@ -216,8 +216,8 @@ final class MusicNPControlsSources: NSObject,
         switch host.mode {
         case .lyrics:
             host.dismissLyrics(animated: true)
-        case .queue:
-            host.dismissQueue(animated: false) // guess
+        case .queue(let data):
+            host.dismissQueue(data, animated: true)
             host.presentLyrics(animated: true)
         case .regular:
             host.presentLyrics(animated: true)
@@ -243,9 +243,11 @@ final class MusicNPControlsSources: NSObject,
         switch host.mode {
         case .queue:
             host.dismissQueue(animated: true)
-        case .lyrics:
-            host.dismissLyrics(animated: false) // guess
-            host.presentQueue(size: host.view.bounds.size, animated: true, persistsPreference: true)
+        case .lyrics(let data):
+            if let lyrics = data.viewController as? MusicNPMusicNowPlayingLyricsViewController, let container = data.containerView as? MusicNPCustomMarginView {
+                host.dismissLyrics(lyrics, container: container, constraints: data.constraints, animated: true)
+            }
+            host.presentQueue(size: host.view.bounds.size, animated: true, persistsPreference: false)
         case .regular:
             host.presentQueue(size: host.view.bounds.size, animated: true, persistsPreference: true)
         }

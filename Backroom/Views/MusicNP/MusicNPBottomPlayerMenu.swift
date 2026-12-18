@@ -1,9 +1,9 @@
 import UIKit
 
 @MainActor
-enum MusicNPBottomPlayerMenu {
-    // 0x1002a7148
-    static func children(for track: MediaItem, anchor: UIView?) -> [UIMenuElement] {
+enum MusicNPActionMenuBuilder {
+    // 0x100a7df30 0x100a7c124
+    static func children(for track: MediaItem, anchor: UIView?, shareTitle: String = "Share") -> [UIMenuElement] {
         let shown = LibraryState.shared.shown(track)
         var quick: [UIMenuElement] = []
         if shown.place == .online {
@@ -17,7 +17,7 @@ enum MusicNPBottomPlayerMenu {
         ) { _ in
             LibraryState.shared.apply(.favoriteToggled(track)) // guess
         })
-        quick.append(UIAction(title: "Share", image: UIImage.icon(systemName: "square.and.arrow.up")) { _ in // 0x100af8dd4 0x100af8de8
+        quick.append(UIAction(title: shareTitle, image: UIImage.icon(systemName: "square.and.arrow.up")) { _ in // 0x100af8dd4 0x100af8de8
             ShareKit.song(track) // guess
         })
         let quickRow = UIMenu(title: "", options: .displayInline, children: quick)

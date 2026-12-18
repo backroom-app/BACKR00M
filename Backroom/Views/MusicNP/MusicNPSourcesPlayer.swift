@@ -67,7 +67,7 @@ final class MusicNPPlayerBottomSources: NSObject, MusicNPBottomPlayerSource, Mus
 
     func contextMenuChildren(_ controller: MusicNPBottomPlayerViewController) -> [UIMenuElement] {
         guard let track = player.currentTrack else { return [] }
-        return MusicNPBottomPlayerMenu.children(for: track, anchor: controller.view)
+        return MusicNPActionMenuBuilder.children(for: track, anchor: controller.view)
     }
 
     func didTapLyricsButton(_ controller: MusicNPBottomPlayerViewController) {
