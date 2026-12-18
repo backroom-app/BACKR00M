@@ -89,6 +89,7 @@ Next ID: T25
 - [ ] T4 Queue screen guesses
   files: MusicNPNowPlayingQueueViewController.swift, MusicNPNowPlayingQueueCompositionalLayout.swift, MusicNPNowPlayingQueueEmptyState.swift, QueueCell.swift, QueueHeaders.swift, QueueFooter.swift, MusicNPQueueCellBackroom.swift, MusicNPSourcesQueue.swift
   left: Queue screen: only the guessed move-target handling (limitedDisplayIndexPath, clamps to Up Next) remains.
+  left: drag to reorder never starts (handleLongPress 0x1002db46c no .began); Autoplay section never in the snapshot, no autoplay source; History swipe-up unchecked. Sonnet helper on it (18 Pro Max).
 - [ ] T5 Motion artwork with real data
   files: MusicNPArtworkSmartTransition.swift, MusicNPArtworkSmartTransition.metal, MusicNPMotionArtwork.swift, MusicNPMotionArtworkManager.swift, MusicNPPlayingItemChange.swift, MusicNPLayerPropertyAnimator.swift, Morphing* files
   rule: feed Backroom's real moving covers in (owner wants real data)
@@ -102,6 +103,7 @@ Next ID: T25
 - [ ] T8 Lyrics glow and builder wiring
   files: MusicNPSyncedLyrics*.swift, LineLayer and PartialRunLayer files
   left: Lyrics glow: check the layout diff for stale line layers, translation label branches, and transliteration/language fields (passed nil); check on device.
+  left: lyrics unreadable: backdrop never gets the cover (setImage not called; artworkDidChange set too late?); lyrics swap b08fe9efa held until readable. Sonnet helper on it (iPhone 13).
 - [ ] T9 Lyrics text container builder
   files: MusicNPLyricsTextKitManager.swift, MusicNPSyncedLyricsTextContainer.swift, MusicNPSyncedLyricsWordBuilder.swift
   left: Lyrics text container: the line-break heuristic is still a stub being ported; translation label and transliteration pass are left.
