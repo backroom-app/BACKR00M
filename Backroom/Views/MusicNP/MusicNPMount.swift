@@ -6,11 +6,10 @@ struct MusicNPMount: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .tabViewBottomAccessory {
-                TabBarControllerProbe { tabs in
-                    MusicNPSources.install()
-                    MusicNPSession.shared.attach(to: tabs, player: player)
-                }
-            }
+            .tabViewBottomAccessory { Color.clear }
+            .background(TabBarControllerProbe { tabs in
+                MusicNPSources.install()
+                MusicNPSession.shared.attach(to: tabs, player: player)
+            })
     }
 }

@@ -59,6 +59,7 @@ import UIKit
         // 0x100073c48
         let container = MusicNPBottomAccessoryContainerView(contentView: bottomPlayer.view)
         bottomAccessoryContainerView = container
+        MiniBarFrame.shared.bar = container
         tabBarController.bottomAccessory = UITabAccessory(contentView: container)
         bottomPlayer.view.translatesAutoresizingMaskIntoConstraints = true
         bottomPlayer.didMove(toParent: tabBarController)
