@@ -204,14 +204,37 @@ extension MusicNPBottomPlayerViewController {
         nowPlayingDidChange()
     }
 
-    // Backroom glue: Apple reads the response's tracklist; this feeds the title stack, transport buttons and artwork from Backroom's real current track
+    // 0x10003926c
+    func makeGlissCoordinator() -> MusicNPGlissCoordinator {
+        if let existing = glissCoordinator as? MusicNPGlissCoordinator { return existing }
+        let dataSource = glissandoDataSource as? MusicNPGlissandoDataSource ?? MusicNPGlissandoDataSource(player: Self.lifecycleSource?.player)
+        glissandoDataSource = dataSource
+        let coordinator = MusicNPGlissCoordinator(dataSource: dataSource)
+        coordinator.coordinate(makeNowPlayingItemStackView())
+        coordinator.install(on: view)
+        glissCoordinator = coordinator
+        return coordinator
+    }
+
+    // 0x100054204
     func nowPlayingDidChange() {
         let track = nowPlaying as? MediaItem
-        if let stack = nowPlayingItemStackView {
-            stack.adopt(track.map { MusicNPTrackMetadata(title: .text($0.title), subtitle: .text($0.artistName)) } ?? .notDefined, from: stack.transition)
+        let dataSource = glissandoDataSource as? MusicNPGlissandoDataSource ?? MusicNPGlissandoDataSource(player: Self.lifecycleSource?.player)
+        glissandoDataSource = dataSource
+        let metadata: MusicNPTrackMetadata
+        if isSharedListeningLoading {
+            metadata = .notDefined // 0x100c005a4
+        } else if nowPlaying != nil {
+            metadata = dataSource.metadata(for: track) // 0x100033874
+        } else {
+            metadata = .notDefined // 0x10005a7f8
         }
-        updateTransportButtons()
-        artworkView?.setArtwork(track?.artworkURL)
+        let coordinator = makeGlissCoordinator()
+        let animated = view.musicNPAllowsAnimatedChanges && presentedViewController == nil
+        coordinator.setItem(metadata, animationDirection: nil, animated: animated) // guess: direction nil, Backroom has no player direction
+        artworkView?.setArtwork(track?.artworkURL) // guess: Backroom glue for 0x1000608c8
+        updateRouteLabel() // 0x10005ae8c
+        updateTransportButtons() // guess: Backroom glue
         view.setNeedsLayout()
     }
 
@@ -244,6 +267,15 @@ extension MusicNPBottomPlayerViewController {
         let stack = MusicNPTrackTitleStackView(titleAttributes: titleAttributes, subtitleAttributes: subtitleAttributes)
         nowPlayingItemStackView = stack
         return stack
+    }
+
+    // 0x10007396c
+    override func didMove(toParent parent: UIViewController?) {
+        super.didMove(toParent: parent)
+        guard parent != nil else { return }
+        let host: UIView = view.superview as? MusicNPBottomAccessoryContainerView ?? view // guess: Backroom's session builds the container, so the interaction is added once the view sits in it
+        guard !host.interactions.contains(where: { ($0 as? UIContextMenuInteraction)?.delegate === self }) else { return }
+        host.addInteraction(UIContextMenuInteraction(delegate: self))
     }
 
     // 0x1000741d4
@@ -300,5 +332,19 @@ extension MusicNPBottomPlayerViewController {
             }
         }
         newArtworkView.setNeedsLayout()
+    }
+}
+
+extension UIView {
+    // 0x10005b794
+    var musicNPAllowsAnimatedChanges: Bool {
+        UIView.areAnimationsEnabled && window?.windowScene?.activationState == .foregroundActive
+    }
+}
+
+extension MusicNPGlissCoordinator {
+    // 0x1001c62d0
+    func setItem(_ newItem: MusicNPTrackMetadata, animationDirection: MusicNPGlissDirection?, animated: Bool) { // guess: animated maps to the automatic animation
+        setItem(newItem, animationDirection: animationDirection, animation: animated ? .automatic : nil)
     }
 }
