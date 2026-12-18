@@ -111,6 +111,14 @@ extension MusicNPNowPlayingQueueViewController {
         }
     }
 
+    // 0x1002dab94
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        if isBeingDismissed {
+            historyRequestController.endAutomaticResponseLoading()
+        }
+    }
+
     // 0x1002dac14
     override func viewSafeAreaInsetsDidChange() {
         super.viewSafeAreaInsetsDidChange()
@@ -146,6 +154,24 @@ extension MusicNPNowPlayingQueueViewController {
             }
         } else if !shouldPlayHapticFeedback {
             shouldPlayHapticFeedback = true
+        }
+    }
+}
+
+extension MusicNPNowPlayingQueueViewController: MusicNPHistoryRequestControllerDelegate {
+    // 0x1002f9238
+    func requestController(_ controller: MusicNPHistoryRequestController, didLoad response: MusicNPHistoryResponse) {
+        // 0x1002d3ea0
+        guard isViewLoaded else {
+            _historyResponse = response
+            return
+        }
+        // 0x100301c54
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            _historyResponse = response
+            guard let player = _playerResponse else { return }
+            applySnapshot(queue: player.queue, position: player.queuePosition)
         }
     }
 }

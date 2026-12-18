@@ -4,7 +4,6 @@ import os
 
 @MainActor
 protocol MusicNPNowPlayingQueueSource: AnyObject {
-    var historyItems: [MediaItem] { get }
     func presentMusicPicker(with tracks: [MediaItem], playerResponse: PlaybackCoordinator)
     func queueSectionDidChange(_ kind: Int, animated: Bool)
     func queueDidScroll(offset: CGFloat)
@@ -297,8 +296,8 @@ final class MusicNPNowPlayingQueueViewController: UIViewController, UICollection
     var bottomContentInset: CGFloat = 0
     var playerResponseSubscription: AnyCancellable?
     var _playerResponse: PlaybackCoordinator?
-    var historyRequestController: AnyObject?
-    var _historyResponse: [MediaItem]?
+    let historyRequestController = MusicNPHistoryRequestController()
+    var _historyResponse: MusicNPHistoryResponse?
     var dataSource: MusicNPNowPlayingQueueDataSource?
     var bindings: [AnyObject] = []
     var useListeningHistoryObserver: NSObjectProtocol?
@@ -329,9 +328,12 @@ final class MusicNPNowPlayingQueueViewController: UIViewController, UICollection
     var onEndContextMenuInteraction: (() -> Void)?
     var canPresentTooltip = true
 
+    // 0x1002fbefc
     init(playerResponse: PlaybackCoordinator?) {
         _playerResponse = playerResponse
         super.init(nibName: nil, bundle: nil)
+        historyRequestController.delegate = self
+        historyRequestController.request = MusicNPHistoryRequest()
     }
 
     required init?(coder: NSCoder) {
@@ -601,6 +603,7 @@ final class MusicNPNowPlayingQueueViewController: UIViewController, UICollection
         dragDrop.updateDropDelegate()
         viewRespectsSystemMinimumLayoutMargins = false
         view.insetsLayoutMarginsFromSafeArea = false
+        historyRequestController.beginAutomaticResponseLoading()
         playerResponseSubscription = _playerResponse.map { player in
             player.$queue.combineLatest(player.$queuePosition, player.$isShuffled, player.$repeatMode)
                 .receive(on: DispatchQueue.main)
@@ -810,10 +813,10 @@ final class MusicNPNowPlayingQueueViewController: UIViewController, UICollection
         }
         // 0x1002e70b4
         var snapshot = NSDiffableDataSourceSnapshot<MusicNPNowPlayingQueueSectionType, MusicNPNowPlayingQueueSnapshotIdentifier>()
-        let history = delegate?.historyItems ?? Array(queue.prefix(max(0, min(position, queue.count))))
-        _historyResponse = history
-        snapshot.appendSections([.history])
-        snapshot.appendItems(history.enumerated().map { .playlistEntry(identifier: $0.element.id, position: $0.offset) }, toSection: .history)
+        if MusicNPHistoryRoute.isDeviceRoute, let response = _historyResponse {
+            snapshot.appendSections([.history])
+            snapshot.appendItems(response.itemIdentifiers.map { .playlistEntry(identifier: $0.identifier, position: $0.position) }, toSection: .history)
+        }
         if wantsPlayingItemHeader {
             snapshot.appendSections([.playing])
         }
@@ -834,8 +837,7 @@ final class MusicNPNowPlayingQueueViewController: UIViewController, UICollection
         case .repeating, .remainingSongs, .add:
             return nil
         case let .playlistEntry(_, position):
-            guard let history = _historyResponse, history.indices.contains(position) else { return nil }
-            return history[position]
+            return _historyResponse?.item(at: position)
         case let .playerResponseItem(indexPath):
             guard let queue = _playerResponse?.queue, queue.indices.contains(indexPath.item) else { return nil }
             return queue[indexPath.item]

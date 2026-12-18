@@ -14,8 +14,6 @@ extension MusicNPNowPlayingQueueViewController {
 
     // 0x1002ed238
     func clearHistory() {
-        guard let player = _playerResponse, player.queuePosition > 0 else { return }
-        let remaining = Array(player.queue.dropFirst(min(player.queuePosition, player.queue.count)))
-        player.setQueue(remaining, position: 0)
+        MusicNPPlaybackHistoryPlaylist.shared.removeAllEntries()
     }
 }
