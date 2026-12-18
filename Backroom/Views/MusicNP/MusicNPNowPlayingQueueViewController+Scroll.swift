@@ -132,6 +132,62 @@ extension MusicNPNowPlayingQueueViewController {
         shouldPlayHapticFeedback = true
     }
 
+    // 0x1002dc0e4
+    func scrollViewWillEndDragging(_ scrollView: UIScrollView, withVelocity velocity: CGPoint, targetContentOffset: UnsafeMutablePointer<CGPoint>) {
+        willEndDragging(scrollView, velocityY: velocity.y, target: targetContentOffset, originalTarget: targetContentOffset.pointee)
+    }
+
+    // 0x1002dbadc
+    private func willEndDragging(_ scrollView: UIScrollView, velocityY: CGFloat, target: UnsafeMutablePointer<CGPoint>, originalTarget: CGPoint) {
+        let minY = upNextSectionMinY
+        let initialY = initialDraggingOffset.y
+        let height = collectionView.frame.height
+        let anchor = height < minY ? minY - height : 0
+        let threshold = MusicNPNowPlayingQueueViewControllerValues.DAT_10142ef10
+        var done = false
+        if Self.greater(initialY, minY), !Self.equal(velocityY, 0), velocityY < 0 {
+            let offsetY = scrollView.contentOffset.y
+            if Self.less(offsetY, minY) {
+                target.pointee.y = anchor
+            } else if !Self.equal(target.pointee.y, minY), target.pointee.y < minY {
+                target.pointee.y = minY
+            }
+            done = true
+        }
+        if !done, !Self.equal(initialY, minY), initialY < minY, !Self.equal(velocityY, 0), velocityY > 0 {
+            if Self.greater(target.pointee.y + scrollView.frame.height, minY) {
+                target.pointee.y = minY
+            }
+            done = true
+        }
+        if !done {
+            let offsetY = scrollView.contentOffset.y
+            if !Self.equal(offsetY, minY), offsetY < minY {
+                let offsetY = scrollView.contentOffset.y
+                if !Self.equal(offsetY, anchor), offsetY > anchor {
+                    if Self.greater(initialY, minY) {
+                        target.pointee.y = Self.greater(minY - target.pointee.y, threshold) ? anchor : minY
+                    } else {
+                        target.pointee.y = Self.greater(offsetY - anchor, threshold) ? minY : anchor
+                    }
+                }
+            }
+        }
+        let playingHeader = wantsPlayingItemHeader ? headerHeight(for: .playing) : 0
+        if Self.equal(originalTarget.x, target.pointee.x), Self.equal(originalTarget.y, target.pointee.y) {
+            scrollView.decelerationRate = .fast
+        } else if !Self.equal(target.pointee.y, minY), minY < target.pointee.y {
+            let limit = playingHeader + minY
+            if !Self.equal(target.pointee.y, limit), target.pointee.y < limit {
+                target.pointee.y = playingHeader + minY
+            }
+        }
+    }
+
+    private static func equal(_ a: CGFloat, _ b: CGFloat) -> Bool { abs(a - b) < 0.01 }
+    private static func greater(_ a: CGFloat, _ b: CGFloat) -> Bool { !equal(a, b) && a > b }
+    private static func less(_ a: CGFloat, _ b: CGFloat) -> Bool { !equal(a, b) && a < b }
+
     // 0x1002db7d4
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
         delegate?.queueDidScroll(offset: upNextSectionMinY - scrollView.contentOffset.y)

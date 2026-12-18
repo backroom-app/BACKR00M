@@ -17,6 +17,11 @@ final class MusicNPPlaybackHistoryPlaylist {
         PlayHistoryStore.shared.$entries.eraseToAnyPublisher()
     }
 
+    // 0x1002e3dbc
+    func removeEntry(_ entry: PlayHistoryEntry) {
+        PlayHistoryStore.shared.removeEntries { $0.id == entry.id }
+    }
+
     // 0x1002ed238
     func removeAllEntries() {
         PlayHistoryStore.shared.clear()
@@ -31,8 +36,12 @@ struct MusicNPHistoryResponse {
         entries.enumerated().map { ($0.element.id.uuidString, $0.offset) }
     }
 
+    func entry(at position: Int) -> PlayHistoryEntry? {
+        entries.indices.contains(position) ? entries[position] : nil
+    }
+
     func item(at position: Int) -> MediaItem? {
-        entries.indices.contains(position) ? entries[position].item : nil
+        entry(at: position)?.item
     }
 }
 

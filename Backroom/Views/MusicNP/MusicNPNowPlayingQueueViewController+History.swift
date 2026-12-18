@@ -16,4 +16,18 @@ extension MusicNPNowPlayingQueueViewController {
     func clearHistory() {
         MusicNPPlaybackHistoryPlaylist.shared.removeAllEntries()
     }
+
+    // 0x1002e3aa0
+    func removeHistoryItem(at indexPath: IndexPath, completion: @escaping (Bool) -> Void) {
+        removeHistoryEntry(at: indexPath)
+        DispatchQueue.main.async {
+            completion(true)
+        }
+    }
+
+    // 0x1002e3dbc
+    func removeHistoryEntry(at indexPath: IndexPath) {
+        guard let entry = _historyResponse?.entry(at: indexPath.item) else { return }
+        MusicNPPlaybackHistoryPlaylist.shared.removeEntry(entry)
+    }
 }

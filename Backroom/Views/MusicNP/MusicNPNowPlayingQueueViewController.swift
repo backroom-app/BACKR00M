@@ -471,6 +471,15 @@ final class MusicNPNowPlayingQueueViewController: UIViewController, UICollection
 
     // 0x1002e21f4
     func trailingSwipeActionsConfiguration(for indexPath: IndexPath) -> UISwipeActionsConfiguration? {
+        // 0x1002e2a58
+        if let sections = dataSource?.snapshot().sectionIdentifiers, sections.indices.contains(indexPath.section),
+           sections[indexPath.section] == .history {
+            let action = UIContextualAction(style: .destructive, title: String(localized: "Remove")) { [weak self] _, _, completion in
+                guard let self else { return completion(false) }
+                removeHistoryItem(at: indexPath, completion: completion)
+            }
+            return UISwipeActionsConfiguration(actions: [action])
+        }
         guard canMoveItem(at: indexPath) else { return nil }
         let action = UIContextualAction(style: .destructive, title: String(localized: "Remove")) { [weak self] _, _, completion in
             self?.removeItem(at: indexPath)

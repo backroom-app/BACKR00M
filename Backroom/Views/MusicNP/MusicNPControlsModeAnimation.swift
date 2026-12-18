@@ -220,6 +220,7 @@ extension MusicNPMusicNowPlayingControlsViewController {
         guard needsTopViewsUpdate, let contentView, contentView.superview != nil else { return }
         moveTopViews(into: contentView, [.topContainer, .artwork])
         needsTopViewsUpdate = false
+        updateTopViewsTransform()
     }
 
     // 0x1001b4fe0

@@ -501,6 +501,7 @@ extension MusicNPMusicNowPlayingControlsViewController {
                 moveTopViews(into: contentView, [.artwork])
             }
             moveTopViews(into: contentView, [.topContainer, .artwork])
+            updateTopViewsTransform()
             return
         }
         needsTopViewsUpdate = true
