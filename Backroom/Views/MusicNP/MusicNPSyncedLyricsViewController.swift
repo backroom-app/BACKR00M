@@ -354,8 +354,8 @@ extension MusicNPSyncedLyricsViewController: MusicNPSyncedLyricsVisualExperience
         MusicNPSyncedLyricsDisclaimer.automaticallyCreatedDisclaimerText(
             currentTranslation: currentTranslation as? any MusicNPLyricsAutomaticallyCreatedContent,
             currentTransliteration: currentTransliteration as? any MusicNPLyricsAutomaticallyCreatedContent,
-            lyricsCurrentTranslation: nil, // guess
-            lyricsCurrentTransliteration: nil, // guess
+            lyricsCurrentTranslation: nil, // 0x100eeb814
+            lyricsCurrentTransliteration: nil, // 0x100eeb814
             specs: _specs
         )
     }

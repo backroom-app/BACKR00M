@@ -554,7 +554,7 @@ final class MusicNPControlsSources: NSObject,
     func updateGoToMenu(controls: MusicNPMusicNowPlayingControlsViewController) {
         guard let track = player?.currentTrack else {
             controls.goToMenu = nil
-            controls.titlesStackView.subtitleAttributes.action?.menu = nil // guess
+            controls.titlesStackView.subtitleAttributes.action?.menu = nil // 0x1001bb318
             return
         }
         var items: [UIMenuElement] = []
@@ -567,7 +567,7 @@ final class MusicNPControlsSources: NSObject,
             LibraryJump.shared.open(TrackDestination.artist(for: track))
         })
         controls.goToMenu = UIMenu(children: items)
-        controls.titlesStackView.subtitleAttributes.action?.menu = controls.goToMenu // guess
+        controls.titlesStackView.subtitleAttributes.action?.menu = controls.goToMenu // 0x1001bb318
     }
 
     func clearVideoOutput(controls: MusicNPMusicNowPlayingControlsViewController) {

@@ -214,7 +214,7 @@ class MusicNPSyncedLyricsLineLayer: MusicNPNoAnimationLayer {
         contentLayer?.frame = bounds
         if let backgroundLayer {
             let pad = specs.metric2A8
-            backgroundLayer.frame = CGRect(x: -pad, y: -pad, width: bounds.width + pad * 2, height: bounds.height + pad * 2) // guess
+            backgroundLayer.frame = CGRect(x: -pad, y: -pad, width: bounds.width + pad * 2, height: bounds.height + pad * 2) // 0x100e9db28
         }
     }
 
