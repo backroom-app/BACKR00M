@@ -38,7 +38,10 @@ final class MusicNPQueueSongArtwork: MusicNPQueueArtworkSource {
 }
 
 @MainActor
-final class MusicNPQueuePlayHandle: MusicNPQueuePlaySource {}
+final class MusicNPQueuePlayHandle: MusicNPQueuePlaySource {
+    let name: String
+    init(name: String) { self.name = name }
+}
 
 @MainActor
 final class MusicNPQueueEmptyState: MusicNPQueueEmptyStateSource {
@@ -99,8 +102,11 @@ final class MusicNPQueueSources: NSObject, MusicNPNowPlayingQueueSource, MusicNP
         MusicNPQueueEmptyState(controller: controller)
     }
 
-    func makePlaySource() -> any MusicNPQueuePlaySource {
-        MusicNPQueuePlayHandle()
+    func makePlaySource() -> (any MusicNPQueuePlaySource)? {
+        // guess
+        let list = PlayOrigin.shared.current?.list ?? MusicNPSession.shared.player?.currentTrack?.albumTitle
+        guard let list, !list.isEmpty else { return nil }
+        return MusicNPQueuePlayHandle(name: list)
     }
 
     private static func topViewController() -> UIViewController? {

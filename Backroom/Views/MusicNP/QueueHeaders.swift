@@ -1,7 +1,9 @@
 import UIKit
 
 @MainActor
-protocol MusicNPQueuePlaySource {}
+protocol MusicNPQueuePlaySource {
+    var name: String { get }
+}
 
 @MainActor
 final class MusicNPQueueGradientView: UIView {
@@ -212,7 +214,25 @@ final class MusicNPNowPlayingQueueHeaderView: UICollectionReusableView {
                 }
                 subtitleButton.layoutIfNeeded()
             }
+            updateSubtitle()
         }
+    }
+
+    // 0x10061323c
+    func updateSubtitle() {
+        guard let playSource else { return }
+        let highlight = traitCollection[MusicNPMotionBackgroundTrait.self]
+        let color = UIColor.secondaryLabel.withAlphaComponent(highlight ? 0.45 : 1.0)
+        var container = AttributeContainer()
+        container.font = UIFont.preferredFont(forTextStyle: .footnote)
+        container.foregroundColor = color
+        var configuration = subtitleButtonConfiguration
+        configuration.attributedTitle = AttributedString(String(localized: "From \(playSource.name)"), attributes: container)
+        configuration.titleLineBreakMode = .byTruncatingTail
+        configuration.background.backgroundColor = .clear
+        subtitleButtonConfiguration = configuration
+        subtitleButton.configuration = configuration
+        subtitleButton.isEnabled = false
     }
 
     // 0x100612dc4

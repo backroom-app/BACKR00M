@@ -1,6 +1,5 @@
 import UIKit
 import Combine
-import os
 
 @MainActor
 protocol MusicNPNowPlayingQueueSource: AnyObject {
@@ -443,7 +442,8 @@ final class MusicNPNowPlayingQueueViewController: UIViewController, UICollection
         case .playing:
             break
         }
-        let header = NSCollectionLayoutBoundarySupplementaryItem(layoutSize: NSCollectionLayoutSize(widthDimension: .fractionalWidth(1.0), heightDimension: .absolute(headerHeight(for: sectionType))), elementKind: _UICollectionViewListLayoutElementKindSectionHeader, alignment: .top)
+        let headerFitted = headerHeight(for: sectionType); guard headerFitted > 0 else { return section } // guess
+        let header = NSCollectionLayoutBoundarySupplementaryItem(layoutSize: NSCollectionLayoutSize(widthDimension: .fractionalWidth(1.0), heightDimension: .absolute(headerFitted)), elementKind: _UICollectionViewListLayoutElementKindSectionHeader, alignment: .top)
         header.pinToVisibleBounds = MusicNPNowPlayingQueueViewControllerValues.queueFAIsEnabled || sectionType != .autoPlay
         if traits.userInterfaceIdiom.rawValue == 6 {
             header.zIndex = 1000
@@ -761,6 +761,7 @@ final class MusicNPNowPlayingQueueViewController: UIViewController, UICollection
         let showsButtons: Bool
         if sectionType == .upNext {
             header.title = String(localized: "Continue Playing")
+            header.playSource = MusicNPQueueSources.shared.makePlaySource()
             header.clearButton.isHidden = true
             showsButtons = false
         } else {
