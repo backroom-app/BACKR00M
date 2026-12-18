@@ -44,6 +44,9 @@ final class MusicNPSyncedLyricsViewController: UIViewController, UIScrollViewDel
         return created
     }
 
+    // 0x100ee5354
+    var mode: MusicNPSyncedLyricsMode { manager.mode }
+
     var specs: MusicNPLyricsSpecs {
         get { _specs }
         set { applySpecs(newValue) }

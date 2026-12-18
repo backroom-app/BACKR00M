@@ -180,23 +180,39 @@ final class MusicNPMusicNowPlayingLyricsViewController: UIViewController, UIView
         currentLyricsTask = nil
     }
 
+    // 0x1002892fc
+    lazy var staticLyricsTextView: UITextView = {
+        // 0x10028935c
+        let textView = UITextView()
+        textView.preservesSuperviewLayoutMargins = true
+        textView.backgroundColor = .clear
+        textView.showsHorizontalScrollIndicator = false
+        textView.isEditable = false
+        textView.isSelectable = false
+        textView.textContainer.lineFragmentPadding = 0
+        let bodyLeading = MusicNPLyricsSpecs.defaultSpecs().titleFont.lineHeight // guess
+        textView.textContainerInset.top = 48.0 - bodyLeading
+        return textView
+    }()
+
     // 0x10028a398
     func updateGradientMask() {
         let idiom = traitCollection.userInterfaceIdiom.rawValue
         let unit = containerSize.height / 100.0
         var bottom = (UInt(bitPattern: idiom) < 2 ? 21.0 : 11.5) * unit
-        var top: CGFloat = 0 // guess
+        let top: CGFloat
         if case .loaded(let isTimeSynced) = state, isTimeSynced {
             top = unit * 7.5
-            if syncedLyricsViewController?._manager?.mode == .scroll {
-                bottom = unit
+            if syncedLyricsViewController!.mode == .scroll {
+                bottom = containerSize.height / 100.0
             }
+        } else {
+            top = staticLyricsTextView.textContainerInset.top
         }
-        guard let mask = gradientMaskLayer else { return }
-        let height = view.bounds.height
-        let inset = lyricsTopInset
-        mask.locations = [NSNumber(value: inset / height), NSNumber(value: (inset + top) / height), NSNumber(value: 1 - bottom / height), 1]
+        let mask = gradientMaskLayer!
+        mask.locations = [NSNumber(value: 0.0), NSNumber(value: top / view.bounds.height), NSNumber(value: 1 - bottom / view.bounds.height), NSNumber(value: 1.0)]
         mask.frame = view.bounds
+        staticLyricsTextView.textContainerInset.bottom = bottom
     }
 
     var lyricsTopInset: CGFloat {
