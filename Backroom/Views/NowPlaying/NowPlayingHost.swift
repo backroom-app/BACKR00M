@@ -17,7 +17,7 @@ enum NowPlayingHost: String {
     case lnPopup, native, mcui
     case musicNP = "musicnp"
 
-    static let settingKey = "AMRNowPlayingHost"
+    static let settingKey = "AMRNowPlayingHostDefaultMusicNP"
 
     static let current: NowPlayingHost = {
         #if DEBUG
@@ -36,7 +36,12 @@ enum NowPlayingHost: String {
             #endif
         }
         let legacy = LaunchSwitch(environmentKey: legacyEnvKey, defaultsKey: "AMRNativeNowPlaying")
-        return legacy.read() == "1" ? .native : .lnPopup
+        if legacy.read() == "1" { return .native }
+        #if DEBUG
+        return .musicNP
+        #else
+        return .lnPopup
+        #endif
     }()
 }
 

@@ -8,7 +8,7 @@ struct NowPlayingHostSections: View {
         Section {
             SettingRow {
                 Toggle("Music.app Now Playing", isOn: Binding(
-                    get: { hostRaw == NowPlayingHost.musicNP.rawValue },
+                    get: { hostRaw.isEmpty || hostRaw == NowPlayingHost.musicNP.rawValue },
                     set: { hostRaw = $0 ? NowPlayingHost.musicNP.rawValue : NowPlayingHost.lnPopup.rawValue }))
                 Text("Uses the port of Apple Music's Now Playing and music bar instead of Backroom's. Takes effect the next time Backroom opens.")
                     .font(.footnote)
