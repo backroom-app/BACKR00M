@@ -135,7 +135,7 @@ Next ID: T27
   files: none of the above, only cherry-picks
   left: Cherry-pick the pending helper commits, build, run the five checks, push, then tell the owner.
   rule: manager, Dec 18: Mac overloaded. Only two sims booted (iPhone 18 Pro Max, iPhone 13, both iOS 27.0; never 27.3, never create Helper sims); at most two sim helpers at once (one per phone); other helpers code-only (no xcodebuild, no xcodegen); one xcodebuild at a time, run by the coordinator
-  left: guesses 55 (Dec 18). Running: halo (T25, iPhone 18 Pro Max), queue art tuck-away + move target (T4, iPhone 13), bottom player menu/lifecycle (code-only), controls/sources/artwork (code-only)
+  left: guesses 55 (Dec 18). Running: halo (T25, iPhone 18 Pro Max), queue art tuck-away + move target (T4, iPhone 13), bottom player menu/lifecycle (code-only), controls/sources/artwork (code-only helper found none confirmable: its 17 guesses are Backroom stand-ins for Music types, e.g. MPModelSong, ArtworkLoader, isPlaying for state==2; ModeChange 35/41 need the MotionView type from MusicNPMotionArtwork)
 
 One list for every chat. When a commit finishes or finds something here, update this file in that commit.
 Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirmed or answered.
