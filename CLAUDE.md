@@ -217,7 +217,7 @@ Who owns what: `docs/OWNERS.md` (every new chat reads it first; work outside you
 Start here: `docs/mcui-notes/HANDOFF-2026-11-23.md`
 Buttons/favorites/swipe work: `docs/HANDOFF-2026-11-24-night.md`
 
-@TODO.md
+Open work: `TODO.md`. It is too long to load whole, so don't import it or read it end to end: read its `## Rules` section before you start, then only the sections for your area (`grep -n '^## ' TODO.md` lists them).
 
 ## Owner notes
 
