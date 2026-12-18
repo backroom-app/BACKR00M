@@ -82,7 +82,7 @@ extension MusicNPNowPlayingViewController {
         MusicNPLyricsPanelHooks.log.log("presentLyrics not reversing \(String(describing: self.animationData), privacy: .public)")
         let layout = layoutType.rawValue
         let sideMargin: CGFloat = layout < 3 ? 0.0 : 8.0
-        var topConstant: CGFloat = 80.0
+        var topConstant: CGFloat = 65.0 // 0x1006ad080
         if layout != 1 {
             topConstant = 0
             source?.updateMotionArtwork(controlsMode: controlsMode)
@@ -270,11 +270,12 @@ extension MusicNPNowPlayingViewController {
             source?.applyFeatureThirteenLayout()
         }
         var behind = false
-        if case .lyrics(let data) = mode, let lyrics = data.viewController as? MusicNPMusicNowPlayingLyricsViewController, let state = source?.lyricsState(of: lyrics), state.isSet {
-            behind = state.value != 2
-            source?.releaseLyricsState(of: lyrics)
+        if case .lyrics(let data) = mode, let lyrics = data.viewController as? MusicNPMusicNowPlayingLyricsViewController, lyrics.stateTag == 1 {
+            behind = lyrics.statePayload != 2
         }
-        source?.setBackdropBehindLyrics(behind)
+        if let renderer = animatedBackgroundView.renderer {
+            renderer.isBehindLyrics = behind
+        }
     }
 
     // 0x1006b2d8c

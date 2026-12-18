@@ -326,6 +326,9 @@ final class MusicNPGlissCoordinator: NSObject, UIGestureRecognizerDelegate {
     let dataSource: MusicNPGlissandoDataSource
     private(set) var views: [MusicNPTrackTitleStackView] = []
     private(set) weak var hostingView: UIView?
+    private(set) var isEnabled = true
+    private(set) var hitTest: ((UIView, CGPoint) -> Bool)?
+    private(set) var simultaneousGestureRecognizerAllowance: ((UIGestureRecognizer) -> Bool)?
     private(set) var transition: MusicNPGlissTransition? // 0x88
     private var transitionAnimators: [UUID: UIViewPropertyAnimator] = [:] // 0x90
     private var storedItem: MusicNPTrackMetadata = .notDefined // 0x1001c62d0
@@ -333,11 +336,15 @@ final class MusicNPGlissCoordinator: NSObject, UIGestureRecognizerDelegate {
     private var pickedStep: MusicNPGlissDirection = .forward
     private lazy var softHaptic: UIImpactFeedbackGenerator? = hostingView.map { UIImpactFeedbackGenerator(style: .soft, view: $0) } // 0x100b80424
     private lazy var mediumHaptic: UIImpactFeedbackGenerator? = hostingView.map { UIImpactFeedbackGenerator(style: .medium, view: $0) } // 0x100b80350
-    private(set) lazy var panGestureRecognizer: UIPanGestureRecognizer = {
+    private var panGestureRecognizerIfCreated: UIPanGestureRecognizer?
+    var panGestureRecognizer: UIPanGestureRecognizer {
+        if let existing = panGestureRecognizerIfCreated { return existing }
         let recognizer = UIPanGestureRecognizer(target: self, action: #selector(handlePan(_:)))
         recognizer.delegate = self
+        recognizer.allowedScrollTypesMask = .all // guess: 0x101026040 takes 3
+        panGestureRecognizerIfCreated = recognizer
         return recognizer
-    }()
+    }
 
     init(dataSource: MusicNPGlissandoDataSource) {
         self.dataSource = dataSource
@@ -357,12 +364,25 @@ final class MusicNPGlissCoordinator: NSObject, UIGestureRecognizerDelegate {
         views.append(view)
     }
 
-    // 0x100b842d4
-    func install(on view: UIView) {
+    // 0x100b7ed68, 0x100b842d4
+    func install(hostingView view: UIView, isEnabled: Bool, hitTest: ((UIView, CGPoint) -> Bool)?, simultaneousGestureRecognizerAllowance: ((UIGestureRecognizer) -> Bool)?) {
         hostingView = view
-        if panGestureRecognizer.view !== view {
-            panGestureRecognizer.view?.removeGestureRecognizer(panGestureRecognizer)
-            view.addGestureRecognizer(panGestureRecognizer)
+        self.isEnabled = isEnabled
+        self.hitTest = hitTest
+        self.simultaneousGestureRecognizerAllowance = simultaneousGestureRecognizerAllowance
+        if !isEnabled {
+            if let existing = panGestureRecognizerIfCreated {
+                existing.view?.removeGestureRecognizer(existing)
+                panGestureRecognizerIfCreated = nil
+            }
+            return
+        }
+        let recognizer = panGestureRecognizer
+        if let current = recognizer.view, current !== view {
+            current.removeGestureRecognizer(recognizer)
+        }
+        if recognizer.view !== view {
+            view.addGestureRecognizer(recognizer)
         }
     }
 
@@ -543,7 +563,16 @@ final class MusicNPGlissCoordinator: NSObject, UIGestureRecognizerDelegate {
         let velocity = pan.velocity(in: pan.view)
         guard abs(velocity.x) > abs(velocity.y) else { return false }
         guard let hostingView else { return false }
-        return hostingView.bounds.contains(pan.location(in: hostingView)) // guess: hitRect defaults to the hosting view's bounds
+        let location = pan.location(in: hostingView)
+        let insideAllowedArea = hostingView.bounds.contains(location)
+        let hitTestAllowed = hitTest?(hostingView, location) ?? true
+        return insideAllowedArea && hitTestAllowed
+    }
+
+    // 0x100b89158, 0x100b89be8
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+        guard let allowance = simultaneousGestureRecognizerAllowance else { return true }
+        return allowance(otherGestureRecognizer)
     }
 
     // 0x100b8486c

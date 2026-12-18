@@ -308,11 +308,11 @@ final class MusicNPLyricsPanelSources: NSObject, MusicNPLyricsPanelSource, Music
     }
 
     func syncedLyricsViewControllerDidScrollDown(_ controller: MusicNPSyncedLyricsViewController) {
-        controls?.setControlsHidden(false, animated: true)
+        nowPlayingController?.setLyricsFullScreen(true) // 0x1006bdad8
     }
 
     func syncedLyricsViewControllerDidScrollUp(_ controller: MusicNPSyncedLyricsViewController) {
-        controls?.setControlsHidden(true, animated: true)
+        nowPlayingController?.setLyricsFullScreen(false) // guess: Apple's 0x1006c6cec does not
     }
 }
 

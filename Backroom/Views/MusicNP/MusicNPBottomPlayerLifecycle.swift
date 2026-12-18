@@ -211,7 +211,7 @@ extension MusicNPBottomPlayerViewController {
         glissandoDataSource = dataSource
         let coordinator = MusicNPGlissCoordinator(dataSource: dataSource)
         coordinator.coordinate(makeNowPlayingItemStackView())
-        coordinator.install(on: view)
+        coordinator.install(hostingView: view, isEnabled: true, hitTest: nil, simultaneousGestureRecognizerAllowance: nil) // guess
         glissCoordinator = coordinator
         return coordinator
     }

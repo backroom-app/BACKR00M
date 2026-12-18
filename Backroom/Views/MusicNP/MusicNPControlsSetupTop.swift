@@ -43,7 +43,15 @@ extension MusicNPMusicNowPlayingControlsViewController {
         if let dataSource = glissandoDataSource as? MusicNPGlissandoDataSource {
             let coordinator = MusicNPGlissCoordinator(dataSource: dataSource)
             coordinator.coordinate(titlesStackView)
-            coordinator.install(on: titlesStackView)
+            let hitTest: (UIView, CGPoint) -> Bool = { [weak self] _, point in
+                guard let self else { return false }
+                return self.glissHitTestAllows(point)
+            }
+            let allowance: (UIGestureRecognizer) -> Bool = { [weak self] gesture in
+                guard let self else { return false }
+                return self.glissSimultaneousAllows(gesture)
+            }
+            coordinator.install(hostingView: view, isEnabled: true, hitTest: hitTest, simultaneousGestureRecognizerAllowance: allowance) // guess: isEnabled is not prefersActionSliderAlternative
             _lazyGlissCoordinator = coordinator
         }
     }
@@ -75,5 +83,40 @@ extension MusicNPMusicNowPlayingControlsViewController {
             guard let self else { return }
             self.controlsSetupSource?.audioTraitButtonTapped(controls: self)
         }, for: .touchUpInside)
+    }
+}
+
+extension MusicNPMusicNowPlayingControlsViewController {
+    // 0x1001c655c
+    func glissHitTestAllows(_ point: CGPoint) -> Bool {
+        let titles = titlesStackView
+        var allowed = view.convert(titles.frame, from: titles.superview)
+        if (1...2).contains(mode), artworkView != nil {
+            let whole = view.convert(view.frame, from: view.superview)
+            allowed = CGRect(x: 0, y: whole.minY, width: view.frame.width, height: whole.height)
+        }
+        if allowed.contains(point) { return true }
+        let time = timeControl.frame
+        let excluded = CGRect(x: time.minX, y: time.minY, width: view.frame.width - time.minX, height: view.frame.height - time.minY)
+            .inset(by: UIEdgeInsets(top: -10.0, left: 0, bottom: 0, right: 0))
+        if excluded.contains(point) { return false }
+        guard let delegate else { return true }
+        let converted = view.convert(point, from: delegate.view)
+        switch delegate.mode {
+        case .queue(let data):
+            return !data.containerView.frame.contains(converted)
+        case .lyrics(let data):
+            return !data.containerView.frame.contains(converted)
+        case .regular:
+            return true
+        }
+    }
+
+    // 0x1001c6ad0
+    func glissSimultaneousAllows(_ gesture: UIGestureRecognizer) -> Bool {
+        if presentationController is UISheetPresentationController, let pan = gesture as? UIPanGestureRecognizer, let panView = pan.view, view.isDescendant(of: panView) {
+            return false
+        }
+        return true
     }
 }

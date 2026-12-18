@@ -285,6 +285,7 @@ extension MusicNPNowPlayingViewController {
         view.setNeedsLayout()
         if !animated {
             controls.contentView = contentView
+            controls.updateTopViewsIfNeeded() // 0x1001b4204
             source?.controlsContentViewDidChange(controls: controls)
             view.layoutIfNeeded()
         } else {
@@ -344,6 +345,7 @@ extension MusicNPNowPlayingViewController {
     func installReversedQueue() {
         guard case .queue(let data) = mode, let controls = controlsViewController else { return }
         controls.contentView = data.contentView
+        controls.updateTopViewsIfNeeded() // 0x1001b4204
         MusicNPPresentQueueHooks.source?.controlsContentViewDidChange(controls: controls)
         data.containerView.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate(data.containerConstraints)
@@ -359,6 +361,7 @@ extension MusicNPNowPlayingViewController {
         MusicNPPresentQueueHooks.log.log("presentQueue completion")
         guard let controls = controlsViewController else { return }
         controls.contentView = contentView
+        controls.updateTopViewsIfNeeded() // 0x1001b4204
         MusicNPPresentQueueHooks.source?.controlsContentViewDidChange(controls: controls)
     }
 
@@ -486,5 +489,17 @@ extension MusicNPNowPlayingViewController {
         source?.lyricsBackgroundView(controller: self)?.isHidden = false
         data.viewController.endAppearanceTransition()
         view.layoutIfNeeded()
+    }
+}
+
+extension MusicNPMusicNowPlayingControlsViewController {
+    // 0x1001b4204
+    func updateTopViewsIfNeeded() {
+        guard let contentView else { return }
+        guard mode == 2 || currentLayoutType.rawValue == 1 else { return }
+        if animationData == nil {
+            moveTopViews(into: contentView, [.topContainer, .artwork])
+        }
+        needsTopViewsUpdate = true
     }
 }
