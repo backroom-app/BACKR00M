@@ -65,7 +65,7 @@ protocol MusicNPSyncedLyricsManagerDelegate: AnyObject {
     func syncedLyricsManager(_ manager: MusicNPSyncedLyricsManager, didSetTo line: any MusicNPSyncedLyricsLine, at elapsedTime: Double, selected: Bool)
     func syncedLyricsManager(_ manager: MusicNPSyncedLyricsManager, didEnterInstrumentalLine line: any MusicNPSyncedLyricsInstrumentalLine, at elapsedTime: Double)
     func syncedLyricsManager(_ manager: MusicNPSyncedLyricsManager, didBegin line: any MusicNPSyncedLyricsLine, at elapsedTime: Double, delay: Double, immediate: Bool)
-    func syncedLyricsManagerDidRemoveFirstSelectedLine(_ manager: MusicNPSyncedLyricsManager)
+    func syncedLyricsManager(_ manager: MusicNPSyncedLyricsManager, didRemoveFirstSelectedLine line: any MusicNPSyncedLyricsLine)
     func syncedLyricsManagerDidFinishSelectedLine(_ manager: MusicNPSyncedLyricsManager)
     func syncedLyricsManagerDidClearSelectedLines(_ manager: MusicNPSyncedLyricsManager)
 }
@@ -158,7 +158,7 @@ final class MusicNPSyncedLyricsManager {
             let first = selectedLines[0]
             if first.endTime < elapsed + gap {
                 selectedLines.removeFirst()
-                delegate?.syncedLyricsManagerDidRemoveFirstSelectedLine(self)
+                delegate?.syncedLyricsManager(self, didRemoveFirstSelectedLine: first)
             }
         }
         if elapsed + gap < next.startTime {

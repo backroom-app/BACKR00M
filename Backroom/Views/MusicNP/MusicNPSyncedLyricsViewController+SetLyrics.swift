@@ -335,19 +335,61 @@ extension MusicNPSyncedLyricsVisualExperienceManager: MusicNPSyncedLyricsManager
         (lineViews[line.index].lineLayer.contentLayer as? MusicNPSyncedLyricsInstrumentalContentLayer)?.update(elapsedTime: elapsedTime)
     }
 
-    // 0x100ed3af8
+    // 0x100edc888
     func syncedLyricsManager(_ manager: MusicNPSyncedLyricsManager, didBegin line: any MusicNPSyncedLyricsLine, at elapsedTime: Double, delay: Double, immediate: Bool) {
-        guard line.index < lineViews.count else { return }
-        animate(to: line, at: elapsedTime, duration: immediate ? nil : delay) // guess
+        animate(to: line, at: elapsedTime, duration: immediate ? nil : delay)
     }
 
-    func syncedLyricsManagerDidRemoveFirstSelectedLine(_ manager: MusicNPSyncedLyricsManager) {
-        if !selectedLineViews.isEmpty { selectedLineViews.removeFirst() } // guess
+    // 0x100ee0824
+    func syncedLyricsManager(_ manager: MusicNPSyncedLyricsManager, didRemoveFirstSelectedLine line: any MusicNPSyncedLyricsLine) {
+        let lineView = lineViews[line.index]
+        if let position = selectedLineViews.firstIndex(of: lineView) {
+            selectedLineViews.remove(at: position)
+        }
+        let spring = lineChangeSpring(for: nil)
+        if lineView.isHighlighted {
+            lineView.isHighlighted = false
+            lineView.cancelTracking(with: nil)
+        }
+        lineView.isSelected = false
+        lineView.lineLayer.setSelected(false, curve: .spring(spring))
+        setBlurRadius(3, of: lineView, animated: true)
+        guard let first = selectedLineViews.first, let controller = delegate, let firstLine = first.lineLayer.line else {
+            return
+        }
+        let offset = controller.contentOffset(forLineFrame: controller.manager.lineViews[firstLine.index].musicNP_anchoredFrame)
+        let scrollView = controller.scrollView
+        let height = controller.containerHeight > 0 ? controller.containerHeight : controller.view.frame.height
+        let size = CGSize(width: controller.view.frame.width, height: height)
+        let rect = CGRect(origin: scrollView.contentOffset, size: size).union(CGRect(origin: offset, size: size))
+        let views = lineViews(around: firstLine, in: rect)
+        // 0x100ee106c
+        let update: () -> Void = { [weak self] in
+            self?.updateBlur(for: views)
+            controller.scrollView.contentOffset = offset
+        }
+        controller.performLineUpdates([MusicNPSyncedLyricsAnimationDescriptor(curve: .spring(spring), views: views, delay: 0, animations: [update], completionBlocks: [])], tracksAnimators: false)
     }
 
     func syncedLyricsManagerDidFinishSelectedLine(_ manager: MusicNPSyncedLyricsManager) {} // guess
 
+    // 0x100edc8c0
     func syncedLyricsManagerDidClearSelectedLines(_ manager: MusicNPSyncedLyricsManager) {
-        selectedLineViews = [] // guess
+        let message = "[SyncedLyricsDebug] deselecting all"
+        Self.logger.log("\(message, privacy: .public)")
+        guard mode == .regular, let controller = delegate, !controller.scrollView.isDragging else {
+            return
+        }
+        for lineView in selectedLineViews {
+            let spring = specs.lineChangeSpring(for: nil)
+            if lineView.isHighlighted {
+                lineView.isHighlighted = false
+                lineView.cancelTracking(with: nil)
+            }
+            lineView.isSelected = false
+            lineView.lineLayer.setSelected(false, curve: .spring(spring))
+            setBlurRadius(3, of: lineView, animated: true)
+        }
+        selectedLineViews = []
     }
 }
