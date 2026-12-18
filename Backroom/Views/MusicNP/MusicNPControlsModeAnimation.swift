@@ -102,8 +102,8 @@ final class MusicNPNowPlayingControlsAnimationData: @MainActor CustomStringConve
                 secondPhaseOpacityAnimator.stopAnimation(false)
                 secondPhaseOpacityAnimator.finishAnimation(at: .current)
                 secondPhaseOpacityAnimator.addAnimations {
-                    let views: [UIView] = [controls.titlesStackView, controls.attributionView, controls.reactionButton!, controls.favoriteSystemButton, controls.contextSystemButton]
-                    for view in views { view.alpha = 1 }
+                    let views: [UIView?] = [controls.titlesStackView, controls.attributionView, controls.reactionButton, controls.favoriteSystemButton, controls.contextSystemButton]
+                    for view in views { view?.alpha = 1 }
                 }
                 secondPhaseOpacityAnimator.startAnimation()
             } else {
@@ -111,14 +111,14 @@ final class MusicNPNowPlayingControlsAnimationData: @MainActor CustomStringConve
                     guard self.context === context else { return }
                     log.log("reverse path 1 - completion")
                     self.snapshotContainerView.alpha = 0
-                    let views: [UIView] = [controls.titlesStackView, controls.attributionView, controls.reactionButton!, controls.favoriteSystemButton, controls.contextSystemButton]
-                    for view in views { view.alpha = 0 }
+                    let views: [UIView?] = [controls.titlesStackView, controls.attributionView, controls.reactionButton, controls.favoriteSystemButton, controls.contextSystemButton]
+                    for view in views { view?.alpha = 0 }
                     if self.secondPhaseOpacityAnimator.state == .stopped {
                         self.secondPhaseOpacityAnimator.finishAnimation(at: .current)
                     }
                     self.secondPhaseOpacityAnimator.addAnimations {
-                        let views: [UIView] = [controls.titlesStackView, controls.attributionView, controls.reactionButton!, controls.favoriteSystemButton, controls.contextSystemButton]
-                        for view in views { view.alpha = 1 }
+                        let views: [UIView?] = [controls.titlesStackView, controls.attributionView, controls.reactionButton, controls.favoriteSystemButton, controls.contextSystemButton]
+                        for view in views { view?.alpha = 1 }
                     }
                     self.secondPhaseOpacityAnimator.startAnimation()
                 }
@@ -143,8 +143,8 @@ final class MusicNPNowPlayingControlsAnimationData: @MainActor CustomStringConve
                 secondPhaseOpacityAnimator.finishAnimation(at: .current)
             }
             secondPhaseOpacityAnimator.addAnimations {
-                let views: [UIView] = [controls.titlesStackView, controls.attributionView, controls.reactionButton!, controls.favoriteSystemButton, controls.contextSystemButton]
-                for view in views { view.alpha = isReversed ? 1 : 0 }
+                let views: [UIView?] = [controls.titlesStackView, controls.attributionView, controls.reactionButton, controls.favoriteSystemButton, controls.contextSystemButton]
+                for view in views { view?.alpha = isReversed ? 1 : 0 }
             }
             secondPhaseOpacityAnimator.addCompletion { _ in
                 guard self.context === context else { return }
