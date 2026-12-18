@@ -52,7 +52,7 @@ extension MusicNPControlsSources {
 
         let manager = controls.musicHapticsManager
         let hapticsEnabled = (manager as NSObject).responds(to: NSSelectorFromString("musicHapticsEnabled")) ? ((manager as NSObject).value(forKey: "musicHapticsEnabled") as? Bool ?? false) : manager.isActive // 0x101021bc0
-        if hapticsEnabled, hasContent, let code = track?.isrc { // guess
+        if hapticsEnabled, hasContent, let code = track?.isrc { // 0x1001cccc4 0x100b59f28 guess: the binary asks with the song's normalized store id; Backroom has only the isrc
             Task { @MainActor [weak controls] in // 0x1001be40c
                 let available = await manager.isHapticTrackAvailable(forMediaMatching: code)
                 guard let controls else { return }
@@ -120,9 +120,8 @@ extension MusicNPControlsSources {
 
     // 0x1001bab50
     func favoriteIsAvailable(controls: MusicNPMusicNowPlayingControlsViewController) -> Bool {
-        guard let track = (nowPlaying(controls: controls)?.tracklist?.playingItem as? MusicNPControlsItem)?.track // guess: MPModelSong cast
+        guard (nowPlaying(controls: controls)?.tracklist?.playingItem as? MusicNPControlsItem) != nil // 0x1001bab7c 0x1001babf8
         else { return false }
-        _ = track
-        return true // guess: FavoriteCommand.isAvailable and library equality map onto Backroom's favorites
+        return true // 0x100c49fa0 0x1001bac68 0x100b5a8d8 guess: Backroom has no favorite command, one library and no add status, so any song can be favorited
     }
 }

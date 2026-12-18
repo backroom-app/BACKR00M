@@ -650,7 +650,7 @@ final class MusicNPTransportScan: NSObject {
     private weak var player: PlaybackCoordinator?
     private var direction: Double = 1
     private var last: CFTimeInterval = 0
-    private let rate: Double = 8 // guess
+    private let rate: Double = 8 // guess: Music sends beginSeekWithDirection: / endSeek to the player, which owns the scan rate; Backroom's player has no such call
 
     func begin(player: PlaybackCoordinator, forward: Bool) {
         end()
