@@ -105,6 +105,7 @@ Next ID: T27
   left: Menu, favorite and hold-to-scan: scan rate 8 is still a guess; other behaviours (haptics, route label, favorite checks, nav order) are unverified guesses.
 - [ ] T8 Lyrics glow and builder wiring
   files: MusicNPSyncedLyrics*.swift, LineLayer and PartialRunLayer files
+  left: SetLyrics helper (b32af8d72, merged on top of 3a732d10d, build pending): relayoutLineViews, tap-to-seek, bottom tap (uses DidRequestControlsShown slot, same 0x100097174), instrumental update ported; 5 guesses left in SetLyrics (alignment slot +0x30, didBegin 0x100eddc74, didRemoveFirst 0x100ee0824, didFinish 0x100ee052c, didClear 0x100edfc8c); long-press share recogniser (shareGestureHandler:) not added in createLineViews
   left: Lyrics glow: check the layout diff for stale line layers, translation label branches, and transliteration/language fields (passed nil); check on device.
   left: sung line lights up and scrolls, bottom fade and line blur work; the lit line sits under the art and title header at the top (presentLyrics 0x1006ad080 places the pane at controls top + 80).
 - [ ] T9 Lyrics text container builder
@@ -120,13 +121,12 @@ Next ID: T27
   left: device build passes; MediaCoreUI is not linked at all (found at run time through PrivateType by NativeBackdrop), so check on the phone that the Now Playing backdrop still draws.
 - [ ] T21 Mini bar content is empty
   note: manager chat, Dec 17: mini bar Ghidra port still in progress
-  left: dots and launch glow fixed (2dcbd9bc4); a helper is porting bar content and play/forward spacing (MusicNPBottomPlayer* files)
+  left: dots and launch glow fixed (2dcbd9bc4); compact (tab bar collapsed) checked on sim Dec 18: no overlap, open/close fine; forward button hidden in compact not yet checked against 0x10005e764
+  found: -AMR-openplayer opens with no art when a Playback Session is restored (Backroom/Debug/LaunchHooks.swift ~204-231, not the port)
+  left: code-only helper on MusicNPBottomPlayerMenu + MusicNPBottomPlayerLifecycle guesses (14)
 - [ ] T25 Halo after Now Playing closes
   files: MusicNPSession.swift, MusicNPMount.swift, MusicNP transition files
   left: Library titles glow and tiles blur after closing; a UIView dump showed nothing, so a layer is left over; a helper is on it
-- [ ] T26 Lyrics blur under the controls
-  files: MusicNPLyricsPanel.swift, MusicNPControlsSetupArtwork.swift
-  left: port 0x1006bdae4 (un-hides controls.backdropView in lyrics); setBackdropBehindLyrics never called; a helper is on it
 - [ ] T23 Check and X buttons in pane
   files: ~/claude-mods/todo-flow-marketplace/plugins/todo-flow (outside the repo)
   rule: owner items are one check: line per sub-point so each can be ticked alone
@@ -134,6 +134,8 @@ Next ID: T27
 - [ ] T11 Merge, build, check and push helpers
   files: none of the above, only cherry-picks
   left: Cherry-pick the pending helper commits, build, run the five checks, push, then tell the owner.
+  rule: manager, Dec 18: Mac overloaded. Only two sims booted (iPhone 18 Pro Max, iPhone 13, both iOS 27.0; never 27.3, never create Helper sims); at most two sim helpers at once (one per phone); other helpers code-only (no xcodebuild, no xcodegen); one xcodebuild at a time, run by the coordinator
+  left: guesses 55 (Dec 18). Running: halo (T25, iPhone 18 Pro Max), queue art tuck-away + move target (T4, iPhone 13), bottom player menu/lifecycle (code-only), controls/sources/artwork (code-only)
 
 One list for every chat. When a commit finishes or finds something here, update this file in that commit.
 Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirmed or answered.
