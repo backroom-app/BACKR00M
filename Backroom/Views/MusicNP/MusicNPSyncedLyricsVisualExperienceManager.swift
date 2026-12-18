@@ -199,7 +199,7 @@ extension MusicNPSyncedLyricsVisualExperienceManager {
         scroll(to: line, at: elapsed, animated: true)
         if controller.manager.mode == .scroll {
             controller.manager.mode = .regular
-            controller.delegate?.syncedLyricsViewControllerDidScrollUp(controller)
+            controller.delegate?.syncedLyricsViewControllerDidLeaveScrollMode(controller)
         }
     }
 }

@@ -161,7 +161,7 @@ final class MusicNPSyncedLyricsViewController: UIViewController, UIScrollViewDel
         if visual.mode != .scroll {
             if traitCollection.userInterfaceIdiom == .tv {
                 visual.mode = .scroll
-                delegate?.syncedLyricsViewControllerWillBeginUserScrolling(self)
+                delegate?.syncedLyricsViewControllerDidEnterScrollMode(self)
             }
         }
         visual.beginUserScrolling()
@@ -194,12 +194,12 @@ final class MusicNPSyncedLyricsViewController: UIViewController, UIScrollViewDel
             if velocity.y > 0 {
                 if visual.mode != .scroll {
                     visual.mode = .scroll
-                    delegate?.syncedLyricsViewControllerDidScrollDown(self)
+                    delegate?.syncedLyricsViewControllerDidEnterScrollMode(self)
                 }
             } else if velocity.y < 0 {
                 if visual.mode == .scroll {
                     visual.mode = .regular
-                    delegate?.syncedLyricsViewControllerDidScrollUp(self)
+                    delegate?.syncedLyricsViewControllerDidLeaveScrollMode(self)
                 }
                 delegate?.syncedLyricsViewControllerDidScrollUp(self)
             }

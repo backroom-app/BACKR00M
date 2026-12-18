@@ -297,7 +297,7 @@ extension MusicNPSyncedLyricsViewController {
     func endScrollModeAfterLineChange() {
         if manager.mode == .scroll {
             manager.mode = .regular
-            delegate?.syncedLyricsViewControllerDidScrollUp(self)
+            delegate?.syncedLyricsViewControllerDidLeaveScrollMode(self)
         }
     }
 }

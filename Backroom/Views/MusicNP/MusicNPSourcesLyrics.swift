@@ -319,17 +319,36 @@ final class MusicNPLyricsPanelSources: NSObject, MusicNPLyricsPanelSource, Music
         nowPlayingController.presentQueue(size: nowPlayingController.view.bounds.size, animated: true, persistsPreference: true)
     }
 
-    func syncedLyricsViewControllerWillBeginUserScrolling(_ controller: MusicNPSyncedLyricsViewController) {
-        nowPlayingController?.lyricsFullScreenTimer?.invalidate()
-        nowPlayingController?.lyricsFullScreenTimer = nil
+    // 0x1006bc5b4
+    func syncedLyricsViewControllerDidSendMetrics(_ controller: MusicNPSyncedLyricsViewController) {}
+
+    // 0x1006bdad8
+    func syncedLyricsViewControllerDidEnterScrollMode(_ controller: MusicNPSyncedLyricsViewController) {
+        nowPlayingController?.setLyricsFullScreen(true)
     }
 
-    func syncedLyricsViewControllerDidScrollDown(_ controller: MusicNPSyncedLyricsViewController) {
-        nowPlayingController?.setLyricsFullScreen(true) // 0x1006bdad8
+    // 0x1006c6cec
+    func syncedLyricsViewControllerDidLeaveScrollMode(_ controller: MusicNPSyncedLyricsViewController) {
+        guard let nowPlayingController, case .lyrics(let data) = nowPlayingController.mode,
+              let synced = (data.viewController as? MusicNPMusicNowPlayingLyricsViewController)?.syncedLyricsViewController else { return }
+        if synced.isFullScreen {
+            data.containerView.layoutIfNeeded()
+        }
     }
 
+    // 0x1006c8764
     func syncedLyricsViewControllerDidScrollUp(_ controller: MusicNPSyncedLyricsViewController) {
-        nowPlayingController?.setLyricsFullScreen(false) // guess: Apple's 0x1006c6cec does not
+        nowPlayingController?.setLyricsFullScreen(false)
+    }
+
+    // 0x1006c8764
+    func syncedLyricsViewControllerDidRequestControlsShown(_ controller: MusicNPSyncedLyricsViewController) {
+        nowPlayingController?.setLyricsFullScreen(false)
+    }
+
+    // 0x1006bdae4
+    func syncedLyricsViewControllerDidRequestBackdropShown(_ controller: MusicNPSyncedLyricsViewController) {
+        controls?.backdropView.isHidden = false
     }
 }
 

@@ -102,9 +102,6 @@ import UIKit
     func setOpen(_ open: Bool) {
         guard let tabBarController else { return }
         if open {
-            if nowPlayingViewController == nil {
-                FileDefaults.shared.set(0, forKey: MusicNPLyricsPanelHooks.panelKey) // guess
-            }
             let nowPlaying = nowPlayingViewController ?? MusicNPNowPlayingViewController()
             nowPlayingViewController = nowPlaying
             guard nowPlaying.presentingViewController == nil else { return }

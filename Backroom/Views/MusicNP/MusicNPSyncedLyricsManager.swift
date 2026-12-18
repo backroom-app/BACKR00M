@@ -52,9 +52,12 @@ enum MusicNPSyncedLyricsMode: UInt8 {
 
 @MainActor
 protocol MusicNPSyncedLyricsViewControllerDelegate: AnyObject {
-    func syncedLyricsViewControllerWillBeginUserScrolling(_ controller: MusicNPSyncedLyricsViewController)
-    func syncedLyricsViewControllerDidScrollDown(_ controller: MusicNPSyncedLyricsViewController)
+    func syncedLyricsViewControllerDidSendMetrics(_ controller: MusicNPSyncedLyricsViewController)
+    func syncedLyricsViewControllerDidEnterScrollMode(_ controller: MusicNPSyncedLyricsViewController)
+    func syncedLyricsViewControllerDidLeaveScrollMode(_ controller: MusicNPSyncedLyricsViewController)
     func syncedLyricsViewControllerDidScrollUp(_ controller: MusicNPSyncedLyricsViewController)
+    func syncedLyricsViewControllerDidRequestControlsShown(_ controller: MusicNPSyncedLyricsViewController)
+    func syncedLyricsViewControllerDidRequestBackdropShown(_ controller: MusicNPSyncedLyricsViewController)
 }
 
 @MainActor

@@ -12,8 +12,8 @@ enum MusicNPActionMenuBuilder {
             })
         }
         quick.append(UIAction(
-            title: shown.isFavorite ? "Undo" : "Favorite",
-            image: UIImage.icon(systemName: shown.isFavorite ? "star.slash" : "star") // 0x100b1750c 0x100b178fc
+            title: shown.isFavorite ? "Undo Favorite" : "Favorite", // 0x100b178fc 0x100b1750c
+            image: UIImage.icon(systemName: shown.isFavorite ? "star.slash" : "star") // 0x100b17924 0x100b1767c
         ) { _ in
             LibraryState.shared.apply(.favoriteToggled(track)) // guess
         })
@@ -38,7 +38,7 @@ enum MusicNPActionMenuBuilder {
             navigation.append(goToAlbum)
         }
         if !track.artistName.isEmpty, anchor?.window?.windowScene != nil { // 0x1001c9920
-            navigation.append(UIAction(title: "Go to Artist", image: UIImage.icon(systemName: "music.mic")) { _ in
+            navigation.append(UIAction(title: "Go to Artist", image: UIImage.icon(systemName: "music.mic")) { _ in // 0x100ae5d44 0x100ae5f40
                 LibraryJump.shared.open(TrackDestination.artist(for: track))
             })
         }
