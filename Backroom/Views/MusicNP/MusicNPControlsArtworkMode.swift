@@ -4,6 +4,7 @@ import UIKit
 extension MusicNPMusicNowPlayingControlsViewController {
     // 0x1001b3a10
     func updateArtworkMode(_ contentView: MusicNPNowPlayingContentView) {
+        contentView.setArtwork((nowPlaying ?? MusicNPSession.shared.player)?.currentTrack?.artworkURL) // guess
         if contentView.mode.kind == 0 {
             if artworkView == nil || artworkView?.alpha != 1 {
                 UIView.animate(withDuration: 0.15) { [weak self] in

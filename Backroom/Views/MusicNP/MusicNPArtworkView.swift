@@ -548,16 +548,14 @@ enum MusicNPArtworkCatalogs {
         unsafeBitCast(catalog, to: (any MusicNPArtworkCatalogMessaging).self)
     }
 
-    static func catalog(for url: URL) -> NSObject {
-        let info = MusicNPPrivateListSection.allocInit("ICStoreArtworkInfo", "initWithArtworkURL:") { unsafeBitCast($0, to: InitObject.self)($2, $1, url as NSURL) } // guess
-        let token = (NSClassFromString("MPStoreArtworkRequestToken")! as AnyObject).perform(NSSelectorFromString("tokenWithImageArtworkInfo:"), with: info)!.takeUnretainedValue()
-        let dataSource = (NSClassFromString("MPStoreArtworkDataSource")! as AnyObject).perform(NSSelectorFromString("sharedStoreArtworkDataSource"))!.takeUnretainedValue()
-        return MusicNPPrivateListSection.allocInit("MPArtworkCatalog", "initWithToken:dataSource:") { unsafeBitCast($0, to: InitObjectObject.self)($2, $1, token, dataSource) }!
+    static func catalog(for image: UIImage) -> NSObject? {
+        (NSClassFromString("MPArtworkCatalog") as AnyObject?)?.perform(NSSelectorFromString("staticArtworkCatalogWithImage:"), with: image)?.takeUnretainedValue() as? NSObject // 0x10102dd40
     }
 }
 
 extension MusicNPArtwork.Content {
-    @MainActor init(catalog url: URL, background: UIColor?) {
-        self.init(catalog: MusicNPArtworkCatalogs.catalog(for: url), background: background) // guess
+    @MainActor init?(image: UIImage, background: UIColor?) {
+        guard let catalog = MusicNPArtworkCatalogs.catalog(for: image) else { return nil }
+        self.init(catalog: catalog, background: background) // guess
     }
 }

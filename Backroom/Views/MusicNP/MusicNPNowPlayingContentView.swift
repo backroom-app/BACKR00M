@@ -240,11 +240,26 @@ class MusicNPNowPlayingContentView: UIView {
         }
     }
 
+    var shownArtworkURL: URL?
+
     func setArtwork(_ url: URL?) {
+        if shownArtworkURL == url, artworkView.typedConfiguration.content != nil || url == nil { return } // guess
+        shownArtworkURL = url
         var configuration = artworkView.typedConfiguration
-        configuration.content = url.map { MusicNPArtwork.Content(catalog: $0, background: nil) } // 0x100047afc
         configuration.placeholder = Self.artworkPlaceholder(mode: mode, playerPath: playerPath) // 0x1000477b8
+        guard let url else {
+            configuration.content = nil // 0x100047afc
+            artworkView.typedConfiguration = configuration
+            return
+        }
         artworkView.typedConfiguration = configuration
+        Task { @MainActor [weak self] in // guess: Backroom's ArtworkLoader resolves the saved cover path and hands MediaPlayer a static catalog
+            let image = await ArtworkLoader.uiImage(from: url)
+            guard let self, self.shownArtworkURL == url, let image else { return }
+            var configuration = self.artworkView.typedConfiguration
+            configuration.content = MusicNPArtwork.Content(image: image, background: nil) // 0x100047afc
+            self.artworkView.typedConfiguration = configuration
+        }
     }
 
     // 0x100068ccc
