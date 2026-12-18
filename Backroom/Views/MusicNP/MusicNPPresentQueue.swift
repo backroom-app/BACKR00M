@@ -268,7 +268,7 @@ extension MusicNPNowPlayingViewController {
         let backdropConstraints = [
             bottomBackdropView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor),
             bottomBackdropView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor),
-            bottomBackdropView.heightAnchor.constraint(equalToConstant: 0),
+            bottomBackdropView.heightAnchor.constraint(equalToConstant: 64.0), // guess
             bottomBackdropView.bottomAnchor.constraint(equalTo: containerView.bottomAnchor),
             topBackdropView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor),
             topBackdropView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor),
