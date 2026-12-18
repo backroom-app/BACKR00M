@@ -341,7 +341,7 @@ final class MusicNPGlissCoordinator: NSObject, UIGestureRecognizerDelegate {
         if let existing = panGestureRecognizerIfCreated { return existing }
         let recognizer = UIPanGestureRecognizer(target: self, action: #selector(handlePan(_:)))
         recognizer.delegate = self
-        recognizer.allowedScrollTypesMask = .all // guess: 0x101026040 takes 3
+        recognizer.allowedScrollTypesMask = .all // 0x101026040
         panGestureRecognizerIfCreated = recognizer
         return recognizer
     }
@@ -451,7 +451,7 @@ final class MusicNPGlissCoordinator: NSObject, UIGestureRecognizerDelegate {
                 translation = gesture.translation.x
             }
             let dampingRatio: CGFloat = t.to == nil ? 0.5 : 0.8
-            let dx = abs(velocity) / max(width - abs(translation), 1.0) // guess: divisor floor
+            let dx = abs(velocity) / (width - abs(translation)) // 0x100b8a778
             return UIViewPropertyAnimator(duration: 0.0, timingParameters: UISpringTimingParameters(dampingRatio: dampingRatio, initialVelocity: CGVector(dx: dx, dy: 0.0)))
         }
     }
@@ -471,8 +471,8 @@ final class MusicNPGlissCoordinator: NSObject, UIGestureRecognizerDelegate {
             self?.apply(value, t, runAlongside: value == 1.0)
         }
         animator.addCompletion { [weak self] _ in
-            self?.transitionAnimators[t.id] = nil // guess
             finalize(t)
+            self?.transitionAnimators[t.id] = nil // 0x100b84160
         }
         animator.startAnimation()
         transitionAnimators[t.id] = animator // 0x100a863c0
@@ -606,7 +606,7 @@ final class MusicNPGlissCoordinator: NSObject, UIGestureRecognizerDelegate {
             mediumHaptic?.prepare()
         case .changed:
             let previous = t.progression.value
-            let overSwiping = t.to != nil && abs(translation.x) / width > 1.0 // guess
+            let overSwiping = t.to != nil && abs(translation.x) / width > 1.0
             var value = abs(translation.x) / width
             if t.to == nil || overSwiping {
                 let limit = 0.2 * width
