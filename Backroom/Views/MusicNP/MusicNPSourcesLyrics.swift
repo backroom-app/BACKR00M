@@ -207,7 +207,7 @@ final class MusicNPLyricsPanelSources: NSObject, MusicNPLyricsPanelSource, Music
 
     func setBackdropBehindLyrics(_ behind: Bool) {
         guard behind else { return }
-        controls?.backdropView.isHidden = false
+        nowPlayingController?.showControlsBackdrop()
     }
 
     func setSyncedLyricsDelegate(_ lyrics: MusicNPMusicNowPlayingLyricsViewController) {

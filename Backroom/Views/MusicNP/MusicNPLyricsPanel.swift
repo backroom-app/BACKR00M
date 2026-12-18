@@ -138,6 +138,7 @@ extension MusicNPNowPlayingViewController {
         let previous = mode
         mode = .lyrics(ModeData(viewController: lyrics, containerView: container, constraints: containerConstraints))
         applyMode(previous: previous)
+        source?.setBackdropBehindLyrics(true)
         lyrics.containerSize = controlsView.frame.size
         source?.lyricsContainerSizeDidChange(lyrics)
         if animated {
@@ -155,6 +156,12 @@ extension MusicNPNowPlayingViewController {
             source?.lyricsArtworkFrameDidChange(lyrics)
         }
         return true
+    }
+
+    // 0x1006bdae4
+    func showControlsBackdrop() {
+        guard let controls = controlsViewController else { return }
+        controls.backdropView.isHidden = false
     }
 
     // 0x1006b6a98 0x1006bac80
