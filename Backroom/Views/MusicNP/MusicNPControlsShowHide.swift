@@ -103,3 +103,10 @@ extension MusicNPMusicNowPlayingControlsViewController {
         return inner.bounds.contains(point)
     }
 }
+
+extension MusicNPMusicNowPlayingControlsViewController: UIGestureRecognizerDelegate {
+    // 0x1001ba9e4
+    func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        controlsGestureRecognizerShouldBegin(gestureRecognizer)
+    }
+}
