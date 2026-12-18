@@ -180,13 +180,31 @@ final class MusicNPMusicNowPlayingLyricsViewController: UIViewController, UIView
         currentLyricsTask = nil
     }
 
+    // 0x10028a398
+    func updateGradientMask() {
+        let idiom = traitCollection.userInterfaceIdiom.rawValue
+        let unit = containerSize.height / 100.0
+        var bottom = (UInt(bitPattern: idiom) < 2 ? 21.0 : 11.5) * unit
+        var top: CGFloat = 0 // guess
+        if case .loaded(let isTimeSynced) = state, isTimeSynced {
+            top = unit * 7.5
+            if syncedLyricsViewController?._manager?.mode == .scroll {
+                bottom = unit
+            }
+        }
+        guard let mask = gradientMaskLayer else { return }
+        let height = view.bounds.height
+        mask.locations = [0, NSNumber(value: top / height), NSNumber(value: 1 - bottom / height), 1]
+        mask.frame = view.bounds
+    }
+
     // 0x100288820
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        updateGradientMask()
         let bounds = view.bounds
         let margins = view.layoutMargins
         container?.frame = bounds
-        gradientMaskLayer?.frame = container?.bounds ?? bounds
         syncedLyricsViewController?.view.frame = bounds
 
         guard let slider = vocalAttenuationToggleSlider else { return }

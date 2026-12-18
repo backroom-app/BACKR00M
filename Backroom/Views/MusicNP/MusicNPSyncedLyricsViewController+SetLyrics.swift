@@ -220,7 +220,11 @@ extension MusicNPSyncedLyricsVisualExperienceManager {
 }
 
 extension MusicNPSyncedLyricsVisualExperienceManager: MusicNPSyncedLyricsManagerDelegate {
-    func syncedLyricsManager(_ manager: MusicNPSyncedLyricsManager, didProgressTo elapsedTime: Double) {} // guess
+    // 0x100ede670 // guess
+    func syncedLyricsManager(_ manager: MusicNPSyncedLyricsManager, didSetTo line: any MusicNPSyncedLyricsLine, at elapsedTime: Double, selected: Bool) {
+        guard line.index < lineViews.count else { return }
+        scroll(to: line, at: elapsedTime, animated: selected)
+    }
 
     func syncedLyricsManager(_ manager: MusicNPSyncedLyricsManager, didEnterInstrumentalLine line: any MusicNPSyncedLyricsInstrumentalLine, at elapsedTime: Double) {
         guard line.index < lineViews.count else { return }

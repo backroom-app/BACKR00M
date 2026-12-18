@@ -105,7 +105,7 @@ Next ID: T25
 - [ ] T8 Lyrics glow and builder wiring
   files: MusicNPSyncedLyrics*.swift, LineLayer and PartialRunLayer files
   left: Lyrics glow: check the layout diff for stale line layers, translation label branches, and transliteration/language fields (passed nil); check on device.
-  left: lyrics now draw over the blurred art, but every line stays dim (no current-line highlight or scroll: setSelected 0x100e6d424 unported, lyricsState(of:) stubbed) and lines run under the controls with no bottom fade.
+  left: sung line lights up and scrolls, bottom fade and line blur work; the lit line sits under the art and title header at the top (presentLyrics 0x1006ad080 places the pane at controls top + 80).
 - [ ] T9 Lyrics text container builder
   files: MusicNPLyricsTextKitManager.swift, MusicNPSyncedLyricsTextContainer.swift, MusicNPSyncedLyricsWordBuilder.swift
   left: Lyrics text container: the line-break heuristic is still a stub being ported; translation label and transliteration pass are left.

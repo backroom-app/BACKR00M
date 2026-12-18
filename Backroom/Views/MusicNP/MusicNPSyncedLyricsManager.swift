@@ -59,7 +59,7 @@ protocol MusicNPSyncedLyricsViewControllerDelegate: AnyObject {
 
 @MainActor
 protocol MusicNPSyncedLyricsManagerDelegate: AnyObject {
-    func syncedLyricsManager(_ manager: MusicNPSyncedLyricsManager, didProgressTo elapsedTime: Double)
+    func syncedLyricsManager(_ manager: MusicNPSyncedLyricsManager, didSetTo line: any MusicNPSyncedLyricsLine, at elapsedTime: Double, selected: Bool)
     func syncedLyricsManager(_ manager: MusicNPSyncedLyricsManager, didEnterInstrumentalLine line: any MusicNPSyncedLyricsInstrumentalLine, at elapsedTime: Double)
     func syncedLyricsManager(_ manager: MusicNPSyncedLyricsManager, didBegin line: any MusicNPSyncedLyricsLine, at elapsedTime: Double, delay: Double, immediate: Bool)
     func syncedLyricsManagerDidRemoveFirstSelectedLine(_ manager: MusicNPSyncedLyricsManager)
@@ -117,12 +117,12 @@ final class MusicNPSyncedLyricsManager {
         if line.startTime < elapsed || abs(elapsed - line.startTime) <= 0.1 {
             nextLine = lyrics?.line(after: line)
             selectedLines = [line]
-            delegate?.syncedLyricsManager(self, didProgressTo: elapsed)
+            delegate?.syncedLyricsManager(self, didSetTo: line, at: elapsed, selected: true)
         } else {
             nextLine = line
             selectedLines = []
             delegate?.syncedLyricsManagerDidClearSelectedLines(self)
-            delegate?.syncedLyricsManager(self, didProgressTo: elapsed)
+            delegate?.syncedLyricsManager(self, didSetTo: line, at: elapsed, selected: false)
         }
     }
 
@@ -176,10 +176,10 @@ final class MusicNPSyncedLyricsManager {
         }
         if elapsed <= lastEnd - tolerance {
             if last is any MusicNPSyncedLyricsInstrumentalLine, lastEnd - tolerance < elapsed {
-                beginLine(next, at: elapsed, delay: nextStart - gap, immediate: false)
+                beginLine(next, at: elapsed, delay: nextStart - lastEnd, immediate: false)
             }
         } else {
-            beginLine(next, at: elapsed, delay: nextStart - gap, immediate: false)
+            beginLine(next, at: elapsed, delay: nextStart - lastEnd, immediate: false)
         }
     }
 
@@ -191,7 +191,7 @@ final class MusicNPSyncedLyricsManager {
     }
 
     func beginLine(_ line: any MusicNPSyncedLyricsLine, at elapsed: Double, delay: Double, immediate: Bool) {
-        selectedLines.append(line)
+        selectedLines = [line]
         nextLine = lyrics?.line(after: line)
         delegate?.syncedLyricsManager(self, didBegin: line, at: elapsed, delay: delay, immediate: immediate)
     }
