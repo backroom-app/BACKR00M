@@ -126,7 +126,7 @@ Next ID: T27
   left: code-only helper on MusicNPBottomPlayerMenu + MusicNPBottomPlayerLifecycle guesses (14)
 - [ ] T25 Halo after Now Playing closes
   files: MusicNPSession.swift, MusicNPMount.swift, MusicNP transition files
-  left: Library titles glow and tiles blur after closing; a UIView dump showed nothing, so a layer is left over; a helper is on it
+  left: tile blur after close fixed (DockGlassView re-applies the no-blur override when UIKit rebuilds the glass filter, KVO on filters; checked on iPhone 18 Pro Max sim). Heading halo already shows on a fresh launch, so it is a separate item, not from closing
 - [ ] T23 Check and X buttons in pane
   files: ~/claude-mods/todo-flow-marketplace/plugins/todo-flow (outside the repo)
   rule: owner items are one check: line per sub-point so each can be ticked alone

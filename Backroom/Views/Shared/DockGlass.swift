@@ -44,6 +44,9 @@ final class DockGlassView: UIVisualEffectView {
     ]
 
     private let rim = DockRim()
+    private var filtersWatch: NSKeyValueObservation?
+    private var isApplying = false
+    private weak var watched: CALayer?
 
     var corner: CGFloat = 0 {
         didSet {
@@ -79,7 +82,16 @@ final class DockGlassView: UIVisualEffectView {
     }
 
     private func applyOverrides() {
+        guard !isApplying else { return }
+        isApplying = true
+        defer { isApplying = false }
         if let backdrop = Self.find(outermostLayer, Self.glassBackground), let filter = Self.glassBackground(backdrop) {
+            if watched !== backdrop {
+                watched = backdrop
+                filtersWatch = backdrop.observe(\.filters, options: []) { [weak self] _, _ in
+                    self?.applyOverrides()
+                }
+            }
             for (key, value) in Self.backdropOverrides where filter.value(forKey: key) != nil {
                 backdrop.setValue(value, forKeyPath: "filters.glassBackground.\(key)")
             }
