@@ -46,14 +46,14 @@ final class MusicNPTextKitLabel: MusicNPNoAnimationLayer {
 
     // 0x100ea4ba0
     override init() {
-        textKitManager = MainActor.assumeIsolated { MusicNPLyricsTextKitManager(text: NSAttributedString(), size: .zero) } // guess
+        textKitManager = MainActor.assumeIsolated { MusicNPLyricsTextKitManager(text: NSAttributedString(), size: .zero) } // 0x100ea4ba0
         super.init()
         needsDisplayOnBoundsChange = true
     }
 
     // 0x100ea4d0c
     override init(layer: Any) {
-        textKitManager = MainActor.assumeIsolated { MusicNPLyricsTextKitManager(text: NSAttributedString(), size: .zero) } // guess
+        textKitManager = MainActor.assumeIsolated { MusicNPLyricsTextKitManager(text: NSAttributedString(), size: .zero) } // 0x100ea4d0c
         super.init(layer: layer)
     }
 

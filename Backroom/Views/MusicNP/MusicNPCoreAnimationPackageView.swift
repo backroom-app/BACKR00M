@@ -81,7 +81,7 @@ final class MusicNPPackageDataCache: Sendable {
     // 0x10004c468
     static let shared = MusicNPPackageDataCache()
 
-    private let storage = Locked<[String: Data]>([:]) // guess
+    private let storage = Locked<[String: Data]>([:]) // 0x10004ce2c
 
     // 0x10004ce2c
     func data(for name: String) -> Data? {

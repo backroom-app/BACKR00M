@@ -15,7 +15,7 @@ extension MusicNPControlsSources {
     func playingItemIdentifierChanged(controls: MusicNPMusicNowPlayingControlsViewController, from previous: (any MusicNPPlayingItemChangeTracklist)?) -> Bool {
         let previousIdentifier = previous?.playingItem?.contentItemIdentifier
         let currentIdentifier = nowPlaying(controls: controls)?.tracklist?.playingItem?.contentItemIdentifier
-        return previousIdentifier != currentIdentifier // guess
+        return previousIdentifier != currentIdentifier // 0x10098f00c
     }
 
     // 0x1001cc608
@@ -51,7 +51,8 @@ extension MusicNPControlsSources {
         favorite?.isHidden = !favoriteIsAvailable(controls: controls) // 0x1001bab50
 
         let manager = controls.musicHapticsManager
-        if manager.isActive, hasContent, let code = track?.isrc { // guess: 0x101021bc0 musicHapticsEnabled is not on MAMusicHapticsManager, store id is isrc
+        let hapticsEnabled = (manager as NSObject).responds(to: NSSelectorFromString("musicHapticsEnabled")) ? ((manager as NSObject).value(forKey: "musicHapticsEnabled") as? Bool ?? false) : manager.isActive // 0x101021bc0
+        if hapticsEnabled, hasContent, let code = track?.isrc { // guess
             Task { @MainActor [weak controls] in // 0x1001be40c
                 let available = await manager.isHapticTrackAvailable(forMediaMatching: code)
                 guard let controls else { return }
@@ -61,7 +62,8 @@ extension MusicNPControlsSources {
 
         controls.titlesStackView.invalidateIntrinsicContentSize()
 
-        Self.log.log("ingest title=\(metadata.title.string ?? "nil", privacy: .private) artist=\(metadata.subtitle.string ?? "nil", privacy: .private) item=\(track?.id ?? "<none>", privacy: .private) artwork=\(track?.artworkURL?.absoluteString ?? "nil", privacy: .private)") // guess
+        let itemIdentifier = nowPlaying(controls: controls)?.tracklist?.playingItem?.contentItemIdentifier ?? "<none>"
+        Self.log.log("ingest title=\(metadata.title.string ?? "nil", privacy: .private) artist=\(metadata.subtitle.string ?? "nil", privacy: .private) item=\(itemIdentifier, privacy: .private) artwork=\(track?.artworkURL?.absoluteString ?? "nil", privacy: .private)") // 0x1001cc608
     }
 
     // 0x1001be40c
@@ -74,16 +76,15 @@ extension MusicNPControlsSources {
             } else {
                 controls.hapticsState = MusicNPAudioTrait(rawValue: 0) ?? .dolbyAtmos
             }
-            let trait = controls.playingItemAudioTrait(source: self) // guess: 0x10102f9e0 takes no argument, Backroom's method takes the trait
-            self.updatePlayingItemAudioTraitButton(trait, controls: controls) // 0x10102f9e0
+            self.updatePlayingItemAudioTraitButton(controls.playingItemAudioTrait(source: self), controls: controls) // 0x10102f9e0
         }
     }
 
     // 0x1001c2f20
     func titleColor(isNotPlaying: Bool, controls: MusicNPMusicNowPlayingControlsViewController) -> UIColor {
-        let glow = controls.traitCollection.userInterfaceStyle == .dark // guess
+        let glow = controls.traitCollection[MusicNPMotionBackgroundTrait.self] // 0x1001c2f20
         if isNotPlaying {
-            return glow ? MusicNPControlsColors.DAT_1014d2da8 : UIColor.tertiaryLabel // guess
+            return glow ? MusicNPControlsColors.DAT_1014d2da8 : UIColor.systemGray // 0x1001c2f20
         }
         return glow ? MusicNPControlsColors.DAT_1014d2da0 : UIColor.label
     }
@@ -102,12 +103,12 @@ extension MusicNPControlsSources {
             routeButton.route = route
             guard let routeLabel = controls.routeLabel else { fatalError() }
             if routeLabel.responds(to: NSSelectorFromString("setRoute:")) {
-                routeLabel.setValue(route, forKey: "route") // guess
+                _ = routeLabel.perform(NSSelectorFromString("setRoute:"), with: route) // 0x1001bdf30
             }
             routeLabel.isHidden = !route.isRoutingToWirelessDevice()
             routeButton.isRouteLabelHidden = true
         }
-        var font = musicNPPreferredFont(forTextStyle: .caption1, weight: .semibold) // guess
+        var font = musicNPPreferredFont(forTextStyle: .caption1, weight: .semibold) // 0x1001bdf30
         if UIContentSizeCategory.accessibilityLarge < controls.traitCollection.preferredContentSizeCategory {
             let capped = UIFont.preferredFont(forTextStyle: .caption1, compatibleWith: UITraitCollection(preferredContentSizeCategory: .accessibilityLarge))
             font = UIFont.systemFont(ofSize: capped.pointSize, weight: .semibold)

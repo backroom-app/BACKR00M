@@ -43,7 +43,7 @@ extension MusicNPNowPlayingContentView {
         guard kind != 0, kind != 2 || mode.rawValue != 0x8000, !isBeingDonated else { return }
         artworkView.isHidden = true
         containerView.removeFromSuperview()
-        containerView.frame = CGRect(origin: .zero, size: containerView.sizeThatFits(bounds.size)) // guess
+        containerView.frame = CGRect(origin: containerView.frame.origin, size: artworkView.sizeThatFits(bounds.size)) // 0x1007717a8
         addSubview(containerView)
     }
 
@@ -207,7 +207,7 @@ extension MusicNPNowPlayingViewController {
         let isTimeSynced = tag == 1 && payload != 2
         if isTimeSynced {
             startLyricsFullScreenTimer(interval: 4.0)
-            FileDefaults.shared.set(true, forKey: MusicNPLyricsPanelHooks.hasSeenTimeSyncedLyricsKey) // guess
+            FileDefaults.shared.set(true, forKey: "hasSeenTimeSyncedLyrics") // 0x1006c5180
         } else {
             cancelLyricsFullScreenTimer()
         }
