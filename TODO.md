@@ -8,6 +8,7 @@ Next ID: T25
 
 - Port literally from the Music binary, never patch or tweak by eye.
 - Only `// 0x<addr>` and `// guess` comments in ported code.
+- Owner, Dec 17: no new `// guess` lines; read the real value or call from the 27.0.1 binary (91 guesses left in MusicNP, being cleared).
 - Helpers run on Sonnet; Haiku for bulk lookups; Opus only coordinates.
 - Don't merge into claude/build-dec14; the manager does.
 - Never stage .claude/* or .mcp.json; never rewrite pushed history.
