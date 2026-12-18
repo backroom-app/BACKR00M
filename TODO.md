@@ -11,6 +11,7 @@ Next ID: T25
 - Helpers run on Sonnet; Haiku for bulk lookups; Opus only coordinates.
 - Don't merge into claude/build-dec14; the manager does.
 - Never stage .claude/* or .mcp.json; never rewrite pushed history.
+- Manager, Dec 17: before every push, merge origin/claude/build-dec14 and build for generic/platform=iOS too, not only the simulator (457379799 broke the device build).
 - MCUI stays private, never open-sourced.
 - Owner, Dec 17: report in plain words (what changed on screen, what is being worked on, what is not started), not addresses and commit lists.
 - Build and test against iOS 27.0.1 (24A446), not 27.3; port names must exist in the 27.0.1 shared cache (private-symbols.sh).
