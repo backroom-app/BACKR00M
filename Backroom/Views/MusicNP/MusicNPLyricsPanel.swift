@@ -118,11 +118,12 @@ extension MusicNPNowPlayingViewController {
         container.addSubview(lyrics.view)
         let controlsView: UIView = controls.view
         controlsView.insertSubview(container, aboveSubview: controls.backdropView)
+        let contentGuide = controls.contentLayoutGuide
         let containerConstraints: [NSLayoutConstraint] = [
-            container.topAnchor.constraint(equalTo: controlsView.topAnchor, constant: topConstant),
-            container.leadingAnchor.constraint(equalTo: controlsView.leadingAnchor, constant: -sideMargin),
-            container.trailingAnchor.constraint(equalTo: controlsView.trailingAnchor, constant: sideMargin),
-            container.bottomAnchor.constraint(equalTo: controlsView.bottomAnchor),
+            container.topAnchor.constraint(equalTo: contentGuide.topAnchor, constant: topConstant), // 0x1006ade80
+            container.leadingAnchor.constraint(equalTo: contentGuide.leadingAnchor, constant: -sideMargin), // 0x1006aded0
+            container.trailingAnchor.constraint(equalTo: contentGuide.trailingAnchor, constant: sideMargin), // 0x1006adf20
+            container.bottomAnchor.constraint(equalTo: contentGuide.bottomAnchor), // 0x1006adf74
         ]
         var constraints: [NSLayoutConstraint] = [
             lyrics.view.topAnchor.constraint(equalTo: container.topAnchor),

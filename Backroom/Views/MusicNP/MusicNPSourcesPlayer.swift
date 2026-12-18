@@ -246,7 +246,7 @@ extension MusicNPNowPlayingViewController: MusicNPNowPlayingLayoutSource {
                 setLayoutFlag: { _ in },
                 setOverrideLeadingMargin: { _ in },
                 setContainerSize: { lyricsViewController?.containerSize = $0 },
-                setSyncedLyricsInset: { lyricsViewController?.syncedLyricsViewController?.bottomTapAreaHeight = max($0, 0) }, // guess
+                setSyncedLyricsInset: { lyricsViewController?.syncedLyricsViewController?.bottomTapAreaHeight = max($0, 0) },
                 itemConstraints: data.constraints)
             return .lyrics(target)
         case .regular:
