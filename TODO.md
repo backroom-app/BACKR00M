@@ -92,6 +92,7 @@ Next ID: T27
 - [ ] T4 Queue screen guesses
   files: MusicNPNowPlayingQueueViewController.swift, MusicNPNowPlayingQueueCompositionalLayout.swift, MusicNPNowPlayingQueueEmptyState.swift, QueueCell.swift, QueueHeaders.swift, QueueFooter.swift, MusicNPQueueCellBackroom.swift, MusicNPSourcesQueue.swift
   left: Queue screen: only the guessed move-target handling (limitedDisplayIndexPath, clamps to Up Next) remains.
+  done: History reads the playback-history playlist like Apple (9b34549a9, MusicNPHistoryRequestController.swift); not ported: history row swipe-delete (0x1002e3aa0/0x1002e3dbc), MPModelPlaylistEntry property set; isDeviceRoute is an AVAudioSession stand-in; empty History not tried
   left: queue opens at Continue Playing, History by pulling down, rows have the left margin. Scrolling moves the titles but not the small art (its superview is the controls view, so updateTopViewsTransform 0x1001b4994 skips it): titles slide into the status bar and the buttons slide under the art; fix by moving the art into the container in queue mode (MusicNPControlsModeAnimation / NPVC). List needs a bottom fade at the scrubber (presentQueue). Auto Play and Transitions buttons are off (configureControls 0x1002def48: no autoplay source, crossfade only in Settings). External-drop destination (0x1002d82bc) not ported.
 - [ ] T5 Motion artwork with real data
   files: MusicNPArtworkSmartTransition.swift, MusicNPArtworkSmartTransition.metal, MusicNPMotionArtwork.swift, MusicNPMotionArtworkManager.swift, MusicNPPlayingItemChange.swift, MusicNPLayerPropertyAnimator.swift, Morphing* files
@@ -112,6 +113,10 @@ Next ID: T27
 - [ ] T9 Lyrics text container builder
   files: MusicNPLyricsTextKitManager.swift, MusicNPSyncedLyricsTextContainer.swift, MusicNPSyncedLyricsWordBuilder.swift
   left: Lyrics text container: the line-break heuristic is still a stub being ported; translation label and transliteration pass are left.
+  held: helper branch worktree-agent-a2b9e04068d4bc793 (297efb6d3, 35a5a97a2, 633ba167c, 4b99a3615) not merged until the owner tries the freeze fix (f230c5e20)
+  left: port the directions-match loop 0x100e7d3ac-0x100e8189c and the wide-line branch 0x100e7cb54-0x100e7d380 plus helper 0x100e888a8 as separate small units, then drop `.reset // guess`
+  found: transliterationLanguage is written by the line layer update 0x100e9ec38 (0x100ea1c9c etc.), not the text layer; until ported it stays nil
+  tried: one helper on the whole loop stopped twice (about 2,300 decompiled lines, too big for one pass)
 - [ ] T10 Lyrics translation and selection leftovers
   files: MusicNPSyncedLyrics*.swift, MusicNPLyricsTextKitManager.swift, MusicNPSyncedLyricsTextContainer.swift, MusicNPSyncedLyricsWordBuilder.swift
   left: Lyrics translation: translation helper is unmerged, translatedText is still nil everywhere, and the defaultColor layout is unverified.
@@ -136,6 +141,8 @@ Next ID: T27
   files: none of the above, only cherry-picks
   left: Cherry-pick the pending helper commits, build, run the five checks, push, then tell the owner.
   rule: manager, Dec 18: Mac overloaded. Only two sims booted (iPhone 18 Pro Max, iPhone 13, both iOS 27.0; never 27.3, never create Helper sims); at most two sim helpers at once (one per phone); other helpers code-only (no xcodebuild, no xcodegen); one xcodebuild at a time, run by the coordinator
+  rule: owner, Dec 18: use Apple's code for everything first, Backroom data only at the edges
+  rule: new MusicNP files need `xcodegen` before the device build
   left: guesses 55 (Dec 18). Running: halo (T25, iPhone 18 Pro Max), queue art tuck-away + move target (T4, iPhone 13), bottom player menu/lifecycle (code-only), controls/sources/artwork (code-only helper found none confirmable: its 17 guesses are Backroom stand-ins for Music types, e.g. MPModelSong, ArtworkLoader, isPlaying for state==2; ModeChange 35/41 need the MotionView type from MusicNPMotionArtwork)
 
 One list for every chat. When a commit finishes or finds something here, update this file in that commit.
