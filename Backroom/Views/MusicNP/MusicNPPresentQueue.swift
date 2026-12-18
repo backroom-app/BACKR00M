@@ -241,10 +241,10 @@ extension MusicNPNowPlayingViewController {
         let topBackdropHeightConstraint = topBackdropView.heightAnchor.constraint(equalToConstant: 0)
         let frameView: UIView = controls.view
         let containerConstraints = [
-            containerView.topAnchor.constraint(equalTo: frameView.topAnchor),
+            containerView.topAnchor.constraint(equalTo: controls.contentLayoutGuide.topAnchor), // 0x1006ab080 guess
             containerView.leadingAnchor.constraint(equalTo: frameView.leadingAnchor, constant: -insets.leading),
             containerView.trailingAnchor.constraint(equalTo: frameView.trailingAnchor, constant: insets.trailing),
-            containerView.bottomAnchor.constraint(equalTo: frameView.bottomAnchor),
+            containerView.bottomAnchor.constraint(equalTo: controls.contentLayoutGuide.bottomAnchor), // 0x1006ab080 guess
         ]
         let insetsAreZero = insets == .zero
         let viewConstraints = [
