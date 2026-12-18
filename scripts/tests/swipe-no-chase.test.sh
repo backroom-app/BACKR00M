@@ -54,8 +54,13 @@ tips_checks() {
     }' || fail=1
   pinned $tips 'layerChanged()' '    nonisolated private func layerChanged() {' '    nonisolated private func layerChanged() {
         MainActor.assumeIsolated {
-            watch()
-            moved()
+            guard !changePending else { return }
+            changePending = true
+            Task { @MainActor in
+                changePending = false
+                watch()
+                moved()
+            }
         }
     }' || fail=1
   pinned $tips 'moved()' '    private func moved() {' '    private func moved() {
@@ -128,10 +133,16 @@ plant later '        read()
         guard link == nil' '        read()
         DispatchQueue.main.async { self.read() }
         guard link == nil' "the bar is read again on a later turn"
-plant watch-no-moved 'MainActor.assumeIsolated {
-            watch()
-            moved()' 'MainActor.assumeIsolated {
-            watch()' "a layer change no longer starts the frame reader"
+plant watch-no-moved '                watch()
+                moved()' '                watch()' "a layer change no longer starts the frame reader"
+plant change-in-pass '            guard !changePending else { return }
+            changePending = true
+            Task { @MainActor in
+                changePending = false
+                watch()
+                moved()
+            }' '            watch()
+            moved()' "a layer change publishes inside the pass that changed the layer, so SwiftUI waits on its own update lock and the app freezes (owner's phone, Dec 18 07:16)"
 plant start-no-moved '    private func start() {
         watch()
         moved()' '    private func start() {

@@ -255,6 +255,7 @@ final class MiniBarFrame: ObservableObject {
     private var watchedLayers: [CALayer] = []
     private var link: CADisplayLink?
     private var track = BarTrack()
+    private var changePending = false
 
     private func start() {
         watch()
@@ -287,8 +288,13 @@ final class MiniBarFrame: ObservableObject {
 
     nonisolated private func layerChanged() {
         MainActor.assumeIsolated {
-            watch()
-            moved()
+            guard !changePending else { return }
+            changePending = true
+            Task { @MainActor in
+                changePending = false
+                watch()
+                moved()
+            }
         }
     }
 
