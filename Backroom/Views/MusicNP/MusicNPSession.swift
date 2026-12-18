@@ -62,7 +62,6 @@ import UIKit
         tabBarController.bottomAccessory = UITabAccessory(contentView: container)
         bottomPlayer.view.translatesAutoresizingMaskIntoConstraints = true
         bottomPlayer.didMove(toParent: tabBarController)
-        MiniBarFrame.shared.bar = bottomPlayer.view
         #if DEBUG
         TouchLog.log("musicnp attach tabs=\(type(of: tabBarController)) accessory=\(tabBarController.bottomAccessory != nil)")
         #endif
@@ -102,6 +101,9 @@ import UIKit
     func setOpen(_ open: Bool) {
         guard let tabBarController else { return }
         if open {
+            if nowPlayingViewController == nil {
+                FileDefaults.shared.set(0, forKey: MusicNPLyricsPanelHooks.panelKey) // guess
+            }
             let nowPlaying = nowPlayingViewController ?? MusicNPNowPlayingViewController()
             nowPlayingViewController = nowPlaying
             guard nowPlaying.presentingViewController == nil else { return }

@@ -213,20 +213,43 @@ final class MusicNPControlsSources: NSObject,
 
     func lyricsButtonTapped(controls: MusicNPMusicNowPlayingControlsViewController) {
         guard let host = controls.delegate else { return }
-        if case .lyrics = host.mode {
+        switch host.mode {
+        case .lyrics:
             host.dismissLyrics(animated: true)
-        } else {
+        case .queue:
+            host.dismissQueue(animated: false) // guess
+            host.presentLyrics(animated: true)
+        case .regular:
             host.presentLyrics(animated: true)
         }
+        syncPanelButtons(controls: controls, host: host)
+    }
+
+    private func syncPanelButtons(controls: MusicNPMusicNowPlayingControlsViewController, host: MusicNPNowPlayingViewController) {
+        var queue = false
+        var lyrics = false
+        switch host.mode {
+        case .queue: queue = true
+        case .lyrics: lyrics = true
+        case .regular: break
+        }
+        controls.queueButton?.isSelected = queue
+        controls.lyricsButton?.isSelected = lyrics
+        controls.view.setNeedsLayout()
     }
 
     func queueButtonTapped(controls: MusicNPMusicNowPlayingControlsViewController) {
         guard let host = controls.delegate else { return }
-        if case .queue(let data) = host.mode {
-            host.dismissQueue(data, animated: true)
-        } else {
+        switch host.mode {
+        case .queue:
+            host.dismissQueue(animated: true)
+        case .lyrics:
+            host.dismissLyrics(animated: false) // guess
+            host.presentQueue(size: host.view.bounds.size, animated: true, persistsPreference: true)
+        case .regular:
             host.presentQueue(size: host.view.bounds.size, animated: true, persistsPreference: true)
         }
+        syncPanelButtons(controls: controls, host: host)
     }
 
     func transportControlsDidChange(controls: MusicNPMusicNowPlayingControlsViewController) {
