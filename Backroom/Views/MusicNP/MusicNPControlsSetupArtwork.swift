@@ -91,6 +91,7 @@ extension MusicNPMusicNowPlayingControlsViewController {
 
     // 0x10019a094
     func setUpBackdrop() {
+        (backdropView.layer as? CABackdropLayer)?.captureOnly = true
         backdropView.isHidden = true
         view.insertSubview(backdropView, belowSubview: mainContainerView)
         constrainToSuperviewEdges(backdropView)
