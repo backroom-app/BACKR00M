@@ -117,6 +117,8 @@ Next ID: T27
   left: port the directions-match loop 0x100e7d3ac-0x100e8189c and the wide-line branch 0x100e7cb54-0x100e7d380 plus helper 0x100e888a8 as separate small units, then drop `.reset // guess`
   found: transliterationLanguage is written by the line layer update 0x100e9ec38 (0x100ea1c9c etc.), not the text layer; until ported it stays nil
   tried: one helper on the whole loop stopped twice (about 2,300 decompiled lines, too big for one pass)
+  done (not merged): wide-line branch + helper 0x100e888a8 as finalAdjustment, 431b2f96a on worktree-agent-abe478fb4222f3033
+  tried: splitting the directions-match loop into 3 pieces fails: loop state (bVar8, local_734, dVar75, prev word, +0x150) is set at the tail (0x100e7db98, 0x100e7dfc0); it must be read whole first; decompile in the session scratchpad t2/out/100e7b6b0.c
 - [ ] T10 Lyrics translation and selection leftovers
   files: MusicNPSyncedLyrics*.swift, MusicNPLyricsTextKitManager.swift, MusicNPSyncedLyricsTextContainer.swift, MusicNPSyncedLyricsWordBuilder.swift
   left: Lyrics translation: translation helper is unmerged, translatedText is still nil everywhere, and the defaultColor layout is unverified.
