@@ -80,9 +80,15 @@ final class MusicNPQueueSources: NSObject, MusicNPNowPlayingQueueSource, MusicNP
     private static let log = Logger(subsystem: "app.backroom", category: "MusicNPQueue")
 
     var historyItems: [MediaItem] {
-        guard let player = MusicNPSession.shared.player else { return [] }
-        let end = max(0, min(player.queuePosition, player.queue.count))
-        return Array(player.queue.prefix(end))
+        let played: [MediaItem]
+        if let player = MusicNPSession.shared.player {
+            played = Array(player.queue.prefix(max(0, min(player.queuePosition, player.queue.count))))
+        } else {
+            played = []
+        }
+        let inQueue = Set((MusicNPSession.shared.player?.queue ?? []).map(\.id))
+        let earlier = PlayHistoryStore.shared.entries.reversed().map(\.item).filter { !inQueue.contains($0.id) }
+        return earlier + played
     }
 
     func presentMusicPicker(with tracks: [MediaItem], playerResponse: PlaybackCoordinator) {
