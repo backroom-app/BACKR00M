@@ -235,6 +235,8 @@ final class MusicNPControlsSources: NSObject,
         }
         controls.queueButton?.isSelected = queue
         controls.lyricsButton?.isSelected = lyrics
+        controls.updateLyricsButton()
+        controls.updateQueueButton()
         controls.view.setNeedsLayout()
     }
 

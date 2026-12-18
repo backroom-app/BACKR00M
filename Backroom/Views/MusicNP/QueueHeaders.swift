@@ -1,4 +1,5 @@
 import UIKit
+import ObjectiveC
 
 @MainActor
 protocol MusicNPQueuePlaySource {
@@ -247,7 +248,7 @@ final class MusicNPNowPlayingQueueHeaderView: UICollectionReusableView {
     // 0x100616b78
     override func apply(_ layoutAttributes: UICollectionViewLayoutAttributes) {
         super.apply(layoutAttributes)
-        clipsToBounds = layoutAttributes.zIndex != 0
+        clipsToBounds = (objc_getAssociatedObject(layoutAttributes, MusicNPNowPlayingQueueCompositionalLayout.headerAtTopKey) as? Bool) ?? false
     }
 
     // 0x100616bfc
@@ -265,9 +266,7 @@ final class MusicNPNowPlayingQueueHeaderView: UICollectionReusableView {
     func updateColors() {
         let values = MusicNPQueueValues.source!
         let highlight = values.trait_10131a360(traitCollection)
-        let tint: UIColor = highlight ? values.DAT_1014d2da8 : .tintColor
-        clearButton.tintColor = highlight ? UIColor.white.withAlphaComponent(0.45) : nil
-        _ = tint
+        clearButton.tintColor = highlight ? UIColor.white.withAlphaComponent(0.45) : .label
         if traitCollection.userInterfaceIdiom.rawValue != 6 {
             backgroundColor = highlight ? nil : .systemBackground
         }
@@ -312,6 +311,7 @@ final class MusicNPNowPlayingHistoryHeaderView: UICollectionReusableView {
         configuration.title = "Clear"
         let button = UIButton(configuration: configuration, primaryAction: nil)
         button.accessibilityIdentifier = "NowPlayingHistoryHeaderView.clearButton"
+        button.tintColor = .label
         clearButton = button
         button.titleLabel?.font = UIFont.systemFont(ofSize: label.font.pointSize, weight: .regular)
         button.maximumContentSizeCategory = .extraExtraExtraLarge

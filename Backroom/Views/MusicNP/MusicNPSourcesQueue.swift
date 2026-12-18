@@ -159,6 +159,8 @@ final class MusicNPQueueSources: NSObject, MusicNPNowPlayingQueueSource, MusicNP
     }
 
     func controlsPanelButtonsDidChange(controls: MusicNPMusicNowPlayingControlsViewController, includesLyrics: Bool) {
+        if includesLyrics { controls.updateLyricsButton() }
+        controls.updateQueueButton()
         controls.view.setNeedsLayout()
     }
 

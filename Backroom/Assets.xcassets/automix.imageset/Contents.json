@@ -1,0 +1,11 @@
+{
+  "images" : [
+    { "filename" : "automix.png", "idiom" : "universal", "scale" : "1x" },
+    { "filename" : "automix@3x.png", "idiom" : "universal", "scale" : "3x" }
+  ],
+  "info" : { "author" : "xcode", "version" : 1 },
+  "properties" : {
+    "preserves-vector-representation" : false,
+    "template-rendering-intent" : "template"
+  }
+}
