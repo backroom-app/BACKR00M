@@ -17,7 +17,7 @@ enum MusicNPEditorialVideoArtworkFlavor: Hashable, CustomStringConvertible {
 @MainActor
 final class MusicNPMotionArtworkManager {
     @Published var currentNowPlayingMotionData: MusicNPMotionData?
-    @Published var availableNowPlayingMotionData: [MusicNPMotionData]
+    @Published var availableNowPlayingMotionData: [MusicNPEditorialVideoArtworkFlavor: MusicNPMotionData]
     var allowNowPlayingTallMotionArtwork: Bool
     @Published var supportedNowPlayingArtworkFlavors: [MusicNPEditorialVideoArtworkFlavor]
     @Published var motionDataClients: Set<ObjectIdentifier>
@@ -38,7 +38,7 @@ final class MusicNPMotionArtworkManager {
     // 0x1002cc2a8
     init() {
         currentNowPlayingMotionData = nil
-        availableNowPlayingMotionData = []
+        availableNowPlayingMotionData = [:]
         allowNowPlayingTallMotionArtwork = false
         supportedNowPlayingArtworkFlavors = []
         motionDataClients = []

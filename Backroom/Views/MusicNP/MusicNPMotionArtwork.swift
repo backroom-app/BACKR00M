@@ -239,7 +239,7 @@ final class MusicNPDefaultMotionArtworkSource: MusicNPMotionArtworkSource { // g
         }
     }
 
-    private func adopt(_ manager: MusicNPMotionArtworkManager) {
+    func adopt(_ manager: MusicNPMotionArtworkManager) {
         ensureObserving()
         if self.manager !== manager {
             self.manager = manager
@@ -340,7 +340,70 @@ extension MusicNPMotionArtworkManager {
         let current = response.first { $0.videoFlavor == .motionDetailTall && flavors.contains(.motionDetailTall) }
             ?? response.first { flavors.contains($0.videoFlavor) }
         currentNowPlayingMotionData = current
-        availableNowPlayingMotionData = response.filter { $0 !== current } + (current.map { [$0] } ?? [])
+        var available: [MusicNPEditorialVideoArtworkFlavor: MusicNPMotionData] = [:]
+        for motionData in response where motionData !== current { available[motionData.videoFlavor] = motionData }
+        if let current { available[current.videoFlavor] = current }
+        availableNowPlayingMotionData = available
+    }
+}
+
+extension MusicNPNowPlayingViewController {
+    // 0x1006a0e8c
+    func wireMotionObservers() {
+        videoArtworksObserver = nil
+        availableMotionDataObserver = nil
+        guard let manager = motionArtworkManager else {
+            let old = currentMotionData
+            currentMotionData = nil
+            currentMotionDataDidChange(old)
+            availableMotionData = [:]
+            return
+        }
+        videoArtworksObserver = manager.$currentNowPlayingMotionData
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] motionData in
+                MainActor.assumeIsolated { self?.currentMotionDataDidPublish(motionData) }
+            }
+        _ = setAvailableMotionData(manager.availableNowPlayingMotionData)
+        availableMotionDataObserver = manager.$availableNowPlayingMotionData
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] available in
+                MainActor.assumeIsolated { self?.availableMotionDataDidPublish(available) }
+            }
+    }
+
+    // 0x1006a17cc
+    func currentMotionDataDidPublish(_ motionData: MusicNPMotionData?) {
+        let old = currentMotionData
+        switch (old, motionData) {
+        case (nil, nil):
+            return
+        case let (old?, new?) where old.videoArtwork == new.videoArtwork:
+            return
+        default:
+            break
+        }
+        currentMotionData = motionData
+        currentMotionDataDidChange(old)
+    }
+
+    // 0x1006a1cc8
+    func availableMotionDataDidPublish(_ available: [MusicNPEditorialVideoArtworkFlavor: MusicNPMotionData]) {
+        _ = setAvailableMotionData(available)
+        updateMotionKeyframeObservation()
+        splaweArtworkActiveStateDidChange()
+    }
+
+    // 0x1006a1714
+    @discardableResult
+    func setAvailableMotionData(_ available: [MusicNPEditorialVideoArtworkFlavor: MusicNPMotionData]) -> Bool {
+        availableMotionData = available
+        guard Self.source?.isFeatureEnabled(13) == true, let controls = controlsViewController else { return true }
+        controls.availableMotionData = available
+        if !controls.shouldShowSmartTransition {
+            controls.splaweArtworkView.availableMotionData = available
+        }
+        return false
     }
 }
 

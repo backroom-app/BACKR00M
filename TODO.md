@@ -95,7 +95,8 @@ Next ID: T25
   files: MusicNPArtworkSmartTransition.swift, MusicNPArtworkSmartTransition.metal, MusicNPMotionArtwork.swift, MusicNPMotionArtworkManager.swift, MusicNPPlayingItemChange.swift, MusicNPLayerPropertyAnimator.swift, Morphing* files
   rule: feed Backroom's real moving covers in (owner wants real data)
   left: Motion artwork: finish play/pause via motionCollection, async snapshot, and the feature-0xd motion-data path; two cherry-picks are local only, not pushed; test moving-cover changes on phone for crashes.
-  found: the cover never moves because MusicNPNowPlayingViewController.motionArtworkManager is never set (Apple's init copies it at 0x10085d6ec, observers 0x1006a0e8c, sinks 0x1006a1714 / 0x1006a21f4); feature 0xd is off on phones, so false is right; the simulator reports no animated artwork keys (MPNowPlayingInfoCenter.supportedAnimatedArtworkKeys), so test on a phone.
+  left: manager now wired (setOpen assigns it, sinks ported 0x1006a0e8c/0x1006a17cc/0x1006a1cc8); never run; the Published write at 0x1006a0e8c and defaultSource.adopt are guesses. Owner phone check: a moving-cover album animates, stops on a still song, resumes, survives queue/lyrics and pause.
+  found (old): the cover never moved because MusicNPNowPlayingViewController.motionArtworkManager is never set (Apple's init copies it at 0x10085d6ec, observers 0x1006a0e8c, sinks 0x1006a1714 / 0x1006a21f4); feature 0xd is off on phones, so false is right; the simulator reports no animated artwork keys (MPNowPlayingInfoCenter.supportedAnimatedArtworkKeys), so test on a phone.
 - [ ] T6 Menu, favorite and hold-to-scan guesses
   rule: owner, Dec 17: Apple's real ••• menu has Add, Favorite, Share Song, Add to Playlist, Create Station, Go to Album, Go to Artist, View Credits, Share Lyrics, Suggest Less; round 2 (only Create Playlist… and Go to Artist) was wrong
   rule: owner, Dec 17: no Create Station and no Suggest Less in the ••• menu

@@ -107,6 +107,9 @@ import UIKit
             let nowPlaying = nowPlayingViewController ?? MusicNPNowPlayingViewController()
             nowPlayingViewController = nowPlaying
             guard nowPlaying.presentingViewController == nil else { return }
+            nowPlaying.motionArtworkManager = bottomPlayerViewController?.motionArtworkManager // 0x10085d6ec
+            nowPlaying.wireMotionObservers()
+            if let manager = nowPlaying.motionArtworkManager { MusicNPMotionArtworkHooks.defaultSource.adopt(manager) } // guess
             nowPlaying.loadViewIfNeeded()
             nowPlaying.controlsViewController?.artworkView?.beginPaletteArtworkHandoff(tallMotion: false, keyframeSnapshot: nil)
             MusicNPPalettePresentation.shared.present(nowPlaying, from: tabBarController, sourceView: bottomPlayerViewController?.view)

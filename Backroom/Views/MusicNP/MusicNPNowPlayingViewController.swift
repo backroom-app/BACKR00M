@@ -125,7 +125,7 @@ final class MusicNPNowPlayingViewController: UIViewController {
     }()
 
     var containerView: UIView?
-    var availableMotionData: [String: MusicNPMotionData] = [:]
+    var availableMotionData: [MusicNPEditorialVideoArtworkFlavor: MusicNPMotionData] = [:]
     var availableMotionDataObserver: AnyCancellable?
     var nowPlayingSubscription: AnyCancellable?
     var windowEventNotificationObserver: MusicNPNotificationObserver?
