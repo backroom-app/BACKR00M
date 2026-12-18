@@ -110,7 +110,13 @@ final class MusicNPTransportControlsController {
 @MainActor
 class MusicNPMusicNowPlayingControlsViewController: UIViewController {
     weak var delegate: MusicNPNowPlayingViewController?
-    var nowPlaying: PlaybackCoordinator?
+    var nowPlaying: PlaybackCoordinator? {
+        // 0x10019a094
+        didSet {
+            if isViewLoaded, oldValue !== nowPlaying { setUpPlayerSubscriptions() }
+        }
+    }
+    var nowPlayingSubscriptions: Set<AnyCancellable> = []
     var allowsMotion: Bool = false {
         didSet { allowsMotionDidSet(oldValue) }
     }

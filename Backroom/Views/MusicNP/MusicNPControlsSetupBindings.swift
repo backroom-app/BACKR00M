@@ -12,6 +12,7 @@ extension MusicNPMusicNowPlayingControlsViewController {
 
     // 0x10019a094
     func setUpPlayerSubscriptions() {
+        nowPlayingSubscriptions = []
         guard let nowPlaying else { return }
         nowPlaying.$currentTrack
             .receive(on: DispatchQueue.main)
@@ -19,14 +20,14 @@ extension MusicNPMusicNowPlayingControlsViewController {
                 guard let self else { return }
                 self.controlsSetupSource?.playingItemDidChange(controls: self)
             }
-            .store(in: &playerSubscriptions)
+            .store(in: &nowPlayingSubscriptions)
         nowPlaying.$isPlaying
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
                 guard let self else { return }
                 self.controlsSetupSource?.playbackStateDidChange(controls: self)
             }
-            .store(in: &playerSubscriptions)
+            .store(in: &nowPlayingSubscriptions)
         nowPlaying.$repeatMode.map { _ in () }
             .merge(with: nowPlaying.$isShuffled.map { _ in () })
             .receive(on: DispatchQueue.main)
@@ -34,7 +35,7 @@ extension MusicNPMusicNowPlayingControlsViewController {
                 guard let self else { return }
                 self.controlsSetupSource?.tracklistDidChange(controls: self)
             }
-            .store(in: &playerSubscriptions)
+            .store(in: &nowPlayingSubscriptions)
     }
 
     // 0x10019a094
