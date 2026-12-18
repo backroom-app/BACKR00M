@@ -21,7 +21,7 @@ enum MusicNPActionMenuBuilder {
             ShareKit.song(track) // guess
         })
         let quickRow = UIMenu(title: "", options: .displayInline, children: quick)
-        quickRow.preferredElementSize = .medium // guess
+        quickRow.preferredElementSize = quick.count > 1 ? .medium : .large // 0x100a65e64
 
         let library = UIMenu(title: "", options: .displayInline, children: [
             UIAction(title: "Add to Playlist", image: UIImage.icon(systemName: "text.badge.plus")) { _ in // 0x100aa4700 0x100aa48e4

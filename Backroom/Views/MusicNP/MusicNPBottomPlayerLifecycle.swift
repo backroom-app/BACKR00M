@@ -212,7 +212,13 @@ extension MusicNPBottomPlayerViewController {
         glissandoDataSource = dataSource
         let coordinator = MusicNPGlissCoordinator(dataSource: dataSource)
         coordinator.coordinate(makeNowPlayingItemStackView())
-        coordinator.install(hostingView: view, isEnabled: true, hitTest: nil, simultaneousGestureRecognizerAllowance: nil) // guess
+        let hitTest: (UIView, CGPoint) -> Bool = { [weak self] host, point in // 0x1002a3c04
+            guard let self else { return host.bounds.contains(point) }
+            let stack = self.makeNowPlayingItemStackView()
+            let converted = host.convert(stack.frame, from: stack.superview)
+            return CGRect(x: converted.minX, y: 0, width: converted.width, height: host.bounds.height).contains(point)
+        }
+        coordinator.install(hostingView: view, isEnabled: true, hitTest: hitTest, simultaneousGestureRecognizerAllowance: nil) // 0x10003926c 0x100b7ec4c
         glissCoordinator = coordinator
         return coordinator
     }
@@ -283,7 +289,7 @@ extension MusicNPBottomPlayerViewController {
     override func didMove(toParent parent: UIViewController?) {
         super.didMove(toParent: parent)
         guard parent != nil else { return }
-        let host: UIView = view.superview as? MusicNPBottomAccessoryContainerView ?? view // guess: Backroom's session builds the container, so the interaction is added once the view sits in it
+        let host: UIView = view.superview as? MusicNPBottomAccessoryContainerView ?? view // 0x10007396c guess: Apple adds it to the container; the fallback to the view is Backroom's, as its session builds the container
         guard !host.interactions.contains(where: { ($0 as? UIContextMenuInteraction)?.delegate === self }) else { return }
         host.addInteraction(UIContextMenuInteraction(delegate: self))
     }
