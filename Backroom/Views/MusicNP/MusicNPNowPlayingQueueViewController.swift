@@ -475,6 +475,12 @@ final class MusicNPNowPlayingQueueViewController: UIViewController, UICollection
     }
 
     // 0x1002ed3bc
+    private func fittedHeight(of view: UIView, width: CGFloat) -> CGFloat {
+        let height = view.systemLayoutSizeFitting(CGSize(width: width, height: .greatestFiniteMagnitude)).height
+        return height < .greatestFiniteMagnitude ? max(height, 0) : 0 // guess
+    }
+
+    // 0x1002ed3bc
     func headerHeight(for sectionType: MusicNPNowPlayingQueueSectionType) -> CGFloat {
         let layoutType = traitCollection[MusicNPLayoutTypeTrait.self]
         let width = collectionView.bounds.width
@@ -496,7 +502,7 @@ final class MusicNPNowPlayingQueueViewController: UIViewController, UICollection
             sizingView.frame = CGRect(x: 0, y: 0, width: width, height: 100.0)
             sizingView.layoutMargins = view.layoutMargins
             sizingView.layoutIfNeeded()
-            return sizingView.systemLayoutSizeFitting(CGSize(width: width, height: .greatestFiniteMagnitude)).height
+            return fittedHeight(of: sizingView, width: width)
         case .history, .queue, .upNext:
             let sizingView: MusicNPNowPlayingQueueHeaderView
             if let headerSizingView {
@@ -530,7 +536,7 @@ final class MusicNPNowPlayingQueueViewController: UIViewController, UICollection
                 }
             }
             sizingView.layoutIfNeeded()
-            return sizingView.systemLayoutSizeFitting(CGSize(width: width, height: .greatestFiniteMagnitude)).height
+            return fittedHeight(of: sizingView, width: width)
         }
     }
 

@@ -43,7 +43,9 @@ final class MusicNPNowPlayingQueueHeaderView: UICollectionReusableView {
     var title: String? {
         didSet { titleDidSet() }
     }
-    var playSource: (any MusicNPQueuePlaySource)?
+    var playSource: (any MusicNPQueuePlaySource)? {
+        didSet { playSourceDidSet() }
+    }
     var autoPlayButtonAction: (() -> Void)?
     var clearButtonAction: (() -> Void)?
     var transitionsButtonAction: (() -> Void)?
@@ -143,6 +145,7 @@ final class MusicNPNowPlayingQueueHeaderView: UICollectionReusableView {
 
         titleLabelBottomAnchorConstraint = titleLabel.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -15.0)
         titleLabelBottomAnchorConstraint?.priority = UILayoutPriority(750.0)
+        titleLabelBottomAnchorConstraint?.isActive = true
         titleLabelTopConstraint = titleLabel.topAnchor.constraint(equalTo: topAnchor, constant: 16.0)
         buttonsStackViewTrailingConstraint = stack.trailingAnchor.constraint(equalTo: layoutMarginsGuide.trailingAnchor, constant: subtitleButtonConfiguration.contentInsets.trailing)
 
@@ -187,6 +190,29 @@ final class MusicNPNowPlayingQueueHeaderView: UICollectionReusableView {
         let button = UIButton(type: .system)
         _clearButton = button
         return button
+    }
+
+    // 0x100612eb0
+    func playSourceDidSet() {
+        if playSource == nil {
+            titleLabelTopConstraint?.constant = 16.0
+            subtitleButton.removeFromSuperview()
+            NSLayoutConstraint.deactivate(subtitleButtonConstraints)
+            subtitleButtonBottomAnchorConstraint?.isActive = false
+            titleLabelBottomAnchorConstraint?.isActive = true
+        } else {
+            titleLabelTopConstraint?.constant = 12.0
+            // 0x100613134
+            UIView.performWithoutAnimation {
+                if subtitleButton.superview == nil {
+                    addSubview(subtitleButton)
+                    NSLayoutConstraint.activate(subtitleButtonConstraints)
+                    subtitleButtonBottomAnchorConstraint?.isActive = true
+                    titleLabelBottomAnchorConstraint?.isActive = false
+                }
+                subtitleButton.layoutIfNeeded()
+            }
+        }
     }
 
     // 0x100612dc4

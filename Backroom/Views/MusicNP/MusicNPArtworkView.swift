@@ -474,13 +474,14 @@ final class MusicNPArtworkView: UIView {
         }
         let proposedRatio = size.width / size.height
         let imageSize: CGSize
-        if let image = imageView.image {
+        if let image = imageView.image, image.size.width > 0, image.size.height > 0 { // guess
             imageSize = image.size
         } else if let catalog = artworkCatalog, let original = originalSize(of: catalog) {
             imageSize = original
         } else {
             return size
         }
+        if imageSize.width <= 0 || imageSize.height <= 0 || size.height <= 0 { return size } // guess
         let imageRatio = imageSize.width / imageSize.height
         if abs(proposedRatio - imageRatio) <= 0.1 {
             return size
