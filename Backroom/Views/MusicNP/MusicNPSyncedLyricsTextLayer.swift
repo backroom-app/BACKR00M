@@ -393,6 +393,7 @@ final class MusicNPSBSTextContentLayer: MusicNPNoAnimationLayer {
             ), updateTranslationLabel: { [self] width, force in
                 updateTranslationLabel(width: width, force: force)
             })
+            if textBuilder.returnedEarly { return } // 0x100e763a8
             setNeedsLayout()
         }
 

@@ -42,6 +42,7 @@ final class MusicNPSyncedLyricsTextContainer {
         var textContainer: MusicNPSyncedLyricsTextContainer?
         var textLayoutDiffMetadata: TextLayoutDiffMetadata?
         var lineBreakAdjustmentCountMap: [Int: Int] = [:]
+        var returnedEarly = false
         var renderedDirection: UInt8 = 0
 
         struct TransliterationMetadata {
@@ -166,12 +167,14 @@ final class MusicNPSyncedLyricsTextContainer {
 
         // 0x100e761fc
         func layoutText(force: Bool, size: CGSize, input: Input, keepsContainer: Bool = false, updateTranslationLabel: (CGFloat, Bool) -> Void) -> MusicNPSyncedLyricsTextContainer? {
+            returnedEarly = false
             var previousLines = textContainer?.lines ?? []
             if !keepsContainer, let container = textContainer {
                 let previousText = container.text.replacingOccurrences(of: "\n", with: "")
                 if previousText == input.adjustedText.replacingOccurrences(of: "\n", with: "") {
                     if container.transliterationText == input.transliteratedText, !force {
                         updateTranslationLabel(size.width, false) // 0x100e79904
+                        returnedEarly = true // 0x100e763a8
                         return container
                     }
                     if textLayoutDiffMetadata == nil {
