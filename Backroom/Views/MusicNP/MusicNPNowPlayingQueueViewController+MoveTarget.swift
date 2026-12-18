@@ -19,11 +19,18 @@ extension MusicNPNowPlayingQueueViewController {
         return dataSource.indexPath(for: .playerResponseItem(indexPath: limited)) ?? original
     }
 
-    // guess
+    // 0x1ce47f918
     func limitedDisplayIndexPath(forMoving original: IndexPath, toProposed proposed: IndexPath, in player: PlaybackCoordinator) -> IndexPath {
-        let first = min(player.queuePosition + 1, player.queue.count)
-        let last = player.queue.count - 1
-        guard first <= last else { return original }
-        return IndexPath(item: min(max(proposed.item, first), last), section: proposed.section)
+        if original == proposed { return original }
+        let step = proposed.item > original.item ? 1 : -1
+        var index = original.item
+        while step > 0 ? index <= proposed.item : index >= proposed.item {
+            let movable = index > player.queuePosition && index < player.queue.count
+            if !(movable && index >= 0) {
+                return IndexPath(item: index - step, section: original.section)
+            }
+            index += step
+        }
+        return proposed
     }
 }

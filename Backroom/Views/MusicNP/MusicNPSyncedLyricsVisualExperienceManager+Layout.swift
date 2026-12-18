@@ -71,7 +71,7 @@ extension MusicNPSyncedLyricsVisualExperienceManager {
         return CGRect(x: x, y: y, width: fittingWidth, height: height)
     }
 
-    // 0x100ede670 // guess
+    // 0x100ede670
     func scroll(to line: any MusicNPSyncedLyricsLine, at elapsedTime: Double, animated: Bool) {
         guard let controller = delegate else {
             return
@@ -154,7 +154,7 @@ extension MusicNPSyncedLyricsVisualExperienceManager {
         }
     }
 
-    // 0x100ed8fa0 // guess
+    // 0x100ed8fa0
     func select(_ line: any MusicNPSyncedLyricsLine, curve: MusicNPLayerPropertyAnimator.AnimationCurve?, deselectingOthers: Bool, startsInstrumentalBreak: Bool) {
         let lineView = lineViews[line.index]
         if deselectingOthers {

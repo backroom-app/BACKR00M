@@ -218,7 +218,7 @@ extension MusicNPBottomPlayerViewController {
     }
 
     // 0x100054204
-    func nowPlayingDidChange() {
+    func nowPlayingDidChange(playerDirection: Int? = nil) {
         let track = nowPlaying as? MediaItem
         let dataSource = glissandoDataSource as? MusicNPGlissandoDataSource ?? MusicNPGlissandoDataSource(player: Self.lifecycleSource?.player)
         glissandoDataSource = dataSource
@@ -232,7 +232,8 @@ extension MusicNPBottomPlayerViewController {
         }
         let coordinator = makeGlissCoordinator()
         let animated = view.musicNPAllowsAnimatedChanges && presentedViewController == nil
-        coordinator.setItem(metadata, animationDirection: nil, animated: animated) // guess: direction nil, Backroom has no player direction
+        let direction: MusicNPGlissDirection? = UIAccessibility.isReduceMotionEnabled ? nil : MusicNPGlissDirection(playerDirection: playerDirection, layoutDirection: view.effectiveUserInterfaceLayoutDirection) // 0x100060b38
+        coordinator.setItem(metadata, animationDirection: direction, animated: animated) // 0x100054204
         artworkView?.setArtwork(track?.artworkURL) // guess: Backroom glue for 0x1000608c8
         updateRouteLabel() // 0x10005ae8c
         updateTransportButtons() // guess: Backroom glue
@@ -341,6 +342,19 @@ extension MusicNPBottomPlayerViewController {
             }
         }
         newArtworkView.setNeedsLayout()
+    }
+}
+
+extension MusicNPGlissDirection {
+    // 0x100060b38
+    init?(playerDirection: Int?, layoutDirection: UIUserInterfaceLayoutDirection) {
+        guard let playerDirection else { return nil }
+        let rightToLeft = layoutDirection == .rightToLeft
+        switch playerDirection {
+        case -2, -1: self = rightToLeft ? .forward : .backward
+        case 1, 2: self = rightToLeft ? .backward : .forward
+        default: return nil
+        }
     }
 }
 

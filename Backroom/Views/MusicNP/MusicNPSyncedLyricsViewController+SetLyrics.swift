@@ -62,7 +62,7 @@ extension MusicNPSyncedLyricsViewController {
             updateContentInsets()
         }
         if view.bounds.width != previousBounds.width {
-            relayoutLineViews()
+            manager.relayoutLineViews()
         }
         previousBounds = view.bounds
     }
@@ -71,31 +71,33 @@ extension MusicNPSyncedLyricsViewController {
     override func viewLayoutMarginsDidChange() {
         super.viewLayoutMarginsDidChange()
         if view.layoutMargins != lastSeenLayoutMargins {
-            relayoutLineViews()
+            manager.relayoutLineViews()
         }
         lastSeenLayoutMargins = view.layoutMargins
     }
 
-    // 0x100ed040c
-    func relayoutLineViews() {
-        let visual = manager
-        UIView.performWithoutAnimation {
-            var previous: CGRect?
-            for lineView in visual.lineViews {
-                let frame = visual.targetFrame(for: lineView, selected: nil, previousFrame: previous)
-                lineView.setFrame(frame, animator: nil)
-                didUpdateLayout(of: lineView)
-                previous = frame
-            }
-        } // guess
+    // 0x100ee8254
+    @objc func tapHandler(_ recognizer: UITapGestureRecognizer) {
+        handleBottomTap(recognizer)
     }
 
-    @objc func tapHandler(_ recognizer: UITapGestureRecognizer) {} // guess
+    // 0x100ee80c0
+    func handleBottomTap(_ recognizer: UITapGestureRecognizer) {
+        guard isFullScreen, manager.mode == .regular, bottomTapAreaHeight > 0 else { return }
+        let location = recognizer.location(in: view)
+        if view.frame.height - bottomTapAreaHeight < location.y {
+            delegate?.syncedLyricsViewControllerDidRequestControlsShown(self)
+        }
+    }
 
-    // guess
-    func lineViewTapped(_ lineView: MusicNPSyncedLyricsLineView) {
-        guard let line = lineView.lineLayer.line, !ignoreTaps else { return }
-        seekHandler?(line.startTime)
+    // 0x100eef128
+    func seek(to line: any MusicNPSyncedLyricsLine) {
+        let visual = manager
+        var spatial: Double = 0
+        if let source = visual.manager, source.isPlayingSpatial {
+            spatial = source.lyrics?.spatialOffset ?? 0
+        }
+        seekHandler?(line.startTime + spatial)
     }
 }
 
@@ -121,8 +123,105 @@ extension MusicNPSyncedLyricsVisualExperienceManager {
         delegate?.displayLink?.isEnabled = !shouldPauseDisplayLink()
     }
 
+    // 0x100ee1a4c
     func elapsedTimeClosure() -> () -> Double {
-        { [weak self] in self?.timingProvider?.elapsedTime ?? 0 } // guess
+        { [weak self] in self?.timingProvider?.elapsedTime ?? 0 } // 0x100eceed0
+    }
+
+    // 0x100ed040c
+    func relayoutLineViews() {
+        guard let controller = delegate else { return }
+        if controller.currentAnimators.isEmpty {
+            guard delegate != nil else { return }
+            UIView.performWithoutAnimation {
+                relayoutLineViews(in: controller)
+            }
+        } else {
+            controller.currentAnimators.last?.addCompletion { [self] _ in
+                relayoutLineViewsAfterAnimation()
+            }
+        }
+    }
+
+    // 0x100ed0720
+    func relayoutLineViewsAfterAnimation() {
+        guard let controller = delegate else { return }
+        UIView.performWithoutAnimation {
+            relayoutLineViews(in: controller)
+        }
+    }
+
+    // 0x100ed08ac
+    func relayoutLineViews(in controller: MusicNPSyncedLyricsViewController) {
+        let hadSelected = !selectedLineViews.isEmpty
+        let selectedFrame = selectedLineViews.first?.frame ?? .zero
+        for lineView in lineViews {
+            lineView.frame = targetFrame(for: lineView, selected: nil, previousFrame: nil)
+            delegate?.didUpdateLayout(of: lineView)
+        }
+        guard hadSelected, let selected = selectedLineViews.first else { return }
+        guard !selected.frame.equalTo(selectedFrame), let line = selected.lineLayer.line else { return }
+        let target = controller.manager.lineViews[line.index]
+        let offset = controller.contentOffset(forLineFrame: target.musicNP_anchoredFrame)
+        controller.scrollView.setContentOffset(offset, animated: false)
+    }
+
+    // 0x100ecf0a0
+    func lineViewTapped(_ lineView: MusicNPSyncedLyricsLineView) {
+        delegate?.displayLink?.isEnabled = false
+        needsTapHandling = true
+        allowAnimateToNextLineAfterScrollTimer?.invalidate()
+        allowAnimateToNextLineAfterScrollTimer = nil
+        allowAnimateToNextLineAfterScroll = true
+        if let content = lineView.lineLayer.contentLayer as? MusicNPSBSTextContentLayer, let textLayer = content.textLayer {
+            for line in textLayer.lines {
+                line.ignoreProgress = true
+                DispatchQueue.main.asyncAfter(deadline: .now() + specs.metric2E0) { [weak line] in
+                    line?.ignoreProgress = false
+                }
+                guard line.animationKind != 1, let gradient = line.layer?.gradientLayer else {
+                    continue
+                }
+                let font = specs.titleFont as CTFont
+                let lineHeight = (CTFontGetAscent(font) + CTFontGetDescent(font)) * specs.metric108 + specs.metric238 * 2
+                let pad = abs(lineHeight - line.frame.height) * 0.5
+                let x = line.direction == 1 ? pad + line.frame.width : -pad
+                gradient.frame = CGRect(x: x, y: -pad, width: pad, height: pad * 2 + line.maxSublayerHeight)
+            }
+        }
+        guard let tapped = lineView.lineLayer.line else { return }
+        let previous = timingProvider
+        var spatial: Double = 0
+        if let source = manager, source.isPlayingSpatial {
+            spatial = source.lyrics?.spatialOffset ?? 0
+        }
+        let provider = StaticTimingProvider(elapsedTime: tapped.startTime + spatial, isPaused: previous?.isPaused ?? true)
+        let replaced = timingProvider
+        timingProvider = provider
+        timingProviderDidChange(from: replaced)
+        lastTapDate = Date()
+        delegate?.seek(to: tapped)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [self] in
+            restoreTimingProvider(previous, ifStill: provider)
+        }
+    }
+
+    // 0x100ecfc30
+    func restoreTimingProvider(_ previous: (any MusicNPSyncedLyricsTimingProvider)?, ifStill provider: StaticTimingProvider) {
+        guard let current = timingProvider as? StaticTimingProvider, current === provider else { return }
+        let replaced = timingProvider
+        timingProvider = previous
+        timingProviderDidChange(from: replaced)
+    }
+
+    final class StaticTimingProvider: MusicNPSyncedLyricsTimingProvider {
+        let elapsedTime: Double
+        let isPaused: Bool
+
+        init(elapsedTime: Double, isPaused: Bool) {
+            self.elapsedTime = elapsedTime
+            self.isPaused = isPaused
+        }
     }
 
     // 0x100ecdf34
@@ -201,10 +300,12 @@ extension MusicNPSyncedLyricsVisualExperienceManager {
             if isNew {
                 controller.scrollView.addSubview(lineView)
                 lineViews.append(lineView)
-                lineView.addAction(UIAction { [weak controller, weak lineView] _ in
-                    guard let controller, let lineView else { return }
-                    controller.lineViewTapped(lineView)
-                }, for: .touchUpInside)
+                if controller.traitCollection.userInterfaceIdiom != .tv {
+                    lineView.addAction(UIAction { [weak controller, weak lineView] _ in
+                        guard let controller, let lineView else { return }
+                        controller.manager.lineViewTapped(lineView)
+                    }, for: .touchUpInside)
+                }
                 if specs.isStatic {
                     lineView.isUserInteractionEnabled = false
                 }
@@ -222,15 +323,16 @@ extension MusicNPSyncedLyricsVisualExperienceManager {
 }
 
 extension MusicNPSyncedLyricsVisualExperienceManager: MusicNPSyncedLyricsManagerDelegate {
-    // 0x100ede670 // guess
+    // 0x100ede670
     func syncedLyricsManager(_ manager: MusicNPSyncedLyricsManager, didSetTo line: any MusicNPSyncedLyricsLine, at elapsedTime: Double, selected: Bool) {
         guard line.index < lineViews.count else { return }
         scroll(to: line, at: elapsedTime, animated: selected)
     }
 
+    // 0x100ee03fc
     func syncedLyricsManager(_ manager: MusicNPSyncedLyricsManager, didEnterInstrumentalLine line: any MusicNPSyncedLyricsInstrumentalLine, at elapsedTime: Double) {
         guard line.index < lineViews.count else { return }
-        instrumentalBreakVisibleView = lineViews[line.index] // guess
+        (lineViews[line.index].lineLayer.contentLayer as? MusicNPSyncedLyricsInstrumentalContentLayer)?.update(elapsedTime: elapsedTime)
     }
 
     // 0x100ed3af8

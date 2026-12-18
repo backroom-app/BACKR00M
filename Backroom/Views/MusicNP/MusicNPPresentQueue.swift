@@ -497,7 +497,11 @@ extension MusicNPMusicNowPlayingControlsViewController {
         guard let contentView else { return }
         guard mode == 2 || currentLayoutType.rawValue == 1 else { return }
         if animationData == nil {
+            if mode == 3 && !shouldUseCollapsedModeInCompactExtended {
+                moveTopViews(into: contentView, [.artwork])
+            }
             moveTopViews(into: contentView, [.topContainer, .artwork])
+            return
         }
         needsTopViewsUpdate = true
     }
