@@ -215,13 +215,6 @@ final class MusicNPMusicNowPlayingLyricsViewController: UIViewController, UIView
         staticLyricsTextView.textContainerInset.bottom = bottom
     }
 
-    var lyricsTopInset: CGFloat {
-        guard !layout, case .loaded(let isTimeSynced) = state, isTimeSynced else {
-            return 0
-        }
-        return max(artworkFrame.maxY, 0) // guess
-    }
-
     // 0x100289448
     func updateSpecs() {
         guard case .loaded(let isTimeSynced) = state, isTimeSynced, let synced = syncedLyricsViewController else {
@@ -275,8 +268,7 @@ final class MusicNPMusicNowPlayingLyricsViewController: UIViewController, UIView
         let bounds = view.bounds
         let margins = view.layoutMargins
         container?.frame = bounds
-        let inset = lyricsTopInset
-        syncedLyricsViewController?.view.frame = CGRect(x: 0, y: inset, width: bounds.width, height: bounds.height - inset)
+        syncedLyricsViewController?.view.frame = bounds // 0x100288820
 
         guard let slider = vocalAttenuationToggleSlider else { return }
         let sliderSize = slider.intrinsicContentSize
