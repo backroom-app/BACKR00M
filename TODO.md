@@ -116,11 +116,9 @@ Next ID: T25
   note: owner OK ("we can"); after the port, one creation at a time, check free disk first; old machine kernel-panics at boot (SEP sks)
 - [ ] T20 Check MediaCoreUI still links
   files: none yet (read only: project.yml, Stubs/)
-  left: Check MediaCoreUI still links after its stub and weak link were removed; a device build must still resolve it.
+  left: device build passes; MediaCoreUI is not linked at all (found at run time through PrivateType by NativeBackdrop), so check on the phone that the Now Playing backdrop still draws.
 - [ ] T21 Mini bar content is empty
   note: manager chat, Dec 17: mini bar Ghidra port still in progress
-- [ ] T22 Check MCUI Xcode 27 rewrites
-  note: xcode27 stubs worker: 14 @LazyState rewrites, two nonisolated(unsafe) self passes, ObservationPrivate stub on the iOS 26 path; built, never run
 - [ ] T23 Check and X buttons in pane
   files: ~/claude-mods/todo-flow-marketplace/plugins/todo-flow (outside the repo)
   rule: owner items are one check: line per sub-point so each can be ticked alone
