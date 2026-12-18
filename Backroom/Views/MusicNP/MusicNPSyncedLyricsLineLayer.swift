@@ -199,6 +199,17 @@ class MusicNPSyncedLyricsLineLayer: MusicNPNoAnimationLayer {
         fatalError("init(coder:) has not been implemented")
     }
 
+    // 0x100e9db28
+    override func layoutSublayers() {
+        super.layoutSublayers()
+        containerLayer.frame = bounds
+        contentLayer?.frame = bounds
+        if let backgroundLayer {
+            let pad = specs.metric2A8
+            backgroundLayer.frame = CGRect(x: -pad, y: -pad, width: bounds.width + pad * 2, height: bounds.height + pad * 2) // guess
+        }
+    }
+
     // 0x100e9cdac
     @MainActor
     func updateHighlight(from previous: Bool) {

@@ -10,7 +10,10 @@ final class MusicNPSyncedLyricsViewController: UIViewController, UIScrollViewDel
     var _specs: MusicNPLyricsSpecs = MusicNPLyricsSpecs.defaultSpecs()
     weak var delegate: MusicNPSyncedLyricsViewControllerDelegate?
     var lyrics: (any MusicNPSyncedLyricsSource)?
-    var timingProvider: (any MusicNPSyncedLyricsTimingProvider)?
+    var timingProvider: (any MusicNPSyncedLyricsTimingProvider)? {
+        didSet { timingProviderDidChange(from: oldValue) }
+    }
+    var seekHandler: ((Double) -> Void)?
     var bottomViewMetadata: BottomViewMetadata?
     var shareHandler: ((Any) -> Void)?
     var containerView: UIView = UIView()

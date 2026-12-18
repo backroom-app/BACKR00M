@@ -40,17 +40,6 @@ protocol MusicNPMusicNowPlayingLyricsViewControllerDelegate: AnyObject {
     func lyricsViewControllerStateDidChange(payload: UInt8, tag: UInt8)
 }
 
-struct MusicNPLyricsPaneHost: View {
-    @ObservedObject var player: PlaybackCoordinator
-
-    var body: some View {
-        LyricsPane(track: player.currentTrack,
-                   clock: player.clock,
-                   onSeek: { player.seek(to: $0) },
-                   onEdges: { _, _ in })
-    }
-}
-
 @MainActor
 final class MusicNPMusicNowPlayingLyricsViewController: UIViewController, UIViewControllerTransitioningDelegate {
 
@@ -75,7 +64,6 @@ final class MusicNPMusicNowPlayingLyricsViewController: UIViewController, UIView
     var artworkFrame: CGRect = .zero
     var container: UIView?
     var syncedLyricsViewController: MusicNPSyncedLyricsViewController?
-    var paneHost: UIHostingController<MusicNPLyricsPaneHost>?
     var gradientMaskLayer: CAGradientLayer?
     var translationButton: UIButton?
     var areControlsHidden = false
@@ -128,27 +116,20 @@ final class MusicNPMusicNowPlayingLyricsViewController: UIViewController, UIView
         viewRespectsSystemMinimumLayoutMargins = false
         view.insetsLayoutMarginsFromSafeArea = false
 
-        let slider = UISlider()
-        vocalAttenuationToggleSlider = slider
-
         let container = UIView(frame: view.bounds)
         container.preservesSuperviewLayoutMargins = true
         container.layer.compositingFilter = lyricsCompositingFilter
         view.addSubview(container)
         self.container = container
 
-        if let player {
-            let host = UIHostingController(rootView: MusicNPLyricsPaneHost(player: player))
-            host.view.backgroundColor = .clear
-            host.view.maximumContentSizeCategory = .large
-            host.view.accessibilityIdentifier = "lyricsSyncedView"
-            paneHost = host
-            addChild(host)
-            container.addSubview(host.view)
-            host.didMove(toParent: self)
-        }
-
-        view.addSubview(slider)
+        let synced = MusicNPSyncedLyricsViewController()
+        synced.view.backgroundColor = .clear
+        synced.view.accessibilityIdentifier = "lyricsSyncedView"
+        synced.seekHandler = { [weak self] time in self?.player?.seek(to: time) } // guess
+        syncedLyricsViewController = synced
+        addChild(synced)
+        container.addSubview(synced.view)
+        synced.didMove(toParent: self)
 
         let button = UIButton(type: .system)
         button.isHidden = true
@@ -206,7 +187,7 @@ final class MusicNPMusicNowPlayingLyricsViewController: UIViewController, UIView
         let margins = view.layoutMargins
         container?.frame = bounds
         gradientMaskLayer?.frame = container?.bounds ?? bounds
-        paneHost?.view.frame = bounds
+        syncedLyricsViewController?.view.frame = bounds
 
         guard let slider = vocalAttenuationToggleSlider else { return }
         let sliderSize = slider.intrinsicContentSize
@@ -259,6 +240,7 @@ final class MusicNPMusicNowPlayingLyricsViewController: UIViewController, UIView
             currentLyricsTask?.task.cancel()
             currentLyricsTask = nil
             lyrics = nil
+            syncedLyricsViewController?.set(lyrics: nil, forceUpdate: false)
             state = .none
             return
         }
@@ -282,6 +264,10 @@ final class MusicNPMusicNowPlayingLyricsViewController: UIViewController, UIView
             guard !Task.isCancelled, let self, self.song?.id == song.id else { return }
             self.currentLyricsTask = nil
             self.lyrics = found
+            if self.syncedLyricsViewController?.timingProvider == nil {
+                self.syncedLyricsViewController?.timingProvider = MusicNPBackroomLyricsTiming() // guess
+            }
+            self.syncedLyricsViewController?.set(lyrics: found.map { MusicNPBackroomSyncedLyrics($0) }, forceUpdate: false)
             self.state = found.map { .loaded(isTimeSynced: $0.isSynced) } ?? .none
             self.view.setNeedsLayout()
         }
