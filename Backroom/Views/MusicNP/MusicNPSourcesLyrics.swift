@@ -33,6 +33,10 @@ final class MusicNPBackroomInstrumentalLine: MusicNPSyncedLyricsInstrumentalLine
     }
 }
 
+struct MusicNPBackroomAutomaticContent: MusicNPLyricsAutomaticallyCreatedContent {
+    let automaticallyCreated: Bool
+}
+
 final class MusicNPBackroomSyncedLyrics: MusicNPSyncedLyricsSource {
     static let instrumentalGap: Double = 8
     static let lastLineLength: Double = 5
@@ -45,6 +49,12 @@ final class MusicNPBackroomSyncedLyrics: MusicNPSyncedLyricsSource {
         lines.compactMap { $0 as? any MusicNPSyncedLyricsTextLine }
     }
     let backroomLyrics: Lyrics
+    var currentTranslation: (any MusicNPLyricsAutomaticallyCreatedContent)? {
+        lines.contains { ($0 as? MusicNPBackroomSyncedLine)?.translation != nil } ? MusicNPBackroomAutomaticContent(automaticallyCreated: true) : nil
+    }
+    var currentTransliteration: (any MusicNPLyricsAutomaticallyCreatedContent)? {
+        lines.contains { ($0 as? MusicNPBackroomSyncedLine)?.romanized != nil } ? MusicNPBackroomAutomaticContent(automaticallyCreated: true) : nil
+    }
 
     init(_ lyrics: Lyrics) {
         backroomLyrics = lyrics
